@@ -20,6 +20,7 @@ import pruebano1.modid.block.CasinoBarStoolBlock;
 import pruebano1.modid.block.CasinoChairBlock;
 import pruebano1.modid.block.CasinoDecorBlock;
 import pruebano1.modid.block.CasinoSofaBlock;
+import pruebano1.modid.block.DeathMuralBlock;
 import pruebano1.modid.block.MesaDrafteaDiazBlock;
 import pruebano1.modid.block.NeonSignBlock;
 import pruebano1.modid.block.DjComponentBlock;
@@ -27,6 +28,7 @@ import pruebano1.modid.block.DjControllerBlock;
 import pruebano1.modid.block.DrafteaBlock;
 import pruebano1.modid.block.JefriMailboxBlock;
 import pruebano1.modid.block.PodcastCassetteBlock;
+import pruebano1.modid.block.RuletaTodoONadaBlock;
 import pruebano1.modid.block.WhiteHouseMailboxBlock;
 
 public class ModBlocks {
@@ -65,6 +67,16 @@ public class ModBlocks {
             .registryKey(SCARLET_BLOCK_KEY)
             .requiresTool()
             .strength(5.0f, 6.0f));
+
+    // Bloque de Escarlata Refinada (compacto 9 lingotes, ignífugo y ultra resistente)
+    public static final RegistryKey<Block> REFINED_SCARLET_BLOCK_KEY = blockKey("refined_scarlet_block");
+    public static final RegistryKey<Item> REFINED_SCARLET_BLOCK_ITEM_KEY = itemKey("refined_scarlet_block");
+    public static final Block REFINED_SCARLET_BLOCK = new Block(AbstractBlock.Settings.create()
+            .registryKey(REFINED_SCARLET_BLOCK_KEY)
+            .mapColor(MapColor.DARK_RED)
+            .requiresTool()
+            .strength(30.0f, 1200.0f)
+            .sounds(BlockSoundGroup.NETHERITE));
 
     // BUZÓN DE JEFRI PENSTEIN (Bloque indestructible de invocación en la Isla Penstein)
     public static final RegistryKey<Block> JEFRI_MAILBOX_KEY = RegistryKey.of(
@@ -365,6 +377,30 @@ public class ModBlocks {
             NEON_SIGN_CARDS, NEON_SIGN_CHIP, NEON_SIGN_DICE, NEON_SIGN_777
     };
 
+    // RULETA DE TODO O NADA (Juego de casino Doble o Nada y Bote PvP)
+    public static final RegistryKey<Block> RULETA_TODO_O_NADA_KEY = blockKey("ruleta_todo_o_nada");
+    public static final Block RULETA_TODO_O_NADA = new RuletaTodoONadaBlock(AbstractBlock.Settings.create()
+            .registryKey(RULETA_TODO_O_NADA_KEY)
+            .mapColor(MapColor.PURPLE)
+            .strength(-1.0f, 3600000.0f)
+            .dropsNothing()
+            .nonOpaque()
+            .luminance(state -> 7)
+            .pistonBehavior(PistonBehavior.BLOCK)
+            .sounds(BlockSoundGroup.WOOD));
+
+    // MURAL DE MUERTES (Tablón del historial de bajas de Los MoMos en la Torre ADN)
+    public static final RegistryKey<Block> DEATH_MURAL_KEY = blockKey("death_mural");
+    public static final Block DEATH_MURAL = new DeathMuralBlock(AbstractBlock.Settings.create()
+            .registryKey(DEATH_MURAL_KEY)
+            .mapColor(MapColor.DARK_RED)
+            .strength(-1.0f, 3600000.0f)
+            .dropsNothing()
+            .nonOpaque()
+            .luminance(state -> 5)
+            .pistonBehavior(PistonBehavior.BLOCK)
+            .sounds(BlockSoundGroup.WOOD));
+
     private static void registerSimple(Block block, RegistryKey<Block> key) {
         registerBlock(key, itemKey(key.getValue().getPath()), block);
     }
@@ -372,6 +408,8 @@ public class ModBlocks {
     //REGISTERS
     public static void registerModBlocks() {
         registerSimple(MESA_DRAFTEA_DIAZ, MESA_DRAFTEA_DIAZ_KEY);
+        registerSimple(RULETA_TODO_O_NADA, RULETA_TODO_O_NADA_KEY);
+        registerSimple(DEATH_MURAL, DEATH_MURAL_KEY);
         registerSimple(CASINO_SOFA, CASINO_SOFA_KEY);
         registerSimple(CASINO_COFFEE_TABLE, CASINO_COFFEE_TABLE_KEY);
         registerSimple(CASINO_COCKTAIL_TABLE, CASINO_COCKTAIL_TABLE_KEY);
@@ -388,6 +426,12 @@ public class ModBlocks {
         registerBlock(SCARLET_ORE_KEY, SCARLET_ORE_ITEM_KEY, SCARLET_ORE);
         registerBlock(DEEPSLATE_SCARLET_ORE_KEY, DEEPSLATE_SCARLET_ORE_ITEM_KEY, DEEPSLATE_SCARLET_ORE);
         registerBlock(SCARLET_BLOCK_KEY, SCARLET_BLOCK_ITEM_KEY, SCARLET_BLOCK);
+        Registry.register(Registries.BLOCK, REFINED_SCARLET_BLOCK_KEY, REFINED_SCARLET_BLOCK);
+        Registry.register(
+                Registries.ITEM,
+                REFINED_SCARLET_BLOCK_ITEM_KEY,
+                new BlockItem(REFINED_SCARLET_BLOCK, new Item.Settings().registryKey(REFINED_SCARLET_BLOCK_ITEM_KEY).fireproof())
+        );
         registerBlock(JEFRI_MAILBOX_KEY, JEFRI_MAILBOX_ITEM_KEY, JEFRI_MAILBOX);
         registerBlock(WHITE_HOUSE_MAILBOX_KEY, WHITE_HOUSE_MAILBOX_ITEM_KEY, WHITE_HOUSE_MAILBOX);
         registerBlock(PODCAST_CASSETTE_KEY, PODCAST_CASSETTE_ITEM_KEY, PODCAST_CASSETTE);
@@ -404,6 +448,7 @@ public class ModBlocks {
             entries.add(SCARLET_ORE);
             entries.add(DEEPSLATE_SCARLET_ORE);
             entries.add(SCARLET_BLOCK);
+            entries.add(REFINED_SCARLET_BLOCK);
         });
 
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.FUNCTIONAL).register(entries -> {
@@ -418,12 +463,15 @@ public class ModBlocks {
             entries.add(DJ_MIXER);
             entries.add(DJ_CONTROLLER);
             entries.add(MESA_DRAFTEA_DIAZ);
+            entries.add(RULETA_TODO_O_NADA);
+            entries.add(DEATH_MURAL);
             for (Block decor : CASINO_DECOR) {
                 entries.add(decor);
             }
         });
 
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.BUILDING_BLOCKS).register(entries -> {
+            entries.add(REFINED_SCARLET_BLOCK);
             entries.add(CASINO_LIGHT);
             entries.add(DRAFTEA_LIGHT);
         });

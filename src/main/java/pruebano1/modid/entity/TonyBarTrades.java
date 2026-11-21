@@ -47,6 +47,11 @@ public final class TonyBarTrades {
         // Fuerza II (1:30 min)
         offers.add(sell(5, named(PotionContentsComponent.createStack(Items.POTION, Potions.STRONG_STRENGTH),
                 "Shot del Tony", Formatting.RED)));
+        // ---- Troleo ligero del Casino ----
+        offers.add(sell(3, new ItemStack(ModItem.SHOT_DE_YAKULT, 1)));
+        offers.add(sell(4, new ItemStack(ModItem.TOKEN_FORNAIT, 2)));
+        offers.add(sell(5, new ItemStack(ModItem.MEGAFONO, 1)));
+        offers.add(sell(6, new ItemStack(ModItem.ANEXADOR, 1)));
         return offers;
     }
 

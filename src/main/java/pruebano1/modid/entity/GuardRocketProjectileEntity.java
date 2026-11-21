@@ -96,6 +96,7 @@ public class GuardRocketProjectileEntity extends ThrownItemEntity implements Fly
         if (hitEntity == owner
                 || hitEntity instanceof WhiteHouseGuardEntity
                 || hitEntity instanceof CharlieKirkEntity
+                || hitEntity instanceof DonaldTrumpEntity
                 || CharlieEpsteinSummonHelper.isEpsteinSummon(hitEntity)) {
             return;
         }
@@ -156,6 +157,7 @@ public class GuardRocketProjectileEntity extends ThrownItemEntity implements Fly
                 e -> e != owner
                         && !(e instanceof WhiteHouseGuardEntity)
                         && !(e instanceof CharlieKirkEntity)
+                        && !(e instanceof DonaldTrumpEntity)
                         && !CharlieEpsteinSummonHelper.isEpsteinSummon(e)
                         && e.isAlive()
                         && !e.isSpectator()

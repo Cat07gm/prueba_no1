@@ -18,7 +18,7 @@ public enum EncyclopediaCategory {
     ACCESSORIES("ACCESORIOS", "Accesorios", () -> new ItemStack(ModItem.GOLDEN_SCARLET_BRACELET), false),
     TOTEMS("TÓTEMS", "Tótems Especiales", () -> new ItemStack(ModItem.LONTOTEM), false),
     BLOCKS("BLOQUES", "Bloques del Mod", () -> new ItemStack(ModBlocks.SCARLET_BLOCK), false),
-    ENTITIES("ENTIDADES", "Entidades 3D del Mod", () -> new ItemStack(Items.CREEPER_HEAD), false),
+    ENTITIES("ENTIDADES", "Entidades del Mod", () -> new ItemStack(Items.CREEPER_HEAD), false),
     FOOD("COMIDA", "Comida y Consumibles", () -> new ItemStack(ModItem.BANANA), false),
     MISC("MISC", "Misceláneos y Dungeon", () -> new ItemStack(ModItem.TONY_COIN), false),
     STRUCTURES("ESTRUCTURAS", "Apartado de Estructuras", () -> new ItemStack(Items.FILLED_MAP), true);

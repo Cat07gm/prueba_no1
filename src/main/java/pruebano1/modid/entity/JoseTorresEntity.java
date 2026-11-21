@@ -35,6 +35,7 @@ import net.minecraft.network.packet.s2c.play.TitleS2CPacket;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -256,6 +257,8 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
                 .add(EntityAttributes.STEP_HEIGHT, 1.0D);
     }
 
+    private int scaledExtraPlayers = 0;
+
     @Override
     protected void initGoals() {
         // Sin MeleeAttackGoal porque José Torres NUNCA ataca cuerpo a cuerpo; sólo toca el acordeón y usa ataques especiales
@@ -265,7 +268,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         this.goalSelector.add(6, new LookAroundGoal(this));
 
         this.targetSelector.add(1, new RevengeGoal(this));
-        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true, BossScalingHelper::isValidCombatTarget));
     }
 
     /**
@@ -309,6 +312,10 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
             return;
         }
 
+        if (this.age % 20 == 0) {
+            this.scaledExtraPlayers = BossScalingHelper.updateBossScaling(world, this, 60.0D);
+        }
+
         // 2. CAMBIO A FASE 2 ("Jhoseph towers" completamente de blanco) AL LLEGAR A LA MITAD DE VIDA (<= 50%)
         if (!this.isPhase2() && this.getHealth() <= this.getMaxHealth() * 0.5F) {
             activatePhase2JhosephTowers(world);
@@ -344,11 +351,14 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         }
 
         LivingEntity target = this.getTarget();
-        if (target == null || !target.isAlive()) {
-            PlayerEntity nearestPlayer = world.getClosestPlayer(this, 48.0D);
-            if (nearestPlayer != null && !nearestPlayer.isCreative() && !nearestPlayer.isSpectator()) {
+        if (target == null || !BossScalingHelper.isValidCombatPlayer(target)) {
+            this.setTarget(null);
+            PlayerEntity nearestPlayer = BossScalingHelper.findClosestValidPlayer(world, this, 48.0D);
+            if (nearestPlayer != null) {
                 this.setTarget(nearestPlayer);
                 target = nearestPlayer;
+            } else {
+                target = null;
             }
         }
 
@@ -445,11 +455,12 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
                 e -> e != this && !(e instanceof ZombieEntity) && e.isAlive() && !e.isSpectator()
         );
         for (LivingEntity entity : nearby) {
-            if (entity instanceof PlayerEntity player && player.isCreative()) {
+            if (entity instanceof PlayerEntity player && !BossScalingHelper.isValidCombatPlayer(player)) {
                 continue;
             }
-            // Mucho daño, un poco menos que el ataque de Dialecto (15.0F = 7.5 corazones frente a 18.0F / 22.0F)
-            entity.damage(world, this.getDamageSources().mobAttack(this), 15.0F);
+            // Mucho daño, un poco menos que el ataque de Dialecto (15.0F base escalado)
+            float pushDmg = 15.0F * BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
+            entity.damage(world, this.getDamageSources().mobAttack(this), pushDmg);
             entity.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 20 * 3, 1), this);
             entity.setFrozenTicks(Math.min(entity.getMinFreezeDamageTicks() + 80, entity.getFrozenTicks() + 100));
 
@@ -522,7 +533,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         this.dialectoAttackCooldown = Math.min(this.dialectoAttackCooldown, 360);
 
         this.bossBar.setColor(BossBar.Color.WHITE);
-        this.bossBar.setName(Text.translatable("entity.prueba_no1.jhoseph_towers").formatted(Formatting.WHITE, Formatting.BOLD));
+        this.bossBar.setName(Text.translatable("entity.prueba_no1.jhoseph_towers").formatted(Formatting.WHITE));
         this.triggerAnim("actionController", "phase2_transform");
 
         world.playSound(
@@ -539,7 +550,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         for (ServerPlayerEntity player : players) {
             player.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 50, 15));
             player.networkHandler.sendPacket(new TitleS2CPacket(
-                    Text.literal("Modo Jhosep Towers").formatted(Formatting.WHITE, Formatting.BOLD)
+                    Text.literal("Modo Jhosep Towers").formatted(Formatting.WHITE)
             ));
             player.networkHandler.sendPacket(new SubtitleS2CPacket(Text.empty()));
         }
@@ -556,7 +567,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         this.dataTracker.set(SPECIAL_VOICE_SEQ, this.getSpecialVoiceSeq() + 1);
         this.activeSpecialTicks = 0;
         this.zombieAttackCooldown = ZOMBIE_ATTACK_COOLDOWN_TICKS; // 1 minuto (1200 ticks)
-        this.zombiesToSummonCount = 3 + this.random.nextInt(4);   // De 3 a 6 zombies
+        this.zombiesToSummonCount = 3 + this.random.nextInt(4) + Math.min(4, this.scaledExtraPlayers);
         this.triggerAnim("actionController", "special_zombies");
     }
 
@@ -580,7 +591,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         List<PlayerEntity> nearbyPlayers = world.getEntitiesByClass(
                 PlayerEntity.class,
                 this.getBoundingBox().expand(20.0D, 12.0D, 20.0D),
-                p -> p.isAlive() && !p.isCreative() && !p.isSpectator()
+                BossScalingHelper::isValidCombatPlayer
         );
         for (PlayerEntity player : nearbyPlayers) {
             this.elevatedPlayerUuids.add(player.getUuid());
@@ -699,7 +710,8 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
     }
 
     private void shootSingleIceBall(ServerWorld world, LivingEntity target) {
-        float dmg = this.isPhase2() ? 13.0F : 11.0F; // Un poco más fuerte que la Toalla Kotex (8.0F / 9.6F)
+        float baseDmg = this.isPhase2() ? 13.0F : 11.0F;
+        float dmg = baseDmg * BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
         IceBallProjectileEntity iceBall = new IceBallProjectileEntity(
                 world, this, new ItemStack(ModItem.ICE_BALL), dmg, false
         );
@@ -739,10 +751,8 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         this.setNoGravity(true);
         this.fallDistance = 0.0F;
 
-        PlayerEntity closestPlayer = world.getClosestPlayer(this, 56.0D);
-        LivingEntity aimTarget = (closestPlayer != null && closestPlayer.isAlive() && !closestPlayer.isSpectator())
-                ? closestPlayer
-                : target;
+        PlayerEntity closestPlayer = BossScalingHelper.findClosestValidPlayer(world, this, 56.0D);
+        LivingEntity aimTarget = closestPlayer != null ? closestPlayer : target;
         if (aimTarget != null) {
             this.getLookControl().lookAt(aimTarget, 30.0F, 30.0F);
         }
@@ -816,7 +826,8 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
                 SoundEvents.BLOCK_GLASS_BREAK, SoundCategory.HOSTILE, 2.2F, 0.75F
         );
 
-        float massiveDamage = this.isPhase2() ? 32.0F : 28.0F; // 14 a 16 corazones + explosión y empuje masivo
+        float massiveDamage = (this.isPhase2() ? 32.0F : 28.0F)
+                * BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
         IceBallProjectileEntity giantOrb = new IceBallProjectileEntity(
                 world, this, new ItemStack(ModItem.ICE_BALL), massiveDamage, true
         );
@@ -864,7 +875,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
                 List<PlayerEntity> extraPlayers = world.getEntitiesByClass(
                         PlayerEntity.class,
                         this.getBoundingBox().expand(18.0D, 12.0D, 18.0D),
-                        p -> p.isAlive() && !p.isCreative() && !p.isSpectator()
+                        BossScalingHelper::isValidCombatPlayer
                 );
                 for (PlayerEntity p : extraPlayers) {
                     this.elevatedPlayerUuids.add(p.getUuid());
@@ -873,7 +884,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
 
             for (UUID uuid : this.elevatedPlayerUuids) {
                 PlayerEntity player = world.getPlayerByUuid(uuid);
-                if (player != null && player.isAlive() && !player.isSpectator() && !player.isCreative()) {
+                if (BossScalingHelper.isValidCombatPlayer(player)) {
                     double targetPlayerY = this.getY() + 0.35D;
                     double dy = (targetPlayerY - player.getY()) * 0.24D;
                     double dx = (this.getX() - player.getX()) * 0.03D;
@@ -919,10 +930,11 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
                     2, 0.4D, 0.4D, 0.4D, 0.0D
             );
 
-            float dialectoDamage = this.isPhase2() ? 22.0F : 18.0F;
+            float dialectoDamage = (this.isPhase2() ? 22.0F : 18.0F)
+                    * BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
             for (UUID uuid : this.elevatedPlayerUuids) {
                 PlayerEntity player = world.getPlayerByUuid(uuid);
-                if (player != null && player.isAlive() && !player.isSpectator() && !player.isCreative()) {
+                if (BossScalingHelper.isValidCombatPlayer(player)) {
                     player.damage(world, this.getDamageSources().mobAttack(this), dialectoDamage);
 
                     Vec3d dir = player.getPos().subtract(this.getPos());
@@ -1112,6 +1124,9 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
 
     @Override
     public boolean damage(ServerWorld world, DamageSource source, float amount) {
+        if (source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return super.damage(world, source, amount);
+        }
         if (this.isInAnyCinematic()) {
             return false;
         }
@@ -1240,17 +1255,19 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
             for (ServerPlayerEntity player : nearbyPlayers) {
                 player.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 70, 20));
                 player.networkHandler.sendPacket(new TitleS2CPacket(
-                        Text.literal("YiYi Ez").formatted(Formatting.AQUA, Formatting.BOLD)
+                        Text.literal("YiYi Ez").formatted(Formatting.AQUA)
                 ));
                 player.networkHandler.sendPacket(new SubtitleS2CPacket(
                         Text.literal("El Sol sí era una Bola de Hielo").formatted(Formatting.WHITE, Formatting.ITALIC)
                 ));
             }
 
-            // Recompensas del Jefe Final
-            this.dropStack(world, new ItemStack(ModItem.ICE_BALL, 16 + this.random.nextInt(9)));
+            // Recompensas del Jefe Final (escaladas según cuántos MoMos participaron)
+            int extra = this.scaledExtraPlayers;
+            this.dropStack(world, new ItemStack(ModItem.ICE_BALL, 16 + this.random.nextInt(9) + 6 * extra));
             this.dropStack(world, new ItemStack(ModItem.LONTOTEM, 1));
-            this.dropStack(world, new ItemStack(ModItem.SCARLET_INGOT, 6 + this.random.nextInt(5)));
+            this.dropStack(world, new ItemStack(ModItem.SCARLET_INGOT, 6 + this.random.nextInt(5) + 3 * extra));
+            this.dropStack(world, new ItemStack(ModItem.REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE, 1));
             pruebano1.modid.world.DungeonProgressionState.recordBossDefeated(
                     world,
                     pruebano1.modid.world.DungeonProgressionState.DungeonStage.CASA_JOSE_TORRES
@@ -1287,21 +1304,34 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
     }
 
     @Override
+    public void remove(RemovalReason reason) {
+        if (this.getWorld() instanceof ServerWorld serverWorld) {
+            releaseCinematicFrozenMobs(serverWorld);
+        }
+        this.bossBar.clearPlayers();
+        super.remove(reason);
+    }
+
+    @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         nbt.putBoolean("Phase2", this.isPhase2());
+        nbt.putDouble("AnchorGroundY", this.anchorGroundY);
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         this.spawnInitialized = true;
+        if (nbt.contains("AnchorGroundY")) {
+            this.anchorGroundY = nbt.getDouble("AnchorGroundY");
+        }
         if (nbt.contains("Phase2")) {
             boolean phase2 = nbt.getBoolean("Phase2");
             this.dataTracker.set(PHASE_2, phase2);
             if (phase2) {
                 this.bossBar.setColor(BossBar.Color.WHITE);
-                this.bossBar.setName(Text.translatable("entity.prueba_no1.jhoseph_towers").formatted(Formatting.WHITE, Formatting.BOLD));
+                this.bossBar.setName(Text.translatable("entity.prueba_no1.jhoseph_towers").formatted(Formatting.WHITE));
             }
         }
         if (this.hasCustomName()) {

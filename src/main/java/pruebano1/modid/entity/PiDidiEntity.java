@@ -15,6 +15,7 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -65,6 +66,7 @@ public class PiDidiEntity extends HostileEntity implements GeoEntity {
 
     private int specialCooldown = 300; // 15 segundos (300 ticks)
     private int specialChargeTicks = -1;
+    private int scaledExtraPlayers = 0;
 
     public PiDidiEntity(EntityType<? extends HostileEntity> entityType, World world) {
         super(entityType, world);
@@ -104,17 +106,31 @@ public class PiDidiEntity extends HostileEntity implements GeoEntity {
         this.goalSelector.add(4, new LookAroundGoal(this));
 
         this.targetSelector.add(1, new RevengeGoal(this));
-        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true, BossScalingHelper::isValidCombatTarget));
     }
 
     @Override
     protected void mobTick(ServerWorld world) {
         super.mobTick(world);
 
+        if (this.age % 20 == 0) {
+            this.scaledExtraPlayers = BossScalingHelper.updateBossScaling(world, this, 48.0D);
+        }
+
         // Actualizar barra de vida de jefe arriba de la pantalla
         this.bossBar.setPercent(this.getHealth() / this.getMaxHealth());
 
         LivingEntity target = this.getTarget();
+        if (target == null || !BossScalingHelper.isValidCombatPlayer(target)) {
+            this.setTarget(null);
+            PlayerEntity next = BossScalingHelper.findClosestValidPlayer(world, this, 32.0D);
+            if (next != null) {
+                this.setTarget(next);
+                target = next;
+            } else {
+                target = null;
+            }
+        }
         if (target == null || !target.isAlive()) {
             this.setInCombat(false);
             this.normalAttackWindup = -1;
@@ -229,8 +245,9 @@ public class PiDidiEntity extends HostileEntity implements GeoEntity {
             world.spawnParticles(ParticleTypes.DRIPPING_HONEY, p.x, p.y, p.z, 2, 0.05D, 0.05D, 0.05D, 0.0D);
         }
 
-        // Impacto de la botella de aceite: 5 corazones (10.0F) + Lentitud por 60 ticks
-        target.damage(world, this.getDamageSources().mobAttack(this), 10.0F);
+        // Impacto de la botella de aceite: 5 corazones base escalados + Lentitud por 60 ticks
+        float oilDmg = 10.0F * BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
+        target.damage(world, this.getDamageSources().mobAttack(this), oilDmg);
         target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 3 * 20, 1), this);
 
         world.playSound(
@@ -246,7 +263,7 @@ public class PiDidiEntity extends HostileEntity implements GeoEntity {
 
     /**
      * Ataque Especial: Dispara el proyectil "dinero_especial" con estela de partículas verdes,
-     * quita 12 corazones (24.0F), empuja fuerte y provoca una explosión con partículas verdes y sonidos especiales.
+     * quita 12 corazones base escalados, empuja fuerte y provoca una explosión con partículas verdes y sonidos especiales.
      */
     private void launchSpecialMoneyProjectile(ServerWorld world, LivingEntity target) {
         // Sonido especial de disparo del dinero gigante
@@ -269,8 +286,9 @@ public class PiDidiEntity extends HostileEntity implements GeoEntity {
             world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, p.x, p.y, p.z, 5, 0.15D, 0.15D, 0.15D, 0.02D);
         }
 
-        // 1. Quitar 12 corazones de daño (24.0F)
-        target.damage(world, this.getDamageSources().mobAttack(this), 24.0F);
+        // 1. Quitar 12 corazones base escalados
+        float moneyDmg = 24.0F * BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
+        target.damage(world, this.getDamageSources().mobAttack(this), moneyDmg);
 
         // 2. Empujar fuerte hacia atrás y arriba
         Vec3d knockbackDir = target.getPos().subtract(this.getPos()).normalize();
@@ -296,6 +314,9 @@ public class PiDidiEntity extends HostileEntity implements GeoEntity {
         super.dropLoot(world, damageSource, causedByPlayer);
         // Soltar siempre el ítem "Orden de arresto" para invocar al jefe final de la Dungeon
         this.dropItem(world, ModItem.ARREST_WARRANT);
+        if (this.scaledExtraPlayers > 0) {
+            this.dropStack(world, new ItemStack(ModItem.TONY_COIN, 2 * this.scaledExtraPlayers));
+        }
     }
 
     @Override

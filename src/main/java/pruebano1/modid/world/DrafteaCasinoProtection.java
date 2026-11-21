@@ -118,10 +118,13 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import pruebano1.modid.block.CasinoSeat;
+import pruebano1.modid.block.DeathMuralBlock;
 import pruebano1.modid.block.DjControllerBlock;
 import pruebano1.modid.block.DrafteaBlock;
 import pruebano1.modid.block.JefriMailboxBlock;
 import pruebano1.modid.block.MesaDrafteaDiazBlock;
+import pruebano1.modid.block.RuletaTodoONadaBlock;
+import pruebano1.modid.entity.PibbleEntity;
 import pruebano1.modid.entity.TonyCasinoNpcEntity;
 import pruebano1.modid.entity.TonyFase1Entity;
 
@@ -238,7 +241,7 @@ public final class DrafteaCasinoProtection {
                                 .executes(context -> {
                                     LobbyTowerCustomEdits.clearAllSavedEdits();
                                     context.getSource().sendFeedback(
-                                            () -> Text.literal("🧹 Ediciones guardadas de la torre del Lobby borradas.")
+                                            () -> Text.literal("Ediciones guardadas de la torre del Lobby borradas.")
                                                     .formatted(Formatting.YELLOW),
                                             false
                                     );
@@ -262,7 +265,7 @@ public final class DrafteaCasinoProtection {
                                         return 0;
                                     }
                                     context.getSource().sendFeedback(
-                                            () -> Text.literal("🗼 Torre del Lobby en (" + anchor.centerX() + ", " + anchor.baseY() + ", " + anchor.centerZ() + ").")
+                                            () -> Text.literal("Torre del Lobby en (" + anchor.centerX() + ", " + anchor.baseY() + ", " + anchor.centerZ() + ").")
                                                     .formatted(Formatting.AQUA),
                                             false
                                     );
@@ -277,7 +280,22 @@ public final class DrafteaCasinoProtection {
                                         return 0;
                                     }
                                     context.getSource().sendFeedback(
-                                            () -> Text.literal("🗼 Torre del Lobby generada en el punto de aparición del mundo.")
+                                            () -> Text.literal("Torre del Lobby generada en el punto de aparición del mundo.")
+                                                    .formatted(Formatting.AQUA),
+                                            true
+                                    );
+                                    return 1;
+                                })
+                        )
+                        .then(CommandManager.literal("pibble")
+                                .executes(context -> {
+                                    ServerWorld overworld = context.getSource().getServer().getOverworld();
+                                    if (!PibbleManager.summonOrRecoverToLobby(overworld)) {
+                                        context.getSource().sendError(Text.literal("No hay torre del Lobby activa en este mundo. Usa /lobby generar primero."));
+                                        return 0;
+                                    }
+                                    context.getSource().sendFeedback(
+                                            () -> Text.literal("Pibble regresó a su puesto en la azotea del Lobby.")
                                                     .formatted(Formatting.AQUA),
                                             true
                                     );
@@ -300,6 +318,10 @@ public final class DrafteaCasinoProtection {
         if (player.isCreative()) {
             return false;
         }
+        ItemStack stack = player.getStackInHand(hand);
+        if (stack.isOf(pruebano1.modid.ModItem.LUPA)) {
+            return false;
+        }
         BlockPos pos = hitResult.getBlockPos();
         BlockPos placePos = pos.offset(hitResult.getSide());
         if (!DrafteaCasinoManager.isProtectedBlock(world, pos)
@@ -309,7 +331,6 @@ public final class DrafteaCasinoProtection {
 
         BlockState state = world.getBlockState(pos);
         Block block = state.getBlock();
-        ItemStack stack = player.getStackInHand(hand);
 
         // Permitir activar y usar Waystones normalmente (click derecho sin agacharse),
         // bloqueando el menú de edición (Shift + click derecho) en supervivencia.
@@ -360,6 +381,9 @@ public final class DrafteaCasinoProtection {
         if (player.isCreative() || entity instanceof PlayerEntity) {
             return false;
         }
+        if (entity instanceof PibbleEntity) {
+            return true;
+        }
         boolean isProtectedEntity = entity instanceof ArmorStandEntity
                 || entity instanceof ItemFrameEntity
                 || entity instanceof PaintingEntity
@@ -377,6 +401,12 @@ public final class DrafteaCasinoProtection {
     private static boolean shouldCancelEntityUse(World world, PlayerEntity player, Hand hand, Entity entity) {
         if (player.isCreative()) {
             return false;
+        }
+        if (player.getStackInHand(hand).isOf(pruebano1.modid.ModItem.LUPA)) {
+            return false;
+        }
+        if (entity instanceof PibbleEntity) {
+            return isEntityGriefItem(player.getStackInHand(hand));
         }
         if (!DrafteaCasinoManager.isProtectedBlock(world, entity.getBlockPos())) {
             return false;
@@ -424,12 +454,14 @@ public final class DrafteaCasinoProtection {
                 || block instanceof CartographyTableBlock
                 || block instanceof SmithingTableBlock
                 || block instanceof GrindstoneBlock
-                || block instanceof CasinoSeat;
+                || block instanceof CasinoSeat
+                || block instanceof DeathMuralBlock;
     }
 
     private static boolean isCasinoInteractiveBlock(Block block) {
         return block instanceof DrafteaBlock
                 || block instanceof MesaDrafteaDiazBlock
+                || block instanceof RuletaTodoONadaBlock
                 || block instanceof CasinoSeat
                 || block instanceof DjControllerBlock;
     }
@@ -544,7 +576,7 @@ public final class DrafteaCasinoProtection {
                             Text.literal("CASINO").formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD)
                     ));
                     player.networkHandler.sendPacket(new SubtitleS2CPacket(
-                            Text.literal("Draftea Tony Diaz").formatted(Formatting.WHITE, Formatting.BOLD)
+                            Text.literal("Draftea Tony Diaz").formatted(Formatting.WHITE)
                     ));
                 }
                 if (player.isOnFire()) {
@@ -563,6 +595,7 @@ public final class DrafteaCasinoProtection {
             }
 
             if (LobbyTowerManager.isProtected(world, player.getBlockPos())) {
+                DeathMuralState.syncLobbyIfPending(world);
                 if (PLAYERS_IN_LOBBY.add(player.getUuid())) {
                     player.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 45, 15));
                     player.networkHandler.sendPacket(new TitleS2CPacket(
@@ -604,7 +637,7 @@ public final class DrafteaCasinoProtection {
                                 .executes(context -> {
                                     DrafteaCasinoCustomEdits.clearAllSavedEdits();
                                     context.getSource().sendFeedback(
-                                            () -> Text.literal("🧹 Ediciones guardadas del casino 'Draftea Tony Diaz' borradas.")
+                                            () -> Text.literal("Ediciones guardadas del casino 'Draftea Tony Diaz' borradas.")
                                                     .formatted(Formatting.YELLOW),
                                             false
                                     );
@@ -634,7 +667,7 @@ public final class DrafteaCasinoProtection {
                                     }
                                     context.getSource().sendFeedback(
                                             () -> Text.literal(
-                                                    "🎰 Casino único 'Draftea Tony Diaz' ubicado en ("
+                                                    "Casino único 'Draftea Tony Diaz' ubicado en ("
                                                             + anchor.centerX() + ", " + anchor.baseY() + ", " + anchor.centerZ()
                                                             + ") | radio: " + DrafteaCasinoManager.CHUNK_RADIUS + " chunks."
                                             ).formatted(Formatting.LIGHT_PURPLE),
@@ -656,7 +689,7 @@ public final class DrafteaCasinoProtection {
                                         return 0;
                                     }
                                     context.getSource().sendFeedback(
-                                            () -> Text.literal("🕴️ Reaparecidos " + count + " personajes Tony en el casino 'Draftea Tony Diaz'.")
+                                            () -> Text.literal("Reaparecidos " + count + " personajes Tony en el casino 'Draftea Tony Diaz'.")
                                                     .formatted(Formatting.GREEN),
                                             true
                                     );

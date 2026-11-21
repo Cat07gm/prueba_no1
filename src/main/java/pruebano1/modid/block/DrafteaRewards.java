@@ -4,6 +4,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.random.Random;
+import pruebano1.modid.ModItem;
 
 import java.util.List;
 
@@ -29,12 +30,16 @@ public final class DrafteaRewards {
 
     public static final List<Reward> REWARDS = List.of(
             //          ítem                       cantidad  peso (%)
-            new Reward(Items.EXPERIENCE_BOTTLE,    8,        25),
-            new Reward(Items.IRON_INGOT,           8,        25),
-            new Reward(Items.STRING,               8,        25),
+            new Reward(Items.EXPERIENCE_BOTTLE,    8,        20),
+            new Reward(Items.IRON_INGOT,           8,        20),
+            new Reward(Items.STRING,               8,        20),
             new Reward(Items.GOLD_INGOT,           5,        15),
             new Reward(Items.DIAMOND,              2,         5),
-            new Reward(Items.GOLDEN_APPLE,         1,         5)
+            new Reward(Items.GOLDEN_APPLE,         1,         5),
+            new Reward(ModItem.SHOT_DE_YAKULT,     1,         4),
+            new Reward(ModItem.TOKEN_FORNAIT,      2,         4),
+            new Reward(ModItem.ANEXADOR,           1,         4),
+            new Reward(ModItem.MEGAFONO,           1,         3)
     );
 
     /** Probabilidad (%) de que la casa gane y la máquina no suelte nada. */

@@ -37,6 +37,7 @@ public class DrafteaCasinoWorldState extends PersistentState {
     private boolean npcsSpawned;
     private int npcLayoutVersion;
     private boolean waystonePlaced;
+    private boolean roulettePlaced;
     private int startChunkX;
     private int startChunkZ;
     private int baseY;
@@ -55,6 +56,7 @@ public class DrafteaCasinoWorldState extends PersistentState {
         state.npcsSpawned = nbt.getBoolean("NpcsSpawned");
         state.npcLayoutVersion = nbt.getInt("NpcLayoutVersion");
         state.waystonePlaced = nbt.getBoolean("WaystonePlaced");
+        state.roulettePlaced = nbt.getBoolean("RoulettePlaced");
         state.startChunkX = nbt.getInt("StartChunkX");
         state.startChunkZ = nbt.getInt("StartChunkZ");
         state.baseY = nbt.getInt("BaseY");
@@ -68,6 +70,7 @@ public class DrafteaCasinoWorldState extends PersistentState {
         nbt.putBoolean("NpcsSpawned", this.npcsSpawned);
         nbt.putInt("NpcLayoutVersion", this.npcLayoutVersion);
         nbt.putBoolean("WaystonePlaced", this.waystonePlaced);
+        nbt.putBoolean("RoulettePlaced", this.roulettePlaced);
         nbt.putInt("StartChunkX", this.startChunkX);
         nbt.putInt("StartChunkZ", this.startChunkZ);
         nbt.putInt("BaseY", this.baseY);
@@ -106,6 +109,15 @@ public class DrafteaCasinoWorldState extends PersistentState {
 
     public void markWaystonePlaced() {
         this.waystonePlaced = true;
+        this.markDirty();
+    }
+
+    public boolean isRoulettePlaced() {
+        return roulettePlaced;
+    }
+
+    public void markRoulettePlaced() {
+        this.roulettePlaced = true;
         this.markDirty();
     }
 

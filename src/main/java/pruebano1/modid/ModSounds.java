@@ -155,6 +155,83 @@ public class ModSounds {
             SoundEvent.of(EFECTO_JEFRI_ID)
     );
 
+    public static final Identifier PIBBLE_INTERACT_ID = Identifier.of(Prueba_no1.MOD_ID, "pibble_interact");
+    public static final SoundEvent PIBBLE_INTERACT = Registry.register(
+            Registries.SOUND_EVENT,
+            PIBBLE_INTERACT_ID,
+            SoundEvent.of(PIBBLE_INTERACT_ID)
+    );
+
+    public static final Identifier PIBBLE_TALK_ID = Identifier.of(Prueba_no1.MOD_ID, "pibble_talk");
+    public static final SoundEvent PIBBLE_TALK = Registry.register(
+            Registries.SOUND_EVENT,
+            PIBBLE_TALK_ID,
+            SoundEvent.of(PIBBLE_TALK_ID)
+    );
+
+    public static final Identifier PLAYER_DOWNED_ID = Identifier.of(Prueba_no1.MOD_ID, "player_downed");
+    public static final SoundEvent PLAYER_DOWNED = Registry.register(
+            Registries.SOUND_EVENT,
+            PLAYER_DOWNED_ID,
+            SoundEvent.of(PLAYER_DOWNED_ID)
+    );
+
+    public static final Identifier PLAYER_REVIVED_ID = Identifier.of(Prueba_no1.MOD_ID, "player_revived");
+    public static final SoundEvent PLAYER_REVIVED = Registry.register(
+            Registries.SOUND_EVENT,
+            PLAYER_REVIVED_ID,
+            SoundEvent.of(PLAYER_REVIVED_ID)
+    );
+
+    public static final Identifier PLAYER_ANEXADO_ID = Identifier.of(Prueba_no1.MOD_ID, "player_anexado");
+    public static final SoundEvent PLAYER_ANEXADO = Registry.register(
+            Registries.SOUND_EVENT,
+            PLAYER_ANEXADO_ID,
+            SoundEvent.of(PLAYER_ANEXADO_ID)
+    );
+
+    public static final Identifier YAKULT_GULP_ID = Identifier.of(Prueba_no1.MOD_ID, "yakult_gulp");
+    public static final SoundEvent YAKULT_GULP = Registry.register(
+            Registries.SOUND_EVENT,
+            YAKULT_GULP_ID,
+            SoundEvent.of(YAKULT_GULP_ID)
+    );
+
+    public static final Identifier TOKEN_FORNAIT_POP_ID = Identifier.of(Prueba_no1.MOD_ID, "token_fornait_pop");
+    public static final SoundEvent TOKEN_FORNAIT_POP = Registry.register(
+            Registries.SOUND_EVENT,
+            TOKEN_FORNAIT_POP_ID,
+            SoundEvent.of(TOKEN_FORNAIT_POP_ID)
+    );
+
+    public static final Identifier MEGAFONO_USE_ID = Identifier.of(Prueba_no1.MOD_ID, "megafono_use");
+    public static final SoundEvent MEGAFONO_USE = Registry.register(
+            Registries.SOUND_EVENT,
+            MEGAFONO_USE_ID,
+            SoundEvent.of(MEGAFONO_USE_ID)
+    );
+
+    public static final Identifier RULETA_SPIN_ID = Identifier.of(Prueba_no1.MOD_ID, "ruleta_spin");
+    public static final SoundEvent RULETA_SPIN = Registry.register(
+            Registries.SOUND_EVENT,
+            RULETA_SPIN_ID,
+            SoundEvent.of(RULETA_SPIN_ID)
+    );
+
+    public static final Identifier RULETA_WIN_ID = Identifier.of(Prueba_no1.MOD_ID, "ruleta_win");
+    public static final SoundEvent RULETA_WIN = Registry.register(
+            Registries.SOUND_EVENT,
+            RULETA_WIN_ID,
+            SoundEvent.of(RULETA_WIN_ID)
+    );
+
+    public static final Identifier RULETA_LOSE_ID = Identifier.of(Prueba_no1.MOD_ID, "ruleta_lose");
+    public static final SoundEvent RULETA_LOSE = Registry.register(
+            Registries.SOUND_EVENT,
+            RULETA_LOSE_ID,
+            SoundEvent.of(RULETA_LOSE_ID)
+    );
+
     public static void registerModSounds() {
         Prueba_no1.LOGGER.info("Registrando sonidos personalizados para " + Prueba_no1.MOD_ID);
     }

@@ -90,7 +90,7 @@ public class JefriMailboxBlock extends HorizontalFacingBlock {
             if (!activeBosses.isEmpty()) {
                 player.sendMessage(
                         Text.literal("Jefri penstein ya ha sido invocado")
-                                .formatted(Formatting.RED, Formatting.BOLD),
+                                .formatted(Formatting.RED),
                         true
                 );
                 return ActionResult.SUCCESS;
@@ -102,7 +102,7 @@ public class JefriMailboxBlock extends HorizontalFacingBlock {
                 world.playSound(null, pos, SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 0.9F, 0.8F);
                 player.sendMessage(
                         Text.literal(" Buzón de Jefri penstein: ")
-                                .formatted(Formatting.GOLD, Formatting.BOLD)
+                                .formatted(Formatting.GOLD)
                                 .append(Text.literal("Necesitas depositar la 'Orden de arresto' de Pi Didi para invocar a Jefri.")
                                         .formatted(Formatting.YELLOW)),
                         true
@@ -141,7 +141,7 @@ public class JefriMailboxBlock extends HorizontalFacingBlock {
                 serverWorld.spawnEntity(boss);
 
                 Text encounterMsg = Text.literal(player.getName().getString() + " se acaba de topar con " + boss.getName().getString())
-                        .formatted(Formatting.GOLD, Formatting.BOLD);
+                        .formatted(Formatting.GOLD);
                 serverWorld.getServer().getPlayerManager().broadcast(encounterMsg, false);
             }
         }

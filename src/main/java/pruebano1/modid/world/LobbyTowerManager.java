@@ -10,6 +10,7 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
@@ -42,7 +43,37 @@ public final class LobbyTowerManager {
 
     private static volatile BlockBox clientProtectedBox = null;
 
-    public record LobbyAnchor(int chunkX, int baseY, int chunkZ) {
+    public static final class LobbyAnchor {
+        private final int chunkX;
+        private final int baseY;
+        private final int chunkZ;
+        private final BlockBox protectedBox;
+
+        public LobbyAnchor(int chunkX, int baseY, int chunkZ) {
+            this.chunkX = chunkX;
+            this.baseY = baseY;
+            this.chunkZ = chunkZ;
+            int r = LobbyTowerPiece.SITE_RADIUS;
+            int cx = (chunkX << 4) + 8;
+            int cz = (chunkZ << 4) + 8;
+            this.protectedBox = new BlockBox(
+                    cx - r, baseY + LobbyTowerPiece.MIN_REL_Y, cz - r,
+                    cx + r, baseY + LobbyTowerPiece.MAX_REL_Y, cz + r
+            );
+        }
+
+        public int chunkX() {
+            return chunkX;
+        }
+
+        public int baseY() {
+            return baseY;
+        }
+
+        public int chunkZ() {
+            return chunkZ;
+        }
+
         public int centerX() {
             return (chunkX << 4) + 8;
         }
@@ -52,11 +83,7 @@ public final class LobbyTowerManager {
         }
 
         public BlockBox protectedBox() {
-            int r = LobbyTowerPiece.SITE_RADIUS;
-            return new BlockBox(
-                    centerX() - r, baseY + LobbyTowerPiece.MIN_REL_Y, centerZ() - r,
-                    centerX() + r, baseY + LobbyTowerPiece.MAX_REL_Y, centerZ() + r
-            );
+            return protectedBox;
         }
 
         /** Sobre el techo, tres bloques al sur del waystone central. */
@@ -66,6 +93,21 @@ public final class LobbyTowerManager {
 
         public BlockPos waystonePos() {
             return new BlockPos(centerX(), baseY + LobbyTowerPiece.ROOF_Y + 1, centerZ());
+        }
+
+        /** Flotando frente al spawn en la azotea del Lobby, a la altura de los ojos/pecho. */
+        public Vec3d pibbleHomePos() {
+            return new Vec3d(centerX() + 1.65D, baseY + LobbyTowerPiece.ROOF_Y + 2.15D, centerZ() + 1.45D);
+        }
+
+        /** Centro de la base del tótem Mural de Muertes en el costado oeste de la azotea mirando al Este. */
+        public BlockPos deathMuralPos() {
+            return new BlockPos(centerX() - 8, baseY + LobbyTowerPiece.ROOF_Y + 1, centerZ());
+        }
+
+        /** Cabeza del jugador #1 en muertes sobre el Podio despejado al lado sur del tótem. */
+        public BlockPos deathPodiumHeadPos() {
+            return new BlockPos(centerX() - 8, baseY + LobbyTowerPiece.ROOF_Y + 2, centerZ() + 3);
         }
     }
 
@@ -172,6 +214,7 @@ public final class LobbyTowerManager {
         }
 
         ensureCenterpiece(overworld, anchor);
+        PibbleManager.ensureLobbyPibble(overworld);
     }
 
     /** Waystone en el centro de la cima; sin el mod Waystones queda una magnetita decorativa. */
@@ -184,12 +227,22 @@ public final class LobbyTowerManager {
         if (!placed && overworld.getBlockState(pos).isAir()) {
             overworld.setBlockState(pos, Blocks.LODESTONE.getDefaultState());
         }
+
+        LobbyTowerWorldState state = LobbyTowerWorldState.get(overworld);
+        if (!state.isDeathMuralPlaced()
+                || state.getDeathMuralVersion() < LobbyTowerWorldState.CURRENT_DEATH_MURAL_VERSION) {
+            DeathMuralState.ensureMuralAndPodiumBlocks(overworld, anchor);
+            state.markDeathMuralPlaced(LobbyTowerWorldState.CURRENT_DEATH_MURAL_VERSION);
+        } else {
+            DeathMuralState.refreshLobbyMuralAndPodium(overworld);
+        }
     }
 
     public static void clearServerCaches(MinecraftServer server) {
         SERVER_ANCHORS.remove(server);
         GENERATED_CHUNKS_IN_SESSION.remove(server);
         DISABLED_SERVERS.remove(server);
+        PibbleManager.clearServerCaches();
     }
 
     public static void recordGeneratedChunk(MinecraftServer server, int chunkX, int chunkZ) {

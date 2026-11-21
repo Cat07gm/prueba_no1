@@ -271,6 +271,7 @@ public class WhiteHouseGuardEntity extends HostileEntity implements GeoEntity {
     public boolean canTarget(LivingEntity target) {
         if (target instanceof WhiteHouseGuardEntity
                 || target instanceof CharlieKirkEntity
+                || target instanceof DonaldTrumpEntity
                 || CharlieEpsteinSummonHelper.isEpsteinSummon(target)) {
             return false;
         }

@@ -2,6 +2,7 @@ package pruebano1.modid.mixin;
 
 import net.minecraft.client.render.Camera;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -9,10 +10,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.client.CharlieKirkCinematicController;
+import pruebano1.modid.world.CasinoPrankManager;
 
 /**
  * Permite mover la cámara libremente por los planos cinematográficos de La Casa Blanca
- * durante los primeros 43 segundos de la cinemática de entrada de Charlie Kirk.
+ * durante la entrada de Charlie Kirk y aplica el tambaleo visual del Shot de Yakult.
  */
 @Mixin(Camera.class)
 public abstract class CharlieCinematicCameraMixin {
@@ -25,6 +27,12 @@ public abstract class CharlieCinematicCameraMixin {
 
     @Shadow
     protected abstract void setPos(double x, double y, double z);
+
+    @Shadow
+    public abstract float getYaw();
+
+    @Shadow
+    public abstract float getPitch();
 
     @Inject(method = "update", at = @At("TAIL"))
     private void applyCharlieCinematicCamera(
@@ -42,6 +50,15 @@ public abstract class CharlieCinematicCameraMixin {
                 this.setPos(pose.x(), pose.y(), pose.z());
                 this.setRotation(pose.yaw(), pose.pitch());
             }
+            return;
+        }
+        int dizzyTicks = CasinoPrankManager.getClientYakultDizzyTicks();
+        if (dizzyTicks > 0 && focusedEntity != null) {
+            float time = (focusedEntity.age + tickDelta) * 0.16F;
+            float intensity = MathHelper.clamp(dizzyTicks / 60.0F, 0.0F, 1.0F);
+            float yawOffset = MathHelper.sin(time) * 7.5F * intensity;
+            float pitchOffset = MathHelper.cos(time * 1.35F) * 4.5F * intensity;
+            this.setRotation(this.getYaw() + yawOffset, MathHelper.clamp(this.getPitch() + pitchOffset, -89.0F, 89.0F));
         }
     }
 }

@@ -32,6 +32,7 @@ import net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitleS2CPacket;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -96,7 +97,8 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
     private static final int[] WEAPON_CIRCLE_BURST_TICKS = {22, 32, 42, 52};
 
     public static final int TELEKINESIS_DURATION_TICKS = 60;       // 3.0 segundos
-    private static final int ATTACK_COOLDOWN_TICKS = 120;          // ~6.0 segundos entre ataques especiales
+    private static final int PHASE1_ATTACK_COOLDOWN_TICKS = 75;    // 3.75 segundos entre ataques en Fase 1
+    private static final int PHASE2_ATTACK_COOLDOWN_TICKS = PHASE1_ATTACK_COOLDOWN_TICKS * 2; // Doble cooldown junto a Donald Trump
     private static final float CIRCLE_BULLET_DAMAGE = 8.0F;        // 4 corazones por bala
     private static final float CIRCLE_ROCKET_DIRECT_DAMAGE = 16.0F;// 8 corazones por impacto de bazooka
     private static final float CIRCLE_ROCKET_SPLASH_DAMAGE = 14.0F;// 7 corazones máx. en área (sin romper bloques)
@@ -164,7 +166,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
     private double waitingAnchorX = 0.0D;
     private double waitingAnchorZ = 0.0D;
     private int deathCinematicTicks = 0;
-    private int specialAttackCooldown = 50;
+    private int specialAttackCooldown = 35;
     private int lastSpecialAttackType = SPECIAL_TELEKINESIS_EPSTEIN;
     @Nullable
     private UUID telekinesisTargetUuid = null;
@@ -282,6 +284,8 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
                 .add(EntityAttributes.STEP_HEIGHT, 1.0D);
     }
 
+    private int scaledExtraPlayers = 0;
+
     @Override
     protected void initGoals() {
         // Jefe estacionario flotando en el aire: sin persecución ni ataques cuerpo a cuerpo
@@ -289,7 +293,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
         this.goalSelector.add(1, new LookAtEntityGoal(this, PlayerEntity.class, 48.0F));
 
         this.targetSelector.add(1, new RevengeGoal(this));
-        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true, BossScalingHelper::isValidCombatTarget));
     }
 
     /**
@@ -430,6 +434,10 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
             return;
         }
 
+        if (this.age % 20 == 0) {
+            this.scaledExtraPlayers = BossScalingHelper.updateBossScaling(world, this, 80.0D);
+        }
+
         // 3. TRANSICIÓN A SEGUNDA FASE AL BAJAR AL 50% DE VIDA
         if (!this.isPhase2() && this.getHealth() <= this.getMaxHealth() * 0.5F) {
             activatePhase2(world);
@@ -439,11 +447,10 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
         maintainAirborneAnchor();
 
         LivingEntity target = this.getTarget();
-        if (target == null || !target.isAlive() || target.isSpectator()
-                || (target instanceof PlayerEntity p && p.isCreative())) {
+        if (target == null || !BossScalingHelper.isValidCombatPlayer(target)) {
             this.setTarget(null);
-            PlayerEntity nearestPlayer = world.getClosestPlayer(this, 60.0D);
-            if (nearestPlayer != null && !nearestPlayer.isCreative() && !nearestPlayer.isSpectator()) {
+            PlayerEntity nearestPlayer = BossScalingHelper.findClosestValidPlayer(world, this, 60.0D);
+            if (nearestPlayer != null) {
                 this.setTarget(nearestPlayer);
                 target = nearestPlayer;
             } else {
@@ -520,7 +527,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
 
         if (ticks >= SPAWN_CINEMATIC_DURATION_TICKS) {
             this.dataTracker.set(SPAWN_CINEMATIC_TICKS, 0);
-            this.specialAttackCooldown = 50;
+            this.specialAttackCooldown = 35;
             this.frozenPlayerPoses.clear();
             releaseCinematicFrozenMobs(world, 240.0D);
 
@@ -589,6 +596,10 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
         }
     }
 
+    private int getCurrentAttackCooldownTicks() {
+        return this.isPhase2() ? PHASE2_ATTACK_COOLDOWN_TICKS : PHASE1_ATTACK_COOLDOWN_TICKS;
+    }
+
     private int chooseNextSpecialAttack(ServerWorld world) {
         List<ServerPlayerEntity> candidates = collectTelekinesisCandidates(world);
         boolean hasTelekinesisTarget = !candidates.isEmpty();
@@ -601,9 +612,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
 
     private List<ServerPlayerEntity> collectTelekinesisCandidates(ServerWorld world) {
         List<ServerPlayerEntity> eligible = world.getPlayers(p ->
-                p.isAlive()
-                        && !p.isSpectator()
-                        && !p.isCreative()
+                BossScalingHelper.isValidCombatPlayer(p)
                         && p.squaredDistanceTo(this) <= 56.0D * 56.0D
                         && !p.hasStatusEffect(ModEffects.EPSTEIN_EFFECT)
         );
@@ -611,9 +620,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
             return eligible;
         }
         return world.getPlayers(p ->
-                p.isAlive()
-                        && !p.isSpectator()
-                        && !p.isCreative()
+                BossScalingHelper.isValidCombatPlayer(p)
                         && p.squaredDistanceTo(this) <= 56.0D * 56.0D
         );
     }
@@ -663,13 +670,14 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
 
         if (ticks >= WEAPON_CIRCLE_DURATION_TICKS) {
             endSpecialAttack();
-            this.specialAttackCooldown = ATTACK_COOLDOWN_TICKS;
+            this.specialAttackCooldown = getCurrentAttackCooldownTicks();
         } else {
             this.dataTracker.set(SPECIAL_ATTACK_TICKS, ticks + 1);
         }
     }
 
     private void fireWeaponCircleGuns(ServerWorld world, float baseAngle, boolean phase2) {
+        float dmgMult = BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
         for (int slot = 0; slot < WEAPON_CIRCLE_COUNT; slot++) {
             if (isBazookaSlot(slot, phase2)) {
                 continue;
@@ -684,7 +692,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
             double my = this.getY() + 0.30D;
             double mz = this.getZ() + dirZ * muzzleRadius;
 
-            GuardBulletProjectileEntity bullet = new GuardBulletProjectileEntity(world, this, CIRCLE_BULLET_DAMAGE);
+            GuardBulletProjectileEntity bullet = new GuardBulletProjectileEntity(world, this, CIRCLE_BULLET_DAMAGE * dmgMult);
             bullet.setPosition(mx, my, mz);
             bullet.setVelocity(dirX, dirY, dirZ, 1.55F, 1.0F);
             world.spawnEntity(bullet);
@@ -701,6 +709,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
     }
 
     private void fireWeaponCircleBazookas(ServerWorld world, float baseAngle) {
+        float dmgMult = BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
         for (int slot = 0; slot < WEAPON_CIRCLE_COUNT; slot++) {
             if (!isBazookaSlot(slot, true)) {
                 continue;
@@ -716,7 +725,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
             double mz = this.getZ() + dirZ * muzzleRadius;
 
             GuardRocketProjectileEntity rocket = new GuardRocketProjectileEntity(
-                    world, this, CIRCLE_ROCKET_DIRECT_DAMAGE, CIRCLE_ROCKET_SPLASH_DAMAGE
+                    world, this, CIRCLE_ROCKET_DIRECT_DAMAGE * dmgMult, CIRCLE_ROCKET_SPLASH_DAMAGE * dmgMult
             );
             rocket.setPosition(mx, my, mz);
             rocket.setVelocity(dirX, dirY, dirZ, 1.15F, 0.5F);
@@ -762,9 +771,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
         int ticks = this.dataTracker.get(SPECIAL_ATTACK_TICKS);
         PlayerEntity rawVictim = this.telekinesisTargetUuid != null ? world.getPlayerByUuid(this.telekinesisTargetUuid) : null;
         if (!(rawVictim instanceof ServerPlayerEntity victim)
-                || !victim.isAlive()
-                || victim.isSpectator()
-                || victim.isCreative()) {
+                || !BossScalingHelper.isValidCombatPlayer(victim)) {
             endSpecialAttack();
             this.specialAttackCooldown = 60;
             return;
@@ -805,7 +812,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
         // Tick 60: soltar suavemente, activar aviso + sonido "Efecto jefri", aplicar Efecto Epstein y spawnear niños
         completeTelekinesisEpsteinEffect(world, victim);
         endSpecialAttack();
-        this.specialAttackCooldown = ATTACK_COOLDOWN_TICKS;
+        this.specialAttackCooldown = getCurrentAttackCooldownTicks();
     }
 
     private void spawnTelekinesisParticles(ServerWorld world, ServerPlayerEntity victim) {
@@ -851,7 +858,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
 
         ServerPlayNetworking.send(victim, new CharlieEpsteinPopupPayload(phase2));
 
-        int kidCount = phase2 ? 8 : 5;
+        int kidCount = (phase2 ? 8 : 5) + Math.min(3, this.scaledExtraPlayers);
         spawnEpsteinKidsForVictim(world, victim, kidCount);
     }
 
@@ -927,9 +934,12 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
     private void activatePhase2(ServerWorld world) {
         this.dataTracker.set(PHASE_2, true);
         this.setNoGravity(true);
+        this.specialAttackCooldown = Math.max(this.specialAttackCooldown, 95);
         this.triggerAnim("actionController", "phase2_transform");
         this.bossBar.setName(Text.translatable("entity.prueba_no1.charlie_kirk")
-                .append(Text.literal(" - Fase 2").formatted(Formatting.AQUA, Formatting.BOLD)));
+                .append(Text.literal(" - Fase 2").formatted(Formatting.AQUA)));
+
+        summonDonaldTrumpSubBoss(world);
 
         world.playSound(
                 null, this.getX(), this.getY(), this.getZ(),
@@ -945,16 +955,68 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
         for (ServerPlayerEntity player : nearbyPlayers) {
             player.networkHandler.sendPacket(new TitleFadeS2CPacket(5, 45, 10));
             player.networkHandler.sendPacket(new TitleS2CPacket(
-                    Text.literal("SEGUNDA FASE").formatted(Formatting.BLUE, Formatting.BOLD)
+                    Text.literal("SEGUNDA FASE").formatted(Formatting.BLUE)
             ));
             player.networkHandler.sendPacket(new SubtitleS2CPacket(
-                    Text.literal("Charlie Kirk desata su poder").formatted(Formatting.RED, Formatting.ITALIC)
+                    Text.literal("Charlie Kirk invoca a Donald Trump").formatted(Formatting.RED, Formatting.ITALIC)
             ));
+        }
+    }
+
+    private void summonDonaldTrumpSubBoss(ServerWorld world) {
+        if (hasLivingDonaldTrump(world)) {
+            return;
+        }
+        DonaldTrumpEntity trump = ModEntities.DONALD_TRUMP.create(world, SpawnReason.MOB_SUMMONED);
+        if (trump == null) {
+            return;
+        }
+        double spawnX = this.waitingAnchorX + 3.5D;
+        double spawnZ = this.waitingAnchorZ + 2.5D;
+        double spawnY = findInteriorFloorY(world, BlockPos.ofFloored(spawnX, this.anchorGroundY + 2.0D, spawnZ));
+        trump.refreshPositionAndAngles(spawnX, spawnY, spawnZ, this.getYaw(), 0.0F);
+        world.spawnEntity(trump);
+        trump.playSpawnIntro(this.getUuid());
+
+        world.spawnParticles(
+                ParticleTypes.FIREWORK,
+                spawnX, spawnY + 1.0D, spawnZ,
+                32, 0.8D, 0.8D, 0.8D, 0.14D
+        );
+        world.spawnParticles(
+                ParticleTypes.END_ROD,
+                spawnX, spawnY + 1.1D, spawnZ,
+                20, 0.6D, 0.7D, 0.6D, 0.06D
+        );
+        world.playSound(
+                null, spawnX, spawnY, spawnZ,
+                SoundEvents.ENTITY_EVOKER_PREPARE_SUMMON, SoundCategory.HOSTILE, 1.5F, 0.9F
+        );
+    }
+
+    private boolean hasLivingDonaldTrump(ServerWorld world) {
+        return !world.getEntitiesByClass(
+                DonaldTrumpEntity.class,
+                this.getBoundingBox().expand(120.0D),
+                DonaldTrumpEntity::isAlive
+        ).isEmpty();
+    }
+
+    private void discardSummonedDonaldTrump(ServerWorld world) {
+        for (DonaldTrumpEntity trump : world.getEntitiesByClass(
+                DonaldTrumpEntity.class,
+                this.getBoundingBox().expand(140.0D),
+                t -> t.isAlive() && this.getUuid().equals(t.getOwnerCharlieUuid())
+        )) {
+            trump.discard();
         }
     }
 
     @Override
     public boolean damage(ServerWorld world, DamageSource source, float amount) {
+        if (source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return super.damage(world, source, amount);
+        }
         if (this.isWaitingForPlayer() || this.isInAnyCinematic()) {
             return false;
         }
@@ -963,7 +1025,9 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
         if (attacker == null && source.getSource() instanceof ProjectileEntity projectile) {
             attacker = projectile.getOwner();
         }
-        if (attacker instanceof WhiteHouseGuardEntity || CharlieEpsteinSummonHelper.isEpsteinSummon(attacker)) {
+        if (attacker instanceof WhiteHouseGuardEntity
+                || attacker instanceof DonaldTrumpEntity
+                || CharlieEpsteinSummonHelper.isEpsteinSummon(attacker)) {
             return false;
         }
         if (attacker instanceof PlayerEntity player && player.hasStatusEffect(ModEffects.EPSTEIN_EFFECT)) {
@@ -974,9 +1038,24 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
             if (player instanceof ServerPlayerEntity serverPlayer) {
                 serverPlayer.networkHandler.sendPacket(new TitleFadeS2CPacket(2, 24, 8));
                 serverPlayer.networkHandler.sendPacket(new TitleS2CPacket(
-                        Text.literal("No puedes dañarlo we").formatted(Formatting.WHITE, Formatting.BOLD)
+                        Text.literal("No puedes dañarlo we").formatted(Formatting.WHITE)
                 ));
                 serverPlayer.networkHandler.sendPacket(new SubtitleS2CPacket(Text.empty()));
+            }
+            return false;
+        }
+
+        if (this.isPhase2() && this.getHealth() - amount <= 10.0F && hasLivingDonaldTrump(world)) {
+            this.setHealth(10.0F);
+            world.playSound(
+                    null, this.getX(), this.getY(), this.getZ(),
+                    SoundEvents.ITEM_SHIELD_BLOCK, SoundCategory.HOSTILE, 0.85F, 0.8F
+            );
+            if (attacker instanceof ServerPlayerEntity serverPlayer) {
+                serverPlayer.sendMessage(
+                        Text.literal("Derrota primero a Donald Trump para poder vencer a Charlie Kirk").formatted(Formatting.GOLD),
+                        true
+                );
             }
             return false;
         }
@@ -1065,8 +1144,9 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
                 ));
             }
 
-            this.dropStack(world, new ItemStack(ModItem.SCARLET_INGOT, 8 + this.random.nextInt(5)));
-            this.dropStack(world, new ItemStack(ModItem.TONY_COIN, 12 + this.random.nextInt(9)));
+            int extra = this.scaledExtraPlayers;
+            this.dropStack(world, new ItemStack(ModItem.SCARLET_INGOT, 8 + this.random.nextInt(5) + 4 * extra));
+            this.dropStack(world, new ItemStack(ModItem.TONY_COIN, 12 + this.random.nextInt(9) + 6 * extra));
             this.dropStack(world, new ItemStack(ModItem.LONTOTEM, 1));
             pruebano1.modid.world.DungeonProgressionState.recordBossDefeated(
                     world,
@@ -1202,7 +1282,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
             this.dataTracker.set(PHASE_2, phase2);
             if (phase2) {
                 this.bossBar.setName(Text.translatable("entity.prueba_no1.charlie_kirk")
-                        .append(Text.literal(" - Fase 2").formatted(Formatting.AQUA, Formatting.BOLD)));
+                        .append(Text.literal(" - Fase 2").formatted(Formatting.AQUA)));
             }
         }
         if (!this.isWaitingForPlayer() && !this.isDyingCinematic()) {
@@ -1217,7 +1297,12 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
     public void remove(RemovalReason reason) {
         if (this.getWorld() instanceof ServerWorld serverWorld) {
             CharlieEpsteinSummonHelper.discardAllEpsteinSummonsNear(serverWorld, this.getPos(), 140.0D);
+            releaseCinematicFrozenMobs(serverWorld, 140.0D);
+            if (reason == RemovalReason.KILLED || reason == RemovalReason.DISCARDED) {
+                discardSummonedDonaldTrump(serverWorld);
+            }
         }
+        this.bossBar.clearPlayers();
         super.remove(reason);
     }
 

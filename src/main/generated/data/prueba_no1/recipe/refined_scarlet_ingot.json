@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:netherite_ingot",
+    "prueba_no1:scarlet_ingot",
+    "prueba_no1:scarlet_ingot",
+    "prueba_no1:scarlet_ingot",
+    "prueba_no1:scarlet_ingot"
+  ],
+  "result": {
+    "count": 1,
+    "id": "prueba_no1:refined_scarlet_ingot"
+  }
+}

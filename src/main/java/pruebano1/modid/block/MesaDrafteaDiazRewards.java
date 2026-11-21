@@ -84,7 +84,11 @@ public final class MesaDrafteaDiazRewards {
             new Reward(Items.ENCHANTED_BOOK, 1, 1),
             new Reward(Items.SADDLE, 1, 1),
             new Reward(Items.NAME_TAG, 1, 1),
-            new Reward(Items.FIREWORK_ROCKET, 16, 1)
+            new Reward(Items.FIREWORK_ROCKET, 16, 1),
+            new Reward(ModItem.SHOT_DE_YAKULT, 2, 1),
+            new Reward(ModItem.TOKEN_FORNAIT, 2, 1),
+            new Reward(ModItem.ANEXADOR, 1, 1),
+            new Reward(ModItem.MEGAFONO, 1, 1)
     );
 
     public static final List<Reward> HIGH = List.of(

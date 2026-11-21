@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "prueba_no1:block/death_mural_front",
+    "front": "prueba_no1:block/death_mural_front",
+    "back": "prueba_no1:block/death_mural_back"
+  },
+  "elements": [
+    {
+      "name": "plaque",
+      "from": [0, 0, 11],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#front" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#back" },
+        "east":  { "uv": [11, 0, 16, 16], "texture": "#back" },
+        "west":  { "uv": [0, 0, 5, 16], "texture": "#back" },
+        "up":    { "uv": [0, 0, 16, 5], "texture": "#back" },
+        "down":  { "uv": [0, 11, 16, 16], "texture": "#back" }
+      }
+    }
+  ]
+}

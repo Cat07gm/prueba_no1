@@ -191,7 +191,7 @@ public class PalacioNacionalCustomEdits {
         PalacioNacionalStructure.PalaceAnchor anchor = PalacioNacionalStructure.getOrResolveUniqueAnchor(world);
         if (anchor == null) {
             player.sendMessage(
-                    Text.literal("❌ No se pudo resolver la ubicación de El Palacio Nacional.")
+                    Text.literal("No se pudo resolver la ubicación de El Palacio Nacional.")
                             .formatted(Formatting.RED),
                     false
             );
@@ -203,7 +203,7 @@ public class PalacioNacionalCustomEdits {
         if (Math.abs(playerChunkX - anchor.startChunkX()) > PalacioNacionalStructure.CHUNK_RADIUS + 2
                 || Math.abs(playerChunkZ - anchor.startChunkZ()) > PalacioNacionalStructure.CHUNK_RADIUS + 2) {
             player.sendMessage(
-                    Text.literal("❌ Debes estar dentro de El Palacio Nacional para guardar cambios.")
+                    Text.literal("Debes estar dentro de El Palacio Nacional para guardar cambios.")
                             .formatted(Formatting.RED),
                     false
             );

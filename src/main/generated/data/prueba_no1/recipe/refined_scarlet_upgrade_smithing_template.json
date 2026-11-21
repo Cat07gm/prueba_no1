@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": "prueba_no1:scarlet_ingot",
+    "N": "minecraft:netherrack",
+    "T": "prueba_no1:refined_scarlet_upgrade_smithing_template"
+  },
+  "pattern": [
+    "#T#",
+    "#N#",
+    "###"
+  ],
+  "result": {
+    "count": 2,
+    "id": "prueba_no1:refined_scarlet_upgrade_smithing_template"
+  }
+}

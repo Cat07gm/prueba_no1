@@ -25,6 +25,12 @@ public class ModArmorMaterials {
             Identifier.of(Prueba_no1.MOD_ID, "scarty")
     );
 
+    // Llave Visual para la armadura de Escarlata Refinada
+    public static final RegistryKey<EquipmentAsset> REFINED_SCARLET_ASSET_KEY = RegistryKey.of(
+            EquipmentAssetKeys.REGISTRY_KEY,
+            Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet")
+    );
+
     // 2. El Material Cerrado (Record)
     public static final ArmorMaterial SCARLET = new ArmorMaterial(
             33, // Multiplicador de durabilidad base
@@ -40,5 +46,22 @@ public class ModArmorMaterials {
             0.0F, // Resistencia al empuje
             ModToolMaterials.SCARLET_REPAIR, // Reutilizamos la etiqueta de reparación
             SCARLET_ASSET_KEY // Inyectamos la conexión visual
+    );
+
+    // Material Escarlata Refinada: superior a Escarlata y Netherita
+    public static final ArmorMaterial REFINED_SCARLET = new ArmorMaterial(
+            42, // Multiplicador de durabilidad base (Netherita = 37)
+            Util.make(new EnumMap<>(EquipmentType.class), map -> {
+                map.put(EquipmentType.BOOTS, 4);
+                map.put(EquipmentType.LEGGINGS, 7);
+                map.put(EquipmentType.CHESTPLATE, 9);
+                map.put(EquipmentType.HELMET, 4);
+            }), // 24 puntos de defensa totales
+            24, // Encantabilidad
+            SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
+            3.5F, // Dureza (Toughness) - Netherita = 3.0F
+            0.12F, // Resistencia al empuje por pieza (48% total)
+            ModToolMaterials.REFINED_SCARLET_REPAIR,
+            REFINED_SCARLET_ASSET_KEY
     );
 }

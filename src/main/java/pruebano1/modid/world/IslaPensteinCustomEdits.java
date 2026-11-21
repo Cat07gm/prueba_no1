@@ -209,7 +209,7 @@ public class IslaPensteinCustomEdits {
                 startChunk
         )) {
             player.sendMessage(
-                    Text.literal("❌ Debes estar dentro de la Isla Penstein para guardar los cambios.")
+                    Text.literal("Debes estar dentro de la Isla Penstein para guardar los cambios.")
                             .formatted(Formatting.RED),
                     false
             );
@@ -273,7 +273,7 @@ public class IslaPensteinCustomEdits {
         writeAllToDisk();
         final int finalSavedChests = savedChests;
         player.sendMessage(
-                Text.literal("📦 Se guardaron " + finalSavedChests + " cofres/contenedores con sus inventarios y botín exactos.")
+                Text.literal("Se guardaron " + finalSavedChests + " cofres/contenedores con sus inventarios y botín exactos.")
                         .formatted(Formatting.AQUA),
                 false
         );

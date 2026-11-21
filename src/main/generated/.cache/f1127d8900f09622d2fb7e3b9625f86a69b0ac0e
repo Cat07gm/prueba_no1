@@ -1,0 +1,14 @@
+// 1.21.4	-999999999-01-01T00:00:00	Lon Terry/Tags for minecraft:item
+12096a1a3e9be530ab993d9920ffbc214119763b data/minecraft/tags/item/axes.json
+ac1f1f66c8fcbd46ac1de67df78404ff3d969ff8 data/minecraft/tags/item/chest_armor.json
+1f0f43a7f575f9aa10f957cd427e06f3440405d2 data/minecraft/tags/item/enchantable/durability.json
+1f0f43a7f575f9aa10f957cd427e06f3440405d2 data/minecraft/tags/item/enchantable/equippable.json
+38823b50aab2d85444f6129990e67ee0ed94e949 data/minecraft/tags/item/foot_armor.json
+3a2dafdd7e2295eb235c1bcba54c7f4c41b3fd45 data/minecraft/tags/item/head_armor.json
+fd7df17b53862375e211fb95fe4d727966cc6b1a data/minecraft/tags/item/hoes.json
+88b7c5532f989fceaf569a1ab54e55b1c14919c4 data/minecraft/tags/item/leg_armor.json
+fdf39896cea704e8ca7272807cffdd42cdc11533 data/minecraft/tags/item/pickaxes.json
+3c0588c913f1d6151d090cc6080cc7cffa93fbd8 data/minecraft/tags/item/shovels.json
+0b00cf7b116a893806c506ad76b46888b7d48b13 data/minecraft/tags/item/swords.json
+76d4c5664f2e9858e2a2d98e9d63817c9a6f03a4 data/prueba_no1/tags/item/refined_scarlet_repair.json
+901b0c9871c20b5af44d4bc7e42d7d9139b7170d data/prueba_no1/tags/item/scarlet_repair.json

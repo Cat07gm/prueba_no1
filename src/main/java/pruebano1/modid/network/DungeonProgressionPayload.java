@@ -11,11 +11,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sincroniza del servidor a los clientes la lista global de dungeons cuyos jefes
- * ya han sido derrotados en el mundo actual, permitiendo actualizar dinámicamente
- * el Mapa de Progresión de Dungeons en la Enciclopedia.
+ * Sincroniza del servidor a los clientes el progreso global de dungeons completadas,
+ * etapas desbloqueadas por los NPCs, subjefes derrotados y entradas analizadas con la Lupa,
+ * actualizando dinámicamente el Mapa de Progresión y la Enciclopedia.
  */
-public record DungeonProgressionPayload(List<String> completedDungeonIds) implements CustomPayload {
+public record DungeonProgressionPayload(
+        List<String> completedDungeonIds,
+        List<String> briefedDungeonIds,
+        List<String> defeatedMiniBossIds,
+        List<String> discoveredEntryIds
+) implements CustomPayload {
 
     public static final CustomPayload.Id<DungeonProgressionPayload> ID = new CustomPayload.Id<>(
             Identifier.of(Prueba_no1.MOD_ID, "dungeon_progression")
@@ -24,6 +29,12 @@ public record DungeonProgressionPayload(List<String> completedDungeonIds) implem
     public static final PacketCodec<RegistryByteBuf, DungeonProgressionPayload> CODEC = PacketCodec.tuple(
             PacketCodecs.collection(ArrayList::new, PacketCodecs.STRING),
             DungeonProgressionPayload::completedDungeonIds,
+            PacketCodecs.collection(ArrayList::new, PacketCodecs.STRING),
+            DungeonProgressionPayload::briefedDungeonIds,
+            PacketCodecs.collection(ArrayList::new, PacketCodecs.STRING),
+            DungeonProgressionPayload::defeatedMiniBossIds,
+            PacketCodecs.collection(ArrayList::new, PacketCodecs.STRING),
+            DungeonProgressionPayload::discoveredEntryIds,
             DungeonProgressionPayload::new
     );
 

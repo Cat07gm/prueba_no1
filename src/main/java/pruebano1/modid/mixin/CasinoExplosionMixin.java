@@ -34,7 +34,7 @@ public abstract class CasinoExplosionMixin {
     @Inject(method = "getBlocksToDestroy", at = @At("RETURN"), cancellable = true)
     private void filterCasinoProtectedBlocks(CallbackInfoReturnable<List<BlockPos>> cir) {
         List<BlockPos> blocks = cir.getReturnValue();
-        if (blocks == null || blocks.isEmpty()) {
+        if (blocks == null || blocks.isEmpty() || this.world.getRegistryKey() != net.minecraft.world.World.OVERWORLD) {
             return;
         }
 

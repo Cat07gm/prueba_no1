@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " # ",
+    "#G#",
+    " S "
+  ],
+  "key": {
+    "#": "minecraft:gold_ingot",
+    "G": "minecraft:glass_pane",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "prueba_no1:lupa",
+    "count": 1
+  }
+}

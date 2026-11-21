@@ -5,7 +5,9 @@ import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
+import pruebano1.modid.block.DeathMuralBlockEntity;
 import pruebano1.modid.block.DrafteaBlockEntity;
+import pruebano1.modid.block.RuletaTodoONadaBlockEntity;
 
 public class ModBlockEntities {
 
@@ -14,6 +16,18 @@ public class ModBlockEntities {
             Registries.BLOCK_ENTITY_TYPE,
             Identifier.of(Prueba_no1.MOD_ID, "draftea"),
             FabricBlockEntityTypeBuilder.create(DrafteaBlockEntity::new, ModBlocks.DRAFTEA).build()
+    );
+
+    public static final BlockEntityType<RuletaTodoONadaBlockEntity> RULETA_TODO_O_NADA = Registry.register(
+            Registries.BLOCK_ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "ruleta_todo_o_nada"),
+            FabricBlockEntityTypeBuilder.create(RuletaTodoONadaBlockEntity::new, ModBlocks.RULETA_TODO_O_NADA).build()
+    );
+
+    public static final BlockEntityType<DeathMuralBlockEntity> DEATH_MURAL = Registry.register(
+            Registries.BLOCK_ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "death_mural"),
+            FabricBlockEntityTypeBuilder.create(DeathMuralBlockEntity::new, ModBlocks.DEATH_MURAL).build()
     );
 
     public static void registerModBlockEntities() {

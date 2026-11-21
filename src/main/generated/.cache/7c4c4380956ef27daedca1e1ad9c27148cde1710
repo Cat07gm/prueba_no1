@@ -1,0 +1,7 @@
+// 1.21.4	-999999999-01-01T00:00:00	Lon Terry/Tags for minecraft:block
+7ba07a2f3bd6f91c5d88ee0132f837ee62626821 data/minecraft/tags/block/dragon_immune.json
+6e8e3bf6dc4e590453553fbafce4996ccb4e0abd data/minecraft/tags/block/mineable/axe.json
+273772019227cb2b09d01c6a419b356ed8a2e118 data/minecraft/tags/block/mineable/pickaxe.json
+1b837bf336e819e48ad0a0ec76e2382af36b908a data/minecraft/tags/block/needs_diamond_tool.json
+1ee6642bfadf40143a1aabdb6c148913934c0961 data/minecraft/tags/block/needs_iron_tool.json
+7ba07a2f3bd6f91c5d88ee0132f837ee62626821 data/minecraft/tags/block/wither_immune.json

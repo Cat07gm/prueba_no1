@@ -25,6 +25,7 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 .add(ModBlocks.SCARLET_ORE)
                 .add(ModBlocks.DEEPSLATE_SCARLET_ORE)
                 .add(ModBlocks.SCARLET_BLOCK)
+                .add(ModBlocks.REFINED_SCARLET_BLOCK)
                 .add(ModBlocks.CASINO_LIGHT)
                 .add(ModBlocks.DRAFTEA_LIGHT)
                 .add(ModBlocks.CASINO_CHAIR)
@@ -48,6 +49,9 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 .add(ModBlocks.SCARLET_ORE)
                 .add(ModBlocks.DEEPSLATE_SCARLET_ORE)
                 .add(ModBlocks.SCARLET_BLOCK);
+
+        getOrCreateTagBuilder(BlockTags.NEEDS_DIAMOND_TOOL)
+                .add(ModBlocks.REFINED_SCARLET_BLOCK);
 
         // Bloques que el Wither y el Ender Dragon no pueden destruir (como la Bedrock)
         getOrCreateTagBuilder(BlockTags.WITHER_IMMUNE)

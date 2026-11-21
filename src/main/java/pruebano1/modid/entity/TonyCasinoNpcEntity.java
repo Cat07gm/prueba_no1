@@ -10,17 +10,25 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.world.DrafteaCasinoManager;
+import pruebano1.modid.world.NpcMissionBriefingHelper;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.util.GeckoLibUtil;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * Base común para los NPC pasivos temáticos de Tony en el casino "Draftea Tony Diaz".
@@ -29,6 +37,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public abstract class TonyCasinoNpcEntity extends PathAwareEntity implements GeoEntity {
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+    private final Map<UUID, Long> lastTalkTickByPlayer = new HashMap<>();
 
     @Nullable
     private Vec3d homePos;
@@ -39,6 +48,25 @@ public abstract class TonyCasinoNpcEntity extends PathAwareEntity implements Geo
         super(entityType, world);
         this.experiencePoints = 0;
         this.setPersistent();
+    }
+
+    @Override
+    protected ActionResult interactMob(PlayerEntity player, Hand hand) {
+        if (!this.isAlive() || (player.isSneaking() && player.isCreative())) {
+            return super.interactMob(player, hand);
+        }
+        if (this.getWorld().isClient()) {
+            return ActionResult.SUCCESS;
+        }
+        if (player instanceof ServerPlayerEntity serverPlayer) {
+            long now = this.getWorld().getTime();
+            Long prev = this.lastTalkTickByPlayer.get(player.getUuid());
+            if (prev == null || (now - prev) >= 80L) {
+                this.lastTalkTickByPlayer.put(player.getUuid(), now);
+                NpcMissionBriefingHelper.handleCasinoNpcTalk(this, serverPlayer);
+            }
+        }
+        return ActionResult.SUCCESS;
     }
 
     public static DefaultAttributeContainer.Builder createTonyNpcAttributes(boolean stationary) {

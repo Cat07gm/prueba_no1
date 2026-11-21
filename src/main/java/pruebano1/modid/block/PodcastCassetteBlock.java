@@ -82,7 +82,7 @@ public class PodcastCassetteBlock extends HorizontalFacingBlock {
             if (!activeBosses.isEmpty()) {
                 player.sendMessage(
                         Text.literal("José Torres ya ha sido invocado")
-                                .formatted(Formatting.RED, Formatting.BOLD),
+                                .formatted(Formatting.RED),
                         true
                 );
                 return ActionResult.SUCCESS;
@@ -95,7 +95,7 @@ public class PodcastCassetteBlock extends HorizontalFacingBlock {
                 world.playSound(null, pos, SoundEvents.BLOCK_DISPENSER_FAIL, SoundCategory.BLOCKS, 0.9F, 1.1F);
                 player.sendMessage(
                         Text.literal("Cassete de Podcast: ")
-                                .formatted(Formatting.GOLD, Formatting.BOLD)
+                                .formatted(Formatting.GOLD)
                                 .append(Text.literal("Necesitas usar el 'Acordeon de José Torres' para invocar a José Torres.")
                                         .formatted(Formatting.YELLOW)),
                         true
@@ -134,7 +134,7 @@ public class PodcastCassetteBlock extends HorizontalFacingBlock {
                 serverWorld.spawnEntity(boss);
 
                 Text encounterMsg = Text.literal(player.getName().getString() + " se acaba de topar con " + boss.getName().getString())
-                        .formatted(Formatting.GOLD, Formatting.BOLD);
+                        .formatted(Formatting.GOLD);
                 serverWorld.getServer().getPlayerManager().broadcast(encounterMsg, false);
             }
         }

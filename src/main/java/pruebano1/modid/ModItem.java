@@ -22,10 +22,17 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 import net.minecraft.util.Unit;
+import net.minecraft.text.Text;
 import pruebano1.modid.entity.ModEntities;
+import pruebano1.modid.item.AnexadorItem;
+import pruebano1.modid.item.MegafonoItem;
+import pruebano1.modid.item.RefinedScarletArmorItem;
+import pruebano1.modid.item.ShotDeYakultItem;
+import pruebano1.modid.item.TokenFornaitItem;
 
 import java.util.List;
 
@@ -75,6 +82,109 @@ public class ModItem {
             ModArmorMaterials.SCARLET,
             EquipmentType.BOOTS,
             new Item.Settings().registryKey(SCARLET_BOOTS_KEY)
+    );
+
+    // =========================================================================
+    // ESCARLATA REFINADA (Siguiente nivel tras Escarlata y Netherita)
+    // =========================================================================
+    public static final RegistryKey<Item> REFINED_SCARLET_INGOT_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet_ingot")
+    );
+    public static final Item REFINED_SCARLET_INGOT = new Item(
+            new Item.Settings()
+                    .registryKey(REFINED_SCARLET_INGOT_KEY)
+                    .rarity(Rarity.RARE)
+                    .fireproof()
+    );
+
+    public static final RegistryKey<Item> REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet_upgrade_smithing_template")
+    );
+    public static final Item REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE = new SmithingTemplateItem(
+            Text.translatable("item.prueba_no1.smithing_template.refined_scarlet_upgrade.applies_to").formatted(Formatting.BLUE),
+            Text.translatable("item.prueba_no1.smithing_template.refined_scarlet_upgrade.ingredients").formatted(Formatting.BLUE),
+            Text.translatable("item.prueba_no1.smithing_template.refined_scarlet_upgrade.base_slot_description"),
+            Text.translatable("item.prueba_no1.smithing_template.refined_scarlet_upgrade.additions_slot_description"),
+            List.of(
+                    Identifier.ofVanilla("container/slot/helmet"),
+                    Identifier.ofVanilla("container/slot/sword"),
+                    Identifier.ofVanilla("container/slot/chestplate"),
+                    Identifier.ofVanilla("container/slot/pickaxe"),
+                    Identifier.ofVanilla("container/slot/leggings"),
+                    Identifier.ofVanilla("container/slot/axe"),
+                    Identifier.ofVanilla("container/slot/boots"),
+                    Identifier.ofVanilla("container/slot/hoe"),
+                    Identifier.ofVanilla("container/slot/shovel")
+            ),
+            List.of(Identifier.ofVanilla("container/slot/ingot")),
+            new Item.Settings()
+                    .registryKey(REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE_KEY)
+                    .rarity(Rarity.EPIC)
+                    .fireproof()
+    );
+
+    public static final RegistryKey<Item> REFINED_SCARLET_SWORD_KEY = RegistryKey.of(
+            RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet_sword"));
+    public static final RegistryKey<Item> REFINED_SCARLET_PICKAXE_KEY = RegistryKey.of(
+            RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet_pickaxe"));
+    public static final RegistryKey<Item> REFINED_SCARLET_AXE_KEY = RegistryKey.of(
+            RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet_axe"));
+    public static final RegistryKey<Item> REFINED_SCARLET_SHOVEL_KEY = RegistryKey.of(
+            RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet_shovel"));
+    public static final RegistryKey<Item> REFINED_SCARLET_HOE_KEY = RegistryKey.of(
+            RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet_hoe"));
+
+    public static final Item REFINED_SCARLET_SWORD = new SwordItem(
+            ModToolMaterials.REFINED_SCARLET, 3, -2.4F,
+            new Item.Settings().registryKey(REFINED_SCARLET_SWORD_KEY).rarity(Rarity.RARE).fireproof()
+    );
+    public static final Item REFINED_SCARLET_PICKAXE = new PickaxeItem(
+            ModToolMaterials.REFINED_SCARLET, 1, -2.8F,
+            new Item.Settings().registryKey(REFINED_SCARLET_PICKAXE_KEY).rarity(Rarity.RARE).fireproof()
+    );
+    public static final Item REFINED_SCARLET_AXE = new AxeItem(
+            ModToolMaterials.REFINED_SCARLET, 5.0F, -3.0F,
+            new Item.Settings().registryKey(REFINED_SCARLET_AXE_KEY).rarity(Rarity.RARE).fireproof()
+    );
+    public static final Item REFINED_SCARLET_SHOVEL = new ShovelItem(
+            ModToolMaterials.REFINED_SCARLET, 1.5F, -3.0F,
+            new Item.Settings().registryKey(REFINED_SCARLET_SHOVEL_KEY).rarity(Rarity.RARE).fireproof()
+    );
+    public static final Item REFINED_SCARLET_HOE = new HoeItem(
+            ModToolMaterials.REFINED_SCARLET, -5.0F, 0.0F,
+            new Item.Settings().registryKey(REFINED_SCARLET_HOE_KEY).rarity(Rarity.RARE).fireproof()
+    );
+
+    public static final RegistryKey<Item> REFINED_SCARLET_HELMET_KEY = RegistryKey.of(
+            RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet_helmet"));
+    public static final RegistryKey<Item> REFINED_SCARLET_CHESTPLATE_KEY = RegistryKey.of(
+            RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet_chestplate"));
+    public static final RegistryKey<Item> REFINED_SCARLET_LEGGINGS_KEY = RegistryKey.of(
+            RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet_leggings"));
+    public static final RegistryKey<Item> REFINED_SCARLET_BOOTS_KEY = RegistryKey.of(
+            RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet_boots"));
+
+    public static final Item REFINED_SCARLET_HELMET = new RefinedScarletArmorItem(
+            ModArmorMaterials.REFINED_SCARLET,
+            EquipmentType.HELMET,
+            new Item.Settings().registryKey(REFINED_SCARLET_HELMET_KEY).rarity(Rarity.RARE).fireproof()
+    );
+    public static final Item REFINED_SCARLET_CHESTPLATE = new RefinedScarletArmorItem(
+            ModArmorMaterials.REFINED_SCARLET,
+            EquipmentType.CHESTPLATE,
+            new Item.Settings().registryKey(REFINED_SCARLET_CHESTPLATE_KEY).rarity(Rarity.RARE).fireproof()
+    );
+    public static final Item REFINED_SCARLET_LEGGINGS = new RefinedScarletArmorItem(
+            ModArmorMaterials.REFINED_SCARLET,
+            EquipmentType.LEGGINGS,
+            new Item.Settings().registryKey(REFINED_SCARLET_LEGGINGS_KEY).rarity(Rarity.RARE).fireproof()
+    );
+    public static final Item REFINED_SCARLET_BOOTS = new RefinedScarletArmorItem(
+            ModArmorMaterials.REFINED_SCARLET,
+            EquipmentType.BOOTS,
+            new Item.Settings().registryKey(REFINED_SCARLET_BOOTS_KEY).rarity(Rarity.RARE).fireproof()
     );
 
     //SCARTY (Scarlet + Elytra): Llave y Creación
@@ -484,6 +594,35 @@ public class ModItem {
             new Item.Settings().registryKey(TOALLA_KOTEX_KEY)
     );
 
+    // HUEVO GENERADOR DE PIBBLE (Primer Aliado / Guía en el Lobby)
+    public static final RegistryKey<Item> PIBBLE_SPAWN_EGG_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "pibble_spawn_egg")
+    );
+    public static final Item PIBBLE_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.PIBBLE,
+            new Item.Settings().registryKey(PIBBLE_SPAWN_EGG_KEY)
+    );
+
+    // HUEVO GENERADOR DE DONALD TRUMP (Subjefe de La Casa Blanca)
+    public static final RegistryKey<Item> DONALD_TRUMP_SPAWN_EGG_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "donald_trump_spawn_egg")
+    );
+    public static final Item DONALD_TRUMP_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.DONALD_TRUMP,
+            new Item.Settings().registryKey(DONALD_TRUMP_SPAWN_EGG_KEY)
+    );
+
+    // LUPA DE INVESTIGACIÓN PARA DESCUBRIMIENTO ANTICIPADO EN ENCICLOPEDIA
+    public static final RegistryKey<Item> LUPA_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "lupa")
+    );
+    public static final Item LUPA = new LupaItem(
+            new Item.Settings().registryKey(LUPA_KEY).maxCount(1).rarity(Rarity.UNCOMMON)
+    );
+
     //BOLA DE HIELO (Proyectil de José Torres / Jhoseph towers en "La Bola de Hielo Ráfaga" y arrojadizo por el jugador)
     public static final RegistryKey<Item> ICE_BALL_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
@@ -494,6 +633,39 @@ public class ModItem {
                     .registryKey(ICE_BALL_KEY)
                     .maxCount(16)
                     .rarity(Rarity.UNCOMMON)
+    );
+
+    // OBJETOS DE TROLEO LIGERO DEL CASINO DRAFTEA
+    public static final RegistryKey<Item> SHOT_DE_YAKULT_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "shot_de_yakult")
+    );
+    public static final Item SHOT_DE_YAKULT = new ShotDeYakultItem(
+            new Item.Settings().registryKey(SHOT_DE_YAKULT_KEY).maxCount(16).rarity(Rarity.UNCOMMON)
+    );
+
+    public static final RegistryKey<Item> ANEXADOR_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "anexador")
+    );
+    public static final Item ANEXADOR = new AnexadorItem(
+            new Item.Settings().registryKey(ANEXADOR_KEY).maxCount(8).rarity(Rarity.RARE)
+    );
+
+    public static final RegistryKey<Item> TOKEN_FORNAIT_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "token_fornait")
+    );
+    public static final Item TOKEN_FORNAIT = new TokenFornaitItem(
+            new Item.Settings().registryKey(TOKEN_FORNAIT_KEY).maxCount(16).rarity(Rarity.UNCOMMON)
+    );
+
+    public static final RegistryKey<Item> MEGAFONO_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "megafono")
+    );
+    public static final Item MEGAFONO = new MegafonoItem(
+            new Item.Settings().registryKey(MEGAFONO_KEY).maxCount(1).maxDamage(3).rarity(Rarity.UNCOMMON)
     );
 
     //Método ayudante de registro
@@ -517,6 +689,19 @@ public class ModItem {
         registerItem(SCARLET_CHESTPLATE_KEY, SCARLET_CHESTPLATE);
         registerItem(SCARLET_LEGGINGS_KEY, SCARLET_LEGGINGS);
         registerItem(SCARLET_BOOTS_KEY, SCARLET_BOOTS);
+
+        // Escarlata Refinada (Lingote, Plantilla, Herramientas y Armadura)
+        registerItem(REFINED_SCARLET_INGOT_KEY, REFINED_SCARLET_INGOT);
+        registerItem(REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE_KEY, REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE);
+        registerItem(REFINED_SCARLET_SWORD_KEY, REFINED_SCARLET_SWORD);
+        registerItem(REFINED_SCARLET_PICKAXE_KEY, REFINED_SCARLET_PICKAXE);
+        registerItem(REFINED_SCARLET_AXE_KEY, REFINED_SCARLET_AXE);
+        registerItem(REFINED_SCARLET_SHOVEL_KEY, REFINED_SCARLET_SHOVEL);
+        registerItem(REFINED_SCARLET_HOE_KEY, REFINED_SCARLET_HOE);
+        registerItem(REFINED_SCARLET_HELMET_KEY, REFINED_SCARLET_HELMET);
+        registerItem(REFINED_SCARLET_CHESTPLATE_KEY, REFINED_SCARLET_CHESTPLATE);
+        registerItem(REFINED_SCARLET_LEGGINGS_KEY, REFINED_SCARLET_LEGGINGS);
+        registerItem(REFINED_SCARLET_BOOTS_KEY, REFINED_SCARLET_BOOTS);
 
         //Registrar Scarty (Elytra Scarlet)
         registerItem(SCARTY_KEY, SCARTY);
@@ -548,6 +733,7 @@ public class ModItem {
         registerItem(TONY_FASE2_SPAWN_EGG_KEY, TONY_FASE2_SPAWN_EGG);
         registerItem(TONY_FASE3_SPAWN_EGG_KEY, TONY_FASE3_SPAWN_EGG);
         registerItem(CHARLIE_KIRK_SPAWN_EGG_KEY, CHARLIE_KIRK_SPAWN_EGG);
+        registerItem(DONALD_TRUMP_SPAWN_EGG_KEY, DONALD_TRUMP_SPAWN_EGG);
         registerItem(GUARD_BULLET_KEY, GUARD_BULLET);
         registerItem(GUARD_ROCKET_KEY, GUARD_ROCKET);
         registerItem(WHITE_HOUSE_GUARD_PISTOL_SPAWN_EGG_KEY, WHITE_HOUSE_GUARD_PISTOL_SPAWN_EGG);
@@ -555,10 +741,18 @@ public class ModItem {
         registerItem(WHITE_HOUSE_GUARD_BAZOOKA_SPAWN_EGG_KEY, WHITE_HOUSE_GUARD_BAZOOKA_SPAWN_EGG);
         registerItem(TOALLA_KOTEX_KEY, TOALLA_KOTEX);
         registerItem(ICE_BALL_KEY, ICE_BALL);
+        registerItem(LUPA_KEY, LUPA);
+        registerItem(PIBBLE_SPAWN_EGG_KEY, PIBBLE_SPAWN_EGG);
+        registerItem(SHOT_DE_YAKULT_KEY, SHOT_DE_YAKULT);
+        registerItem(ANEXADOR_KEY, ANEXADOR);
+        registerItem(TOKEN_FORNAIT_KEY, TOKEN_FORNAIT);
+        registerItem(MEGAFONO_KEY, MEGAFONO);
 
         //Pestaña Ingredientes
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> {
             entries.add(SCARLET_INGOT);
+            entries.add(REFINED_SCARLET_INGOT);
+            entries.add(REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE);
             entries.add(ARREST_WARRANT);
             entries.add(GUN_PERMIT);
             entries.add(JOSE_TORRES_ACCORDION);
@@ -569,13 +763,16 @@ public class ModItem {
         //Pestaña Comida y Bebida
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.FOOD_AND_DRINK).register(entries -> {
             entries.add(BANANA);
+            entries.add(SHOT_DE_YAKULT);
         });
 
         //Pestaña Huevos Generadores (Spawn Eggs)
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.SPAWN_EGGS).register(entries -> {
+            entries.add(PIBBLE_SPAWN_EGG);
             entries.add(JEFRI_PENSTEIN_SPAWN_EGG);
             entries.add(JOSE_TORRES_SPAWN_EGG);
             entries.add(CHARLIE_KIRK_SPAWN_EGG);
+            entries.add(DONALD_TRUMP_SPAWN_EGG);
             entries.add(WHITE_HOUSE_GUARD_PISTOL_SPAWN_EGG);
             entries.add(WHITE_HOUSE_GUARD_RIFLE_SPAWN_EGG);
             entries.add(WHITE_HOUSE_GUARD_BAZOOKA_SPAWN_EGG);
@@ -592,10 +789,15 @@ public class ModItem {
         //Pestaña Combate
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries -> {
             entries.add(SCARLET_SWORD);
+            entries.add(REFINED_SCARLET_SWORD);
             entries.add(SCARLET_HELMET);
             entries.add(SCARLET_CHESTPLATE);
             entries.add(SCARLET_LEGGINGS);
             entries.add(SCARLET_BOOTS);
+            entries.add(REFINED_SCARLET_HELMET);
+            entries.add(REFINED_SCARLET_CHESTPLATE);
+            entries.add(REFINED_SCARLET_LEGGINGS);
+            entries.add(REFINED_SCARLET_BOOTS);
             entries.add(SCARTY);
             entries.add(NAZITOTEM);
             entries.add(ISRATOTEM);
@@ -610,6 +812,14 @@ public class ModItem {
             entries.add(SCARLET_AXE);
             entries.add(SCARLET_SHOVEL);
             entries.add(SCARLET_HOE);
+            entries.add(REFINED_SCARLET_PICKAXE);
+            entries.add(REFINED_SCARLET_AXE);
+            entries.add(REFINED_SCARLET_SHOVEL);
+            entries.add(REFINED_SCARLET_HOE);
+            entries.add(LUPA);
+            entries.add(MEGAFONO);
+            entries.add(ANEXADOR);
+            entries.add(TOKEN_FORNAIT);
             entries.add(SCARTY);
             entries.add(SCARLET_BRACELET);
             entries.add(GOLDEN_SCARLET_BRACELET);

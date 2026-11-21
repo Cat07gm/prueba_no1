@@ -23,6 +23,7 @@ public class ModLootTableProvider extends FabricBlockLootTableProvider {
         addDrop(ModBlocks.SCARLET_ORE);
         addDrop(ModBlocks.DEEPSLATE_SCARLET_ORE);
         addDrop(ModBlocks.SCARLET_BLOCK);
+        addDrop(ModBlocks.REFINED_SCARLET_BLOCK);
 
         // NOTA: Si en el futuro creas un mineral en bruto (ej. RAW_SCARLET) que funcione con Fortuna y Toque Sedoso,
         // simplemente usarías:

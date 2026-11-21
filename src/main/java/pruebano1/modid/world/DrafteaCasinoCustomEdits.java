@@ -223,7 +223,7 @@ public final class DrafteaCasinoCustomEdits {
         ServerWorld world = player.getServerWorld();
         if (world.getRegistryKey() != World.OVERWORLD) {
             player.sendMessage(
-                    Text.literal("❌ Debes estar en el Overworld dentro del casino para guardar cambios.")
+                    Text.literal("Debes estar en el Overworld dentro del casino para guardar cambios.")
                             .formatted(Formatting.RED),
                     false
             );
@@ -233,7 +233,7 @@ public final class DrafteaCasinoCustomEdits {
         DrafteaCasinoManager.CasinoAnchor anchor = DrafteaCasinoManager.getAnchor(world.getServer());
         if (anchor == null) {
             player.sendMessage(
-                    Text.literal("❌ No hay un casino registrado en este mundo.")
+                    Text.literal("No hay un casino registrado en este mundo.")
                             .formatted(Formatting.RED),
                     false
             );
@@ -245,7 +245,7 @@ public final class DrafteaCasinoCustomEdits {
                 + (playerPos.getZ() - anchor.centerZ()) * (playerPos.getZ() - anchor.centerZ());
         if (distSq > 140 * 140) {
             player.sendMessage(
-                    Text.literal("❌ Acércate al casino Draftea Tony Diaz (en " + anchor.centerX() + ", " + anchor.baseY() + ", " + anchor.centerZ() + ") para guardar los cambios.")
+                    Text.literal("Acércate al casino Draftea Tony Diaz (en " + anchor.centerX() + ", " + anchor.baseY() + ", " + anchor.centerZ() + ") para guardar los cambios.")
                             .formatted(Formatting.RED),
                     false
             );
@@ -303,7 +303,7 @@ public final class DrafteaCasinoCustomEdits {
 
         writeAllToDisk();
         player.sendMessage(
-                Text.literal("🎰 Se guardaron " + savedChunks + " chunks y " + savedBlockEntities + " elementos especiales (Drafteas, carteles, cofres) del casino.")
+                Text.literal("Se guardaron " + savedChunks + " chunks y " + savedBlockEntities + " elementos especiales (Drafteas, carteles, cofres) del casino.")
                         .formatted(Formatting.AQUA),
                 false
         );

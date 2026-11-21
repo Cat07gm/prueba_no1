@@ -21,22 +21,24 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
 
     @Override
     protected void configure(RegistryWrapper.WrapperLookup wrapperLookup) {
-        // Tag personalizado para reparar herramientas y armaduras Scarlet en el yunque
+        // Tag personalizado para reparar herramientas y armaduras Scarlet y Escarlata Refinada en el yunque
         getOrCreateTagBuilder(ModToolMaterials.SCARLET_REPAIR)
                 .add(ModItem.SCARLET_INGOT);
+        getOrCreateTagBuilder(ModToolMaterials.REFINED_SCARLET_REPAIR)
+                .add(ModItem.REFINED_SCARLET_INGOT);
 
         // Tags de herramientas (necesarios en 1.21+ para que reciban sus encantamientos correspondientes)
-        getOrCreateTagBuilder(ItemTags.SWORDS).add(ModItem.SCARLET_SWORD);
-        getOrCreateTagBuilder(ItemTags.PICKAXES).add(ModItem.SCARLET_PICKAXE);
-        getOrCreateTagBuilder(ItemTags.AXES).add(ModItem.SCARLET_AXE);
-        getOrCreateTagBuilder(ItemTags.SHOVELS).add(ModItem.SCARLET_SHOVEL);
-        getOrCreateTagBuilder(ItemTags.HOES).add(ModItem.SCARLET_HOE);
+        getOrCreateTagBuilder(ItemTags.SWORDS).add(ModItem.SCARLET_SWORD).add(ModItem.REFINED_SCARLET_SWORD);
+        getOrCreateTagBuilder(ItemTags.PICKAXES).add(ModItem.SCARLET_PICKAXE).add(ModItem.REFINED_SCARLET_PICKAXE);
+        getOrCreateTagBuilder(ItemTags.AXES).add(ModItem.SCARLET_AXE).add(ModItem.REFINED_SCARLET_AXE);
+        getOrCreateTagBuilder(ItemTags.SHOVELS).add(ModItem.SCARLET_SHOVEL).add(ModItem.REFINED_SCARLET_SHOVEL);
+        getOrCreateTagBuilder(ItemTags.HOES).add(ModItem.SCARLET_HOE).add(ModItem.REFINED_SCARLET_HOE);
 
         // Tags de armaduras (necesarios para encantamientos como Protección, Caída de Pluma, etc.)
-        getOrCreateTagBuilder(ItemTags.HEAD_ARMOR).add(ModItem.SCARLET_HELMET);
-        getOrCreateTagBuilder(ItemTags.CHEST_ARMOR).add(ModItem.SCARLET_CHESTPLATE).add(ModItem.SCARTY);
-        getOrCreateTagBuilder(ItemTags.LEG_ARMOR).add(ModItem.SCARLET_LEGGINGS);
-        getOrCreateTagBuilder(ItemTags.FOOT_ARMOR).add(ModItem.SCARLET_BOOTS);
+        getOrCreateTagBuilder(ItemTags.HEAD_ARMOR).add(ModItem.SCARLET_HELMET).add(ModItem.REFINED_SCARLET_HELMET);
+        getOrCreateTagBuilder(ItemTags.CHEST_ARMOR).add(ModItem.SCARLET_CHESTPLATE).add(ModItem.REFINED_SCARLET_CHESTPLATE).add(ModItem.SCARTY);
+        getOrCreateTagBuilder(ItemTags.LEG_ARMOR).add(ModItem.SCARLET_LEGGINGS).add(ModItem.REFINED_SCARLET_LEGGINGS);
+        getOrCreateTagBuilder(ItemTags.FOOT_ARMOR).add(ModItem.SCARLET_BOOTS).add(ModItem.REFINED_SCARLET_BOOTS);
         getOrCreateTagBuilder(ItemTags.DURABILITY_ENCHANTABLE).add(ModItem.SCARTY);
         getOrCreateTagBuilder(ItemTags.EQUIPPABLE_ENCHANTABLE).add(ModItem.SCARTY);
     }

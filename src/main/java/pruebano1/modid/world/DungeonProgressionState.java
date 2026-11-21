@@ -20,25 +20,121 @@ import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.network.DungeonProgressionPayload;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
- * Estado persistente global del mundo que registra qué dungeons han sido conquistadas.
- * Orden oficial de progresión:
- *   1. Isla Penstein (Jefri Penstein)
- *   2. Casa de José Torres (José Torres / Jhoseph towers)
- *   3. La Casa Blanca (Charlie Kirk)
- *   4. El Palacio Nacional (Jefe Final del Palacio Nacional)
- *   5+. Futuras dungeons por desarrollar
- *
- * Basta con que UN solo jugador derrote al jefe de una dungeon para que quede registrada
- * globalmente y ningún jugador vuelva a recibir la advertencia al entrar a la siguiente.
+ * Estado persistente global del mundo que registra qué dungeons han sido conquistadas,
+ * qué etapas fueron desbloqueadas por misión de NPC, qué subjefes cayeron y qué entradas
+ * específicas de la Enciclopedia han sido analizadas con la Lupa.
  */
 public class DungeonProgressionState extends PersistentState {
 
     private static final String STATE_KEY = Prueba_no1.MOD_ID + "_dungeon_progression";
+
+    public static final List<String> DISCOVERABLE_ENTITY_IDS = List.of(
+            "entity_pibble",
+            "entity_jefri_penstein",
+            "entity_jose_torres",
+            "entity_charlie_kirk",
+            "entity_donald_trump",
+            "entity_white_house_guard_pistol",
+            "entity_white_house_guard_rifle",
+            "entity_white_house_guard_bazooka",
+            "entity_pi_didi",
+            "entity_yostin_biber",
+            "entity_vitor_jugo",
+            "entity_fer_ovilla",
+            "entity_valentina_prieta",
+            "entity_tony_fase1",
+            "entity_tony_fase2",
+            "entity_tony_fase3"
+    );
+
+    public static final List<String> ALL_DISCOVERABLE_ENTRY_IDS = List.of(
+            "lupa",
+            "scarlet_ingot",
+            "scarlet_ore",
+            "deepslate_scarlet_ore",
+            "scarlet_block",
+            "scarlet_sword",
+            "scarlet_pickaxe",
+            "scarlet_axe",
+            "scarlet_shovel",
+            "scarlet_hoe",
+            "scarlet_helmet",
+            "scarlet_chestplate",
+            "scarlet_leggings",
+            "scarlet_boots",
+            "scarty",
+            "refined_scarlet_ingot",
+            "refined_scarlet_block",
+            "refined_scarlet_upgrade_smithing_template",
+            "refined_scarlet_sword",
+            "refined_scarlet_pickaxe",
+            "refined_scarlet_axe",
+            "refined_scarlet_shovel",
+            "refined_scarlet_hoe",
+            "refined_scarlet_helmet",
+            "refined_scarlet_chestplate",
+            "refined_scarlet_leggings",
+            "refined_scarlet_boots",
+            "scarlet_bracelet",
+            "golden_scarlet_bracelet",
+            "nazitotem",
+            "isratotem",
+            "lontotem",
+            "jefri_mailbox",
+            "white_house_mailbox",
+            "podcast_cassette",
+            "draftea",
+            "draftea_light",
+            "casino_light",
+            "casino_chair",
+            "banana",
+            "arrest_warrant",
+            "gun_permit",
+            "jose_torres_accordion",
+            "toalla_kotex",
+            "ice_ball",
+            "marijuana",
+            "tony_coin",
+            "shot_de_yakult",
+            "anexador",
+            "token_fornait",
+            "megafono",
+            "ruleta_todo_o_nada",
+            "death_mural",
+            "isla_penstein",
+            "draftea_tony_diaz",
+            "casa_jose_torres",
+            "casa_blanca",
+            "palacio_nacional",
+            "entity_pibble",
+            "entity_jefri_penstein",
+            "entity_jose_torres",
+            "entity_charlie_kirk",
+            "entity_donald_trump",
+            "entity_white_house_guard_pistol",
+            "entity_white_house_guard_rifle",
+            "entity_white_house_guard_bazooka",
+            "entity_pi_didi",
+            "entity_yostin_biber",
+            "entity_vitor_jugo",
+            "entity_fer_ovilla",
+            "entity_valentina_prieta",
+            "entity_tony_fase1",
+            "entity_tony_fase2",
+            "entity_tony_fase3"
+    );
+
+    public static final Set<String> ALL_DISCOVERABLE_ENTRY_SET = Set.copyOf(ALL_DISCOVERABLE_ENTRY_IDS);
 
     public enum DungeonStage {
         ISLA_PENSTEIN("isla_penstein", "Isla Penstein", "Jefri Penstein"),
@@ -75,6 +171,12 @@ public class DungeonProgressionState extends PersistentState {
         }
 
         @Nullable
+        public DungeonStage next() {
+            int idx = this.ordinal() + 1;
+            return idx < values().length ? values()[idx] : null;
+        }
+
+        @Nullable
         public static DungeonStage byId(String id) {
             for (DungeonStage stage : values()) {
                 if (stage.id.equalsIgnoreCase(id)) {
@@ -86,6 +188,10 @@ public class DungeonProgressionState extends PersistentState {
     }
 
     private final Set<DungeonStage> completedDungeons = EnumSet.noneOf(DungeonStage.class);
+    private final Set<DungeonStage> briefedDungeons = EnumSet.noneOf(DungeonStage.class);
+    private final Set<String> defeatedMiniBosses = new HashSet<>();
+    private final Set<String> discoveredEntries = new HashSet<>();
+    private final Map<UUID, Set<String>> playerDiscoveredEntries = new HashMap<>();
 
     public static final Type<DungeonProgressionState> TYPE = new Type<>(
             DungeonProgressionState::new,
@@ -96,6 +202,59 @@ public class DungeonProgressionState extends PersistentState {
     public DungeonProgressionState() {
     }
 
+    @Nullable
+    public static String bossEntryIdForStage(@Nullable DungeonStage stage) {
+        if (stage == null) {
+            return null;
+        }
+        return switch (stage) {
+            case ISLA_PENSTEIN -> "entity_jefri_penstein";
+            case CASA_JOSE_TORRES -> "entity_jose_torres";
+            case CASA_BLANCA -> "entity_charlie_kirk";
+            case PALACIO_NACIONAL -> null;
+        };
+    }
+
+    public static List<String> entitiesForStage(@Nullable DungeonStage stage) {
+        if (stage == null) {
+            return List.of();
+        }
+        return switch (stage) {
+            case ISLA_PENSTEIN -> List.of(
+                    "entity_jefri_penstein",
+                    "entity_pi_didi",
+                    "entity_yostin_biber",
+                    "entity_vitor_jugo",
+                    "entity_fer_ovilla",
+                    "entity_valentina_prieta"
+            );
+            case CASA_JOSE_TORRES -> List.of(
+                    "entity_jose_torres"
+            );
+            case CASA_BLANCA -> List.of(
+                    "entity_charlie_kirk",
+                    "entity_donald_trump",
+                    "entity_white_house_guard_pistol",
+                    "entity_white_house_guard_rifle",
+                    "entity_white_house_guard_bazooka"
+            );
+            case PALACIO_NACIONAL -> List.of();
+        };
+    }
+
+    @Nullable
+    public static DungeonStage requiredStageForEntity(@Nullable String entryId) {
+        if (entryId == null || entryId.isEmpty()) {
+            return null;
+        }
+        for (DungeonStage stage : DungeonStage.values()) {
+            if (entitiesForStage(stage).contains(entryId)) {
+                return stage;
+            }
+        }
+        return null;
+    }
+
     public static DungeonProgressionState fromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
         DungeonProgressionState state = new DungeonProgressionState();
         if (nbt.contains("CompletedDungeons", NbtElement.LIST_TYPE)) {
@@ -104,6 +263,70 @@ public class DungeonProgressionState extends PersistentState {
                 DungeonStage stage = DungeonStage.byId(list.getString(i));
                 if (stage != null) {
                     state.completedDungeons.add(stage);
+                    state.briefedDungeons.add(stage);
+                    DungeonStage next = stage.next();
+                    if (next != null) {
+                        state.briefedDungeons.add(next);
+                    }
+                }
+            }
+        }
+        boolean hasBriefedKey = nbt.contains("BriefedDungeons", NbtElement.LIST_TYPE);
+        if (hasBriefedKey) {
+            NbtList briefedList = nbt.getList("BriefedDungeons", NbtElement.STRING_TYPE);
+            for (int i = 0; i < briefedList.size(); i++) {
+                DungeonStage stage = DungeonStage.byId(briefedList.getString(i));
+                if (stage != null) {
+                    state.briefedDungeons.add(stage);
+                }
+            }
+        }
+        if (nbt.contains("DefeatedMiniBosses", NbtElement.LIST_TYPE)) {
+            NbtList miniList = nbt.getList("DefeatedMiniBosses", NbtElement.STRING_TYPE);
+            for (int i = 0; i < miniList.size(); i++) {
+                String id = miniList.getString(i);
+                if (!id.isEmpty()) {
+                    state.defeatedMiniBosses.add(id);
+                }
+            }
+        }
+        if (nbt.contains("DiscoveredEntries", NbtElement.LIST_TYPE)) {
+            NbtList list = nbt.getList("DiscoveredEntries", NbtElement.STRING_TYPE);
+            for (int i = 0; i < list.size(); i++) {
+                String id = list.getString(i);
+                if (!id.isEmpty()) {
+                    state.discoveredEntries.add(id);
+                }
+            }
+        } else if (nbt.contains("DiscoveredEntities", NbtElement.LIST_TYPE)) {
+            NbtList list = nbt.getList("DiscoveredEntities", NbtElement.STRING_TYPE);
+            for (int i = 0; i < list.size(); i++) {
+                String id = list.getString(i);
+                if (!id.isEmpty()) {
+                    DungeonStage req = requiredStageForEntity(id);
+                    if (req == null || state.briefedDungeons.contains(req) || hasBriefedKey) {
+                        state.discoveredEntries.add(id);
+                    }
+                }
+            }
+        }
+        if (nbt.contains("PlayerDiscoveredEntries", NbtElement.COMPOUND_TYPE)) {
+            NbtCompound perPlayer = nbt.getCompound("PlayerDiscoveredEntries");
+            for (String uuidStr : perPlayer.getKeys()) {
+                try {
+                    UUID uuid = UUID.fromString(uuidStr);
+                    NbtList pList = perPlayer.getList(uuidStr, NbtElement.STRING_TYPE);
+                    Set<String> set = new HashSet<>();
+                    for (int i = 0; i < pList.size(); i++) {
+                        String id = pList.getString(i);
+                        if (!id.isEmpty()) {
+                            set.add(id);
+                        }
+                    }
+                    if (!set.isEmpty()) {
+                        state.playerDiscoveredEntries.put(uuid, set);
+                    }
+                } catch (IllegalArgumentException ignored) {
                 }
             }
         }
@@ -117,6 +340,38 @@ public class DungeonProgressionState extends PersistentState {
             list.add(NbtString.of(stage.getId()));
         }
         nbt.put("CompletedDungeons", list);
+
+        NbtList briefedList = new NbtList();
+        for (DungeonStage stage : this.briefedDungeons) {
+            briefedList.add(NbtString.of(stage.getId()));
+        }
+        nbt.put("BriefedDungeons", briefedList);
+
+        NbtList miniList = new NbtList();
+        for (String miniId : this.defeatedMiniBosses) {
+            miniList.add(NbtString.of(miniId));
+        }
+        nbt.put("DefeatedMiniBosses", miniList);
+
+        NbtList entriesList = new NbtList();
+        for (String entryId : this.discoveredEntries) {
+            entriesList.add(NbtString.of(entryId));
+        }
+        nbt.put("DiscoveredEntries", entriesList);
+
+        NbtCompound perPlayerTag = new NbtCompound();
+        for (Map.Entry<UUID, Set<String>> entry : this.playerDiscoveredEntries.entrySet()) {
+            Set<String> set = entry.getValue();
+            if (set == null || set.isEmpty()) {
+                continue;
+            }
+            NbtList pList = new NbtList();
+            for (String entryId : set) {
+                pList.add(NbtString.of(entryId));
+            }
+            perPlayerTag.put(entry.getKey().toString(), pList);
+        }
+        nbt.put("PlayerDiscoveredEntries", perPlayerTag);
         return nbt;
     }
 
@@ -134,27 +389,232 @@ public class DungeonProgressionState extends PersistentState {
         return this.completedDungeons.contains(stage);
     }
 
+    public synchronized boolean isStageBriefed(DungeonStage stage) {
+        return this.briefedDungeons.contains(stage);
+    }
+
+    public synchronized boolean isMiniBossDefeated(String miniBossEntryId) {
+        return this.defeatedMiniBosses.contains(miniBossEntryId);
+    }
+
+    public synchronized boolean canDiscoverEntity(String entryId) {
+        DungeonStage req = requiredStageForEntity(entryId);
+        return req == null || this.briefedDungeons.contains(req) || this.completedDungeons.contains(req);
+    }
+
     public synchronized boolean markCompleted(DungeonStage stage) {
-        if (this.completedDungeons.add(stage)) {
+        boolean changed = this.completedDungeons.add(stage);
+        if (this.briefedDungeons.add(stage)) {
+            changed = true;
+        }
+        DungeonStage next = stage.next();
+        if (next != null && this.briefedDungeons.add(next)) {
+            changed = true;
+        }
+        if (changed) {
+            this.markDirty();
+        }
+        return changed;
+    }
+
+    public synchronized boolean markMiniBossDefeated(String miniBossEntryId) {
+        if (miniBossEntryId == null || miniBossEntryId.isEmpty()) {
+            return false;
+        }
+        boolean changed = this.defeatedMiniBosses.add(miniBossEntryId);
+        if (this.discoveredEntries.add(miniBossEntryId)) {
+            changed = true;
+        }
+        if (changed) {
+            this.markDirty();
+        }
+        return changed;
+    }
+
+    @Nullable
+    public synchronized DungeonStage getNextActiveStage() {
+        for (DungeonStage stage : DungeonStage.values()) {
+            if (!this.completedDungeons.contains(stage)) {
+                return stage;
+            }
+        }
+        return null;
+    }
+
+    public synchronized boolean assignMissionStage(DungeonStage stage) {
+        DungeonStage prev = stage.previous();
+        if (prev != null && !this.completedDungeons.contains(prev)) {
+            return false;
+        }
+        boolean changed = this.briefedDungeons.add(stage);
+        if (changed) {
+            this.markDirty();
+        }
+        return changed;
+    }
+
+    public synchronized boolean isEntryDiscovered(String entryId) {
+        return this.discoveredEntries.contains(entryId);
+    }
+
+    public synchronized boolean isEntryDiscoveredForPlayer(@Nullable UUID playerUuid, String entryId) {
+        if (entryId == null || entryId.isEmpty()) {
+            return false;
+        }
+        if (this.discoveredEntries.contains(entryId)) {
+            return true;
+        }
+        if (playerUuid == null) {
+            return false;
+        }
+        Set<String> set = this.playerDiscoveredEntries.get(playerUuid);
+        return set != null && set.contains(entryId);
+    }
+
+    public synchronized boolean isEntityDiscovered(String entryId) {
+        return isEntryDiscovered(entryId);
+    }
+
+    public synchronized boolean markEntityDiscovered(String entryId) {
+        if (entryId == null || entryId.isEmpty() || !canDiscoverEntity(entryId)) {
+            return false;
+        }
+        if (this.discoveredEntries.add(entryId)) {
             this.markDirty();
             return true;
         }
         return false;
     }
 
+    public synchronized boolean markEntityDiscoveredForPlayer(UUID playerUuid, String entryId) {
+        if (playerUuid == null || entryId == null || entryId.isEmpty() || !canDiscoverEntity(entryId)) {
+            return false;
+        }
+        if (this.discoveredEntries.contains(entryId)) {
+            return false;
+        }
+        Set<String> set = this.playerDiscoveredEntries.computeIfAbsent(playerUuid, k -> new HashSet<>());
+        if (set.add(entryId)) {
+            this.markDirty();
+            return true;
+        }
+        return false;
+    }
+
+    public synchronized boolean markEntitiesDiscovered(Collection<String> entryIds) {
+        boolean changed = false;
+        for (String entryId : entryIds) {
+            if (entryId != null && !entryId.isEmpty() && canDiscoverEntity(entryId)
+                    && this.discoveredEntries.add(entryId)) {
+                changed = true;
+            }
+        }
+        if (changed) {
+            this.markDirty();
+        }
+        return changed;
+    }
+
+    public synchronized boolean markEntryDiscoveredForPlayer(UUID playerUuid, String entryId) {
+        if (playerUuid == null || entryId == null || entryId.isEmpty()) {
+            return false;
+        }
+        if (this.discoveredEntries.contains(entryId)) {
+            return false;
+        }
+        Set<String> set = this.playerDiscoveredEntries.computeIfAbsent(playerUuid, k -> new HashSet<>());
+        if (set.add(entryId)) {
+            this.markDirty();
+            return true;
+        }
+        return false;
+    }
+
+    public synchronized boolean markEntitiesDiscoveredForPlayer(UUID playerUuid, Collection<String> entryIds) {
+        if (playerUuid == null || entryIds == null || entryIds.isEmpty()) {
+            return false;
+        }
+        Set<String> set = this.playerDiscoveredEntries.computeIfAbsent(playerUuid, k -> new HashSet<>());
+        boolean changed = false;
+        for (String entryId : entryIds) {
+            if (entryId != null && !entryId.isEmpty()
+                    && !this.discoveredEntries.contains(entryId)
+                    && set.add(entryId)) {
+                changed = true;
+            }
+        }
+        if (changed) {
+            this.markDirty();
+        }
+        return changed;
+    }
+
+    public synchronized boolean forceMarkEntryDiscovered(String entryId) {
+        if (entryId == null || entryId.isEmpty()) {
+            return false;
+        }
+        if (this.discoveredEntries.add(entryId)) {
+            this.markDirty();
+            return true;
+        }
+        return false;
+    }
+
+    public synchronized boolean forceMarkEntityDiscovered(String entryId) {
+        return forceMarkEntryDiscovered(entryId);
+    }
+
+    public synchronized boolean forceMarkEntitiesDiscovered(Collection<String> entryIds) {
+        boolean changed = false;
+        for (String entryId : entryIds) {
+            if (entryId != null && !entryId.isEmpty() && this.discoveredEntries.add(entryId)) {
+                changed = true;
+            }
+        }
+        if (changed) {
+            this.markDirty();
+        }
+        return changed;
+    }
+
     public synchronized void resetAll() {
-        if (!this.completedDungeons.isEmpty()) {
+        if (!this.completedDungeons.isEmpty()
+                || !this.briefedDungeons.isEmpty()
+                || !this.defeatedMiniBosses.isEmpty()
+                || !this.discoveredEntries.isEmpty()
+                || !this.playerDiscoveredEntries.isEmpty()) {
             this.completedDungeons.clear();
+            this.briefedDungeons.clear();
+            this.defeatedMiniBosses.clear();
+            this.discoveredEntries.clear();
+            this.playerDiscoveredEntries.clear();
             this.markDirty();
         }
     }
 
     public synchronized DungeonProgressionPayload toPayload() {
-        List<String> ids = new ArrayList<>(this.completedDungeons.size());
+        return toPayloadFor(null);
+    }
+
+    public synchronized DungeonProgressionPayload toPayloadFor(@Nullable UUID playerUuid) {
+        List<String> stageIds = new ArrayList<>(this.completedDungeons.size());
         for (DungeonStage stage : this.completedDungeons) {
-            ids.add(stage.getId());
+            stageIds.add(stage.getId());
         }
-        return new DungeonProgressionPayload(ids);
+        List<String> briefedIds = new ArrayList<>(this.briefedDungeons.size());
+        for (DungeonStage stage : this.briefedDungeons) {
+            briefedIds.add(stage.getId());
+        }
+        List<String> miniIds = new ArrayList<>(this.defeatedMiniBosses);
+        Set<String> combinedEntries = new HashSet<>(this.discoveredEntries);
+        if (playerUuid != null) {
+            Set<String> personal = this.playerDiscoveredEntries.get(playerUuid);
+            if (personal != null) {
+                combinedEntries.addAll(personal);
+            }
+        }
+        List<String> entryIds = new ArrayList<>(combinedEntries);
+        return new DungeonProgressionPayload(stageIds, briefedIds, miniIds, entryIds);
     }
 
     public static void syncToPlayer(ServerPlayerEntity player) {
@@ -164,7 +624,7 @@ public class DungeonProgressionState extends PersistentState {
         }
         DungeonProgressionState state = get(server);
         if (state != null) {
-            ServerPlayNetworking.send(player, state.toPayload());
+            ServerPlayNetworking.send(player, state.toPayloadFor(player.getUuid()));
         }
     }
 
@@ -173,14 +633,108 @@ public class DungeonProgressionState extends PersistentState {
         if (state == null) {
             return;
         }
-        DungeonProgressionPayload payload = state.toPayload();
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-            ServerPlayNetworking.send(player, payload);
+            ServerPlayNetworking.send(player, state.toPayloadFor(player.getUuid()));
+        }
+    }
+
+    public static boolean assignCurrentOrStageMission(@Nullable MinecraftServer server, @Nullable DungeonStage stage) {
+        if (server == null || stage == null) {
+            return false;
+        }
+        DungeonProgressionState state = get(server);
+        if (state == null) {
+            return false;
+        }
+        DungeonStage prev = stage.previous();
+        if (prev != null && !state.isDungeonCompleted(prev)) {
+            return false;
+        }
+        boolean newlyUnlocked = state.assignMissionStage(stage);
+        if (newlyUnlocked) {
+            broadcastToAll(server);
+            Text msg = Text.literal("Objetivo encomendado: ").formatted(Formatting.GOLD)
+                    .append(Text.literal(stage.getDungeonDisplayName()).formatted(Formatting.AQUA))
+                    .append(Text.literal(" — Toda la etapa quedó desbloqueada en la Enciclopedia para Los MoMos.").formatted(Formatting.GRAY));
+            for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+                player.sendMessage(msg, false);
+                player.playSoundToPlayer(SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundCategory.MASTER, 0.85F, 1.05F);
+            }
+        }
+        return newlyUnlocked;
+    }
+
+    public static boolean unlockEntryByLupa(
+            @Nullable MinecraftServer server,
+            @Nullable ServerPlayerEntity player,
+            String entryId,
+            String displayName
+    ) {
+        if (server == null || player == null || entryId == null || entryId.isEmpty()) {
+            return false;
+        }
+        DungeonProgressionState state = get(server);
+        if (state == null) {
+            return false;
+        }
+        if (state.markEntryDiscoveredForPlayer(player.getUuid(), entryId)) {
+            syncToPlayer(player);
+            Text msg = Text.literal("[Lupa] ").formatted(Formatting.GOLD)
+                    .append(Text.literal("Registraste ").formatted(Formatting.GRAY))
+                    .append(Text.literal(displayName).formatted(Formatting.YELLOW))
+                    .append(Text.literal(" en tu Enciclopedia.").formatted(Formatting.GRAY));
+            player.sendMessage(msg, false);
+            player.playSoundToPlayer(SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundCategory.MASTER, 0.75F, 1.15F);
+            return true;
+        }
+        return false;
+    }
+
+    public static void recordEntityDiscoveredForPlayer(@Nullable ServerPlayerEntity player, String entryId) {
+        if (player == null || player.getServer() == null || entryId == null || entryId.isEmpty()) {
+            return;
+        }
+        DungeonProgressionState state = get(player.getServer());
+        if (state != null && state.markEntityDiscoveredForPlayer(player.getUuid(), entryId)) {
+            syncToPlayer(player);
+        }
+    }
+
+    public static void recordEntityDiscovered(ServerWorld world, String entryId) {
+        MinecraftServer server = world.getServer();
+        if (server == null) {
+            return;
+        }
+        DungeonProgressionState state = get(server);
+        if (state != null && state.markEntityDiscovered(entryId)) {
+            broadcastToAll(server);
+        }
+    }
+
+    public static void recordEntitiesDiscovered(MinecraftServer server, Collection<String> entryIds) {
+        if (server == null || entryIds == null || entryIds.isEmpty()) {
+            return;
+        }
+        DungeonProgressionState state = get(server);
+        if (state != null && state.markEntitiesDiscovered(entryIds)) {
+            broadcastToAll(server);
+        }
+    }
+
+    public static void recordMiniBossDefeated(ServerWorld world, String miniBossEntryId) {
+        MinecraftServer server = world.getServer();
+        if (server == null || miniBossEntryId == null || miniBossEntryId.isEmpty()) {
+            return;
+        }
+        DungeonProgressionState state = get(server);
+        if (state != null && state.markMiniBossDefeated(miniBossEntryId)) {
+            broadcastToAll(server);
         }
     }
 
     /**
-     * Registra globalmente que el jefe principal de una dungeon ha sido derrotado.
+     * Registra globalmente que el jefe principal de una dungeon ha sido derrotado y
+     * desbloquea automáticamente la siguiente etapa en la Enciclopedia para todos los jugadores.
      */
     public static void recordBossDefeated(ServerWorld world, DungeonStage stage) {
         MinecraftServer server = world.getServer();
@@ -188,20 +742,35 @@ public class DungeonProgressionState extends PersistentState {
             return;
         }
         DungeonProgressionState state = get(server);
-        if (state != null && state.markCompleted(stage)) {
+        if (state == null) {
+            return;
+        }
+        DungeonStage next = stage.next();
+        boolean nextWasLocked = next != null && !state.isStageBriefed(next);
+        if (state.markCompleted(stage)) {
             Prueba_no1.LOGGER.info("Progresión de dungeons: {} ({}) ha sido completada.", stage.getDungeonDisplayName(), stage.getBossDisplayName());
             broadcastToAll(server);
+            if (nextWasLocked) {
+                Text unlockMsg = Text.literal("[Etapa] ").formatted(Formatting.GOLD)
+                        .append(Text.literal(stage.getBossDisplayName()).formatted(Formatting.AQUA))
+                        .append(Text.literal(" cayó ante Los MoMos. Información de ").formatted(Formatting.GRAY))
+                        .append(Text.literal(next.getDungeonDisplayName()).formatted(Formatting.GOLD))
+                        .append(Text.literal(" desbloqueada en la Enciclopedia.").formatted(Formatting.GRAY));
+                for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+                    player.sendMessage(unlockMsg, false);
+                }
+            }
         }
     }
 
     /**
      * Comprueba si la dungeon anterior en el orden oficial ya fue superada por al menos un jugador.
-     * Si aún no ha sido derrotada, envía una advertencia clara al jugador que acaba de entrar.
+     * Si aún no ha sido derrotada, envía un aviso claro al jugador que acaba de entrar.
      */
     public static void checkAndWarnOnDungeonEntry(ServerPlayerEntity player, DungeonStage enteringStage) {
         DungeonStage previous = enteringStage.previous();
         if (previous == null) {
-            return; // Isla Penstein es la primera dungeon, no tiene requisito previo
+            return;
         }
 
         MinecraftServer server = player.getServer();
@@ -213,35 +782,28 @@ public class DungeonProgressionState extends PersistentState {
             return;
         }
 
-        // Sonido de advertencia para el jugador
         player.playSoundToPlayer(SoundEvents.BLOCK_BELL_RESONATE, SoundCategory.MASTER, 0.9F, 0.75F);
         player.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.MASTER, 1.0F, 0.6F);
 
-        // Mensaje destacado en el chat
-        Text chatWarning = Text.literal("⚠ ¡ADVERTENCIA DE PROGRESIÓN! ")
-                .formatted(Formatting.DARK_RED, Formatting.BOLD)
-                .append(Text.literal("Has entrado a ")
-                        .formatted(Formatting.RED))
-                .append(Text.literal(enteringStage.getDungeonDisplayName())
-                        .formatted(Formatting.GOLD, Formatting.BOLD))
-                .append(Text.literal(" sin haber derrotado antes al jefe de la dungeon anterior: ")
-                        .formatted(Formatting.RED))
-                .append(Text.literal(previous.getDungeonDisplayName() + " (" + previous.getBossDisplayName() + ")")
-                        .formatted(Formatting.YELLOW, Formatting.BOLD))
-                .append(Text.literal(".")
-                        .formatted(Formatting.RED));
+        Text chatWarning = Text.literal("[Aviso] ")
+                .formatted(Formatting.RED)
+                .append(Text.literal("Entraste a ").formatted(Formatting.GRAY))
+                .append(Text.literal(enteringStage.getDungeonDisplayName()).formatted(Formatting.GOLD))
+                .append(Text.literal(" sin haber vencido antes a ").formatted(Formatting.GRAY))
+                .append(Text.literal(previous.getBossDisplayName() + " en " + previous.getDungeonDisplayName())
+                        .formatted(Formatting.YELLOW))
+                .append(Text.literal(".").formatted(Formatting.GRAY));
 
-        Text orderHint = Text.literal("   Orden de conquista: ")
+        Text orderHint = Text.literal("   Ruta recomendada: ")
                 .formatted(Formatting.GRAY)
-                .append(Text.literal("Isla Penstein ➔ Casa de José Torres ➔ Casa Blanca ➔ Palacio Nacional")
+                .append(Text.literal("Isla Penstein -> Casa de José Torres -> Casa Blanca -> Palacio Nacional")
                         .formatted(Formatting.AQUA));
 
         player.sendMessage(chatWarning, false);
         player.sendMessage(orderHint, false);
 
-        // Aviso inmediato en la barra de acción (sobre el inventario)
-        Text actionBarWarning = Text.literal("⚠ Aún no han derrotado el boss anterior: " + previous.getBossDisplayName() + " (" + previous.getDungeonDisplayName() + ")")
-                .formatted(Formatting.RED, Formatting.BOLD);
+        Text actionBarWarning = Text.literal("Falta vencer antes a " + previous.getBossDisplayName() + " (" + previous.getDungeonDisplayName() + ")")
+                .formatted(Formatting.RED);
         player.sendMessage(actionBarWarning, true);
     }
 }

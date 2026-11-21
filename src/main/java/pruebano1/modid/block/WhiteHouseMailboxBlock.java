@@ -91,7 +91,7 @@ public class WhiteHouseMailboxBlock extends HorizontalFacingBlock {
             if (!activeBosses.isEmpty()) {
                 player.sendMessage(
                         Text.literal("Charlie Kirk ya ha sido invocado")
-                                .formatted(Formatting.RED, Formatting.BOLD),
+                                .formatted(Formatting.RED),
                         true
                 );
                 return ActionResult.SUCCESS;
@@ -103,7 +103,7 @@ public class WhiteHouseMailboxBlock extends HorizontalFacingBlock {
                 world.playSound(null, pos, SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 0.9F, 0.85F);
                 player.sendMessage(
                         Text.literal("Buzón de la Casa Blanca: ")
-                                .formatted(Formatting.BLUE, Formatting.BOLD)
+                                .formatted(Formatting.BLUE)
                                 .append(Text.literal("Necesitas depositar el 'Permiso para portar armas' para invocar a Charlie Kirk.")
                                         .formatted(Formatting.AQUA)),
                         true
@@ -157,8 +157,8 @@ public class WhiteHouseMailboxBlock extends HorizontalFacingBlock {
                     world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), SoundCategory.BLOCKS, 1.2F, 1.1F);
                     Text encounterMsg = Text.literal(
                             player.getName().getString()
-                                    + " colocó el Permiso para portar armas en el Buzón de la Casa Blanca. ¡Charlie Kirk espera en el interior de la Casa Blanca!"
-                    ).formatted(Formatting.BLUE, Formatting.BOLD);
+                                    + " colocó el Permiso para portar armas en el Buzón de la Casa Blanca. Charlie Kirk ya aguarda adentro de La Casa Blanca."
+                    ).formatted(Formatting.BLUE);
                     serverWorld.getServer().getPlayerManager().broadcast(encounterMsg, false);
                 } else {
                     double spawnX = pos.getX() + 0.5D;
@@ -169,7 +169,7 @@ public class WhiteHouseMailboxBlock extends HorizontalFacingBlock {
                     serverWorld.spawnEntity(boss);
 
                     Text encounterMsg = Text.literal(player.getName().getString() + " se acaba de topar con " + boss.getName().getString())
-                            .formatted(Formatting.BLUE, Formatting.BOLD);
+                            .formatted(Formatting.BLUE);
                     serverWorld.getServer().getPlayerManager().broadcast(encounterMsg, false);
                 }
             }

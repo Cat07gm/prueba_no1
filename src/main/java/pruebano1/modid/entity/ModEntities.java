@@ -326,8 +326,38 @@ public class ModEntities {
                     .build(GUARD_ROCKET_PROJECTILE_KEY)
     );
 
+    public static final RegistryKey<EntityType<?>> PIBBLE_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "pibble")
+    );
+
+    public static final EntityType<PibbleEntity> PIBBLE = Registry.register(
+            Registries.ENTITY_TYPE,
+            PIBBLE_KEY,
+            EntityType.Builder.create(PibbleEntity::new, SpawnGroup.CREATURE)
+                    .dimensions(0.55F, 0.68F)
+                    .maxTrackingRange(64)
+                    .build(PIBBLE_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> DONALD_TRUMP_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "donald_trump")
+    );
+
+    public static final EntityType<DonaldTrumpEntity> DONALD_TRUMP = Registry.register(
+            Registries.ENTITY_TYPE,
+            DONALD_TRUMP_KEY,
+            EntityType.Builder.create(DonaldTrumpEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.75F, 2.05F)
+                    .maxTrackingRange(160)
+                    .build(DONALD_TRUMP_KEY)
+    );
+
     public static void registerModEntities() {
         Prueba_no1.LOGGER.info("Registrando entidades para " + Prueba_no1.MOD_ID);
+        FabricDefaultAttributeRegistry.register(PIBBLE, PibbleEntity.createPibbleAttributes());
+        FabricDefaultAttributeRegistry.register(DONALD_TRUMP, DonaldTrumpEntity.createDonaldTrumpAttributes());
         FabricDefaultAttributeRegistry.register(PI_DIDI, PiDidiEntity.createPiDidiAttributes());
         FabricDefaultAttributeRegistry.register(YOSTIN_BIBER, YostinBiberEntity.createYostinBiberAttributes());
         FabricDefaultAttributeRegistry.register(VITOR_JUGO, VitorJugoEntity.createVitorJugoAttributes());

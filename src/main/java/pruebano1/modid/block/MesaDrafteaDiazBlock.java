@@ -275,7 +275,7 @@ public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (!world.isClient()) {
             player.sendMessage(
-                    Text.literal("Mesa Draftea Diaz: ").formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD)
+                    Text.literal("Mesa Draftea Diaz: ").formatted(Formatting.LIGHT_PURPLE)
                             .append(Text.literal("apuesta lingotes o gemas (ej. 8 de hierro o 2 diamantes). "
                                     + "Más raro = mejores premios.").formatted(Formatting.WHITE)),
                     true
@@ -331,7 +331,7 @@ public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
         }
         if (player != null) {
             Formatting color = big ? Formatting.GOLD : Formatting.GREEN;
-            player.sendMessage(Text.literal(big ? "Gran premio: " : "Ganaste: ").formatted(color, Formatting.BOLD)
+            player.sendMessage(Text.literal(big ? "Gran premio: " : "Ganaste: ").formatted(color)
                     .append(Text.literal(prize.getCount() + "x ").formatted(Formatting.WHITE))
                     .append(prize.getName().copy().formatted(Formatting.WHITE)), true);
         }

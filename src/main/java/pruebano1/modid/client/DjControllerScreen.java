@@ -158,7 +158,7 @@ public class DjControllerScreen extends Screen {
             String prefix = isPlaying ? "▶ " : "♪ ";
             String trimmed = this.textRenderer.trimToWidth(prefix + title, BUTTON_WIDTH - 12);
             Text label = isPlaying
-                    ? Text.literal(trimmed).formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD)
+                    ? Text.literal(trimmed).formatted(Formatting.LIGHT_PURPLE)
                     : Text.literal(trimmed);
             songButtons.get(i).setMessage(label);
         }
@@ -203,7 +203,7 @@ public class DjControllerScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
         context.drawCenteredTextWithShadow(this.textRenderer,
-                Text.literal("♫ ").append(this.title).append(" ♫").formatted(Formatting.WHITE, Formatting.BOLD),
+                Text.literal("♫ ").append(this.title).append(" ♫").formatted(Formatting.WHITE),
                 this.width / 2, panelTop + 9, 0xFFFFFF);
         if (pageLabel != null) {
             context.drawCenteredTextWithShadow(this.textRenderer, pageLabel, this.width / 2, pageLabelY, 0xAAAAAA);

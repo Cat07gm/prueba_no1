@@ -173,7 +173,7 @@ public final class LobbyTowerCustomEdits {
         ServerWorld world = player.getServer().getOverworld();
         LobbyTowerManager.LobbyAnchor anchor = LobbyTowerManager.getAnchor(player.getServer());
         if (anchor == null) {
-            player.sendMessage(Text.literal("❌ No hay torre del Lobby en este mundo.").formatted(Formatting.RED), false);
+            player.sendMessage(Text.literal("No hay torre del Lobby en este mundo.").formatted(Formatting.RED), false);
             return 0;
         }
 
@@ -242,14 +242,14 @@ public final class LobbyTowerCustomEdits {
             }
         } catch (Exception e) {
             Prueba_no1.LOGGER.error("Error al guardar " + FILE_NAME, e);
-            player.sendMessage(Text.literal("❌ No se pudo guardar la torre del Lobby.").formatted(Formatting.RED), false);
+            player.sendMessage(Text.literal("No se pudo guardar la torre del Lobby.").formatted(Formatting.RED), false);
             return 0;
         }
 
         saved = new Saved(palette, blocks, blockEntities);
         initialized = true;
         player.sendMessage(
-                Text.literal("🗼 Torre del Lobby guardada (" + blockEntities.size() + " elementos especiales). Se aplicará en mundos nuevos.")
+                Text.literal("Torre del Lobby guardada (" + blockEntities.size() + " elementos especiales). Se aplicará en mundos nuevos.")
                         .formatted(Formatting.AQUA),
                 false
         );

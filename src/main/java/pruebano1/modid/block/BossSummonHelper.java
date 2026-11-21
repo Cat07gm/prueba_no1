@@ -83,7 +83,7 @@ public final class BossSummonHelper {
             String placeLabel = altarInsideDungeon ? dungeonDisplayName : "el área de invocación";
             caller.sendMessage(
                     Text.literal(blockTitle + ": ")
-                            .formatted(Formatting.RED, Formatting.BOLD)
+                            .formatted(Formatting.RED)
                             .append(Text.literal(
                                     "Todos los jugadores conectados deben estar dentro de " + placeLabel
                                             + " para invocar a " + bossDisplayName

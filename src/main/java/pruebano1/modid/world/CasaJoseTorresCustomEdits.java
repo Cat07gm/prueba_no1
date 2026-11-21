@@ -261,7 +261,7 @@ public class CasaJoseTorresCustomEdits {
         CasaJoseTorresStructure.HouseAnchor anchor = CasaJoseTorresStructure.getOrResolveUniqueAnchor(world);
         if (anchor == null) {
             player.sendMessage(
-                    Text.literal("❌ No se pudo resolver la ubicación de La Casa de José Torres.")
+                    Text.literal("No se pudo resolver la ubicación de La Casa de José Torres.")
                             .formatted(Formatting.RED),
                     false
             );
@@ -273,7 +273,7 @@ public class CasaJoseTorresCustomEdits {
         if (Math.abs(playerChunkX - anchor.startChunkX()) > CasaJoseTorresStructure.CHUNK_RADIUS + 2
                 || Math.abs(playerChunkZ - anchor.startChunkZ()) > CasaJoseTorresStructure.CHUNK_RADIUS + 2) {
             player.sendMessage(
-                    Text.literal("❌ Debes estar dentro de La Casa de José Torres para guardar cambios.")
+                    Text.literal("Debes estar dentro de La Casa de José Torres para guardar cambios.")
                             .formatted(Formatting.RED),
                     false
             );

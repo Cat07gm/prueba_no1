@@ -17,6 +17,7 @@ import net.minecraft.util.math.MathHelper;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
+import pruebano1.modid.ModBlocks;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.Prueba_no1Client;
 import pruebano1.modid.client.encyclopedia.EncyclopediaTheme.ButtonStyle;
@@ -44,32 +45,130 @@ import java.util.function.Supplier;
  */
 public class DungeonProgressionScreen extends Screen {
 
-    private record ProgressionNode(
-            int index,
-            String romanStep,
-            @Nullable DungeonStage stage,
-            String revealedTitle,
-            String revealedBossLabel,
-            String revealedKeyName,
-            Supplier<ItemStack> keyStackSupplier,
-            @Nullable Supplier<EntityType<? extends LivingEntity>> bossEntitySupplier,
-            float gridEntityScale,
-            float showcaseEntityScale,
-            float entityOffsetY,
-            boolean twinMysteryBosses,
-            @Nullable String encyclopediaEntryId,
-            NodeFrameKind frameKind,
-            int mapX,
-            int mapY
-    ) {
+    private static final class ProgressionNode {
+        private final int index;
+        private final String romanStep;
+        @Nullable
+        private final DungeonStage stage;
+        @Nullable
+        private final String bossEntityEntryId;
+        private final boolean isMiniBoss;
+        @Nullable
+        private final String miniBossId;
+        private final int connectFromIndex;
+        private final int baseSize;
+        private final String revealedTitle;
+        private final String revealedBossLabel;
+        private final String shortDescription;
+        private final String howToReach;
+        private final String revealedKeyName;
+        private final Supplier<ItemStack> keyStackSupplier;
+        @Nullable
+        private final Supplier<EntityType<? extends LivingEntity>> bossEntitySupplier;
+        private final float gridEntityScale;
+        private final float showcaseEntityScale;
+        private final float entityOffsetY;
+        private final boolean twinMysteryBosses;
+        @Nullable
+        private final String encyclopediaEntryId;
+        private final NodeFrameKind frameKind;
+        private final int mapX;
+        private final int mapY;
+        @Nullable
+        private ItemStack cachedKeyStack;
+
+        ProgressionNode(
+                int index,
+                String romanStep,
+                @Nullable DungeonStage stage,
+                @Nullable String bossEntityEntryId,
+                boolean isMiniBoss,
+                @Nullable String miniBossId,
+                int connectFromIndex,
+                int baseSize,
+                String revealedTitle,
+                String revealedBossLabel,
+                String shortDescription,
+                String howToReach,
+                String revealedKeyName,
+                Supplier<ItemStack> keyStackSupplier,
+                @Nullable Supplier<EntityType<? extends LivingEntity>> bossEntitySupplier,
+                float gridEntityScale,
+                float showcaseEntityScale,
+                float entityOffsetY,
+                boolean twinMysteryBosses,
+                @Nullable String encyclopediaEntryId,
+                NodeFrameKind frameKind,
+                int mapX,
+                int mapY
+        ) {
+            this.index = index;
+            this.romanStep = romanStep;
+            this.stage = stage;
+            this.bossEntityEntryId = bossEntityEntryId;
+            this.isMiniBoss = isMiniBoss;
+            this.miniBossId = miniBossId;
+            this.connectFromIndex = connectFromIndex;
+            this.baseSize = baseSize;
+            this.revealedTitle = revealedTitle;
+            this.revealedBossLabel = revealedBossLabel;
+            this.shortDescription = shortDescription;
+            this.howToReach = howToReach;
+            this.revealedKeyName = revealedKeyName;
+            this.keyStackSupplier = keyStackSupplier;
+            this.bossEntitySupplier = bossEntitySupplier;
+            this.gridEntityScale = gridEntityScale;
+            this.showcaseEntityScale = showcaseEntityScale;
+            this.entityOffsetY = entityOffsetY;
+            this.twinMysteryBosses = twinMysteryBosses;
+            this.encyclopediaEntryId = encyclopediaEntryId;
+            this.frameKind = frameKind;
+            this.mapX = mapX;
+            this.mapY = mapY;
+        }
+
+        int index() { return index; }
+        String romanStep() { return romanStep; }
+        @Nullable DungeonStage stage() { return stage; }
+        @Nullable String bossEntityEntryId() { return bossEntityEntryId; }
+        boolean isMiniBoss() { return isMiniBoss; }
+        @Nullable String miniBossId() { return miniBossId; }
+        int connectFromIndex() { return connectFromIndex; }
+        int baseSize() { return baseSize; }
+        String revealedTitle() { return revealedTitle; }
+        String revealedBossLabel() { return revealedBossLabel; }
+        String shortDescription() { return shortDescription; }
+        String howToReach() { return howToReach; }
+        String revealedKeyName() { return revealedKeyName; }
+        @Nullable Supplier<EntityType<? extends LivingEntity>> bossEntitySupplier() { return bossEntitySupplier; }
+        float gridEntityScale() { return gridEntityScale; }
+        float showcaseEntityScale() { return showcaseEntityScale; }
+        float entityOffsetY() { return entityOffsetY; }
+        boolean twinMysteryBosses() { return twinMysteryBosses; }
+        @Nullable String encyclopediaEntryId() { return encyclopediaEntryId; }
+        NodeFrameKind frameKind() { return frameKind; }
+        int mapX() { return mapX; }
+        int mapY() { return mapY; }
+
+        ItemStack getKeyStack() {
+            if (cachedKeyStack == null) {
+                ItemStack stack = keyStackSupplier.get();
+                cachedKeyStack = stack == null ? ItemStack.EMPTY : stack;
+            }
+            return cachedKeyStack;
+        }
     }
 
     private static final List<ProgressionNode> NODES = List.of(
             new ProgressionNode(
                     0, "I",
                     DungeonStage.ISLA_PENSTEIN,
+                    "entity_jefri_penstein",
+                    false, null, -1, 54,
                     "Isla Penstein",
                     "Jefri Penstein",
+                    "Isla privada en medio del océano profundo, llena de patrullas hostiles, botín y una mansión principal.",
+                    "Consigue el mapa de Isla Penstein con un Israelita, navega hacia la isla y entrega una Orden de arresto en el Buzón de Jefri.",
                     "Orden de arresto",
                     () -> new ItemStack(ModItem.ARREST_WARRANT),
                     () -> ModEntities.JEFRI_PENSTEIN,
@@ -81,8 +180,12 @@ public class DungeonProgressionScreen extends Screen {
             new ProgressionNode(
                     1, "II",
                     DungeonStage.CASA_JOSE_TORRES,
+                    "entity_jose_torres",
+                    false, null, 0, 54,
                     "Casa de José Torres",
                     "José Torres",
+                    "Mansión de dos pisos en tierra firme con patios amplios, piscina trasera y un escenario al aire libre.",
+                    "Intercambia su mapa con un Israelita tras superar Isla Penstein y usa el Acordeon de José Torres en el Cassete de Podcast.",
                     "Acordeon de José Torres",
                     () -> new ItemStack(ModItem.JOSE_TORRES_ACCORDION),
                     () -> ModEntities.JOSE_TORRES,
@@ -94,8 +197,12 @@ public class DungeonProgressionScreen extends Screen {
             new ProgressionNode(
                     2, "III",
                     DungeonStage.CASA_BLANCA,
+                    "entity_charlie_kirk",
+                    false, null, 1, 54,
                     "La Casa Blanca",
-                    "Charlie Kirk",
+                    "Charlie Kirk + Donald Trump (Fase 2)",
+                    "Complejo presidencial amurallado con jardines, helipuerto, Oficina Oval y guardias armados del Servicio Secreto.",
+                    "Presenta un Permiso para portar armas en el Buzón de la entrada Sur y entra al Salón Principal de Conferencias.",
                     "Permiso para portar armas",
                     () -> new ItemStack(ModItem.GUN_PERMIT),
                     () -> ModEntities.CHARLIE_KIRK,
@@ -107,9 +214,13 @@ public class DungeonProgressionScreen extends Screen {
             new ProgressionNode(
                     3, "IV",
                     DungeonStage.PALACIO_NACIONAL,
+                    null,
+                    false, null, 2, 54,
                     "El Palacio Nacional",
                     "Mini-Jefe: ??? / Boss Final: ???",
-                    "???",
+                    "Sede histórica frente a la Plaza de la Constitución, dividida entre el duelo exterior en el Zócalo y el gran patio interior.",
+                    "Completa primero La Casa Blanca, vence al guardián del Zócalo y cruza hacia el Patio Central del Palacio.",
+                    "Por definir",
                     () -> ItemStack.EMPTY,
                     null,
                     15.0F, 42.0F, 1.0F, true,
@@ -120,8 +231,12 @@ public class DungeonProgressionScreen extends Screen {
             new ProgressionNode(
                     4, "V",
                     null,
+                    null,
+                    false, null, 3, 54,
                     "???",
                     "???",
+                    "Territorio aún sin cartografiar para una futura actualización.",
+                    "Avanza en las etapas actuales mientras se prepara la siguiente expansión.",
                     "???",
                     () -> ItemStack.EMPTY,
                     null,
@@ -133,8 +248,12 @@ public class DungeonProgressionScreen extends Screen {
             new ProgressionNode(
                     5, "VI",
                     null,
+                    null,
+                    false, null, 4, 54,
                     "???",
                     "???",
+                    "Etapa reservada para el tramo final de futuras actualizaciones.",
+                    "Disponible más adelante conforme crezca la historia del mod.",
                     "???",
                     () -> ItemStack.EMPTY,
                     null,
@@ -142,6 +261,57 @@ public class DungeonProgressionScreen extends Screen {
                     null,
                     NodeFrameKind.CHALLENGE,
                     405, 22
+            ),
+            new ProgressionNode(
+                    6, "I",
+                    DungeonStage.ISLA_PENSTEIN,
+                    "entity_pi_didi",
+                    true, "entity_pi_didi", 0, 40,
+                    "Pi Didi",
+                    "Pi Didi (Subjefe de Mansión)",
+                    "Mini-jefe que custodia el salón central de la Gran Residencia en Isla Penstein. Su combate antecede al enfrentamiento contra Jefri Penstein.",
+                    "Desembarca en Isla Penstein tras recibir la misión de Etapa I y cruza los arcos principales hacia el salón interior.",
+                    "Acceso libre a la mansión",
+                    () -> new ItemStack(ModBlocks.JEFRI_MAILBOX),
+                    () -> ModEntities.PI_DIDI,
+                    12.5F, 42.0F, 1.05F, false,
+                    "entity_pi_didi",
+                    NodeFrameKind.MINI_BOSS,
+                    -270, -112
+            ),
+            new ProgressionNode(
+                    7, "III",
+                    DungeonStage.CASA_BLANCA,
+                    "entity_donald_trump",
+                    true, "entity_donald_trump", 2, 40,
+                    "Donald Trump",
+                    "Donald Trump (Subjefe · Fase 2)",
+                    "Subjefe de corbata roja que entra en combate en cuanto Charlie Kirk cae al 50% de vida. Lanza solo ataques especiales mientras Charlie actúa de respaldo.",
+                    "Supera Casa de José Torres para abrir Etapa III, invoca a Charlie Kirk con el Permiso para portar armas y llévalo a Fase 2.",
+                    "Invocado en Fase 2 de Charlie Kirk",
+                    () -> new ItemStack(ModItem.DONALD_TRUMP_SPAWN_EGG),
+                    () -> ModEntities.DONALD_TRUMP,
+                    12.5F, 42.0F, 1.05F, false,
+                    "entity_donald_trump",
+                    NodeFrameKind.MINI_BOSS,
+                    0, 68
+            ),
+            new ProgressionNode(
+                    8, "IV",
+                    DungeonStage.PALACIO_NACIONAL,
+                    null,
+                    true, "palacio_zocalo_miniboss", 3, 40,
+                    "Mini-Jefe del Zócalo",
+                    "Mini-Jefe de Plaza: ???",
+                    "Mini-jefe apostado en la explanada frontal de la Plaza de la Constitución antes de cruzar la puerta hacia el Patio Central.",
+                    "Llega al Zócalo frente al Palacio Nacional tras derrotar a Charlie Kirk y Donald Trump.",
+                    "Por definir",
+                    () -> ItemStack.EMPTY,
+                    null,
+                    12.0F, 40.0F, 1.0F, false,
+                    "palacio_nacional",
+                    NodeFrameKind.MINI_BOSS,
+                    140, -56
             )
     );
 
@@ -188,6 +358,8 @@ public class DungeonProgressionScreen extends Screen {
     private int stageBoxX, stageBoxY, stageBoxW, stageBoxH;
 
     private float animTimeSec = 0.0F;
+    private int detailScroll = 0;
+    private int detailMaxScroll = 0;
     @Nullable
     private ItemStack pendingTooltipStack = null;
     @Nullable
@@ -200,7 +372,7 @@ public class DungeonProgressionScreen extends Screen {
         int initialIdx = 0;
         for (int i = 0; i < NODES.size(); i++) {
             ProgressionNode n = NODES.get(i);
-            if (n.stage() != null && ClientDungeonProgression.isRevealed(n.stage())) {
+            if (!n.isMiniBoss() && n.stage() != null && ClientDungeonProgression.isRevealed(n.stage())) {
                 initialIdx = i;
                 if (!ClientDungeonProgression.isCompleted(n.stage())) {
                     break;
@@ -280,6 +452,15 @@ public class DungeonProgressionScreen extends Screen {
         if (node.stage() == null) {
             return NodeVisualState.FUTURE_DEV;
         }
+        if (node.isMiniBoss()) {
+            if (node.miniBossId() != null && ClientDungeonProgression.isMiniBossDefeated(node.miniBossId())) {
+                return NodeVisualState.COMPLETED;
+            }
+            if (ClientDungeonProgression.isRevealed(node.stage())) {
+                return NodeVisualState.UNLOCKED_NEXT;
+            }
+            return NodeVisualState.LOCKED_SPOILER;
+        }
         if (ClientDungeonProgression.isCompleted(node.stage())) {
             return NodeVisualState.COMPLETED;
         }
@@ -287,6 +468,26 @@ public class DungeonProgressionScreen extends Screen {
             return NodeVisualState.UNLOCKED_NEXT;
         }
         return NodeVisualState.LOCKED_SPOILER;
+    }
+
+    private boolean isBossDiscovered(ProgressionNode node) {
+        if (node.stage() == null) {
+            return false;
+        }
+        if (node.isMiniBoss()) {
+            if (node.miniBossId() != null && ClientDungeonProgression.isMiniBossDefeated(node.miniBossId())) {
+                return true;
+            }
+            if (node.bossEntityEntryId() != null) {
+                return ClientDungeonProgression.isEntityDiscovered(node.bossEntityEntryId());
+            }
+            return ClientDungeonProgression.isCompleted(node.stage());
+        }
+        if (ClientDungeonProgression.isCompleted(node.stage())) {
+            return true;
+        }
+        return node.bossEntityEntryId() != null
+                && ClientDungeonProgression.isEntityDiscovered(node.bossEntityEntryId());
     }
 
     @Override
@@ -331,7 +532,7 @@ public class DungeonProgressionScreen extends Screen {
 
     private void renderTopHeader(DrawContext context, int mouseX, int mouseY) {
         EncyclopediaTheme.drawScaledItem(context, new ItemStack(ModItem.SCARLET_SWORD), winX + 22, winY + 17.0F, 1.05F);
-        Text title = Text.literal("PROGRESIÓN DE DUNGEONS").formatted(Formatting.BOLD);
+        Text title = Text.literal("PROGRESIÓN DE DUNGEONS");
         context.drawTextWithShadow(this.textRenderer, title, winX + 36, winY + 11, EncyclopediaTheme.GOLD_BRIGHT);
 
         int completed = ClientDungeonProgression.getCompletedCount();
@@ -346,7 +547,7 @@ public class DungeonProgressionScreen extends Screen {
         boolean hoverCenter = isOver(mouseX, mouseY, centerBtnX, centerBtnY, centerBtnW, centerBtnH);
         EncyclopediaTheme.drawMinecraftButton(context, centerBtnX, centerBtnY, centerBtnW, centerBtnH, hoverCenter, ButtonStyle.WOOD);
         EncyclopediaTheme.drawCenteredScaledText(
-                context, this.textRenderer, "⌖ Centrar",
+                context, this.textRenderer, "Centrar",
                 centerBtnX + centerBtnW / 2.0F, centerBtnY + 5.0F, 0.90F,
                 hoverCenter ? EncyclopediaTheme.GOLD_BRIGHT : EncyclopediaTheme.CREAM_PRIMARY, true
         );
@@ -355,8 +556,8 @@ public class DungeonProgressionScreen extends Screen {
         boolean hoverBack = isOver(mouseX, mouseY, backBtnX, backBtnY, backBtnW, backBtnH);
         EncyclopediaTheme.drawMinecraftButton(context, backBtnX, backBtnY, backBtnW, backBtnH, hoverBack, ButtonStyle.PARCHMENT);
         EncyclopediaTheme.drawCenteredScaledText(
-                context, this.textRenderer, "← Enciclopedia",
-                backBtnX + backBtnW / 2.0F, backBtnY + 5.0F, 0.92F,
+                context, this.textRenderer, "<- Enciclopedia",
+                backBtnX + backBtnW / 2.0F, backBtnY + 5.0F, 0.90F,
                 EncyclopediaTheme.INK_TITLE, false
         );
 
@@ -364,7 +565,7 @@ public class DungeonProgressionScreen extends Screen {
         boolean hoverClose = isOver(mouseX, mouseY, closeBtnX, closeBtnY, closeBtnW, closeBtnH);
         EncyclopediaTheme.drawMinecraftButton(context, closeBtnX, closeBtnY, closeBtnW, closeBtnH, hoverClose, ButtonStyle.SCARLET_GOLD);
         EncyclopediaTheme.drawCenteredScaledText(
-                context, this.textRenderer, "✕ Cerrar",
+                context, this.textRenderer, "× Cerrar",
                 closeBtnX + closeBtnW / 2.0F, closeBtnY + 5.0F, 0.92F,
                 0xFFFFFFFF, true
         );
@@ -389,10 +590,13 @@ public class DungeonProgressionScreen extends Screen {
         // 2. Rosa de los vientos decorativa en la esquina del pergamino
         drawCompassWatermark(context, innerX + 26, innerY + innerH - 28);
 
-        // 3. Líneas conectoras ortogonales estilo Advancements de Minecraft
-        for (int i = 0; i < NODES.size() - 1; i++) {
-            ProgressionNode from = NODES.get(i);
-            ProgressionNode to = NODES.get(i + 1);
+        // 3. Líneas conectoras ortogonales y verticales (incluyendo ramas de Subjefes)
+        for (int i = 0; i < NODES.size(); i++) {
+            ProgressionNode to = NODES.get(i);
+            if (to.connectFromIndex() < 0 || to.connectFromIndex() >= NODES.size()) {
+                continue;
+            }
+            ProgressionNode from = NODES.get(to.connectFromIndex());
             int x1 = Math.round(originX + from.mapX() * zoom);
             int y1 = Math.round(originY + from.mapY() * zoom);
             int x2 = Math.round(originX + to.mapX() * zoom);
@@ -400,17 +604,21 @@ public class DungeonProgressionScreen extends Screen {
 
             NodeVisualState fromState = getNodeState(from);
             NodeVisualState toState = getNodeState(to);
-            boolean lit = (fromState == NodeVisualState.COMPLETED);
-            boolean futureDash = (toState == NodeVisualState.FUTURE_DEV);
+            boolean lit = to.isMiniBoss()
+                    ? (toState == NodeVisualState.COMPLETED || fromState == NodeVisualState.COMPLETED)
+                    : (fromState == NodeVisualState.COMPLETED);
+            boolean futureDash = (toState == NodeVisualState.FUTURE_DEV)
+                    || (to.isMiniBoss() && to.bossEntitySupplier() == null && toState == NodeVisualState.LOCKED_SPOILER);
             drawAdvancementConnection(context, x1, y1, x2, y2, lit, futureDash);
         }
 
-        // 4. Nodos de cada Dungeon con retratos/siluetas 3D
-        int scaledSize = Math.max(38, Math.round(NODE_BASE_SIZE * zoom));
+        // 4. Nodos de cada Dungeon y Subjefe con retratos/siluetas 3D
         boolean mouseInsideMap = isOver(mouseX, mouseY, innerX, innerY, innerW, innerH);
 
         for (int i = 0; i < NODES.size(); i++) {
             ProgressionNode node = NODES.get(i);
+            int minSize = node.isMiniBoss() ? 28 : 38;
+            int scaledSize = Math.max(minSize, Math.round(node.baseSize() * zoom));
             int cx = Math.round(originX + node.mapX() * zoom);
             int cy = Math.round(originY + node.mapY() * zoom);
             int nx = cx - scaledSize / 2;
@@ -438,27 +646,28 @@ public class DungeonProgressionScreen extends Screen {
             renderNodePortraitContent(context, node, state, nx, ny, scaledSize, innerX, innerY, innerX + innerW, innerY + innerH);
 
             // Sello de número romano arriba del nodo
-            String stepTag = "Etapa " + node.romanStep();
+            String stepTag = (node.isMiniBoss() ? "Subjefe " : "Etapa ") + node.romanStep();
             EncyclopediaTheme.drawCenteredScaledText(
                     context, this.textRenderer, stepTag,
-                    cx, ny - 10, 0.78F, EncyclopediaTheme.INK_MUTED, false
+                    cx, ny - 10, node.isMiniBoss() ? 0.72F : 0.78F, EncyclopediaTheme.INK_MUTED, false
             );
 
-            // Etiqueta debajo del nodo (respetando Modo Sin Spoilers)
-            String displayTitle = (state == NodeVisualState.COMPLETED || state == NodeVisualState.UNLOCKED_NEXT)
+            // Etiqueta debajo del nodo: solo ocultamos las etapas futuras aún en desarrollo
+            String displayTitle = node.stage() != null
                     ? node.revealedTitle()
                     : "???";
-            int pillW = Math.round(this.textRenderer.getWidth(displayTitle) * 0.82F) + 10;
+            float titleScale = node.isMiniBoss() ? 0.74F : 0.82F;
+            int pillW = Math.round(this.textRenderer.getWidth(displayTitle) * titleScale) + 10;
             int pillX = cx - pillW / 2;
             int pillY = ny + scaledSize + 5;
-            int pillBg = selected ? EncyclopediaTheme.WOOD_DARK : 0xDDF3E6CA;
-            int pillBorder = selected ? EncyclopediaTheme.GOLD_MAIN : EncyclopediaTheme.PARCHMENT_BORDER;
+            int pillBg = selected ? EncyclopediaTheme.WOOD_DARK : (node.isMiniBoss() ? 0xDDEEE1D2 : 0xDDF3E6CA);
+            int pillBorder = selected ? EncyclopediaTheme.GOLD_MAIN : (node.isMiniBoss() ? 0xFF8C4962 : EncyclopediaTheme.PARCHMENT_BORDER);
             int pillText = selected ? EncyclopediaTheme.GOLD_BRIGHT : EncyclopediaTheme.INK_TITLE;
             context.fill(pillX, pillY, pillX + pillW, pillY + 12, pillBg);
             context.drawBorder(pillX, pillY, pillW, 12, pillBorder);
             EncyclopediaTheme.drawCenteredScaledText(
                     context, this.textRenderer, displayTitle,
-                    cx, pillY + 2.5F, 0.82F, pillText, selected
+                    cx, pillY + 2.5F, titleScale, pillText, selected
             );
 
             // Insignia de estado en la esquina inferior derecha del marco
@@ -467,7 +676,10 @@ public class DungeonProgressionScreen extends Screen {
                 int by = ny + scaledSize - 11;
                 context.fill(bx, by, bx + 12, by + 12, EncyclopediaTheme.WOOD_OUTER_BORDER);
                 context.fill(bx + 1, by + 1, bx + 11, by + 11, EncyclopediaTheme.EMERALD_MAIN);
-                EncyclopediaTheme.drawCenteredScaledText(context, this.textRenderer, "✔", bx + 6.0F, by + 2.0F, 0.90F, 0xFFFFFFFF, true);
+                context.fill(bx + 3, by + 6, bx + 4, by + 8, 0xFFFFFFFF);
+                context.fill(bx + 4, by + 7, bx + 6, by + 9, 0xFFFFFFFF);
+                context.fill(bx + 6, by + 5, bx + 7, by + 8, 0xFFFFFFFF);
+                context.fill(bx + 7, by + 3, bx + 9, by + 6, 0xFFFFFFFF);
             } else if (state == NodeVisualState.LOCKED_SPOILER || state == NodeVisualState.FUTURE_DEV) {
                 EncyclopediaTheme.drawPixelPadlock(context, nx + scaledSize - 5, ny + scaledSize - 5);
             }
@@ -476,23 +688,31 @@ public class DungeonProgressionScreen extends Screen {
         context.disableScissor();
 
         // Cinta informativa flotante en la esquina superior izquierda del mapa
-        context.fill(innerX + 6, innerY + 6, innerX + 214, innerY + 20, 0xDD382214);
-        context.drawBorder(innerX + 6, innerY + 6, 208, 14, EncyclopediaTheme.GOLD_DEEP);
+        context.fill(innerX + 6, innerY + 6, innerX + 206, innerY + 20, 0xDD382214);
+        context.drawBorder(innerX + 6, innerY + 6, 200, 14, EncyclopediaTheme.GOLD_DEEP);
         EncyclopediaTheme.drawScaledText(
                 context, this.textRenderer,
-                "✥ Arrastra el mapa · Clic en un nodo",
+                "Arrastra el mapa · Clic en un nodo",
                 innerX + 12, innerY + 9.5F, 0.82F, EncyclopediaTheme.CREAM_PRIMARY, false
         );
 
-        // Leyenda rápida en la parte baja del mapa
+        // Leyenda rápida en la parte baja del mapa con recuadros de color limpios
         int legY = innerY + innerH - 18;
-        int legW = Math.min(innerW - 12, 276);
+        int legW = Math.min(innerW - 12, 316);
         int legX = innerX + innerW - legW - 6;
         context.fill(legX, legY, legX + legW, legY + 14, 0xE6EFE1C4);
         context.drawBorder(legX, legY, legW, 14, EncyclopediaTheme.PARCHMENT_BORDER);
-        EncyclopediaTheme.drawScaledText(context, this.textRenderer, "✔ Derrotado", legX + 6, legY + 3.5F, 0.78F, EncyclopediaTheme.EMERALD_DARK, false);
-        EncyclopediaTheme.drawScaledText(context, this.textRenderer, "⚔ Pendiente", legX + 78, legY + 3.5F, 0.78F, EncyclopediaTheme.INK_SCARLET, false);
-        EncyclopediaTheme.drawScaledText(context, this.textRenderer, "🔒 Sin Spoilers (???)", legX + 150, legY + 3.5F, 0.78F, EncyclopediaTheme.INK_MUTED, false);
+
+        drawLegendSwatch(context, legX + 7, legY + 4, EncyclopediaTheme.EMERALD_MAIN, "Derrotado", EncyclopediaTheme.EMERALD_DARK);
+        drawLegendSwatch(context, legX + 74, legY + 4, EncyclopediaTheme.SCARLET_MAIN, "Disponible", EncyclopediaTheme.INK_SCARLET);
+        drawLegendSwatch(context, legX + 148, legY + 4, 0xFF9C3D6B, "Subjefe", 0xFF6B2344);
+        drawLegendSwatch(context, legX + 216, legY + 4, EncyclopediaTheme.WOOD_DARK, "Misterio", EncyclopediaTheme.INK_MUTED);
+    }
+
+    private void drawLegendSwatch(DrawContext context, int x, int y, int boxColor, String label, int textColor) {
+        context.fill(x, y, x + 6, y + 6, EncyclopediaTheme.WOOD_OUTER_BORDER);
+        context.fill(x + 1, y + 1, x + 5, y + 5, boxColor);
+        EncyclopediaTheme.drawScaledText(context, this.textRenderer, label, x + 9, y - 0.5F, 0.76F, textColor, false);
     }
 
     private void drawCartographicGrid(DrawContext context, int vx, int vy, int vw, int vh, float originX, float originY) {
@@ -611,7 +831,7 @@ public class DungeonProgressionScreen extends Screen {
             return;
         }
 
-        boolean spoilerSilhouette = (state == NodeVisualState.LOCKED_SPOILER);
+        boolean spoilerSilhouette = !isBossDiscovered(node);
         if (node.bossEntitySupplier() != null && client != null && client.world != null) {
             LivingEntity entity = getOrCreatePreviewEntity(node.bossEntitySupplier().get());
             if (entity != null) {
@@ -636,7 +856,7 @@ public class DungeonProgressionScreen extends Screen {
                 context, this.textRenderer,
                 nx + size / 2, ny + size / 2 + 1,
                 (size / (float) NODE_BASE_SIZE) * 1.10F,
-                node.twinMysteryBosses() && state != NodeVisualState.LOCKED_SPOILER
+                node.twinMysteryBosses() && node.stage() != null
         );
         context.disableScissor();
     }
@@ -646,41 +866,58 @@ public class DungeonProgressionScreen extends Screen {
 
         ProgressionNode node = NODES.get(MathHelper.clamp(selectedNodeIndex, 0, NODES.size() - 1));
         NodeVisualState state = getNodeState(node);
-        boolean revealed = (state == NodeVisualState.COMPLETED || state == NodeVisualState.UNLOCKED_NEXT);
+        boolean stageKnown = node.stage() != null;
+        boolean bossDiscovered = isBossDiscovered(node);
 
         int pad = 12;
         int x = detailX + pad;
-        int w = detailW - pad * 2;
-        int y = detailY + 10;
+        int w = detailW - pad * 2 - 4;
+        this.guideBtnH = 22;
+        this.guideBtnW = w;
+        this.guideBtnX = x;
+        this.guideBtnY = detailY + detailH - guideBtnH - 10;
+        this.guideBtnEnabled = stageKnown && node.encyclopediaEntryId() != null;
 
-        // 1. Cinta de Etapa y Título
+        int viewTop = detailY + 8;
+        int viewBottom = this.guideBtnY - 6;
+        int viewH = Math.max(40, viewBottom - viewTop);
+
+        context.enableScissor(detailX + 4, viewTop, detailX + detailW - 4, viewBottom);
+
+        int y = viewTop - detailScroll;
+
+        // 1. Cinta de Etapa / Subjefe y Título
+        String headerTag = node.isMiniBoss()
+                ? "SUBJEFE · ETAPA " + node.romanStep()
+                : "ETAPA " + node.romanStep() + " DE PROGRESIÓN";
         EncyclopediaTheme.drawScaledText(
                 context, this.textRenderer,
-                "ETAPA " + node.romanStep() + " DE PROGRESIÓN",
-                x, y, 0.80F, EncyclopediaTheme.INK_MUTED, false
+                headerTag,
+                x, y, 0.80F, node.isMiniBoss() ? 0xFF8C365C : EncyclopediaTheme.INK_MUTED, false
         );
         y += 11;
 
-        String titleStr = revealed ? node.revealedTitle() : "???";
-        context.drawText(this.textRenderer, Text.literal(titleStr).formatted(Formatting.BOLD), x, y, EncyclopediaTheme.INK_TITLE, false);
-        y += 14;
+        String titleStr = stageKnown ? node.revealedTitle() : "???";
+        context.drawText(this.textRenderer, titleStr, x, y, EncyclopediaTheme.INK_TITLE, false);
+        y += 13;
 
         // 2. Sello de Estado Global
         y = drawGlobalStatusBanner(context, state, x, y, w);
         y += 8;
 
         // 3. Escenario de Retrato / Silueta 3D del Jefe
-        int stageH = MathHelper.clamp((int) (detailH * 0.34F), 92, 138);
-        this.stageBoxX = x;
-        this.stageBoxY = y;
-        this.stageBoxW = w;
-        this.stageBoxH = stageH;
-
-        if (revealed) {
-            int alcBorder = state == NodeVisualState.COMPLETED ? EncyclopediaTheme.GOLD_MAIN : EncyclopediaTheme.SCARLET_MAIN;
+        int stageH = MathHelper.clamp((int) (detailH * 0.28F), 82, 118);
+        if (bossDiscovered) {
+            this.stageBoxX = x;
+            this.stageBoxY = Math.max(y, viewTop);
+            this.stageBoxW = w;
+            this.stageBoxH = Math.max(0, Math.min(y + stageH, viewBottom) - this.stageBoxY);
+            int alcBorder = state == NodeVisualState.COMPLETED
+                    ? EncyclopediaTheme.GOLD_MAIN
+                    : (node.isMiniBoss() ? 0xFF9C3D6B : EncyclopediaTheme.SCARLET_MAIN);
             EncyclopediaTheme.drawDarkShowcaseAlcove(context, x, y, w, stageH, alcBorder);
         } else {
-            // Fondo de pergamino sombreado para resaltar la silueta oscura en Modo Sin Spoilers
+            this.stageBoxW = 0;
             context.fill(x, y, x + w, y + stageH, EncyclopediaTheme.WOOD_OUTER_BORDER);
             context.fillGradient(x + 2, y + 2, x + w - 2, y + stageH - 2, 0xFFD4BE98, 0xFFB0966E);
             context.drawBorder(x + 1, y + 1, w - 2, stageH - 2, EncyclopediaTheme.PARCHMENT_SHADOW);
@@ -689,75 +926,107 @@ public class DungeonProgressionScreen extends Screen {
         if (node.bossEntitySupplier() != null && client != null && client.world != null) {
             LivingEntity entity = getOrCreatePreviewEntity(node.bossEntitySupplier().get());
             if (entity != null) {
-                float sc = node.showcaseEntityScale() * (stageH / 122.0F);
-                EncyclopediaTheme.renderEntityViewport(
-                        context,
-                        x + 3, y + 3, x + w - 3, y + stageH - 3,
-                        x + w / 2.0F, y + stageH / 2.0F + 4.0F,
-                        sc,
-                        new Vector3f(0.0F, node.entityOffsetY(), 0.0F),
-                        revealed ? previewYawDeg : 22.0F,
-                        revealed ? previewPitchDeg : 8.0F,
-                        entity,
-                        !revealed
-                );
+                int clipT = Math.max(viewTop, y + 3);
+                int clipB = Math.min(viewBottom, y + stageH - 3);
+                if (clipB > clipT) {
+                    float sc = node.showcaseEntityScale() * (stageH / 122.0F);
+                    EncyclopediaTheme.renderEntityViewport(
+                            context,
+                            x + 3, clipT, x + w - 3, clipB,
+                            x + w / 2.0F, y + stageH / 2.0F + 4.0F,
+                            sc,
+                            new Vector3f(0.0F, node.entityOffsetY(), 0.0F),
+                            bossDiscovered ? previewYawDeg : 22.0F,
+                            bossDiscovered ? previewPitchDeg : 8.0F,
+                            entity,
+                            !bossDiscovered
+                    );
+                }
             }
         } else {
-            context.enableScissor(x + 3, y + 3, x + w - 3, y + stageH - 3);
-            EncyclopediaTheme.drawMysteryBossEmblem(
-                    context, this.textRenderer,
-                    x + w / 2, y + stageH / 2 + 2,
-                    2.25F,
-                    revealed && node.twinMysteryBosses()
-            );
-            context.disableScissor();
+            int clipT = Math.max(viewTop, y + 3);
+            int clipB = Math.min(viewBottom, y + stageH - 3);
+            if (clipB > clipT) {
+                context.enableScissor(x + 3, clipT, x + w - 3, clipB);
+                EncyclopediaTheme.drawMysteryBossEmblem(
+                        context, this.textRenderer,
+                        x + w / 2, y + stageH / 2 + 2,
+                        2.10F,
+                        stageKnown && node.twinMysteryBosses()
+                );
+                context.disableScissor();
+                // Restaurar el recorte general de la página derecha
+                context.enableScissor(detailX + 4, viewTop, detailX + detailW - 4, viewBottom);
+            }
         }
 
-        String stageCaption = !revealed
-                ? "🔒 Silueta Oculta (Modo Sin Spoilers)"
-                : (node.bossEntitySupplier() != null ? "✦ Arrastra para rotar al jefe" : "✦ Jefes por revelar");
+        String stageCaption = !stageKnown
+                ? "Etapa futura en desarrollo"
+                : (!bossDiscovered
+                        ? (node.bossEntitySupplier() != null ? "Silueta en misterio · Recibe misión o usa la Lupa" : "Jefes por revelar")
+                        : "Arrastra para rotar al jefe");
         EncyclopediaTheme.drawScaledText(
                 context, this.textRenderer, stageCaption,
                 x + 6, y + 5, 0.78F,
-                revealed ? EncyclopediaTheme.CREAM_SECONDARY : EncyclopediaTheme.INK_TITLE, false
+                bossDiscovered ? EncyclopediaTheme.CREAM_SECONDARY : EncyclopediaTheme.INK_TITLE, false
         );
 
-        y += stageH + 10;
+        y += stageH + 8;
 
-        // 4. Tarjeta de Jefe de la Dungeon
-        String bossValue = revealed ? node.revealedBossLabel() : "???";
-        y = drawInfoRowCard(context, "JEFE DE LA DUNGEON", bossValue, x, y, w,
-                revealed ? EncyclopediaTheme.INK_SCARLET : EncyclopediaTheme.INK_MUTED);
+        // 4. Tarjeta de Jefe / Subjefe de la Dungeon
+        String bossRowTitle = node.isMiniBoss() ? "SUBJEFE / MINI-JEFE" : "JEFE DE LA DUNGEON";
+        String bossValue = !stageKnown
+                ? "???"
+                : (bossDiscovered
+                        ? node.revealedBossLabel()
+                        : (node.stage() == DungeonStage.PALACIO_NACIONAL
+                                ? (node.isMiniBoss() ? "Mini-Jefe del Zócalo: ???" : "Mini-Jefe: ??? · Boss Final: ???")
+                                : "??? (Habla con un NPC o usa la Lupa)"));
+        y = drawInfoRowCard(context, bossRowTitle, bossValue, x, y, w,
+                bossDiscovered ? EncyclopediaTheme.INK_SCARLET : EncyclopediaTheme.INK_MUTED);
         y += 6;
 
-        // 5. Tarjeta de Llave de Invocación con ranura clásica de Minecraft
-        y = drawSummonKeyCard(context, node, revealed, x, y, w, mouseX, mouseY);
-        y += 10;
+        // 5. Descripción breve del lugar / jefe
+        y = drawInfoRowCard(context, "DESCRIPCIÓN", node.shortDescription(), x, y, w, EncyclopediaTheme.INK_BODY);
+        y += 6;
 
-        // 6. Botón de Acceso a la Ficha en la Enciclopedia
-        this.guideBtnH = 22;
-        this.guideBtnW = w;
-        this.guideBtnX = x;
-        this.guideBtnY = Math.min(y, detailY + detailH - guideBtnH - 10);
-        this.guideBtnEnabled = revealed && node.encyclopediaEntryId() != null;
+        // 6. Cómo llegar
+        y = drawInfoRowCard(context, "CÓMO LLEGAR", node.howToReach(), x, y, w, EncyclopediaTheme.INK_BODY);
+        y += 6;
 
+        // 7. Tarjeta de Llave de Invocación
+        y = drawSummonKeyCard(context, node, stageKnown, x, y, w, mouseX, mouseY);
+        y += 6;
+
+        context.disableScissor();
+
+        int totalContentH = (y + detailScroll) - viewTop + 4;
+        this.detailMaxScroll = Math.max(0, totalContentH - viewH);
+        this.detailScroll = MathHelper.clamp(this.detailScroll, 0, this.detailMaxScroll);
+
+        if (this.detailMaxScroll > 0) {
+            EncyclopediaTheme.drawParchmentScrollbar(
+                    context, detailX + detailW - 7, viewTop, viewH,
+                    this.detailScroll, this.detailMaxScroll, viewH
+            );
+        }
+
+        // 8. Botón fijo inferior para ir a la ficha o pista en la Enciclopedia
         boolean hoverGuide = isOver(mouseX, mouseY, guideBtnX, guideBtnY, guideBtnW, guideBtnH);
         if (guideBtnEnabled) {
             EncyclopediaTheme.drawMinecraftButton(context, guideBtnX, guideBtnY, guideBtnW, guideBtnH, hoverGuide, ButtonStyle.SCARLET_GOLD);
+            String btnText = bossDiscovered ? "Ver ficha en la Enciclopedia ->" : "Ver pista en la Enciclopedia ->";
             EncyclopediaTheme.drawCenteredScaledText(
                     context, this.textRenderer,
-                    "📖 Ver Ficha en la Enciclopedia →",
-                    guideBtnX + guideBtnW / 2.0F, guideBtnY + 7.0F, 0.92F,
+                    btnText,
+                    guideBtnX + guideBtnW / 2.0F, guideBtnY + 7.0F, 0.90F,
                     0xFFFFFFFF, true
             );
         } else {
             EncyclopediaTheme.drawMinecraftButton(context, guideBtnX, guideBtnY, guideBtnW, guideBtnH, false, ButtonStyle.WOOD);
-            String lockedLabel = (state == NodeVisualState.FUTURE_DEV)
-                    ? "⏳ Próximamente por desarrollar"
-                    : "🔒 Derrota al jefe anterior para desbloquear";
             EncyclopediaTheme.drawCenteredScaledText(
                     context, this.textRenderer,
-                    lockedLabel,
+                    "Próximamente por desarrollar",
                     guideBtnX + guideBtnW / 2.0F, guideBtnY + 7.0F, 0.80F,
                     EncyclopediaTheme.CREAM_MUTED, false
             );
@@ -775,25 +1044,25 @@ public class DungeonProgressionScreen extends Screen {
             case COMPLETED -> {
                 bg = EncyclopediaTheme.EMERALD_DARK;
                 border = EncyclopediaTheme.GOLD_MAIN;
-                text = "✔ ESTADO GLOBAL: DERROTADO";
+                text = "ESTADO GLOBAL: DERROTADO";
                 textColor = EncyclopediaTheme.EMERALD_BRIGHT;
             }
             case UNLOCKED_NEXT -> {
                 bg = EncyclopediaTheme.SCARLET_DARK;
                 border = EncyclopediaTheme.GOLD_MAIN;
-                text = "⚔ ESTADO GLOBAL: PENDIENTE";
+                text = "ESTADO GLOBAL: DISPONIBLE";
                 textColor = EncyclopediaTheme.GOLD_BRIGHT;
             }
             case LOCKED_SPOILER -> {
                 bg = EncyclopediaTheme.WOOD_DARK;
                 border = EncyclopediaTheme.PARCHMENT_SHADOW;
-                text = "🔒 ESTADO GLOBAL: PENDIENTE (OCULTO)";
+                text = "ESTADO GLOBAL: ETAPA SIGUIENTE";
                 textColor = EncyclopediaTheme.CREAM_SECONDARY;
             }
             default -> {
                 bg = 0xFF2B2420;
                 border = 0xFF5C5049;
-                text = "⏳ FUTURA DUNGEON EN DESARROLLO";
+                text = "FUTURA DUNGEON EN DESARROLLO";
                 textColor = EncyclopediaTheme.CREAM_MUTED;
             }
         }
@@ -833,7 +1102,7 @@ public class DungeonProgressionScreen extends Screen {
         int slotSize = 24;
         int sx = x + 6;
         int sy = y + (h - slotSize) / 2;
-        ItemStack keyStack = revealed ? node.keyStackSupplier().get() : ItemStack.EMPTY;
+        ItemStack keyStack = revealed ? node.getKeyStack() : ItemStack.EMPTY;
         boolean hoverSlot = !keyStack.isEmpty() && isOver(mouseX, mouseY, sx, sy, slotSize, slotSize);
 
         EncyclopediaTheme.drawMinecraftSlot(context, sx, sy, slotSize, hoverSlot, false, EncyclopediaTheme.GOLD_DEEP);
@@ -863,9 +1132,9 @@ public class DungeonProgressionScreen extends Screen {
 
     private void renderBottomFooter(DrawContext context) {
         int fy = winY + winH - bottomBarH + 2;
-        String hints = "[Arrastrar] Mover Mapa   [Rueda] Zoom   [← / →] Cambiar Etapa   [Backspace] Enciclopedia   [ESC] Cerrar";
+        String hints = "[Arrastrar] Mover Mapa   [Rueda] Zoom   [<- / ->] Cambiar Nodo   [Backspace] Enciclopedia   [ESC] Cerrar";
         if (this.textRenderer.getWidth(hints) > winW - 28) {
-            hints = "[Arrastrar] Mapa · [←/→] Etapa · [ESC] Cerrar";
+            hints = "[Arrastrar] Mapa · [<-/->] Nodo · [ESC] Cerrar";
         }
         EncyclopediaTheme.drawCenteredScaledText(
                 context, this.textRenderer, hints,
@@ -875,14 +1144,16 @@ public class DungeonProgressionScreen extends Screen {
 
     private void buildNodeHoverTooltip(ProgressionNode node, NodeVisualState state) {
         List<Text> lines = new ArrayList<>();
-        boolean revealed = (state == NodeVisualState.COMPLETED || state == NodeVisualState.UNLOCKED_NEXT);
-        lines.add(Text.literal("Etapa " + node.romanStep() + ": " + (revealed ? node.revealedTitle() : "???"))
-                .formatted(Formatting.GOLD, Formatting.BOLD));
+        boolean stageKnown = node.stage() != null;
+        boolean bossDiscovered = isBossDiscovered(node);
+        String prefix = node.isMiniBoss() ? "Subjefe · Etapa " : "Etapa ";
+        lines.add(Text.literal(prefix + node.romanStep() + ": " + (stageKnown ? node.revealedTitle() : "???"))
+                .formatted(Formatting.GOLD));
         switch (state) {
-            case COMPLETED -> lines.add(Text.literal("✔ Jefe derrotado").formatted(Formatting.GREEN));
-            case UNLOCKED_NEXT -> lines.add(Text.literal("⚔ Pendiente por derrotar").formatted(Formatting.RED));
-            case LOCKED_SPOILER -> lines.add(Text.literal("🔒 Oculta hasta vencer la dungeon anterior").formatted(Formatting.GRAY));
-            case FUTURE_DEV -> lines.add(Text.literal("⏳ Próximamente por desarrollar").formatted(Formatting.DARK_GRAY));
+            case COMPLETED -> lines.add(Text.literal(node.isMiniBoss() ? "Subjefe derrotado" : "Jefe derrotado").formatted(Formatting.GREEN));
+            case UNLOCKED_NEXT -> lines.add(Text.literal(bossDiscovered ? "Disponible · Objetivo localizado" : "Disponible · Sin descubrir").formatted(Formatting.RED));
+            case LOCKED_SPOILER -> lines.add(Text.literal("Etapa siguiente · Pistas disponibles").formatted(Formatting.GRAY));
+            case FUTURE_DEV -> lines.add(Text.literal("Próximamente por desarrollar").formatted(Formatting.DARK_GRAY));
         }
         lines.add(Text.literal("Clic para inspeccionar").formatted(Formatting.YELLOW));
         this.pendingTooltipLines = lines;
@@ -907,6 +1178,7 @@ public class DungeonProgressionScreen extends Screen {
         this.previewYawDeg = 22.0F;
         this.previewPitchDeg = 8.0F;
         this.autoRotateBoss3D = true;
+        this.detailScroll = 0;
         playPageSound();
     }
 
@@ -961,8 +1233,7 @@ public class DungeonProgressionScreen extends Screen {
         }
 
         if (stageBoxW > 0 && isOver(mouseX, mouseY, stageBoxX, stageBoxY, stageBoxW, stageBoxH)) {
-            NodeVisualState state = getNodeState(NODES.get(selectedNodeIndex));
-            if (state == NodeVisualState.COMPLETED || state == NodeVisualState.UNLOCKED_NEXT) {
+            if (isBossDiscovered(NODES.get(selectedNodeIndex))) {
                 this.draggingBossStage = true;
                 return true;
             }
@@ -1020,6 +1291,10 @@ public class DungeonProgressionScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        if (isOver(mouseX, mouseY, detailX, detailY, detailW, detailH)) {
+            this.detailScroll = MathHelper.clamp(this.detailScroll + (int) Math.round(-verticalAmount * 22.0), 0, this.detailMaxScroll);
+            return true;
+        }
         if (isOver(mouseX, mouseY, mapViewX, mapViewY, mapViewW, mapViewH)) {
             this.targetZoom = MathHelper.clamp(this.targetZoom + (float) verticalAmount * 0.10F, 0.75F, 1.35F);
             return true;

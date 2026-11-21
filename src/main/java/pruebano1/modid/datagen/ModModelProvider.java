@@ -5,8 +5,10 @@ import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.minecraft.client.data.BlockStateModelGenerator;
 import net.minecraft.client.data.ItemModelGenerator;
 import net.minecraft.client.data.Models;
+import net.minecraft.util.Identifier;
 import pruebano1.modid.ModBlocks;
 import pruebano1.modid.ModItem;
+import pruebano1.modid.Prueba_no1;
 
 /**
  * Generador de Modelos (Blockstates, Modelos de Bloques, Modelos de Ítems y Definiciones de Ítems 1.21.4).
@@ -25,12 +27,27 @@ public class ModModelProvider extends FabricModelProvider {
         blockStateModelGenerator.registerSimpleCubeAll(ModBlocks.SCARLET_ORE);
         blockStateModelGenerator.registerSimpleCubeAll(ModBlocks.DEEPSLATE_SCARLET_ORE);
         blockStateModelGenerator.registerSimpleCubeAll(ModBlocks.SCARLET_BLOCK);
+        blockStateModelGenerator.registerSimpleCubeAll(ModBlocks.REFINED_SCARLET_BLOCK);
+
+        // Bloques con blockstates/modelos personalizados cuyo ítem apunta a un modelo propio en resources
+        // (evita que runDatagen genere items/<id>.json apuntando a block/<id> inexistente o incorrecto).
+        blockStateModelGenerator.registerParentedItemModel(ModBlocks.DRAFTEA, Identifier.of(Prueba_no1.MOD_ID, "item/draftea"));
+        blockStateModelGenerator.registerParentedItemModel(ModBlocks.CASINO_SOFA, Identifier.of(Prueba_no1.MOD_ID, "block/casino_sofa_single"));
+        blockStateModelGenerator.registerParentedItemModel(ModBlocks.MESA_DRAFTEA_DIAZ, Identifier.of(Prueba_no1.MOD_ID, "item/mesa_draftea_diaz"));
+        blockStateModelGenerator.registerParentedItemModel(ModBlocks.DEATH_MURAL, Identifier.of(Prueba_no1.MOD_ID, "item/death_mural"));
+        blockStateModelGenerator.registerParentedItemModel(ModBlocks.RULETA_TODO_O_NADA, Identifier.of(Prueba_no1.MOD_ID, "item/ruleta_todo_o_nada"));
+        blockStateModelGenerator.registerParentedItemModel(ModBlocks.NEON_SIGN_CARDS, Identifier.of(Prueba_no1.MOD_ID, "item/neon_sign_cards"));
+        blockStateModelGenerator.registerParentedItemModel(ModBlocks.NEON_SIGN_CHIP, Identifier.of(Prueba_no1.MOD_ID, "item/neon_sign_chip"));
+        blockStateModelGenerator.registerParentedItemModel(ModBlocks.NEON_SIGN_DICE, Identifier.of(Prueba_no1.MOD_ID, "item/neon_sign_dice"));
+        blockStateModelGenerator.registerParentedItemModel(ModBlocks.NEON_SIGN_777, Identifier.of(Prueba_no1.MOD_ID, "item/neon_sign_777"));
     }
 
     @Override
     public void generateItemModels(ItemModelGenerator itemModelGenerator) {
         // Ítems normales e ingredientes (Models.GENERATED = item/generated)
         itemModelGenerator.register(ModItem.SCARLET_INGOT, Models.GENERATED);
+        itemModelGenerator.register(ModItem.REFINED_SCARLET_INGOT, Models.GENERATED);
+        itemModelGenerator.register(ModItem.REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE, Models.GENERATED);
 
         // Herramientas y armas (Models.HANDHELD = item/handheld, para que se sujeten bien en 3ra persona)
         itemModelGenerator.register(ModItem.SCARLET_SWORD, Models.HANDHELD);
@@ -38,6 +55,11 @@ public class ModModelProvider extends FabricModelProvider {
         itemModelGenerator.register(ModItem.SCARLET_AXE, Models.HANDHELD);
         itemModelGenerator.register(ModItem.SCARLET_SHOVEL, Models.HANDHELD);
         itemModelGenerator.register(ModItem.SCARLET_HOE, Models.HANDHELD);
+        itemModelGenerator.register(ModItem.REFINED_SCARLET_SWORD, Models.HANDHELD);
+        itemModelGenerator.register(ModItem.REFINED_SCARLET_PICKAXE, Models.HANDHELD);
+        itemModelGenerator.register(ModItem.REFINED_SCARLET_AXE, Models.HANDHELD);
+        itemModelGenerator.register(ModItem.REFINED_SCARLET_SHOVEL, Models.HANDHELD);
+        itemModelGenerator.register(ModItem.REFINED_SCARLET_HOE, Models.HANDHELD);
 
         // Piezas de armadura, Scarty, Brazaletes y Tótems en el inventario, orden de arresto,
         // boss, mini boss, niños, items especiales
@@ -45,6 +67,10 @@ public class ModModelProvider extends FabricModelProvider {
         itemModelGenerator.register(ModItem.SCARLET_CHESTPLATE, Models.GENERATED);
         itemModelGenerator.register(ModItem.SCARLET_LEGGINGS, Models.GENERATED);
         itemModelGenerator.register(ModItem.SCARLET_BOOTS, Models.GENERATED);
+        itemModelGenerator.register(ModItem.REFINED_SCARLET_HELMET, Models.GENERATED);
+        itemModelGenerator.register(ModItem.REFINED_SCARLET_CHESTPLATE, Models.GENERATED);
+        itemModelGenerator.register(ModItem.REFINED_SCARLET_LEGGINGS, Models.GENERATED);
+        itemModelGenerator.register(ModItem.REFINED_SCARLET_BOOTS, Models.GENERATED);
         itemModelGenerator.register(ModItem.SCARTY, Models.GENERATED);
         itemModelGenerator.register(ModItem.SCARLET_BRACELET, Models.GENERATED);
         itemModelGenerator.register(ModItem.GOLDEN_SCARLET_BRACELET, Models.GENERATED);

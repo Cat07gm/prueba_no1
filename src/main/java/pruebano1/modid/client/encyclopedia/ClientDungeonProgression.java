@@ -2,56 +2,118 @@ package pruebano1.modid.client.encyclopedia;
 
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.network.DungeonProgressionPayload;
+import pruebano1.modid.world.DungeonProgressionState;
 import pruebano1.modid.world.DungeonProgressionState.DungeonStage;
 
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Caché en cliente del progreso global de dungeons sincronizado por el servidor.
- * Implementa las reglas de "Modo Sin Spoilers": una dungeon solo se revela cuando
- * el jefe de la dungeon inmediata anterior ya fue derrotado.
+ * Caché en cliente del progreso global de dungeons, subjefes derrotados y entradas
+ * descubiertas de la Enciclopedia (por etapa de misión o análisis con Lupa).
  */
 public final class ClientDungeonProgression {
 
     private static final Set<DungeonStage> COMPLETED = EnumSet.noneOf(DungeonStage.class);
+    private static final Set<DungeonStage> BRIEFED = EnumSet.noneOf(DungeonStage.class);
+    private static final Set<String> DEFEATED_MINI_BOSSES = new HashSet<>();
+    private static final Set<String> DISCOVERED_ENTRIES = new HashSet<>();
 
     private ClientDungeonProgression() {
     }
 
     public static synchronized void applyPayload(DungeonProgressionPayload payload) {
         COMPLETED.clear();
-        if (payload == null || payload.completedDungeonIds() == null) {
+        BRIEFED.clear();
+        DEFEATED_MINI_BOSSES.clear();
+        DISCOVERED_ENTRIES.clear();
+        if (payload == null) {
             return;
         }
-        for (String id : payload.completedDungeonIds()) {
-            DungeonStage stage = DungeonStage.byId(id);
-            if (stage != null) {
-                COMPLETED.add(stage);
+        if (payload.completedDungeonIds() != null) {
+            for (String id : payload.completedDungeonIds()) {
+                DungeonStage stage = DungeonStage.byId(id);
+                if (stage != null) {
+                    COMPLETED.add(stage);
+                }
             }
+        }
+        if (payload.briefedDungeonIds() != null) {
+            for (String id : payload.briefedDungeonIds()) {
+                DungeonStage stage = DungeonStage.byId(id);
+                if (stage != null) {
+                    BRIEFED.add(stage);
+                }
+            }
+        }
+        if (payload.defeatedMiniBossIds() != null) {
+            DEFEATED_MINI_BOSSES.addAll(payload.defeatedMiniBossIds());
+        }
+        if (payload.discoveredEntryIds() != null) {
+            DISCOVERED_ENTRIES.addAll(payload.discoveredEntryIds());
         }
     }
 
     public static synchronized void reset() {
         COMPLETED.clear();
+        BRIEFED.clear();
+        DEFEATED_MINI_BOSSES.clear();
+        DISCOVERED_ENTRIES.clear();
     }
 
     public static synchronized boolean isCompleted(DungeonStage stage) {
         return COMPLETED.contains(stage);
     }
 
-    /**
-     * Modo Sin Spoilers:
-     * - La primera dungeon (Isla Penstein) siempre es visible.
-     * - Cualquier dungeon posterior solo se desbloquea/revela si la anterior fue derrotada
-     *   (o si ella misma ya fue derrotada).
-     */
-    public static synchronized boolean isRevealed(DungeonStage stage) {
-        if (COMPLETED.contains(stage)) {
+    public static synchronized boolean isBriefed(DungeonStage stage) {
+        return BRIEFED.contains(stage);
+    }
+
+    public static synchronized boolean isRevealed(@Nullable DungeonStage stage) {
+        if (stage == null) {
             return true;
         }
-        DungeonStage prev = stage.previous();
-        return prev == null || COMPLETED.contains(prev);
+        return BRIEFED.contains(stage) || COMPLETED.contains(stage);
+    }
+
+    public static synchronized boolean isStageUnlocked(@Nullable DungeonStage stage) {
+        return isRevealed(stage);
+    }
+
+    public static synchronized boolean isMiniBossDefeated(@Nullable String miniBossEntryId) {
+        if (miniBossEntryId == null || miniBossEntryId.isEmpty()) {
+            return false;
+        }
+        return DEFEATED_MINI_BOSSES.contains(miniBossEntryId);
+    }
+
+    public static synchronized boolean isEntryDirectlyDiscovered(@Nullable String entryId) {
+        if (entryId == null || entryId.isEmpty()) {
+            return false;
+        }
+        return DISCOVERED_ENTRIES.contains(entryId);
+    }
+
+    public static synchronized boolean isEntryUnlocked(@Nullable EncyclopediaEntry entry) {
+        if (entry == null) {
+            return true;
+        }
+        if (DISCOVERED_ENTRIES.contains(entry.getId())) {
+            return true;
+        }
+        return isStageUnlocked(entry.getStage());
+    }
+
+    public static synchronized boolean isEntityDiscovered(@Nullable String entryId) {
+        if (entryId == null || entryId.isEmpty()) {
+            return false;
+        }
+        if (DISCOVERED_ENTRIES.contains(entryId)) {
+            return true;
+        }
+        EncyclopediaEntry entry = EncyclopediaRegistry.getById(entryId);
+        return entry != null && isStageUnlocked(entry.getStage());
     }
 
     public static synchronized int getCompletedCount() {
@@ -64,7 +126,7 @@ public final class ClientDungeonProgression {
 
     /**
      * Comprueba si una entrada de estructura de la enciclopedia corresponde a una dungeon
-     * que aún debe mantenerse oculta ("???") por no haber vencido al jefe previo.
+     * cuya etapa anterior todavía no se completa.
      */
     public static synchronized boolean isStructureEntrySpoilerLocked(@Nullable String entryId) {
         if (entryId == null) {
@@ -72,7 +134,7 @@ public final class ClientDungeonProgression {
         }
         DungeonStage stage = DungeonStage.byId(entryId);
         if (stage == null) {
-            return false; // Estructuras libres como el Casino Draftea o entradas normales
+            return false;
         }
         return !isRevealed(stage);
     }

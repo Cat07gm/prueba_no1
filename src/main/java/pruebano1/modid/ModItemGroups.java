@@ -25,9 +25,12 @@ public class ModItemGroups {
                 entries.add(ModBlocks.SCARLET_ORE);
                 entries.add(ModBlocks.DEEPSLATE_SCARLET_ORE);
                 entries.add(ModBlocks.SCARLET_BLOCK);
+                entries.add(ModBlocks.REFINED_SCARLET_BLOCK);
 
                 // 2. Materiales
                 entries.add(ModItem.SCARLET_INGOT);
+                entries.add(ModItem.REFINED_SCARLET_INGOT);
+                entries.add(ModItem.REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE);
 
                 // 3. Armas y Herramientas
                 entries.add(ModItem.SCARLET_SWORD);
@@ -35,12 +38,22 @@ public class ModItemGroups {
                 entries.add(ModItem.SCARLET_AXE);
                 entries.add(ModItem.SCARLET_SHOVEL);
                 entries.add(ModItem.SCARLET_HOE);
+                entries.add(ModItem.REFINED_SCARLET_SWORD);
+                entries.add(ModItem.REFINED_SCARLET_PICKAXE);
+                entries.add(ModItem.REFINED_SCARLET_AXE);
+                entries.add(ModItem.REFINED_SCARLET_SHOVEL);
+                entries.add(ModItem.REFINED_SCARLET_HOE);
+                entries.add(ModItem.LUPA);
 
                 // 4. Armadura y Alas (Scarty)
                 entries.add(ModItem.SCARLET_HELMET);
                 entries.add(ModItem.SCARLET_CHESTPLATE);
                 entries.add(ModItem.SCARLET_LEGGINGS);
                 entries.add(ModItem.SCARLET_BOOTS);
+                entries.add(ModItem.REFINED_SCARLET_HELMET);
+                entries.add(ModItem.REFINED_SCARLET_CHESTPLATE);
+                entries.add(ModItem.REFINED_SCARLET_LEGGINGS);
+                entries.add(ModItem.REFINED_SCARLET_BOOTS);
                 entries.add(ModItem.SCARTY);
 
                 // 5. Brazaletes y Tótems Especiales
@@ -71,15 +84,23 @@ public class ModItemGroups {
                 entries.add(ModBlocks.DJ_MIXER);
                 entries.add(ModBlocks.DJ_CONTROLLER);
                 entries.add(ModBlocks.MESA_DRAFTEA_DIAZ);
+                entries.add(ModBlocks.RULETA_TODO_O_NADA);
+                entries.add(ModBlocks.DEATH_MURAL);
                 for (net.minecraft.block.Block decor : ModBlocks.CASINO_DECOR) {
                     entries.add(decor);
                 }
                 entries.add(ModItem.TONY_COIN);
+                entries.add(ModItem.SHOT_DE_YAKULT);
+                entries.add(ModItem.ANEXADOR);
+                entries.add(ModItem.TOKEN_FORNAIT);
+                entries.add(ModItem.MEGAFONO);
 
                 // 8. Huevos Generadores (Jefes y Familia de Niños)
+                entries.add(ModItem.PIBBLE_SPAWN_EGG);
                 entries.add(ModItem.JEFRI_PENSTEIN_SPAWN_EGG);
                 entries.add(ModItem.JOSE_TORRES_SPAWN_EGG);
                 entries.add(ModItem.CHARLIE_KIRK_SPAWN_EGG);
+                entries.add(ModItem.DONALD_TRUMP_SPAWN_EGG);
                 entries.add(ModItem.WHITE_HOUSE_GUARD_PISTOL_SPAWN_EGG);
                 entries.add(ModItem.WHITE_HOUSE_GUARD_RIFLE_SPAWN_EGG);
                 entries.add(ModItem.WHITE_HOUSE_GUARD_BAZOOKA_SPAWN_EGG);

@@ -204,7 +204,7 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (!world.isClient()) {
             player.sendMessage(
-                    Text.literal("Draftea: ").formatted(Formatting.GREEN, Formatting.BOLD)
+                    Text.literal("Draftea: ").formatted(Formatting.GREEN)
                             .append(Text.literal("Inserta una Tony Coin para girar.").formatted(Formatting.WHITE)),
                     true
             );

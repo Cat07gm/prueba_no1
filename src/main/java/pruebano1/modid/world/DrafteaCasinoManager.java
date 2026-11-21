@@ -51,7 +51,33 @@ public final class DrafteaCasinoManager {
     // Caché en cliente (actualizada por CasinoBoundsPayload) para evitar parpadeos en multijugador
     private static volatile BlockBox clientProtectedBox = null;
 
-    public record CasinoAnchor(int startChunkX, int baseY, int startChunkZ) {
+    public static final class CasinoAnchor {
+        private final int startChunkX;
+        private final int baseY;
+        private final int startChunkZ;
+        private final BlockBox protectedBox;
+
+        public CasinoAnchor(int startChunkX, int baseY, int startChunkZ) {
+            this.startChunkX = startChunkX;
+            this.baseY = baseY;
+            this.startChunkZ = startChunkZ;
+            int cx = (startChunkX << 4) + 8;
+            int cz = (startChunkZ << 4) + 8;
+            this.protectedBox = DrafteaCasinoWorldState.computeProtectedBox(cx, baseY, cz);
+        }
+
+        public int startChunkX() {
+            return startChunkX;
+        }
+
+        public int baseY() {
+            return baseY;
+        }
+
+        public int startChunkZ() {
+            return startChunkZ;
+        }
+
         public int centerX() {
             return (startChunkX << 4) + 8;
         }
@@ -61,7 +87,7 @@ public final class DrafteaCasinoManager {
         }
 
         public BlockBox protectedBox() {
-            return DrafteaCasinoWorldState.computeProtectedBox(centerX(), baseY, centerZ());
+            return protectedBox;
         }
 
         public boolean isInsideSafeZone(BlockPos pos) {
@@ -176,6 +202,28 @@ public final class DrafteaCasinoManager {
         if (!state.isWaystonePlaced() && pruebano1.modid.compat.WaystonesIntegration.ensureCasinoEntranceWaystone(overworld, anchor)) {
             state.markWaystonePlaced();
         }
+
+        if (!state.isRoulettePlaced()) {
+            ensureRouletteTablesPlaced(overworld, anchor);
+            state.markRoulettePlaced();
+        }
+    }
+
+    private static void ensureRouletteTablesPlaced(ServerWorld overworld, CasinoAnchor anchor) {
+        BlockPos centerRoulette = new BlockPos(anchor.centerX(), anchor.baseY() + 1, anchor.centerZ() + 1);
+        BlockPos wingRoulette = new BlockPos(anchor.centerX() + 29, anchor.baseY() + 1, anchor.centerZ() + 1);
+        overworld.getChunk(centerRoulette.getX() >> 4, centerRoulette.getZ() >> 4);
+        overworld.getChunk(wingRoulette.getX() >> 4, wingRoulette.getZ() >> 4);
+        overworld.setBlockState(
+                centerRoulette,
+                pruebano1.modid.ModBlocks.RULETA_TODO_O_NADA.getDefaultState()
+                        .with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, Direction.SOUTH)
+        );
+        overworld.setBlockState(
+                wingRoulette,
+                pruebano1.modid.ModBlocks.RULETA_TODO_O_NADA.getDefaultState()
+                        .with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, Direction.WEST)
+        );
     }
 
     public static void clearServerCaches(MinecraftServer server) {

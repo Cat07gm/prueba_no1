@@ -191,7 +191,7 @@ public class CasaBlancaCustomEdits {
         CasaBlancaStructure.WhiteHouseAnchor anchor = CasaBlancaStructure.getOrResolveUniqueAnchor(world);
         if (anchor == null) {
             player.sendMessage(
-                    Text.literal("❌ No se pudo resolver la ubicación de La Casa Blanca.")
+                    Text.literal("No se pudo resolver la ubicación de La Casa Blanca.")
                             .formatted(Formatting.RED),
                     false
             );
@@ -203,7 +203,7 @@ public class CasaBlancaCustomEdits {
         if (Math.abs(playerChunkX - anchor.startChunkX()) > CasaBlancaStructure.CHUNK_RADIUS + 2
                 || Math.abs(playerChunkZ - anchor.startChunkZ()) > CasaBlancaStructure.CHUNK_RADIUS + 2) {
             player.sendMessage(
-                    Text.literal("❌ Debes estar dentro de La Casa Blanca para guardar cambios.")
+                    Text.literal("Debes estar dentro de La Casa Blanca para guardar cambios.")
                             .formatted(Formatting.RED),
                     false
             );

@@ -33,6 +33,7 @@ import net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitleS2CPacket;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -175,8 +176,11 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         return !this.isDyingCinematic() && (this.isInSpawnCinematic() || this.dataTracker.get(IN_COMBAT));
     }
 
+    private int scaledExtraPlayers = 0;
+
     public float getDamageMultiplier() {
-        return this.isDevilMode() ? 1.20F : 1.0F;
+        return (this.isDevilMode() ? 1.20F : 1.0F)
+                * BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
     }
 
     public static DefaultAttributeContainer.Builder createJefriPensteinAttributes() {
@@ -198,7 +202,7 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         this.goalSelector.add(6, new LookAroundGoal(this));
 
         this.targetSelector.add(1, new RevengeGoal(this));
-        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true, BossScalingHelper::isValidCombatTarget));
     }
 
     /**
@@ -247,6 +251,10 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
             return;
         }
 
+        if (this.age % 20 == 0) {
+            this.scaledExtraPlayers = BossScalingHelper.updateBossScaling(world, this, 60.0D);
+        }
+
         // 3. ACTIVAR "EPSTEIN MODO DIABLO" AL BAJAR A <= 100 DE VIDA
         if (!this.isDevilMode() && this.getHealth() <= 100.0F) {
             activateDevilMode(world);
@@ -279,11 +287,14 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         }
 
         LivingEntity target = this.getTarget();
-        if (target == null || !target.isAlive()) {
-            PlayerEntity nearestPlayer = world.getClosestPlayer(this, 48.0D);
-            if (nearestPlayer != null && !nearestPlayer.isCreative() && !nearestPlayer.isSpectator()) {
+        if (target == null || !BossScalingHelper.isValidCombatPlayer(target)) {
+            this.setTarget(null);
+            PlayerEntity nearestPlayer = BossScalingHelper.findClosestValidPlayer(world, this, 48.0D);
+            if (nearestPlayer != null) {
                 this.setTarget(nearestPlayer);
                 target = nearestPlayer;
+            } else {
+                target = null;
             }
         }
 
@@ -494,7 +505,7 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
     private void activateDevilMode(ServerWorld world) {
         this.dataTracker.set(DEVIL_MODE, true);
         this.bossBar.setColor(BossBar.Color.PURPLE);
-        this.bossBar.setName(Text.literal("Jefri penstein - Modo Diablo").formatted(Formatting.DARK_RED, Formatting.BOLD));
+        this.bossBar.setName(Text.literal("Jefri penstein - Modo Diablo").formatted(Formatting.DARK_RED));
         this.triggerAnim("actionController", "devil_transform");
 
         world.playSound(
@@ -532,8 +543,8 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         this.anchorGroundY = findGroundY(world, this.getBlockPos());
 
         if (nextAttack == 1) {
-            // Ataque Especial 1: Levita 5 bloques e invoca entre 2 y 4 niños con partículas de hoja verde
-            this.childrenToSummonCount = 2 + this.random.nextInt(3); // 2, 3 o 4 niños
+            // Ataque Especial 1: Levita 5 bloques e invoca entre 2 y 4 niños (+1 por MoMo adicional)
+            this.childrenToSummonCount = 2 + this.random.nextInt(3) + Math.min(4, this.scaledExtraPlayers);
             this.triggerAnim("actionController", "special_summon");
             world.playSound(
                     null, this.getX(), this.getY(), this.getZ(),
@@ -601,7 +612,7 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
             List<PlayerEntity> nearbyPlayers = world.getEntitiesByClass(
                     PlayerEntity.class,
                     this.getBoundingBox().expand(18.0D, 14.0D, 18.0D),
-                    p -> p.isAlive() && !p.isSpectator()
+                    p -> BossScalingHelper.isValidCombatPlayer(p)
             );
 
             if (this.activeSpecialTicks < 36) {
@@ -755,6 +766,9 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
 
     @Override
     public boolean damage(ServerWorld world, DamageSource source, float amount) {
+        if (source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return super.damage(world, source, amount);
+        }
         if (this.isInSpawnCinematic() || this.isDyingCinematic()) {
             return false;
         }
@@ -836,8 +850,12 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
                     this.getX(), this.getY() + 1.0D, this.getZ(),
                     35, 0.6D, 0.8D, 0.6D, 0.05D
             );
-            // Soltar entre 16 y 24 Toallas Kotex y el Acordeon de José Torres como recompensa al derrotar a Jefri
-            this.dropStack(world, new ItemStack(ModItem.TOALLA_KOTEX, 16 + this.random.nextInt(9)));
+            // Soltar entre 16 y 24 Toallas Kotex (+6 por MoMo extra) y el Acordeon de José Torres como recompensa al derrotar a Jefri
+            int extraKotex = 6 * this.scaledExtraPlayers;
+            this.dropStack(world, new ItemStack(ModItem.TOALLA_KOTEX, 16 + this.random.nextInt(9) + extraKotex));
+            if (this.scaledExtraPlayers > 0) {
+                this.dropStack(world, new ItemStack(ModItem.SCARLET_INGOT, 2 * this.scaledExtraPlayers));
+            }
             this.dropStack(world, new ItemStack(ModItem.JOSE_TORRES_ACCORDION, 1));
             pruebano1.modid.world.DungeonProgressionState.recordBossDefeated(
                     world,
@@ -907,9 +925,38 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
     }
 
     @Override
+    public void remove(RemovalReason reason) {
+        if (this.getWorld() instanceof ServerWorld serverWorld) {
+            removeTemporaryCageBars(serverWorld);
+            releaseCinematicFrozenMobs(serverWorld);
+        }
+        this.bossBar.clearPlayers();
+        super.remove(reason);
+    }
+
+    @Override
+    public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        nbt.putBoolean("DevilMode", this.isDevilMode());
+        nbt.putDouble("AnchorGroundY", this.anchorGroundY);
+    }
+
+    @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         this.spawnInitialized = true;
+        if (nbt.contains("AnchorGroundY")) {
+            this.anchorGroundY = nbt.getDouble("AnchorGroundY");
+        }
+        if (nbt.contains("DevilMode")) {
+            boolean devilMode = nbt.getBoolean("DevilMode");
+            this.dataTracker.set(DEVIL_MODE, devilMode);
+            if (devilMode) {
+                this.setNoGravity(true);
+                this.bossBar.setColor(BossBar.Color.PURPLE);
+                this.bossBar.setName(Text.literal("Jefri penstein - Modo Diablo").formatted(Formatting.DARK_RED));
+            }
+        }
         if (this.hasCustomName()) {
             this.bossBar.setName(this.getDisplayName());
         }

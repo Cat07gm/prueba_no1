@@ -1,5 +1,6 @@
 package pruebano1.modid.client.encyclopedia;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -84,7 +85,8 @@ public final class EncyclopediaTheme {
     public enum NodeFrameKind {
         TASK,       // Marco cuadrado biselado clásico de logro
         GOAL,       // Marco arqueado superior/inferior
-        CHALLENGE   // Marco coronado con puntas para jefes mayores / final
+        CHALLENGE,  // Marco coronado con puntas para jefes mayores / final
+        MINI_BOSS   // Marco compacto cobre-violeta para subjefes y mini-jefes
     }
 
     public enum NodeVisualState {
@@ -356,19 +358,35 @@ public final class EncyclopediaTheme {
         switch (state) {
             case COMPLETED -> {
                 outerRim = selected ? 0xFFFFFFFF : WOOD_OUTER_BORDER;
-                frameMain = GOLD_MAIN;
-                frameHighlight = GOLD_BRIGHT;
-                frameShadow = GOLD_DARK;
-                innerWellTop = 0xFF1E3824;
-                innerWellBot = 0xFF31593A;
+                if (kind == NodeFrameKind.MINI_BOSS) {
+                    frameMain = 0xFF4BB58A;
+                    frameHighlight = 0xFF9EFFD2;
+                    frameShadow = 0xFF215E45;
+                    innerWellTop = 0xFF142E26;
+                    innerWellBot = 0xFF214A3D;
+                } else {
+                    frameMain = GOLD_MAIN;
+                    frameHighlight = GOLD_BRIGHT;
+                    frameShadow = GOLD_DARK;
+                    innerWellTop = 0xFF1E3824;
+                    innerWellBot = 0xFF31593A;
+                }
             }
             case UNLOCKED_NEXT -> {
                 outerRim = selected ? GOLD_BRIGHT : WOOD_OUTER_BORDER;
-                frameMain = lerpArgb(SCARLET_MAIN, GOLD_MAIN, pulse * 0.45F);
-                frameHighlight = GOLD_BRIGHT;
-                frameShadow = SCARLET_DARK;
-                innerWellTop = 0xFF2B1712;
-                innerWellBot = 0xFF47251B;
+                if (kind == NodeFrameKind.MINI_BOSS) {
+                    frameMain = lerpArgb(0xFF9C3D6B, 0xFFD98B3A, pulse * 0.45F);
+                    frameHighlight = 0xFFFFBA7A;
+                    frameShadow = 0xFF4F1834;
+                    innerWellTop = 0xFF281320;
+                    innerWellBot = 0xFF3E1D31;
+                } else {
+                    frameMain = lerpArgb(SCARLET_MAIN, GOLD_MAIN, pulse * 0.45F);
+                    frameHighlight = GOLD_BRIGHT;
+                    frameShadow = SCARLET_DARK;
+                    innerWellTop = 0xFF2B1712;
+                    innerWellBot = 0xFF47251B;
+                }
             }
             case LOCKED_SPOILER -> {
                 outerRim = selected ? GOLD_MAIN : 0xFF1A120C;
@@ -391,7 +409,7 @@ public final class EncyclopediaTheme {
         // Sombra sobre el mapa de pergamino
         context.fill(x + 2, y + 3, x + size + 2, y + size + 3, 0x44000000);
 
-        // Puntas ornamentales estilo CHALLENGE / GOAL de Minecraft Advancements
+        // Puntas ornamentales estilo CHALLENGE / GOAL / MINI_BOSS
         if (kind == NodeFrameKind.CHALLENGE) {
             // Corona/puntas superiores e inferiores de jefe mayor
             context.fill(x - 3, y + 4, x + size + 3, y + 10, outerRim);
@@ -405,6 +423,13 @@ public final class EncyclopediaTheme {
             context.fill(x + 7, y - 1, x + size - 7, y + 2, frameHighlight);
             context.fill(x + 6, y + size - 2, x + size - 6, y + size + 2, outerRim);
             context.fill(x + 7, y + size - 2, x + size - 7, y + size + 1, frameShadow);
+        } else if (kind == NodeFrameKind.MINI_BOSS) {
+            context.fill(x - 2, y + size / 2 - 4, x + 1, y + size / 2 + 4, outerRim);
+            context.fill(x - 1, y + size / 2 - 3, x + 1, y + size / 2 + 3, frameHighlight);
+            context.fill(x + size - 1, y + size / 2 - 4, x + size + 2, y + size / 2 + 4, outerRim);
+            context.fill(x + size - 1, y + size / 2 - 3, x + size + 1, y + size / 2 + 3, frameHighlight);
+            context.fill(x + size / 2 - 3, y - 3, x + size / 2 + 3, y + 1, outerRim);
+            context.fill(x + size / 2 - 2, y - 2, x + size / 2 + 2, y, frameHighlight);
         }
 
         // Cuerpo con esquinas recortadas pixel-art estilo nodo de Logro de Minecraft
@@ -585,8 +610,16 @@ public final class EncyclopediaTheme {
     }
 
     public static void drawScaledItem(DrawContext context, ItemStack stack, float centerX, float centerY, float scale) {
+        drawScaledItem(context, stack, centerX, centerY, scale, false);
+    }
+
+    public static void drawScaledItem(DrawContext context, ItemStack stack, float centerX, float centerY, float scale, boolean silhouette) {
         if (stack == null || stack.isEmpty()) {
             return;
+        }
+        if (silhouette) {
+            context.draw();
+            RenderSystem.setShaderColor(0.05F, 0.03F, 0.025F, 1.0F);
         }
         MatrixStack matrices = context.getMatrices();
         matrices.push();
@@ -594,6 +627,10 @@ public final class EncyclopediaTheme {
         matrices.scale(scale, scale, scale);
         context.drawItem(stack, 0, 0);
         matrices.pop();
+        if (silhouette) {
+            context.draw();
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        }
     }
 
     public static void drawScaledText(DrawContext context, TextRenderer textRenderer, String text, float x, float y, float scale, int color, boolean shadow) {
@@ -643,57 +680,70 @@ public final class EncyclopediaTheme {
      */
     private static final class SilhouetteVertexConsumerProvider implements VertexConsumerProvider {
         private final VertexConsumerProvider delegate;
-        private final int silR;
-        private final int silG;
-        private final int silB;
+        private final SilhouetteVertexConsumer reusableConsumer;
 
         SilhouetteVertexConsumerProvider(VertexConsumerProvider delegate, int silR, int silG, int silB) {
             this.delegate = delegate;
-            this.silR = silR;
-            this.silG = silG;
-            this.silB = silB;
+            this.reusableConsumer = new SilhouetteVertexConsumer(silR, silG, silB);
         }
 
         @Override
         public VertexConsumer getBuffer(RenderLayer layer) {
-            VertexConsumer base = delegate.getBuffer(layer);
-            return new VertexConsumer() {
-                @Override
-                public VertexConsumer vertex(float x, float y, float z) {
-                    base.vertex(x, y, z);
-                    return this;
-                }
+            return reusableConsumer.bind(delegate.getBuffer(layer));
+        }
 
-                @Override
-                public VertexConsumer color(int red, int green, int blue, int alpha) {
-                    base.color(silR, silG, silB, alpha);
-                    return this;
-                }
+        private static final class SilhouetteVertexConsumer implements VertexConsumer {
+            private final int silR;
+            private final int silG;
+            private final int silB;
+            private VertexConsumer base;
 
-                @Override
-                public VertexConsumer texture(float u, float v) {
-                    base.texture(u, v);
-                    return this;
-                }
+            SilhouetteVertexConsumer(int silR, int silG, int silB) {
+                this.silR = silR;
+                this.silG = silG;
+                this.silB = silB;
+            }
 
-                @Override
-                public VertexConsumer overlay(int u, int v) {
-                    base.overlay(u, v);
-                    return this;
-                }
+            SilhouetteVertexConsumer bind(VertexConsumer base) {
+                this.base = base;
+                return this;
+            }
 
-                @Override
-                public VertexConsumer light(int u, int v) {
-                    base.light(u, v);
-                    return this;
-                }
+            @Override
+            public VertexConsumer vertex(float x, float y, float z) {
+                base.vertex(x, y, z);
+                return this;
+            }
 
-                @Override
-                public VertexConsumer normal(float x, float y, float z) {
-                    base.normal(x, y, z);
-                    return this;
-                }
-            };
+            @Override
+            public VertexConsumer color(int red, int green, int blue, int alpha) {
+                base.color(silR, silG, silB, alpha);
+                return this;
+            }
+
+            @Override
+            public VertexConsumer texture(float u, float v) {
+                base.texture(u, v);
+                return this;
+            }
+
+            @Override
+            public VertexConsumer overlay(int u, int v) {
+                base.overlay(u, v);
+                return this;
+            }
+
+            @Override
+            public VertexConsumer light(int u, int v) {
+                base.light(u, v);
+                return this;
+            }
+
+            @Override
+            public VertexConsumer normal(float x, float y, float z) {
+                base.normal(x, y, z);
+                return this;
+            }
         }
     }
 }

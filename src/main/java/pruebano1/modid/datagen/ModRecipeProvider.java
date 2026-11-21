@@ -5,12 +5,19 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
 import net.minecraft.block.Blocks;
 import net.minecraft.data.recipe.RecipeExporter;
 import net.minecraft.data.recipe.RecipeGenerator;
+import net.minecraft.data.recipe.SmithingTransformRecipeJsonBuilder;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.Items;
+import net.minecraft.recipe.Ingredient;
 import net.minecraft.recipe.book.RecipeCategory;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.util.Identifier;
 import pruebano1.modid.ModBlocks;
 import pruebano1.modid.ModItem;
+import pruebano1.modid.Prueba_no1;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -150,6 +157,76 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                         .input('B', ModItem.SCARLET_BRACELET)
                         .criterion(hasItem(ModItem.SCARLET_BRACELET), conditionsFromItem(ModItem.SCARLET_BRACELET))
                         .offerTo(exporter);
+
+                // =============================================================
+                // ESCARLATA REFINADA (Fusión, Compactación, Duplicado y Herrería)
+                // =============================================================
+                // Fusión sin forma: 1 Lingote de Netherita + 4 Lingotes de Escarlata -> 1 Escarlata Refinada
+                createShapeless(RecipeCategory.MISC, ModItem.REFINED_SCARLET_INGOT)
+                        .input(Items.NETHERITE_INGOT)
+                        .input(ModItem.SCARLET_INGOT, 4)
+                        .criterion(hasItem(Items.NETHERITE_INGOT), conditionsFromItem(Items.NETHERITE_INGOT))
+                        .criterion(hasItem(ModItem.SCARLET_INGOT), conditionsFromItem(ModItem.SCARLET_INGOT))
+                        .offerTo(exporter, RegistryKey.of(RegistryKeys.RECIPE, Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet_ingot")));
+
+                // Compactación reversible con IDs explícitos para evitar colisión con la fusión
+                createShaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.REFINED_SCARLET_BLOCK)
+                        .pattern("###")
+                        .pattern("###")
+                        .pattern("###")
+                        .input('#', ModItem.REFINED_SCARLET_INGOT)
+                        .criterion(hasItem(ModItem.REFINED_SCARLET_INGOT), conditionsFromItem(ModItem.REFINED_SCARLET_INGOT))
+                        .offerTo(exporter, RegistryKey.of(RegistryKeys.RECIPE, Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet_block")));
+
+                createShapeless(RecipeCategory.MISC, ModItem.REFINED_SCARLET_INGOT, 9)
+                        .input(ModBlocks.REFINED_SCARLET_BLOCK)
+                        .criterion(hasItem(ModBlocks.REFINED_SCARLET_BLOCK), conditionsFromItem(ModBlocks.REFINED_SCARLET_BLOCK))
+                        .offerTo(exporter, RegistryKey.of(RegistryKeys.RECIPE, Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet_ingot_from_refined_scarlet_block")));
+
+                // Duplicado de la Plantilla de Herrería (7 Lingotes de Escarlata + 1 Netherrack + 1 Plantilla -> 2 Plantillas)
+                createShaped(RecipeCategory.MISC, ModItem.REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE, 2)
+                        .pattern("#T#")
+                        .pattern("#N#")
+                        .pattern("###")
+                        .input('#', ModItem.SCARLET_INGOT)
+                        .input('T', ModItem.REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE)
+                        .input('N', Blocks.NETHERRACK)
+                        .criterion(hasItem(ModItem.REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE),
+                                conditionsFromItem(ModItem.REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE))
+                        .offerTo(exporter, RegistryKey.of(RegistryKeys.RECIPE, Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet_upgrade_smithing_template")));
+
+                // Mejoras en Mesa de Herrería: Plantilla + Equipo de Escarlata + Lingote de Escarlata Refinada
+                offerRefinedScarletUpgrade(exporter, ModItem.SCARLET_SWORD, RecipeCategory.COMBAT, ModItem.REFINED_SCARLET_SWORD, "refined_scarlet_sword_smithing");
+                offerRefinedScarletUpgrade(exporter, ModItem.SCARLET_PICKAXE, RecipeCategory.TOOLS, ModItem.REFINED_SCARLET_PICKAXE, "refined_scarlet_pickaxe_smithing");
+                offerRefinedScarletUpgrade(exporter, ModItem.SCARLET_AXE, RecipeCategory.TOOLS, ModItem.REFINED_SCARLET_AXE, "refined_scarlet_axe_smithing");
+                offerRefinedScarletUpgrade(exporter, ModItem.SCARLET_SHOVEL, RecipeCategory.TOOLS, ModItem.REFINED_SCARLET_SHOVEL, "refined_scarlet_shovel_smithing");
+                offerRefinedScarletUpgrade(exporter, ModItem.SCARLET_HOE, RecipeCategory.TOOLS, ModItem.REFINED_SCARLET_HOE, "refined_scarlet_hoe_smithing");
+
+                offerRefinedScarletUpgrade(exporter, ModItem.SCARLET_HELMET, RecipeCategory.COMBAT, ModItem.REFINED_SCARLET_HELMET, "refined_scarlet_helmet_smithing");
+                offerRefinedScarletUpgrade(exporter, ModItem.SCARLET_CHESTPLATE, RecipeCategory.COMBAT, ModItem.REFINED_SCARLET_CHESTPLATE, "refined_scarlet_chestplate_smithing");
+                offerRefinedScarletUpgrade(exporter, ModItem.SCARLET_LEGGINGS, RecipeCategory.COMBAT, ModItem.REFINED_SCARLET_LEGGINGS, "refined_scarlet_leggings_smithing");
+                offerRefinedScarletUpgrade(exporter, ModItem.SCARLET_BOOTS, RecipeCategory.COMBAT, ModItem.REFINED_SCARLET_BOOTS, "refined_scarlet_boots_smithing");
+            }
+
+            private void offerRefinedScarletUpgrade(
+                    RecipeExporter exporter,
+                    Item baseItem,
+                    RecipeCategory category,
+                    Item resultItem,
+                    String recipeId
+            ) {
+                SmithingTransformRecipeJsonBuilder.create(
+                                Ingredient.ofItem(ModItem.REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE),
+                                Ingredient.ofItem(baseItem),
+                                Ingredient.ofItem(ModItem.REFINED_SCARLET_INGOT),
+                                category,
+                                resultItem
+                        )
+                        .criterion(hasItem(ModItem.REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE),
+                                conditionsFromItem(ModItem.REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE))
+                        .criterion(hasItem(ModItem.REFINED_SCARLET_INGOT),
+                                conditionsFromItem(ModItem.REFINED_SCARLET_INGOT))
+                        .offerTo(exporter, RegistryKey.of(RegistryKeys.RECIPE, Identifier.of(Prueba_no1.MOD_ID, recipeId)));
             }
         };
     }

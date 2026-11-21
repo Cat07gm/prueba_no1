@@ -6,6 +6,7 @@ import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Rarity;
 import org.jetbrains.annotations.Nullable;
+import pruebano1.modid.world.DungeonProgressionState.DungeonStage;
 
 import java.text.Normalizer;
 import java.util.ArrayList;
@@ -38,9 +39,21 @@ public final class EncyclopediaEntry {
         }
     }
 
-    public record SlotRef(Supplier<ItemStack> stackSupplier, @Nullable String targetEntryId) {
+    public static final class SlotRef {
+        private static final SlotRef EMPTY_SLOT = new SlotRef(() -> ItemStack.EMPTY, null);
+
+        private final Supplier<ItemStack> stackSupplier;
+        @Nullable
+        private final String targetEntryId;
+        private ItemStack cachedStack;
+
+        public SlotRef(Supplier<ItemStack> stackSupplier, @Nullable String targetEntryId) {
+            this.stackSupplier = stackSupplier;
+            this.targetEntryId = targetEntryId;
+        }
+
         public static SlotRef empty() {
-            return new SlotRef(() -> ItemStack.EMPTY, null);
+            return EMPTY_SLOT;
         }
 
         public static SlotRef of(ItemConvertible item) {
@@ -59,13 +72,39 @@ public final class EncyclopediaEntry {
             return new SlotRef(() -> new ItemStack(item, count), targetEntryId);
         }
 
+        public Supplier<ItemStack> stackSupplier() {
+            return stackSupplier;
+        }
+
+        @Nullable
+        public String targetEntryId() {
+            return targetEntryId;
+        }
+
         public ItemStack getStack() {
-            ItemStack stack = stackSupplier.get();
-            return stack == null ? ItemStack.EMPTY : stack;
+            if (cachedStack == null) {
+                ItemStack stack = stackSupplier.get();
+                cachedStack = stack == null ? ItemStack.EMPTY : stack;
+            }
+            return cachedStack;
         }
     }
 
-    public record DropInfo(Supplier<ItemStack> iconSupplier, String name, String detail, @Nullable String targetEntryId) {
+    public static final class DropInfo {
+        private final Supplier<ItemStack> iconSupplier;
+        private final String name;
+        private final String detail;
+        @Nullable
+        private final String targetEntryId;
+        private ItemStack cachedStack;
+
+        public DropInfo(Supplier<ItemStack> iconSupplier, String name, String detail, @Nullable String targetEntryId) {
+            this.iconSupplier = iconSupplier;
+            this.name = name;
+            this.detail = detail;
+            this.targetEntryId = targetEntryId;
+        }
+
         public static DropInfo of(ItemConvertible item, String name, String detail) {
             return new DropInfo(() -> new ItemStack(item), name, detail, null);
         }
@@ -74,15 +113,36 @@ public final class EncyclopediaEntry {
             return new DropInfo(() -> new ItemStack(item), name, detail, targetEntryId);
         }
 
+        public Supplier<ItemStack> iconSupplier() {
+            return iconSupplier;
+        }
+
+        public String name() {
+            return name;
+        }
+
+        public String detail() {
+            return detail;
+        }
+
+        @Nullable
+        public String targetEntryId() {
+            return targetEntryId;
+        }
+
         public ItemStack getIcon() {
-            ItemStack stack = iconSupplier.get();
-            return stack == null ? ItemStack.EMPTY : stack;
+            if (cachedStack == null) {
+                ItemStack stack = iconSupplier.get();
+                cachedStack = stack == null ? ItemStack.EMPTY : stack;
+            }
+            return cachedStack;
         }
     }
 
     public enum ObtainingType {
         CRAFTING_SHAPED,
         CRAFTING_SHAPELESS,
+        SMITHING,
         SMELTING,
         BLASTING,
         INFO
@@ -101,6 +161,10 @@ public final class EncyclopediaEntry {
 
         public static ObtainingMethod shapeless(String title, List<SlotRef> inputs, SlotRef output, String note) {
             return new ObtainingMethod(ObtainingType.CRAFTING_SHAPELESS, title, inputs, output, note);
+        }
+
+        public static ObtainingMethod smithing(String title, SlotRef template, SlotRef base, SlotRef addition, SlotRef output, String note) {
+            return new ObtainingMethod(ObtainingType.SMITHING, title, List.of(template, base, addition), output, note);
         }
 
         public static ObtainingMethod smelting(String title, SlotRef input, SlotRef output, String note) {
@@ -131,12 +195,27 @@ public final class EncyclopediaEntry {
     }
 
     /** Describes a notable zone, chest pool, or boss room inside a structure entry. */
-    public record StructureFeatureInfo(
-            String title,
-            String detail,
-            @Nullable Supplier<ItemStack> iconSupplier,
-            @Nullable String targetEntryId
-    ) {
+    public static final class StructureFeatureInfo {
+        private final String title;
+        private final String detail;
+        @Nullable
+        private final Supplier<ItemStack> iconSupplier;
+        @Nullable
+        private final String targetEntryId;
+        private ItemStack cachedIcon;
+
+        public StructureFeatureInfo(
+                String title,
+                String detail,
+                @Nullable Supplier<ItemStack> iconSupplier,
+                @Nullable String targetEntryId
+        ) {
+            this.title = title;
+            this.detail = detail;
+            this.iconSupplier = iconSupplier;
+            this.targetEntryId = targetEntryId;
+        }
+
         public static StructureFeatureInfo of(String title, String detail, ItemConvertible icon) {
             return new StructureFeatureInfo(title, detail, () -> new ItemStack(icon), null);
         }
@@ -145,23 +224,62 @@ public final class EncyclopediaEntry {
             return new StructureFeatureInfo(title, detail, () -> new ItemStack(icon), targetEntryId);
         }
 
+        public String title() {
+            return title;
+        }
+
+        public String detail() {
+            return detail;
+        }
+
+        @Nullable
+        public Supplier<ItemStack> iconSupplier() {
+            return iconSupplier;
+        }
+
+        @Nullable
+        public String targetEntryId() {
+            return targetEntryId;
+        }
+
         public ItemStack getIcon() {
-            if (iconSupplier == null) {
-                return ItemStack.EMPTY;
+            if (cachedIcon == null) {
+                if (iconSupplier == null) {
+                    cachedIcon = ItemStack.EMPTY;
+                } else {
+                    ItemStack stack = iconSupplier.get();
+                    cachedIcon = stack == null ? ItemStack.EMPTY : stack;
+                }
             }
-            ItemStack stack = iconSupplier.get();
-            return stack == null ? ItemStack.EMPTY : stack;
+            return cachedIcon;
         }
     }
 
     /** Describes one tactical step to prepare for, explore, and conquer a structure. */
-    public record StructureStepInfo(
-            int stepNumber,
-            String title,
-            String instruction,
-            @Nullable Supplier<ItemStack> iconSupplier,
-            @Nullable String targetEntryId
-    ) {
+    public static final class StructureStepInfo {
+        private final int stepNumber;
+        private final String title;
+        private final String instruction;
+        @Nullable
+        private final Supplier<ItemStack> iconSupplier;
+        @Nullable
+        private final String targetEntryId;
+        private ItemStack cachedIcon;
+
+        public StructureStepInfo(
+                int stepNumber,
+                String title,
+                String instruction,
+                @Nullable Supplier<ItemStack> iconSupplier,
+                @Nullable String targetEntryId
+        ) {
+            this.stepNumber = stepNumber;
+            this.title = title;
+            this.instruction = instruction;
+            this.iconSupplier = iconSupplier;
+            this.targetEntryId = targetEntryId;
+        }
+
         public static StructureStepInfo of(int step, String title, String instruction, ItemConvertible icon) {
             return new StructureStepInfo(step, title, instruction, () -> new ItemStack(icon), null);
         }
@@ -170,12 +288,38 @@ public final class EncyclopediaEntry {
             return new StructureStepInfo(step, title, instruction, () -> new ItemStack(icon), targetEntryId);
         }
 
+        public int stepNumber() {
+            return stepNumber;
+        }
+
+        public String title() {
+            return title;
+        }
+
+        public String instruction() {
+            return instruction;
+        }
+
+        @Nullable
+        public Supplier<ItemStack> iconSupplier() {
+            return iconSupplier;
+        }
+
+        @Nullable
+        public String targetEntryId() {
+            return targetEntryId;
+        }
+
         public ItemStack getIcon() {
-            if (iconSupplier == null) {
-                return ItemStack.EMPTY;
+            if (cachedIcon == null) {
+                if (iconSupplier == null) {
+                    cachedIcon = ItemStack.EMPTY;
+                } else {
+                    ItemStack stack = iconSupplier.get();
+                    cachedIcon = stack == null ? ItemStack.EMPTY : stack;
+                }
             }
-            ItemStack stack = iconSupplier.get();
-            return stack == null ? ItemStack.EMPTY : stack;
+            return cachedIcon;
         }
     }
 
@@ -185,11 +329,17 @@ public final class EncyclopediaEntry {
     private final EncyclopediaCategory category;
     private final EnumSet<EncyclopediaCategory> extraCategories;
     @Nullable
+    private final DungeonStage stage;
+    @Nullable
     private final EncyclopediaRarity explicitRarity;
     private final Supplier<ItemStack> iconSupplier;
     @Nullable
     private final EntityPreviewConfig entityPreview;
     private final String description;
+    @Nullable
+    private final String mysteryHint;
+    @Nullable
+    private final String mysteryHowToReach;
     private final Supplier<List<StatInfo>> statsSupplier;
     private final Supplier<List<EffectInfo>> effectsSupplier;
     private final List<DropInfo> drops;
@@ -214,10 +364,13 @@ public final class EncyclopediaEntry {
         this.extraCategories = builder.extraCategories.isEmpty()
                 ? EnumSet.noneOf(EncyclopediaCategory.class)
                 : EnumSet.copyOf(builder.extraCategories);
+        this.stage = builder.stage;
         this.explicitRarity = builder.explicitRarity;
         this.iconSupplier = builder.iconSupplier;
         this.entityPreview = builder.entityPreview;
         this.description = builder.description;
+        this.mysteryHint = builder.mysteryHint;
+        this.mysteryHowToReach = builder.mysteryHowToReach;
         this.statsSupplier = builder.statsSupplier;
         this.effectsSupplier = builder.effectsSupplier;
         this.drops = Collections.unmodifiableList(new ArrayList<>(builder.drops));
@@ -245,6 +398,11 @@ public final class EncyclopediaEntry {
 
     public EncyclopediaCategory getCategory() {
         return category;
+    }
+
+    @Nullable
+    public DungeonStage getStage() {
+        return stage;
     }
 
     public boolean belongsTo(EncyclopediaCategory cat) {
@@ -286,6 +444,16 @@ public final class EncyclopediaEntry {
 
     public String getDescription() {
         return description;
+    }
+
+    @Nullable
+    public String getMysteryHint() {
+        return mysteryHint;
+    }
+
+    @Nullable
+    public String getMysteryHowToReach() {
+        return mysteryHowToReach;
     }
 
     public List<StatInfo> getStats() {
@@ -351,11 +519,17 @@ public final class EncyclopediaEntry {
         private EncyclopediaCategory category = EncyclopediaCategory.MISC;
         private final EnumSet<EncyclopediaCategory> extraCategories = EnumSet.noneOf(EncyclopediaCategory.class);
         @Nullable
+        private DungeonStage stage = null;
+        @Nullable
         private EncyclopediaRarity explicitRarity = null;
         private Supplier<ItemStack> iconSupplier = () -> ItemStack.EMPTY;
         @Nullable
         private EntityPreviewConfig entityPreview = null;
         private String description = "";
+        @Nullable
+        private String mysteryHint = null;
+        @Nullable
+        private String mysteryHowToReach = null;
         private Supplier<List<StatInfo>> statsSupplier = Collections::emptyList;
         private Supplier<List<EffectInfo>> effectsSupplier = Collections::emptyList;
         private final List<DropInfo> drops = new ArrayList<>();
@@ -388,6 +562,11 @@ public final class EncyclopediaEntry {
             return this;
         }
 
+        public Builder stage(@Nullable DungeonStage stage) {
+            this.stage = stage;
+            return this;
+        }
+
         public Builder rarity(EncyclopediaRarity rarity) {
             this.explicitRarity = rarity;
             return this;
@@ -405,6 +584,12 @@ public final class EncyclopediaEntry {
 
         public Builder description(String description) {
             this.description = description;
+            return this;
+        }
+
+        public Builder mystery(String mysteryHint, String mysteryHowToReach) {
+            this.mysteryHint = mysteryHint;
+            this.mysteryHowToReach = mysteryHowToReach;
             return this;
         }
 

@@ -22,6 +22,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pruebano1.modid.ModItem;
+import pruebano1.modid.world.DownedStateManager;
 
 @Mixin(LivingEntity.class)
 public abstract class TotemUseMixin extends Entity {
@@ -40,6 +41,13 @@ public abstract class TotemUseMixin extends Entity {
 
     public TotemUseMixin(EntityType<?> type, World world) {
         super(type, world);
+    }
+
+    @Inject(method = "canTarget(Lnet/minecraft/entity/LivingEntity;)Z", at = @At("HEAD"), cancellable = true)
+    private void ignoreDownedPlayers(LivingEntity target, CallbackInfoReturnable<Boolean> cir) {
+        if (target instanceof net.minecraft.entity.player.PlayerEntity player && DownedStateManager.isDowned(player)) {
+            cir.setReturnValue(false);
+        }
     }
 
     /**
@@ -64,9 +72,18 @@ public abstract class TotemUseMixin extends Entity {
      * 2. Mostramos en el chat para todos los jugadores quién consumió qué tótem.
      * 3. Reproducimos para todos los jugadores el sonido de explosión real con altos fuertes y bajos profundos.
      */
-    @Inject(method = "tryUseDeathProtector", at = @At("RETURN"))
+    @Inject(method = "tryUseDeathProtector", at = @At("RETURN"), cancellable = true)
     private void onTotemConsumed(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
-        if (!cir.getReturnValue() || this.pruebaNo1$consumedTotem.isEmpty()) {
+        if (!cir.getReturnValue()) {
+            this.pruebaNo1$consumedTotem = ItemStack.EMPTY;
+            if ((Object) this instanceof ServerPlayerEntity serverPlayer
+                    && DownedStateManager.tryEnterDownedState(serverPlayer, source)) {
+                this.setHealth(2.0F);
+                cir.setReturnValue(true);
+            }
+            return;
+        }
+        if (this.pruebaNo1$consumedTotem.isEmpty()) {
             return;
         }
 
@@ -103,7 +120,7 @@ public abstract class TotemUseMixin extends Entity {
                 color = Formatting.GOLD;
             }
 
-            Text chatMessage = Text.literal("💥 TÓTEM ").formatted(Formatting.DARK_RED, Formatting.RESET)
+            Text chatMessage = Text.literal("[Tótem] ").formatted(Formatting.DARK_RED, Formatting.RESET)
                     .append(Text.literal(description).formatted(color));
 
             // Enviar mensaje a todos los jugadores en el chat

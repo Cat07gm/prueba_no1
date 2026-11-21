@@ -2,6 +2,7 @@ package pruebano1.modid.client;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.util.Identifier;
@@ -28,17 +29,26 @@ public class PlayerDeathKoOverlay {
     }
 
     // Duración total: 110 ticks (5.5 segundos, sincronizado con el audio de Terry Papeado)
-    private static final int TOTAL_DURATION_TICKS = 110;
+    public static final int TOTAL_DURATION_TICKS = 110;
     private static final float FADE_IN_TICKS = 16.0F;  // 0.8s de transición difuminada al aparecer
     private static final float FADE_OUT_TICKS = 22.0F; // 1.1s de transición difuminada al desaparecer
 
     private static int ticksRemaining = 0;
+    private static int localRespawnLockTicks = 0;
+
+    public static void onDeathScreenInit() {
+        localRespawnLockTicks = TOTAL_DURATION_TICKS;
+    }
 
     public static void trigger(String deadPlayerName) {
         ticksRemaining = TOTAL_DURATION_TICKS;
 
         MinecraftClient client = MinecraftClient.getInstance();
         if (client != null) {
+            if (client.player != null
+                    && (!client.player.isAlive() || client.player.getName().getString().equals(deadPlayerName))) {
+                localRespawnLockTicks = TOTAL_DURATION_TICKS;
+            }
             client.getSoundManager().play(PositionedSoundInstance.master(ModSounds.PLAYER_DEATH_KO, 1.0F, 1.0F));
         }
     }
@@ -47,10 +57,27 @@ public class PlayerDeathKoOverlay {
         if (ticksRemaining > 0) {
             ticksRemaining--;
         }
+        if (localRespawnLockTicks > 0) {
+            localRespawnLockTicks--;
+        }
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client != null && client.player != null && client.player.isAlive()
+                && !(client.currentScreen instanceof DeathScreen)) {
+            localRespawnLockTicks = 0;
+        }
     }
 
     public static boolean isActive() {
         return ticksRemaining > 0;
+    }
+
+    public static boolean isRespawnLocked() {
+        return ticksRemaining > 0 || localRespawnLockTicks > 0;
+    }
+
+    public static void reset() {
+        ticksRemaining = 0;
+        localRespawnLockTicks = 0;
     }
 
     public static void render(DrawContext context, float tickDelta) {

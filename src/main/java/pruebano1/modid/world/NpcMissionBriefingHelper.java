@@ -1,0 +1,116 @@
+package pruebano1.modid.world;
+
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.entity.Entity;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.sound.SoundCategory;
+import pruebano1.modid.ModSounds;
+import pruebano1.modid.entity.TonyFase2Entity;
+import pruebano1.modid.entity.TonyFase3Entity;
+import pruebano1.modid.network.PibbleDialoguePayload;
+import pruebano1.modid.world.DungeonProgressionState.DungeonStage;
+
+import java.util.List;
+
+/**
+ * Entrega instrucciones o pistas concretas del siguiente objetivo desde NPCs aliados
+ * (Pibble o personal/clientes del casino Draftea Tony Diaz) y desbloquea los datos del
+ * jefe y enemigos de esa dungeon en la Enciclopedia al encomendar la misión.
+ */
+public final class NpcMissionBriefingHelper {
+
+    private NpcMissionBriefingHelper() {
+    }
+
+    public static void handleCasinoNpcTalk(Entity npc, ServerPlayerEntity player) {
+        MinecraftServer server = player.getServer();
+        if (server == null) {
+            return;
+        }
+        DungeonProgressionState state = DungeonProgressionState.get(server);
+        DungeonStage nextStage = state != null ? state.getNextActiveStage() : DungeonStage.ISLA_PENSTEIN;
+
+        String speaker;
+        String title;
+        List<String> lines;
+
+        if (npc instanceof TonyFase3Entity) {
+            speaker = "Guardia Tony";
+            title = "Parte de seguridad";
+            lines = buildGuardLines(nextStage);
+        } else if (npc instanceof TonyFase2Entity) {
+            speaker = "Tony";
+            title = "Chisme del salón";
+            lines = buildClientLines(nextStage);
+        } else {
+            speaker = "Tony";
+            title = "Encargo actual";
+            lines = buildClientLines(nextStage);
+        }
+
+        if (nextStage != null) {
+            DungeonProgressionState.assignCurrentOrStageMission(server, nextStage);
+        }
+
+        player.getServerWorld().playSound(
+                null, npc.getX(), npc.getY(), npc.getZ(),
+                ModSounds.PIBBLE_TALK, SoundCategory.NEUTRAL, 0.55F, 0.92F
+        );
+        ServerPlayNetworking.send(player, new PibbleDialoguePayload(speaker, title, lines, 78));
+    }
+
+    private static List<String> buildGuardLines(DungeonStage stage) {
+        if (stage == null) {
+            return List.of(
+                    "Los cuatro frentes principales quedaron despejados. Aquí adentro nadie rompe el reglamento.",
+                    "Puedes revisar todo lo que registraste en la Enciclopedia con la tecla G cuando gustes."
+            );
+        }
+        return switch (stage) {
+            case ISLA_PENSTEIN -> List.of(
+                    "Primer encargo serio para Los MoMos: tienen que bajar a Jefri Penstein en Isla Penstein.",
+                    "Está custodiado por Pi Didi adentro de la mansión y por sus escoltas menores afuera: Yostin Biber, Vitor Jugo, Fer Ovilla y Valentina Prieta.",
+                    "Consigue el mapa con un Israelita y mete una Orden de arresto al buzón frente a su mansión."
+            );
+            case CASA_JOSE_TORRES -> List.of(
+                    "Ya limpiaste la isla; el siguiente blanco es José Torres, también conocido como Jhoseph towers.",
+                    "Búscalo en la Casa de José Torres y usa su acordeón sobre el Cassete de Podcast junto a la piscina."
+            );
+            case CASA_BLANCA -> List.of(
+                    "Tu siguiente misión está en La Casa Blanca: el objetivo principal es Charlie Kirk.",
+                    "Afuera patrullan agentes armados con pistola, rifle y bazooka, y cuando Charlie caiga a mitad de vida invocará a Donald Trump.",
+                    "Necesitas un Permiso para portar armas en el buzón de la reja Sur antes de cruzar al Salón de Conferencias."
+            );
+            case PALACIO_NACIONAL -> List.of(
+                    "El último frente abierto está en El Palacio Nacional de la Plaza de la Constitución.",
+                    "Primero toca despejar al Mini-Jefe del Zócalo antes de pasar al Patio Central por el jefe definitivo."
+            );
+        };
+    }
+
+    private static List<String> buildClientLines(DungeonStage stage) {
+        if (stage == null) {
+            return List.of(
+                    "Dicen por todas las mesas que ya tumbaste a todos los jefes activos. Mereces gastar unas Tony Coins en la Draftea."
+            );
+        }
+        return switch (stage) {
+            case ISLA_PENSTEIN -> List.of(
+                    "Si quieres entrarle a lo bueno, ve por Jefri Penstein en Isla Penstein; un Israelita vende el mapa.",
+                    "Ojo con Pi Didi adentro de la mansión y con Yostin Biber, Vitor Jugo, Fer Ovilla y Valentina Prieta rondando los patios."
+            );
+            case CASA_JOSE_TORRES -> List.of(
+                    "Dicen que ahora toca ir tras José Torres en su mansión de tierra firme.",
+                    "Lleva el Acordeon de José Torres al Cassete de Podcast en la piscina si quieres que salga a pelear en modo Jhoseph towers."
+            );
+            case CASA_BLANCA -> List.of(
+                    "El chisme grande es La Casa Blanca: allá adentro te espera Charlie Kirk.",
+                    "Ve preparado contra los agentes del Servicio Secreto y contra Donald Trump, que entra con su corbata roja apenas Charlie pase a segunda fase."
+            );
+            case PALACIO_NACIONAL -> List.of(
+                    "Ya solo falta meterte a El Palacio Nacional frente al Zócalo. Llévate tótems de sobra porque adentro se pone pesado."
+            );
+        };
+    }
+}

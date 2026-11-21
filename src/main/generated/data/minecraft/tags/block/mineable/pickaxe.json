@@ -2,6 +2,20 @@
   "values": [
     "prueba_no1:scarlet_ore",
     "prueba_no1:deepslate_scarlet_ore",
-    "prueba_no1:scarlet_block"
+    "prueba_no1:scarlet_block",
+    "prueba_no1:refined_scarlet_block",
+    "prueba_no1:casino_light",
+    "prueba_no1:draftea_light",
+    "prueba_no1:casino_chair",
+    "prueba_no1:dj_turntable",
+    "prueba_no1:dj_mixer",
+    "prueba_no1:dj_controller",
+    "prueba_no1:casino_coffee_table",
+    "prueba_no1:casino_cocktail_table",
+    "prueba_no1:casino_bar_stool",
+    "prueba_no1:neon_sign_cards",
+    "prueba_no1:neon_sign_chip",
+    "prueba_no1:neon_sign_dice",
+    "prueba_no1:neon_sign_777"
   ]
 }

@@ -2,6 +2,7 @@ package pruebano1.modid;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -27,7 +28,14 @@ import pruebano1.modid.client.CharlieKirkBossMusicInstance;
 import pruebano1.modid.client.CharlieKirkCinematicController;
 import pruebano1.modid.client.CharlieKirkRenderer;
 import pruebano1.modid.client.CharlieWeaponParticle;
+import pruebano1.modid.client.DeathMuralBlockEntityRenderer;
+import pruebano1.modid.client.DeathMuralScreen;
+import pruebano1.modid.client.DonaldTrumpRenderer;
+import pruebano1.modid.client.DownedHudOverlay;
 import pruebano1.modid.client.DrafteaBlockEntityRenderer;
+import pruebano1.modid.client.PrankHudOverlay;
+import pruebano1.modid.client.RuletaTodoONadaBlockEntityRenderer;
+import pruebano1.modid.client.RuletaTodoONadaScreen;
 import pruebano1.modid.client.EncapsulatedVirusParticle;
 import pruebano1.modid.client.encyclopedia.EncyclopediaScreen;
 import pruebano1.modid.client.FerOvillaRenderer;
@@ -42,6 +50,9 @@ import pruebano1.modid.client.JoseTorresVoiceSoundInstance;
 import pruebano1.modid.client.KotexProjectileRenderer;
 import pruebano1.modid.client.PiDidiBossMusicInstance;
 import pruebano1.modid.client.PiDidiRenderer;
+import pruebano1.modid.client.PibbleDialogueOverlay;
+import pruebano1.modid.client.PibbleInteractionScreen;
+import pruebano1.modid.client.PibbleRenderer;
 import pruebano1.modid.client.PlayerDeathKoOverlay;
 import pruebano1.modid.client.TonyFase1Renderer;
 import pruebano1.modid.client.TonyFase2Renderer;
@@ -51,13 +62,22 @@ import pruebano1.modid.client.VitorJugoRenderer;
 import pruebano1.modid.client.WeedLeafParticle;
 import pruebano1.modid.client.WhiteHouseGuardRenderer;
 import pruebano1.modid.client.YostinBiberRenderer;
+import pruebano1.modid.entity.ActiveBossTracker;
 import pruebano1.modid.entity.CharlieKirkEntity;
 import pruebano1.modid.entity.JefriPensteinEntity;
 import pruebano1.modid.entity.JoseTorresEntity;
 import pruebano1.modid.entity.ModEntities;
 import pruebano1.modid.entity.PiDidiEntity;
 import pruebano1.modid.network.CharlieEpsteinPopupPayload;
+import pruebano1.modid.network.DeathMuralOpenPayload;
+import pruebano1.modid.network.DownedPlayersSyncPayload;
+import pruebano1.modid.network.PibbleDialoguePayload;
+import pruebano1.modid.network.PibbleOpenMenuPayload;
 import pruebano1.modid.network.PlayerDeathKoPayload;
+import pruebano1.modid.network.PrankClientStatePayload;
+import pruebano1.modid.network.RuletaOpenPayload;
+import pruebano1.modid.world.CasinoPrankManager;
+import pruebano1.modid.world.DownedStateManager;
 
 import java.util.List;
 
@@ -111,14 +131,18 @@ public class Prueba_no1Client implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.TONY_FASE2, TonyFase2Renderer::new);
         EntityRendererRegistry.register(ModEntities.TONY_FASE3, TonyFase3Renderer::new);
         EntityRendererRegistry.register(ModEntities.CHARLIE_KIRK, CharlieKirkRenderer::new);
+        EntityRendererRegistry.register(ModEntities.DONALD_TRUMP, DonaldTrumpRenderer::new);
         EntityRendererRegistry.register(ModEntities.WHITE_HOUSE_GUARD_PISTOL, WhiteHouseGuardRenderer::pistol);
         EntityRendererRegistry.register(ModEntities.WHITE_HOUSE_GUARD_RIFLE, WhiteHouseGuardRenderer::rifle);
         EntityRendererRegistry.register(ModEntities.WHITE_HOUSE_GUARD_BAZOOKA, WhiteHouseGuardRenderer::bazooka);
         EntityRendererRegistry.register(ModEntities.GUARD_BULLET_PROJECTILE, GuardProjectileRenderer::bullet);
         EntityRendererRegistry.register(ModEntities.GUARD_ROCKET_PROJECTILE, GuardProjectileRenderer::rocket);
+        EntityRendererRegistry.register(ModEntities.PIBBLE, PibbleRenderer::new);
 
         // Pantalla de la Draftea: dibuja los ítems de los rodillos
         BlockEntityRendererFactories.register(ModBlockEntities.DRAFTEA, DrafteaBlockEntityRenderer::new);
+        BlockEntityRendererFactories.register(ModBlockEntities.RULETA_TODO_O_NADA, RuletaTodoONadaBlockEntityRenderer::new);
+        BlockEntityRendererFactories.register(ModBlockEntities.DEATH_MURAL, DeathMuralBlockEntityRenderer::new);
         // Plantas del casino: las hojas tienen huecos transparentes
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), ModBlocks.CASINO_PALM_POT, ModBlocks.CASINO_MONSTERA_POT);
 
@@ -137,6 +161,26 @@ public class Prueba_no1Client implements ClientModInitializer {
             context.client().execute(() -> CharlieEpsteinPopupOverlay.trigger(payload.phase2()));
         });
 
+        ClientPlayNetworking.registerGlobalReceiver(DownedPlayersSyncPayload.ID, (payload, context) -> {
+            context.client().execute(() -> DownedStateManager.setClientDownedEntries(payload));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(PrankClientStatePayload.ID, (payload, context) -> {
+            context.client().execute(() -> CasinoPrankManager.applyClientPayload(payload));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(RuletaOpenPayload.ID, (payload, context) -> {
+            context.client().execute(() -> {
+                MinecraftClient mc = context.client();
+                if (mc.currentScreen instanceof RuletaTodoONadaScreen openScreen && openScreen.matchesPos(payload.pos())) {
+                    openScreen.applyPayload(payload);
+                } else if (payload.openScreen()) {
+                    mc.setScreen(new RuletaTodoONadaScreen(payload));
+                }
+            });
+        });
+        ClientPlayNetworking.registerGlobalReceiver(DeathMuralOpenPayload.ID, (payload, context) -> {
+            context.client().execute(() -> context.client().setScreen(new DeathMuralScreen(payload)));
+        });
+
         // Recibir límites protegidos del casino "Draftea Tony Diaz" y bloquear clics en cliente sin parpadeo
         ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.CasinoBoundsPayload.ID, (payload, context) -> {
             context.client().execute(() -> pruebano1.modid.world.DrafteaCasinoManager.setClientBounds(payload));
@@ -149,9 +193,18 @@ public class Prueba_no1Client implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.DungeonProgressionPayload.ID, (payload, context) -> {
             context.client().execute(() -> pruebano1.modid.client.encyclopedia.ClientDungeonProgression.applyPayload(payload));
         });
+        ClientPlayNetworking.registerGlobalReceiver(PibbleOpenMenuPayload.ID, (payload, context) ->
+                context.client().execute(() -> MinecraftClient.getInstance().setScreen(new PibbleInteractionScreen(payload)))
+        );
+        ClientPlayNetworking.registerGlobalReceiver(PibbleDialoguePayload.ID, (payload, context) ->
+                context.client().execute(() -> PibbleDialogueOverlay.startDialogue(payload))
+        );
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             pruebano1.modid.world.LobbyTowerManager.clearClientBounds();
             pruebano1.modid.client.encyclopedia.ClientDungeonProgression.reset();
+            PibbleDialogueOverlay.reset();
+            DownedStateManager.clearClientCache();
+            CasinoPrankManager.clearClientState();
         });
 
         // Música del casino: recibir lo que eligió el DJ, abrir su interfaz y reproducir solo dentro del casino
@@ -168,35 +221,69 @@ public class Prueba_no1Client implements ClientModInitializer {
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) ->
                 pruebano1.modid.world.DrafteaCasinoManager.clearClientBounds()
         );
+        ClientEntityEvents.ENTITY_LOAD.register((entity, world) -> ActiveBossTracker.onClientLoad(entity));
+        ClientEntityEvents.ENTITY_UNLOAD.register((entity, world) -> ActiveBossTracker.onClientUnload(entity));
+
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) ->
                 client.execute(() -> {
                     CharlieKirkCinematicController.reset(client);
                     CharlieEpsteinPopupOverlay.reset();
+                    PlayerDeathKoOverlay.reset();
+                    ActiveBossTracker.clearClient();
+                    stopAllBossAudio(client);
                 })
         );
 
         net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> {
-            if (world.isClient() && pruebano1.modid.world.DrafteaCasinoProtection.shouldCancelBlockAttack(world, player, pos)) {
+            if (world.isClient() && (DownedStateManager.isDowned(player)
+                    || pruebano1.modid.world.DrafteaCasinoProtection.shouldCancelBlockAttack(world, player, pos))) {
                 return net.minecraft.util.ActionResult.FAIL;
             }
             return net.minecraft.util.ActionResult.PASS;
         });
 
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
+            if (world.isClient() && DownedStateManager.isDowned(player)) {
+                return net.minecraft.util.ActionResult.FAIL;
+            }
+            if (world.isClient() && player.getStackInHand(hand).isOf(ModItem.LUPA)) {
+                MinecraftClient mc = MinecraftClient.getInstance();
+                if (mc.interactionManager != null) {
+                    return mc.interactionManager.interactItem(player, hand);
+                }
+            }
             if (world.isClient() && pruebano1.modid.world.DrafteaCasinoProtection.shouldCancelBlockUse(world, player, hand, hitResult)) {
                 return net.minecraft.util.ActionResult.FAIL;
             }
             return net.minecraft.util.ActionResult.PASS;
         });
 
-        // Dibujar el efecto K.O. y los destellos/barras de cinemática estilo Edit de TikTok de Jefri penstein
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
+            if (world.isClient() && DownedStateManager.isDowned(player)) {
+                return net.minecraft.util.ActionResult.FAIL;
+            }
+            if (world.isClient() && player.getStackInHand(hand).isOf(ModItem.LUPA)) {
+                MinecraftClient mc = MinecraftClient.getInstance();
+                if (mc.interactionManager != null) {
+                    return mc.interactionManager.interactItem(player, hand);
+                }
+            }
+            return net.minecraft.util.ActionResult.PASS;
+        });
+
+        // Dibujar el efecto K.O., subtítulos de Pibble y los destellos/barras de cinemática estilo Edit de TikTok de Jefri penstein
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
             float tickDelta = tickCounter.getTickDelta(false);
+            DownedHudOverlay.render(drawContext, tickDelta);
+            PrankHudOverlay.render(drawContext, tickDelta);
             if (PlayerDeathKoOverlay.isActive()) {
                 PlayerDeathKoOverlay.render(drawContext, tickDelta);
             }
             if (CharlieEpsteinPopupOverlay.isActive()) {
                 CharlieEpsteinPopupOverlay.render(drawContext, tickDelta);
+            }
+            if (PibbleDialogueOverlay.isActive()) {
+                PibbleDialogueOverlay.render(drawContext, tickDelta);
             }
             if (activeTiktokCinematicTick > 0 || activeDeathCageCinematic || activeJoseTorresCinematicTick > 0 || activeCharlieKirkCinematicTick > 0) {
                 int w = drawContext.getScaledWindowWidth();
@@ -231,10 +318,13 @@ public class Prueba_no1Client implements ClientModInitializer {
             }
         });
 
-        // Tick de cliente: actualizar efecto K.O., avisos, música de jefes y cámara en cinemáticas
+        // Tick de cliente: actualizar efecto K.O., avisos, subtítulos de Pibble, música de jefes y cámara en cinemáticas
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             PlayerDeathKoOverlay.tick();
             CharlieEpsteinPopupOverlay.tick();
+            PibbleDialogueOverlay.tick();
+            CasinoPrankManager.tickClient();
+            DownedHudOverlay.tickClient(client);
             activeTiktokCinematicTick = 0;
             activeJoseTorresCinematicTick = 0;
             activeCharlieKirkCinematicTick = 0;
@@ -244,12 +334,7 @@ public class Prueba_no1Client implements ClientModInitializer {
                 CharlieKirkCinematicController.reset(client);
                 CharlieEpsteinPopupOverlay.reset();
                 restorePlayerViewAfterCinematic(client);
-                activeBossMusic = null;
-                activeJefriMusic = null;
-                activeJoseTorresMusic = null;
-                activeCharlieKirkMusic = null;
-                lastCharlieMusicEntityId = -1;
-                charlieIntroFinished = false;
+                stopAllBossAudio(client);
                 return;
             }
 
@@ -261,15 +346,16 @@ public class Prueba_no1Client implements ClientModInitializer {
                 }
             }
 
-            Box charlieSearchBox = client.player.getBoundingBox().expand(280.0D);
-            List<CharlieKirkEntity> nearbyCharlies = client.world.getEntitiesByClass(
+            CharlieKirkEntity charlie = ActiveBossTracker.findFirstClient(
+                    client.world,
                     CharlieKirkEntity.class,
-                    charlieSearchBox,
+                    client.player,
+                    280.0D,
                     CharlieKirkEntity::isAlive
             );
 
-            if (!nearbyCharlies.isEmpty()) {
-                CharlieKirkEntity charlie = nearbyCharlies.get(0);
+            if (charlie != null) {
+                stopJoseJefriAndPiDidiAudio(client);
                 if (charlie.getId() != lastCharlieMusicEntityId) {
                     lastCharlieMusicEntityId = charlie.getId();
                     charlieIntroFinished = false;
@@ -337,15 +423,16 @@ public class Prueba_no1Client implements ClientModInitializer {
                 }
             }
 
-            Box joseSearchBox = client.player.getBoundingBox().expand(64.0D);
-            List<JoseTorresEntity> nearbyJoseTorres = client.world.getEntitiesByClass(
+            JoseTorresEntity jose = ActiveBossTracker.findFirstClient(
+                    client.world,
                     JoseTorresEntity.class,
-                    joseSearchBox,
+                    client.player,
+                    64.0D,
                     JoseTorresEntity::isAlive
             );
 
-            if (!nearbyJoseTorres.isEmpty()) {
-                JoseTorresEntity jose = nearbyJoseTorres.get(0);
+            if (jose != null) {
+                stopJefriAndPiDidiAudio(client);
 
                 // Detectar y reproducir audios de ataques especiales ("Zombies", "Dialecto" y "Una Bola de Hielo") sin atenuación por distancia
                 if (jose.getId() != lastJoseEntityId) {
@@ -423,15 +510,19 @@ public class Prueba_no1Client implements ClientModInitializer {
                 }
             }
 
-            Box jefriSearchBox = client.player.getBoundingBox().expand(64.0D);
-            List<JefriPensteinEntity> nearbyJefris = client.world.getEntitiesByClass(
+            JefriPensteinEntity jefri = ActiveBossTracker.findFirstClient(
+                    client.world,
                     JefriPensteinEntity.class,
-                    jefriSearchBox,
+                    client.player,
+                    64.0D,
                     JefriPensteinEntity::isAlive
             );
 
-            if (!nearbyJefris.isEmpty()) {
-                JefriPensteinEntity jefri = nearbyJefris.get(0);
+            if (jefri != null) {
+                if (activeBossMusic != null) {
+                    client.getSoundManager().stop(activeBossMusic);
+                    activeBossMusic = null;
+                }
 
                 // 1. Música de Jefri (desde la cinemática de invocación hasta antes de la cinemática final de muerte)
                 if (jefri.shouldPlayBossMusic()) {
@@ -458,6 +549,9 @@ public class Prueba_no1Client implements ClientModInitializer {
                     restorePlayerViewAfterCinematic(client);
                 }
                 return;
+            } else if (activeJefriMusic != null) {
+                client.getSoundManager().stop(activeJefriMusic);
+                activeJefriMusic = null;
             }
 
             restorePlayerViewAfterCinematic(client);
@@ -467,18 +561,64 @@ public class Prueba_no1Client implements ClientModInitializer {
                 return;
             }
 
-            Box searchBox = client.player.getBoundingBox().expand(40.0D);
-            List<PiDidiEntity> nearbyBosses = client.world.getEntitiesByClass(
+            PiDidiEntity piDidi = ActiveBossTracker.findFirstClient(
+                    client.world,
                     PiDidiEntity.class,
-                    searchBox,
+                    client.player,
+                    40.0D,
                     boss -> boss.isAlive() && boss.isInCombat()
             );
 
-            if (!nearbyBosses.isEmpty()) {
-                activeBossMusic = new PiDidiBossMusicInstance(nearbyBosses.get(0));
+            if (piDidi != null) {
+                activeBossMusic = new PiDidiBossMusicInstance(piDidi);
                 client.getSoundManager().play(activeBossMusic);
             }
         });
+    }
+
+    private static void stopJefriAndPiDidiAudio(MinecraftClient client) {
+        if (activeJefriMusic != null) {
+            client.getSoundManager().stop(activeJefriMusic);
+            activeJefriMusic = null;
+        }
+        if (activeBossMusic != null) {
+            client.getSoundManager().stop(activeBossMusic);
+            activeBossMusic = null;
+        }
+    }
+
+    private static void stopJoseJefriAndPiDidiAudio(MinecraftClient client) {
+        lastJoseEntityId = -1;
+        if (activeJoseTorresVoice != null) {
+            client.getSoundManager().stop(activeJoseTorresVoice);
+            activeJoseTorresVoice = null;
+        }
+        if (activeJoseTorresMusic != null) {
+            client.getSoundManager().stop(activeJoseTorresMusic);
+            activeJoseTorresMusic = null;
+        }
+        stopJefriAndPiDidiAudio(client);
+    }
+
+    private static void stopAllBossAudio(MinecraftClient client) {
+        if (client.getSoundManager() == null) {
+            activeBossMusic = null;
+            activeJefriMusic = null;
+            activeJoseTorresMusic = null;
+            activeJoseTorresVoice = null;
+            activeCharlieKirkMusic = null;
+            lastCharlieMusicEntityId = -1;
+            charlieIntroFinished = false;
+            lastJoseEntityId = -1;
+            return;
+        }
+        stopJoseJefriAndPiDidiAudio(client);
+        lastCharlieMusicEntityId = -1;
+        charlieIntroFinished = false;
+        if (activeCharlieKirkMusic != null) {
+            client.getSoundManager().stop(activeCharlieKirkMusic);
+            activeCharlieKirkMusic = null;
+        }
     }
 
     /**

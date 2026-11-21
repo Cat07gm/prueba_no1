@@ -4,12 +4,11 @@
   "key": {
     "#": "prueba_no1:scarlet_ingot",
     "D": "minecraft:diamond",
-    "M": "minecraft:phantom_membrane",
-    "E": "minecraft:elytra"
+    "M": "minecraft:phantom_membrane"
   },
   "pattern": [
+    "M#M",
     "#D#",
-    "#E#",
     "M M"
   ],
   "result": {

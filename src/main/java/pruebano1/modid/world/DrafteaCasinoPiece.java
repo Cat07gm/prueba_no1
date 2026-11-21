@@ -737,7 +737,7 @@ public final class DrafteaCasinoPiece {
 
         // Letrero oficial luminoso sobre las puertas
         placeWallSign(world, chunkBox, centerX, baseY, centerZ, 0, 5, BLDG_MAX_Z + 1, Direction.SOUTH,
-                DyeColor.WHITE, "§d★ DRAFTEA ★", "§f§lTONY DIAZ", "§aZona Segura", "§eBienvenidos");
+                DyeColor.WHITE, "§d★ DRAFTEA ★", "§fTONY DIAZ", "§aZona Segura", "§eBienvenidos");
     }
 
     /**
@@ -953,6 +953,12 @@ public final class DrafteaCasinoPiece {
 
         // 6G. Gran Bar de Lujo al Norte y dos escalinatas reales hacia el piso 2 VIP
         buildNorthLuxuryBarAndStairs(world, chunkBox, centerX, baseY, centerZ);
+
+        // 6H. Dos mesas de Ruleta de Todo o Nada (centro bajo el candelabro y ala Este)
+        setRel(world, chunkBox, centerX, baseY, centerZ, 0, 1, 1,
+                ModBlocks.RULETA_TODO_O_NADA.getDefaultState().with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, Direction.SOUTH));
+        setRel(world, chunkBox, centerX, baseY, centerZ, 29, 1, 1,
+                ModBlocks.RULETA_TODO_O_NADA.getDefaultState().with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, Direction.WEST));
     }
 
     private static void buildLobbySculpture(
@@ -1004,7 +1010,7 @@ public final class DrafteaCasinoPiece {
         setRel(world, chunkBox, centerX, baseY, centerZ, -33, 1, 20, Blocks.POTTED_AZALEA_BUSH.getDefaultState());
 
         placeWallSign(world, chunkBox, centerX, baseY, centerZ, -26, 4, 15, Direction.NORTH,
-                DyeColor.YELLOW, "§6§lCAJA CENTRAL", "§dFichas Draftea", "§fTony Coin = Premio", "§aMucha Suerte");
+                DyeColor.YELLOW, "§6CAJA CENTRAL", "§dFichas Draftea", "§fTony Coin = Premio", "§aMucha Suerte");
     }
 
     private static void buildLobbyLoungeAndShowcases(

@@ -3,19 +3,24 @@
 	"package": "pruebano1.modid.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-		"ExampleMixin",
 		"TotemUseMixin",
 		"CasinoExplosionMixin",
 		"CasinoPistonMixin",
-		"CasinoFireMixin"
+		"CasinoFireMixin",
+		"PlayerDownedPoseMixin",
+		"TokenFornaitPickupMixin",
+		"ServerRespawnLockMixin"
 	],
 	"client": [
 		"ScartyElytraRendererMixin",
+		"RefinedScarletArmorRendererMixin",
 		"SplashOverlayMixin",
 		"RotatingCubeMapRendererMixin",
 		"LogoDrawerMixin",
 		"ScreenBackgroundMixin",
-		"CharlieCinematicCameraMixin"
+		"CharlieCinematicCameraMixin",
+		"DeathScreenMixin",
+		"ClientDeathRespawnMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

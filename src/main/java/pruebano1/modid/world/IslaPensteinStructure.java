@@ -45,6 +45,10 @@ public class IslaPensteinStructure extends Structure {
 
     private static final Map<Long, Boolean> VALID_CENTER_CACHE = new ConcurrentHashMap<>();
 
+    public static void clearCaches() {
+        VALID_CENTER_CACHE.clear();
+    }
+
     public IslaPensteinStructure(Config config) {
         super(config);
     }
@@ -122,6 +126,9 @@ public class IslaPensteinStructure extends Structure {
      */
     public static boolean isPosOnIsland(ServerWorldAccess worldAccess, BlockPos pos) {
         ServerWorld serverWorld = worldAccess.toServerWorld();
+        if (serverWorld.getRegistryKey() != net.minecraft.world.World.OVERWORLD) {
+            return false;
+        }
         long seed = serverWorld.getSeed();
         int chunkX = pos.getX() >> 4;
         int chunkZ = pos.getZ() >> 4;

@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "prueba_no1:block/death_mural"
+      }
+    }
+  ]
+}
