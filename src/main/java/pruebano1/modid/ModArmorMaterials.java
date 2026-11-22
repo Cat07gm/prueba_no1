@@ -31,6 +31,30 @@ public class ModArmorMaterials {
             Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet")
     );
 
+    // Llave Visual para la armadura de Escarlata Jotwils (temática de Calor)
+    public static final RegistryKey<EquipmentAsset> JOTWILS_SCARLET_ASSET_KEY = RegistryKey.of(
+            EquipmentAssetKeys.REGISTRY_KEY,
+            Identifier.of(Prueba_no1.MOD_ID, "jotwils_scarlet")
+    );
+
+    // Llaves Visuales de Prendas Decorativas de La Casa de José Torres (sin armadura ni efectos)
+    public static final RegistryKey<EquipmentAsset> GRUPO_FIRME_HAT_ASSET_KEY = RegistryKey.of(
+            EquipmentAssetKeys.REGISTRY_KEY,
+            Identifier.of(Prueba_no1.MOD_ID, "grupo_firme_hat")
+    );
+    public static final RegistryKey<EquipmentAsset> PODCAST_HEADPHONES_ASSET_KEY = RegistryKey.of(
+            EquipmentAssetKeys.REGISTRY_KEY,
+            Identifier.of(Prueba_no1.MOD_ID, "podcast_headphones")
+    );
+    public static final RegistryKey<EquipmentAsset> MEXICO_GREEN_SHIRT_ASSET_KEY = RegistryKey.of(
+            EquipmentAssetKeys.REGISTRY_KEY,
+            Identifier.of(Prueba_no1.MOD_ID, "mexico_green_shirt")
+    );
+    public static final RegistryKey<EquipmentAsset> MEXICO_WHITE_SHIRT_ASSET_KEY = RegistryKey.of(
+            EquipmentAssetKeys.REGISTRY_KEY,
+            Identifier.of(Prueba_no1.MOD_ID, "mexico_white_shirt")
+    );
+
     // 2. El Material Cerrado (Record)
     public static final ArmorMaterial SCARLET = new ArmorMaterial(
             33, // Multiplicador de durabilidad base
@@ -46,6 +70,24 @@ public class ModArmorMaterials {
             0.0F, // Resistencia al empuje
             ModToolMaterials.SCARLET_REPAIR, // Reutilizamos la etiqueta de reparación
             SCARLET_ASSET_KEY // Inyectamos la conexión visual
+    );
+
+    // Material Escarlata Jotwils: misma durabilidad y resistencia base que Escarlata normal,
+    // con inmunidad total al frío/congelamiento al llevar el set completo.
+    public static final ArmorMaterial JOTWILS_SCARLET = new ArmorMaterial(
+            33,
+            Util.make(new EnumMap<>(EquipmentType.class), map -> {
+                map.put(EquipmentType.BOOTS, 3);
+                map.put(EquipmentType.LEGGINGS, 6);
+                map.put(EquipmentType.CHESTPLATE, 8);
+                map.put(EquipmentType.HELMET, 3);
+            }),
+            22,
+            SoundEvents.ITEM_ARMOR_EQUIP_DIAMOND,
+            2.5F,
+            0.0F,
+            ModToolMaterials.JOTWILS_SCARLET_REPAIR,
+            JOTWILS_SCARLET_ASSET_KEY
     );
 
     // Material Escarlata Refinada: superior a Escarlata y Netherita

@@ -160,7 +160,35 @@ public class ModStructures {
             Identifier.of(Prueba_no1.MOD_ID, "palacio_nacional_feature_placed")
     );
 
+    public static final RegistryKey<Structure> CISTERNA_KEY = RegistryKey.of(
+            RegistryKeys.STRUCTURE,
+            Identifier.of(Prueba_no1.MOD_ID, "cisterna")
+    );
+
+    public static final StructurePieceType CISTERNA_PIECE = Registry.register(
+            Registries.STRUCTURE_PIECE,
+            Identifier.of(Prueba_no1.MOD_ID, "cisterna_piece"),
+            CisternaPiece::new
+    );
+
+    public static final StructureType<CisternaStructure> CISTERNA_TYPE = Registry.register(
+            Registries.STRUCTURE_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "cisterna"),
+            () -> CisternaStructure.CODEC
+    );
+
+    public static final Feature<DefaultFeatureConfig> CISTERNA_FEATURE = Registry.register(
+            Registries.FEATURE,
+            Identifier.of(Prueba_no1.MOD_ID, "cisterna_feature"),
+            new CisternaFeature(DefaultFeatureConfig.CODEC)
+    );
+
+    public static final RegistryKey<PlacedFeature> CISTERNA_PLACED_KEY = RegistryKey.of(
+            RegistryKeys.PLACED_FEATURE,
+            Identifier.of(Prueba_no1.MOD_ID, "cisterna_feature_placed")
+    );
+
     public static void registerModStructures() {
-        Prueba_no1.LOGGER.info("Registrando Isla Penstein, Casino 'Draftea Tony Diaz', La Casa de José Torres, La Casa Blanca y El Palacio Nacional para " + Prueba_no1.MOD_ID);
+        Prueba_no1.LOGGER.info("Registrando Isla Penstein, Casino 'Draftea Tony Diaz', La Casa de José Torres, La Casa Blanca, El Palacio Nacional y La Cisterna para " + Prueba_no1.MOD_ID);
     }
 }

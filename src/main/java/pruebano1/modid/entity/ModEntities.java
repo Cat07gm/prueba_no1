@@ -21,6 +21,7 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.ServerWorldAccess;
 import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.world.CasaBlancaStructure;
+import pruebano1.modid.world.CasaJoseTorresStructure;
 import pruebano1.modid.world.IslaPensteinStructure;
 
 public class ModEntities {
@@ -181,6 +182,21 @@ public class ModEntities {
                     .maxTrackingRange(64)
                     .trackingTickInterval(10)
                     .build(GIANT_ICE_BALL_PROJECTILE_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> FIRE_BALL_PROJECTILE_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "fire_ball_projectile")
+    );
+
+    public static final EntityType<FireBallProjectileEntity> FIRE_BALL_PROJECTILE = Registry.register(
+            Registries.ENTITY_TYPE,
+            FIRE_BALL_PROJECTILE_KEY,
+            EntityType.Builder.<FireBallProjectileEntity>create(FireBallProjectileEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.35F, 0.35F)
+                    .maxTrackingRange(64)
+                    .trackingTickInterval(10)
+                    .build(FIRE_BALL_PROJECTILE_KEY)
     );
 
     public static final RegistryKey<EntityType<?>> SEAT_KEY = RegistryKey.of(
@@ -354,8 +370,331 @@ public class ModEntities {
                     .build(DONALD_TRUMP_KEY)
     );
 
+    // ==================== LA CISTERNA (ETAPA V) ====================
+
+    public static final RegistryKey<EntityType<?>> DAMA_DEL_ABISMO_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "dama_del_abismo")
+    );
+
+    public static final EntityType<DamaDelAbismoEntity> DAMA_DEL_ABISMO = Registry.register(
+            Registries.ENTITY_TYPE,
+            DAMA_DEL_ABISMO_KEY,
+            EntityType.Builder.create(DamaDelAbismoEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.75F, 1.95F)
+                    .maxTrackingRange(200)
+                    .build(DAMA_DEL_ABISMO_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> NINA_FUBOLITA_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "nina_fubolita")
+    );
+
+    public static final EntityType<NinaFubolitaEntity> NINA_FUBOLITA = Registry.register(
+            Registries.ENTITY_TYPE,
+            NINA_FUBOLITA_KEY,
+            EntityType.Builder.create(NinaFubolitaEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.55F, 1.45F)
+                    .maxTrackingRange(96)
+                    .build(NINA_FUBOLITA_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> NINA_FUTBOLISTA_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "nina_futbolista")
+    );
+
+    public static final EntityType<NinaFutbolistaEntity> NINA_FUTBOLISTA = Registry.register(
+            Registries.ENTITY_TYPE,
+            NINA_FUTBOLISTA_KEY,
+            EntityType.Builder.create(NinaFutbolistaEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.58F, 1.75F)
+                    .maxTrackingRange(80)
+                    .build(NINA_FUTBOLISTA_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> CISTERNA_HOODED_MOLOTOV_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "cisterna_hooded_molotov")
+    );
+
+    public static final EntityType<CisternaHoodedEntity> CISTERNA_HOODED_MOLOTOV = Registry.register(
+            Registries.ENTITY_TYPE,
+            CISTERNA_HOODED_MOLOTOV_KEY,
+            EntityType.Builder.create(CisternaHoodedEntity::createMolotov, SpawnGroup.MONSTER)
+                    .dimensions(0.6F, 1.95F)
+                    .maxTrackingRange(96)
+                    .build(CISTERNA_HOODED_MOLOTOV_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> CISTERNA_HOODED_SIGN_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "cisterna_hooded_sign")
+    );
+
+    public static final EntityType<CisternaHoodedEntity> CISTERNA_HOODED_SIGN = Registry.register(
+            Registries.ENTITY_TYPE,
+            CISTERNA_HOODED_SIGN_KEY,
+            EntityType.Builder.create(CisternaHoodedEntity::createSign, SpawnGroup.MONSTER)
+                    .dimensions(0.6F, 1.95F)
+                    .maxTrackingRange(96)
+                    .build(CISTERNA_HOODED_SIGN_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> CISTERNA_HOODED_GAS_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "cisterna_hooded_gas")
+    );
+
+    public static final EntityType<CisternaHoodedEntity> CISTERNA_HOODED_GAS = Registry.register(
+            Registries.ENTITY_TYPE,
+            CISTERNA_HOODED_GAS_KEY,
+            EntityType.Builder.create(CisternaHoodedEntity::createPepperGas, SpawnGroup.MONSTER)
+                    .dimensions(0.6F, 1.95F)
+                    .maxTrackingRange(96)
+                    .build(CISTERNA_HOODED_GAS_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> CISTERNA_HOODED_BLOATED_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "cisterna_hooded_bloated")
+    );
+
+    public static final EntityType<CisternaHoodedEntity> CISTERNA_HOODED_BLOATED = Registry.register(
+            Registries.ENTITY_TYPE,
+            CISTERNA_HOODED_BLOATED_KEY,
+            EntityType.Builder.create(CisternaHoodedEntity::createBloated, SpawnGroup.MONSTER)
+                    .dimensions(0.95F, 2.05F)
+                    .maxTrackingRange(96)
+                    .build(CISTERNA_HOODED_BLOATED_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> CISTERNA_HOODED_PURPLE_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "cisterna_hooded_purple")
+    );
+
+    public static final EntityType<CisternaHoodedEntity> CISTERNA_HOODED_PURPLE = Registry.register(
+            Registries.ENTITY_TYPE,
+            CISTERNA_HOODED_PURPLE_KEY,
+            EntityType.Builder.create(CisternaHoodedEntity::createPurple, SpawnGroup.MONSTER)
+                    .dimensions(0.6F, 1.95F)
+                    .maxTrackingRange(96)
+                    .build(CISTERNA_HOODED_PURPLE_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> SOCCER_BALL_PROJECTILE_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "soccer_ball_projectile")
+    );
+
+    public static final EntityType<SoccerBallProjectileEntity> SOCCER_BALL_PROJECTILE = Registry.register(
+            Registries.ENTITY_TYPE,
+            SOCCER_BALL_PROJECTILE_KEY,
+            EntityType.Builder.<SoccerBallProjectileEntity>create(SoccerBallProjectileEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.35F, 0.35F)
+                    .maxTrackingRange(64)
+                    .trackingTickInterval(4)
+                    .build(SOCCER_BALL_PROJECTILE_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> MOLOTOV_PROJECTILE_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "molotov_projectile")
+    );
+
+    public static final EntityType<MolotovProjectileEntity> MOLOTOV_PROJECTILE = Registry.register(
+            Registries.ENTITY_TYPE,
+            MOLOTOV_PROJECTILE_KEY,
+            EntityType.Builder.<MolotovProjectileEntity>create(MolotovProjectileEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.30F, 0.30F)
+                    .maxTrackingRange(64)
+                    .trackingTickInterval(4)
+                    .build(MOLOTOV_PROJECTILE_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> ABYSSAL_WATER_BOLT_PROJECTILE_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "abyssal_water_bolt_projectile")
+    );
+
+    public static final EntityType<AbyssalWaterBoltEntity> ABYSSAL_WATER_BOLT_PROJECTILE = Registry.register(
+            Registries.ENTITY_TYPE,
+            ABYSSAL_WATER_BOLT_PROJECTILE_KEY,
+            EntityType.Builder.<AbyssalWaterBoltEntity>create(AbyssalWaterBoltEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.40F, 0.40F)
+                    .maxTrackingRange(80)
+                    .trackingTickInterval(4)
+                    .build(ABYSSAL_WATER_BOLT_PROJECTILE_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> BETITO_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "betito")
+    );
+
+    public static final EntityType<BetitoEntity> BETITO = Registry.register(
+            Registries.ENTITY_TYPE,
+            BETITO_KEY,
+            EntityType.Builder.create(BetitoEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(1.45F, 2.2F)
+                    .maxTrackingRange(64)
+                    .build(BETITO_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> BETITO_VOMIT_PROJECTILE_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "betito_vomit_projectile")
+    );
+
+    public static final EntityType<BetitoVomitEntity> BETITO_VOMIT_PROJECTILE = Registry.register(
+            Registries.ENTITY_TYPE,
+            BETITO_VOMIT_PROJECTILE_KEY,
+            EntityType.Builder.<BetitoVomitEntity>create(BetitoVomitEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.38F, 0.38F)
+                    .maxTrackingRange(64)
+                    .trackingTickInterval(4)
+                    .build(BETITO_VOMIT_PROJECTILE_KEY)
+    );
+
+    // ==================== LA CASA DE JOSÉ TORRES (ETAPA II) ====================
+
+    public static final RegistryKey<EntityType<?>> GUSGRI_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "gusgri")
+    );
+
+    public static final EntityType<CasaJoseTorresMobEntity> GUSGRI = Registry.register(
+            Registries.ENTITY_TYPE,
+            GUSGRI_KEY,
+            EntityType.Builder.create(CasaJoseTorresMobEntity::createGusgri, SpawnGroup.MONSTER)
+                    .dimensions(0.6F, 1.95F)
+                    .maxTrackingRange(64)
+                    .build(GUSGRI_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> TIA_KARI_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "tia_kari")
+    );
+
+    public static final EntityType<CasaJoseTorresMobEntity> TIA_KARI = Registry.register(
+            Registries.ENTITY_TYPE,
+            TIA_KARI_KEY,
+            EntityType.Builder.create(CasaJoseTorresMobEntity::createTiaKari, SpawnGroup.MONSTER)
+                    .dimensions(0.6F, 1.95F)
+                    .maxTrackingRange(64)
+                    .build(TIA_KARI_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> CARLITA_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "carlita")
+    );
+
+    public static final EntityType<CasaJoseTorresMobEntity> CARLITA = Registry.register(
+            Registries.ENTITY_TYPE,
+            CARLITA_KEY,
+            EntityType.Builder.create(CasaJoseTorresMobEntity::createCarlita, SpawnGroup.MONSTER)
+                    .dimensions(0.6F, 1.95F)
+                    .maxTrackingRange(64)
+                    .build(CARLITA_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> GRUPO_FIRME_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "grupo_firme")
+    );
+
+    public static final EntityType<CasaJoseTorresMobEntity> GRUPO_FIRME = Registry.register(
+            Registries.ENTITY_TYPE,
+            GRUPO_FIRME_KEY,
+            EntityType.Builder.create(CasaJoseTorresMobEntity::createGrupoFirme, SpawnGroup.MONSTER)
+                    .dimensions(0.6F, 1.95F)
+                    .maxTrackingRange(64)
+                    .build(GRUPO_FIRME_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> MANGO_PROJECTILE_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "mango_projectile")
+    );
+
+    public static final EntityType<MangoProjectileEntity> MANGO_PROJECTILE = Registry.register(
+            Registries.ENTITY_TYPE,
+            MANGO_PROJECTILE_KEY,
+            EntityType.Builder.<MangoProjectileEntity>create(MangoProjectileEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.30F, 0.30F)
+                    .maxTrackingRange(64)
+                    .trackingTickInterval(10)
+                    .build(MANGO_PROJECTILE_KEY)
+    );
+
+    // ==================== PALACIO NACIONAL (ETAPA IV) ====================
+
+    public static final RegistryKey<EntityType<?>> AMLO_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "amlo")
+    );
+
+    public static final EntityType<AmloEntity> AMLO = Registry.register(
+            Registries.ENTITY_TYPE,
+            AMLO_KEY,
+            EntityType.Builder.create(AmloEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.8F, 2.2F)
+                    .maxTrackingRange(160)
+                    .build(AMLO_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> CLAUDIA_SHEINBAUM_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "claudia_sheinbaum")
+    );
+
+    public static final EntityType<ClaudiaSheinbaumEntity> CLAUDIA_SHEINBAUM = Registry.register(
+            Registries.ENTITY_TYPE,
+            CLAUDIA_SHEINBAUM_KEY,
+            EntityType.Builder.create(ClaudiaSheinbaumEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.8F, 2.2F)
+                    .maxTrackingRange(180)
+                    .build(CLAUDIA_SHEINBAUM_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> BIENESTAR_CARD_PROJECTILE_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "bienestar_card_projectile")
+    );
+
+    public static final EntityType<BienestarCardProjectileEntity> BIENESTAR_CARD_PROJECTILE = Registry.register(
+            Registries.ENTITY_TYPE,
+            BIENESTAR_CARD_PROJECTILE_KEY,
+            EntityType.Builder.<BienestarCardProjectileEntity>create(BienestarCardProjectileEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.38F, 0.25F)
+                    .maxTrackingRange(80)
+                    .trackingTickInterval(4)
+                    .build(BIENESTAR_CARD_PROJECTILE_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> DESPENSA_DIF_PROJECTILE_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "despensa_dif_projectile")
+    );
+
+    public static final EntityType<DespensaDifProjectileEntity> DESPENSA_DIF_PROJECTILE = Registry.register(
+            Registries.ENTITY_TYPE,
+            DESPENSA_DIF_PROJECTILE_KEY,
+            EntityType.Builder.<DespensaDifProjectileEntity>create(DespensaDifProjectileEntity::new, SpawnGroup.MISC)
+                    .dimensions(1.65F, 1.45F)
+                    .maxTrackingRange(120)
+                    .trackingTickInterval(3)
+                    .build(DESPENSA_DIF_PROJECTILE_KEY)
+    );
+
     public static void registerModEntities() {
         Prueba_no1.LOGGER.info("Registrando entidades para " + Prueba_no1.MOD_ID);
+        FabricDefaultAttributeRegistry.register(AMLO, AmloEntity.createAmloAttributes());
+        FabricDefaultAttributeRegistry.register(CLAUDIA_SHEINBAUM, ClaudiaSheinbaumEntity.createClaudiaAttributes());
         FabricDefaultAttributeRegistry.register(PIBBLE, PibbleEntity.createPibbleAttributes());
         FabricDefaultAttributeRegistry.register(DONALD_TRUMP, DonaldTrumpEntity.createDonaldTrumpAttributes());
         FabricDefaultAttributeRegistry.register(PI_DIDI, PiDidiEntity.createPiDidiAttributes());
@@ -372,6 +711,19 @@ public class ModEntities {
         FabricDefaultAttributeRegistry.register(WHITE_HOUSE_GUARD_PISTOL, WhiteHouseGuardEntity.createGuardAttributes());
         FabricDefaultAttributeRegistry.register(WHITE_HOUSE_GUARD_RIFLE, WhiteHouseGuardEntity.createGuardAttributes());
         FabricDefaultAttributeRegistry.register(WHITE_HOUSE_GUARD_BAZOOKA, WhiteHouseGuardEntity.createGuardAttributes());
+        FabricDefaultAttributeRegistry.register(DAMA_DEL_ABISMO, DamaDelAbismoEntity.createDamaDelAbismoAttributes());
+        FabricDefaultAttributeRegistry.register(NINA_FUBOLITA, NinaFubolitaEntity.createNinaFubolitaAttributes());
+        FabricDefaultAttributeRegistry.register(NINA_FUTBOLISTA, NinaFutbolistaEntity.createNinaFutbolistaAttributes());
+        FabricDefaultAttributeRegistry.register(CISTERNA_HOODED_MOLOTOV, CisternaHoodedEntity.createAttributes(CisternaHoodedEntity.Variant.MOLOTOV));
+        FabricDefaultAttributeRegistry.register(CISTERNA_HOODED_SIGN, CisternaHoodedEntity.createAttributes(CisternaHoodedEntity.Variant.SIGN));
+        FabricDefaultAttributeRegistry.register(CISTERNA_HOODED_GAS, CisternaHoodedEntity.createAttributes(CisternaHoodedEntity.Variant.PEPPER_GAS));
+        FabricDefaultAttributeRegistry.register(CISTERNA_HOODED_BLOATED, CisternaHoodedEntity.createAttributes(CisternaHoodedEntity.Variant.BLOATED_BOMBER));
+        FabricDefaultAttributeRegistry.register(CISTERNA_HOODED_PURPLE, CisternaHoodedEntity.createAttributes(CisternaHoodedEntity.Variant.PURPLE));
+        FabricDefaultAttributeRegistry.register(BETITO, BetitoEntity.createBetitoAttributes());
+        FabricDefaultAttributeRegistry.register(GUSGRI, CasaJoseTorresMobEntity.createAttributes(CasaJoseTorresMobEntity.Member.GUSGRI));
+        FabricDefaultAttributeRegistry.register(TIA_KARI, CasaJoseTorresMobEntity.createAttributes(CasaJoseTorresMobEntity.Member.TIA_KARI));
+        FabricDefaultAttributeRegistry.register(CARLITA, CasaJoseTorresMobEntity.createAttributes(CasaJoseTorresMobEntity.Member.CARLITA));
+        FabricDefaultAttributeRegistry.register(GRUPO_FIRME, CasaJoseTorresMobEntity.createAttributes(CasaJoseTorresMobEntity.Member.GRUPO_FIRME));
 
         // Permitir spawneo natural de los 4 niños en la Isla Penstein tanto de día como de noche,
         // manteniendo un límite local (máximo 12 niños en un radio de 28 bloques) para que sea abundante pero controlable para 2 jugadores full diamante.
@@ -384,6 +736,39 @@ public class ModEntities {
         SpawnRestriction.register(WHITE_HOUSE_GUARD_PISTOL, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canWhiteHouseGuardSpawn);
         SpawnRestriction.register(WHITE_HOUSE_GUARD_RIFLE, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canWhiteHouseGuardSpawn);
         SpawnRestriction.register(WHITE_HOUSE_GUARD_BAZOOKA, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canWhiteHouseGuardSpawn);
+
+        // Solo permitir mobs de La Casa de José Torres dentro de los terrenos de la mansión
+        SpawnRestriction.register(GUSGRI, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canJoseTorresMobSpawn);
+        SpawnRestriction.register(TIA_KARI, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canJoseTorresMobSpawn);
+        SpawnRestriction.register(CARLITA, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canJoseTorresMobSpawn);
+        SpawnRestriction.register(GRUPO_FIRME, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canJoseTorresMobSpawn);
+    }
+
+    public static boolean canJoseTorresMobSpawn(
+            EntityType<? extends HostileEntity> type,
+            ServerWorldAccess world,
+            SpawnReason spawnReason,
+            BlockPos pos,
+            Random random
+    ) {
+        if (world.getDifficulty() == Difficulty.PEACEFUL) {
+            return false;
+        }
+        if (!world.getBlockState(pos.down()).isSolidBlock(world, pos.down())) {
+            return false;
+        }
+        if (!CasaJoseTorresStructure.isPosInCasaJoseTorres(world, pos)) {
+            return false;
+        }
+        if (world.getEntitiesByClass(CasaJoseTorresMobEntity.class, new Box(pos).expand(7.0D), LivingEntity::isAlive).size() >= 2) {
+            return false;
+        }
+        int nearby28 = world.getEntitiesByClass(CasaJoseTorresMobEntity.class, new Box(pos).expand(28.0D), LivingEntity::isAlive).size();
+        if (nearby28 >= 12) {
+            return false;
+        }
+        int totalEstateMobs = world.getEntitiesByClass(CasaJoseTorresMobEntity.class, new Box(pos).expand(140.0D), LivingEntity::isAlive).size();
+        return totalEstateMobs < 24;
     }
 
     public static boolean canWhiteHouseGuardSpawn(

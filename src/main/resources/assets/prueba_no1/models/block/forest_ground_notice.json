@@ -1,0 +1,20 @@
+{
+  "textures": {
+    "notice": "prueba_no1:block/forest_notice",
+    "particle": "prueba_no1:block/forest_notice"
+  },
+  "elements": [
+    {
+      "from": [2, 0.1, 2],
+      "to": [14, 0.45, 14],
+      "faces": {
+        "up":    { "uv": [0, 0, 16, 16], "texture": "#notice" },
+        "down":  { "uv": [0, 0, 16, 16], "texture": "#notice" },
+        "north": { "uv": [0, 15, 16, 16], "texture": "#notice" },
+        "south": { "uv": [0, 15, 16, 16], "texture": "#notice" },
+        "east":  { "uv": [0, 15, 16, 16], "texture": "#notice" },
+        "west":  { "uv": [0, 15, 16, 16], "texture": "#notice" }
+      }
+    }
+  ]
+}

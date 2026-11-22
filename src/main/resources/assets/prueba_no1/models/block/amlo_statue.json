@@ -1,0 +1,120 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "prueba_no1:block/amlo_statue_stone",
+    "stone": "prueba_no1:block/amlo_statue_stone",
+    "plaque": "prueba_no1:block/amlo_statue_plaque",
+    "face": "prueba_no1:block/amlo_statue_face"
+  },
+  "elements": [
+    {
+      "name": "pedestal_base",
+      "from": [1, 0, 1],
+      "to": [15, 3, 15],
+      "faces": {
+        "north": { "uv": [0, 12, 16, 16], "texture": "#stone" },
+        "east":  { "uv": [0, 12, 16, 16], "texture": "#stone" },
+        "south": { "uv": [0, 12, 16, 16], "texture": "#stone" },
+        "west":  { "uv": [0, 12, 16, 16], "texture": "#stone" },
+        "up":    { "uv": [0, 0, 16, 16], "texture": "#stone" },
+        "down":  { "uv": [0, 0, 16, 16], "texture": "#stone", "cullface": "down" }
+      }
+    },
+    {
+      "name": "pedestal_column",
+      "from": [2.5, 3, 2.5],
+      "to": [13.5, 7.5, 13.5],
+      "faces": {
+        "north": { "uv": [1, 2, 15, 14], "texture": "#stone" },
+        "east":  { "uv": [1, 2, 15, 14], "texture": "#stone" },
+        "south": { "uv": [1, 2, 15, 14], "texture": "#stone" },
+        "west":  { "uv": [1, 2, 15, 14], "texture": "#stone" }
+      }
+    },
+    {
+      "name": "bronze_plaque",
+      "from": [4.5, 3.8, 2.1],
+      "to": [11.5, 6.8, 2.6],
+      "faces": {
+        "north": { "uv": [2, 3, 14, 13], "texture": "#plaque" },
+        "east":  { "uv": [2, 3, 4, 13], "texture": "#plaque" },
+        "south": { "uv": [2, 3, 14, 13], "texture": "#plaque" },
+        "west":  { "uv": [12, 3, 14, 13], "texture": "#plaque" },
+        "up":    { "uv": [2, 3, 14, 5], "texture": "#plaque" },
+        "down":  { "uv": [2, 11, 14, 13], "texture": "#plaque" }
+      }
+    },
+    {
+      "name": "pedestal_ledge",
+      "from": [2, 7.5, 2],
+      "to": [14, 9, 14],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 3], "texture": "#stone" },
+        "east":  { "uv": [0, 0, 16, 3], "texture": "#stone" },
+        "south": { "uv": [0, 0, 16, 3], "texture": "#stone" },
+        "west":  { "uv": [0, 0, 16, 3], "texture": "#stone" },
+        "up":    { "uv": [0, 0, 16, 16], "texture": "#stone" },
+        "down":  { "uv": [0, 0, 16, 16], "texture": "#stone" }
+      }
+    },
+    {
+      "name": "statue_torso",
+      "from": [3.5, 9, 4.5],
+      "to": [12.5, 18, 11.5],
+      "faces": {
+        "north": { "uv": [2, 2, 14, 14], "texture": "#stone" },
+        "east":  { "uv": [2, 2, 14, 14], "texture": "#stone" },
+        "south": { "uv": [2, 2, 14, 14], "texture": "#stone" },
+        "west":  { "uv": [2, 2, 14, 14], "texture": "#stone" },
+        "up":    { "uv": [2, 2, 14, 14], "texture": "#stone" },
+        "down":  { "uv": [2, 2, 14, 14], "texture": "#stone" }
+      }
+    },
+    {
+      "name": "statue_arm_right",
+      "from": [2.2, 9.5, 5.2],
+      "to": [3.5, 17.5, 10.8],
+      "faces": {
+        "north": { "uv": [4, 2, 8, 14], "texture": "#stone" },
+        "east":  { "uv": [4, 2, 12, 14], "texture": "#stone" },
+        "south": { "uv": [4, 2, 8, 14], "texture": "#stone" },
+        "west":  { "uv": [4, 2, 12, 14], "texture": "#stone" },
+        "up":    { "uv": [4, 4, 8, 12], "texture": "#stone" },
+        "down":  { "uv": [4, 4, 8, 12], "texture": "#stone" }
+      }
+    },
+    {
+      "name": "statue_arm_left",
+      "from": [12.5, 9.5, 5.2],
+      "to": [13.8, 17.5, 10.8],
+      "faces": {
+        "north": { "uv": [4, 2, 8, 14], "texture": "#stone" },
+        "east":  { "uv": [4, 2, 12, 14], "texture": "#stone" },
+        "south": { "uv": [4, 2, 8, 14], "texture": "#stone" },
+        "west":  { "uv": [4, 2, 12, 14], "texture": "#stone" },
+        "up":    { "uv": [4, 4, 8, 12], "texture": "#stone" },
+        "down":  { "uv": [4, 4, 8, 12], "texture": "#stone" }
+      }
+    },
+    {
+      "name": "statue_head",
+      "from": [4.5, 18, 4.5],
+      "to": [11.5, 25, 11.5],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#face" },
+        "east":  { "uv": [2, 2, 14, 14], "texture": "#stone" },
+        "south": { "uv": [2, 2, 14, 14], "texture": "#stone" },
+        "west":  { "uv": [2, 2, 14, 14], "texture": "#stone" },
+        "up":    { "uv": [0, 0, 16, 3], "texture": "#face" },
+        "down":  { "uv": [2, 2, 14, 14], "texture": "#stone" }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [28, 35, 0],
+      "translation": [0, -2.2, 0],
+      "scale": [0.46, 0.46, 0.46]
+    }
+  }
+}

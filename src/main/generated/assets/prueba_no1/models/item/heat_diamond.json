@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "prueba_no1:item/heat_diamond",
+    "layer1": "prueba_no1:item/heat_diamond_glow"
+  }
+}

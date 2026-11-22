@@ -1,0 +1,169 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "idle": {
+      "loop": true,
+      "animation_length": 2.2,
+      "bones": {
+        "root": {
+          "position": {
+            "0.0": {"vector": [0, 2.0, 0]},
+            "1.1": {"vector": [0, 4.5, 0]},
+            "2.2": {"vector": [0, 2.0, 0]}
+          }
+        },
+        "belly": {
+          "scale": {
+            "0.0": {"vector": [1.0, 1.0, 1.0]},
+            "1.1": {"vector": [1.07, 0.97, 1.08]},
+            "2.2": {"vector": [1.0, 1.0, 1.0]}
+          }
+        }
+      }
+    },
+    "walk": {
+      "loop": true,
+      "animation_length": 1.6,
+      "bones": {
+        "root": {
+          "position": {
+            "0.0": {"vector": [0, 2.5, 0]},
+            "0.8": {"vector": [0, 4.5, 0]},
+            "1.6": {"vector": [0, 2.5, 0]}
+          }
+        },
+        "right_leg": {
+          "rotation": {
+            "0.0": {"vector": [12, 0, 0]},
+            "0.8": {"vector": [-12, 0, 0]},
+            "1.6": {"vector": [12, 0, 0]}
+          }
+        },
+        "left_leg": {
+          "rotation": {
+            "0.0": {"vector": [-12, 0, 0]},
+            "0.8": {"vector": [12, 0, 0]},
+            "1.6": {"vector": [-12, 0, 0]}
+          }
+        }
+      }
+    },
+    "fly": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "root": {
+          "rotation": {"vector": [10, 0, 0]},
+          "position": {
+            "0.0": {"vector": [0, 3.0, 0]},
+            "1.0": {"vector": [0, 6.2, 0]},
+            "2.0": {"vector": [0, 3.0, 0]}
+          }
+        },
+        "head": {
+          "rotation": {"vector": [-8, 0, 0]}
+        },
+        "belly": {
+          "scale": {
+            "0.0": {"vector": [1.0, 1.0, 1.0]},
+            "1.0": {"vector": [1.08, 0.96, 1.1]},
+            "2.0": {"vector": [1.0, 1.0, 1.0]}
+          }
+        },
+        "right_arm": {
+          "rotation": {
+            "0.0": {"vector": [-10, 0, 18]},
+            "1.0": {"vector": [6, 0, 26]},
+            "2.0": {"vector": [-10, 0, 18]}
+          }
+        },
+        "left_arm": {
+          "rotation": {
+            "0.0": {"vector": [-10, 0, -18]},
+            "1.0": {"vector": [6, 0, -26]},
+            "2.0": {"vector": [-10, 0, -18]}
+          }
+        },
+        "right_leg": {
+          "rotation": {
+            "0.0": {"vector": [8, 0, 0]},
+            "1.0": {"vector": [16, 0, 0]},
+            "2.0": {"vector": [8, 0, 0]}
+          }
+        },
+        "left_leg": {
+          "rotation": {
+            "0.0": {"vector": [16, 0, 0]},
+            "1.0": {"vector": [8, 0, 0]},
+            "2.0": {"vector": [16, 0, 0]}
+          }
+        }
+      }
+    },
+    "swim": {
+      "loop": true,
+      "animation_length": 1.8,
+      "bones": {
+        "root": {
+          "rotation": {"vector": [32, 0, 0]},
+          "position": {
+            "0.0": {"vector": [0, 2.0, 0]},
+            "0.9": {"vector": [0, 4.5, 0]},
+            "1.8": {"vector": [0, 2.0, 0]}
+          }
+        },
+        "head": {
+          "rotation": {"vector": [-26, 0, 0]}
+        },
+        "belly": {
+          "scale": {
+            "0.0": {"vector": [1.0, 1.0, 1.0]},
+            "0.9": {"vector": [1.09, 0.96, 1.09]},
+            "1.8": {"vector": [1.0, 1.0, 1.0]}
+          }
+        },
+        "right_arm": {
+          "rotation": {
+            "0.0": {"vector": [-35, 0, 20]},
+            "0.9": {"vector": [22, 0, 30]},
+            "1.8": {"vector": [-35, 0, 20]}
+          }
+        },
+        "left_arm": {
+          "rotation": {
+            "0.0": {"vector": [22, 0, -30]},
+            "0.9": {"vector": [-35, 0, -20]},
+            "1.8": {"vector": [22, 0, -30]}
+          }
+        },
+        "right_leg": {
+          "rotation": {
+            "0.0": {"vector": [-14, 0, 0]},
+            "0.9": {"vector": [14, 0, 0]},
+            "1.8": {"vector": [-14, 0, 0]}
+          }
+        },
+        "left_leg": {
+          "rotation": {
+            "0.0": {"vector": [14, 0, 0]},
+            "0.9": {"vector": [-14, 0, 0]},
+            "1.8": {"vector": [14, 0, 0]}
+          }
+        }
+      }
+    },
+    "attack": {
+      "loop": false,
+      "animation_length": 0.5,
+      "bones": {
+        "belly": {
+          "scale": {
+            "0.0": {"vector": [1.0, 1.0, 1.0]},
+            "0.25": {"vector": [1.25, 1.25, 1.25]},
+            "0.5": {"vector": [1.0, 1.0, 1.0]}
+          }
+        }
+      }
+    }
+  }
+}

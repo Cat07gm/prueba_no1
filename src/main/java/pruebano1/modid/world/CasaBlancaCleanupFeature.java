@@ -131,6 +131,38 @@ public class CasaBlancaCleanupFeature extends Feature<DefaultFeatureConfig> {
             cleanedAny = true;
         }
 
+        CisternaStructure.CisternaAnchor cisternaAnchor = CisternaStructure.resolveUniqueAnchor(
+                world.getSeed(),
+                serverWorld,
+                context.getGenerator(),
+                context.getGenerator().getBiomeSource(),
+                serverWorld.getChunkManager().getNoiseConfig(),
+                world
+        );
+
+        if (Math.abs(chunkX - cisternaAnchor.startChunkX()) <= CisternaStructure.CHUNK_RADIUS
+                && Math.abs(chunkZ - cisternaAnchor.startChunkZ()) <= CisternaStructure.CHUNK_RADIUS) {
+            int minX = chunkX << 4;
+            int minZ = chunkZ << 4;
+            BlockBox chunkBox = new BlockBox(
+                    minX,
+                    world.getBottomY() + 1,
+                    minZ,
+                    minX + 15,
+                    world.getTopYInclusive(),
+                    minZ + 15
+            );
+
+            CisternaPiece.postCleanCisternaChunk(
+                    world,
+                    chunkBox,
+                    cisternaAnchor.centerX(),
+                    cisternaAnchor.baseY(),
+                    cisternaAnchor.centerZ()
+            );
+            cleanedAny = true;
+        }
+
         return cleanedAny;
     }
 }

@@ -332,28 +332,7 @@ public class CasaBlancaStructure extends Structure {
     }
 
     public static boolean isTemperateLandBiome(RegistryEntry<Biome> biomeEntry, BlockPos pos) {
-        if (biomeEntry.isIn(BiomeTags.IS_OCEAN)
-                || biomeEntry.isIn(BiomeTags.IS_DEEP_OCEAN)
-                || biomeEntry.isIn(BiomeTags.IS_RIVER)
-                || biomeEntry.isIn(BiomeTags.IS_BEACH)) {
-            return false;
-        }
-        Optional<RegistryKey<Biome>> keyOpt = biomeEntry.getKey();
-        if (keyOpt.isPresent()) {
-            RegistryKey<Biome> key = keyOpt.get();
-            if (key == BiomeKeys.SNOWY_PLAINS
-                    || key == BiomeKeys.SNOWY_TAIGA
-                    || key == BiomeKeys.ICE_SPIKES
-                    || key == BiomeKeys.GROVE
-                    || key == BiomeKeys.SNOWY_SLOPES
-                    || key == BiomeKeys.FROZEN_PEAKS
-                    || key == BiomeKeys.JAGGED_PEAKS
-                    || key == BiomeKeys.SNOWY_BEACH) {
-                return false;
-            }
-        }
-        Biome biome = biomeEntry.value();
-        return !biome.isCold(pos, 64);
+        return GreenGrassBiomeHelper.isGreenGrassBiomeExcludingSavanna(biomeEntry, pos);
     }
 
     /**

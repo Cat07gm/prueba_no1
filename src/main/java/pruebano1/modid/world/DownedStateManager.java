@@ -157,6 +157,9 @@ public final class DownedStateManager {
         if (source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return false;
         }
+        if (pruebano1.modid.entity.CisternaHoodedEntity.isBypassingDownedState(player)) {
+            return false;
+        }
 
         ServerWorld world = player.getServerWorld();
         if (!hasStandingTeammateNearby(world, player)) {

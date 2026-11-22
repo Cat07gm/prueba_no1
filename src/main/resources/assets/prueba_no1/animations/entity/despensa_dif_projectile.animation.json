@@ -1,0 +1,18 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"spin": {
+			"loop": true,
+			"animation_length": 1.2,
+			"bones": {
+				"caja_dif": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.6": [12, 180, -8],
+						"1.2": [0, 360, 0]
+					}
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " S ",
+    "RFR",
+    " S "
+  ],
+  "key": {
+    "S": "minecraft:slime_ball",
+    "R": "minecraft:rotten_flesh",
+    "F": "minecraft:fermented_spider_eye"
+  },
+  "result": {
+    "id": "prueba_no1:betito_vomit",
+    "count": 4
+  }
+}

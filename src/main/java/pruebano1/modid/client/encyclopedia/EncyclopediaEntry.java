@@ -190,8 +190,29 @@ public final class EncyclopediaEntry {
             float offsetY,
             float defaultYawDeg,
             float defaultPitchDeg,
-            boolean supportsDevilMode
+            boolean supportsDevilMode,
+            @Nullable String phase2Label
     ) {
+        public EntityPreviewConfig(
+                Supplier<? extends EntityType<? extends LivingEntity>> entityTypeSupplier,
+                float showcaseScale,
+                float gridScale,
+                float offsetY,
+                float defaultYawDeg,
+                float defaultPitchDeg,
+                boolean supportsDevilMode
+        ) {
+            this(
+                    entityTypeSupplier,
+                    showcaseScale,
+                    gridScale,
+                    offsetY,
+                    defaultYawDeg,
+                    defaultPitchDeg,
+                    supportsDevilMode,
+                    supportsDevilMode ? "Modo Diablo" : null
+            );
+        }
     }
 
     /** Describes a notable zone, chest pool, or boss room inside a structure entry. */

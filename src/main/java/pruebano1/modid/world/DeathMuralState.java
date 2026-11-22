@@ -30,8 +30,11 @@ import pruebano1.modid.ModBlocks;
 import pruebano1.modid.block.DeathMuralBlock;
 import pruebano1.modid.block.DeathMuralBlockEntity;
 import pruebano1.modid.entity.BananaProjectileEntity;
+import pruebano1.modid.entity.CasaJoseTorresMobEntity;
 import pruebano1.modid.entity.CharlieEpsteinSummonHelper;
 import pruebano1.modid.entity.CharlieKirkEntity;
+import pruebano1.modid.entity.CisternaHoodedEntity;
+import pruebano1.modid.entity.DamaDelAbismoEntity;
 import pruebano1.modid.entity.DonaldTrumpEntity;
 import pruebano1.modid.entity.FerOvillaEntity;
 import pruebano1.modid.entity.GuardBulletProjectileEntity;
@@ -40,9 +43,14 @@ import pruebano1.modid.entity.IceBallProjectileEntity;
 import pruebano1.modid.entity.JefriPensteinEntity;
 import pruebano1.modid.entity.JoseTorresEntity;
 import pruebano1.modid.entity.KotexProjectileEntity;
+import pruebano1.modid.entity.MangoProjectileEntity;
+import pruebano1.modid.entity.MolotovProjectileEntity;
+import pruebano1.modid.entity.NinaFubolitaEntity;
 import pruebano1.modid.entity.PiDidiEntity;
+import pruebano1.modid.entity.SoccerBallProjectileEntity;
 import pruebano1.modid.entity.ValentinaPrietaEntity;
 import pruebano1.modid.entity.VitorJugoEntity;
+import pruebano1.modid.entity.AbyssalWaterBoltEntity;
 import pruebano1.modid.entity.WhiteHouseGuardEntity;
 import pruebano1.modid.entity.YostinBiberEntity;
 import pruebano1.modid.network.DeathMuralOpenPayload;
@@ -70,6 +78,10 @@ public class DeathMuralState extends PersistentState {
     public static final String BOSS_JOSE = "jose_torres";
     public static final String BOSS_CHARLIE = "charlie_kirk";
     public static final String BOSS_TRUMP = "donald_trump";
+    public static final String BOSS_AMLO = "amlo";
+    public static final String BOSS_CLAUDIA = "claudia_sheinbaum";
+    public static final String BOSS_DAMA = "dama_del_abismo";
+    public static final String BOSS_FUBOLITA = "nina_fubolita";
     public static final String BOSS_WORLD = "mundo";
 
     private static final Map<String, String> BOSS_LABELS = new LinkedHashMap<>();
@@ -80,6 +92,10 @@ public class DeathMuralState extends PersistentState {
         BOSS_LABELS.put(BOSS_JOSE, "José Torres");
         BOSS_LABELS.put(BOSS_CHARLIE, "Charlie Kirk");
         BOSS_LABELS.put(BOSS_TRUMP, "Donald Trump");
+        BOSS_LABELS.put(BOSS_AMLO, "AMLO");
+        BOSS_LABELS.put(BOSS_CLAUDIA, "Claudia Sheinbaum");
+        BOSS_LABELS.put(BOSS_DAMA, "Debani");
+        BOSS_LABELS.put(BOSS_FUBOLITA, "La Niña Futbolista");
         BOSS_LABELS.put(BOSS_WORLD, "Mundo+");
     }
 
@@ -265,11 +281,30 @@ public class DeathMuralState extends PersistentState {
         if (attacker instanceof JoseTorresEntity || direct instanceof IceBallProjectileEntity) {
             return new DeathAttribution(BOSS_JOSE, "Congelado por José Torres");
         }
+        if (direct instanceof MangoProjectileEntity) {
+            return new DeathAttribution(BOSS_WORLD, "Mangazo de Carlita");
+        }
+        if (attacker instanceof CasaJoseTorresMobEntity jtm) {
+            String msg = switch (jtm.getMember()) {
+                case GUSGRI -> "Podcast letal de Gusgri";
+                case TIA_KARI -> "Regaño letal de Tía Kari";
+                case CARLITA -> "Eliminado por Carlita";
+                case GRUPO_FIRME -> "Concierto mortal de Grupo Firme";
+            };
+            return new DeathAttribution(BOSS_WORLD, msg);
+        }
         if (attacker instanceof CharlieKirkEntity || CharlieEpsteinSummonHelper.isEpsteinSummon(attacker)) {
             return new DeathAttribution(BOSS_CHARLIE, "Debate letal de Charlie Kirk");
         }
         if (attacker instanceof DonaldTrumpEntity) {
             return new DeathAttribution(BOSS_TRUMP, "Decreto arancelario de Donald Trump");
+        }
+        if (attacker instanceof pruebano1.modid.entity.AmloEntity) {
+            return new DeathAttribution(BOSS_AMLO, "Ataque especial de AMLO");
+        }
+        if (attacker instanceof pruebano1.modid.entity.ClaudiaSheinbaumEntity
+                || (attacker != null && attacker.getCommandTags().contains(pruebano1.modid.entity.ClaudiaSheinbaumEntity.CLAUDIA_SUMMON_TAG))) {
+            return new DeathAttribution(BOSS_CLAUDIA, "Carpeta o embate de Claudia Sheinbaum");
         }
         if (attacker instanceof WhiteHouseGuardEntity
                 || direct instanceof GuardBulletProjectileEntity
@@ -287,6 +322,25 @@ public class DeathMuralState extends PersistentState {
         }
         if (attacker instanceof ValentinaPrietaEntity) {
             return new DeathAttribution(BOSS_WORLD, "Estallido de Valentina Prieta");
+        }
+        if (attacker instanceof DamaDelAbismoEntity || direct instanceof AbyssalWaterBoltEntity) {
+            return new DeathAttribution(BOSS_DAMA, "Ahogado por Debani");
+        }
+        if (attacker instanceof NinaFubolitaEntity || direct instanceof SoccerBallProjectileEntity) {
+            return new DeathAttribution(BOSS_FUBOLITA, "Balonazo de La Niña Futbolista");
+        }
+        if (attacker instanceof CisternaHoodedEntity hooded) {
+            String msg = switch (hooded.getVariant()) {
+                case MOLOTOV -> "Calcinado por Buscadora Incendiaria";
+                case SIGN -> "Golpeado por Buscadora del Cartel";
+                case PEPPER_GAS -> "Cegado por Buscadora de Gas";
+                case BLOATED_BOMBER -> "Desintegrado por La gran buscadora";
+                case PURPLE -> "Eliminado por Buscadora Morada";
+            };
+            return new DeathAttribution(BOSS_WORLD, msg);
+        }
+        if (direct instanceof MolotovProjectileEntity) {
+            return new DeathAttribution(BOSS_WORLD, "Calcinado por Molotov de La Cisterna");
         }
         if (attacker instanceof PlayerEntity p) {
             return new DeathAttribution(BOSS_WORLD, "Traición de " + p.getName().getString());

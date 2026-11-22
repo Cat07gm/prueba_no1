@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_heat_diamond": {
+      "conditions": {
+        "items": [
+          {
+            "items": "prueba_no1:heat_diamond"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_jotwils_upgrade_smithing_template": {
+      "conditions": {
+        "items": [
+          {
+            "items": "prueba_no1:jotwils_upgrade_smithing_template"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "prueba_no1:jotwils_scarlet_shovel_smithing"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_jotwils_upgrade_smithing_template",
+      "has_heat_diamond"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "prueba_no1:jotwils_scarlet_shovel_smithing"
+    ]
+  }
+}

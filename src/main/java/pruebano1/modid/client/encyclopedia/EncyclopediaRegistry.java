@@ -198,6 +198,37 @@ public final class EncyclopediaRegistry {
                 .keywords("deepslate ore mena pizarra profunda")
                 .build());
 
+        list.add(EncyclopediaEntry.builder("heat_diamond", "Diamante de calor")
+                .type("Gema Térmica / Material")
+                .category(EncyclopediaCategory.RESOURCES)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.HEAT_DIAMOND)
+                .description("Diamante sobrecalentado forjado rodeando un Diamante con 4 FireBalls. Sirve para mejorar el equipo de Escarlata hacia Escarlata Jotwils en la Mesa de Herrería y hacer frente al frío mortal de José Torres.")
+                .mystery(
+                        "Cristal ígneo necesario para forjar el equipo térmico de la segunda etapa.",
+                        "Derrota a Jefri Penstein para desbloquear Etapa II o analízalo con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Calor", "Ignífugo y emisivo", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Uso", "Mesa de Herrería y Reparación")
+                )
+                .obtaining(ObtainingMethod.shapeless(
+                        "Mesa de Crafteo",
+                        List.of(
+                                SlotRef.of(Items.DIAMOND),
+                                SlotRef.link(ModItem.FIRE_BALL, "fire_ball"),
+                                SlotRef.link(ModItem.FIRE_BALL, "fire_ball"),
+                                SlotRef.link(ModItem.FIRE_BALL, "fire_ball"),
+                                SlotRef.link(ModItem.FIRE_BALL, "fire_ball")
+                        ),
+                        SlotRef.of(ModItem.HEAT_DIAMOND),
+                        "Combina 1 Diamante con 4 FireBalls en cualquier orden."
+                ))
+                .related("jotwils_upgrade_smithing_template", "Ver Plantilla Jotwils")
+                .keywords("diamante calor heat diamond fuego escarlata jotwils")
+                .build());
+
         list.add(EncyclopediaEntry.builder("refined_scarlet_ingot", "Lingote de Escarlata Refinada")
                 .type("Aleación / Lingote Superior")
                 .category(EncyclopediaCategory.RESOURCES)
@@ -378,6 +409,138 @@ public final class EncyclopediaRegistry {
                         "Mango hecho con Pizarra profunda labrada."
                 ))
                 .keywords("hoe azada cultivo")
+                .build());
+
+        SlotRef jotwilsTemplateRef = SlotRef.link(ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE, "jotwils_upgrade_smithing_template");
+        SlotRef heatDiamondRef = SlotRef.link(ModItem.HEAT_DIAMOND, "heat_diamond");
+
+        list.add(EncyclopediaEntry.builder("jotwils_scarlet_sword", "Espada de escarlata Jotwils")
+                .type("Arma / Espada Térmica")
+                .category(EncyclopediaCategory.TOOLS)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.JOTWILS_SCARLET_SWORD)
+                .description("Espada de Escarlata infundida con Calor extremo y núcleo incandescente. Conserva la durabilidad de la Escarlata normal, pero inflige un +10% de daño adicional contra José Torres, Jhoseph towers y los mobs de su etapa.")
+                .mystery(
+                        "Hoja ardiente forjada específicamente para derretir la defensa de José Torres.",
+                        "Desbloquea Etapa II venciendo a Jefri Penstein o analízala con la Lupa."
+                )
+                .statsSupplier(() -> buildGearStats(ModItem.JOTWILS_SCARLET_SWORD, List.of(
+                        new StatInfo("Daño vs Etapa II", "+10% contra José Torres y mobs", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Reparación", "Diamante de calor / Escarlata")
+                )))
+                .effects(
+                        new EffectInfo("Filo Incandescente", "Aumenta un +10% el daño contra José Torres, Jhoseph towers y los mobs de su etapa.", EncyclopediaEntry.RED_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.smithing(
+                        "Mesa de Herrería",
+                        jotwilsTemplateRef,
+                        SlotRef.link(ModItem.SCARLET_SWORD, "scarlet_sword"),
+                        heatDiamondRef,
+                        SlotRef.of(ModItem.JOTWILS_SCARLET_SWORD),
+                        "Conserva los encantamientos de tu Espada de Escarlata."
+                ))
+                .keywords("espada escarlata jotwils calor jose torres counter +10%")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("jotwils_scarlet_pickaxe", "Pico de escarlata Jotwils")
+                .type("Herramienta / Pico Térmico")
+                .category(EncyclopediaCategory.TOOLS)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.JOTWILS_SCARLET_PICKAXE)
+                .description("Pico de Escarlata Jotwils con punta incandescente e ignífuga. Mantiene la misma durabilidad y velocidad que el Pico de Escarlata normal.")
+                .mystery(
+                        "Herramienta minera de calor para abrir paso por la segunda etapa.",
+                        "Supera Isla Penstein o examínalo con la Lupa."
+                )
+                .statsSupplier(() -> buildGearStats(ModItem.JOTWILS_SCARLET_PICKAXE, List.of(
+                        new StatInfo("Reparación", "Diamante de calor / Escarlata")
+                )))
+                .obtaining(ObtainingMethod.smithing(
+                        "Mesa de Herrería",
+                        jotwilsTemplateRef,
+                        SlotRef.link(ModItem.SCARLET_PICKAXE, "scarlet_pickaxe"),
+                        heatDiamondRef,
+                        SlotRef.of(ModItem.JOTWILS_SCARLET_PICKAXE),
+                        "Mejora directa desde el Pico de Escarlata."
+                ))
+                .keywords("pico escarlata jotwils calor minar")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("jotwils_scarlet_axe", "Hacha de escarlata Jotwils")
+                .type("Herramienta / Hacha Térmica")
+                .category(EncyclopediaCategory.TOOLS)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.JOTWILS_SCARLET_AXE)
+                .description("Hacha de Escarlata Jotwils con filo térmico brillante e ignífugo. Misma resistencia base que el Hacha de Escarlata.")
+                .mystery(
+                        "Hacha forjada con Diamante de calor para el combate térmico.",
+                        "Supera Etapa I o analízala con la Lupa."
+                )
+                .statsSupplier(() -> buildGearStats(ModItem.JOTWILS_SCARLET_AXE, List.of(
+                        new StatInfo("Reparación", "Diamante de calor / Escarlata")
+                )))
+                .obtaining(ObtainingMethod.smithing(
+                        "Mesa de Herrería",
+                        jotwilsTemplateRef,
+                        SlotRef.link(ModItem.SCARLET_AXE, "scarlet_axe"),
+                        heatDiamondRef,
+                        SlotRef.of(ModItem.JOTWILS_SCARLET_AXE),
+                        "Mejora directa desde el Hacha de Escarlata."
+                ))
+                .keywords("hacha escarlata jotwils calor combate")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("jotwils_scarlet_shovel", "Pala de escarlata Jotwils")
+                .type("Herramienta / Pala Térmica")
+                .category(EncyclopediaCategory.TOOLS)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.JOTWILS_SCARLET_SHOVEL)
+                .description("Pala de Escarlata Jotwils ignífuga y luminiscente, pensada para despejar nieve y hielo sin perder durabilidad.")
+                .mystery(
+                        "Herramienta térmica ligada a la Casa de José Torres.",
+                        "Desbloquea Etapa II o usa la Lupa."
+                )
+                .statsSupplier(() -> buildGearStats(ModItem.JOTWILS_SCARLET_SHOVEL, List.of(
+                        new StatInfo("Reparación", "Diamante de calor / Escarlata")
+                )))
+                .obtaining(ObtainingMethod.smithing(
+                        "Mesa de Herrería",
+                        jotwilsTemplateRef,
+                        SlotRef.link(ModItem.SCARLET_SHOVEL, "scarlet_shovel"),
+                        heatDiamondRef,
+                        SlotRef.of(ModItem.JOTWILS_SCARLET_SHOVEL),
+                        "Mejora directa desde la Pala de Escarlata."
+                ))
+                .keywords("pala escarlata jotwils calor excavar")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("jotwils_scarlet_hoe", "Azada de escarlata Jotwils")
+                .type("Herramienta / Azada Térmica")
+                .category(EncyclopediaCategory.TOOLS)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.JOTWILS_SCARLET_HOE)
+                .description("Azada ignífuga de Escarlata Jotwils con detalles incandescentes.")
+                .mystery(
+                        "Pieza agrícola térmica del conjunto Jotwils.",
+                        "Avanza a Etapa II o escanéala con la Lupa."
+                )
+                .statsSupplier(() -> buildGearStats(ModItem.JOTWILS_SCARLET_HOE, List.of(
+                        new StatInfo("Reparación", "Diamante de calor / Escarlata")
+                )))
+                .obtaining(ObtainingMethod.smithing(
+                        "Mesa de Herrería",
+                        jotwilsTemplateRef,
+                        SlotRef.link(ModItem.SCARLET_HOE, "scarlet_hoe"),
+                        heatDiamondRef,
+                        SlotRef.of(ModItem.JOTWILS_SCARLET_HOE),
+                        "Mejora directa desde la Azada de Escarlata."
+                ))
+                .keywords("azada escarlata jotwils calor cultivo")
                 .build());
 
         SlotRef templateRef = SlotRef.link(ModItem.REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE, "refined_scarlet_upgrade_smithing_template");
@@ -638,6 +801,125 @@ public final class EncyclopediaRegistry {
                 .keywords("scarty elytra elitros alas volar")
                 .build());
 
+        SlotRef jotwilsTemplateRef = SlotRef.link(ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE, "jotwils_upgrade_smithing_template");
+        SlotRef heatDiamondRef = SlotRef.link(ModItem.HEAT_DIAMOND, "heat_diamond");
+
+        list.add(EncyclopediaEntry.builder("jotwils_scarlet_helmet", "Casco de escarlata Jotwils")
+                .type("Armadura / Cabeza")
+                .category(EncyclopediaCategory.ARMOR)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.JOTWILS_SCARLET_HELMET)
+                .description("Casco de Escarlata con visor térmico brillante. Mantiene la resistencia de la Escarlata normal, pero al completar las 4 piezas otorga inmunidad absoluta contra el frío y el congelamiento de José Torres.")
+                .mystery(
+                        "Yelmo incandescente diseñado como counter contra las tormentas de hielo de Etapa II.",
+                        "Derrota a Jefri Penstein o analízalo con la Lupa."
+                )
+                .statsSupplier(() -> buildGearStats(ModItem.JOTWILS_SCARLET_HELMET, List.of(
+                        new StatInfo("Dureza", "+2.5 (igual a Escarlata)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Reparación", "Diamante de calor / Escarlata")
+                )))
+                .effects(
+                        new EffectInfo("Bonus 4/4: Escudo Térmico", "Inmunidad total al congelamiento, nieve polvo y aura glacial de José Torres / Jhoseph towers.", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.smithing(
+                        "Mesa de Herrería",
+                        jotwilsTemplateRef,
+                        SlotRef.link(ModItem.SCARLET_HELMET, "scarlet_helmet"),
+                        heatDiamondRef,
+                        SlotRef.of(ModItem.JOTWILS_SCARLET_HELMET),
+                        "Requiere la Plantilla Jotwils (drop de Jefri Penstein)."
+                ))
+                .keywords("casco helmet escarlata jotwils calor congelamiento counter")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("jotwils_scarlet_chestplate", "Pechera de escarlata Jotwils")
+                .type("Armadura / Torso")
+                .category(EncyclopediaCategory.ARMOR)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.JOTWILS_SCARLET_CHESTPLATE)
+                .description("Coraza de Escarlata con núcleo térmico ardiente en el pecho. Su calor interno anula por completo el congelamiento mortal cuando vistes el set completo.")
+                .mystery(
+                        "Coraza térmica con reactor brillante en el pecho para sobrevivir a Jhoseph towers.",
+                        "Completa Isla Penstein o examínala con la Lupa."
+                )
+                .statsSupplier(() -> buildGearStats(ModItem.JOTWILS_SCARLET_CHESTPLATE, List.of(
+                        new StatInfo("Dureza", "+2.5 (igual a Escarlata)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Reparación", "Diamante de calor / Escarlata")
+                )))
+                .effects(
+                        new EffectInfo("Bonus 4/4: Escudo Térmico", "Inmunidad total al congelamiento, nieve polvo y aura glacial de José Torres / Jhoseph towers.", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.smithing(
+                        "Mesa de Herrería",
+                        jotwilsTemplateRef,
+                        SlotRef.link(ModItem.SCARLET_CHESTPLATE, "scarlet_chestplate"),
+                        heatDiamondRef,
+                        SlotRef.of(ModItem.JOTWILS_SCARLET_CHESTPLATE),
+                        "Conserva encantamientos previos de la Pechera de Escarlata."
+                ))
+                .keywords("pechera chestplate escarlata jotwils calor congelamiento counter")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("jotwils_scarlet_leggings", "Grebas de escarlata Jotwils")
+                .type("Armadura / Piernas")
+                .category(EncyclopediaCategory.ARMOR)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.JOTWILS_SCARLET_LEGGINGS)
+                .description("Grebas térmicas con hebilla y rodilleras incandescentes que protegen de la hipotermia extrema en La Casa de José Torres.")
+                .mystery(
+                        "Protección térmica para las piernas imprescindible antes de invocar a José Torres.",
+                        "Desbloquea Etapa II o usa la Lupa."
+                )
+                .statsSupplier(() -> buildGearStats(ModItem.JOTWILS_SCARLET_LEGGINGS, List.of(
+                        new StatInfo("Dureza", "+2.5 (igual a Escarlata)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Reparación", "Diamante de calor / Escarlata")
+                )))
+                .effects(
+                        new EffectInfo("Bonus 4/4: Escudo Térmico", "Inmunidad total al congelamiento, nieve polvo y aura glacial de José Torres / Jhoseph towers.", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.smithing(
+                        "Mesa de Herrería",
+                        jotwilsTemplateRef,
+                        SlotRef.link(ModItem.SCARLET_LEGGINGS, "scarlet_leggings"),
+                        heatDiamondRef,
+                        SlotRef.of(ModItem.JOTWILS_SCARLET_LEGGINGS),
+                        "Mejora directa desde los Pantalones de Escarlata."
+                ))
+                .keywords("grebas pantalones leggings escarlata jotwils calor congelamiento")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("jotwils_scarlet_boots", "Botas de escarlata Jotwils")
+                .type("Armadura / Pies")
+                .category(EncyclopediaCategory.ARMOR)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.JOTWILS_SCARLET_BOOTS)
+                .description("Botas de Escarlata con suelas incandescentes. Permiten caminar sobre nieve polvo y completan la inmunidad al congelamiento con las 4 piezas.")
+                .mystery(
+                        "Calzado térmico que evita congelarse al pisar el hielo generado por José Torres.",
+                        "Derrota a Jefri Penstein o analízalas con la Lupa."
+                )
+                .statsSupplier(() -> buildGearStats(ModItem.JOTWILS_SCARLET_BOOTS, List.of(
+                        new StatInfo("Dureza", "+2.5 (igual a Escarlata)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Reparación", "Diamante de calor / Escarlata")
+                )))
+                .effects(
+                        new EffectInfo("Bonus 4/4: Escudo Térmico", "Inmunidad total al congelamiento, nieve polvo y aura glacial de José Torres / Jhoseph towers.", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.smithing(
+                        "Mesa de Herrería",
+                        jotwilsTemplateRef,
+                        SlotRef.link(ModItem.SCARLET_BOOTS, "scarlet_boots"),
+                        heatDiamondRef,
+                        SlotRef.of(ModItem.JOTWILS_SCARLET_BOOTS),
+                        "Mejora directa desde las Botas de Escarlata."
+                ))
+                .keywords("botas boots escarlata jotwils calor congelamiento")
+                .build());
+
         SlotRef templateRef = SlotRef.link(ModItem.REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE, "refined_scarlet_upgrade_smithing_template");
         SlotRef refinedIngot = SlotRef.link(ModItem.REFINED_SCARLET_INGOT, "refined_scarlet_ingot");
 
@@ -827,6 +1109,106 @@ public final class EncyclopediaRegistry {
                 ))
                 .keywords("bracelet brazalete dorado oro curar haste")
                 .build());
+
+        list.add(EncyclopediaEntry.builder("grupo_firme_hat", "Sombrero de Grupo Firme")
+                .type("Prenda Decorativa · Cabeza")
+                .category(EncyclopediaCategory.ACCESSORIES, EncyclopediaCategory.MISC)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.GRUPO_FIRME_HAT)
+                .description("Sombrero norteño negro decorativo que puedes colocarte en el espacio del casco. Puramente estético: no otorga armadura ni efectos adicionales.")
+                .mystery(
+                        "Tejana negra de escenario vinculada a uno de los músicos de la segunda etapa.",
+                        "Derrótalo en La Casa de José Torres o analízalo con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Ranura", "Cabeza (Casco)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Protección", "0 (Decorativo)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Desgaste", "Indestructible")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Botín de Grupo Firme",
+                        SlotRef.link(ModItem.GRUPO_FIRME_SPAWN_EGG, "entity_grupo_firme"),
+                        "Puede caer al derrotar a Grupo Firme (20%) en La Casa de José Torres."
+                ))
+                .related("entity_grupo_firme", "Ver Grupo Firme")
+                .keywords("sombrero grupo firme tejana gorro decorativo casa jose torres")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("podcast_headphones", "Audífonos de Podcast")
+                .type("Prenda Decorativa · Cabeza")
+                .category(EncyclopediaCategory.ACCESSORIES, EncyclopediaCategory.MISC)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.PODCAST_HEADPHONES)
+                .description("Audífonos cerrados de estudio de podcast para equipar en la cabeza de forma puramente decorativa, sin armadura ni efectos extra.")
+                .mystery(
+                        "Equipo de audio portátil utilizado por el conductor del estudio.",
+                        "Consíguelos derrotando a Gusgri en La Casa de José Torres o escanéalos con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Ranura", "Cabeza (Casco)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Protección", "0 (Decorativo)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Desgaste", "Indestructible")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Botín de Gusgri",
+                        SlotRef.link(ModItem.GUSGRI_SPAWN_EGG, "entity_gusgri"),
+                        "Puede caer al derrotar a Gusgri (18%) en La Casa de José Torres."
+                ))
+                .related("entity_gusgri", "Ver Gusgri")
+                .keywords("audifonos podcast gusgri diadema estudio decorativo casa jose torres")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("mexico_green_shirt", "Playera Verde de México")
+                .type("Prenda Decorativa · Pecho")
+                .category(EncyclopediaCategory.ACCESSORIES, EncyclopediaCategory.MISC)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.MEXICO_GREEN_SHIRT)
+                .description("Camiseta verde de la selección mexicana para vestir en la ranura de pechera de forma meramente decorativa, sin defensa ni efectos adicionales.")
+                .mystery(
+                        "Jersey verde tricolor visto en la segunda dungeon.",
+                        "Derrota a Tía Kari en La Casa de José Torres o analízala con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Ranura", "Pecho (Pechera)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Protección", "0 (Decorativo)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Desgaste", "Indestructible")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Botín de Tía Kari",
+                        SlotRef.link(ModItem.TIA_KARI_SPAWN_EGG, "entity_tia_kari"),
+                        "Puede caer al derrotar a Tía Kari (20%) en La Casa de José Torres."
+                ))
+                .related("entity_tia_kari", "Ver Tía Kari")
+                .keywords("playera verde mexico camiseta seleccion tia kari decorativo")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("mexico_white_shirt", "Playera Blanca de México")
+                .type("Prenda Decorativa · Pecho")
+                .category(EncyclopediaCategory.ACCESSORIES, EncyclopediaCategory.MISC)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.MEXICO_WHITE_SHIRT)
+                .description("Camiseta blanca tricolor de México con detalles verde y rojo en mangas y pecho. Se equipa en la ranura de pechera sin defensa ni efectos.")
+                .mystery(
+                        "Camisa blanca tricolor característica de la segunda dungeon.",
+                        "Derrota a Carlita en La Casa de José Torres o analízala con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Ranura", "Pecho (Pechera)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Protección", "0 (Decorativo)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Desgaste", "Indestructible")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Botín de Carlita",
+                        SlotRef.link(ModItem.CARLITA_SPAWN_EGG, "entity_carlita"),
+                        "Puede caer al derrotar a Carlita (20%) en La Casa de José Torres."
+                ))
+                .related("entity_carlita", "Ver Carlita")
+                .keywords("playera blanca mexico camiseta tricolor carlita decorativo")
+                .build());
     }
 
     private static void registerTotems(List<EncyclopediaEntry> list) {
@@ -1012,6 +1394,34 @@ public final class EncyclopediaRegistry {
                 .keywords("buzon casa blanca white house mailbox invocar charlie kirk permiso armas")
                 .build());
 
+        list.add(EncyclopediaEntry.builder("cisterna_hatch", "Tapa de La Cisterna")
+                .type("Compuerta de Acceso")
+                .category(EncyclopediaCategory.BLOCKS, EncyclopediaCategory.MISC)
+                .stage(DungeonStage.CISTERNA)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModBlocks.CISTERNA_HATCH)
+                .description("Compuerta azul metálica de 3x3 que aparece en el centro de la cancha tras derrotar a La Niña Futbolista. Haz clic derecho sobre ella para abrir el conducto vertical hacia las profundidades de La Cisterna.")
+                .mystery(
+                        "Sello hidráulico azul oculto bajo el círculo central de una cancha en medio de la niebla.",
+                        "Vence a La Niña Futbolista en la superficie de La Cisterna o examínala con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Resistencia", "Indestructible"),
+                        new StatInfo("Activación", "Derrotar a La Niña Futbolista", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Acceso", "Espiral submarina hasta Y = -54", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
+                .effects(
+                        new EffectInfo("Apertura Vertical", "Clic derecho abre la entrada al tiro con colchón de agua y puente cerrado hacia la espiral.", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Dónde se revela",
+                        SlotRef.link(ModItem.SOCCER_BALL, "entity_nina_fubolita"),
+                        "Aparece automáticamente en el centro de la cancha de La Cisterna al derrotar a La Niña Futbolista."
+                ))
+                .related("cisterna", "Ver La Cisterna")
+                .keywords("tapa compuerta cisterna azul entrada cancha la nina futbolista espiral")
+                .build());
+
         list.add(EncyclopediaEntry.builder("podcast_cassette", "Cassete de Podcast")
                 .type("Altar de Invocación")
                 .category(EncyclopediaCategory.BLOCKS, EncyclopediaCategory.MISC)
@@ -1039,6 +1449,31 @@ public final class EncyclopediaRegistry {
                 ))
                 .related("entity_jose_torres", "Ver Boss José Torres")
                 .keywords("cassete podcast bloque altar invocar jose torres acordeon casa piscina")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("podcast_microphone", "Micrófono de Podcast")
+                .type("Objeto Decorativo · Bloque")
+                .category(EncyclopediaCategory.BLOCKS, EncyclopediaCategory.MISC)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.UNCOMMON)
+                .icon(ModBlocks.PODCAST_MICROPHONE)
+                .description("Micrófono de condensador con brazo articulado que puedes colocar sobre mesas y escritorios del estudio o llevar en la mano. Puramente decorativo.")
+                .mystery(
+                        "Micrófono de estudio con detalle rojo XLR presente en la mesa de grabación.",
+                        "Derrótales a Gusgri o Grupo Firme en La Casa de José Torres, o escanéalo en el estudio con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Función", "Decoración orientable", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Protección", "0 (Decorativo)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Ubicación", "Estudio de Podcast y Drops")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Estudio y Botín",
+                        SlotRef.link(ModItem.GUSGRI_SPAWN_EGG, "entity_gusgri"),
+                        "Se genera sobre la mesa del Estudio de Podcast en La Casa de José Torres y también lo sueltan Gusgri (18%) y Grupo Firme (12%)."
+                ))
+                .related("casa_jose_torres", "Ver Casa de José Torres")
+                .keywords("microfono podcast bloque estudio decorativo gusgri grupo firme")
                 .build());
 
         list.add(EncyclopediaEntry.builder("draftea", "Máquina Draftea")
@@ -1182,6 +1617,64 @@ public final class EncyclopediaRegistry {
                 .related("entity_pibble", "Ver Guía Pibble en el Lobby")
                 .keywords("mural muertes leaderboard top papeados podio cabeza torre adn lobby totem")
                 .build());
+
+        list.add(EncyclopediaEntry.builder("amlo_statue", "Estatua de AMLO")
+                .type("Altar de Invocación · Zócalo")
+                .category(EncyclopediaCategory.BLOCKS, EncyclopediaCategory.MISC)
+                .stage(DungeonStage.PALACIO_NACIONAL)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModBlocks.AMLO_STATUE)
+                .description("Monumento de cantera erigido en la explanada frontal de El Palacio Nacional, frente al asta bandera de la Plaza de la Constitución. Una vez que invocas a AMLO por primera vez, queda como estatua decorativa y responde \"Ya lo invocaste\".")
+                .mystery(
+                        "Pedestal ceremonial tallado en piedra gris en mitad del Zócalo de El Palacio Nacional.",
+                        "Completa La Casa Blanca para desbloquear la Etapa IV o apúntale directamente con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Resistencia", "Indestructible"),
+                        new StatInfo("Ubicación", "Plaza del Zócalo (Frente al Palacio)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Llave", "Cabecita de algodón", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Invoca a", "AMLO (Mini-Jefe, uso único)", EncyclopediaEntry.RED_STAT_COLOR)
+                )
+                .effects(
+                        new EffectInfo("Despertar al Mini-Jefe", "Coloca una Cabecita de algodón sobre la estatua con todos los jugadores dentro de El Palacio Nacional para iniciar el duelo del Zócalo. Después pasa a ser decorativa.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Ubicación en el Zócalo",
+                        SlotRef.link(ModItem.CABECITA_DE_ALGODON, "cabecita_de_algodon"),
+                        "Sobre la plataforma central del Zócalo frente a la fachada principal de El Palacio Nacional."
+                ))
+                .related("entity_amlo", "Ver Mini-Jefe AMLO")
+                .keywords("estatua amlo zocalo altar cabecita algodon palacio nacional invocar")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("casilla_electoral", "Casilla Electoral")
+                .type("Altar de Invocación · Patio Central")
+                .category(EncyclopediaCategory.BLOCKS, EncyclopediaCategory.MISC)
+                .stage(DungeonStage.PALACIO_NACIONAL)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModBlocks.CASILLA_ELECTORAL)
+                .description("Mampara oficial tricolor montada sobre cuatro patas metálicas con la leyenda electoral sobre mesa negra en el estrado Norte del Patio Central. Solo permite emitir sufragio cuando todos los jugadores están presentes en la dungeon y alguien presenta su INE.")
+                .mystery(
+                        "Módulo blanco plegable instalado bajo los arcos interiores de El Palacio Nacional.",
+                        "Desbloquea la Etapa IV al vencer a Charlie Kirk o analízalo de cerca con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Resistencia", "Indestructible"),
+                        new StatInfo("Ubicación", "Patio Central del Palacio", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Llave", "INE", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Invoca a", "Claudia Sheinbaum (Jefa Final)", EncyclopediaEntry.RED_STAT_COLOR)
+                )
+                .effects(
+                        new EffectInfo("Invocar a Claudia Sheinbaum", "Haz clic derecho con la INE obtenida de AMLO para dar comienzo al combate definitivo de la cuarta etapa.", EncyclopediaEntry.RED_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Ubicación Interior",
+                        SlotRef.link(ModItem.INE, "ine"),
+                        "Frente al Gran Estrado Presidencial Norte dentro del Patio Central de El Palacio Nacional."
+                ))
+                .related("entity_claudia_sheinbaum", "Ver Jefa Final Claudia Sheinbaum")
+                .keywords("casilla electoral mampara ine altar invocar claudia sheinbaum palacio nacional")
+                .build());
     }
 
     private static void registerEntities(List<EncyclopediaEntry> list) {
@@ -1239,13 +1732,17 @@ public final class EncyclopediaRegistry {
                         new EffectInfo("Modo Diablo", "Segunda fase agresiva donde su cuerpo brilla en rojo. Usa el botón de arriba para ver cómo luce.", EncyclopediaEntry.RED_STAT_COLOR),
                         new EffectInfo("Cómo invocarlo", "Usa una Orden de Arresto en el Buzón de Jefri de la isla.", EncyclopediaEntry.CYAN_STAT_COLOR)
                 )
+                .drops(
+                        DropInfo.link(ModItem.JOSE_TORRES_ACCORDION, "Acordeón de José Torres", "100% (x1) — Desbloquea la Etapa II.", "jose_torres_accordion"),
+                        DropInfo.link(ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE, "Plantilla Jotwils", "100% (x1) — Molde de herrería para forjar el set Escarlata Jotwils.", "jotwils_upgrade_smithing_template")
+                )
                 .obtaining(ObtainingMethod.info(
                         "Invocación",
                         SlotRef.link(ModItem.ARREST_WARRANT, "arrest_warrant"),
                         "Lleva una Orden de Arresto al Buzón de Jefri en la entrada de la mansión de Isla Penstein."
                 ))
                 .related("jefri_mailbox", "Ver Buzón de Jefri")
-                .keywords("jefri penstein boss jefe devil modo diablo")
+                .keywords("jefri penstein boss jefe devil modo diablo plantilla jotwils acordeon")
                 .build());
 
         list.add(EncyclopediaEntry.builder("entity_jose_torres", "José Torres / Jhoseph towers")
@@ -1256,26 +1753,27 @@ public final class EncyclopediaRegistry {
                 .icon(ModItem.JOSE_TORRES_ACCORDION)
                 .entityPreview(new EntityPreviewConfig(
                         () -> ModEntities.JOSE_TORRES,
-                        50.0F, 13.0F, 1.05F, 22.0F, 8.0F, true
+                        50.0F, 13.0F, 1.05F, 22.0F, 8.0F, true, "Jhoseph Towers"
                 ))
-                .description("El jefe final invocado en el Cassete de Podcast del Escenario del Podcast con el Acordeon de José Torres. Posee 4 ataques especiales.")
+                .description("El jefe final invocado en el Cassete de Podcast del Escenario del Podcast con el Acordeon de José Torres. Desata un frío letal (mucho peor en Fase 2 como Jhoseph towers) que castiga duramente el set de Escarlata normal 4/4; su counter directo es el set Escarlata Jotwils.")
                 .mystery(
                         "Segundo gran objetivo: una figura rodeada de lujos que solo se revela tras completar Isla Penstein o examinarlo con la Lupa.",
-                        "Supera Isla Penstein para habilitar la Etapa II y lleva el Acordeon de José Torres al Cassete de Podcast."
+                        "Supera Isla Penstein para habilitar la Etapa II, forja Escarlata Jotwils y lleva el Acordeon de José Torres al Cassete de Podcast."
                 )
                 .statsSupplier(() -> buildEntityStats(ModEntities.JOSE_TORRES, List.of(
                         new StatInfo("Fase 1", "José Torres (Traje Negro/Dorado)", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new StatInfo("Fase 2", "Jhoseph towers (Blanco + Empuje)", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new StatInfo("Bola de Hielo Ráfaga", "5.5 - 6.5 ❤ + Congelación", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new StatInfo("Una Bola de Hielo", "14 - 16 ❤ + Explosión", EncyclopediaEntry.RED_STAT_COLOR),
-                        new StatInfo("Dialecto / Zombies", "9-11 ❤ / 3-6 Zombies", EncyclopediaEntry.GREEN_STAT_COLOR)
+                        new StatInfo("Fase 2", "Jhoseph towers (Blanco + Frío Extremo)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Bola de Hielo Ráfaga", "6.5 - 8.0 corazones + Congelación", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Una Bola de Hielo", "16 - 20 corazones + Área Hielo Fase 2", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Counter Directo", "Set Escarlata Jotwils (+10% Espada)", EncyclopediaEntry.GREEN_STAT_COLOR)
                 )))
                 .effects(
                         new EffectInfo("1. Zombies", "Invoca de 3 a 6 zombies con partículas del virus T. En Fase 2 tienen Fuerza I y pueden aparecer equipados.", EncyclopediaEntry.GREEN_STAT_COLOR),
-                        new EffectInfo("2. Dialecto", "Flota muy alto elevando a los jugadores con él, los empuja provocando mucho daño.", EncyclopediaEntry.RED_STAT_COLOR),
-                        new EffectInfo("3. La Bola de Hielo Ráfaga", "Dispara ráfagas de Bolas de Hielo más fuertes que la Toalla Kotex que aplican Lentitud y Congelación.", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new EffectInfo("4. Una Bola de Hielo", "Se eleva mientras habla bien raro cargando una gigantesca bola de hielo y la lanza al jugador más cercano causando daño masivo y empuje en área.", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new EffectInfo("Fase 2: Jhoseph towers", "Al 50% de vida viste su traje blanco y empuja violentamente a quienes se acerquen causando gran daño (7.5 ❤).", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                        new EffectInfo("2. Dialecto", "Flota muy alto elevando a los jugadores con él, los empuja provocando mucho daño y congelamiento.", EncyclopediaEntry.RED_STAT_COLOR),
+                        new EffectInfo("3. La Bola de Hielo Ráfaga", "Dispara ráfagas de Bolas de Hielo que aplican Lentitud y Congelación extrema. En Fase 2 congela el suelo en área (radio 2).", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new EffectInfo("4. Una Bola de Hielo", "Carga una gigantesca bola de hielo y la lanza causando daño y congelación masivos. En Fase 2 amplía enormemente la conversión de hielo y nieve del terreno (radio 11 con núcleo de Hielo Azul).", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new EffectInfo("Fase 2: Jhoseph towers y Aura Gélida", "Al 50% de vida viste su traje blanco, empuja violentamente a quienes se acerquen (8.5 corazones) e intensifica su aura letal de congelamiento.", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new EffectInfo("Desventaja: Escarlata Normal 4/4", "Llevar el set completo de Escarlata normal conduce el frío subcero, acelera el congelamiento e inflige Lentitud, Fatiga al picar y daño gélido mortal. Usa Escarlata Jotwils 4/4 para inmunidad total.", EncyclopediaEntry.RED_STAT_COLOR)
                 )
                 .drops(
                         DropInfo.link(ModItem.ICE_BALL, "Bola de Hielo", "x16–24 (100%)", "ice_ball"),
@@ -1292,6 +1790,152 @@ public final class EncyclopediaRegistry {
                 .keywords("jose torres jhoseph towers boss jefe final acordeon zombies dialecto bola hielo")
                 .build());
 
+        list.add(EncyclopediaEntry.builder("entity_gusgri", "Gusgri")
+                .type("Secuaz de Media Distancia · Casa de José Torres")
+                .category(EncyclopediaCategory.ENTITIES)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.UNCOMMON)
+                .icon(ModItem.PODCAST_HEADPHONES)
+                .entityPreview(new EntityPreviewConfig(
+                        () -> ModEntities.GUSGRI,
+                        50.0F, 13.0F, 1.0F, 22.0F, 8.0F, false
+                ))
+                .description("Conductor de podcast con audífonos de estudio y chamarra negra que vigila el estudio y la mansión de José Torres. Mantiene media distancia y lanza ondas acústicas musicales que ralentizan.")
+                .mystery(
+                        "Voz de estudio equipada con audífonos en los pasillos de la segunda dungeon.",
+                        "Supera Isla Penstein para desbloquear la Etapa II o apúntale en La Casa de José Torres con la Lupa."
+                )
+                .statsSupplier(() -> buildEntityStats(ModEntities.GUSGRI, List.of(
+                        new StatInfo("Ataque", "Onda de Podcast (4 corazones + Lentitud)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Distancia", "Media (6.5–15.5 bloques)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Ubicación", "Casa de José Torres")
+                )))
+                .effects(
+                        new EffectInfo("Onda Acústica", "Cada 3.3 s dispara una ráfaga sónica visible con notas musicales que aplica Lentitud I (2.5 s).", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )
+                .drops(
+                        DropInfo.link(ModItem.PODCAST_HEADPHONES, "Audífonos de Podcast", "x1 (18%)", "podcast_headphones"),
+                        DropInfo.link(ModBlocks.PODCAST_MICROPHONE, "Micrófono de Podcast", "x1 (18%)", "podcast_microphone"),
+                        DropInfo.link(ModItem.MANGO, "Mango", "x1–2 (32%)", "mango")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Dónde aparece",
+                        SlotRef.link(ModBlocks.PODCAST_CASSETTE, "casa_jose_torres"),
+                        "Patrulla el Estudio de Podcast, vestíbulo y jardines de La Casa de José Torres."
+                ))
+                .related("casa_jose_torres", "Ver Casa de José Torres")
+                .keywords("gusgri podcast audifonos microfono casa jose torres etapa 2")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("entity_tia_kari", "Tía Kari")
+                .type("Secuaz de Soporte · Casa de José Torres")
+                .category(EncyclopediaCategory.ENTITIES)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.UNCOMMON)
+                .icon(ModItem.MEXICO_GREEN_SHIRT)
+                .entityPreview(new EntityPreviewConfig(
+                        () -> ModEntities.TIA_KARI,
+                        50.0F, 13.0F, 1.0F, 22.0F, 8.0F, false
+                ))
+                .description("Habitante de blusa verde de México que combate cuerpo a cuerpo con fuerte empuje. Cada pocos segundos lanza un regaño en área que debilita al jugador y acelera a sus compañeros cercanos.")
+                .mystery(
+                        "Defensora de blusa verde en la segunda gran mansión.",
+                        "Desbloquea Etapa II tras vencer a Jefri Penstein o examínala con la Lupa."
+                )
+                .statsSupplier(() -> buildEntityStats(ModEntities.TIA_KARI, List.of(
+                        new StatInfo("Especial", "Regaño (Debilidad I / Vel. I)", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Rol", "Cuerpo a cuerpo + Soporte", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Ubicación", "Casa de José Torres")
+                )))
+                .effects(
+                        new EffectInfo("Regaño de Tía", "Cada 9 s aplica Debilidad I (4 s) a jugadores cercanos y Velocidad I (4 s) a aliados en 10 bloques.", EncyclopediaEntry.RED_STAT_COLOR)
+                )
+                .drops(
+                        DropInfo.link(ModItem.MEXICO_GREEN_SHIRT, "Playera Verde de México", "x1 (20%)", "mexico_green_shirt"),
+                        DropInfo.link(ModItem.MANGO, "Mango", "x1–2 (35%)", "mango")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Dónde aparece",
+                        SlotRef.link(ModBlocks.PODCAST_CASSETTE, "casa_jose_torres"),
+                        "Patrulla la cocina, patio trasero y explanada de La Casa de José Torres."
+                ))
+                .related("casa_jose_torres", "Ver Casa de José Torres")
+                .keywords("tia kari blusa verde mexico regano casa jose torres")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("entity_carlita", "Carlita")
+                .type("Escaramuzadora · Casa de José Torres")
+                .category(EncyclopediaCategory.ENTITIES)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.UNCOMMON)
+                .icon(ModItem.MEXICO_WHITE_SHIRT)
+                .entityPreview(new EntityPreviewConfig(
+                        () -> ModEntities.CARLITA,
+                        50.0F, 13.0F, 1.0F, 22.0F, 8.0F, false
+                ))
+                .description("Escaramuzadora rápida con camisa blanca tricolor y jeans que lanza mangos a media distancia y ataca velozmente cuerpo a cuerpo si te acercas demasiado.")
+                .mystery(
+                        "Combatiente ágil de camisa blanca escondida en la segunda etapa.",
+                        "Completa Isla Penstein para habilitar Etapa II o escanéala con la Lupa."
+                )
+                .statsSupplier(() -> buildEntityStats(ModEntities.CARLITA, List.of(
+                        new StatInfo("Proyectil", "Mango (3.75 corazones)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Estilo", "Híbrida rápida", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Ubicación", "Casa de José Torres")
+                )))
+                .effects(
+                        new EffectInfo("Lanzamiento de Mango", "Si estás entre 6 y 16 bloques dispara un Mango cada 3.5 s antes de entrar cuerpo a cuerpo.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
+                .drops(
+                        DropInfo.link(ModItem.MEXICO_WHITE_SHIRT, "Playera Blanca de México", "x1 (20%)", "mexico_white_shirt"),
+                        DropInfo.link(ModItem.MANGO, "Mango", "x1–2 (55%)", "mango")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Dónde aparece",
+                        SlotRef.link(ModBlocks.PODCAST_CASSETTE, "casa_jose_torres"),
+                        "Patrulla los jardines, comedor, alberca y segundo piso de La Casa de José Torres."
+                ))
+                .related("casa_jose_torres", "Ver Casa de José Torres")
+                .keywords("carlita camisa blanca mexico mango casa jose torres")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("entity_grupo_firme", "Grupo Firme")
+                .type("Luchador Pesado · Casa de José Torres")
+                .category(EncyclopediaCategory.ENTITIES)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.GRUPO_FIRME_HAT)
+                .entityPreview(new EntityPreviewConfig(
+                        () -> ModEntities.GRUPO_FIRME,
+                        50.0F, 13.0F, 1.0F, 22.0F, 8.0F, false
+                ))
+                .description("Luchador resistente con sombrero negro norteño y micrófono. Golpea duro cuerpo a cuerpo y desata un grito de concierto expansivo que empuja a los jugadores alrededor.")
+                .mystery(
+                        "Músico con tejana negra y micrófono que defiende la mansión de José Torres.",
+                        "Avanza a la Etapa II venciendo a Jefri Penstein o analízalo con la Lupa."
+                )
+                .statsSupplier(() -> buildEntityStats(ModEntities.GRUPO_FIRME, List.of(
+                        new StatInfo("Especial", "Grito de Concierto (4.25 corazones)", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Estilo", "Tanque pesado / Empuje", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Ubicación", "Casa de José Torres")
+                )))
+                .effects(
+                        new EffectInfo("Grito de Concierto", "Cada 10 s emite una onda sonora en radio de 5.2 bloques con daño y fuerte empuje sin dañar la mansión.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
+                .drops(
+                        DropInfo.link(ModItem.GRUPO_FIRME_HAT, "Sombrero de Grupo Firme", "x1 (20%)", "grupo_firme_hat"),
+                        DropInfo.link(ModBlocks.PODCAST_MICROPHONE, "Micrófono de Podcast", "x1 (12%)", "podcast_microphone"),
+                        DropInfo.link(ModItem.MANGO, "Mango", "x1–2 (32%)", "mango")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Dónde aparece",
+                        SlotRef.link(ModBlocks.PODCAST_CASSETTE, "casa_jose_torres"),
+                        "Patrulla la explanada, bar VIP, glorieta y piscina de La Casa de José Torres."
+                ))
+                .related("casa_jose_torres", "Ver Casa de José Torres")
+                .keywords("grupo firme sombrero tejana microfono concierto casa jose torres")
+                .build());
+
         list.add(EncyclopediaEntry.builder("entity_charlie_kirk", "Charlie Kirk")
                 .type("Jefe de la Casa Blanca · Entidad")
                 .category(EncyclopediaCategory.ENTITIES)
@@ -1302,7 +1946,7 @@ public final class EncyclopediaRegistry {
                         () -> ModEntities.CHARLIE_KIRK,
                         50.0F, 13.0F, 1.05F, 22.0F, 8.0F, false
                 ))
-                .description("El temible jefe de La Casa Blanca. Ataca rápido durante la Fase 1 y, al bajar al 50% de vida, duplica su enfriamiento entre ataques para pelear en equipo tras invocar a Donald Trump.")
+                .description("Jefe de La Casa Blanca. Ataca rápido durante la Fase 1 y, al bajar al 50% de vida, activa el Modo Trump y duplica su enfriamiento entre ataques para pelear junto a Donald Trump.")
                 .mystery(
                         "Orador fuertemente escoltado tras las rejas de La Casa Blanca. Su ficha y la de sus escoltas permanecen ocultas hasta alcanzar la Etapa III.",
                         "Derrota a José Torres para desbloquear la Etapa III y lleva el Permiso para portar armas al buzón Sur."
@@ -1310,17 +1954,19 @@ public final class EncyclopediaRegistry {
                 .statsSupplier(() -> buildEntityStats(ModEntities.CHARLIE_KIRK, List.of(
                         new StatInfo("Cadencia Fase 1 / 2", "3.75 s / 7.5 s", EncyclopediaEntry.GOLD_STAT_COLOR),
                         new StatInfo("Barra de Jefe", "Azul Presidencial", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new StatInfo("Refuerzo Fase 2", "Invoca a Donald Trump", EncyclopediaEntry.RED_STAT_COLOR)
+                        new StatInfo("Fase 2", "Modo Trump (50% HP)", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new StatInfo("Refuerzo Modo Trump", "Invoca a Donald Trump", EncyclopediaEntry.RED_STAT_COLOR)
                 )))
                 .effects(
                         new EffectInfo("Círculo de Armas y Telequinesis", "Alterna ráfagas de rifles/bazookas en 360° y telequinesis con Efecto Epstein a ritmo veloz en Fase 1.", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new EffectInfo("Segunda Fase: Dúo Presidencial", "Al 50% de vida duplica el cooldown de sus ataques y llama al subjefe Donald Trump; Charlie no muere hasta vencer primero a Trump.", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new EffectInfo("Segunda Fase: Modo Trump", "Al 50% de vida activa el Modo Trump, duplica el enfriamiento de sus ataques y llama al subjefe Donald Trump; Charlie no muere hasta vencer primero a Trump.", EncyclopediaEntry.PURPLE_STAT_COLOR),
                         new EffectInfo("Cómo invocarlo", "Usa el Permiso para portar armas en el Buzón de la Casa Blanca de la entrada Sur.", EncyclopediaEntry.GOLD_STAT_COLOR)
                 )
                 .drops(
                         DropInfo.link(ModItem.SCARLET_INGOT, "Lingote de Escarlata", "x8–12 (100%)", "scarlet_ingot"),
                         DropInfo.link(ModItem.TONY_COIN, "Tony Coin", "x12–20 (100%)", "tony_coin"),
-                        DropInfo.link(ModItem.LONTOTEM, "Lontotem", "x1 (100%)", "lontotem")
+                        DropInfo.link(ModItem.LONTOTEM, "Lontotem", "x1 (100%)", "lontotem"),
+                        DropInfo.link(ModItem.CABECITA_DE_ALGODON, "Cabecita de algodón", "x1 (100%)", "cabecita_de_algodon")
                 )
                 .obtaining(ObtainingMethod.info(
                         "Invocación",
@@ -1328,7 +1974,7 @@ public final class EncyclopediaRegistry {
                         "Deposita un Permiso para portar armas en el Buzón de la Casa Blanca y entra al Salón de Conferencias."
                 ))
                 .related("entity_donald_trump", "Ver Subjefe Donald Trump")
-                .keywords("charlie kirk jefe boss casa blanca white house conferencia permiso armas trump")
+                .keywords("charlie kirk jefe boss casa blanca white house conferencia permiso armas trump modo trump")
                 .build());
 
         list.add(EncyclopediaEntry.builder("entity_donald_trump", "Donald Trump")
@@ -1341,7 +1987,7 @@ public final class EncyclopediaRegistry {
                         () -> ModEntities.DONALD_TRUMP,
                         50.0F, 13.0F, 1.05F, -20.0F, 8.0F, false
                 ))
-                .description("Subjefe de corbata roja invocado por Charlie Kirk al comenzar la Fase 2. Toma la iniciativa ofensiva con 3 ataques especiales seguidos mientras Charlie ataca a mitad de ritmo.")
+                .description("Subjefe de corbata roja invocado por Charlie Kirk al comenzar el Modo Trump. Toma la iniciativa ofensiva con 3 ataques especiales seguidos mientras Charlie ataca a mitad de ritmo.")
                 .mystery(
                         "Figura presidencial de respaldo en La Casa Blanca. No aparece listado hasta que alcances la Etapa III o lo analices con la Lupa.",
                         "Completa Casa de José Torres para abrir Etapa III y lleva a Charlie Kirk por debajo del 50% de vida."
@@ -1349,7 +1995,7 @@ public final class EncyclopediaRegistry {
                 .statsSupplier(() -> buildEntityStats(ModEntities.DONALD_TRUMP, List.of(
                         new StatInfo("Estilo", "Solo Ataques Especiales", EncyclopediaEntry.GOLD_STAT_COLOR),
                         new StatInfo("Cadencia", "2.4 s entre especiales", EncyclopediaEntry.RED_STAT_COLOR),
-                        new StatInfo("Rol", "Subjefe en Fase 2", EncyclopediaEntry.CYAN_STAT_COLOR)
+                        new StatInfo("Rol", "Subjefe en Modo Trump", EncyclopediaEntry.CYAN_STAT_COLOR)
                 )))
                 .effects(
                         new EffectInfo("1. Muro Fronterizo", "Alza temporalmente un muro de ladrillo y rejas frente a los jugadores aplicando empuje, Lentitud y daño físico/mágico.", EncyclopediaEntry.GOLD_STAT_COLOR),
@@ -1363,10 +2009,10 @@ public final class EncyclopediaRegistry {
                 .obtaining(ObtainingMethod.info(
                         "Aparición en Combate",
                         SlotRef.link(ModBlocks.WHITE_HOUSE_MAILBOX, "entity_charlie_kirk"),
-                        "Es invocado automáticamente por Charlie Kirk al iniciar su Segunda Fase dentro del Salón de Conferencias."
+                        "Es invocado automáticamente por Charlie Kirk al activar el Modo Trump dentro del Salón de Conferencias."
                 ))
                 .related("entity_charlie_kirk", "Ver Jefe Charlie Kirk")
-                .keywords("donald trump subjefe corbata roja casa blanca muro fronterizo narco arancel charlie kirk")
+                .keywords("donald trump subjefe corbata roja casa blanca muro fronterizo narco arancel charlie kirk modo trump")
                 .build());
 
         list.add(EncyclopediaEntry.builder("entity_white_house_guard_pistol", "Agente de Seguridad (Pistola)")
@@ -1451,6 +2097,377 @@ public final class EncyclopediaRegistry {
                 ))
                 .related("casa_blanca", "Ver La Casa Blanca")
                 .keywords("agente seguridad guardia bazooka cohete explosion casa blanca")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("entity_amlo", "AMLO")
+                .type("Mini-Jefe del Zócalo · Entidad")
+                .category(EncyclopediaCategory.ENTITIES)
+                .stage(DungeonStage.PALACIO_NACIONAL)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModItem.AMLO_SPAWN_EGG)
+                .entityPreview(new EntityPreviewConfig(
+                        () -> ModEntities.AMLO,
+                        50.0F, 13.0F, 1.05F, 22.0F, 8.0F, false
+                ))
+                .description("Guardián de la explanada del Zócalo vestido de traje oscuro y corbata guinda. Descarta los golpes cuerpo a cuerpo y solo encadena cuatro ataques especiales de área, control de posición y proyectiles del Bienestar.")
+                .mystery(
+                        "Figura apostada frente a El Palacio Nacional bajo la bandera del Zócalo. Su ficha permanece velada hasta desbloquear la Etapa IV o examinarlo con la Lupa.",
+                        "Derrota a Charlie Kirk para conseguir la Cabecita de algodón y colócala en la Estatua de AMLO."
+                )
+                .statsSupplier(() -> buildEntityStats(ModEntities.AMLO, List.of(
+                        new StatInfo("Estilo", "Solo 4 Ataques Especiales", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Cadencia", "2.0 s entre técnicas", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Barra de Jefe", "Amarillo Dorado", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )))
+                .effects(
+                        new EffectInfo("1. Ahí están las masacres", "Señala a un jugador al azar y fija un círculo de 4.5 bloques en el suelo donde lo vio; desde el cielo caen ráfagas de misiles explosivos que abren una grieta temporal de 8 s.", EncyclopediaEntry.RED_STAT_COLOR),
+                        new EffectInfo("2. Abrazos no balazos", "Extiende los brazos, jala hacia él a jugadores frontales hasta a 50 bloques, golpea cada 0.3 s durante 5 s y los libera con el efecto Je je (quien recibe el efecto buffea con sus golpes a mobs y jugadores).", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new EffectInfo("3. Becas benito juarez", "Dispara Tarjetas del Banco del Bienestar en ráfagas dirigidas y descargas radiales que frenan brevemente al objetivo con Luminiscencia.", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new EffectInfo("4. Despensa del DIF", "Alza una gigantesca caja del DIF sobre la cabeza (mayor que la esfera helada y la montaña de dinero) y lanza dos seguidas con enorme explosión sin romper el mapa.", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                )
+                .drops(
+                        DropInfo.link(ModItem.INE, "INE", "x1 (100%)", "ine"),
+                        DropInfo.link(ModItem.BIENESTAR_CARD, "Tarjeta del Banco del Bienestar", "x8–14 (100%)", "bienestar_card"),
+                        DropInfo.link(ModItem.CHOCOLATE_DEL_BIENESTAR, "Chocolate del Bienestar", "x4–7 (100%)", "chocolate_del_bienestar"),
+                        DropInfo.link(ModItem.REFINED_SCARLET_INGOT, "Lingote Refinado de Escarlata", "x4–7 (100%)", "refined_scarlet_ingot"),
+                        DropInfo.link(ModItem.TONY_COIN, "Tony Coin", "x10–16 (100%)", "tony_coin")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Invocación en el Zócalo",
+                        SlotRef.link(ModBlocks.AMLO_STATUE, "amlo_statue"),
+                        "Usa la Cabecita de algodón que suelta Charlie Kirk sobre la Estatua de AMLO frente a El Palacio Nacional."
+                ))
+                .related("entity_claudia_sheinbaum", "Ver Jefa Final Claudia Sheinbaum")
+                .keywords("amlo mini jefe zocalo masacres abrazos no balazos je je becas bienestar despensa dif ine")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("entity_claudia_sheinbaum", "Claudia Sheinbaum")
+                .type("Jefa Final · Palacio Nacional")
+                .category(EncyclopediaCategory.ENTITIES)
+                .stage(DungeonStage.PALACIO_NACIONAL)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModItem.CLAUDIA_SHEINBAUM_SPAWN_EGG)
+                .entityPreview(new EntityPreviewConfig(
+                        () -> ModEntities.CLAUDIA_SHEINBAUM,
+                        50.0F, 13.0F, 1.05F, -18.0F, 8.0F, false
+                ))
+                .description("Jefa final de El Palacio Nacional, vestida con vestido blanco bordado y banda presidencial tricolor. Combate a distancia media dentro del Patio Central alternando únicamente tres ataques especiales de alto impacto y control total de sala.")
+                .mystery(
+                        "Mandataria que aguarda en el Patio Central interior. Su expediente completo permanece cerrado hasta avanzar a la Etapa IV o usar la Lupa.",
+                        "Obtén la INE derrotando a AMLO en el Zócalo y regístrala en la Casilla Electoral interior."
+                )
+                .statsSupplier(() -> buildEntityStats(ModEntities.CLAUDIA_SHEINBAUM, List.of(
+                        new StatInfo("Estilo", "Solo 3 Ataques Especiales", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Cadencia", "2.1 s entre técnicas", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Barra de Jefe", "Verde Presidencial", EncyclopediaEntry.GREEN_STAT_COLOR)
+                )))
+                .effects(
+                        new EffectInfo("1. No voy a responder eso", "Señala al jugador más cercano y lo proyecta a enorme velocidad horizontal hasta estrellarlo contra los muros del palacio con gran daño de choque.", EncyclopediaEntry.RED_STAT_COLOR),
+                        new EffectInfo("2. Estamos hablando de Futbol", "Lanza una lluvia de balones de fútbol y luego despliega tras su espalda una colosal Carpeta de Investigación durante unos segundos, castigando globalmente con daño y 4 efectos negativos breves.", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new EffectInfo("3. Voy abrir una carpeta de investigacion", "Abre una carpeta entre sus manos, eleva a todos los jugadores y los deja caer desde lo alto mientras invoca 6 escoltas con efectos positivos por cada jugador.", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                )
+                .drops(
+                        DropInfo.link(ModItem.LONTOTEM, "Lontotem", "x1 (100%)", "lontotem"),
+                        DropInfo.link(ModItem.SOCCER_BALL, "Balón de Fútbol", "x1 (100%)", "soccer_ball"),
+                        DropInfo.link(ModItem.REFINED_SCARLET_INGOT, "Lingote Refinado de Escarlata", "x8–12 (100%)", "refined_scarlet_ingot"),
+                        DropInfo.link(ModItem.SCARLET_INGOT, "Lingote de Escarlata", "x10–14 (100%)", "scarlet_ingot"),
+                        DropInfo.link(ModItem.BIENESTAR_CARD, "Tarjeta del Banco del Bienestar", "x12–18 (100%)", "bienestar_card"),
+                        DropInfo.link(ModItem.CHOCOLATE_DEL_BIENESTAR, "Chocolate del Bienestar", "x6–10 (100%)", "chocolate_del_bienestar"),
+                        DropInfo.link(ModItem.TONY_COIN, "Tony Coin", "x16–24 (100%)", "tony_coin")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Invocación en el Patio Central",
+                        SlotRef.link(ModBlocks.CASILLA_ELECTORAL, "casilla_electoral"),
+                        "Usa la INE obtenida de AMLO sobre la Casilla Electoral ubicada al Norte del Patio Central."
+                ))
+                .related("palacio_nacional", "Ver El Palacio Nacional")
+                .keywords("claudia sheinbaum jefa final palacio nacional no voy a responder futbol carpeta investigacion ine")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("entity_nina_fubolita", "La Niña Futbolista")
+                .type("Mini-Jefe de Superficie · Entidad")
+                .category(EncyclopediaCategory.ENTITIES)
+                .stage(DungeonStage.CISTERNA)
+                .rarity(EncyclopediaRarity.UNCOMMON)
+                .icon(ModItem.SOCCER_BALL)
+                .entityPreview(new EntityPreviewConfig(
+                        () -> ModEntities.NINA_FUBOLITA,
+                        50.0F, 13.0F, 1.0F, 22.0F, 8.0F, false
+                ))
+                .description("Mini-jefe de blusa blanca y pantalón negro que aparece en la cancha de fútbol de La Cisterna la primera vez que colocas allí el Balón de Fútbol obtenido de Claudia Sheinbaum.")
+                .mystery(
+                        "Rivales menores en una cancha escondida entre la niebla del bosque.",
+                        "Llega a la Etapa V (La Cisterna) o apúntale en la cancha con la Lupa."
+                )
+                .statsSupplier(() -> buildEntityStats(ModEntities.NINA_FUBOLITA, List.of(
+                        new StatInfo("Peligro", "Mini-Jefe de Cancha", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Ataque", "Pelotazo (1.5 HP)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Ubicación", "Cancha de La Cisterna", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )))
+                .effects(
+                        new EffectInfo("Revelar Compuerta", "Al caer revela la Tapa Azul de 3x3 en el centro de la cancha para entrar a La Cisterna.", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )
+                .drops(
+                        DropInfo.link(ModItem.ABYSS_SCROLL, "Ubicación de Debani", "x1 (100%) — Llave para despertar a Debani.", "abyss_scroll")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Cómo invocarla",
+                        SlotRef.link(ModItem.SOCCER_BALL, "soccer_ball"),
+                        "Coloca dentro de la cancha de La Cisterna el Balón de Fútbol que suelta Claudia Sheinbaum. Solo funciona la primera vez."
+                ))
+                .related("cisterna_hatch", "Ver Tapa de La Cisterna")
+                .keywords("la nina futbolista minijefe cancha balon futbol cisterna ubicacion debani")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("entity_nina_futbolista", "Niña Futbolista")
+                .type("Patrulla de Cancha · Entidad")
+                .category(EncyclopediaCategory.ENTITIES)
+                .stage(DungeonStage.CISTERNA)
+                .rarity(EncyclopediaRarity.COMMON)
+                .icon(ModItem.NINA_FUTBOLISTA_SPAWN_EGG)
+                .entityPreview(new EntityPreviewConfig(
+                        () -> ModEntities.NINA_FUTBOLISTA,
+                        50.0F, 13.0F, 1.0F, 22.0F, 8.0F, false
+                ))
+                .description("Jugadora de fútbol vestida con camisa negra, shorts negros y cabello amarrado que acompaña a La Niña Futbolista en la cancha superficial de La Cisterna. Patea balones cómicos de poco daño para distraerte en grupo.")
+                .mystery(
+                        "Jugadoras de uniforme negro entrenando en la cancha cubierta por la niebla.",
+                        "Llega a la Etapa V (La Cisterna) o escanéala sobre el césped con la Lupa."
+                )
+                .statsSupplier(() -> buildEntityStats(ModEntities.NINA_FUTBOLISTA, List.of(
+                        new StatInfo("Peligro", "Bajo (Cancha)", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Ataque", "Pelotazo ligero (1.5 HP)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Ubicación", "Cancha de La Cisterna", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )))
+                .drops(
+                        DropInfo.link(ModItem.SOCCER_BALL, "Balón de Fútbol", "x1 (25%)", "soccer_ball")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Dónde aparece",
+                        SlotRef.link(ModBlocks.CISTERNA_HATCH, "cisterna"),
+                        "Patrulla en grupo toda la cancha de fútbol de La Cisterna mientras la tapa no haya sido abierta."
+                ))
+                .related("entity_nina_fubolita", "Ver La Niña Futbolista")
+                .keywords("nina futbolista cancha negro uniforme cabello amarrado balon futbol cisterna")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("entity_dama_del_abismo", "Debani")
+                .type("Jefa Final · La Cisterna (Etapa V)")
+                .category(EncyclopediaCategory.ENTITIES)
+                .stage(DungeonStage.CISTERNA)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModItem.ABYSS_SCROLL)
+                .entityPreview(new EntityPreviewConfig(
+                        () -> ModEntities.DAMA_DEL_ABISMO,
+                        50.0F, 13.0F, 1.05F, 22.0F, 8.0F, true, "Debani casi Encontrada"
+                ))
+                .description("Jefa final de vestido azul que yace dormida en el fondo inundado de La Cisterna. Al usar la Ubicación de Debani sobre ella se activa una escena por el bosque y la espiral submarina antes de comenzar el combate bajo el agua.")
+                .mystery(
+                        "Entidad abisal dormida bajo toneladas de agua en las profundidades de La Cisterna.",
+                        "Completa El Palacio Nacional para abrir Etapa V o analízala en el fondo con la Lupa."
+                )
+                .statsSupplier(() -> buildEntityStats(ModEntities.DAMA_DEL_ABISMO, List.of(
+                        new StatInfo("Peligro", "Jefe Final (Subacuático)", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Fase 2", "Debani casi Encontrada (50% HP)", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new StatInfo("Invocación", "Ubicación de Debani", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )))
+                .effects(
+                        new EffectInfo("1. Torbellino Abisal", "Atrae a los jugadores cercanos hacia un vórtice acuático con daño continuo y presión.", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new EffectInfo("2. Embestida Veloz", "Encadena 2 o 3 embestidas submarinas a gran velocidad con fuerte empuje.", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new EffectInfo("3. Esferas de Presión Acuática", "Dispara proyectiles abisales teledirigidos que drenan oxígeno al impactar.", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new EffectInfo("Fase 2: Debani casi Encontrada", "Al 50% de vida apaga las linternas del fondo, oscurece la arena, acelera sus ataques e invoca buscadoras de refuerzo.", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                )
+                .drops(
+                        DropInfo.of(Items.DIAMOND, "Diamante", "Botín garantizado y escalado por jugadores"),
+                        DropInfo.of(Items.DIAMOND_BLOCK, "Bloque de Diamante", "Botín abundante de jefe final"),
+                        DropInfo.link(ModItem.SCARLET_INGOT, "Lingote de Escarlata", "Botín garantizado de etapa alta", "scarlet_ingot"),
+                        DropInfo.link(ModBlocks.SCARLET_BLOCK, "Bloque de Escarlata", "Material sólido de etapa alta", "scarlet_block"),
+                        DropInfo.link(ModItem.REFINED_SCARLET_INGOT, "Lingote de Escarlata Refinada", "Lingote avanzado del abismo", "refined_scarlet_ingot")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Invocación",
+                        SlotRef.link(ModItem.ABYSS_SCROLL, "abyss_scroll"),
+                        "Con todos los jugadores dentro de La Cisterna, haz clic derecho sobre ella con la Ubicación de Debani."
+                ))
+                .related("cisterna", "Ver La Cisterna")
+                .keywords("debani boss jefa final cisterna etapa 5 subacuatico torbellino ubicacion debani casi encontrada")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("entity_cisterna_hooded_molotov", "Buscadora Incendiaria")
+                .type("Enemigo de Horda · La Cisterna")
+                .category(EncyclopediaCategory.ENTITIES)
+                .stage(DungeonStage.CISTERNA)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.MOLOTOV_COCKTAIL)
+                .entityPreview(new EntityPreviewConfig(
+                        () -> ModEntities.CISTERNA_HOODED_MOLOTOV,
+                        50.0F, 13.0F, 1.05F, 22.0F, 8.0F, false
+                ))
+                .description("Buscadora con chaleco promocional de campaña blanco y guinda que lanza botellas incendiarias con recarga lenta. Puede prender fuego en la rampa seca y generar vapor caliente bajo el agua.")
+                .mystery(
+                        "Buscadora con prenda publicitaria de campaña que vigila La Cisterna y los lindes del bosque.",
+                        "Alcanza la Etapa V o analízala con la Lupa."
+                )
+                .statsSupplier(() -> buildEntityStats(ModEntities.CISTERNA_HOODED_MOLOTOV, List.of(
+                        new StatInfo("Ataque", "Cóctel Molotov (c/8 s)", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Movilidad", "Nada 3D bajo el agua", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )))
+                .obtaining(ObtainingMethod.info(
+                        "Dónde aparece",
+                        SlotRef.link(ModBlocks.CISTERNA_HATCH, "cisterna"),
+                        "Aparece en oleadas progresivas por la espiral de La Cisterna y en pocas cantidades por el bosque."
+                ))
+                .related("cisterna", "Ver La Cisterna")
+                .keywords("buscadora buscadoras molotov incendiario campana cisterna horda espiral bosque")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("entity_cisterna_hooded_sign", "Buscadora del Cartel")
+                .type("Enemigo de Horda · La Cisterna")
+                .category(EncyclopediaCategory.ENTITIES)
+                .stage(DungeonStage.CISTERNA)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModBlocks.FOREST_WALL_NOTICE)
+                .entityPreview(new EntityPreviewConfig(
+                        () -> ModEntities.CISTERNA_HOODED_SIGN,
+                        50.0F, 13.0F, 1.05F, 22.0F, 8.0F, false
+                ))
+                .description("Buscadora con chaleco promocional de campaña azul que embiste cuerpo a cuerpo blandiendo un letrero rígido para empujar a los jugadores por la rampa espiral.")
+                .mystery(
+                        "Buscadora equipada con prenda de campaña y un letrero metálico pesado.",
+                        "Alcanza la Etapa V o analízala con la Lupa."
+                )
+                .statsSupplier(() -> buildEntityStats(ModEntities.CISTERNA_HOODED_SIGN, List.of(
+                        new StatInfo("Ataque", "Golpe con empuje alto", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Movilidad", "Nada 3D bajo el agua", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )))
+                .obtaining(ObtainingMethod.info(
+                        "Dónde aparece",
+                        SlotRef.link(ModBlocks.CISTERNA_HATCH, "cisterna"),
+                        "Patrulla la espiral subterránea y los alrededores de La Cisterna."
+                ))
+                .related("cisterna", "Ver La Cisterna")
+                .keywords("buscadora buscadoras cartel letrero campana melee empuje cisterna")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("entity_cisterna_hooded_gas", "Buscadora de Gas")
+                .type("Enemigo de Horda · La Cisterna")
+                .category(EncyclopediaCategory.ENTITIES)
+                .stage(DungeonStage.CISTERNA)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(Items.ORANGE_DYE)
+                .entityPreview(new EntityPreviewConfig(
+                        () -> ModEntities.CISTERNA_HOODED_GAS,
+                        50.0F, 13.0F, 1.05F, 22.0F, 8.0F, false
+                ))
+                .description("Buscadora con chaleco publicitario naranja que rocía gas irritante a corta distancia, aplicando daño continuo junto con Ceguera y Lentitud.")
+                .mystery(
+                        "Hostigadora con ropa propagandística de campaña equipada con rociador de corto alcance.",
+                        "Alcanza la Etapa V o analízala con la Lupa."
+                )
+                .statsSupplier(() -> buildEntityStats(ModEntities.CISTERNA_HOODED_GAS, List.of(
+                        new StatInfo("Efecto", "Ceguera + Lentitud (5 s)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Movilidad", "Nada 3D bajo el agua", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )))
+                .obtaining(ObtainingMethod.info(
+                        "Dónde aparece",
+                        SlotRef.link(ModBlocks.CISTERNA_HATCH, "cisterna"),
+                        "Aparece en las oleadas de descenso de La Cisterna y esporádicamente en la superficie."
+                ))
+                .related("cisterna", "Ver La Cisterna")
+                .keywords("buscadora buscadoras gas pimienta campana ceguera cisterna horda")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("entity_cisterna_hooded_bloated", "La gran buscadora")
+                .type("Bomba Aérea Lenta · La Cisterna")
+                .category(EncyclopediaCategory.ENTITIES)
+                .stage(DungeonStage.CISTERNA)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(Items.TNT)
+                .entityPreview(new EntityPreviewConfig(
+                        () -> ModEntities.CISTERNA_HOODED_BLOATED,
+                        50.0F, 13.0F, 1.05F, 22.0F, 8.0F, false
+                ))
+                .description("Buscadora de gran tamaño con chaleco publicitario de campaña verde que flota despacio por la espiral o nada suavemente bajo el agua. Al contacto detona consumiendo tu Tótem, o matándote si no llevas Escudo ni Tótem, sin destruir tu armadura.")
+                .mystery(
+                        "Buscadora flotante de gran tamaño con prenda publicitaria que avanza en vuelo lento y detona al contacto.",
+                        "Alcanza la Etapa V o analízala con la Lupa."
+                )
+                .statsSupplier(() -> buildEntityStats(ModEntities.CISTERNA_HOODED_BLOATED, List.of(
+                        new StatInfo("Peligro", "Poppea Tótem al contacto", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Armadura", "Intacta al detonar", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Counter", "Escudo activo o Tótem", EncyclopediaEntry.GREEN_STAT_COLOR)
+                )))
+                .effects(
+                        new EffectInfo("Detonación", "No rompe bloques ni destruye armadura; deshabilita el escudo si te cubres o consume tu tótem.", EncyclopediaEntry.RED_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Dónde aparece",
+                        SlotRef.link(ModBlocks.CISTERNA_HATCH, "cisterna"),
+                        "Aparece en niveles profundos de La Cisterna y raramente durante el combate final."
+                ))
+                .related("cisterna", "Ver La Cisterna")
+                .keywords("la gran buscadora buscadoras hinchado gorda flotante volador campana explosion totem escudo armadura cisterna")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("entity_betito", "Betito")
+                .type("Coloso Abisal Raro · La Cisterna")
+                .category(EncyclopediaCategory.ENTITIES)
+                .stage(DungeonStage.CISTERNA)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModItem.BETITO_VOMIT)
+                .entityPreview(new EntityPreviewConfig(
+                        () -> ModEntities.BETITO,
+                        38.0F, 12.0F, 0.78F, 22.0F, 8.0F, false
+                ))
+                .description("Versión colosal y muchísimo más hinchada que no puede volar ni nadar: camina lentísimo por las rampas o permanece hundido en el fondo. Escupe vómito tóxico a gran distancia y al contacto libera una onda expansiva que poppea Tótems en área sin dañar tu armadura.")
+                .mystery(
+                        "Gigante ultrapesado rarísimo que yace hundido en los niveles más profundos.",
+                        "Alcanza la Etapa V o analízalo con la Lupa."
+                )
+                .statsSupplier(() -> buildEntityStats(ModEntities.BETITO, List.of(
+                        new StatInfo("Rareza", "Raro (fijo en últimos niveles)", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new StatInfo("Agua", "Permanece hundido", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Contacto", "Poppea Tótem en área", EncyclopediaEntry.RED_STAT_COLOR)
+                )))
+                .effects(
+                        new EffectInfo("Vómito Tóxico", "Lanza descargas corrosivas a larga distancia con Náusea, Veneno y Lentitud.", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new EffectInfo("Onda de Choque", "Al tocarte detona un pulso en área que consume Tótems sin romper armadura.", EncyclopediaEntry.RED_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Dónde aparece",
+                        SlotRef.link(ModBlocks.CISTERNA_HATCH, "cisterna"),
+                        "Muy raro en niveles intermedios de la espiral; aparición garantizada en los últimos niveles profundos."
+                ))
+                .related("cisterna", "Ver La Cisterna")
+                .keywords("betito hinchado gigante coloso vomito hundido totem area cisterna")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("entity_cisterna_hooded_purple", "Buscadora Morada")
+                .type("Hostigador Veloz · La Cisterna")
+                .category(EncyclopediaCategory.ENTITIES)
+                .stage(DungeonStage.CISTERNA)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(Items.PURPLE_DYE)
+                .entityPreview(new EntityPreviewConfig(
+                        () -> ModEntities.CISTERNA_HOODED_PURPLE,
+                        50.0F, 13.0F, 1.05F, 22.0F, 8.0F, false
+                ))
+                .description("Buscadora ágil con playera promocional de campaña morada y cabello largo que corre entre los árboles con niebla y nada rápido en la parte inundada de La Cisterna. Al golpearte rocía pintura en aerosol morada sobre las orillas de tu pantalla.")
+                .mystery(
+                        "Buscadora rápida con prenda publicitaria morada que presiona sin descanso con pintura en aerosol.",
+                        "Alcanza la Etapa V o analízala con la Lupa."
+                )
+                .statsSupplier(() -> buildEntityStats(ModEntities.CISTERNA_HOODED_PURPLE, List.of(
+                        new StatInfo("Ataque", "Aerosol en bordes del HUD", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new StatInfo("Ubicación", "Bosque y Cisterna", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )))
+                .obtaining(ObtainingMethod.info(
+                        "Dónde aparece",
+                        SlotRef.link(ModBlocks.CISTERNA_HATCH, "cisterna"),
+                        "Aparece en las oleadas de La Cisterna y en patrullas dispersas del bosque."
+                ))
+                .related("cisterna", "Ver La Cisterna")
+                .keywords("buscadora buscadoras morada campana rapido nadador cisterna bosque")
                 .build());
 
         list.add(EncyclopediaEntry.builder("entity_pi_didi", "Pi Didi")
@@ -1703,6 +2720,67 @@ public final class EncyclopediaRegistry {
                 ))
                 .keywords("banana platano comida alimento")
                 .build());
+
+        list.add(EncyclopediaEntry.builder("mango", "Mango")
+                .type("Comida / Fruta · Etapa II")
+                .category(EncyclopediaCategory.FOOD)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .icon(ModItem.MANGO)
+                .description("Alimento oficial de La Casa de José Torres. Fruta jugosa y dulce que recupera más hambre y saturación que el Plátano de Isla Penstein para sostener peleas largas en la mansión.")
+                .mystery(
+                        "Fruta dorada almacenada en la mansión de la segunda etapa.",
+                        "Consíguela en barriles y enemigos de La Casa de José Torres o analízala con la Lupa."
+                )
+                .statsSupplier(() -> buildConsumableStats(ModItem.MANGO, List.of(
+                        new StatInfo("Etapa", "La Casa de José Torres", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Tipo", "Alimento de exploración")
+                )))
+                .effectsSupplier(() -> buildConsumableEffects(ModItem.MANGO, Collections.emptyList()))
+                .obtaining(ObtainingMethod.info(
+                        "Dónde conseguirlo",
+                        SlotRef.link(ModItem.MANGO, "casa_jose_torres"),
+                        "Lo sueltan Gusgri, Tía Kari, Carlita y Grupo Firme en La Casa de José Torres, y también aparece en barriles de la cocina, el bar VIP, la dulcería y el asador trasero."
+                ))
+                .related("casa_jose_torres", "Ver Casa de José Torres")
+                .keywords("mango fruta comida alimento jose torres carlita barriles")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("chocolate_del_bienestar", "Chocolate del Bienestar")
+                .type("Comida / Dulce · Etapa IV")
+                .category(EncyclopediaCategory.FOOD)
+                .stage(DungeonStage.PALACIO_NACIONAL)
+                .rarity(EncyclopediaRarity.UNCOMMON)
+                .icon(ModItem.CHOCOLATE_DEL_BIENESTAR)
+                .description("Alimento característico de la etapa de Claudia Sheinbaum en El Palacio Nacional. Tableta de cacao que recupera más hambre y saturación que el Mango y otorga un impulso breve de velocidad y regeneración.")
+                .mystery(
+                        "Dulce oficial almacenado en las cocinas y despensas de la cuarta etapa.",
+                        "Consíguelo explorando El Palacio Nacional o analízalo con la Lupa."
+                )
+                .statsSupplier(() -> buildConsumableStats(ModItem.CHOCOLATE_DEL_BIENESTAR, List.of(
+                        new StatInfo("Etapa", "El Palacio Nacional", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Uso", "Comestible incluso lleno", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )))
+                .effectsSupplier(() -> buildConsumableEffects(ModItem.CHOCOLATE_DEL_BIENESTAR, Collections.emptyList()))
+                .obtaining(
+                        ObtainingMethod.info(
+                                "Bodegas y Jefes del Palacio",
+                                SlotRef.link(ModItem.CLAUDIA_SHEINBAUM_SPAWN_EGG, "entity_claudia_sheinbaum"),
+                                "Aparece en los barriles de las Cocinas Reales de El Palacio Nacional, y también lo sueltan Claudia Sheinbaum, sus Agentes de Carpeta y AMLO."
+                        ),
+                        ObtainingMethod.shaped(
+                                "Mesa de Crafteo",
+                                patternGrid("CBC", "PSP", "   ",
+                                        'C', SlotRef.of(Items.COCOA_BEANS),
+                                        'B', SlotRef.link(ModItem.BIENESTAR_CARD, "bienestar_card"),
+                                        'P', SlotRef.of(Items.PAPER),
+                                        'S', SlotRef.of(Items.SUGAR)),
+                                SlotRef.of(ModItem.CHOCOLATE_DEL_BIENESTAR, 2),
+                                "Fabrica 2 Chocolates del Bienestar usando una Tarjeta del Banco del Bienestar, cacao, azúcar y papel."
+                        )
+                )
+                .related("entity_claudia_sheinbaum", "Ver Claudia Sheinbaum")
+                .keywords("chocolate del bienestar comida dulce cacao alimento claudia sheinbaum amlo palacio nacional")
+                .build());
     }
 
     private static void registerMisc(List<EncyclopediaEntry> list) {
@@ -1758,6 +2836,282 @@ public final class EncyclopediaRegistry {
                 ))
                 .related("white_house_mailbox", "Ver Buzón de la Casa Blanca")
                 .keywords("permiso portar armas sello azul gun permit invocar charlie kirk casa blanca")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("cabecita_de_algodon", "Cabecita de algodón")
+                .type("Llave de Mini-Jefe · Etapa IV")
+                .category(EncyclopediaCategory.MISC)
+                .stage(DungeonStage.PALACIO_NACIONAL)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModItem.CABECITA_DE_ALGODON)
+                .description("Peluca blanca de cabello esponjado que deja caer Charlie Kirk al caer derrotado. Al colocarla sobre la Estatua de AMLO en la explanada del Zócalo inicia el combate contra el mini-jefe de la cuarta dungeon.")
+                .mystery(
+                        "Reliquia capilar blanca vinculada a la antesala exterior de El Palacio Nacional.",
+                        "Derrota a Charlie Kirk en La Casa Blanca para desbloquear su pista o examínala con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Origen", "Charlie Kirk (100%)", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Altar", "Estatua de AMLO (Zócalo)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Invoca a", "AMLO", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )
+                .effects(
+                        new EffectInfo("Activación del Zócalo", "Haz clic derecho sobre la Estatua de AMLO con todos los jugadores dentro de la zona de El Palacio Nacional.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Botín de Jefe",
+                        SlotRef.link(ModBlocks.WHITE_HOUSE_MAILBOX, "entity_charlie_kirk"),
+                        "Garantizada al derrotar a Charlie Kirk tras superar la Fase 2 junto a Donald Trump."
+                ))
+                .related("amlo_statue", "Ver Estatua de AMLO")
+                .keywords("cabecita algodon peluca blanca llave invocar amlo estatua charlie kirk")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("ine", "INE")
+                .type("Llave de Jefa Final · Etapa IV")
+                .category(EncyclopediaCategory.MISC)
+                .stage(DungeonStage.PALACIO_NACIONAL)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModItem.INE)
+                .description("Credencial oficial para votar entregada por AMLO al ser vencido en el Zócalo. Presentarla en la Casilla Electoral del Patio Central habilita la batalla final contra Claudia Sheinbaum.")
+                .mystery(
+                        "Identificación electoral requerida para emitir el último llamado dentro de El Palacio Nacional.",
+                        "Derrota al mini-jefe del Zócalo o analízala con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Origen", "AMLO en el Zócalo (100%)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Altar", "Casilla Electoral interior", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Invoca a", "Claudia Sheinbaum", EncyclopediaEntry.RED_STAT_COLOR)
+                )
+                .effects(
+                        new EffectInfo("Llamado en la Casilla", "Haz clic derecho sobre la Casilla Electoral del Patio Central mientras el equipo completo se encuentra dentro del Palacio Nacional.", EncyclopediaEntry.GREEN_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Botín de Mini-Jefe",
+                        SlotRef.link(ModBlocks.AMLO_STATUE, "entity_amlo"),
+                        "Soltada obligatoriamente por AMLO al terminar su duelo en la Plaza de la Constitución."
+                ))
+                .related("casilla_electoral", "Ver Casilla Electoral")
+                .keywords("ine credencial votar llave invocar claudia sheinbaum casilla electoral palacio")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("bienestar_card", "Tarjeta del Banco del Bienestar")
+                .type("Proyectil Guinda · Munición Superior")
+                .category(EncyclopediaCategory.MISC, EncyclopediaCategory.TOOLS)
+                .stage(DungeonStage.PALACIO_NACIONAL)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModItem.BIENESTAR_CARD)
+                .description("Tarjeta blanca y guinda con chip dorado utilizada por AMLO en sus ráfagas de becas y compatible también como proyectil manual o munición de arco y ballesta. Supera ampliamente a la Bola de Hielo en daño, detiene brevemente el paso del rival impactado y lo marca con Luminiscencia.")
+                .mystery(
+                        "Tarjeta arrojadiza de alto impacto procedente de la cuarta etapa.",
+                        "Enfréntate a AMLO en el Zócalo o analízala con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Daño (mano / arco)", "14 HP / hasta 18.5 HP", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Control", "Freno breve + Lentitud IV", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Visibilidad", "Luminiscencia (5 s)", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
+                .effects(
+                        new EffectInfo("Inmovilización y Marcado", "Al impactar frena la velocidad horizontal del enemigo durante unos instantes, aplica Lentitud IV (1.3 s) y Luminiscencia (5 s).", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new EffectInfo("Munición de Arco y Ballesta", "Al llevarla en el inventario o mano secundaria, arcos y ballestas disparan Tarjetas del Bienestar potenciadas.", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Recompensa de Jefes",
+                        SlotRef.link(ModBlocks.AMLO_STATUE, "entity_amlo"),
+                        "Obtenida en grandes cantidades al derrotar a AMLO en el Zócalo y a Claudia Sheinbaum en el Patio Central."
+                ))
+                .related("ice_ball", "Comparar con Bola de Hielo")
+                .keywords("tarjeta banco bienestar becas proyectil arco ballesta luminiscencia freno amlo")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("abyss_scroll", "Ubicación de Debani")
+                .type("Llave de Jefa Final · Etapa V")
+                .category(EncyclopediaCategory.MISC)
+                .stage(DungeonStage.CISTERNA)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.ABYSS_SCROLL)
+                .description("Documento abisal que suelta La Niña Futbolista al caer en la cancha de La Cisterna. Haz clic derecho con él sobre Debani en el fondo inundado para activar la cinemática e iniciar la batalla final.")
+                .mystery(
+                        "Reliquia húmeda vinculada al fondo de La Cisterna en el bosque neblinoso.",
+                        "Derrota a La Niña Futbolista en la cancha de La Cisterna o examínala con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Botín de", "La Niña Futbolista (100%)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Cómo usar", "Clic derecho en Debani"),
+                        new StatInfo("Requisito", "100% jugadores en La Cisterna", EncyclopediaEntry.RED_STAT_COLOR)
+                )
+                .effects(
+                        new EffectInfo("Despertar Abisal", "Inicia la cinemática de 42 segundos por el bosque con niebla y la espiral submarina.", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )
+                .obtaining(
+                        ObtainingMethod.info(
+                                "Botín de Mini-Jefe",
+                                SlotRef.link(ModItem.SOCCER_BALL, "entity_nina_fubolita"),
+                                "Garantizado (x1) al derrotar a La Niña Futbolista sobre la cancha de La Cisterna."
+                        )
+                )
+                .related("entity_dama_del_abismo", "Ver Jefa Debani")
+                .keywords("ubicacion debani pergamino abismo scroll llave invocar cisterna la nina futbolista")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("molotov_cocktail", "Cóctel Molotov")
+                .type("Proyectil / Munición Incendiaria")
+                .category(EncyclopediaCategory.MISC, EncyclopediaCategory.TOOLS)
+                .stage(DungeonStage.CISTERNA)
+                .rarity(EncyclopediaRarity.UNCOMMON)
+                .icon(ModItem.MOLOTOV_COCKTAIL)
+                .description("Botella incendiaria arrojable con clic derecho y compatible como munición en arcos y ballestas. Prende fuego al suelo al detonar en superficie o estalla en nube química venenosa bajo el agua.")
+                .mystery(
+                        "Proyectil químico-incendiario empleado en los primeros niveles de La Cisterna.",
+                        "Desbloquea la Etapa V o analízalo directamente con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Daño impacto / arco crítico", "9.5 HP / 13 HP", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Uso", "Clic derecho o Arco/Ballesta", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Recarga", "0.8 s (16 ticks)", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )
+                .effects(
+                        new EffectInfo("Detonación Dual", "Fuego + nube de Wither en superficie; Veneno + Lentitud + tinta hirviente bajo el agua.", EncyclopediaEntry.RED_STAT_COLOR)
+                )
+                .obtaining(
+                        ObtainingMethod.shaped(
+                                "Mesa de Crafteo",
+                                patternGrid(" P ", " B ", " G ",
+                                        'P', SlotRef.of(Items.PAPER),
+                                        'B', SlotRef.of(Items.BLAZE_POWDER),
+                                        'G', SlotRef.of(Items.GLASS_BOTTLE)),
+                                SlotRef.of(ModItem.MOLOTOV_COCKTAIL, 2),
+                                "Produce 2 Cócteles Molotov arrojadizos y compatibles con arcos y ballestas."
+                        ),
+                        ObtainingMethod.info(
+                                "Combate en La Cisterna",
+                                SlotRef.link(ModItem.CISTERNA_HOODED_MOLOTOV_SPAWN_EGG, "entity_cisterna_hooded_molotov"),
+                                "Usado por las Buscadoras Incendiarias en la espiral de La Cisterna."
+                        )
+                )
+                .related("entity_cisterna_hooded_molotov", "Ver Buscadora Incendiaria")
+                .keywords("coctel molotov bomba fuego quimico proyectil arco ballesta crafteo cisterna")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("abyssal_water_bolt", "Esfera de Presión Abisal")
+                .type("Proyectil / Munición Subacuática")
+                .category(EncyclopediaCategory.MISC, EncyclopediaCategory.TOOLS)
+                .stage(DungeonStage.CISTERNA)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.ABYSSAL_WATER_BOLT)
+                .description("Orbe de alta presión hidrodinámica arrojable con clic derecho y compatible como munición para arcos y ballestas. Viaja en línea recta incluso bajo el agua sin perder velocidad y drena oxígeno al impactar.")
+                .mystery(
+                        "Carga concentrada de presión abisal utilizada en el fondo inundado de La Cisterna.",
+                        "Alcanza la Etapa V o inspecciona la esfera con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Daño impacto / arco crítico", "12 HP / 16.5 HP", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Bajo el agua", "Vuelo recto sin freno", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Efecto extra", "Drena aire + Lentitud II", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                )
+                .effects(
+                        new EffectInfo("Presión Abisal", "Empuja al objetivo, reduce su reserva de oxígeno y mantiene trayectoria recta bajo el agua.", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )
+                .obtaining(
+                        ObtainingMethod.shaped(
+                                "Mesa de Crafteo",
+                                patternGrid(" S ", "CPC", " S ",
+                                        'S', SlotRef.of(Items.PRISMARINE_SHARD),
+                                        'C', SlotRef.of(Items.PRISMARINE_CRYSTALS),
+                                        'P', SlotRef.of(Items.ENDER_PEARL)),
+                                SlotRef.of(ModItem.ABYSSAL_WATER_BOLT, 4),
+                                "Produce 4 Esferas de Presión Abisal arrojadizas y compatibles con arcos y ballestas."
+                        ),
+                        ObtainingMethod.info(
+                                "Combate Final",
+                                SlotRef.link(ModItem.DAMA_DEL_ABISMO_SPAWN_EGG, "entity_dama_del_abismo"),
+                                "Ataque insignia de Debani en la cámara profunda."
+                        )
+                )
+                .related("entity_dama_del_abismo", "Ver a Debani")
+                .keywords("esfera presion abisal agua proyectil subacuatico arco ballesta crafteo debani cisterna")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("betito_vomit", "Vómito Tóxico de Betito")
+                .type("Proyectil / Munición Tóxica")
+                .category(EncyclopediaCategory.MISC, EncyclopediaCategory.TOOLS)
+                .stage(DungeonStage.CISTERNA)
+                .rarity(EncyclopediaRarity.UNCOMMON)
+                .icon(ModItem.BETITO_VOMIT)
+                .description("Masa cáustica de bilis abisal que puedes arrojar con clic derecho o disparar con arcos y ballestas. Conserva su empuje bajo el agua y salpica efectos tóxicos en área al impactar.")
+                .mystery(
+                        "Residuo biológico altamente corrosivo asociado a Betito en los niveles profundos.",
+                        "Llega a la Etapa V o analízalo mediante la Lupa."
+                )
+                .stats(
+                        new StatInfo("Daño área / arco crítico", "9 HP / 12.5 HP", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Área de efecto", "Radio 2.8 bloques", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Efectos", "Náusea + Veneno II + Lentitud II", EncyclopediaEntry.GREEN_STAT_COLOR)
+                )
+                .effects(
+                        new EffectInfo("Salpicadura Corrosiva", "Daña e intoxica a todos los enemigos cercanos tanto en aire como bajo el agua.", EncyclopediaEntry.GREEN_STAT_COLOR)
+                )
+                .obtaining(
+                        ObtainingMethod.shaped(
+                                "Mesa de Crafteo",
+                                patternGrid(" S ", "RFR", " S ",
+                                        'S', SlotRef.of(Items.SLIME_BALL),
+                                        'R', SlotRef.of(Items.ROTTEN_FLESH),
+                                        'F', SlotRef.of(Items.FERMENTED_SPIDER_EYE)),
+                                SlotRef.of(ModItem.BETITO_VOMIT, 4),
+                                "Produce 4 cargas de Vómito Tóxico arrojadizas y compatibles con arcos y ballestas."
+                        ),
+                        ObtainingMethod.info(
+                                "Combate Profundo",
+                                SlotRef.link(ModItem.BETITO_SPAWN_EGG, "entity_betito"),
+                                "Escupido a larga distancia por Betito en los últimos niveles de La Cisterna."
+                        )
+                )
+                .related("entity_betito", "Ver Betito")
+                .keywords("vomito betito toxico bilis veneno nausea proyectil arco ballesta crafteo cisterna")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("soccer_ball", "Balón de Fútbol")
+                .type("Objeto Colocable / Llave de Cancha")
+                .category(EncyclopediaCategory.MISC, EncyclopediaCategory.TOOLS)
+                .stage(DungeonStage.CISTERNA)
+                .rarity(EncyclopediaRarity.COMMON)
+                .icon(ModItem.SOCCER_BALL)
+                .description("Balón colocable de La Cisterna. El jugador solo puede ponerlo y quitarlo como bloque, sin arrojarlo ni dispararlo con arcos o ballestas. Jefes como Claudia Sheinbaum y La Niña Futbolista sí pueden lanzarlo. Al colocarlo en la cancha de La Cisterna invocas por única vez a La Niña Futbolista.")
+                .mystery(
+                        "Pelota de fútbol necesaria para iniciar el duelo en la cancha sobre La Cisterna.",
+                        "Alcanza la Etapa V o analízala directamente con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Jugador", "Solo colocar y quitar como bloque", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Jefes", "Claudia y Niñas Futbolistas pueden lanzarlo", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Uso único", "Invoca a La Niña Futbolista en la cancha", EncyclopediaEntry.GREEN_STAT_COLOR)
+                )
+                .effects(
+                        new EffectInfo("Invocación en Cancha", "Coloca en la cancha de La Cisterna el balón que suelta Claudia Sheinbaum para hacer aparecer por primera vez a La Niña Futbolista.", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )
+                .obtaining(
+                        ObtainingMethod.info(
+                                "Botín de El Palacio Nacional",
+                                SlotRef.link(ModItem.CLAUDIA_SHEINBAUM_SPAWN_EGG, "entity_claudia_sheinbaum"),
+                                "Claudia Sheinbaum lo suelta garantizado (100%) al derrotarla."
+                        ),
+                        ObtainingMethod.shaped(
+                                "Mesa de Crafteo",
+                                patternGrid("LWL", "WBW", "LWL",
+                                        'L', SlotRef.of(Items.LEATHER),
+                                        'W', SlotRef.of(Items.WHITE_WOOL),
+                                        'B', SlotRef.of(Items.BLACK_DYE)),
+                                SlotRef.of(ModItem.SOCCER_BALL),
+                                "Fabrica un Balón de Fútbol colocable."
+                        ),
+                        ObtainingMethod.info(
+                                "Botín de Cancha",
+                                SlotRef.link(ModItem.NINA_FUTBOLISTA_SPAWN_EGG, "entity_nina_futbolista"),
+                                "También puede caer (25%) al derrotar Niñas Futbolistas en la cancha."
+                        )
+                )
+                .related("entity_nina_fubolita", "Ver La Niña Futbolista")
+                .keywords("balon pelota futbol bloque colocar claudia sheinbaum nina futbolista cancha cisterna crafteo")
                 .build());
 
         list.add(EncyclopediaEntry.builder("jose_torres_accordion", "Acordeon de José Torres")
@@ -1964,6 +3318,83 @@ public final class EncyclopediaRegistry {
                 ))
                 .related("entity_tony_fase1", "Ver Bartender Tony")
                 .keywords("megafono bocina altavoz 3 usos anuncio troleo casino")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("fire_ball", "FireBall")
+                .type("Proyectil / Material de Calor")
+                .category(EncyclopediaCategory.MISC, EncyclopediaCategory.TOOLS, EncyclopediaCategory.RESOURCES)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.FIRE_BALL)
+                .description("Esfera ígnea obtenida al derrotar Ghasts o Blazes. Se puede lanzar causando muy poco daño y una explosión mínima que no destruye bloques pero prende fuego a los objetivos. También es esencial para forjar Diamantes de calor.")
+                .mystery(
+                        "Material ígneo dropeado por criaturas del Nether para enfrentar el frío de la Etapa II.",
+                        "Supera Isla Penstein para habilitar la Etapa II o analízala con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Botín Ghast", "85% (1–2 + Botín)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Botín Blaze", "55% (1 + Botín)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Impacto directo / área", "1 corazón / 0.75 corazones + Fuego", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Uso clave", "4x FireBall + 1x Diamante", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )
+                .effects(
+                        new EffectInfo("Lanzamiento incendiario", "Explosión mínima (radio 1.65) sin destrucción de terreno que prende fuego por 4–5 s.", EncyclopediaEntry.RED_STAT_COLOR),
+                        new EffectInfo("Forja de calor", "Combina 4 FireBall con 1 Diamante en mesa de crafteo para obtener 1 Diamante de calor.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
+                .obtaining(
+                        ObtainingMethod.info(
+                                "Botín de Ghast",
+                                SlotRef.of(Items.GHAST_TEAR),
+                                "85% de probabilidad de soltar 1 a 2 unidades al matar un Ghast (aumenta con Botín)."
+                        ),
+                        ObtainingMethod.info(
+                                "Botín de Blaze",
+                                SlotRef.of(Items.BLAZE_ROD),
+                                "55% de probabilidad de soltar 1 unidad al matar un Blaze (aumenta con Botín)."
+                        )
+                )
+                .related("heat_diamond", "Ver Diamante de calor")
+                .keywords("fireball bola fuego ghast blaze diamante calor proyectil prender")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("jotwils_upgrade_smithing_template", "Plantilla Jotwils")
+                .type("Plantilla de Herrería · Única")
+                .category(EncyclopediaCategory.MISC, EncyclopediaCategory.RESOURCES)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE)
+                .description("Molde de herrería soltado por Jefri Penstein al ser derrotado. Permite mejorar piezas de Escarlata normal hacia el set térmico Escarlata Jotwils en Mesa de Herrería usando un Diamante de calor.")
+                .mystery(
+                        "Tablilla de forja térmica oculta en Isla Penstein para preparar el asalto a La Casa de José Torres.",
+                        "Derrota a Jefri Penstein en Isla Penstein o analízala con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Botín de", "Jefri Penstein (100%)", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Duplicado", "7 Escarlata + Netherrack/Magma", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Propiedad", "Ignífuga", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )
+                .effects(
+                        new EffectInfo("Evolución Térmica", "Plantilla Jotwils + Pieza de Escarlata + Diamante de calor -> Escarlata Jotwils.", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new EffectInfo("Counter de José Torres", "Equipa las 4 piezas Jotwils para inmunidad total al congelamiento en la Etapa II.", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )
+                .obtaining(
+                        ObtainingMethod.info(
+                                "Botín de Jefe",
+                                SlotRef.link(ModBlocks.JEFRI_MAILBOX, "entity_jefri_penstein"),
+                                "Garantizada (x1) al derrotar a Jefri Penstein en Isla Penstein."
+                        ),
+                        ObtainingMethod.shaped(
+                                "Duplicar en Mesa de Crafteo",
+                                patternGrid("#T#", "#N#", "###",
+                                        '#', SlotRef.link(ModItem.SCARLET_INGOT, "scarlet_ingot"),
+                                        'T', SlotRef.of(ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE),
+                                        'N', SlotRef.of(Blocks.NETHERRACK)),
+                                SlotRef.of(ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE, 2),
+                                "Crea 2 copias usando 7 Lingotes de Escarlata, 1 Netherrack (o Bloque de Magma) y 1 Plantilla Jotwils."
+                        )
+                )
+                .related("heat_diamond", "Ver Diamante de calor")
+                .keywords("plantilla jotwils herreria smithing template mejora escarlata calor jefri penstein duplicar")
                 .build());
 
         list.add(EncyclopediaEntry.builder("refined_scarlet_upgrade_smithing_template", "Plantilla de Escarlata Refinada")
@@ -2185,28 +3616,41 @@ public final class EncyclopediaRegistry {
                         ),
                         StructureFeatureInfo.link(
                                 "Mansión de 2 Pisos y Pórtico Monumental",
-                                "Casilla de Jose torres con buen loot y el chance de enfrentarte a esa cosa.",
-                                ModItem.JOSE_TORRES_ACCORDION,
-                                "entity_jose_torres"
+                                "Llena de habitaciones decoradas, estudio de podcast con micrófonos, barriles con Mangos y botín temático.",
+                                ModItem.MANGO,
+                                "mango"
+                        ),
+                        StructureFeatureInfo.link(
+                                "Gusgri, Tía Kari, Carlita y Grupo Firme",
+                                "Patrullan la mansión y jardines con ataques de dificultad intermedia (entre Isla Penstein y La Casa Blanca) y sueltan prendas decorativas.",
+                                ModItem.GRUPO_FIRME_HAT,
+                                "entity_grupo_firme"
                         )
                 )
                 .structureSteps(
                         StructureStepInfo.link(
                                 1,
-                                "Consigue el Acordeon de José Torres",
-                                "Derrota primero a Jefri penstein en la Isla Penstein para obtener el Acordeon de José Torres.",
-                                ModItem.JOSE_TORRES_ACCORDION,
-                                "jose_torres_accordion"
+                                "Consigue el Acordeon y la Plantilla Jotwils",
+                                "Derrota primero a Jefri Penstein en Isla Penstein para obtener el Acordeon de José Torres y la Plantilla Jotwils.",
+                                ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE,
+                                "jotwils_upgrade_smithing_template"
                         ),
                         StructureStepInfo.link(
                                 2,
+                                "Forja el Set Escarlata Jotwils (Counter)",
+                                "Combina Plantilla Jotwils + piezas de Escarlata + Diamante de calor. Evita llevar Escarlata normal 4/4 porque amplifica el frío mortal de José Torres y Jhoseph towers.",
+                                ModItem.JOTWILS_SCARLET_CHESTPLATE,
+                                "jotwils_scarlet_chestplate"
+                        ),
+                        StructureStepInfo.link(
+                                3,
                                 "Adquiere el mapa de La Casa de José Torres",
-                                "Tradea con un Israelita el mapa de La Casa de José Torres una vez hayas conseguido el Acordeon de José Torres en la Isla Penstein y úsalo en el Cassete de Podcast.",
+                                "Tradea con un Israelita el mapa de La Casa de José Torres una vez hayas superado Isla Penstein.",
                                 ModBlocks.PODCAST_CASSETTE,
                                 "podcast_cassette"
                         ),
                         StructureStepInfo.link(
-                                3,
+                                4,
                                 "Invoca a José Torres junto a la Piscina",
                                 "Dirígete al patio trasero junto a la piscina, haz clic derecho con el Acordeón sobre el Cassete de Podcast y vence a José Torres / Jhoseph towers.",
                                 ModItem.ICE_BALL,
@@ -2295,49 +3739,112 @@ public final class EncyclopediaRegistry {
                 .stats(
                         new StatInfo("Tamaño", "480 x 480 bloques", EncyclopediaEntry.GOLD_STAT_COLOR),
                         new StatInfo("Protección", "Anti-explosiones y sin mobs vanilla", EncyclopediaEntry.GREEN_STAT_COLOR),
-                        new StatInfo("Frente (Zócalo)", "Mini-Jefe: ???", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new StatInfo("Interior", "Boss Final: ???", EncyclopediaEntry.RED_STAT_COLOR)
+                        new StatInfo("Frente (Zócalo)", "Mini-Jefe: AMLO", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Interior", "Jefa Final: Claudia Sheinbaum", EncyclopediaEntry.RED_STAT_COLOR)
                 )
                 .structureContents(
                         StructureFeatureInfo.of(
                                 "Plaza de la Constitución (El Zócalo) y Arena del Mini-Jefe",
-                                "Explanada monumental con la gigantesca Bandera de México y el anillo ceremonial de la Piedra del Sol enfrente del palacio para derrotar primero al Mini-Jefe.",
+                                "Explanada monumental con la Bandera de México, anillo ceremonial de la Piedra del Sol y la Estatua de AMLO frente al palacio para invocar y derrotar a AMLO.",
                                 Items.GREEN_BANNER
                         ),
                         StructureFeatureInfo.of(
-                                "Gran Patio Central / Salón Magno del Jefe Final",
-                                "Colosal arena interior libre de obstáculos rodeada por 3 pisos de arcadas virreinales y domo abovedado de cristal y oro, con el Gran Estrado Presidencial al Norte.",
+                                "Gran Patio Central / Salón Magno de Claudia Sheinbaum",
+                                "Colosal arena interior libre de obstáculos rodeada por 3 pisos de arcadas virreinales y domo de cristal y oro, con el Estrado Presidencial y la Casilla Electoral al Norte.",
                                 Items.GOLD_BLOCK
                         ),
                         StructureFeatureInfo.of(
                                 "3 Plantas de Salones Históricos",
-                                "Incluye Escaleras Imperiales con murales, Tesorería y Bóveda Real, Despacho Presidencial, Salón de Gabinete, Salón Morisco, Recinto Parlamentario, Biblioteca Madero, Patios Botánicos y cofres de tesoro.",
+                                "Incluye Escaleras Imperiales con murales, Tesorería y Bóveda Real, Despacho Presidencial, Salón de Gabinete, Salón Morisco, Recinto Parlamentario, Biblioteca Madero, Cocinas Reales con barriles de Chocolate del Bienestar, Patios Botánicos y cofres de tesoro.",
                                 Items.CHEST
                         )
                 )
                 .structureSteps(
                         StructureStepInfo.link(
                                 1,
-                                "Conquista antes La Casa Blanca",
-                                "Sigue el orden oficial (Isla Penstein -> Casa de José Torres -> Casa Blanca -> Palacio Nacional) derrotando primero a Charlie Kirk para no recibir la advertencia de progresión.",
-                                ModBlocks.WHITE_HOUSE_MAILBOX,
-                                "casa_blanca"
+                                "Consigue la Cabecita de algodón",
+                                "Supera La Casa Blanca venciendo a Charlie Kirk y Donald Trump para recibir la Cabecita de algodón necesaria en el Zócalo.",
+                                ModItem.CABECITA_DE_ALGODON,
+                                "cabecita_de_algodon"
                         ),
-                        StructureStepInfo.of(
+                        StructureStepInfo.link(
                                 2,
-                                "Enfrenta primero al Mini-Jefe en el Zócalo",
-                                "En la explanada frontal del Palacio Nacional deberás vencer primero al Mini-Jefe antes de desafiar al Jefe Final en el interior.",
-                                Items.IRON_SWORD
+                                "Invoca y vence a AMLO en el Zócalo",
+                                "Coloca la Cabecita de algodón en la Estatua de AMLO frente al palacio para obtener la INE al derrotarlo.",
+                                ModBlocks.AMLO_STATUE,
+                                "entity_amlo"
                         ),
-                        StructureStepInfo.of(
+                        StructureStepInfo.link(
                                 3,
-                                "Combate Final dentro del Palacio Nacional",
-                                "Cruza la Puerta Central y el Gran Vestíbulo Imperial hasta el enorme Patio Central abovedado para el enfrentamiento definitivo (todos los jugadores deben estar en la dungeon al invocar).",
-                                ModItem.LONTOTEM
+                                "Usa la INE en la Casilla Electoral",
+                                "Cruza hasta el Patio Central abovedado y presenta la INE en la Casilla Electoral del estrado Norte para enfrentar a Claudia Sheinbaum (todo el equipo debe estar en la dungeon).",
+                                ModBlocks.CASILLA_ELECTORAL,
+                                "entity_claudia_sheinbaum"
                         )
                 )
-                .related("casa_blanca", "Ver Dungeon Anterior")
+                .related("entity_claudia_sheinbaum", "Ver Jefa Final Claudia Sheinbaum")
                 .keywords("palacio nacional mexico zocalo plaza constitucion campana dolores dungeon jefe final mini jefe")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("cisterna", "La Cisterna")
+                .type("Dungeon Subterránea · Etapa V")
+                .category(EncyclopediaCategory.STRUCTURES)
+                .stage(DungeonStage.CISTERNA)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModBlocks.CISTERNA_HATCH)
+                .description("Penúltima dungeon antes de ir al End por Anti-Lon Terry. En medio de un bosque con niebla continua tapizado con avisos de zona clausurada se esconde una cancha de fútbol de medio tamaño. Al colocar el Balón de Fútbol sobre el pasto de la cancha aparece por primera vez La Niña Futbolista, y tras vencerla abres la compuerta azul hacia una espiral inundada en su mitad inferior, llena de oleadas de buscadoras hasta el fondo donde espera Debani.")
+                .mystery(
+                        "Bosque cubierto de niebla perpetua de día y de noche alrededor de una cancha solitaria.",
+                        "Conquista El Palacio Nacional o explora la superficie y la espiral submarina usando la Lupa."
+                )
+                .stats(
+                        new StatInfo("Superficie", "240 x 240 bloques (Bosque + Cancha)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Profundidad", "Espiral hasta Y = -54 (Inundada)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Mini-Jefe", "La Niña Futbolista", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Jefa Final", "Debani", EncyclopediaEntry.RED_STAT_COLOR)
+                )
+                .structureContents(
+                        StructureFeatureInfo.of(
+                                "Bosque de Niebla y Cancha Central",
+                                "Bosque verde cubierto por niebla densa día y noche, marcado con avisos de peligro en árboles y suelo, y patrullado por buscadoras.",
+                                Items.OAK_LOG
+                        ),
+                        StructureFeatureInfo.of(
+                                "Espiral Submarina de La Cisterna",
+                                "Camino descendente azul de 8 bloques de ancho con barrera central infranqueable para evitar saltos directos, bolsas de aire en muros y ventilas de burbujas en el fondo.",
+                                Items.LIGHT_BLUE_CONCRETE
+                        ),
+                        StructureFeatureInfo.of(
+                                "Cámara Profunda de Debani",
+                                "Arena sumergida a Y = -54 iluminada por linternas marinas que se apagan al iniciar la Fase 2 del jefe final.",
+                                Items.SEA_LANTERN
+                        )
+                )
+                .structureSteps(
+                        StructureStepInfo.link(
+                                1,
+                                "Invoca y Derrota a La Niña Futbolista",
+                                "Coloca el Balón de Fútbol que suelta Claudia Sheinbaum sobre la cancha para invocarla por única vez y conseguir la Ubicación de Debani y la Tapa Azul de 3x3.",
+                                ModItem.SOCCER_BALL,
+                                "entity_nina_fubolita"
+                        ),
+                        StructureStepInfo.link(
+                                2,
+                                "Abre la Tapa Azul y Desciende la Espiral",
+                                "Haz clic derecho sobre la compuerta para abrir el tiro, cruza el puente cerrado y despeja las 6 oleadas crecientes hasta el fondo inundado.",
+                                ModBlocks.CISTERNA_HATCH,
+                                "cisterna_hatch"
+                        ),
+                        StructureStepInfo.link(
+                                3,
+                                "Despierta a Debani",
+                                "Con todo el grupo dentro de La Cisterna, usa la Ubicación de Debani sobre el jefe dormido en el centro del fondo.",
+                                ModItem.ABYSS_SCROLL,
+                                "entity_dama_del_abismo"
+                        )
+                )
+                .related("entity_dama_del_abismo", "Ver Jefa Debani")
+                .keywords("cisterna etapa 5 dungeon bosque niebla cancha la nina futbolista debani ubicacion espiral submarina")
                 .build());
     }
 
@@ -2434,7 +3941,7 @@ public final class EncyclopediaRegistry {
                 double hp = container.getValue(EntityAttributes.MAX_HEALTH);
                 stats.add(new StatInfo(
                         "Vida",
-                        formatNumber(hp / 2.0) + " ❤ (" + formatNumber(hp) + " HP)",
+                        formatNumber(hp / 2.0) + " corazones (" + formatNumber(hp) + " HP)",
                         EncyclopediaEntry.RED_STAT_COLOR
                 ));
             }
@@ -2474,7 +3981,7 @@ public final class EncyclopediaRegistry {
     }
 
     private static String formatHeartsOrPts(double hp) {
-        return formatNumber(hp / 2.0) + " ❤ (" + formatNumber(hp) + " HP)";
+        return formatNumber(hp / 2.0) + " corazones (" + formatNumber(hp) + " HP)";
     }
 
     private static String formatNumber(double value) {

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CBC",
+    "PSP"
+  ],
+  "key": {
+    "C": "minecraft:cocoa_beans",
+    "B": "prueba_no1:bienestar_card",
+    "P": "minecraft:paper",
+    "S": "minecraft:sugar"
+  },
+  "result": {
+    "id": "prueba_no1:chocolate_del_bienestar",
+    "count": 2
+  }
+}

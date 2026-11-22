@@ -175,7 +175,7 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
 
     public static DefaultAttributeContainer.Builder createDonaldTrumpAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.MAX_HEALTH, 420.0D)
+                .add(EntityAttributes.MAX_HEALTH, 1300.0D)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.28D)
                 .add(EntityAttributes.ATTACK_DAMAGE, 9.0D)
                 .add(EntityAttributes.ARMOR, 12.0D)

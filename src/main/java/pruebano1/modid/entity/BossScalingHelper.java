@@ -5,6 +5,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -138,6 +139,18 @@ public final class BossScalingHelper {
 
     public static float damageMultiplierForExtraPlayers(int extraPlayers) {
         return 1.0F + DAMAGE_BONUS_PER_EXTRA_PLAYER * Math.max(0, extraPlayers);
+    }
+
+    /**
+     * Multiplicador total de daño para ataques especiales codificados manualmente:
+     * incluye el escalado por jugadores conectados en arena y el bono de Fuerza si el jefe recibió un buff (ej. efecto "Je je").
+     */
+    public static float totalSpecialDamageMultiplier(LivingEntity boss, int extraPlayers) {
+        float base = damageMultiplierForExtraPlayers(extraPlayers);
+        if (boss != null && boss.hasStatusEffect(StatusEffects.STRENGTH)) {
+            return base * 1.20F;
+        }
+        return base;
     }
 
     /** Comprueba si hay algún jefe o subjefe activo cerca de la posición del jugador. */

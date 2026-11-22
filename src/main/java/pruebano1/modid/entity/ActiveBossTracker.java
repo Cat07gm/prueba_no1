@@ -29,7 +29,11 @@ public final class ActiveBossTracker {
                 || entity instanceof DonaldTrumpEntity
                 || entity instanceof JoseTorresEntity
                 || entity instanceof JefriPensteinEntity
-                || entity instanceof PiDidiEntity;
+                || entity instanceof PiDidiEntity
+                || entity instanceof DamaDelAbismoEntity
+                || entity instanceof NinaFubolitaEntity
+                || entity instanceof AmloEntity
+                || entity instanceof ClaudiaSheinbaumEntity;
     }
 
     public static void onServerLoad(Entity entity) {
@@ -123,7 +127,8 @@ public final class ActiveBossTracker {
         }
         return hasServerBoss(world, JefriPensteinEntity.class, playerPos, 80.0D, JefriPensteinEntity::isInAnyCinematic)
                 || hasServerBoss(world, JoseTorresEntity.class, playerPos, 80.0D, JoseTorresEntity::isInAnyCinematic)
-                || hasServerBoss(world, CharlieKirkEntity.class, playerPos, 240.0D, CharlieKirkEntity::isInAnyCinematic);
+                || hasServerBoss(world, CharlieKirkEntity.class, playerPos, 240.0D, CharlieKirkEntity::isInAnyCinematic)
+                || hasServerBoss(world, DamaDelAbismoEntity.class, playerPos, 260.0D, DamaDelAbismoEntity::isInAnyCinematic);
     }
 
     public static boolean isNearActiveBoss(ServerWorld world, BlockPos center, double radius) {
@@ -141,6 +146,10 @@ public final class ActiveBossTracker {
                 }
             } else if (e instanceof CharlieKirkEntity ck) {
                 if (!ck.isWaitingForPlayer()) {
+                    return true;
+                }
+            } else if (e instanceof DamaDelAbismoEntity dama) {
+                if (!dama.isDormant()) {
                     return true;
                 }
             } else {

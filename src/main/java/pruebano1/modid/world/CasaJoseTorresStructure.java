@@ -354,37 +354,25 @@ public class CasaJoseTorresStructure extends Structure {
     }
 
     public static boolean isSnowyLandBiome(RegistryEntry<Biome> biomeEntry, BlockPos pos) {
-        if (biomeEntry.isIn(BiomeTags.IS_OCEAN)
-                || biomeEntry.isIn(BiomeTags.IS_DEEP_OCEAN)
-                || biomeEntry.isIn(BiomeTags.IS_RIVER)
-                || biomeEntry.isIn(BiomeTags.IS_BEACH)
-                || biomeEntry.isIn(BiomeTags.IS_MOUNTAIN)) {
+        if (biomeEntry.isIn(BiomeTags.IS_MOUNTAIN)) {
             return false;
         }
-        return !isSnowyOrColdBiome(biomeEntry, pos);
+        return GreenGrassBiomeHelper.isGreenGrassBiomeExcludingSavanna(biomeEntry, pos);
     }
 
     private static boolean isSnowyOrColdBiome(RegistryEntry<Biome> biomeEntry, BlockPos pos) {
+        if (biomeEntry.isIn(BiomeTags.IS_MOUNTAIN)) {
+            return true;
+        }
         Optional<RegistryKey<Biome>> keyOpt = biomeEntry.getKey();
         if (keyOpt.isPresent()) {
             RegistryKey<Biome> key = keyOpt.get();
-            if (key == BiomeKeys.SNOWY_PLAINS
-                    || key == BiomeKeys.SNOWY_TAIGA
-                    || key == BiomeKeys.ICE_SPIKES
-                    || key == BiomeKeys.GROVE
-                    || key == BiomeKeys.SNOWY_SLOPES
-                    || key == BiomeKeys.FROZEN_PEAKS
-                    || key == BiomeKeys.JAGGED_PEAKS
-                    || key == BiomeKeys.SNOWY_BEACH
-                    || key == BiomeKeys.STONY_PEAKS
-                    || key == BiomeKeys.WINDSWEPT_HILLS
-                    || key == BiomeKeys.WINDSWEPT_GRAVELLY_HILLS
+            if (key == BiomeKeys.WINDSWEPT_HILLS
                     || key == BiomeKeys.WINDSWEPT_FOREST) {
                 return true;
             }
         }
-        Biome biome = biomeEntry.value();
-        return biome.isCold(pos, 64);
+        return !GreenGrassBiomeHelper.isGreenGrassBiomeExcludingSavanna(biomeEntry, pos);
     }
 
     /**

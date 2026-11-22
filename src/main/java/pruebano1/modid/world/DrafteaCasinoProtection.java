@@ -573,7 +573,7 @@ public final class DrafteaCasinoProtection {
                 if (PLAYERS_IN_CASINO.add(player.getUuid())) {
                     player.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 45, 15));
                     player.networkHandler.sendPacket(new TitleS2CPacket(
-                            Text.literal("CASINO").formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD)
+                            Text.literal("CASINO").formatted(Formatting.LIGHT_PURPLE)
                     ));
                     player.networkHandler.sendPacket(new SubtitleS2CPacket(
                             Text.literal("Draftea Tony Diaz").formatted(Formatting.WHITE)
@@ -599,7 +599,7 @@ public final class DrafteaCasinoProtection {
                 if (PLAYERS_IN_LOBBY.add(player.getUuid())) {
                     player.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 45, 15));
                     player.networkHandler.sendPacket(new TitleS2CPacket(
-                            Text.literal("LOBBY").formatted(Formatting.AQUA, Formatting.BOLD)
+                            Text.literal("LOBBY").formatted(Formatting.AQUA)
                     ));
                     player.networkHandler.sendPacket(new SubtitleS2CPacket(
                             Text.literal("Zona segura").formatted(Formatting.WHITE)

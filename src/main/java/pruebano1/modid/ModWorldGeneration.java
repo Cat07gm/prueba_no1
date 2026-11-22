@@ -83,6 +83,13 @@ public class ModWorldGeneration {
                 ModStructures.PALACIO_NACIONAL_PLACED_KEY
         );
 
+        // Quinta Gran Dungeon única: "La Cisterna" (240x240 bloques en bosque neblinoso + cisterna profunda)
+        BiomeModifications.addFeature(
+                BiomeSelectors.foundInOverworld(),
+                GenerationStep.Feature.SURFACE_STRUCTURES,
+                ModStructures.CISTERNA_PLACED_KEY
+        );
+
         // Limpieza posterior a la vegetación del bioma para La Casa Blanca (evitar lianas flotantes y árboles en caminos/vistas)
         BiomeModifications.addFeature(
                 BiomeSelectors.foundInOverworld(),
@@ -101,5 +108,11 @@ public class ModWorldGeneration {
         BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), SpawnGroup.MONSTER, ModEntities.WHITE_HOUSE_GUARD_PISTOL, 48, 1, 2);
         BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), SpawnGroup.MONSTER, ModEntities.WHITE_HOUSE_GUARD_RIFLE, 44, 1, 2);
         BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), SpawnGroup.MONSTER, ModEntities.WHITE_HOUSE_GUARD_BAZOOKA, 18, 1, 2);
+
+        // Integrantes de La Casa de José Torres (peso total 105; filtrado exclusivamente dentro de La Casa de José Torres)
+        BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), SpawnGroup.MONSTER, ModEntities.GUSGRI, 28, 1, 2);
+        BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), SpawnGroup.MONSTER, ModEntities.TIA_KARI, 26, 1, 2);
+        BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), SpawnGroup.MONSTER, ModEntities.CARLITA, 26, 1, 2);
+        BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), SpawnGroup.MONSTER, ModEntities.GRUPO_FIRME, 25, 1, 2);
     }
 }

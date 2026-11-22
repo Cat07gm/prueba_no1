@@ -83,8 +83,12 @@ public final class NpcMissionBriefingHelper {
                     "Necesitas un Permiso para portar armas en el buzón de la reja Sur antes de cruzar al Salón de Conferencias."
             );
             case PALACIO_NACIONAL -> List.of(
-                    "El último frente abierto está en El Palacio Nacional de la Plaza de la Constitución.",
-                    "Primero toca despejar al Mini-Jefe del Zócalo antes de pasar al Patio Central por el jefe definitivo."
+                    "El siguiente frente abierto está en El Palacio Nacional de la Plaza de la Constitución.",
+                    "Coloca la Cabecita de algodón sobre la Estatua de AMLO en el Zócalo para conseguir la INE y luego úsala en la Casilla Electoral interior frente a Claudia Sheinbaum."
+            );
+            case CISTERNA -> List.of(
+                    "La última parada antes del End por Anti-Lon Terry está en un bosque con niebla: La Cisterna.",
+                    "Coloca en la cancha el balón que soltó Claudia para sacar a La Niña Futbolista, abre la compuerta azul, baja la espiral inundada entre Buscadoras y usa la Ubicación de Debani."
             );
         };
     }
@@ -109,7 +113,11 @@ public final class NpcMissionBriefingHelper {
                     "Ve preparado contra los agentes del Servicio Secreto y contra Donald Trump, que entra con su corbata roja apenas Charlie pase a segunda fase."
             );
             case PALACIO_NACIONAL -> List.of(
-                    "Ya solo falta meterte a El Palacio Nacional frente al Zócalo. Llévate tótems de sobra porque adentro se pone pesado."
+                    "Ahora sigue El Palacio Nacional frente al Zócalo: pon la Cabecita de algodón en la estatua de AMLO para sacar la INE y entra al Patio Central por Claudia Sheinbaum. Llévate tótems de sobra."
+            );
+            case CISTERNA -> List.of(
+                    "Dicen que en medio del bosque con niebla hay una cancha rodeada de Buscadoras. Abajo espera Debani.",
+                    "Llévate el balón que suelta Claudia para ponerlo en la cancha, respiración acuática, escudo y tótems porque la gran buscadora explota al contacto."
             );
         };
     }

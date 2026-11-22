@@ -1,6 +1,7 @@
 package pruebano1.modid.mixin;
 
 import net.minecraft.block.FireBlock;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
@@ -8,10 +9,12 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import pruebano1.modid.world.CisternaStructure;
 import pruebano1.modid.world.DrafteaCasinoManager;
 
 /**
- * Impide que el fuego se propague o queme estructuras del casino "Draftea Tony Diaz".
+ * Impide que el fuego se propague o queme estructuras del casino "Draftea Tony Diaz"
+ * y el bosque/estructuras de "La Cisterna".
  */
 @Mixin(FireBlock.class)
 public abstract class CasinoFireMixin {
@@ -25,7 +28,8 @@ public abstract class CasinoFireMixin {
             int currentAge,
             CallbackInfo ci
     ) {
-        if (DrafteaCasinoManager.isProtectedBlock(world, pos)) {
+        if (DrafteaCasinoManager.isProtectedBlock(world, pos)
+                || (world instanceof ServerWorld sw && CisternaStructure.isPosInCisterna(sw, pos))) {
             ci.cancel();
         }
     }

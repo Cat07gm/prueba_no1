@@ -337,6 +337,7 @@ public final class DrafteaCasinoManager {
                 int minH = Integer.MAX_VALUE;
                 int maxH = Integer.MIN_VALUE;
                 int waterOrOceanCount = 0;
+                int nonGreenGrassCount = 0;
 
                 for (int ox = -36; ox <= 36; ox += 18) {
                     for (int oz = -32; oz <= 32; oz += 16) {
@@ -356,6 +357,9 @@ public final class DrafteaCasinoManager {
                                 || surfaceY < seaLevel) {
                             waterOrOceanCount++;
                         }
+                        if (!GreenGrassBiomeHelper.isGreenGrassBiomeExcludingSavanna(biome, new BlockPos(sx, 64, sz))) {
+                            nonGreenGrassCount++;
+                        }
 
                         heights[hIdx++] = surfaceY;
                         if (surfaceY < minH) minH = surfaceY;
@@ -368,6 +372,7 @@ public final class DrafteaCasinoManager {
                 int slope = maxH - minH;
 
                 double score = (waterOrOceanCount * 600.0)
+                        + (nonGreenGrassCount * 45.0)
                         + (slope * 12.0)
                         + (i * 1.5);
                 if (medianH > 105) {
@@ -381,8 +386,8 @@ public final class DrafteaCasinoManager {
                     bestAnchor = new CasinoAnchor(cx, baseY, cz);
                 }
 
-                // Aceptar rápido si la primera/segunda opción norte es tierra firme muy plana
-                if (waterOrOceanCount == 0 && slope <= 4 && i <= 2) {
+                // Aceptar rápido si la primera/segunda opción norte es tierra firme verde y muy plana
+                if (waterOrOceanCount == 0 && nonGreenGrassCount == 0 && slope <= 4 && i <= 2) {
                     break;
                 }
             }

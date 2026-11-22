@@ -6,6 +6,7 @@ import net.minecraft.block.enums.BedPart;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.block.enums.SlabType;
+import net.minecraft.item.ItemStack;
 import net.minecraft.loot.LootTable;
 import net.minecraft.loot.LootTables;
 import net.minecraft.nbt.NbtCompound;
@@ -25,6 +26,7 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import pruebano1.modid.ModBlocks;
+import pruebano1.modid.ModItem;
 
 /**
  * Generador colosal (480x480 bloques) de la 4.ª gran Dungeon: "El Palacio Nacional de México".
@@ -568,6 +570,16 @@ public class PalacioNacionalPiece extends StructurePiece {
 
         // 2. MARCADORES PERIMETRALES DEL ÁREA DEL MINI-JEFE ENFRENTE DEL PALACIO (dx = ±36, dz = +16..+76)
         buildMiniBossPlazaPerimeterMarkers(world, chunkBox, centerX, baseY, centerZ);
+
+        // 2b. Estatua de AMLO en el centro de la Arena del Zócalo mirando al Sur
+        setBlock(
+                world,
+                chunkBox,
+                centerX + MINI_BOSS_SPAWN_REL_X,
+                baseY + 1,
+                centerZ + MINI_BOSS_SPAWN_REL_Z,
+                ModBlocks.AMLO_STATUE.getDefaultState().with(HorizontalFacingBlock.FACING, Direction.SOUTH)
+        );
 
         // 3. Portales monumentales Norte/Sur/Este/Oeste y 4 Torreones esquineros de vigilancia
         buildColonialPerimeterGate(world, chunkBox, centerX, baseY, centerZ + fenceRadius, true);
@@ -1766,6 +1778,16 @@ public class PalacioNacionalPiece extends StructurePiece {
         setBlock(world, chunkBox, centerX - 1, baseY + 4, centerZ - 112, gold);
         setBlock(world, chunkBox, centerX + 1, baseY + 4, centerZ - 112, gold);
 
+        // Casilla Electoral para invocar a Claudia Sheinbaum con la INE al pie lateral de la escalinata
+        setBlock(
+                world,
+                chunkBox,
+                centerX + 5,
+                baseY + 1,
+                centerZ - 107,
+                ModBlocks.CASILLA_ELECTORAL.getDefaultState().with(HorizontalFacingBlock.FACING, Direction.SOUTH)
+        );
+
         // Gran Trono y Telón Tricolor Monumental detrás del Jefe Final (dz = -121, ry = 3..18)
         fillBox(world, chunkBox, centerX - 2, baseY + 3, centerZ - 119, centerX + 2, baseY + 7, centerZ - 119, Blocks.RED_NETHER_BRICKS.getDefaultState());
         fillBox(world, chunkBox, centerX - 1, baseY + 3, centerZ - 118, centerX + 1, baseY + 3, centerZ - 118, gold);
@@ -1964,6 +1986,13 @@ public class PalacioNacionalPiece extends StructurePiece {
         fillBox(world, chunkBox, centerX + 74, baseY + 1, centerZ - 134, centerX + 94, baseY + 1, centerZ - 130, Blocks.POLISHED_DIORITE.getDefaultState());
         fillBox(world, chunkBox, centerX + 106, baseY + 1, centerZ - 146, centerX + 112, baseY + 3, centerZ - 146,
                 Blocks.BARREL.getDefaultState().with(BarrelBlock.FACING, Direction.SOUTH));
+        for (int bx = centerX + 106; bx <= centerX + 112; bx++) {
+            for (int by = baseY + 1; by <= baseY + 2; by++) {
+                if ((bx + by) % 2 == 0) {
+                    stockBienestarBarrel(world, chunkBox, new BlockPos(bx, by, centerZ - 146), random);
+                }
+            }
+        }
         placeLootChest(world, chunkBox, new BlockPos(centerX + 110, baseY + 1, centerZ - 140), Direction.WEST, LootTables.VILLAGE_BUTCHER_CHEST, random);
 
         // 4. SEGUNDO PISO SUR: SALÓN DE EMBAJADORES Y RECEPCIONES (ry = 11..18, dz = -63..-18)
@@ -2572,6 +2601,30 @@ public class PalacioNacionalPiece extends StructurePiece {
                     bedBlock.getDefaultState().with(BedBlock.FACING, headFacing).with(BedBlock.PART, BedPart.HEAD),
                     Block.NOTIFY_LISTENERS
             );
+        }
+    }
+
+    private static void stockBienestarBarrel(
+            StructureWorldAccess world,
+            BlockBox chunkBox,
+            BlockPos pos,
+            Random random
+    ) {
+        if (!chunkBox.contains(pos)) {
+            return;
+        }
+        if (world.getBlockEntity(pos) instanceof LootableContainerBlockEntity container) {
+            for (int i = 0; i < container.size(); i++) {
+                if (container.getStack(i).isOf(ModItem.CHOCOLATE_DEL_BIENESTAR)) {
+                    return;
+                }
+            }
+            if (container.size() >= 18) {
+                container.setStack(13, new ItemStack(ModItem.CHOCOLATE_DEL_BIENESTAR, 2 + random.nextInt(4)));
+                if (random.nextBoolean()) {
+                    container.setStack(11, new ItemStack(ModItem.CHOCOLATE_DEL_BIENESTAR, 1 + random.nextInt(3)));
+                }
+            }
         }
     }
 

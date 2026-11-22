@@ -737,7 +737,7 @@ public final class DrafteaCasinoPiece {
 
         // Letrero oficial luminoso sobre las puertas
         placeWallSign(world, chunkBox, centerX, baseY, centerZ, 0, 5, BLDG_MAX_Z + 1, Direction.SOUTH,
-                DyeColor.WHITE, "§d★ DRAFTEA ★", "§fTONY DIAZ", "§aZona Segura", "§eBienvenidos");
+                DyeColor.WHITE, "§dDRAFTEA", "§fTONY DIAZ", "§aZona Segura", "§eBienvenidos");
     }
 
     /**
@@ -1291,7 +1291,7 @@ public final class DrafteaCasinoPiece {
         setRel(world, chunkBox, centerX, baseY, centerZ, 8, 6, -29, casinoLight);
 
         placeWallSign(world, chunkBox, centerX, baseY, centerZ, 0, 4, -29, Direction.SOUTH,
-                DyeColor.WHITE, "§d★ LOUNGE BAR ★", "§fDraftea Tony Diaz", "§eBebidas y Botana", "§aZona Segura");
+                DyeColor.WHITE, "§dLOUNGE BAR", "§fDraftea Tony Diaz", "§eBebidas y Botana", "§aZona Segura");
 
         // Escalinatas gemelas majestuosas hacia el piso 2 VIP (Oeste dx=-24..-20, Este dx=+20..+24)
         for (int side : new int[]{-1, 1}) {
@@ -1601,15 +1601,15 @@ public final class DrafteaCasinoPiece {
             if (sign.getWorld() != null) {
                 sign.setText(signText, true);
                 sign.setWaxed(true);
+                sign.markDirty();
             } else {
                 NbtCompound nbt = new NbtCompound();
                 nbt.putBoolean("is_waxed", true);
-                SignText.CODEC.encodeStart(NbtOps.INSTANCE, signText)
+                SignText.CODEC.encodeStart(world.getRegistryManager().getOps(NbtOps.INSTANCE), signText)
                         .result()
                         .ifPresent(encoded -> nbt.put("front_text", encoded));
-                sign.read(nbt, world.toServerWorld().getRegistryManager());
+                sign.read(nbt, world.getRegistryManager());
             }
-            sign.markDirty();
         }
     }
 

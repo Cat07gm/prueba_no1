@@ -38,11 +38,11 @@ public class RefinedScarletArmorItem extends ArmorItem {
         super.appendTooltip(stack, context, tooltip, type);
         tooltip.add(Text.empty());
         tooltip.add(Text.translatable("tooltip.prueba_no1.refined_scarlet.set_bonus_title")
-                .formatted(Formatting.GOLD, Formatting.BOLD));
-        tooltip.add(Text.literal(" • ").formatted(Formatting.DARK_RED)
+                .formatted(Formatting.GOLD));
+        tooltip.add(Text.literal(" - ").formatted(Formatting.DARK_RED)
                 .append(Text.translatable("tooltip.prueba_no1.refined_scarlet.set_bonus_thorns")
                         .formatted(Formatting.RED)));
-        tooltip.add(Text.literal(" • ").formatted(Formatting.DARK_RED)
+        tooltip.add(Text.literal(" - ").formatted(Formatting.DARK_RED)
                 .append(Text.translatable("tooltip.prueba_no1.refined_scarlet.set_bonus_fire")
                         .formatted(Formatting.GRAY)));
     }

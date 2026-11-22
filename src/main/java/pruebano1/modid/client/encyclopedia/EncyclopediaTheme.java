@@ -480,30 +480,32 @@ public final class EncyclopediaTheme {
     public static void drawMysteryBossEmblem(DrawContext context, TextRenderer textRenderer, int cx, int cy, float scale, boolean twinBosses) {
         MatrixStack matrices = context.getMatrices();
         matrices.push();
-        matrices.translate(cx, cy, 0.0F);
-        matrices.scale(scale, scale, 1.0F);
+        try {
+            matrices.translate(cx, cy, 0.0F);
+            matrices.scale(scale, scale, 1.0F);
 
-        int silColor = 0xFF170E09;
-        int rimColor = 0x44000000;
+            int silColor = 0xFF170E09;
+            int rimColor = 0x44000000;
 
-        if (twinBosses) {
-            // Silueta menor frontal (Mini-Jefe) + Silueta colosal trasera (Final Boss) para Palacio Nacional
-            drawHumanoidSilhouettePixels(context, -8, 2, 0.78F, 0xFF26170F);
-            drawHumanoidSilhouettePixels(context, 5, -2, 1.05F, silColor);
-        } else {
-            drawHumanoidSilhouettePixels(context, 0, 0, 1.0F, silColor);
+            if (twinBosses) {
+                // Silueta menor frontal (Mini-Jefe) + Silueta colosal trasera (Final Boss) para Palacio Nacional
+                drawHumanoidSilhouettePixels(context, -8, 2, 0.78F, 0xFF26170F);
+                drawHumanoidSilhouettePixels(context, 5, -2, 1.05F, silColor);
+            } else {
+                drawHumanoidSilhouettePixels(context, 0, 0, 1.0F, silColor);
+            }
+
+            // Aura sutil en la base
+            context.fill(-12, 13, 12, 14, rimColor);
+
+            // Signo "?" central en dorado/escarlata
+            String q = "?";
+            int qw = textRenderer.getWidth(q);
+            context.drawText(textRenderer, q, -qw / 2 + 1, -3, 0xFF000000, false);
+            context.drawText(textRenderer, q, -qw / 2, -4, GOLD_BRIGHT, false);
+        } finally {
+            matrices.pop();
         }
-
-        // Aura sutil en la base
-        context.fill(-12, 13, 12, 14, rimColor);
-
-        // Signo "?" central en dorado/escarlata
-        String q = "?";
-        int qw = textRenderer.getWidth(q);
-        context.drawText(textRenderer, q, -qw / 2 + 1, -3, 0xFF000000, false);
-        context.drawText(textRenderer, q, -qw / 2, -4, GOLD_BRIGHT, false);
-
-        matrices.pop();
     }
 
     private static void drawHumanoidSilhouettePixels(DrawContext context, int ox, int oy, float s, int color) {
@@ -584,29 +586,30 @@ public final class EncyclopediaTheme {
         MinecraftClient client = MinecraftClient.getInstance();
         context.draw();
 
+        EntityRenderDispatcher dispatcher = client.getEntityRenderDispatcher();
         MatrixStack matrices = context.getMatrices();
         matrices.push();
-        matrices.translate(x, y, 50.0D);
-        matrices.scale(scale, scale, -scale);
-        matrices.translate(translation.x, translation.y, translation.z);
-        matrices.multiply(rotation);
+        try {
+            matrices.translate(x, y, 50.0D);
+            matrices.scale(scale, scale, -scale);
+            matrices.translate(translation.x, translation.y, translation.z);
+            matrices.multiply(rotation);
 
-        DiffuseLighting.enableForLevel();
-        EntityRenderDispatcher dispatcher = client.getEntityRenderDispatcher();
-        if (overrideCameraAngle != null) {
-            overrideCameraAngle.conjugate();
-            dispatcher.setRotation(overrideCameraAngle);
+            DiffuseLighting.enableForLevel();
+            if (overrideCameraAngle != null) {
+                dispatcher.setRotation(overrideCameraAngle.conjugate(new Quaternionf()));
+            }
+            dispatcher.setRenderShadows(false);
+
+            VertexConsumerProvider.Immediate immediate = client.getBufferBuilders().getEntityVertexConsumers();
+            SilhouetteVertexConsumerProvider silhouetteProvider = new SilhouetteVertexConsumerProvider(immediate, 20, 12, 8);
+            dispatcher.render(entity, 0.0D, 0.0D, 0.0D, 1.0F, matrices, silhouetteProvider, LightmapTextureManager.MAX_LIGHT_COORDINATE);
+            immediate.draw();
+        } finally {
+            dispatcher.setRenderShadows(true);
+            matrices.pop();
+            DiffuseLighting.enableGuiDepthLighting();
         }
-        dispatcher.setRenderShadows(false);
-
-        VertexConsumerProvider.Immediate immediate = client.getBufferBuilders().getEntityVertexConsumers();
-        SilhouetteVertexConsumerProvider silhouetteProvider = new SilhouetteVertexConsumerProvider(immediate, 20, 12, 8);
-        dispatcher.render(entity, 0.0D, 0.0D, 0.0D, 1.0F, matrices, silhouetteProvider, LightmapTextureManager.MAX_LIGHT_COORDINATE);
-        immediate.draw();
-
-        dispatcher.setRenderShadows(true);
-        matrices.pop();
-        DiffuseLighting.enableGuiDepthLighting();
     }
 
     public static void drawScaledItem(DrawContext context, ItemStack stack, float centerX, float centerY, float scale) {
@@ -623,13 +626,16 @@ public final class EncyclopediaTheme {
         }
         MatrixStack matrices = context.getMatrices();
         matrices.push();
-        matrices.translate(centerX - 8.0F * scale, centerY - 8.0F * scale, 150.0F * (1.0F - scale));
-        matrices.scale(scale, scale, scale);
-        context.drawItem(stack, 0, 0);
-        matrices.pop();
-        if (silhouette) {
-            context.draw();
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        try {
+            matrices.translate(centerX - 8.0F * scale, centerY - 8.0F * scale, 150.0F * (1.0F - scale));
+            matrices.scale(scale, scale, scale);
+            context.drawItem(stack, 0, 0);
+        } finally {
+            matrices.pop();
+            if (silhouette) {
+                context.draw();
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            }
         }
     }
 

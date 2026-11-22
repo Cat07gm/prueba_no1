@@ -275,7 +275,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
 
     public static DefaultAttributeContainer.Builder createCharlieKirkAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.MAX_HEALTH, 850.0D)
+                .add(EntityAttributes.MAX_HEALTH, 1650.0D)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.30D)
                 .add(EntityAttributes.ATTACK_DAMAGE, 12.0D)
                 .add(EntityAttributes.ARMOR, 14.0D)
@@ -546,10 +546,10 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
             for (ServerPlayerEntity player : collectParticipatingPlayers(world)) {
                 player.networkHandler.sendPacket(new TitleFadeS2CPacket(8, 55, 12));
                 player.networkHandler.sendPacket(new TitleS2CPacket(
-                        Text.literal("Charlie Kirk").formatted(Formatting.BLUE, Formatting.BOLD)
+                        Text.literal("Charlie Kirk").formatted(Formatting.BLUE)
                 ));
                 player.networkHandler.sendPacket(new SubtitleS2CPacket(
-                        Text.literal("Salón Principal de Conferencias").formatted(Formatting.WHITE, Formatting.ITALIC)
+                        Text.literal("Salón Principal de Conferencias").formatted(Formatting.WHITE)
                 ));
             }
 
@@ -937,7 +937,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
         this.specialAttackCooldown = Math.max(this.specialAttackCooldown, 95);
         this.triggerAnim("actionController", "phase2_transform");
         this.bossBar.setName(Text.translatable("entity.prueba_no1.charlie_kirk")
-                .append(Text.literal(" - Fase 2").formatted(Formatting.AQUA)));
+                .append(Text.literal(" - Modo Trump").formatted(Formatting.AQUA)));
 
         summonDonaldTrumpSubBoss(world);
 
@@ -955,10 +955,10 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
         for (ServerPlayerEntity player : nearbyPlayers) {
             player.networkHandler.sendPacket(new TitleFadeS2CPacket(5, 45, 10));
             player.networkHandler.sendPacket(new TitleS2CPacket(
-                    Text.literal("SEGUNDA FASE").formatted(Formatting.BLUE)
+                    Text.literal("Modo Trump").formatted(Formatting.BLUE)
             ));
             player.networkHandler.sendPacket(new SubtitleS2CPacket(
-                    Text.literal("Charlie Kirk invoca a Donald Trump").formatted(Formatting.RED, Formatting.ITALIC)
+                    Text.literal("Charlie Kirk invoca a Donald Trump").formatted(Formatting.RED)
             ));
         }
     }
@@ -1137,10 +1137,10 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
             for (ServerPlayerEntity player : nearbyPlayers) {
                 player.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 70, 20));
                 player.networkHandler.sendPacket(new TitleS2CPacket(
-                        Text.literal("Charlie Kirk Derrotado").formatted(Formatting.GOLD, Formatting.BOLD)
+                        Text.literal("Charlie Kirk Derrotado").formatted(Formatting.GOLD)
                 ));
                 player.networkHandler.sendPacket(new SubtitleS2CPacket(
-                        Text.literal("Has conquistado La Casa Blanca").formatted(Formatting.AQUA, Formatting.ITALIC)
+                        Text.literal("Has conquistado La Casa Blanca").formatted(Formatting.AQUA)
                 ));
             }
 
@@ -1148,6 +1148,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
             this.dropStack(world, new ItemStack(ModItem.SCARLET_INGOT, 8 + this.random.nextInt(5) + 4 * extra));
             this.dropStack(world, new ItemStack(ModItem.TONY_COIN, 12 + this.random.nextInt(9) + 6 * extra));
             this.dropStack(world, new ItemStack(ModItem.LONTOTEM, 1));
+            this.dropStack(world, new ItemStack(ModItem.CABECITA_DE_ALGODON, 1));
             pruebano1.modid.world.DungeonProgressionState.recordBossDefeated(
                     world,
                     pruebano1.modid.world.DungeonProgressionState.DungeonStage.CASA_BLANCA
@@ -1282,7 +1283,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
             this.dataTracker.set(PHASE_2, phase2);
             if (phase2) {
                 this.bossBar.setName(Text.translatable("entity.prueba_no1.charlie_kirk")
-                        .append(Text.literal(" - Fase 2").formatted(Formatting.AQUA)));
+                        .append(Text.literal(" - Modo Trump").formatted(Formatting.AQUA)));
             }
         }
         if (!this.isWaitingForPlayer() && !this.isDyingCinematic()) {

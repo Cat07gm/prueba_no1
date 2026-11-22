@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.client.CharlieKirkCinematicController;
+import pruebano1.modid.client.CisternaCinematicController;
 import pruebano1.modid.world.CasinoPrankManager;
 
 /**
@@ -46,6 +47,15 @@ public abstract class CharlieCinematicCameraMixin {
         if (CharlieKirkCinematicController.isCameraOverrideActive()) {
             this.thirdPerson = true;
             CharlieKirkCinematicController.CameraPose pose = CharlieKirkCinematicController.computeCameraPose(tickDelta);
+            if (pose != null) {
+                this.setPos(pose.x(), pose.y(), pose.z());
+                this.setRotation(pose.yaw(), pose.pitch());
+            }
+            return;
+        }
+        if (CisternaCinematicController.isCameraOverrideActive()) {
+            this.thirdPerson = true;
+            CharlieKirkCinematicController.CameraPose pose = CisternaCinematicController.computeCameraPose(tickDelta);
             if (pose != null) {
                 this.setPos(pose.x(), pose.y(), pose.z());
                 this.setRotation(pose.yaw(), pose.pitch());

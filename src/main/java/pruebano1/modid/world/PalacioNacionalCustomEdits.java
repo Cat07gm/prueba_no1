@@ -243,6 +243,10 @@ public class PalacioNacionalCustomEdits {
                             int wy = anchor.baseY() + ry;
                             pos.set(wx, wy, wz);
                             BlockState state = world.getBlockState(pos);
+                            if (pruebano1.modid.compat.WaystonesIntegration.isWaystoneBlock(state.getBlock())) {
+                                indices[idx++] = -1;
+                                continue;
+                            }
                             Integer palIdx = stateToIndex.get(state);
                             if (palIdx == null) {
                                 palIdx = palette.size();

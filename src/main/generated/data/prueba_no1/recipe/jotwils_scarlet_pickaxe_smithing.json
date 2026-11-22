@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "prueba_no1:heat_diamond",
+  "base": "prueba_no1:scarlet_pickaxe",
+  "result": {
+    "count": 1,
+    "id": "prueba_no1:jotwils_scarlet_pickaxe"
+  },
+  "template": "prueba_no1:jotwils_upgrade_smithing_template"
+}

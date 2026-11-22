@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "open=false,part=single": { "model": "prueba_no1:block/cisterna_hatch" },
+    "open=true,part=single": { "model": "prueba_no1:block/cisterna_hatch_open" },
+    "open=false,part=nw": { "model": "prueba_no1:block/cisterna_hatch_closed_nw" },
+    "open=true,part=nw": { "model": "prueba_no1:block/cisterna_hatch_open_nw" },
+    "open=false,part=n": { "model": "prueba_no1:block/cisterna_hatch_closed_n" },
+    "open=true,part=n": { "model": "prueba_no1:block/cisterna_hatch_open_n" },
+    "open=false,part=ne": { "model": "prueba_no1:block/cisterna_hatch_closed_ne" },
+    "open=true,part=ne": { "model": "prueba_no1:block/cisterna_hatch_open_ne" },
+    "open=false,part=w": { "model": "prueba_no1:block/cisterna_hatch_closed_w" },
+    "open=true,part=w": { "model": "prueba_no1:block/cisterna_hatch_open_w" },
+    "open=false,part=center": { "model": "prueba_no1:block/cisterna_hatch_closed_center" },
+    "open=true,part=center": { "model": "prueba_no1:block/cisterna_hatch_open_center" },
+    "open=false,part=e": { "model": "prueba_no1:block/cisterna_hatch_closed_e" },
+    "open=true,part=e": { "model": "prueba_no1:block/cisterna_hatch_open_e" },
+    "open=false,part=sw": { "model": "prueba_no1:block/cisterna_hatch_closed_sw" },
+    "open=true,part=sw": { "model": "prueba_no1:block/cisterna_hatch_open_sw" },
+    "open=false,part=s": { "model": "prueba_no1:block/cisterna_hatch_closed_s" },
+    "open=true,part=s": { "model": "prueba_no1:block/cisterna_hatch_open_s" },
+    "open=false,part=se": { "model": "prueba_no1:block/cisterna_hatch_closed_se" },
+    "open=true,part=se": { "model": "prueba_no1:block/cisterna_hatch_open_se" }
+  }
+}

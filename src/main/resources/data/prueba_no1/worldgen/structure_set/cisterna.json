@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "prueba_no1:cisterna",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 380,
+    "separation": 150,
+    "salt": 618293745
+  }
+}

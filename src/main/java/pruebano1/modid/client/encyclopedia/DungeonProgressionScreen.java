@@ -214,34 +214,34 @@ public class DungeonProgressionScreen extends Screen {
             new ProgressionNode(
                     3, "IV",
                     DungeonStage.PALACIO_NACIONAL,
-                    null,
+                    "entity_claudia_sheinbaum",
                     false, null, 2, 54,
                     "El Palacio Nacional",
-                    "Mini-Jefe: ??? / Boss Final: ???",
-                    "Sede histórica frente a la Plaza de la Constitución, dividida entre el duelo exterior en el Zócalo y el gran patio interior.",
-                    "Completa primero La Casa Blanca, vence al guardián del Zócalo y cruza hacia el Patio Central del Palacio.",
-                    "Por definir",
-                    () -> ItemStack.EMPTY,
-                    null,
-                    15.0F, 42.0F, 1.0F, true,
+                    "Claudia Sheinbaum (Mini-Jefe: AMLO)",
+                    "Sede histórica frente a la Plaza de la Constitución, dividida entre el duelo contra AMLO en el Zócalo y la batalla final frente a Claudia Sheinbaum en el Patio Central.",
+                    "Derrota a Charlie Kirk para obtener la Cabecita de algodón, úsala en la Estatua de AMLO para conseguir la INE y colócala en la Casilla Electoral interior.",
+                    "INE en la Casilla Electoral",
+                    () -> new ItemStack(ModItem.INE),
+                    () -> ModEntities.CLAUDIA_SHEINBAUM,
+                    12.5F, 42.0F, 1.05F, false,
                     "palacio_nacional",
                     NodeFrameKind.CHALLENGE,
                     140, 34
             ),
             new ProgressionNode(
                     4, "V",
-                    null,
-                    null,
+                    DungeonStage.CISTERNA,
+                    "entity_dama_del_abismo",
                     false, null, 3, 54,
-                    "???",
-                    "???",
-                    "Territorio aún sin cartografiar para una futura actualización.",
-                    "Avanza en las etapas actuales mientras se prepara la siguiente expansión.",
-                    "???",
-                    () -> ItemStack.EMPTY,
-                    null,
-                    14.0F, 40.0F, 1.0F, false,
-                    null,
+                    "La Cisterna",
+                    "La Niña Futbolista (Superficie) + Debani",
+                    "Bosque cubierto de niebla eterna con una cancha central cuya compuerta azul oculta un enorme depósito en espiral inundado hacia el abismo.",
+                    "Vence a La Niña Futbolista para obtener la Ubicación de Debani, abre la tapa azul, desciende la espiral submarina y úsala en Debani.",
+                    "Ubicación de Debani",
+                    () -> new ItemStack(ModItem.ABYSS_SCROLL),
+                    () -> ModEntities.DAMA_DEL_ABISMO,
+                    15.5F, 44.0F, 1.0F, false,
+                    "cisterna",
                     NodeFrameKind.GOAL,
                     275, -20
             ),
@@ -299,19 +299,36 @@ public class DungeonProgressionScreen extends Screen {
             new ProgressionNode(
                     8, "IV",
                     DungeonStage.PALACIO_NACIONAL,
-                    null,
-                    true, "palacio_zocalo_miniboss", 3, 40,
-                    "Mini-Jefe del Zócalo",
-                    "Mini-Jefe de Plaza: ???",
-                    "Mini-jefe apostado en la explanada frontal de la Plaza de la Constitución antes de cruzar la puerta hacia el Patio Central.",
-                    "Llega al Zócalo frente al Palacio Nacional tras derrotar a Charlie Kirk y Donald Trump.",
-                    "Por definir",
-                    () -> ItemStack.EMPTY,
-                    null,
-                    12.0F, 40.0F, 1.0F, false,
-                    "palacio_nacional",
+                    "entity_amlo",
+                    true, "entity_amlo", 3, 40,
+                    "AMLO",
+                    "AMLO (Mini-Jefe · Zócalo)",
+                    "Mini-jefe apostado en la explanada del Zócalo que solo ejecuta ataques especiales con misiles aéreos, abrazos con efecto Je je, Tarjetas del Bienestar y Despensas del DIF.",
+                    "Coloca la Cabecita de algodón que suelta Charlie Kirk sobre la Estatua de AMLO frente al Palacio Nacional.",
+                    "Cabecita de algodón en Estatua de AMLO",
+                    () -> new ItemStack(ModItem.CABECITA_DE_ALGODON),
+                    () -> ModEntities.AMLO,
+                    12.5F, 42.0F, 1.05F, false,
+                    "entity_amlo",
                     NodeFrameKind.MINI_BOSS,
                     140, -56
+            ),
+            new ProgressionNode(
+                    9, "V",
+                    DungeonStage.CISTERNA,
+                    "entity_nina_fubolita",
+                    true, "entity_nina_fubolita", 4, 40,
+                    "La Niña Futbolista",
+                    "La Niña Futbolista (Mini-Jefe, Cancha)",
+                    "Mini-jefe de la superficie de La Cisterna. Aparece una sola vez al colocar en la cancha el balón que suelta Claudia; patea balones de poco daño y al caer revela la compuerta azul.",
+                    "Llega al bosque de La Cisterna tras derrotar a Claudia Sheinbaum y coloca el Balón de Fútbol sobre el césped de la cancha.",
+                    "Colocar Balón de Fútbol en la cancha",
+                    () -> new ItemStack(ModItem.SOCCER_BALL),
+                    () -> ModEntities.NINA_FUBOLITA,
+                    12.5F, 42.0F, 1.0F, false,
+                    "entity_nina_fubolita",
+                    NodeFrameKind.MINI_BOSS,
+                    275, 72
             )
     );
 
@@ -388,6 +405,13 @@ public class DungeonProgressionScreen extends Screen {
     @Override
     public boolean shouldPause() {
         return true;
+    }
+
+    @Override
+    public void removed() {
+        com.mojang.blaze3d.systems.RenderSystem.disableScissor();
+        com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        super.removed();
     }
 
     @Override
@@ -580,112 +604,113 @@ public class DungeonProgressionScreen extends Screen {
         int innerH = mapViewH - 8;
 
         context.enableScissor(innerX, innerY, innerX + innerW, innerY + innerH);
+        try {
+            float originX = innerX + innerW / 2.0F + panX;
+            float originY = innerY + innerH / 2.0F + panY;
 
-        float originX = innerX + innerW / 2.0F + panX;
-        float originY = innerY + innerH / 2.0F + panY;
+            // 1. Cuadrícula cartográfica sutil que se mueve con el arrastre del mapa
+            drawCartographicGrid(context, innerX, innerY, innerW, innerH, originX, originY);
 
-        // 1. Cuadrícula cartográfica sutil que se mueve con el arrastre del mapa
-        drawCartographicGrid(context, innerX, innerY, innerW, innerH, originX, originY);
+            // 2. Rosa de los vientos decorativa en la esquina del pergamino
+            drawCompassWatermark(context, innerX + 26, innerY + innerH - 28);
 
-        // 2. Rosa de los vientos decorativa en la esquina del pergamino
-        drawCompassWatermark(context, innerX + 26, innerY + innerH - 28);
+            // 3. Líneas conectoras ortogonales y verticales (incluyendo ramas de Subjefes)
+            for (int i = 0; i < NODES.size(); i++) {
+                ProgressionNode to = NODES.get(i);
+                if (to.connectFromIndex() < 0 || to.connectFromIndex() >= NODES.size()) {
+                    continue;
+                }
+                ProgressionNode from = NODES.get(to.connectFromIndex());
+                int x1 = Math.round(originX + from.mapX() * zoom);
+                int y1 = Math.round(originY + from.mapY() * zoom);
+                int x2 = Math.round(originX + to.mapX() * zoom);
+                int y2 = Math.round(originY + to.mapY() * zoom);
 
-        // 3. Líneas conectoras ortogonales y verticales (incluyendo ramas de Subjefes)
-        for (int i = 0; i < NODES.size(); i++) {
-            ProgressionNode to = NODES.get(i);
-            if (to.connectFromIndex() < 0 || to.connectFromIndex() >= NODES.size()) {
-                continue;
+                NodeVisualState fromState = getNodeState(from);
+                NodeVisualState toState = getNodeState(to);
+                boolean lit = to.isMiniBoss()
+                        ? (toState == NodeVisualState.COMPLETED || fromState == NodeVisualState.COMPLETED)
+                        : (fromState == NodeVisualState.COMPLETED);
+                boolean futureDash = (toState == NodeVisualState.FUTURE_DEV)
+                        || (to.isMiniBoss() && to.bossEntitySupplier() == null && toState == NodeVisualState.LOCKED_SPOILER);
+                drawAdvancementConnection(context, x1, y1, x2, y2, lit, futureDash);
             }
-            ProgressionNode from = NODES.get(to.connectFromIndex());
-            int x1 = Math.round(originX + from.mapX() * zoom);
-            int y1 = Math.round(originY + from.mapY() * zoom);
-            int x2 = Math.round(originX + to.mapX() * zoom);
-            int y2 = Math.round(originY + to.mapY() * zoom);
 
-            NodeVisualState fromState = getNodeState(from);
-            NodeVisualState toState = getNodeState(to);
-            boolean lit = to.isMiniBoss()
-                    ? (toState == NodeVisualState.COMPLETED || fromState == NodeVisualState.COMPLETED)
-                    : (fromState == NodeVisualState.COMPLETED);
-            boolean futureDash = (toState == NodeVisualState.FUTURE_DEV)
-                    || (to.isMiniBoss() && to.bossEntitySupplier() == null && toState == NodeVisualState.LOCKED_SPOILER);
-            drawAdvancementConnection(context, x1, y1, x2, y2, lit, futureDash);
+            // 4. Nodos de cada Dungeon y Subjefe con retratos/siluetas 3D
+            boolean mouseInsideMap = isOver(mouseX, mouseY, innerX, innerY, innerW, innerH);
+
+            for (int i = 0; i < NODES.size(); i++) {
+                ProgressionNode node = NODES.get(i);
+                int minSize = node.isMiniBoss() ? 28 : 38;
+                int scaledSize = Math.max(minSize, Math.round(node.baseSize() * zoom));
+                int cx = Math.round(originX + node.mapX() * zoom);
+                int cy = Math.round(originY + node.mapY() * zoom);
+                int nx = cx - scaledSize / 2;
+                int ny = cy - scaledSize / 2;
+
+                if (nx + scaledSize < innerX - 20 || nx > innerX + innerW + 20
+                        || ny + scaledSize < innerY - 20 || ny > innerY + innerH + 20) {
+                    continue;
+                }
+
+                NodeVisualState state = getNodeState(node);
+                boolean selected = (i == selectedNodeIndex);
+                boolean hovered = mouseInsideMap && isOver(mouseX, mouseY, nx, ny, scaledSize, scaledSize);
+                if (hovered) {
+                    this.hoveredNodeIndex = i;
+                    buildNodeHoverTooltip(node, state);
+                }
+
+                EncyclopediaTheme.drawAdvancementNodeFrame(
+                        context, nx, ny, scaledSize,
+                        node.frameKind(), state, hovered, selected, animTimeSec
+                );
+
+                // Contenido interior del nodo: Modelo 3D a color, Silueta 3D oscura o Emblema Misterioso
+                renderNodePortraitContent(context, node, state, nx, ny, scaledSize, innerX, innerY, innerX + innerW, innerY + innerH);
+
+                // Sello de número romano arriba del nodo
+                String stepTag = (node.isMiniBoss() ? "Subjefe " : "Etapa ") + node.romanStep();
+                EncyclopediaTheme.drawCenteredScaledText(
+                        context, this.textRenderer, stepTag,
+                        cx, ny - 10, node.isMiniBoss() ? 0.72F : 0.78F, EncyclopediaTheme.INK_MUTED, false
+                );
+
+                // Etiqueta debajo del nodo: solo ocultamos las etapas futuras aún en desarrollo
+                String displayTitle = node.stage() != null
+                        ? node.revealedTitle()
+                        : "???";
+                float titleScale = node.isMiniBoss() ? 0.74F : 0.82F;
+                int pillW = Math.round(this.textRenderer.getWidth(displayTitle) * titleScale) + 10;
+                int pillX = cx - pillW / 2;
+                int pillY = ny + scaledSize + 5;
+                int pillBg = selected ? EncyclopediaTheme.WOOD_DARK : (node.isMiniBoss() ? 0xDDEEE1D2 : 0xDDF3E6CA);
+                int pillBorder = selected ? EncyclopediaTheme.GOLD_MAIN : (node.isMiniBoss() ? 0xFF8C4962 : EncyclopediaTheme.PARCHMENT_BORDER);
+                int pillText = selected ? EncyclopediaTheme.GOLD_BRIGHT : EncyclopediaTheme.INK_TITLE;
+                context.fill(pillX, pillY, pillX + pillW, pillY + 12, pillBg);
+                context.drawBorder(pillX, pillY, pillW, 12, pillBorder);
+                EncyclopediaTheme.drawCenteredScaledText(
+                        context, this.textRenderer, displayTitle,
+                        cx, pillY + 2.5F, titleScale, pillText, selected
+                );
+
+                // Insignia de estado en la esquina inferior derecha del marco
+                if (state == NodeVisualState.COMPLETED) {
+                    int bx = nx + scaledSize - 11;
+                    int by = ny + scaledSize - 11;
+                    context.fill(bx, by, bx + 12, by + 12, EncyclopediaTheme.WOOD_OUTER_BORDER);
+                    context.fill(bx + 1, by + 1, bx + 11, by + 11, EncyclopediaTheme.EMERALD_MAIN);
+                    context.fill(bx + 3, by + 6, bx + 4, by + 8, 0xFFFFFFFF);
+                    context.fill(bx + 4, by + 7, bx + 6, by + 9, 0xFFFFFFFF);
+                    context.fill(bx + 6, by + 5, bx + 7, by + 8, 0xFFFFFFFF);
+                    context.fill(bx + 7, by + 3, bx + 9, by + 6, 0xFFFFFFFF);
+                } else if (state == NodeVisualState.LOCKED_SPOILER || state == NodeVisualState.FUTURE_DEV) {
+                    EncyclopediaTheme.drawPixelPadlock(context, nx + scaledSize - 5, ny + scaledSize - 5);
+                }
+            }
+        } finally {
+            context.disableScissor();
         }
-
-        // 4. Nodos de cada Dungeon y Subjefe con retratos/siluetas 3D
-        boolean mouseInsideMap = isOver(mouseX, mouseY, innerX, innerY, innerW, innerH);
-
-        for (int i = 0; i < NODES.size(); i++) {
-            ProgressionNode node = NODES.get(i);
-            int minSize = node.isMiniBoss() ? 28 : 38;
-            int scaledSize = Math.max(minSize, Math.round(node.baseSize() * zoom));
-            int cx = Math.round(originX + node.mapX() * zoom);
-            int cy = Math.round(originY + node.mapY() * zoom);
-            int nx = cx - scaledSize / 2;
-            int ny = cy - scaledSize / 2;
-
-            if (nx + scaledSize < innerX - 20 || nx > innerX + innerW + 20
-                    || ny + scaledSize < innerY - 20 || ny > innerY + innerH + 20) {
-                continue;
-            }
-
-            NodeVisualState state = getNodeState(node);
-            boolean selected = (i == selectedNodeIndex);
-            boolean hovered = mouseInsideMap && isOver(mouseX, mouseY, nx, ny, scaledSize, scaledSize);
-            if (hovered) {
-                this.hoveredNodeIndex = i;
-                buildNodeHoverTooltip(node, state);
-            }
-
-            EncyclopediaTheme.drawAdvancementNodeFrame(
-                    context, nx, ny, scaledSize,
-                    node.frameKind(), state, hovered, selected, animTimeSec
-            );
-
-            // Contenido interior del nodo: Modelo 3D a color, Silueta 3D oscura o Emblema Misterioso
-            renderNodePortraitContent(context, node, state, nx, ny, scaledSize, innerX, innerY, innerX + innerW, innerY + innerH);
-
-            // Sello de número romano arriba del nodo
-            String stepTag = (node.isMiniBoss() ? "Subjefe " : "Etapa ") + node.romanStep();
-            EncyclopediaTheme.drawCenteredScaledText(
-                    context, this.textRenderer, stepTag,
-                    cx, ny - 10, node.isMiniBoss() ? 0.72F : 0.78F, EncyclopediaTheme.INK_MUTED, false
-            );
-
-            // Etiqueta debajo del nodo: solo ocultamos las etapas futuras aún en desarrollo
-            String displayTitle = node.stage() != null
-                    ? node.revealedTitle()
-                    : "???";
-            float titleScale = node.isMiniBoss() ? 0.74F : 0.82F;
-            int pillW = Math.round(this.textRenderer.getWidth(displayTitle) * titleScale) + 10;
-            int pillX = cx - pillW / 2;
-            int pillY = ny + scaledSize + 5;
-            int pillBg = selected ? EncyclopediaTheme.WOOD_DARK : (node.isMiniBoss() ? 0xDDEEE1D2 : 0xDDF3E6CA);
-            int pillBorder = selected ? EncyclopediaTheme.GOLD_MAIN : (node.isMiniBoss() ? 0xFF8C4962 : EncyclopediaTheme.PARCHMENT_BORDER);
-            int pillText = selected ? EncyclopediaTheme.GOLD_BRIGHT : EncyclopediaTheme.INK_TITLE;
-            context.fill(pillX, pillY, pillX + pillW, pillY + 12, pillBg);
-            context.drawBorder(pillX, pillY, pillW, 12, pillBorder);
-            EncyclopediaTheme.drawCenteredScaledText(
-                    context, this.textRenderer, displayTitle,
-                    cx, pillY + 2.5F, titleScale, pillText, selected
-            );
-
-            // Insignia de estado en la esquina inferior derecha del marco
-            if (state == NodeVisualState.COMPLETED) {
-                int bx = nx + scaledSize - 11;
-                int by = ny + scaledSize - 11;
-                context.fill(bx, by, bx + 12, by + 12, EncyclopediaTheme.WOOD_OUTER_BORDER);
-                context.fill(bx + 1, by + 1, bx + 11, by + 11, EncyclopediaTheme.EMERALD_MAIN);
-                context.fill(bx + 3, by + 6, bx + 4, by + 8, 0xFFFFFFFF);
-                context.fill(bx + 4, by + 7, bx + 6, by + 9, 0xFFFFFFFF);
-                context.fill(bx + 6, by + 5, bx + 7, by + 8, 0xFFFFFFFF);
-                context.fill(bx + 7, by + 3, bx + 9, by + 6, 0xFFFFFFFF);
-            } else if (state == NodeVisualState.LOCKED_SPOILER || state == NodeVisualState.FUTURE_DEV) {
-                EncyclopediaTheme.drawPixelPadlock(context, nx + scaledSize - 5, ny + scaledSize - 5);
-            }
-        }
-
-        context.disableScissor();
 
         // Cinta informativa flotante en la esquina superior izquierda del mapa
         context.fill(innerX + 6, innerY + 6, innerX + 206, innerY + 20, 0xDD382214);
@@ -852,13 +877,16 @@ public class DungeonProgressionScreen extends Screen {
 
         // Si el jefe aún no existe en código (Palacio Nacional o futuras dungeons), dibujar emblema de silueta misteriosa
         context.enableScissor(scL, scT, scR, scB);
-        EncyclopediaTheme.drawMysteryBossEmblem(
-                context, this.textRenderer,
-                nx + size / 2, ny + size / 2 + 1,
-                (size / (float) NODE_BASE_SIZE) * 1.10F,
-                node.twinMysteryBosses() && node.stage() != null
-        );
-        context.disableScissor();
+        try {
+            EncyclopediaTheme.drawMysteryBossEmblem(
+                    context, this.textRenderer,
+                    nx + size / 2, ny + size / 2 + 1,
+                    (size / (float) NODE_BASE_SIZE) * 1.10F,
+                    node.twinMysteryBosses() && node.stage() != null
+            );
+        } finally {
+            context.disableScissor();
+        }
     }
 
     private void renderInspectionPage(DrawContext context, int mouseX, int mouseY) {
@@ -882,123 +910,122 @@ public class DungeonProgressionScreen extends Screen {
         int viewBottom = this.guideBtnY - 6;
         int viewH = Math.max(40, viewBottom - viewTop);
 
-        context.enableScissor(detailX + 4, viewTop, detailX + detailW - 4, viewBottom);
-
         int y = viewTop - detailScroll;
+        context.enableScissor(detailX + 4, viewTop, detailX + detailW - 4, viewBottom);
+        try {
+            // 1. Cinta de Etapa / Subjefe y Título
+            String headerTag = node.isMiniBoss()
+                    ? "SUBJEFE · ETAPA " + node.romanStep()
+                    : "ETAPA " + node.romanStep() + " DE PROGRESIÓN";
+            EncyclopediaTheme.drawScaledText(
+                    context, this.textRenderer,
+                    headerTag,
+                    x, y, 0.80F, node.isMiniBoss() ? 0xFF8C365C : EncyclopediaTheme.INK_MUTED, false
+            );
+            y += 11;
 
-        // 1. Cinta de Etapa / Subjefe y Título
-        String headerTag = node.isMiniBoss()
-                ? "SUBJEFE · ETAPA " + node.romanStep()
-                : "ETAPA " + node.romanStep() + " DE PROGRESIÓN";
-        EncyclopediaTheme.drawScaledText(
-                context, this.textRenderer,
-                headerTag,
-                x, y, 0.80F, node.isMiniBoss() ? 0xFF8C365C : EncyclopediaTheme.INK_MUTED, false
-        );
-        y += 11;
+            String titleStr = stageKnown ? node.revealedTitle() : "???";
+            context.drawText(this.textRenderer, titleStr, x, y, EncyclopediaTheme.INK_TITLE, false);
+            y += 13;
 
-        String titleStr = stageKnown ? node.revealedTitle() : "???";
-        context.drawText(this.textRenderer, titleStr, x, y, EncyclopediaTheme.INK_TITLE, false);
-        y += 13;
+            // 2. Sello de Estado Global
+            y = drawGlobalStatusBanner(context, state, x, y, w);
+            y += 8;
 
-        // 2. Sello de Estado Global
-        y = drawGlobalStatusBanner(context, state, x, y, w);
-        y += 8;
+            // 3. Escenario de Retrato / Silueta 3D del Jefe
+            int stageH = MathHelper.clamp((int) (detailH * 0.28F), 82, 118);
+            if (bossDiscovered) {
+                this.stageBoxX = x;
+                this.stageBoxY = Math.max(y, viewTop);
+                this.stageBoxW = w;
+                this.stageBoxH = Math.max(0, Math.min(y + stageH, viewBottom) - this.stageBoxY);
+                int alcBorder = state == NodeVisualState.COMPLETED
+                        ? EncyclopediaTheme.GOLD_MAIN
+                        : (node.isMiniBoss() ? 0xFF9C3D6B : EncyclopediaTheme.SCARLET_MAIN);
+                EncyclopediaTheme.drawDarkShowcaseAlcove(context, x, y, w, stageH, alcBorder);
+            } else {
+                this.stageBoxW = 0;
+                context.fill(x, y, x + w, y + stageH, EncyclopediaTheme.WOOD_OUTER_BORDER);
+                context.fillGradient(x + 2, y + 2, x + w - 2, y + stageH - 2, 0xFFD4BE98, 0xFFB0966E);
+                context.drawBorder(x + 1, y + 1, w - 2, stageH - 2, EncyclopediaTheme.PARCHMENT_SHADOW);
+            }
 
-        // 3. Escenario de Retrato / Silueta 3D del Jefe
-        int stageH = MathHelper.clamp((int) (detailH * 0.28F), 82, 118);
-        if (bossDiscovered) {
-            this.stageBoxX = x;
-            this.stageBoxY = Math.max(y, viewTop);
-            this.stageBoxW = w;
-            this.stageBoxH = Math.max(0, Math.min(y + stageH, viewBottom) - this.stageBoxY);
-            int alcBorder = state == NodeVisualState.COMPLETED
-                    ? EncyclopediaTheme.GOLD_MAIN
-                    : (node.isMiniBoss() ? 0xFF9C3D6B : EncyclopediaTheme.SCARLET_MAIN);
-            EncyclopediaTheme.drawDarkShowcaseAlcove(context, x, y, w, stageH, alcBorder);
-        } else {
-            this.stageBoxW = 0;
-            context.fill(x, y, x + w, y + stageH, EncyclopediaTheme.WOOD_OUTER_BORDER);
-            context.fillGradient(x + 2, y + 2, x + w - 2, y + stageH - 2, 0xFFD4BE98, 0xFFB0966E);
-            context.drawBorder(x + 1, y + 1, w - 2, stageH - 2, EncyclopediaTheme.PARCHMENT_SHADOW);
-        }
-
-        if (node.bossEntitySupplier() != null && client != null && client.world != null) {
-            LivingEntity entity = getOrCreatePreviewEntity(node.bossEntitySupplier().get());
-            if (entity != null) {
+            if (node.bossEntitySupplier() != null && client != null && client.world != null) {
+                LivingEntity entity = getOrCreatePreviewEntity(node.bossEntitySupplier().get());
+                if (entity != null) {
+                    int clipT = Math.max(viewTop, y + 3);
+                    int clipB = Math.min(viewBottom, y + stageH - 3);
+                    if (clipB > clipT) {
+                        float sc = node.showcaseEntityScale() * (stageH / 122.0F);
+                        EncyclopediaTheme.renderEntityViewport(
+                                context,
+                                x + 3, clipT, x + w - 3, clipB,
+                                x + w / 2.0F, y + stageH / 2.0F + 4.0F,
+                                sc,
+                                new Vector3f(0.0F, node.entityOffsetY(), 0.0F),
+                                bossDiscovered ? previewYawDeg : 22.0F,
+                                bossDiscovered ? previewPitchDeg : 8.0F,
+                                entity,
+                                !bossDiscovered
+                        );
+                    }
+                }
+            } else {
                 int clipT = Math.max(viewTop, y + 3);
                 int clipB = Math.min(viewBottom, y + stageH - 3);
                 if (clipB > clipT) {
-                    float sc = node.showcaseEntityScale() * (stageH / 122.0F);
-                    EncyclopediaTheme.renderEntityViewport(
-                            context,
-                            x + 3, clipT, x + w - 3, clipB,
-                            x + w / 2.0F, y + stageH / 2.0F + 4.0F,
-                            sc,
-                            new Vector3f(0.0F, node.entityOffsetY(), 0.0F),
-                            bossDiscovered ? previewYawDeg : 22.0F,
-                            bossDiscovered ? previewPitchDeg : 8.0F,
-                            entity,
-                            !bossDiscovered
-                    );
+                    context.enableScissor(x + 3, clipT, x + w - 3, clipB);
+                    try {
+                        EncyclopediaTheme.drawMysteryBossEmblem(
+                                context, this.textRenderer,
+                                x + w / 2, y + stageH / 2 + 2,
+                                2.10F,
+                                stageKnown && node.twinMysteryBosses()
+                        );
+                    } finally {
+                        context.disableScissor();
+                    }
                 }
             }
-        } else {
-            int clipT = Math.max(viewTop, y + 3);
-            int clipB = Math.min(viewBottom, y + stageH - 3);
-            if (clipB > clipT) {
-                context.enableScissor(x + 3, clipT, x + w - 3, clipB);
-                EncyclopediaTheme.drawMysteryBossEmblem(
-                        context, this.textRenderer,
-                        x + w / 2, y + stageH / 2 + 2,
-                        2.10F,
-                        stageKnown && node.twinMysteryBosses()
-                );
-                context.disableScissor();
-                // Restaurar el recorte general de la página derecha
-                context.enableScissor(detailX + 4, viewTop, detailX + detailW - 4, viewBottom);
-            }
+
+            String stageCaption = !stageKnown
+                    ? "Etapa futura en desarrollo"
+                    : (!bossDiscovered
+                            ? (node.bossEntitySupplier() != null ? "Silueta en misterio · Recibe misión o usa la Lupa" : "Jefes por revelar")
+                            : "Arrastra para rotar al jefe");
+            EncyclopediaTheme.drawScaledText(
+                    context, this.textRenderer, stageCaption,
+                    x + 6, y + 5, 0.78F,
+                    bossDiscovered ? EncyclopediaTheme.CREAM_SECONDARY : EncyclopediaTheme.INK_TITLE, false
+            );
+
+            y += stageH + 8;
+
+            // 4. Tarjeta de Jefe / Subjefe de la Dungeon
+            String bossRowTitle = node.isMiniBoss() ? "SUBJEFE / MINI-JEFE" : "JEFE DE LA DUNGEON";
+            String bossValue = !stageKnown
+                    ? "???"
+                    : (bossDiscovered
+                            ? node.revealedBossLabel()
+                            : "??? (Habla con un NPC o usa la Lupa)");
+            y = drawInfoRowCard(context, bossRowTitle, bossValue, x, y, w,
+                    bossDiscovered ? EncyclopediaTheme.INK_SCARLET : EncyclopediaTheme.INK_MUTED);
+            y += 6;
+
+            // 5. Descripción breve del lugar / jefe
+            y = drawInfoRowCard(context, "DESCRIPCIÓN", node.shortDescription(), x, y, w, EncyclopediaTheme.INK_BODY);
+            y += 6;
+
+            // 6. Cómo llegar
+            y = drawInfoRowCard(context, "CÓMO LLEGAR", node.howToReach(), x, y, w, EncyclopediaTheme.INK_BODY);
+            y += 6;
+
+            // 7. Tarjeta de Llave de Invocación
+            y = drawSummonKeyCard(context, node, stageKnown, x, y, w, mouseX, mouseY);
+            y += 6;
+        } finally {
+            context.disableScissor();
         }
-
-        String stageCaption = !stageKnown
-                ? "Etapa futura en desarrollo"
-                : (!bossDiscovered
-                        ? (node.bossEntitySupplier() != null ? "Silueta en misterio · Recibe misión o usa la Lupa" : "Jefes por revelar")
-                        : "Arrastra para rotar al jefe");
-        EncyclopediaTheme.drawScaledText(
-                context, this.textRenderer, stageCaption,
-                x + 6, y + 5, 0.78F,
-                bossDiscovered ? EncyclopediaTheme.CREAM_SECONDARY : EncyclopediaTheme.INK_TITLE, false
-        );
-
-        y += stageH + 8;
-
-        // 4. Tarjeta de Jefe / Subjefe de la Dungeon
-        String bossRowTitle = node.isMiniBoss() ? "SUBJEFE / MINI-JEFE" : "JEFE DE LA DUNGEON";
-        String bossValue = !stageKnown
-                ? "???"
-                : (bossDiscovered
-                        ? node.revealedBossLabel()
-                        : (node.stage() == DungeonStage.PALACIO_NACIONAL
-                                ? (node.isMiniBoss() ? "Mini-Jefe del Zócalo: ???" : "Mini-Jefe: ??? · Boss Final: ???")
-                                : "??? (Habla con un NPC o usa la Lupa)"));
-        y = drawInfoRowCard(context, bossRowTitle, bossValue, x, y, w,
-                bossDiscovered ? EncyclopediaTheme.INK_SCARLET : EncyclopediaTheme.INK_MUTED);
-        y += 6;
-
-        // 5. Descripción breve del lugar / jefe
-        y = drawInfoRowCard(context, "DESCRIPCIÓN", node.shortDescription(), x, y, w, EncyclopediaTheme.INK_BODY);
-        y += 6;
-
-        // 6. Cómo llegar
-        y = drawInfoRowCard(context, "CÓMO LLEGAR", node.howToReach(), x, y, w, EncyclopediaTheme.INK_BODY);
-        y += 6;
-
-        // 7. Tarjeta de Llave de Invocación
-        y = drawSummonKeyCard(context, node, stageKnown, x, y, w, mouseX, mouseY);
-        y += 6;
-
-        context.disableScissor();
 
         int totalContentH = (y + detailScroll) - viewTop + 4;
         this.detailMaxScroll = Math.max(0, totalContentH - viewH);

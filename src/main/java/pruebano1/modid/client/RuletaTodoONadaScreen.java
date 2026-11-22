@@ -250,7 +250,7 @@ public class RuletaTodoONadaScreen extends Screen {
         } else {
             for (int i = 0; i < Math.min(4, state.pvpEntries().size()); i++) {
                 RuletaOpenPayload.PotEntry e = state.pvpEntries().get(i);
-                String row = "• " + e.playerName() + " (" + e.amount() + ")";
+                String row = "- " + e.playerName() + " (" + e.amount() + ")";
                 context.drawTextWithShadow(textRenderer, row, x + 6 + (i / 2) * (w / 2), ly + (i % 2) * 12, EncyclopediaTheme.CREAM_PRIMARY);
             }
         }

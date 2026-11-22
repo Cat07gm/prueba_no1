@@ -1,10 +1,14 @@
 package pruebano1.modid.world;
 
 import net.minecraft.block.*;
+import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.block.enums.BedPart;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.block.enums.SlabType;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.FluidTags;
@@ -13,6 +17,7 @@ import net.minecraft.structure.StructureContext;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
@@ -23,7 +28,11 @@ import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.noise.NoiseConfig;
 import pruebano1.modid.ModBlocks;
+import pruebano1.modid.ModItem;
 import pruebano1.modid.block.PodcastCassetteBlock;
+import pruebano1.modid.block.PodcastMicrophoneBlock;
+import pruebano1.modid.entity.CasaJoseTorresMobEntity;
+import pruebano1.modid.entity.ModEntities;
 
 /**
  * Generador colosal (420x420 bloques, casi del tamaño de Isla Penstein) de la segunda gran Dungeon:
@@ -138,7 +147,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
         buildEstateGroundsAndFrontDriveway(world, chunkBox, centerX, baseY, centerZ);
 
         // 3. Patio trasero (Foto 2): porche techado con asador de piedra, piscina curva con jacuzzi y Cassete de Podcast
-        buildBackyardPoolAndPodcastAltar(world, chunkBox, centerX, baseY, centerZ);
+        buildBackyardPoolAndPodcastAltar(world, chunkBox, centerX, baseY, centerZ, random);
 
         // 4. Casco arquitectónico de La Casa de José Torres (2 pisos en estuco crema, ventanales arqueados, chimenea y techos)
         buildMansionShellAndRoofs(world, chunkBox, centerX, baseY, centerZ);
@@ -152,8 +161,9 @@ public class CasaJoseTorresPiece extends StructurePiece {
         // 7. Pinos gigantes del patio trasero (Foto 2) y cipreses esbeltos frontales (Foto 1)
         buildEstateTrees(world, chunkBox, centerX, baseY, centerZ);
 
-        // 8. Aplicar cualquier modificación personalizada guardada con "/casajosetorres guardar"
+        // 8. Habitantes iniciales de La Casa de José Torres y cambios personalizados guardados
         if (!useTreeBlockerPlaceholder) {
+            spawnEstateInhabitants(world, chunkBox, centerX, baseY, centerZ, random);
             CasaJoseTorresCustomEdits.applyCustomChunkIfPresent(world, chunkBox, centerX, baseY, centerZ);
         }
     }
@@ -801,7 +811,8 @@ public class CasaJoseTorresPiece extends StructurePiece {
             BlockBox chunkBox,
             int centerX,
             int baseY,
-            int centerZ
+            int centerZ,
+            Random random
     ) {
         BlockState smoothStone = Blocks.SMOOTH_STONE.getDefaultState();
         BlockState polishedAndesite = Blocks.POLISHED_ANDESITE.getDefaultState();
@@ -832,6 +843,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
         fillBox(world, chunkBox, centerX - 32, baseY + 2, centerZ - 43, centerX - 20, baseY + 2, centerZ - 40,
                 Blocks.SMOOTH_STONE_SLAB.getDefaultState());
         setBlock(world, chunkBox, centerX - 30, baseY + 1, centerZ - 41, Blocks.BARREL.getDefaultState().with(BarrelBlock.FACING, Direction.SOUTH));
+        stockMangoBarrel(world, chunkBox, new BlockPos(centerX - 30, baseY + 1, centerZ - 41), random);
         setBlock(world, chunkBox, centerX - 28, baseY + 1, centerZ - 41, Blocks.SMOKER.getDefaultState().with(SmokerBlock.FACING, Direction.SOUTH));
         setBlock(world, chunkBox, centerX - 26, baseY + 1, centerZ - 41, Blocks.CAMPFIRE.getDefaultState());
         setBlock(world, chunkBox, centerX - 26, baseY + 2, centerZ - 41, Blocks.AIR.getDefaultState());
@@ -1714,6 +1726,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
         setBlock(world, chunkBox, centerX - 26, baseY + 2, centerZ + 22, Blocks.CAKE.getDefaultState());
         setBlock(world, chunkBox, centerX - 24, baseY + 2, centerZ + 22, Blocks.DECORATED_POT.getDefaultState());
         setBlock(world, chunkBox, centerX - 22, baseY + 1, centerZ + 22, Blocks.BARREL.getDefaultState().with(BarrelBlock.FACING, Direction.NORTH));
+        stockMangoBarrel(world, chunkBox, new BlockPos(centerX - 22, baseY + 1, centerZ + 22), random);
         setBlock(world, chunkBox, centerX - 25, baseY + 8, centerZ + 9, lanternHang);
 
         // =====================================================================
@@ -1721,12 +1734,14 @@ public class CasaJoseTorresPiece extends StructurePiece {
         // =====================================================================
         fillBox(world, chunkBox, centerX - 43, baseY + 2, centerZ - 27, centerX - 43, baseY + 6, centerZ - 13, Blocks.GRAY_WOOL.getDefaultState());
         fillBox(world, chunkBox, centerX - 32, baseY + 2, centerZ - 27, centerX - 32, baseY + 6, centerZ - 13, Blocks.BLACK_WOOL.getDefaultState());
-        // Mesa de podcast central con 4 micrófonos, atril y sillas
+        // Mesa de podcast central con 4 micrófonos de podcast decorativos, atril y sillas
         fillBox(world, chunkBox, centerX - 40, baseY + 1, centerZ - 22, centerX - 35, baseY + 1, centerZ - 17, darkOakPlanks);
-        setBlock(world, chunkBox, centerX - 39, baseY + 2, centerZ - 21, Blocks.END_ROD.getDefaultState());
-        setBlock(world, chunkBox, centerX - 36, baseY + 2, centerZ - 21, Blocks.END_ROD.getDefaultState());
-        setBlock(world, chunkBox, centerX - 39, baseY + 2, centerZ - 18, Blocks.END_ROD.getDefaultState());
-        setBlock(world, chunkBox, centerX - 36, baseY + 2, centerZ - 18, Blocks.END_ROD.getDefaultState());
+        BlockState micNorth = ModBlocks.PODCAST_MICROPHONE.getDefaultState().with(PodcastMicrophoneBlock.FACING, Direction.NORTH);
+        BlockState micSouth = ModBlocks.PODCAST_MICROPHONE.getDefaultState().with(PodcastMicrophoneBlock.FACING, Direction.SOUTH);
+        setBlock(world, chunkBox, centerX - 39, baseY + 2, centerZ - 21, micNorth);
+        setBlock(world, chunkBox, centerX - 36, baseY + 2, centerZ - 21, micNorth);
+        setBlock(world, chunkBox, centerX - 39, baseY + 2, centerZ - 18, micSouth);
+        setBlock(world, chunkBox, centerX - 36, baseY + 2, centerZ - 18, micSouth);
         setBlock(world, chunkBox, centerX - 38, baseY + 2, centerZ - 19, Blocks.LOOM.getDefaultState());
         setBlock(world, chunkBox, centerX - 37, baseY + 2, centerZ - 19, Blocks.DAYLIGHT_DETECTOR.getDefaultState());
         for (int px : new int[]{-39, -36}) {
@@ -1835,6 +1850,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
         fillBox(world, chunkBox, centerX + 33, baseY + 1, centerZ - 30, centerX + 35, baseY + 3, centerZ - 29, Blocks.WHITE_CONCRETE.getDefaultState());
         setBlock(world, chunkBox, centerX + 34, baseY + 2, centerZ - 29, Blocks.PACKED_ICE.getDefaultState());
         setBlock(world, chunkBox, centerX + 21, baseY + 1, centerZ - 29, Blocks.BARREL.getDefaultState().with(BarrelBlock.FACING, Direction.SOUTH));
+        stockMangoBarrel(world, chunkBox, new BlockPos(centerX + 21, baseY + 1, centerZ - 29), random);
         placeChandelier(world, chunkBox, centerX + 27, baseY + 8, centerZ - 20, 2, Blocks.IRON_BARS.getDefaultState(), lanternHang);
 
         // =====================================================================
@@ -1893,6 +1909,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
         setBlock(world, chunkBox, centerX + 54, baseY + 2, centerZ - 20, Blocks.GREEN_CANDLE.getDefaultState().with(CandleBlock.CANDLES, 3).with(CandleBlock.LIT, false));
         setBlock(world, chunkBox, centerX + 57, baseY + 2, centerZ - 20, lanternStand);
         fillBox(world, chunkBox, centerX + 51, baseY + 1, centerZ - 26, centerX + 58, baseY + 3, centerZ - 26, Blocks.BARREL.getDefaultState().with(BarrelBlock.FACING, Direction.SOUTH));
+        stockMangoBarrel(world, chunkBox, new BlockPos(centerX + 52, baseY + 1, centerZ - 26), random);
         setBlock(world, chunkBox, centerX + 61, baseY + 1, centerZ - 26, Blocks.POTTED_AZALEA_BUSH.getDefaultState());
         setBlock(world, chunkBox, centerX + 55, baseY + 8, centerZ - 15, lanternHang);
 
@@ -3036,5 +3053,89 @@ public class CasaJoseTorresPiece extends StructurePiece {
                 || st.isIn(BlockTags.LEAVES)
                 || isSimpleFoliage(st)
                 || isClutterGroundPlant(st);
+    }
+
+    private static void stockMangoBarrel(
+            StructureWorldAccess world,
+            BlockBox chunkBox,
+            BlockPos pos,
+            Random random
+    ) {
+        if (!chunkBox.contains(pos)) {
+            return;
+        }
+        if (world.getBlockEntity(pos) instanceof LootableContainerBlockEntity container) {
+            boolean alreadyHasMango = false;
+            for (int i = 0; i < container.size(); i++) {
+                if (container.getStack(i).isOf(ModItem.MANGO)) {
+                    alreadyHasMango = true;
+                    break;
+                }
+            }
+            if (!alreadyHasMango && container.size() >= 18) {
+                container.setStack(13, new ItemStack(ModItem.MANGO, 3 + random.nextInt(4)));
+                if (random.nextBoolean()) {
+                    container.setStack(11, new ItemStack(ModItem.MANGO, 1 + random.nextInt(2)));
+                }
+            }
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void spawnEstateInhabitants(
+            StructureWorldAccess world,
+            BlockBox chunkBox,
+            int centerX,
+            int baseY,
+            int centerZ,
+            Random random
+    ) {
+        ServerWorld serverWorld = world.toServerWorld();
+        if (serverWorld == null) {
+            return;
+        }
+
+        record PatrolDef(int dx, int dyOffset, int dz, EntityType<CasaJoseTorresMobEntity> type) {}
+
+        PatrolDef[] spots = new PatrolDef[]{
+                new PatrolDef(-37, 1, -19, ModEntities.GUSGRI),       // Estudio de Podcast
+                new PatrolDef(-34, 1, -80, ModEntities.GRUPO_FIRME),  // Deck Oeste de Piscina
+                new PatrolDef(34, 1, -85, ModEntities.CARLITA),       // Deck Este de Piscina
+                new PatrolDef(-12, 1, -38, ModEntities.TIA_KARI),     // Porche Trasero / BBQ
+                new PatrolDef(26, 1, -20, ModEntities.TIA_KARI),      // Cocina Gourmet
+                new PatrolDef(25, 1, 10, ModEntities.CARLITA),        // Gran Comedor
+                new PatrolDef(0, 1, 12, ModEntities.GUSGRI),          // Gran Vestíbulo
+                new PatrolDef(54, 1, -15, ModEntities.GRUPO_FIRME),   // Bar VIP Este
+                new PatrolDef(-35, 10, 10, ModEntities.CARLITA),      // Segundo Piso Ala Oeste
+                new PatrolDef(35, 10, -18, ModEntities.GUSGRI),       // Segundo Piso Ala Este
+                new PatrolDef(-10, 1, 40, ModEntities.TIA_KARI),      // Explanada Sur Izquierda
+                new PatrolDef(10, 1, 40, ModEntities.GRUPO_FIRME),    // Explanada Sur Derecha
+                new PatrolDef(-10, 1, 88, ModEntities.CARLITA),       // Calzada Frontal Oeste
+                new PatrolDef(10, 1, 115, ModEntities.GUSGRI),        // Calzada Frontal Entrada
+                new PatrolDef(96, 2, -44, ModEntities.GRUPO_FIRME),   // Glorieta / Gazebo Este
+                new PatrolDef(-98, 1, -48, ModEntities.TIA_KARI)      // Cancha de Básquetbol Oeste
+        };
+
+        for (PatrolDef spot : spots) {
+            BlockPos spawnPos = new BlockPos(centerX + spot.dx(), baseY + spot.dyOffset(), centerZ + spot.dz());
+            if (!chunkBox.contains(spawnPos)) {
+                continue;
+            }
+            if (!world.getEntitiesByClass(CasaJoseTorresMobEntity.class, new Box(spawnPos).expand(6.0D), e -> true).isEmpty()) {
+                continue;
+            }
+            CasaJoseTorresMobEntity mob = spot.type().create(serverWorld, SpawnReason.STRUCTURE);
+            if (mob != null) {
+                mob.refreshPositionAndAngles(
+                        spawnPos.getX() + 0.5D,
+                        spawnPos.getY(),
+                        spawnPos.getZ() + 0.5D,
+                        random.nextFloat() * 360.0F,
+                        0.0F
+                );
+                mob.setPersistent();
+                world.spawnEntityAndPassengers(mob);
+            }
+        }
     }
 }

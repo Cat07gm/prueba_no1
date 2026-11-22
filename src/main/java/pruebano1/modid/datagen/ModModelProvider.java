@@ -4,17 +4,31 @@ import net.fabricmc.fabric.api.client.datagen.v1.provider.FabricModelProvider;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.minecraft.client.data.BlockStateModelGenerator;
 import net.minecraft.client.data.ItemModelGenerator;
+import net.minecraft.client.data.ItemModels;
+import net.minecraft.client.data.Model;
 import net.minecraft.client.data.Models;
+import net.minecraft.client.data.TextureKey;
+import net.minecraft.client.data.TextureMap;
+import net.minecraft.item.Item;
 import net.minecraft.util.Identifier;
 import pruebano1.modid.ModBlocks;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.Prueba_no1;
+
+import java.util.Optional;
 
 /**
  * Generador de Modelos (Blockstates, Modelos de Bloques, Modelos de Ítems y Definiciones de Ítems 1.21.4).
  * Cada registro aquí reemplaza entre 2 y 3 archivos JSON manuales en assets/prueba_no1/.
  */
 public class ModModelProvider extends FabricModelProvider {
+
+    private static final Model HANDHELD_TWO_LAYERS = new Model(
+            Optional.of(Identifier.ofVanilla("item/handheld")),
+            Optional.empty(),
+            TextureKey.LAYER0,
+            TextureKey.LAYER1
+    );
 
     public ModModelProvider(FabricDataOutput output) {
         super(output);
@@ -87,5 +101,28 @@ public class ModModelProvider extends FabricModelProvider {
         itemModelGenerator.register(ModItem.VALENTINA_PRIETA_SPAWN_EGG, Models.GENERATED);
         itemModelGenerator.register(ModItem.JEFRI_PENSTEIN_SPAWN_EGG, Models.GENERATED);
         itemModelGenerator.register(ModItem.TOALLA_KOTEX, Models.GENERATED);
+
+        // Escarlata Jotwils (modelos de dos capas: textura base + capa emisiva *_glow)
+        registerEmissiveTwoLayer(itemModelGenerator, ModItem.FIRE_BALL, Models.GENERATED_TWO_LAYERS);
+        registerEmissiveTwoLayer(itemModelGenerator, ModItem.HEAT_DIAMOND, Models.GENERATED_TWO_LAYERS);
+        registerEmissiveTwoLayer(itemModelGenerator, ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE, Models.GENERATED_TWO_LAYERS);
+        registerEmissiveTwoLayer(itemModelGenerator, ModItem.JOTWILS_SCARLET_SWORD, HANDHELD_TWO_LAYERS);
+        registerEmissiveTwoLayer(itemModelGenerator, ModItem.JOTWILS_SCARLET_PICKAXE, HANDHELD_TWO_LAYERS);
+        registerEmissiveTwoLayer(itemModelGenerator, ModItem.JOTWILS_SCARLET_AXE, HANDHELD_TWO_LAYERS);
+        registerEmissiveTwoLayer(itemModelGenerator, ModItem.JOTWILS_SCARLET_SHOVEL, HANDHELD_TWO_LAYERS);
+        registerEmissiveTwoLayer(itemModelGenerator, ModItem.JOTWILS_SCARLET_HOE, HANDHELD_TWO_LAYERS);
+        registerEmissiveTwoLayer(itemModelGenerator, ModItem.JOTWILS_SCARLET_HELMET, Models.GENERATED_TWO_LAYERS);
+        registerEmissiveTwoLayer(itemModelGenerator, ModItem.JOTWILS_SCARLET_CHESTPLATE, Models.GENERATED_TWO_LAYERS);
+        registerEmissiveTwoLayer(itemModelGenerator, ModItem.JOTWILS_SCARLET_LEGGINGS, Models.GENERATED_TWO_LAYERS);
+        registerEmissiveTwoLayer(itemModelGenerator, ModItem.JOTWILS_SCARLET_BOOTS, Models.GENERATED_TWO_LAYERS);
+    }
+
+    private static void registerEmissiveTwoLayer(ItemModelGenerator generator, Item item, Model model) {
+        Identifier modelId = model.upload(
+                item,
+                TextureMap.layered(TextureMap.getId(item), TextureMap.getSubId(item, "_glow")),
+                generator.modelCollector
+        );
+        generator.output.accept(item, ItemModels.basic(modelId));
     }
 }

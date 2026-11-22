@@ -42,8 +42,14 @@ public class DungeonProgressionState extends PersistentState {
             "entity_pibble",
             "entity_jefri_penstein",
             "entity_jose_torres",
+            "entity_gusgri",
+            "entity_tia_kari",
+            "entity_carlita",
+            "entity_grupo_firme",
             "entity_charlie_kirk",
             "entity_donald_trump",
+            "entity_amlo",
+            "entity_claudia_sheinbaum",
             "entity_white_house_guard_pistol",
             "entity_white_house_guard_rifle",
             "entity_white_house_guard_bazooka",
@@ -54,7 +60,16 @@ public class DungeonProgressionState extends PersistentState {
             "entity_valentina_prieta",
             "entity_tony_fase1",
             "entity_tony_fase2",
-            "entity_tony_fase3"
+            "entity_tony_fase3",
+            "entity_dama_del_abismo",
+            "entity_nina_fubolita",
+            "entity_nina_futbolista",
+            "entity_cisterna_hooded_molotov",
+            "entity_cisterna_hooded_sign",
+            "entity_cisterna_hooded_gas",
+            "entity_cisterna_hooded_bloated",
+            "entity_cisterna_hooded_purple",
+            "entity_betito"
     );
 
     public static final List<String> ALL_DISCOVERABLE_ENTRY_IDS = List.of(
@@ -73,6 +88,18 @@ public class DungeonProgressionState extends PersistentState {
             "scarlet_leggings",
             "scarlet_boots",
             "scarty",
+            "fire_ball",
+            "heat_diamond",
+            "jotwils_upgrade_smithing_template",
+            "jotwils_scarlet_sword",
+            "jotwils_scarlet_pickaxe",
+            "jotwils_scarlet_axe",
+            "jotwils_scarlet_shovel",
+            "jotwils_scarlet_hoe",
+            "jotwils_scarlet_helmet",
+            "jotwils_scarlet_chestplate",
+            "jotwils_scarlet_leggings",
+            "jotwils_scarlet_boots",
             "refined_scarlet_ingot",
             "refined_scarlet_block",
             "refined_scarlet_upgrade_smithing_template",
@@ -98,6 +125,12 @@ public class DungeonProgressionState extends PersistentState {
             "casino_light",
             "casino_chair",
             "banana",
+            "mango",
+            "grupo_firme_hat",
+            "podcast_headphones",
+            "podcast_microphone",
+            "mexico_green_shirt",
+            "mexico_white_shirt",
             "arrest_warrant",
             "gun_permit",
             "jose_torres_accordion",
@@ -116,11 +149,30 @@ public class DungeonProgressionState extends PersistentState {
             "casa_jose_torres",
             "casa_blanca",
             "palacio_nacional",
+            "amlo_statue",
+            "casilla_electoral",
+            "cabecita_de_algodon",
+            "ine",
+            "bienestar_card",
+            "chocolate_del_bienestar",
+            "cisterna",
+            "abyss_scroll",
+            "molotov_cocktail",
+            "abyssal_water_bolt",
+            "betito_vomit",
+            "soccer_ball",
+            "cisterna_hatch",
             "entity_pibble",
             "entity_jefri_penstein",
             "entity_jose_torres",
+            "entity_gusgri",
+            "entity_tia_kari",
+            "entity_carlita",
+            "entity_grupo_firme",
             "entity_charlie_kirk",
             "entity_donald_trump",
+            "entity_amlo",
+            "entity_claudia_sheinbaum",
             "entity_white_house_guard_pistol",
             "entity_white_house_guard_rifle",
             "entity_white_house_guard_bazooka",
@@ -131,7 +183,16 @@ public class DungeonProgressionState extends PersistentState {
             "entity_valentina_prieta",
             "entity_tony_fase1",
             "entity_tony_fase2",
-            "entity_tony_fase3"
+            "entity_tony_fase3",
+            "entity_dama_del_abismo",
+            "entity_nina_fubolita",
+            "entity_nina_futbolista",
+            "entity_cisterna_hooded_molotov",
+            "entity_cisterna_hooded_sign",
+            "entity_cisterna_hooded_gas",
+            "entity_cisterna_hooded_bloated",
+            "entity_cisterna_hooded_purple",
+            "entity_betito"
     );
 
     public static final Set<String> ALL_DISCOVERABLE_ENTRY_SET = Set.copyOf(ALL_DISCOVERABLE_ENTRY_IDS);
@@ -140,7 +201,8 @@ public class DungeonProgressionState extends PersistentState {
         ISLA_PENSTEIN("isla_penstein", "Isla Penstein", "Jefri Penstein"),
         CASA_JOSE_TORRES("casa_jose_torres", "Casa de José Torres", "José Torres"),
         CASA_BLANCA("casa_blanca", "La Casa Blanca", "Charlie Kirk"),
-        PALACIO_NACIONAL("palacio_nacional", "El Palacio Nacional", "Jefe Final del Palacio Nacional");
+        PALACIO_NACIONAL("palacio_nacional", "El Palacio Nacional", "Claudia Sheinbaum"),
+        CISTERNA("cisterna", "La Cisterna", "Debani");
 
         private final String id;
         private final String dungeonDisplayName;
@@ -211,7 +273,8 @@ public class DungeonProgressionState extends PersistentState {
             case ISLA_PENSTEIN -> "entity_jefri_penstein";
             case CASA_JOSE_TORRES -> "entity_jose_torres";
             case CASA_BLANCA -> "entity_charlie_kirk";
-            case PALACIO_NACIONAL -> null;
+            case PALACIO_NACIONAL -> "entity_claudia_sheinbaum";
+            case CISTERNA -> "entity_dama_del_abismo";
         };
     }
 
@@ -229,7 +292,11 @@ public class DungeonProgressionState extends PersistentState {
                     "entity_valentina_prieta"
             );
             case CASA_JOSE_TORRES -> List.of(
-                    "entity_jose_torres"
+                    "entity_jose_torres",
+                    "entity_gusgri",
+                    "entity_tia_kari",
+                    "entity_carlita",
+                    "entity_grupo_firme"
             );
             case CASA_BLANCA -> List.of(
                     "entity_charlie_kirk",
@@ -238,7 +305,21 @@ public class DungeonProgressionState extends PersistentState {
                     "entity_white_house_guard_rifle",
                     "entity_white_house_guard_bazooka"
             );
-            case PALACIO_NACIONAL -> List.of();
+            case PALACIO_NACIONAL -> List.of(
+                    "entity_amlo",
+                    "entity_claudia_sheinbaum"
+            );
+            case CISTERNA -> List.of(
+                    "entity_dama_del_abismo",
+                    "entity_nina_fubolita",
+                    "entity_nina_futbolista",
+                    "entity_cisterna_hooded_molotov",
+                    "entity_cisterna_hooded_sign",
+                    "entity_cisterna_hooded_gas",
+                    "entity_cisterna_hooded_bloated",
+                    "entity_cisterna_hooded_purple",
+                    "entity_betito"
+            );
         };
     }
 
@@ -794,13 +875,7 @@ public class DungeonProgressionState extends PersistentState {
                         .formatted(Formatting.YELLOW))
                 .append(Text.literal(".").formatted(Formatting.GRAY));
 
-        Text orderHint = Text.literal("   Ruta recomendada: ")
-                .formatted(Formatting.GRAY)
-                .append(Text.literal("Isla Penstein -> Casa de José Torres -> Casa Blanca -> Palacio Nacional")
-                        .formatted(Formatting.AQUA));
-
         player.sendMessage(chatWarning, false);
-        player.sendMessage(orderHint, false);
 
         Text actionBarWarning = Text.literal("Falta vencer antes a " + previous.getBossDisplayName() + " (" + previous.getDungeonDisplayName() + ")")
                 .formatted(Formatting.RED);

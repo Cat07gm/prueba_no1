@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import pruebano1.modid.world.CisternaStructure;
 import pruebano1.modid.world.DrafteaCasinoManager;
 import pruebano1.modid.world.PalacioNacionalStructure;
 
@@ -28,7 +29,9 @@ public abstract class CasinoExplosionMixin {
 
     private static boolean isExplosionProtected(ServerWorld world, BlockPos pos) {
         return DrafteaCasinoManager.isProtectedBlock(world, pos)
-                || PalacioNacionalStructure.isPosInPalacioNacional(world, pos);
+                || PalacioNacionalStructure.isPosInPalacioNacional(world, pos)
+                || CisternaStructure.isPosInCisterna(world, pos)
+                || pruebano1.modid.compat.WaystonesIntegration.isUnbreakableWaystone(world, pos);
     }
 
     @Inject(method = "getBlocksToDestroy", at = @At("RETURN"), cancellable = true)

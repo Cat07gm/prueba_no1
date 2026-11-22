@@ -117,11 +117,23 @@ public final class PibbleDialogues {
                     ID_GUIDE,
                     "Objetivo actual",
                     List.of(
-                            "Ya solo queda la parada más pesada hasta ahora: El Palacio Nacional en la Plaza de la Constitución.",
-                            "Primero toca enfrentar al Mini-Jefe en el Zócalo y luego cruzar al Patio Central; ve bien armado con tótems y brazaletes."
+                            "El siguiente frente pesado es El Palacio Nacional en la Plaza de la Constitución.",
+                            "Coloca la Cabecita de algodón que suelta Charlie Kirk en la Estatua de AMLO del Zócalo para conseguir la INE, y regístrala en la Casilla Electoral interior para enfrentar a Claudia Sheinbaum."
                     ),
                     DEFAULT_TICKS_PER_LINE,
                     DungeonStage.PALACIO_NACIONAL
+            );
+        }
+        if (!state.isDungeonCompleted(DungeonStage.CISTERNA)) {
+            return new DialogueScript(
+                    ID_GUIDE,
+                    "Objetivo actual",
+                    List.of(
+                            "Después de El Palacio Nacional toca La Cisterna, escondida en un bosque con niebla.",
+                            "Coloca en la cancha el balón que soltó Claudia para enfrentar a La Niña Futbolista, abre la compuerta azul, baja entre las Buscadoras y despierta a Debani con la Ubicación de Debani."
+                    ),
+                    DEFAULT_TICKS_PER_LINE,
+                    DungeonStage.CISTERNA
             );
         }
         return new DialogueScript(

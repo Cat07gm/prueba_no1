@@ -14,13 +14,18 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Rarity;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.util.shape.VoxelShapes;
+import pruebano1.modid.block.AmloStatueBlock;
 import pruebano1.modid.block.CasinoBarStoolBlock;
 import pruebano1.modid.block.CasinoChairBlock;
 import pruebano1.modid.block.CasinoDecorBlock;
 import pruebano1.modid.block.CasinoSofaBlock;
+import pruebano1.modid.block.CasillaElectoralBlock;
+import pruebano1.modid.block.CisternaHatchBlock;
 import pruebano1.modid.block.DeathMuralBlock;
+import pruebano1.modid.block.ForestNoticeBlock;
 import pruebano1.modid.block.MesaDrafteaDiazBlock;
 import pruebano1.modid.block.NeonSignBlock;
 import pruebano1.modid.block.DjComponentBlock;
@@ -28,8 +33,11 @@ import pruebano1.modid.block.DjControllerBlock;
 import pruebano1.modid.block.DrafteaBlock;
 import pruebano1.modid.block.JefriMailboxBlock;
 import pruebano1.modid.block.PodcastCassetteBlock;
+import pruebano1.modid.block.PodcastMicrophoneBlock;
 import pruebano1.modid.block.RuletaTodoONadaBlock;
+import pruebano1.modid.block.SoccerBallBlock;
 import pruebano1.modid.block.WhiteHouseMailboxBlock;
+import pruebano1.modid.item.CosmeticBlockItem;
 
 public class ModBlocks {
 
@@ -401,6 +409,85 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.BLOCK)
             .sounds(BlockSoundGroup.WOOD));
 
+    // TAPA AZUL DE LA CISTERNA (Entrada subterránea revelada al vencer a La Niña Fubolita)
+    public static final RegistryKey<Block> CISTERNA_HATCH_KEY = blockKey("cisterna_hatch");
+    public static final Block CISTERNA_HATCH = new CisternaHatchBlock(AbstractBlock.Settings.create()
+            .registryKey(CISTERNA_HATCH_KEY)
+            .mapColor(MapColor.BLUE)
+            .strength(-1.0f, 3600000.0f)
+            .dropsNothing()
+            .nonOpaque()
+            .pistonBehavior(PistonBehavior.BLOCK)
+            .sounds(BlockSoundGroup.METAL));
+
+    // AVISOS DE ZONA CLAUSURADA EN EL BOSQUE DE LA CISTERNA (en troncos y en el suelo)
+    public static final RegistryKey<Block> FOREST_WALL_NOTICE_KEY = blockKey("forest_wall_notice");
+    public static final Block FOREST_WALL_NOTICE = new ForestNoticeBlock(AbstractBlock.Settings.create()
+            .registryKey(FOREST_WALL_NOTICE_KEY)
+            .mapColor(MapColor.WHITE)
+            .strength(0.8f, 1200.0f)
+            .dropsNothing()
+            .noCollision()
+            .nonOpaque()
+            .pistonBehavior(PistonBehavior.DESTROY)
+            .sounds(BlockSoundGroup.WOOD), true);
+
+    public static final RegistryKey<Block> FOREST_GROUND_NOTICE_KEY = blockKey("forest_ground_notice");
+    public static final Block FOREST_GROUND_NOTICE = new ForestNoticeBlock(AbstractBlock.Settings.create()
+            .registryKey(FOREST_GROUND_NOTICE_KEY)
+            .mapColor(MapColor.WHITE)
+            .strength(0.8f, 1200.0f)
+            .dropsNothing()
+            .noCollision()
+            .nonOpaque()
+            .pistonBehavior(PistonBehavior.DESTROY)
+            .sounds(BlockSoundGroup.WOOD), false);
+
+    // MICRÓFONO DE PODCAST (Decorativo de La Casa de José Torres, colocable en mesas/estudios)
+    public static final RegistryKey<Block> PODCAST_MICROPHONE_KEY = blockKey("podcast_microphone");
+    public static final RegistryKey<Item> PODCAST_MICROPHONE_ITEM_KEY = itemKey("podcast_microphone");
+    public static final Block PODCAST_MICROPHONE = new PodcastMicrophoneBlock(AbstractBlock.Settings.create()
+            .registryKey(PODCAST_MICROPHONE_KEY)
+            .mapColor(MapColor.BLACK)
+            .strength(0.8f, 2.0f)
+            .nonOpaque()
+            .pistonBehavior(PistonBehavior.DESTROY)
+            .sounds(BlockSoundGroup.METAL));
+
+    // ESTATUA DE AMLO (Altar indestructible en el Zócalo para invocar al mini-jefe AMLO con Cabecita de algodón)
+    public static final RegistryKey<Block> AMLO_STATUE_KEY = blockKey("amlo_statue");
+    public static final RegistryKey<Item> AMLO_STATUE_ITEM_KEY = itemKey("amlo_statue");
+    public static final Block AMLO_STATUE = new AmloStatueBlock(AbstractBlock.Settings.create()
+            .registryKey(AMLO_STATUE_KEY)
+            .mapColor(MapColor.STONE_GRAY)
+            .strength(-1.0f, 3600000.0f)
+            .dropsNothing()
+            .nonOpaque()
+            .pistonBehavior(PistonBehavior.BLOCK)
+            .sounds(BlockSoundGroup.STONE));
+
+    // CASILLA ELECTORAL (Altar indestructible en el Palacio Nacional para invocar a Claudia Sheinbaum con la INE)
+    public static final RegistryKey<Block> CASILLA_ELECTORAL_KEY = blockKey("casilla_electoral");
+    public static final RegistryKey<Item> CASILLA_ELECTORAL_ITEM_KEY = itemKey("casilla_electoral");
+    public static final Block CASILLA_ELECTORAL = new CasillaElectoralBlock(AbstractBlock.Settings.create()
+            .registryKey(CASILLA_ELECTORAL_KEY)
+            .mapColor(MapColor.WHITE)
+            .strength(-1.0f, 3600000.0f)
+            .dropsNothing()
+            .nonOpaque()
+            .pistonBehavior(PistonBehavior.BLOCK)
+            .sounds(BlockSoundGroup.METAL));
+
+    // BALON DE FUTBOL (Bloque colocable y recogible; el primer uso en la cancha invoca a La Nina Futbolista)
+    public static final RegistryKey<Block> SOCCER_BALL_BLOCK_KEY = blockKey("soccer_ball");
+    public static final Block SOCCER_BALL_BLOCK = new SoccerBallBlock(AbstractBlock.Settings.create()
+            .registryKey(SOCCER_BALL_BLOCK_KEY)
+            .mapColor(MapColor.WHITE)
+            .strength(0.15f, 1.0f)
+            .nonOpaque()
+            .pistonBehavior(PistonBehavior.DESTROY)
+            .sounds(BlockSoundGroup.WOOL));
+
     private static void registerSimple(Block block, RegistryKey<Block> key) {
         registerBlock(key, itemKey(key.getValue().getPath()), block);
     }
@@ -410,6 +497,9 @@ public class ModBlocks {
         registerSimple(MESA_DRAFTEA_DIAZ, MESA_DRAFTEA_DIAZ_KEY);
         registerSimple(RULETA_TODO_O_NADA, RULETA_TODO_O_NADA_KEY);
         registerSimple(DEATH_MURAL, DEATH_MURAL_KEY);
+        registerSimple(CISTERNA_HATCH, CISTERNA_HATCH_KEY);
+        registerSimple(FOREST_WALL_NOTICE, FOREST_WALL_NOTICE_KEY);
+        registerSimple(FOREST_GROUND_NOTICE, FOREST_GROUND_NOTICE_KEY);
         registerSimple(CASINO_SOFA, CASINO_SOFA_KEY);
         registerSimple(CASINO_COFFEE_TABLE, CASINO_COFFEE_TABLE_KEY);
         registerSimple(CASINO_COCKTAIL_TABLE, CASINO_COCKTAIL_TABLE_KEY);
@@ -435,6 +525,15 @@ public class ModBlocks {
         registerBlock(JEFRI_MAILBOX_KEY, JEFRI_MAILBOX_ITEM_KEY, JEFRI_MAILBOX);
         registerBlock(WHITE_HOUSE_MAILBOX_KEY, WHITE_HOUSE_MAILBOX_ITEM_KEY, WHITE_HOUSE_MAILBOX);
         registerBlock(PODCAST_CASSETTE_KEY, PODCAST_CASSETTE_ITEM_KEY, PODCAST_CASSETTE);
+        registerBlock(AMLO_STATUE_KEY, AMLO_STATUE_ITEM_KEY, AMLO_STATUE);
+        registerBlock(CASILLA_ELECTORAL_KEY, CASILLA_ELECTORAL_ITEM_KEY, CASILLA_ELECTORAL);
+        Registry.register(Registries.BLOCK, SOCCER_BALL_BLOCK_KEY, SOCCER_BALL_BLOCK);
+        Registry.register(Registries.BLOCK, PODCAST_MICROPHONE_KEY, PODCAST_MICROPHONE);
+        Registry.register(
+                Registries.ITEM,
+                PODCAST_MICROPHONE_ITEM_KEY,
+                new CosmeticBlockItem(PODCAST_MICROPHONE, new Item.Settings().registryKey(PODCAST_MICROPHONE_ITEM_KEY).maxCount(16).rarity(Rarity.UNCOMMON))
+        );
         registerBlock(DRAFTEA_KEY, DRAFTEA_ITEM_KEY, DRAFTEA);
         registerBlock(CASINO_LIGHT_KEY, CASINO_LIGHT_ITEM_KEY, CASINO_LIGHT);
         registerBlock(DRAFTEA_LIGHT_KEY, DRAFTEA_LIGHT_ITEM_KEY, DRAFTEA_LIGHT);
@@ -455,6 +554,9 @@ public class ModBlocks {
             entries.add(JEFRI_MAILBOX);
             entries.add(WHITE_HOUSE_MAILBOX);
             entries.add(PODCAST_CASSETTE);
+            entries.add(AMLO_STATUE);
+            entries.add(CASILLA_ELECTORAL);
+            entries.add(PODCAST_MICROPHONE);
             entries.add(DRAFTEA);
             entries.add(CASINO_LIGHT);
             entries.add(DRAFTEA_LIGHT);
@@ -465,6 +567,9 @@ public class ModBlocks {
             entries.add(MESA_DRAFTEA_DIAZ);
             entries.add(RULETA_TODO_O_NADA);
             entries.add(DEATH_MURAL);
+            entries.add(CISTERNA_HATCH);
+            entries.add(FOREST_WALL_NOTICE);
+            entries.add(FOREST_GROUND_NOTICE);
             for (Block decor : CASINO_DECOR) {
                 entries.add(decor);
             }

@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class CasaJoseTorresWorldState extends PersistentState {
 
-    public static final int CURRENT_LAYOUT_VERSION = 4;
+    public static final int CURRENT_LAYOUT_VERSION = 5;
     private static final String STATE_KEY = Prueba_no1.MOD_ID + "_casa_jose_torres";
 
     private boolean initialized = false;

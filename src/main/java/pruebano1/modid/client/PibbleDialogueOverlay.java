@@ -102,7 +102,7 @@ public final class PibbleDialogueOverlay {
                 Text.literal(headerLabel).formatted(Formatting.LIGHT_PURPLE)
         );
         for (String line : lines) {
-            MutableText msg = Text.literal("  • ").formatted(Formatting.GOLD)
+            MutableText msg = Text.literal("  - ").formatted(Formatting.GOLD)
                     .append(Text.literal(line).formatted(Formatting.WHITE));
             client.inGameHud.getChatHud().addMessage(msg);
         }

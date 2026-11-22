@@ -6,6 +6,7 @@ import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.component.type.AttributeModifiersComponent;
 import net.minecraft.component.type.DeathProtectionComponent;
 import net.minecraft.component.type.EquippableComponent;
+import net.minecraft.component.type.ConsumableComponents;
 import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
@@ -14,6 +15,7 @@ import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.*;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.item.consume.ApplyEffectsConsumeEffect;
 import net.minecraft.item.consume.ClearAllEffectsConsumeEffect;
 import net.minecraft.item.equipment.EquipmentType;
@@ -29,6 +31,11 @@ import net.minecraft.util.Unit;
 import net.minecraft.text.Text;
 import pruebano1.modid.entity.ModEntities;
 import pruebano1.modid.item.AnexadorItem;
+import pruebano1.modid.item.BienestarCardItem;
+import pruebano1.modid.item.CisternaProjectileAmmoItem;
+import pruebano1.modid.item.CosmeticWearableItem;
+import pruebano1.modid.item.JotwilsScarletArmorItem;
+import pruebano1.modid.item.JotwilsScarletSwordItem;
 import pruebano1.modid.item.MegafonoItem;
 import pruebano1.modid.item.RefinedScarletArmorItem;
 import pruebano1.modid.item.ShotDeYakultItem;
@@ -82,6 +89,121 @@ public class ModItem {
             ModArmorMaterials.SCARLET,
             EquipmentType.BOOTS,
             new Item.Settings().registryKey(SCARLET_BOOTS_KEY)
+    );
+
+    // =========================================================================
+    // ESCARLATA JOTWILS (Temática de Calor — Counter de José Torres / Jhoseph towers)
+    // =========================================================================
+    public static final RegistryKey<Item> FIRE_BALL_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "fire_ball")
+    );
+    public static final Item FIRE_BALL = new FireBallItem(
+            new Item.Settings()
+                    .registryKey(FIRE_BALL_KEY)
+                    .maxCount(64)
+                    .rarity(Rarity.UNCOMMON)
+                    .fireproof()
+    );
+
+    public static final RegistryKey<Item> HEAT_DIAMOND_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "heat_diamond")
+    );
+    public static final Item HEAT_DIAMOND = new Item(
+            new Item.Settings()
+                    .registryKey(HEAT_DIAMOND_KEY)
+                    .rarity(Rarity.RARE)
+                    .fireproof()
+    );
+
+    public static final RegistryKey<Item> JOTWILS_UPGRADE_SMITHING_TEMPLATE_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "jotwils_upgrade_smithing_template")
+    );
+    public static final Item JOTWILS_UPGRADE_SMITHING_TEMPLATE = new SmithingTemplateItem(
+            Text.translatable("item.prueba_no1.smithing_template.jotwils_upgrade.applies_to").formatted(Formatting.BLUE),
+            Text.translatable("item.prueba_no1.smithing_template.jotwils_upgrade.ingredients").formatted(Formatting.BLUE),
+            Text.translatable("item.prueba_no1.smithing_template.jotwils_upgrade.base_slot_description"),
+            Text.translatable("item.prueba_no1.smithing_template.jotwils_upgrade.additions_slot_description"),
+            List.of(
+                    Identifier.ofVanilla("container/slot/helmet"),
+                    Identifier.ofVanilla("container/slot/sword"),
+                    Identifier.ofVanilla("container/slot/chestplate"),
+                    Identifier.ofVanilla("container/slot/pickaxe"),
+                    Identifier.ofVanilla("container/slot/leggings"),
+                    Identifier.ofVanilla("container/slot/axe"),
+                    Identifier.ofVanilla("container/slot/boots"),
+                    Identifier.ofVanilla("container/slot/hoe"),
+                    Identifier.ofVanilla("container/slot/shovel")
+            ),
+            List.of(Identifier.ofVanilla("container/slot/diamond")),
+            new Item.Settings()
+                    .registryKey(JOTWILS_UPGRADE_SMITHING_TEMPLATE_KEY)
+                    .rarity(Rarity.EPIC)
+                    .fireproof()
+    );
+
+    public static final RegistryKey<Item> JOTWILS_SCARLET_SWORD_KEY = RegistryKey.of(
+            RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "jotwils_scarlet_sword"));
+    public static final RegistryKey<Item> JOTWILS_SCARLET_PICKAXE_KEY = RegistryKey.of(
+            RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "jotwils_scarlet_pickaxe"));
+    public static final RegistryKey<Item> JOTWILS_SCARLET_AXE_KEY = RegistryKey.of(
+            RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "jotwils_scarlet_axe"));
+    public static final RegistryKey<Item> JOTWILS_SCARLET_SHOVEL_KEY = RegistryKey.of(
+            RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "jotwils_scarlet_shovel"));
+    public static final RegistryKey<Item> JOTWILS_SCARLET_HOE_KEY = RegistryKey.of(
+            RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "jotwils_scarlet_hoe"));
+
+    public static final Item JOTWILS_SCARLET_SWORD = new JotwilsScarletSwordItem(
+            ModToolMaterials.JOTWILS_SCARLET, 3, -2.4F,
+            new Item.Settings().registryKey(JOTWILS_SCARLET_SWORD_KEY).rarity(Rarity.RARE).fireproof()
+    );
+    public static final Item JOTWILS_SCARLET_PICKAXE = new PickaxeItem(
+            ModToolMaterials.JOTWILS_SCARLET, 1, -2.8F,
+            new Item.Settings().registryKey(JOTWILS_SCARLET_PICKAXE_KEY).rarity(Rarity.RARE).fireproof()
+    );
+    public static final Item JOTWILS_SCARLET_AXE = new AxeItem(
+            ModToolMaterials.JOTWILS_SCARLET, 5.0F, -3.0F,
+            new Item.Settings().registryKey(JOTWILS_SCARLET_AXE_KEY).rarity(Rarity.RARE).fireproof()
+    );
+    public static final Item JOTWILS_SCARLET_SHOVEL = new ShovelItem(
+            ModToolMaterials.JOTWILS_SCARLET, 1.5F, -3.0F,
+            new Item.Settings().registryKey(JOTWILS_SCARLET_SHOVEL_KEY).rarity(Rarity.RARE).fireproof()
+    );
+    public static final Item JOTWILS_SCARLET_HOE = new HoeItem(
+            ModToolMaterials.JOTWILS_SCARLET, -3.0F, 0.0F,
+            new Item.Settings().registryKey(JOTWILS_SCARLET_HOE_KEY).rarity(Rarity.RARE).fireproof()
+    );
+
+    public static final RegistryKey<Item> JOTWILS_SCARLET_HELMET_KEY = RegistryKey.of(
+            RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "jotwils_scarlet_helmet"));
+    public static final RegistryKey<Item> JOTWILS_SCARLET_CHESTPLATE_KEY = RegistryKey.of(
+            RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "jotwils_scarlet_chestplate"));
+    public static final RegistryKey<Item> JOTWILS_SCARLET_LEGGINGS_KEY = RegistryKey.of(
+            RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "jotwils_scarlet_leggings"));
+    public static final RegistryKey<Item> JOTWILS_SCARLET_BOOTS_KEY = RegistryKey.of(
+            RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "jotwils_scarlet_boots"));
+
+    public static final Item JOTWILS_SCARLET_HELMET = new JotwilsScarletArmorItem(
+            ModArmorMaterials.JOTWILS_SCARLET,
+            EquipmentType.HELMET,
+            new Item.Settings().registryKey(JOTWILS_SCARLET_HELMET_KEY).rarity(Rarity.RARE).fireproof()
+    );
+    public static final Item JOTWILS_SCARLET_CHESTPLATE = new JotwilsScarletArmorItem(
+            ModArmorMaterials.JOTWILS_SCARLET,
+            EquipmentType.CHESTPLATE,
+            new Item.Settings().registryKey(JOTWILS_SCARLET_CHESTPLATE_KEY).rarity(Rarity.RARE).fireproof()
+    );
+    public static final Item JOTWILS_SCARLET_LEGGINGS = new JotwilsScarletArmorItem(
+            ModArmorMaterials.JOTWILS_SCARLET,
+            EquipmentType.LEGGINGS,
+            new Item.Settings().registryKey(JOTWILS_SCARLET_LEGGINGS_KEY).rarity(Rarity.RARE).fireproof()
+    );
+    public static final Item JOTWILS_SCARLET_BOOTS = new JotwilsScarletArmorItem(
+            ModArmorMaterials.JOTWILS_SCARLET,
+            EquipmentType.BOOTS,
+            new Item.Settings().registryKey(JOTWILS_SCARLET_BOOTS_KEY).rarity(Rarity.RARE).fireproof()
     );
 
     // =========================================================================
@@ -668,6 +790,342 @@ public class ModItem {
             new Item.Settings().registryKey(MEGAFONO_KEY).maxCount(1).maxDamage(3).rarity(Rarity.UNCOMMON)
     );
 
+    // ==================== ÍTEMS DE LA CISTERNA (ETAPA V) ====================
+
+    public static final RegistryKey<Item> ABYSS_SCROLL_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "abyss_scroll")
+    );
+    public static final Item ABYSS_SCROLL = new Item(
+            new Item.Settings().registryKey(ABYSS_SCROLL_KEY).maxCount(16).rarity(Rarity.RARE).fireproof()
+    );
+
+    public static final RegistryKey<Item> SOCCER_BALL_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "soccer_ball")
+    );
+    public static final Item SOCCER_BALL = new BlockItem(
+            ModBlocks.SOCCER_BALL_BLOCK,
+            new Item.Settings().registryKey(SOCCER_BALL_KEY).maxCount(16).rarity(Rarity.UNCOMMON)
+    ) {
+        @Override
+        public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+            super.appendTooltip(stack, context, tooltip, type);
+            tooltip.add(Text.translatable("tooltip.prueba_no1.soccer_ball.desc").formatted(Formatting.GRAY));
+        }
+    };
+
+    public static final RegistryKey<Item> MOLOTOV_COCKTAIL_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "molotov_cocktail")
+    );
+    public static final Item MOLOTOV_COCKTAIL = new CisternaProjectileAmmoItem(
+            CisternaProjectileAmmoItem.Kind.MOLOTOV,
+            new Item.Settings().registryKey(MOLOTOV_COCKTAIL_KEY).maxCount(32).rarity(Rarity.UNCOMMON)
+    );
+
+    public static final RegistryKey<Item> ABYSSAL_WATER_BOLT_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "abyssal_water_bolt")
+    );
+    public static final Item ABYSSAL_WATER_BOLT = new CisternaProjectileAmmoItem(
+            CisternaProjectileAmmoItem.Kind.ABYSSAL_BOLT,
+            new Item.Settings().registryKey(ABYSSAL_WATER_BOLT_KEY).maxCount(32).rarity(Rarity.RARE)
+    );
+
+    public static final RegistryKey<Item> DAMA_DEL_ABISMO_SPAWN_EGG_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "dama_del_abismo_spawn_egg")
+    );
+    public static final Item DAMA_DEL_ABISMO_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.DAMA_DEL_ABISMO,
+            new Item.Settings().registryKey(DAMA_DEL_ABISMO_SPAWN_EGG_KEY)
+    );
+
+    public static final RegistryKey<Item> NINA_FUBOLITA_SPAWN_EGG_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "nina_fubolita_spawn_egg")
+    );
+    public static final Item NINA_FUBOLITA_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.NINA_FUBOLITA,
+            new Item.Settings().registryKey(NINA_FUBOLITA_SPAWN_EGG_KEY)
+    );
+
+    public static final RegistryKey<Item> NINA_FUTBOLISTA_SPAWN_EGG_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "nina_futbolista_spawn_egg")
+    );
+    public static final Item NINA_FUTBOLISTA_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.NINA_FUTBOLISTA,
+            new Item.Settings().registryKey(NINA_FUTBOLISTA_SPAWN_EGG_KEY)
+    );
+
+    public static final RegistryKey<Item> CISTERNA_HOODED_MOLOTOV_SPAWN_EGG_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "cisterna_hooded_molotov_spawn_egg")
+    );
+    public static final Item CISTERNA_HOODED_MOLOTOV_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.CISTERNA_HOODED_MOLOTOV,
+            new Item.Settings().registryKey(CISTERNA_HOODED_MOLOTOV_SPAWN_EGG_KEY)
+    );
+
+    public static final RegistryKey<Item> CISTERNA_HOODED_SIGN_SPAWN_EGG_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "cisterna_hooded_sign_spawn_egg")
+    );
+    public static final Item CISTERNA_HOODED_SIGN_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.CISTERNA_HOODED_SIGN,
+            new Item.Settings().registryKey(CISTERNA_HOODED_SIGN_SPAWN_EGG_KEY)
+    );
+
+    public static final RegistryKey<Item> CISTERNA_HOODED_GAS_SPAWN_EGG_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "cisterna_hooded_gas_spawn_egg")
+    );
+    public static final Item CISTERNA_HOODED_GAS_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.CISTERNA_HOODED_GAS,
+            new Item.Settings().registryKey(CISTERNA_HOODED_GAS_SPAWN_EGG_KEY)
+    );
+
+    public static final RegistryKey<Item> CISTERNA_HOODED_BLOATED_SPAWN_EGG_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "cisterna_hooded_bloated_spawn_egg")
+    );
+    public static final Item CISTERNA_HOODED_BLOATED_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.CISTERNA_HOODED_BLOATED,
+            new Item.Settings().registryKey(CISTERNA_HOODED_BLOATED_SPAWN_EGG_KEY)
+    );
+
+    public static final RegistryKey<Item> CISTERNA_HOODED_PURPLE_SPAWN_EGG_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "cisterna_hooded_purple_spawn_egg")
+    );
+    public static final Item CISTERNA_HOODED_PURPLE_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.CISTERNA_HOODED_PURPLE,
+            new Item.Settings().registryKey(CISTERNA_HOODED_PURPLE_SPAWN_EGG_KEY)
+    );
+
+    public static final RegistryKey<Item> BETITO_VOMIT_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "betito_vomit")
+    );
+    public static final Item BETITO_VOMIT = new CisternaProjectileAmmoItem(
+            CisternaProjectileAmmoItem.Kind.BETITO_VOMIT,
+            new Item.Settings().registryKey(BETITO_VOMIT_KEY).maxCount(32).rarity(Rarity.UNCOMMON)
+    );
+
+    public static final RegistryKey<Item> BETITO_SPAWN_EGG_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "betito_spawn_egg")
+    );
+    public static final Item BETITO_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.BETITO,
+            new Item.Settings().registryKey(BETITO_SPAWN_EGG_KEY)
+    );
+
+    // ==================== LA CASA DE JOSÉ TORRES (ETAPA II) ====================
+
+    public static final RegistryKey<Item> MANGO_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "mango")
+    );
+    public static final Item MANGO = new Item(
+            new Item.Settings()
+                    .registryKey(MANGO_KEY)
+                    .food(new FoodComponent.Builder().nutrition(6).saturationModifier(0.7F).build())
+    );
+
+    public static final RegistryKey<Item> GRUPO_FIRME_HAT_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "grupo_firme_hat")
+    );
+    public static final Item GRUPO_FIRME_HAT = new CosmeticWearableItem(
+            new Item.Settings()
+                    .registryKey(GRUPO_FIRME_HAT_KEY)
+                    .maxCount(1)
+                    .rarity(Rarity.RARE)
+                    .component(
+                            DataComponentTypes.EQUIPPABLE,
+                            EquippableComponent.builder(EquipmentSlot.HEAD)
+                                    .equipSound(SoundEvents.ITEM_ARMOR_EQUIP_LEATHER)
+                                    .model(ModArmorMaterials.GRUPO_FIRME_HAT_ASSET_KEY)
+                                    .damageOnHurt(false)
+                                    .build()
+                    )
+    );
+
+    public static final RegistryKey<Item> PODCAST_HEADPHONES_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "podcast_headphones")
+    );
+    public static final Item PODCAST_HEADPHONES = new CosmeticWearableItem(
+            new Item.Settings()
+                    .registryKey(PODCAST_HEADPHONES_KEY)
+                    .maxCount(1)
+                    .rarity(Rarity.RARE)
+                    .component(
+                            DataComponentTypes.EQUIPPABLE,
+                            EquippableComponent.builder(EquipmentSlot.HEAD)
+                                    .equipSound(SoundEvents.ITEM_ARMOR_EQUIP_GENERIC)
+                                    .model(ModArmorMaterials.PODCAST_HEADPHONES_ASSET_KEY)
+                                    .damageOnHurt(false)
+                                    .build()
+                    )
+    );
+
+    public static final RegistryKey<Item> MEXICO_GREEN_SHIRT_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "mexico_green_shirt")
+    );
+    public static final Item MEXICO_GREEN_SHIRT = new CosmeticWearableItem(
+            new Item.Settings()
+                    .registryKey(MEXICO_GREEN_SHIRT_KEY)
+                    .maxCount(1)
+                    .rarity(Rarity.RARE)
+                    .component(
+                            DataComponentTypes.EQUIPPABLE,
+                            EquippableComponent.builder(EquipmentSlot.CHEST)
+                                    .equipSound(SoundEvents.ITEM_ARMOR_EQUIP_LEATHER)
+                                    .model(ModArmorMaterials.MEXICO_GREEN_SHIRT_ASSET_KEY)
+                                    .damageOnHurt(false)
+                                    .build()
+                    )
+    );
+
+    public static final RegistryKey<Item> MEXICO_WHITE_SHIRT_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "mexico_white_shirt")
+    );
+    public static final Item MEXICO_WHITE_SHIRT = new CosmeticWearableItem(
+            new Item.Settings()
+                    .registryKey(MEXICO_WHITE_SHIRT_KEY)
+                    .maxCount(1)
+                    .rarity(Rarity.RARE)
+                    .component(
+                            DataComponentTypes.EQUIPPABLE,
+                            EquippableComponent.builder(EquipmentSlot.CHEST)
+                                    .equipSound(SoundEvents.ITEM_ARMOR_EQUIP_LEATHER)
+                                    .model(ModArmorMaterials.MEXICO_WHITE_SHIRT_ASSET_KEY)
+                                    .damageOnHurt(false)
+                                    .build()
+                    )
+    );
+
+    public static final RegistryKey<Item> GUSGRI_SPAWN_EGG_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "gusgri_spawn_egg")
+    );
+    public static final Item GUSGRI_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.GUSGRI,
+            new Item.Settings().registryKey(GUSGRI_SPAWN_EGG_KEY)
+    );
+
+    public static final RegistryKey<Item> TIA_KARI_SPAWN_EGG_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "tia_kari_spawn_egg")
+    );
+    public static final Item TIA_KARI_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.TIA_KARI,
+            new Item.Settings().registryKey(TIA_KARI_SPAWN_EGG_KEY)
+    );
+
+    public static final RegistryKey<Item> CARLITA_SPAWN_EGG_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "carlita_spawn_egg")
+    );
+    public static final Item CARLITA_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.CARLITA,
+            new Item.Settings().registryKey(CARLITA_SPAWN_EGG_KEY)
+    );
+
+    public static final RegistryKey<Item> GRUPO_FIRME_SPAWN_EGG_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "grupo_firme_spawn_egg")
+    );
+    public static final Item GRUPO_FIRME_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.GRUPO_FIRME,
+            new Item.Settings().registryKey(GRUPO_FIRME_SPAWN_EGG_KEY)
+    );
+
+    // =========================================================================
+    // PALACIO NACIONAL (ETAPA IV)
+    // =========================================================================
+    public static final RegistryKey<Item> CABECITA_DE_ALGODON_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "cabecita_de_algodon")
+    );
+    public static final Item CABECITA_DE_ALGODON = new Item(
+            new Item.Settings()
+                    .registryKey(CABECITA_DE_ALGODON_KEY)
+                    .maxCount(1)
+                    .rarity(Rarity.EPIC)
+                    .fireproof()
+    );
+
+    public static final RegistryKey<Item> INE_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "ine")
+    );
+    public static final Item INE = new Item(
+            new Item.Settings()
+                    .registryKey(INE_KEY)
+                    .maxCount(1)
+                    .rarity(Rarity.EPIC)
+                    .fireproof()
+    );
+
+    public static final RegistryKey<Item> BIENESTAR_CARD_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "bienestar_card")
+    );
+    public static final Item BIENESTAR_CARD = new BienestarCardItem(
+            new Item.Settings()
+                    .registryKey(BIENESTAR_CARD_KEY)
+                    .maxCount(64)
+                    .rarity(Rarity.RARE)
+    );
+
+    public static final RegistryKey<Item> CHOCOLATE_DEL_BIENESTAR_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "chocolate_del_bienestar")
+    );
+    public static final Item CHOCOLATE_DEL_BIENESTAR = new Item(
+            new Item.Settings()
+                    .registryKey(CHOCOLATE_DEL_BIENESTAR_KEY)
+                    .rarity(Rarity.UNCOMMON)
+                    .food(
+                            new FoodComponent.Builder()
+                                    .nutrition(8)
+                                    .saturationModifier(0.85F)
+                                    .alwaysEdible()
+                                    .build(),
+                            ConsumableComponents.food()
+                                    .consumeEffect(new ApplyEffectsConsumeEffect(List.of(
+                                            new StatusEffectInstance(StatusEffects.SPEED, 10 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.REGENERATION, 5 * 20, 0)
+                                    )))
+                                    .build()
+                    )
+    );
+
+    public static final RegistryKey<Item> AMLO_SPAWN_EGG_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "amlo_spawn_egg")
+    );
+    public static final Item AMLO_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.AMLO,
+            new Item.Settings().registryKey(AMLO_SPAWN_EGG_KEY)
+    );
+
+    public static final RegistryKey<Item> CLAUDIA_SHEINBAUM_SPAWN_EGG_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "claudia_sheinbaum_spawn_egg")
+    );
+    public static final Item CLAUDIA_SHEINBAUM_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.CLAUDIA_SHEINBAUM,
+            new Item.Settings().registryKey(CLAUDIA_SHEINBAUM_SPAWN_EGG_KEY)
+    );
+
     //Método ayudante de registro
     private static Item registerItem(RegistryKey<Item> key, Item item) {
         return Registry.register(Registries.ITEM, key, item);
@@ -689,6 +1147,20 @@ public class ModItem {
         registerItem(SCARLET_CHESTPLATE_KEY, SCARLET_CHESTPLATE);
         registerItem(SCARLET_LEGGINGS_KEY, SCARLET_LEGGINGS);
         registerItem(SCARLET_BOOTS_KEY, SCARLET_BOOTS);
+
+        // Escarlata Jotwils (FireBall, Diamante de calor, Plantilla Jotwils, Herramientas y Armadura)
+        registerItem(FIRE_BALL_KEY, FIRE_BALL);
+        registerItem(HEAT_DIAMOND_KEY, HEAT_DIAMOND);
+        registerItem(JOTWILS_UPGRADE_SMITHING_TEMPLATE_KEY, JOTWILS_UPGRADE_SMITHING_TEMPLATE);
+        registerItem(JOTWILS_SCARLET_SWORD_KEY, JOTWILS_SCARLET_SWORD);
+        registerItem(JOTWILS_SCARLET_PICKAXE_KEY, JOTWILS_SCARLET_PICKAXE);
+        registerItem(JOTWILS_SCARLET_AXE_KEY, JOTWILS_SCARLET_AXE);
+        registerItem(JOTWILS_SCARLET_SHOVEL_KEY, JOTWILS_SCARLET_SHOVEL);
+        registerItem(JOTWILS_SCARLET_HOE_KEY, JOTWILS_SCARLET_HOE);
+        registerItem(JOTWILS_SCARLET_HELMET_KEY, JOTWILS_SCARLET_HELMET);
+        registerItem(JOTWILS_SCARLET_CHESTPLATE_KEY, JOTWILS_SCARLET_CHESTPLATE);
+        registerItem(JOTWILS_SCARLET_LEGGINGS_KEY, JOTWILS_SCARLET_LEGGINGS);
+        registerItem(JOTWILS_SCARLET_BOOTS_KEY, JOTWILS_SCARLET_BOOTS);
 
         // Escarlata Refinada (Lingote, Plantilla, Herramientas y Armadura)
         registerItem(REFINED_SCARLET_INGOT_KEY, REFINED_SCARLET_INGOT);
@@ -747,22 +1219,62 @@ public class ModItem {
         registerItem(ANEXADOR_KEY, ANEXADOR);
         registerItem(TOKEN_FORNAIT_KEY, TOKEN_FORNAIT);
         registerItem(MEGAFONO_KEY, MEGAFONO);
+        registerItem(ABYSS_SCROLL_KEY, ABYSS_SCROLL);
+        registerItem(SOCCER_BALL_KEY, SOCCER_BALL);
+        if (SOCCER_BALL instanceof BlockItem soccerBallBlockItem) {
+            soccerBallBlockItem.appendBlocks(Item.BLOCK_ITEMS, soccerBallBlockItem);
+        }
+        registerItem(MOLOTOV_COCKTAIL_KEY, MOLOTOV_COCKTAIL);
+        registerItem(ABYSSAL_WATER_BOLT_KEY, ABYSSAL_WATER_BOLT);
+        registerItem(DAMA_DEL_ABISMO_SPAWN_EGG_KEY, DAMA_DEL_ABISMO_SPAWN_EGG);
+        registerItem(NINA_FUBOLITA_SPAWN_EGG_KEY, NINA_FUBOLITA_SPAWN_EGG);
+        registerItem(NINA_FUTBOLISTA_SPAWN_EGG_KEY, NINA_FUTBOLISTA_SPAWN_EGG);
+        registerItem(CISTERNA_HOODED_MOLOTOV_SPAWN_EGG_KEY, CISTERNA_HOODED_MOLOTOV_SPAWN_EGG);
+        registerItem(CISTERNA_HOODED_SIGN_SPAWN_EGG_KEY, CISTERNA_HOODED_SIGN_SPAWN_EGG);
+        registerItem(CISTERNA_HOODED_GAS_SPAWN_EGG_KEY, CISTERNA_HOODED_GAS_SPAWN_EGG);
+        registerItem(CISTERNA_HOODED_BLOATED_SPAWN_EGG_KEY, CISTERNA_HOODED_BLOATED_SPAWN_EGG);
+        registerItem(CISTERNA_HOODED_PURPLE_SPAWN_EGG_KEY, CISTERNA_HOODED_PURPLE_SPAWN_EGG);
+        registerItem(BETITO_VOMIT_KEY, BETITO_VOMIT);
+        registerItem(BETITO_SPAWN_EGG_KEY, BETITO_SPAWN_EGG);
+        registerItem(MANGO_KEY, MANGO);
+        registerItem(GRUPO_FIRME_HAT_KEY, GRUPO_FIRME_HAT);
+        registerItem(PODCAST_HEADPHONES_KEY, PODCAST_HEADPHONES);
+        registerItem(MEXICO_GREEN_SHIRT_KEY, MEXICO_GREEN_SHIRT);
+        registerItem(MEXICO_WHITE_SHIRT_KEY, MEXICO_WHITE_SHIRT);
+        registerItem(GUSGRI_SPAWN_EGG_KEY, GUSGRI_SPAWN_EGG);
+        registerItem(TIA_KARI_SPAWN_EGG_KEY, TIA_KARI_SPAWN_EGG);
+        registerItem(CARLITA_SPAWN_EGG_KEY, CARLITA_SPAWN_EGG);
+        registerItem(GRUPO_FIRME_SPAWN_EGG_KEY, GRUPO_FIRME_SPAWN_EGG);
+        registerItem(CABECITA_DE_ALGODON_KEY, CABECITA_DE_ALGODON);
+        registerItem(INE_KEY, INE);
+        registerItem(BIENESTAR_CARD_KEY, BIENESTAR_CARD);
+        registerItem(CHOCOLATE_DEL_BIENESTAR_KEY, CHOCOLATE_DEL_BIENESTAR);
+        registerItem(AMLO_SPAWN_EGG_KEY, AMLO_SPAWN_EGG);
+        registerItem(CLAUDIA_SHEINBAUM_SPAWN_EGG_KEY, CLAUDIA_SHEINBAUM_SPAWN_EGG);
 
         //Pestaña Ingredientes
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> {
             entries.add(SCARLET_INGOT);
+            entries.add(FIRE_BALL);
+            entries.add(HEAT_DIAMOND);
+            entries.add(JOTWILS_UPGRADE_SMITHING_TEMPLATE);
             entries.add(REFINED_SCARLET_INGOT);
             entries.add(REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE);
             entries.add(ARREST_WARRANT);
             entries.add(GUN_PERMIT);
+            entries.add(CABECITA_DE_ALGODON);
+            entries.add(INE);
             entries.add(JOSE_TORRES_ACCORDION);
             entries.add(TONY_COIN);
             entries.add(MARIJUANA);
+            entries.add(ABYSS_SCROLL);
         });
 
         //Pestaña Comida y Bebida
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.FOOD_AND_DRINK).register(entries -> {
             entries.add(BANANA);
+            entries.add(MANGO);
+            entries.add(CHOCOLATE_DEL_BIENESTAR);
             entries.add(SHOT_DE_YAKULT);
         });
 
@@ -771,6 +1283,10 @@ public class ModItem {
             entries.add(PIBBLE_SPAWN_EGG);
             entries.add(JEFRI_PENSTEIN_SPAWN_EGG);
             entries.add(JOSE_TORRES_SPAWN_EGG);
+            entries.add(GUSGRI_SPAWN_EGG);
+            entries.add(TIA_KARI_SPAWN_EGG);
+            entries.add(CARLITA_SPAWN_EGG);
+            entries.add(GRUPO_FIRME_SPAWN_EGG);
             entries.add(CHARLIE_KIRK_SPAWN_EGG);
             entries.add(DONALD_TRUMP_SPAWN_EGG);
             entries.add(WHITE_HOUSE_GUARD_PISTOL_SPAWN_EGG);
@@ -784,26 +1300,52 @@ public class ModItem {
             entries.add(TONY_FASE1_SPAWN_EGG);
             entries.add(TONY_FASE2_SPAWN_EGG);
             entries.add(TONY_FASE3_SPAWN_EGG);
+            entries.add(DAMA_DEL_ABISMO_SPAWN_EGG);
+            entries.add(NINA_FUBOLITA_SPAWN_EGG);
+            entries.add(NINA_FUTBOLISTA_SPAWN_EGG);
+            entries.add(CISTERNA_HOODED_MOLOTOV_SPAWN_EGG);
+            entries.add(CISTERNA_HOODED_SIGN_SPAWN_EGG);
+            entries.add(CISTERNA_HOODED_GAS_SPAWN_EGG);
+            entries.add(CISTERNA_HOODED_BLOATED_SPAWN_EGG);
+            entries.add(CISTERNA_HOODED_PURPLE_SPAWN_EGG);
+            entries.add(BETITO_SPAWN_EGG);
+            entries.add(AMLO_SPAWN_EGG);
+            entries.add(CLAUDIA_SHEINBAUM_SPAWN_EGG);
         });
 
         //Pestaña Combate
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries -> {
             entries.add(SCARLET_SWORD);
+            entries.add(JOTWILS_SCARLET_SWORD);
             entries.add(REFINED_SCARLET_SWORD);
             entries.add(SCARLET_HELMET);
             entries.add(SCARLET_CHESTPLATE);
             entries.add(SCARLET_LEGGINGS);
             entries.add(SCARLET_BOOTS);
+            entries.add(JOTWILS_SCARLET_HELMET);
+            entries.add(JOTWILS_SCARLET_CHESTPLATE);
+            entries.add(JOTWILS_SCARLET_LEGGINGS);
+            entries.add(JOTWILS_SCARLET_BOOTS);
             entries.add(REFINED_SCARLET_HELMET);
             entries.add(REFINED_SCARLET_CHESTPLATE);
             entries.add(REFINED_SCARLET_LEGGINGS);
             entries.add(REFINED_SCARLET_BOOTS);
             entries.add(SCARTY);
+            entries.add(GRUPO_FIRME_HAT);
+            entries.add(PODCAST_HEADPHONES);
+            entries.add(MEXICO_GREEN_SHIRT);
+            entries.add(MEXICO_WHITE_SHIRT);
             entries.add(NAZITOTEM);
             entries.add(ISRATOTEM);
             entries.add(LONTOTEM);
             entries.add(TOALLA_KOTEX);
             entries.add(ICE_BALL);
+            entries.add(BIENESTAR_CARD);
+            entries.add(FIRE_BALL);
+            entries.add(MOLOTOV_COCKTAIL);
+            entries.add(ABYSSAL_WATER_BOLT);
+            entries.add(BETITO_VOMIT);
+            entries.add(SOCCER_BALL);
         });
 
         //Pestaña Herramientas
@@ -812,6 +1354,10 @@ public class ModItem {
             entries.add(SCARLET_AXE);
             entries.add(SCARLET_SHOVEL);
             entries.add(SCARLET_HOE);
+            entries.add(JOTWILS_SCARLET_PICKAXE);
+            entries.add(JOTWILS_SCARLET_AXE);
+            entries.add(JOTWILS_SCARLET_SHOVEL);
+            entries.add(JOTWILS_SCARLET_HOE);
             entries.add(REFINED_SCARLET_PICKAXE);
             entries.add(REFINED_SCARLET_AXE);
             entries.add(REFINED_SCARLET_SHOVEL);

@@ -1,5 +1,6 @@
 package pruebano1.modid.entity;
 
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -50,6 +51,7 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.ModParticles;
+import pruebano1.modid.item.JotwilsScarletArmorItem;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -122,6 +124,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
     private static final BlockStateParticleEffect PACKED_ICE_PARTICLE =
             new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.PACKED_ICE.getDefaultState());
 
+    public static final String SUMMONED_ZOMBIE_TAG = "jose_torres_summoned_zombie";
     private static final String CINEMATIC_FROZEN_TAG = "jose_torres_cinematic_frozen";
 
     private static final TrackedData<Boolean> IN_COMBAT = DataTracker.registerData(
@@ -248,7 +251,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
 
     public static DefaultAttributeContainer.Builder createJoseTorresAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.MAX_HEALTH, 700.0D) // 700 HP (350 corazones; +50 puntos adicionales)
+                .add(EntityAttributes.MAX_HEALTH, 1000.0D) // 1000 HP (500 corazones)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.29D)
                 .add(EntityAttributes.ATTACK_DAMAGE, 0.0D) // No ataca cuerpo a cuerpo
                 .add(EntityAttributes.ARMOR, 12.0D)       // Un poco más blindado que Jefri Penstein (10)
@@ -372,6 +375,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
 
         this.dataTracker.set(IN_COMBAT, true);
         this.getLookControl().lookAt(target, 30.0F, 30.0F);
+        tickFreezingAuraAndHypothermia(world);
 
         // 4. PROCESAR ATAQUE ESPECIAL ACTIVO
         if (this.getActiveSpecialType() != SPECIAL_NONE) {
@@ -421,6 +425,129 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
     }
 
     /**
+     * Aura glacial letal de José Torres (amplificada aún más en Fase 2: Jhoseph towers):
+     * - Quienes llevan el set completo de Escarlata Jotwils son completamente inmunes.
+     * - Llevar Escarlata normal (especialmente 4/4) es una gran desventaja: conduce el frío extremo
+     *   y provoca congelación rápida, lentitud severa, fatiga minera y daño letal por congelación.
+     */
+    private void tickFreezingAuraAndHypothermia(ServerWorld world) {
+        boolean phase2 = this.isPhase2();
+        double auraRadius = phase2 ? 44.0D : 36.0D;
+        double auraRadiusSq = auraRadius * auraRadius;
+        float extraMult = BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
+
+        for (ServerPlayerEntity player : world.getPlayers()) {
+            if (!BossScalingHelper.isValidCombatPlayer(player) || this.squaredDistanceTo(player) > auraRadiusSq) {
+                continue;
+            }
+
+            if (JotwilsScarletArmorItem.hasFullSet(player)) {
+                if (player.getFrozenTicks() > 0) {
+                    player.setFrozenTicks(0);
+                }
+                if (this.age % 20 == 0) {
+                    world.spawnParticles(
+                            ParticleTypes.FLAME,
+                            player.getX(), player.getY() + 0.9D, player.getZ(),
+                            2, 0.35D, 0.45D, 0.35D, 0.01D
+                    );
+                    world.spawnParticles(
+                            ParticleTypes.SMOKE,
+                            player.getX(), player.getY() + 0.9D, player.getZ(),
+                            1, 0.35D, 0.45D, 0.35D, 0.01D
+                    );
+                }
+                continue;
+            }
+
+            int scarletPieces = JotwilsScarletArmorItem.countNormalScarletPieces(player);
+            boolean fullScarlet = (scarletPieces == 4);
+            boolean onColdSurface = isStandingOnColdSurface(world, player);
+            int currentFrozen = player.getFrozenTicks();
+            int addFrozen = 0;
+
+            if (!phase2) {
+                if (fullScarlet) {
+                    addFrozen = 4;
+                } else if (scarletPieces > 0) {
+                    if (onColdSurface || currentFrozen > 0) {
+                        addFrozen = 2 + scarletPieces;
+                    } else if (this.age % 2 == 0) {
+                        addFrozen = 3;
+                    }
+                } else {
+                    if (onColdSurface) {
+                        addFrozen = 3;
+                    } else if (currentFrozen > 0 && this.age % 2 == 0) {
+                        addFrozen = 2;
+                    }
+                }
+            } else {
+                if (fullScarlet) {
+                    addFrozen = 8;
+                } else if (scarletPieces > 0) {
+                    addFrozen = 3 + scarletPieces;
+                } else {
+                    addFrozen = onColdSurface ? 4 : 3;
+                }
+            }
+
+            if (addFrozen > 0) {
+                int maxFrozen = player.getMinFreezeDamageTicks() + 360;
+                player.setFrozenTicks(Math.min(maxFrozen, currentFrozen + addFrozen));
+            }
+
+            int updatedFrozen = player.getFrozenTicks();
+            if (fullScarlet && updatedFrozen >= 80 && this.age % 80 == 0) {
+                player.sendMessage(
+                        Text.translatable("message.prueba_no1.scarlet_cold_warning")
+                                .formatted(Formatting.AQUA),
+                        true
+                );
+            }
+
+            if (this.age % 20 == 0 && (updatedFrozen >= player.getMinFreezeDamageTicks()
+                    || (fullScarlet && updatedFrozen >= 90))) {
+                float freezeDamage = phase2
+                        ? (fullScarlet ? 9.5F : (5.5F + 0.8F * scarletPieces))
+                        : (fullScarlet ? 6.5F : (3.5F + 0.5F * scarletPieces));
+                freezeDamage *= extraMult;
+
+                player.damage(world, world.getDamageSources().freeze(), freezeDamage);
+                int slowAmp = phase2 ? (fullScarlet ? 4 : 2) : (fullScarlet ? 3 : 1);
+                int fatigueAmp = phase2 ? (fullScarlet ? 2 : 1) : (fullScarlet ? 1 : 0);
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 50, slowAmp), this);
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.MINING_FATIGUE, 50, fatigueAmp), this);
+
+                world.spawnParticles(
+                        ParticleTypes.SNOWFLAKE,
+                        player.getX(), player.getBodyY(0.5D), player.getZ(),
+                        8, 0.35D, 0.5D, 0.35D, 0.04D
+                );
+                world.playSound(
+                        null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.ENTITY_PLAYER_HURT_FREEZE, SoundCategory.HOSTILE,
+                        0.9F, phase2 ? 0.85F : 1.0F
+                );
+            }
+        }
+    }
+
+    private static boolean isStandingOnColdSurface(ServerWorld world, PlayerEntity player) {
+        BlockPos pos = player.getBlockPos();
+        return isColdBlock(world.getBlockState(pos)) || isColdBlock(world.getBlockState(pos.down()));
+    }
+
+    private static boolean isColdBlock(BlockState state) {
+        return state.isOf(Blocks.ICE)
+                || state.isOf(Blocks.PACKED_ICE)
+                || state.isOf(Blocks.BLUE_ICE)
+                || state.isOf(Blocks.SNOW_BLOCK)
+                || state.isOf(Blocks.SNOW)
+                || state.isOf(Blocks.POWDER_SNOW);
+    }
+
+    /**
      * Empuje de Segunda Fase (Jhoseph towers):
      * Cuando los jugadores se acercan a él en su segunda fase, los empuja parecido a la mecánica de
      * Jefri Penstein, causando mucho daño (15.0F = 7.5 corazones, un poco menos que el ataque de Dialecto).
@@ -459,10 +586,18 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
                 continue;
             }
             // Mucho daño, un poco menos que el ataque de Dialecto (15.0F base escalado)
-            float pushDmg = 15.0F * BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
+            float extraMult = BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
+            float pushDmg = 15.0F * extraMult;
             entity.damage(world, this.getDamageSources().mobAttack(this), pushDmg);
-            entity.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 20 * 3, 1), this);
-            entity.setFrozenTicks(Math.min(entity.getMinFreezeDamageTicks() + 80, entity.getFrozenTicks() + 100));
+            if (!JotwilsScarletArmorItem.hasFullSet(entity)) {
+                boolean fullScarlet = JotwilsScarletArmorItem.hasFullNormalScarlet(entity);
+                entity.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 20 * 4, fullScarlet ? 4 : 2), this);
+                entity.setFrozenTicks(Math.min(
+                        entity.getMinFreezeDamageTicks() + (fullScarlet ? 240 : 140),
+                        entity.getFrozenTicks() + (fullScarlet ? 220 : 150)
+                ));
+                entity.damage(world, world.getDamageSources().freeze(), (fullScarlet ? 5.0F : 2.5F) * extraMult);
+            }
 
             Vec3d dir = entity.getPos().subtract(this.getPos());
             Vec3d horiz = new Vec3d(dir.x, 0.0D, dir.z);
@@ -715,6 +850,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         IceBallProjectileEntity iceBall = new IceBallProjectileEntity(
                 world, this, new ItemStack(ModItem.ICE_BALL), dmg, false
         );
+        iceBall.setPhase2Enhanced(this.isPhase2());
 
         double startX = this.getX();
         double startY = this.getY() + 1.45D;
@@ -831,6 +967,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         IceBallProjectileEntity giantOrb = new IceBallProjectileEntity(
                 world, this, new ItemStack(ModItem.ICE_BALL), massiveDamage, true
         );
+        giantOrb.setPhase2Enhanced(this.isPhase2());
         giantOrb.setPosition(startX, startY, startZ);
 
         double dx = target.getX() - startX;
@@ -930,12 +1067,25 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
                     2, 0.4D, 0.4D, 0.4D, 0.0D
             );
 
-            float dialectoDamage = (this.isPhase2() ? 22.0F : 18.0F)
-                    * BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
+            float extraMult = BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
+            float dialectoDamage = (this.isPhase2() ? 22.0F : 18.0F) * extraMult;
             for (UUID uuid : this.elevatedPlayerUuids) {
                 PlayerEntity player = world.getPlayerByUuid(uuid);
                 if (BossScalingHelper.isValidCombatPlayer(player)) {
                     player.damage(world, this.getDamageSources().mobAttack(this), dialectoDamage);
+                    if (!JotwilsScarletArmorItem.hasFullSet(player)) {
+                        boolean fullScarlet = JotwilsScarletArmorItem.hasFullNormalScarlet(player);
+                        int slowAmp = this.isPhase2() ? (fullScarlet ? 4 : 2) : (fullScarlet ? 3 : 1);
+                        player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 20 * 4, slowAmp), this);
+                        player.setFrozenTicks(Math.min(
+                                player.getMinFreezeDamageTicks() + (this.isPhase2() ? 220 : 140),
+                                player.getFrozenTicks() + (this.isPhase2() ? 180 : 120)
+                        ));
+                        float freezeExtra = this.isPhase2()
+                                ? (fullScarlet ? 5.0F : 2.5F)
+                                : (fullScarlet ? 3.5F : 1.5F);
+                        player.damage(world, world.getDamageSources().freeze(), freezeExtra * extraMult);
+                    }
 
                     Vec3d dir = player.getPos().subtract(this.getPos());
                     Vec3d horiz = new Vec3d(dir.x, 0.0D, dir.z);
@@ -997,6 +1147,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
 
         ZombieEntity zombie = EntityType.ZOMBIE.create(world, SpawnReason.MOB_SUMMONED);
         if (zombie != null) {
+            zombie.addCommandTag(SUMMONED_ZOMBIE_TAG);
             zombie.refreshPositionAndAngles(sx, sy, sz, this.random.nextFloat() * 360.0F, 0.0F);
             zombie.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 20 * 180, 0, false, false));
 
@@ -1258,7 +1409,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
                         Text.literal("YiYi Ez").formatted(Formatting.AQUA)
                 ));
                 player.networkHandler.sendPacket(new SubtitleS2CPacket(
-                        Text.literal("El Sol sí era una Bola de Hielo").formatted(Formatting.WHITE, Formatting.ITALIC)
+                        Text.literal("El Sol sí era una Bola de Hielo").formatted(Formatting.WHITE)
                 ));
             }
 

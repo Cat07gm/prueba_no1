@@ -185,7 +185,7 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
 
     public static DefaultAttributeContainer.Builder createJefriPensteinAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.MAX_HEALTH, 450.0D)
+                .add(EntityAttributes.MAX_HEALTH, 700.0D)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.28D)
                 .add(EntityAttributes.ATTACK_DAMAGE, 10.0D)
                 .add(EntityAttributes.ARMOR, 10.0D)
@@ -255,8 +255,8 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
             this.scaledExtraPlayers = BossScalingHelper.updateBossScaling(world, this, 60.0D);
         }
 
-        // 3. ACTIVAR "EPSTEIN MODO DIABLO" AL BAJAR A <= 100 DE VIDA
-        if (!this.isDevilMode() && this.getHealth() <= 100.0F) {
+        // 3. ACTIVAR "EPSTEIN MODO DIABLO" AL BAJAR AL 25% DE VIDA
+        if (!this.isDevilMode() && this.getHealth() <= this.getMaxHealth() * 0.25F) {
             activateDevilMode(world);
         }
 
@@ -523,10 +523,10 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         for (ServerPlayerEntity player : players) {
             player.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 50, 15));
             player.networkHandler.sendPacket(new TitleS2CPacket(
-                    Text.literal("epstein modo diablo").formatted(Formatting.DARK_RED, Formatting.BOLD)
+                    Text.literal("epstein modo diablo").formatted(Formatting.DARK_RED)
             ));
             player.networkHandler.sendPacket(new SubtitleS2CPacket(
-                    Text.literal("+20% Daño • Levitación Demoníaca").formatted(Formatting.RED)
+                    Text.literal("+20% de daño, levitación activa").formatted(Formatting.RED)
             ));
         }
     }
@@ -857,6 +857,7 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
                 this.dropStack(world, new ItemStack(ModItem.SCARLET_INGOT, 2 * this.scaledExtraPlayers));
             }
             this.dropStack(world, new ItemStack(ModItem.JOSE_TORRES_ACCORDION, 1));
+            this.dropStack(world, new ItemStack(ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE, 1));
             pruebano1.modid.world.DungeonProgressionState.recordBossDefeated(
                     world,
                     pruebano1.modid.world.DungeonProgressionState.DungeonStage.ISLA_PENSTEIN

@@ -245,6 +245,10 @@ public class IslaPensteinCustomEdits {
                         for (int y = MIN_SAVE_Y; y <= MAX_SAVE_Y; y++) {
                             pos.set(baseX + lx, y, baseZ + lz);
                             BlockState state = world.getBlockState(pos);
+                            if (pruebano1.modid.compat.WaystonesIntegration.isWaystoneBlock(state.getBlock())) {
+                                indices[idx++] = -1;
+                                continue;
+                            }
 
                             int palIdx = paletteStates.indexOf(state);
                             if (palIdx == -1) {

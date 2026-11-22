@@ -206,6 +206,74 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 offerRefinedScarletUpgrade(exporter, ModItem.SCARLET_CHESTPLATE, RecipeCategory.COMBAT, ModItem.REFINED_SCARLET_CHESTPLATE, "refined_scarlet_chestplate_smithing");
                 offerRefinedScarletUpgrade(exporter, ModItem.SCARLET_LEGGINGS, RecipeCategory.COMBAT, ModItem.REFINED_SCARLET_LEGGINGS, "refined_scarlet_leggings_smithing");
                 offerRefinedScarletUpgrade(exporter, ModItem.SCARLET_BOOTS, RecipeCategory.COMBAT, ModItem.REFINED_SCARLET_BOOTS, "refined_scarlet_boots_smithing");
+
+                // =============================================================
+                // ESCARLATA JOTWILS (Diamante de calor, Duplicado Plantilla y Herrería)
+                // =============================================================
+                // Diamante de calor: 1 Diamante + 4 FireBall -> 1 Diamante de calor
+                createShapeless(RecipeCategory.MISC, ModItem.HEAT_DIAMOND)
+                        .input(Items.DIAMOND)
+                        .input(ModItem.FIRE_BALL, 4)
+                        .criterion(hasItem(Items.DIAMOND), conditionsFromItem(Items.DIAMOND))
+                        .criterion(hasItem(ModItem.FIRE_BALL), conditionsFromItem(ModItem.FIRE_BALL))
+                        .offerTo(exporter, RegistryKey.of(RegistryKeys.RECIPE, Identifier.of(Prueba_no1.MOD_ID, "heat_diamond")));
+
+                // Duplicado de la Plantilla Jotwils (7 Lingotes de Escarlata + 1 Netherrack/Magma + 1 Plantilla -> 2 Plantillas)
+                createShaped(RecipeCategory.MISC, ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE, 2)
+                        .pattern("#T#")
+                        .pattern("#N#")
+                        .pattern("###")
+                        .input('#', ModItem.SCARLET_INGOT)
+                        .input('T', ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE)
+                        .input('N', Ingredient.ofItems(Blocks.NETHERRACK, Blocks.MAGMA_BLOCK))
+                        .criterion(hasItem(ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE),
+                                conditionsFromItem(ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE))
+                        .offerTo(exporter, RegistryKey.of(RegistryKeys.RECIPE, Identifier.of(Prueba_no1.MOD_ID, "jotwils_upgrade_smithing_template")));
+
+                // Mejoras en Mesa de Herrería: Plantilla Jotwils + Equipo de Escarlata + Diamante de calor
+                offerJotwilsScarletUpgrade(exporter, ModItem.SCARLET_SWORD, RecipeCategory.COMBAT, ModItem.JOTWILS_SCARLET_SWORD, "jotwils_scarlet_sword_smithing");
+                offerJotwilsScarletUpgrade(exporter, ModItem.SCARLET_PICKAXE, RecipeCategory.TOOLS, ModItem.JOTWILS_SCARLET_PICKAXE, "jotwils_scarlet_pickaxe_smithing");
+                offerJotwilsScarletUpgrade(exporter, ModItem.SCARLET_AXE, RecipeCategory.TOOLS, ModItem.JOTWILS_SCARLET_AXE, "jotwils_scarlet_axe_smithing");
+                offerJotwilsScarletUpgrade(exporter, ModItem.SCARLET_SHOVEL, RecipeCategory.TOOLS, ModItem.JOTWILS_SCARLET_SHOVEL, "jotwils_scarlet_shovel_smithing");
+                offerJotwilsScarletUpgrade(exporter, ModItem.SCARLET_HOE, RecipeCategory.TOOLS, ModItem.JOTWILS_SCARLET_HOE, "jotwils_scarlet_hoe_smithing");
+
+                offerJotwilsScarletUpgrade(exporter, ModItem.SCARLET_HELMET, RecipeCategory.COMBAT, ModItem.JOTWILS_SCARLET_HELMET, "jotwils_scarlet_helmet_smithing");
+                offerJotwilsScarletUpgrade(exporter, ModItem.SCARLET_CHESTPLATE, RecipeCategory.COMBAT, ModItem.JOTWILS_SCARLET_CHESTPLATE, "jotwils_scarlet_chestplate_smithing");
+                offerJotwilsScarletUpgrade(exporter, ModItem.SCARLET_LEGGINGS, RecipeCategory.COMBAT, ModItem.JOTWILS_SCARLET_LEGGINGS, "jotwils_scarlet_leggings_smithing");
+                offerJotwilsScarletUpgrade(exporter, ModItem.SCARLET_BOOTS, RecipeCategory.COMBAT, ModItem.JOTWILS_SCARLET_BOOTS, "jotwils_scarlet_boots_smithing");
+
+                // Progresión a Escarlata Refinada también desde Escarlata Jotwils en Etapa III
+                offerRefinedScarletUpgrade(exporter, ModItem.JOTWILS_SCARLET_SWORD, RecipeCategory.COMBAT, ModItem.REFINED_SCARLET_SWORD, "refined_scarlet_sword_from_jotwils_smithing");
+                offerRefinedScarletUpgrade(exporter, ModItem.JOTWILS_SCARLET_PICKAXE, RecipeCategory.TOOLS, ModItem.REFINED_SCARLET_PICKAXE, "refined_scarlet_pickaxe_from_jotwils_smithing");
+                offerRefinedScarletUpgrade(exporter, ModItem.JOTWILS_SCARLET_AXE, RecipeCategory.TOOLS, ModItem.REFINED_SCARLET_AXE, "refined_scarlet_axe_from_jotwils_smithing");
+                offerRefinedScarletUpgrade(exporter, ModItem.JOTWILS_SCARLET_SHOVEL, RecipeCategory.TOOLS, ModItem.REFINED_SCARLET_SHOVEL, "refined_scarlet_shovel_from_jotwils_smithing");
+                offerRefinedScarletUpgrade(exporter, ModItem.JOTWILS_SCARLET_HOE, RecipeCategory.TOOLS, ModItem.REFINED_SCARLET_HOE, "refined_scarlet_hoe_from_jotwils_smithing");
+
+                offerRefinedScarletUpgrade(exporter, ModItem.JOTWILS_SCARLET_HELMET, RecipeCategory.COMBAT, ModItem.REFINED_SCARLET_HELMET, "refined_scarlet_helmet_from_jotwils_smithing");
+                offerRefinedScarletUpgrade(exporter, ModItem.JOTWILS_SCARLET_CHESTPLATE, RecipeCategory.COMBAT, ModItem.REFINED_SCARLET_CHESTPLATE, "refined_scarlet_chestplate_from_jotwils_smithing");
+                offerRefinedScarletUpgrade(exporter, ModItem.JOTWILS_SCARLET_LEGGINGS, RecipeCategory.COMBAT, ModItem.REFINED_SCARLET_LEGGINGS, "refined_scarlet_leggings_from_jotwils_smithing");
+                offerRefinedScarletUpgrade(exporter, ModItem.JOTWILS_SCARLET_BOOTS, RecipeCategory.COMBAT, ModItem.REFINED_SCARLET_BOOTS, "refined_scarlet_boots_from_jotwils_smithing");
+            }
+
+            private void offerJotwilsScarletUpgrade(
+                    RecipeExporter exporter,
+                    Item baseItem,
+                    RecipeCategory category,
+                    Item resultItem,
+                    String recipeId
+            ) {
+                SmithingTransformRecipeJsonBuilder.create(
+                                Ingredient.ofItem(ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE),
+                                Ingredient.ofItem(baseItem),
+                                Ingredient.ofItem(ModItem.HEAT_DIAMOND),
+                                category,
+                                resultItem
+                        )
+                        .criterion(hasItem(ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE),
+                                conditionsFromItem(ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE))
+                        .criterion(hasItem(ModItem.HEAT_DIAMOND),
+                                conditionsFromItem(ModItem.HEAT_DIAMOND))
+                        .offerTo(exporter, RegistryKey.of(RegistryKeys.RECIPE, Identifier.of(Prueba_no1.MOD_ID, recipeId)));
             }
 
             private void offerRefinedScarletUpgrade(

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "prueba_no1:refined_scarlet_ingot",
+  "base": "prueba_no1:jotwils_scarlet_helmet",
+  "result": {
+    "count": 1,
+    "id": "prueba_no1:refined_scarlet_helmet"
+  },
+  "template": "prueba_no1:refined_scarlet_upgrade_smithing_template"
+}

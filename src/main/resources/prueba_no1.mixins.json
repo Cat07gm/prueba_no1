@@ -9,18 +9,28 @@
 		"CasinoFireMixin",
 		"PlayerDownedPoseMixin",
 		"TokenFornaitPickupMixin",
-		"ServerRespawnLockMixin"
+		"ServerRespawnLockMixin",
+		"FreezeImmunityEntityMixin",
+		"FreezeImmunityLivingMixin",
+		"FreezeImmunityPowderSnowMixin",
+		"RangedWeaponCisternaAmmoMixin",
+		"BowCisternaAmmoMixin",
+		"CrossbowCisternaAmmoMixin",
+		"MaxHealthAttributeMixin"
 	],
 	"client": [
 		"ScartyElytraRendererMixin",
 		"RefinedScarletArmorRendererMixin",
+		"EmissiveItemLayerMixin",
 		"SplashOverlayMixin",
 		"RotatingCubeMapRendererMixin",
 		"LogoDrawerMixin",
 		"ScreenBackgroundMixin",
 		"CharlieCinematicCameraMixin",
+		"CisternaFogMixin",
 		"DeathScreenMixin",
-		"ClientDeathRespawnMixin"
+		"ClientDeathRespawnMixin",
+		"HandledScreenAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

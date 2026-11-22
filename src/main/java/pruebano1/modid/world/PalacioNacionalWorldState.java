@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class PalacioNacionalWorldState extends PersistentState {
 
-    public static final int CURRENT_LAYOUT_VERSION = 1;
+    public static final int CURRENT_LAYOUT_VERSION = 2;
     private static final String STATE_KEY = Prueba_no1.MOD_ID + "_palacio_nacional";
 
     private boolean initialized = false;
@@ -24,6 +24,7 @@ public class PalacioNacionalWorldState extends PersistentState {
     private int baseY = 72;
     private int startChunkZ = 0;
     private int layoutVersion = 0;
+    private boolean amloSummoned = false;
     private final Set<Long> upgradedChunks = ConcurrentHashMap.newKeySet();
 
     public static final Type<PalacioNacionalWorldState> TYPE = new Type<>(
@@ -41,6 +42,7 @@ public class PalacioNacionalWorldState extends PersistentState {
         state.startChunkX = nbt.getInt("StartChunkX");
         state.baseY = nbt.getInt("BaseY");
         state.startChunkZ = nbt.getInt("StartChunkZ");
+        state.amloSummoned = nbt.getBoolean("AmloSummoned");
         int loadedVersion = nbt.getInt("LayoutVersion");
         if (loadedVersion >= CURRENT_LAYOUT_VERSION && nbt.contains("UpgradedChunks")) {
             state.layoutVersion = loadedVersion;
@@ -61,6 +63,7 @@ public class PalacioNacionalWorldState extends PersistentState {
         nbt.putInt("BaseY", this.baseY);
         nbt.putInt("StartChunkZ", this.startChunkZ);
         nbt.putInt("LayoutVersion", this.layoutVersion);
+        nbt.putBoolean("AmloSummoned", this.amloSummoned);
         long[] arr = this.upgradedChunks.stream().mapToLong(Long::longValue).toArray();
         nbt.putLongArray("UpgradedChunks", arr);
         return nbt;
@@ -73,6 +76,17 @@ public class PalacioNacionalWorldState extends PersistentState {
 
     public boolean isInitialized() {
         return this.initialized;
+    }
+
+    public boolean isAmloSummoned() {
+        return this.amloSummoned;
+    }
+
+    public void setAmloSummoned(boolean summoned) {
+        if (this.amloSummoned != summoned) {
+            this.amloSummoned = summoned;
+            this.markDirty();
+        }
     }
 
     public int getStartChunkX() {
