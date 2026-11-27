@@ -66,7 +66,7 @@ public class PalacioNacionalFeature extends Feature<DefaultFeatureConfig> {
                 context.getRandom(),
                 true
         );
-        PalacioNacionalWorldState.get(serverWorld).markChunkUpgraded(chunkX, chunkZ);
+        PalacioNacionalWorldState.markChunkUpgradedSafe(serverWorld, chunkX, chunkZ);
         return true;
     }
 }

@@ -33,9 +33,8 @@ public abstract class CisternaFogMixin {
             CallbackInfoReturnable<Vector4f> cir
     ) {
         CisternaBoundsPayload bounds = CisternaClientState.getBounds();
-        net.minecraft.client.world.ClientWorld clientWorld = net.minecraft.client.MinecraftClient.getInstance().world;
         if (bounds == null || !bounds.hasBounds() || camera == null
-                || clientWorld == null || clientWorld.getRegistryKey() != net.minecraft.world.World.OVERWORLD) {
+                || world == null || world.getRegistryKey() != net.minecraft.world.World.OVERWORLD) {
             return;
         }
 
@@ -61,9 +60,9 @@ public abstract class CisternaFogMixin {
         float tb;
         if (underwater) {
             if (bounds.phase2Darkness()) {
-                tr = 0.015F;
-                tg = 0.045F;
-                tb = 0.11F;
+                tr = 0.008F;
+                tg = 0.022F;
+                tb = 0.055F;
             } else {
                 tr = 0.04F;
                 tg = 0.17F;
@@ -81,13 +80,12 @@ public abstract class CisternaFogMixin {
 
         Vector4f orig = cir.getReturnValue();
         if (orig != null) {
-            Vector4f tinted = new Vector4f(
+            orig.set(
                     MathHelper.lerp(blend, orig.x, tr),
                     MathHelper.lerp(blend, orig.y, tg),
                     MathHelper.lerp(blend, orig.z, tb),
                     orig.w
             );
-            cir.setReturnValue(tinted);
         }
     }
 
@@ -102,7 +100,8 @@ public abstract class CisternaFogMixin {
             CallbackInfoReturnable<Fog> cir
     ) {
         CisternaBoundsPayload bounds = CisternaClientState.getBounds();
-        net.minecraft.client.world.ClientWorld clientWorld = net.minecraft.client.MinecraftClient.getInstance().world;
+        net.minecraft.client.MinecraftClient client = net.minecraft.client.MinecraftClient.getInstance();
+        net.minecraft.client.world.ClientWorld clientWorld = client != null ? client.world : null;
         if (bounds == null || !bounds.hasBounds() || camera == null
                 || clientWorld == null || clientWorld.getRegistryKey() != net.minecraft.world.World.OVERWORLD) {
             return;
@@ -137,12 +136,12 @@ public abstract class CisternaFogMixin {
         float tb;
 
         if (underwater) {
-            targetStart = 1.0F;
-            targetEnd = bounds.phase2Darkness() ? 13.0F : 26.0F;
+            targetStart = bounds.phase2Darkness() ? 0.0F : 1.0F;
+            targetEnd = bounds.phase2Darkness() ? 10.5F : 26.0F;
             if (bounds.phase2Darkness()) {
-                tr = 0.015F;
-                tg = 0.045F;
-                tb = 0.11F;
+                tr = 0.008F;
+                tg = 0.022F;
+                tb = 0.055F;
             } else {
                 tr = 0.04F;
                 tg = 0.17F;

@@ -94,6 +94,7 @@ public class PalacioNacionalStructure extends Structure {
 
     public static void clearCaches() {
         SEED_ANCHOR_CACHE.clear();
+        PalacioNacionalWorldState.clearCache();
     }
 
     public static void onOverworldLoaded(ServerWorld overworld) {
@@ -157,14 +158,21 @@ public class PalacioNacionalStructure extends Structure {
             }
 
             if (overworld != null && overworld.getRegistryKey() == World.OVERWORLD) {
-                PalacioNacionalWorldState state = PalacioNacionalWorldState.get(overworld);
-                if (state.isInitialized()) {
+                boolean onMainThread = overworld.getServer() == null || overworld.getServer().isOnThread();
+                PalacioNacionalWorldState state = onMainThread
+                        ? PalacioNacionalWorldState.get(overworld)
+                        : PalacioNacionalWorldState.peekCached();
+                if (state != null && state.isInitialized()) {
                     if (isValidPlacementStartChunk(seed, state.getStartChunkX(), state.getStartChunkZ())) {
                         PalaceAnchor fromState = new PalaceAnchor(state.getStartChunkX(), state.getBaseY(), state.getStartChunkZ());
                         SEED_ANCHOR_CACHE.put(seed, fromState);
                         return fromState;
                     }
-                    state.resetUpgradedChunks();
+                    if (onMainThread) {
+                        state.resetUpgradedChunks();
+                    } else if (overworld.getServer() != null) {
+                        overworld.getServer().execute(() -> PalacioNacionalWorldState.get(overworld).resetUpgradedChunks());
+                    }
                 }
             }
 
@@ -270,7 +278,13 @@ public class PalacioNacionalStructure extends Structure {
             SEED_ANCHOR_CACHE.put(seed, resolved);
 
             if (overworld != null && overworld.getRegistryKey() == World.OVERWORLD) {
-                PalacioNacionalWorldState.get(overworld).setAnchor(resolved.startChunkX(), resolved.baseY(), resolved.startChunkZ());
+                if (overworld.getServer() != null && !overworld.getServer().isOnThread()) {
+                    overworld.getServer().execute(() ->
+                            PalacioNacionalWorldState.get(overworld).setAnchor(resolved.startChunkX(), resolved.baseY(), resolved.startChunkZ())
+                    );
+                } else {
+                    PalacioNacionalWorldState.get(overworld).setAnchor(resolved.startChunkX(), resolved.baseY(), resolved.startChunkZ());
+                }
             }
             return resolved;
         }

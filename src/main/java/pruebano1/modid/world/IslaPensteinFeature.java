@@ -56,6 +56,7 @@ public class IslaPensteinFeature extends Feature<DefaultFeatureConfig> {
                 startChunk.getCenterZ(),
                 context.getRandom()
         );
+        IslaPensteinWorldState.markChunkSanitizedSafe(serverWorld, chunkX, chunkZ);
         return true;
     }
 }

@@ -15,6 +15,7 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
@@ -29,7 +30,9 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import pruebano1.modid.ModItem;
 import pruebano1.modid.Prueba_no1;
+import pruebano1.modid.world.CisternaStructure;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
@@ -67,10 +70,10 @@ public class BetitoEntity extends HostileEntity implements GeoEntity {
 
     public static DefaultAttributeContainer.Builder createBetitoAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.MAX_HEALTH, 135.0D)
-                .add(EntityAttributes.ARMOR, 10.0D)
+                .add(EntityAttributes.MAX_HEALTH, 80.0D)
+                .add(EntityAttributes.ARMOR, 7.0D)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.11D)
-                .add(EntityAttributes.ATTACK_DAMAGE, 12.0D)
+                .add(EntityAttributes.ATTACK_DAMAGE, 9.5D)
                 .add(EntityAttributes.FOLLOW_RANGE, 44.0D)
                 .add(EntityAttributes.STEP_HEIGHT, 1.25D)
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, 0.95D);
@@ -86,7 +89,7 @@ public class BetitoEntity extends HostileEntity implements GeoEntity {
     }
 
     private void applyDepthScaling() {
-        double mult = this.depthTier * 0.18D;
+        double mult = this.depthTier * 0.10D;
         EntityAttributeInstance hpAttr = this.getAttributeInstance(EntityAttributes.MAX_HEALTH);
         if (hpAttr != null) {
             hpAttr.removeModifier(DEPTH_HEALTH_MOD);
@@ -222,7 +225,7 @@ public class BetitoEntity extends HostileEntity implements GeoEntity {
     }
 
     private void spitToxicVomit(ServerWorld world, LivingEntity target) {
-        float vomitDmg = 8.5F * (1.0F + this.depthTier * 0.18F);
+        float vomitDmg = 7.5F * (1.0F + this.depthTier * 0.10F);
         this.triggerAnim("controller", "vomit");
 
         world.playSound(null, this.getX(), this.getEyeY(), this.getZ(),
@@ -287,6 +290,19 @@ public class BetitoEntity extends HostileEntity implements GeoEntity {
     @Override
     public boolean handleFallDamage(float fallDistance, float damageMultiplier, DamageSource damageSource) {
         return false;
+    }
+
+    @Override
+    public void onDeath(DamageSource damageSource) {
+        super.onDeath(damageSource);
+        if (this.getWorld() instanceof ServerWorld serverWorld) {
+            if (this.depthTier >= 4 || !CisternaStructure.isPosInCisterna(serverWorld, this.getBlockPos())) {
+                this.dropStack(serverWorld, new ItemStack(ModItem.RESIDUO_BETITO, 1 + this.random.nextInt(2)));
+            }
+            if (this.random.nextFloat() < 0.45F) {
+                this.dropStack(serverWorld, new ItemStack(ModItem.KILO_DE_TORTILLAS, 1 + this.random.nextInt(2)));
+            }
+        }
     }
 
     @Override

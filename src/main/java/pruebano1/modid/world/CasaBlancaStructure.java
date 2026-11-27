@@ -93,6 +93,7 @@ public class CasaBlancaStructure extends Structure {
 
     public static void clearCaches() {
         SEED_ANCHOR_CACHE.clear();
+        CasaBlancaWorldState.clearCache();
     }
 
     public static void onOverworldLoaded(ServerWorld overworld) {
@@ -156,14 +157,21 @@ public class CasaBlancaStructure extends Structure {
             }
 
             if (overworld != null && overworld.getRegistryKey() == World.OVERWORLD) {
-                CasaBlancaWorldState state = CasaBlancaWorldState.get(overworld);
-                if (state.isInitialized()) {
+                boolean onMainThread = overworld.getServer() == null || overworld.getServer().isOnThread();
+                CasaBlancaWorldState state = onMainThread
+                        ? CasaBlancaWorldState.get(overworld)
+                        : CasaBlancaWorldState.peekCached();
+                if (state != null && state.isInitialized()) {
                     if (isValidPlacementStartChunk(seed, state.getStartChunkX(), state.getStartChunkZ())) {
                         WhiteHouseAnchor fromState = new WhiteHouseAnchor(state.getStartChunkX(), state.getBaseY(), state.getStartChunkZ());
                         SEED_ANCHOR_CACHE.put(seed, fromState);
                         return fromState;
                     }
-                    state.resetUpgradedChunks();
+                    if (onMainThread) {
+                        state.resetUpgradedChunks();
+                    } else if (overworld.getServer() != null) {
+                        overworld.getServer().execute(() -> CasaBlancaWorldState.get(overworld).resetUpgradedChunks());
+                    }
                 }
             }
 
@@ -262,7 +270,13 @@ public class CasaBlancaStructure extends Structure {
             SEED_ANCHOR_CACHE.put(seed, resolved);
 
             if (overworld != null && overworld.getRegistryKey() == World.OVERWORLD) {
-                CasaBlancaWorldState.get(overworld).setAnchor(resolved.startChunkX(), resolved.baseY(), resolved.startChunkZ());
+                if (overworld.getServer() != null && !overworld.getServer().isOnThread()) {
+                    overworld.getServer().execute(() ->
+                            CasaBlancaWorldState.get(overworld).setAnchor(resolved.startChunkX(), resolved.baseY(), resolved.startChunkZ())
+                    );
+                } else {
+                    CasaBlancaWorldState.get(overworld).setAnchor(resolved.startChunkX(), resolved.baseY(), resolved.startChunkZ());
+                }
             }
             return resolved;
         }

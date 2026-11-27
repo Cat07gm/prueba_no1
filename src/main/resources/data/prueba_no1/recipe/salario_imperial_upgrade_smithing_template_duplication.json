@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DTD",
+    "DBD",
+    "DDD"
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "T": "prueba_no1:salario_imperial_upgrade_smithing_template",
+    "B": "prueba_no1:salario_imperial_block"
+  },
+  "result": {
+    "id": "prueba_no1:salario_imperial_upgrade_smithing_template",
+    "count": 2
+  }
+}

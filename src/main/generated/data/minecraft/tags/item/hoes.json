@@ -1,7 +1,11 @@
 {
+  "replace": false,
   "values": [
     "prueba_no1:scarlet_hoe",
     "prueba_no1:jotwils_scarlet_hoe",
-    "prueba_no1:refined_scarlet_hoe"
+    "prueba_no1:refined_scarlet_hoe",
+    "prueba_no1:salario_imperial_hoe",
+    "prueba_no1:anorita_hoe",
+    "prueba_no1:astralita_cromica_hoe"
   ]
 }

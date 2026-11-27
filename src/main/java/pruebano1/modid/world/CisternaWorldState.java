@@ -19,7 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class CisternaWorldState extends PersistentState {
 
-    public static final int CURRENT_LAYOUT_VERSION = 5;
+    public static final int CURRENT_LAYOUT_VERSION = 6;
     private static final String STATE_KEY = Prueba_no1.MOD_ID + "_cisterna";
     private static volatile CisternaWorldState cachedOverworldState = null;
 
@@ -32,6 +32,7 @@ public class CisternaWorldState extends PersistentState {
     private volatile boolean hatchOpened = false;
     private volatile boolean phase2Darkness = false;
     private volatile boolean ninaSummoned = false;
+    private volatile boolean allRadiusChunksUpgraded = false;
     private final Set<Long> upgradedChunks = ConcurrentHashMap.newKeySet();
 
     public static final Type<CisternaWorldState> TYPE = new Type<>(
@@ -181,14 +182,40 @@ public class CisternaWorldState extends PersistentState {
     }
 
     public void setAnchor(int startChunkX, int baseY, int startChunkZ) {
+        boolean anchorChanged = this.startChunkX != startChunkX || this.startChunkZ != startChunkZ;
         this.initialized = true;
         this.startChunkX = startChunkX;
         this.baseY = baseY;
         this.startChunkZ = startChunkZ;
+        if (anchorChanged) {
+            this.allRadiusChunksUpgraded = false;
+        }
         if (this.layoutVersion < CURRENT_LAYOUT_VERSION) {
             this.layoutVersion = CURRENT_LAYOUT_VERSION;
         }
         this.markDirty();
+    }
+
+    public boolean areAllRadiusChunksUpgraded(int startChunkX, int startChunkZ, int radius) {
+        if (this.layoutVersion < CURRENT_LAYOUT_VERSION) {
+            return false;
+        }
+        if (this.allRadiusChunksUpgraded) {
+            return true;
+        }
+        int diameter = radius * 2 + 1;
+        if (this.upgradedChunks.size() < diameter * diameter) {
+            return false;
+        }
+        for (int cx = startChunkX - radius; cx <= startChunkX + radius; cx++) {
+            for (int cz = startChunkZ - radius; cz <= startChunkZ + radius; cz++) {
+                if (!this.upgradedChunks.contains(packChunkPos(cx, cz))) {
+                    return false;
+                }
+            }
+        }
+        this.allRadiusChunksUpgraded = true;
+        return true;
     }
 
     public boolean isChunkUpgraded(int chunkX, int chunkZ) {
@@ -204,6 +231,7 @@ public class CisternaWorldState extends PersistentState {
 
     public void resetUpgradedChunks() {
         this.layoutVersion = CURRENT_LAYOUT_VERSION;
+        this.allRadiusChunksUpgraded = false;
         this.upgradedChunks.clear();
         this.markDirty();
     }

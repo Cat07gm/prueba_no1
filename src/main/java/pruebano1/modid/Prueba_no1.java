@@ -21,7 +21,9 @@ import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.loot.LootPool;
+import net.minecraft.loot.LootTables;
 import net.minecraft.loot.condition.KilledByPlayerLootCondition;
+import net.minecraft.loot.condition.RandomChanceLootCondition;
 import net.minecraft.loot.condition.RandomChanceWithEnchantedBonusLootCondition;
 import net.minecraft.loot.entry.ItemEntry;
 import net.minecraft.loot.function.EnchantedCountIncreaseLootFunction;
@@ -36,8 +38,19 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.Vec3d;
+import pruebano1.modid.item.AnoritaArmorItem;
+import pruebano1.modid.item.AnoritaSwordItem;
+import pruebano1.modid.item.AstralitaCromicaArmorItem;
+import pruebano1.modid.item.AstralitaCromicaSwordItem;
 import pruebano1.modid.item.JotwilsScarletArmorItem;
 import pruebano1.modid.item.RefinedScarletArmorItem;
+import pruebano1.modid.item.SalarioImperialArmorItem;
+import net.minecraft.block.entity.LootableContainerBlockEntity;
+import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.util.math.random.Random;
+import pruebano1.modid.world.WhiteHousePrisonManager;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import pruebano1.modid.block.RuletaTodoONadaBlockEntity;
 import pruebano1.modid.network.DeathMuralOpenPayload;
 import pruebano1.modid.network.DownedPlayersSyncPayload;
@@ -49,14 +62,20 @@ import pruebano1.modid.world.CasinoPrankManager;
 import pruebano1.modid.world.DeathMuralState;
 import pruebano1.modid.world.DeathRespawnLockManager;
 import pruebano1.modid.world.DownedStateManager;
+import pruebano1.modid.world.VoidSkyRescueManager;
+import net.minecraft.block.FallingBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.FallingBlockEntity;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.projectile.ProjectileEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.network.packet.s2c.play.SubtitleS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitleS2CPacket;
@@ -73,6 +92,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.World;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import pruebano1.modid.entity.ActiveBossTracker;
@@ -87,8 +107,10 @@ import pruebano1.modid.entity.JefriPensteinEntity;
 import pruebano1.modid.entity.JoseTorresEntity;
 import pruebano1.modid.entity.ModEntities;
 import pruebano1.modid.entity.NinaFubolitaEntity;
+import pruebano1.modid.entity.PalacioNacionalMobEntity;
 import pruebano1.modid.entity.PiDidiEntity;
 import pruebano1.modid.entity.PibbleEntity;
+import pruebano1.modid.entity.ValiiUwuEntity;
 import pruebano1.modid.entity.WhiteHouseGuardEntity;
 import pruebano1.modid.network.CharlieEpsteinPopupPayload;
 import pruebano1.modid.network.CisternaBoundsPayload;
@@ -96,7 +118,16 @@ import pruebano1.modid.network.PibbleActionPayload;
 import pruebano1.modid.network.PibbleDialoguePayload;
 import pruebano1.modid.network.PibbleOpenMenuPayload;
 import pruebano1.modid.network.PlayerDeathKoPayload;
+import pruebano1.modid.network.ValiiUwuActionPayload;
+import pruebano1.modid.network.ValiiUwuOpenMenuPayload;
+import pruebano1.modid.network.AntiGlitchWavePayload;
+import pruebano1.modid.network.AstralitaSpikeChargePayload;
+import pruebano1.modid.network.DailyMissionSyncPayload;
+import pruebano1.modid.world.AntiGlitchWaveManager;
+import pruebano1.modid.world.AstralitaSpikeChargeManager;
+import pruebano1.modid.world.DailyMissionManager;
 import pruebano1.modid.world.PibbleManager;
+import pruebano1.modid.world.ValiiUwuManager;
 import pruebano1.modid.world.CasaBlancaCustomEdits;
 import pruebano1.modid.world.CasaBlancaPiece;
 import pruebano1.modid.world.CasaBlancaStructure;
@@ -114,6 +145,7 @@ import pruebano1.modid.world.DungeonProgressionState;
 import pruebano1.modid.world.IslaPensteinCustomEdits;
 import pruebano1.modid.world.IslaPensteinPiece;
 import pruebano1.modid.world.IslaPensteinStructure;
+import pruebano1.modid.world.IslaPensteinWorldState;
 import pruebano1.modid.world.ModStructures;
 import pruebano1.modid.world.PalacioNacionalCustomEdits;
 import pruebano1.modid.world.PalacioNacionalPiece;
@@ -141,6 +173,8 @@ public class Prueba_no1 implements ModInitializer {
 	private static final Set<UUID> PLAYERS_IN_PALACIO_NACIONAL = new HashSet<>();
 	private static final Set<UUID> PLAYERS_IN_CISTERNA = new HashSet<>();
 	private static final Set<BlockPos> PLACED_DUNGEON_WAYSTONES = new HashSet<>();
+	private static final Map<UUID, Long> LAST_SALARIO_IMPERIAL_PULSE_TICK = new ConcurrentHashMap<>();
+	private static final DustParticleEffect JOTWILS_WARM_EMBER = new DustParticleEffect(0xFF7B00, 0.7F);
 	private static int islandTitleCheckTimer = 0;
 
 	@Override
@@ -154,6 +188,7 @@ public class Prueba_no1 implements ModInitializer {
 		ModItem.registerModItems();
 		ModBlocks.registerModBlocks();
 		ModBlockEntities.registerModBlockEntities();
+		pruebano1.modid.screen.ModScreenHandlers.registerScreenHandlers();
 		ModStructures.registerModStructures();
 		ModWorldGeneration.generateModWorldGen();
 
@@ -180,11 +215,36 @@ public class Prueba_no1 implements ModInitializer {
 								.apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
 								.apply(EnchantedCountIncreaseLootFunction.builder(registries, UniformLootNumberProvider.create(0.0F, 1.0F))));
 				tableBuilder.pool(pool);
+			} else if (LootTables.END_CITY_TREASURE_CHEST.equals(key)) {
+				LootPool.Builder lonTotemPool = LootPool.builder()
+						.rolls(ConstantLootNumberProvider.create(1.0F))
+						.conditionally(RandomChanceLootCondition.builder(0.10F))
+						.with(ItemEntry.builder(ModItem.LONTOTEM)
+								.apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F))));
+				tableBuilder.pool(lonTotemPool);
+
+				LootPool.Builder marijuanaPool = LootPool.builder()
+						.rolls(ConstantLootNumberProvider.create(1.0F))
+						.conditionally(RandomChanceLootCondition.builder(0.40F))
+						.with(ItemEntry.builder(ModItem.MARIJUANA)
+								.apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 3.0F))));
+				tableBuilder.pool(marijuanaPool);
+
+				LootPool.Builder maskPool = LootPool.builder()
+						.rolls(ConstantLootNumberProvider.create(1.0F))
+						.conditionally(RandomChanceLootCondition.builder(0.06F))
+						.with(ItemEntry.builder(ModItem.LON_TERRY_MASK)
+								.apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F))));
+				tableBuilder.pool(maskPool);
 			}
 		});
 
 		// Registrar paquetes de red del mod
 		PayloadTypeRegistry.playS2C().register(PlayerDeathKoPayload.ID, PlayerDeathKoPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(
+				pruebano1.modid.network.PocketTotemPopPayload.ID,
+				pruebano1.modid.network.PocketTotemPopPayload.CODEC
+		);
 		PayloadTypeRegistry.playS2C().register(CharlieEpsteinPopupPayload.ID, CharlieEpsteinPopupPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(DownedPlayersSyncPayload.ID, DownedPlayersSyncPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(PrankClientStatePayload.ID, PrankClientStatePayload.CODEC);
@@ -210,14 +270,28 @@ public class Prueba_no1 implements ModInitializer {
 				pruebano1.modid.network.SprayPaintSplatterPayload.CODEC
 		);
 		PayloadTypeRegistry.playS2C().register(
+				AntiGlitchWavePayload.ID,
+				AntiGlitchWavePayload.CODEC
+		);
+		PayloadTypeRegistry.playS2C().register(
+				AstralitaSpikeChargePayload.ID,
+				AstralitaSpikeChargePayload.CODEC
+		);
+		PayloadTypeRegistry.playS2C().register(
 				pruebano1.modid.network.DungeonProgressionPayload.ID,
 				pruebano1.modid.network.DungeonProgressionPayload.CODEC
 		);
+		PayloadTypeRegistry.playS2C().register(DailyMissionSyncPayload.ID, DailyMissionSyncPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(PibbleOpenMenuPayload.ID, PibbleOpenMenuPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(PibbleDialoguePayload.ID, PibbleDialoguePayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(PibbleActionPayload.ID, PibbleActionPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(PibbleActionPayload.ID, (payload, context) ->
 				context.server().execute(() -> PibbleManager.handleAction(context.player(), payload))
+		);
+		PayloadTypeRegistry.playS2C().register(ValiiUwuOpenMenuPayload.ID, ValiiUwuOpenMenuPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(ValiiUwuActionPayload.ID, ValiiUwuActionPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(ValiiUwuActionPayload.ID, (payload, context) ->
+				context.server().execute(() -> ValiiUwuEntity.handleAction(context.player(), payload))
 		);
 		ServerPlayNetworking.registerGlobalReceiver(ReviveHoldPayload.ID, (payload, context) ->
 				context.server().execute(() -> DownedStateManager.handleReviveHoldPacket(context.player(), payload))
@@ -251,9 +325,11 @@ public class Prueba_no1 implements ModInitializer {
 			ServerPlayerEntity joined = handler.getPlayer();
 			pruebano1.modid.casino.CasinoMusicManager.sendTo(joined);
 			DungeonProgressionState.syncToPlayer(joined);
+			DailyMissionManager.onPlayerJoin(joined);
 			DownedStateManager.onPlayerJoin(joined);
 			CasinoPrankManager.onPlayerJoin(joined);
 			DeathMuralState.onPlayerJoin(joined);
+			AstralitaSpikeChargeManager.onPlayerJoin(joined);
 			ServerWorld overworldJoin = server.getOverworld();
 			if (overworldJoin != null) {
 				ServerPlayNetworking.send(joined, CisternaStructure.getBoundsPayload(overworldJoin));
@@ -267,12 +343,15 @@ public class Prueba_no1 implements ModInitializer {
 			PLAYERS_IN_CASA_BLANCA.remove(leftUuid);
 			PLAYERS_IN_PALACIO_NACIONAL.remove(leftUuid);
 			PLAYERS_IN_CISTERNA.remove(leftUuid);
+			DailyMissionManager.onPlayerDisconnect(leftUuid);
 			DownedStateManager.onPlayerDeathOrDisconnect(left);
 			CasinoPrankManager.onPlayerDisconnectOrDeath(left);
 			DeathRespawnLockManager.onDisconnect(leftUuid);
+			AstralitaSpikeChargeManager.onPlayerDisconnectOrDeath(left);
 		});
 
-		// Cargar cambios guardados del casino único, la Casa de José Torres, la Casa Blanca y registrar protección y comandos
+		// Cargar cambios guardados de Isla Penstein, el casino único, la Casa de José Torres, la Casa Blanca y registrar protección y comandos
+		IslaPensteinCustomEdits.ensureLoaded();
 		pruebano1.modid.world.LobbyTowerCustomEdits.ensureLoaded();
 		pruebano1.modid.world.DrafteaCasinoCustomEdits.ensureLoaded();
 		CasaJoseTorresCustomEdits.ensureLoaded();
@@ -283,60 +362,80 @@ public class Prueba_no1 implements ModInitializer {
 		pruebano1.modid.compat.WaystonesIntegration.registerIfLoaded();
 
 		// Bloquear interacciones de ataque, ruptura o uso de ítems mientras el jugador esté caído esperando reanimación
-		AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) ->
-				(!world.isClient() && DownedStateManager.isDowned(player)) ? ActionResult.FAIL : ActionResult.PASS
-		);
-		PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) ->
-				world.isClient() || !DownedStateManager.isDowned(player)
+		AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> {
+			if (!world.isClient() && DownedStateManager.isDowned(player)) {
+				return ActionResult.FAIL;
+			}
+			if (world instanceof ServerWorld sw && !player.isCreative() && WhiteHousePrisonManager.isProtectedPrisonBlock(sw, pos)) {
+				return ActionResult.FAIL;
+			}
+			return ActionResult.PASS;
+		});
+		PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) -> {
+			if (!world.isClient() && DownedStateManager.isDowned(player)) {
+				return false;
+			}
+			return !(world instanceof ServerWorld sw && !player.isCreative() && WhiteHousePrisonManager.isProtectedPrisonBlock(sw, pos));
+		});
+		PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) ->
+				DailyMissionManager.onBlockBroken(world, player, pos, state)
 		);
 		AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) ->
 				(!world.isClient() && DownedStateManager.isDowned(player)) ? ActionResult.FAIL : ActionResult.PASS
 		);
-		UseBlockCallback.EVENT.register((player, world, hand, hitResult) ->
-				(!world.isClient() && DownedStateManager.isDowned(player)) ? ActionResult.FAIL : ActionResult.PASS
-		);
+		UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
+			if (!world.isClient() && DownedStateManager.isDowned(player)) {
+				return ActionResult.FAIL;
+			}
+			if (!world.isClient()
+					&& world instanceof ServerWorld sw
+					&& CasaBlancaStructure.isPosInCasaBlanca(sw, hitResult.getBlockPos())
+					&& sw.getBlockEntity(hitResult.getBlockPos()) instanceof LootableContainerBlockEntity chest
+					&& chest.getLootTable() != null) {
+				chest.generateLoot(player);
+				Random rand = sw.getRandom();
+				injectItemIntoEmptySlot(chest, new ItemStack(ModItem.DOLAR_ESTADOUNIDENSE, 2 + rand.nextInt(4)), rand);
+				injectItemIntoEmptySlot(chest, new ItemStack(ModItem.BOLIVAR_VENEZOLANO, 2 + rand.nextInt(5)), rand);
+				injectItemIntoEmptySlot(chest, new ItemStack(ModItem.HAMBURGUESA, 1 + rand.nextInt(3)), rand);
+			}
+			return ActionResult.PASS;
+		});
 		UseItemCallback.EVENT.register((player, world, hand) ->
 				(!world.isClient() && DownedStateManager.isDowned(player)) ? ActionResult.FAIL : ActionResult.PASS
 		);
 
 		// Ciclo de vida de las ubicaciones únicas de La Casa de José Torres, La Casa Blanca y El Palacio Nacional
 		ServerWorldEvents.LOAD.register((server, world) -> {
+			if (world.getRegistryKey() == World.OVERWORLD) {
+				IslaPensteinWorldState.get(world);
+			}
 			CasaJoseTorresStructure.onOverworldLoaded(world);
 			CasaBlancaStructure.onOverworldLoaded(world);
 			PalacioNacionalStructure.onOverworldLoaded(world);
 			CisternaStructure.onOverworldLoaded(world);
 		});
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
-			PLAYERS_IN_ISLA_PENSTEIN.clear();
-			PLAYERS_IN_CASA_JOSE_TORRES.clear();
-			PLAYERS_IN_CASA_BLANCA.clear();
-			PLAYERS_IN_PALACIO_NACIONAL.clear();
-			PLAYERS_IN_CISTERNA.clear();
-			PLACED_DUNGEON_WAYSTONES.clear();
-			islandTitleCheckTimer = 0;
-			IslaPensteinStructure.clearCaches();
-			CasaJoseTorresStructure.clearCaches();
-			CasaBlancaStructure.clearCaches();
-			PalacioNacionalStructure.clearCaches();
-			CisternaStructure.clearCaches();
-			CisternaHordeManager.clearServerCaches();
-			PibbleManager.clearServerCaches();
-			DownedStateManager.clearServerCaches();
-			CasinoPrankManager.clearServerCaches();
-			DeathRespawnLockManager.clearAll();
-			ActiveBossTracker.clearServer();
-		});
+		ServerLifecycleEvents.SERVER_STARTING.register(server -> clearAllServerCaches(server));
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> clearAllServerCaches(server));
 
-		// Inmunidad total para los jugadores en la zona segura del casino, en cinemáticas de jefes, con set completo de Escarlata Refinada contra fuego, o Escarlata Jotwils contra congelamiento
+		// Inmunidad total para los jugadores en la zona segura del casino, en cinemáticas de jefes, y bonificaciones defensivas de sets de armadura
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
 			if (entity instanceof LivingEntity living
-					&& RefinedScarletArmorItem.hasFullSet(living)
+					&& (RefinedScarletArmorItem.hasFullSet(living)
+					|| SalarioImperialArmorItem.hasFullSet(living)
+					|| AnoritaArmorItem.hasFullSet(living)
+					|| AstralitaCromicaArmorItem.hasFullSet(living))
 					&& source.isIn(DamageTypeTags.IS_FIRE)) {
 				return false;
 			}
 			if (entity instanceof LivingEntity living
-					&& JotwilsScarletArmorItem.hasFullSet(living)
+					&& (JotwilsScarletArmorItem.hasFullSet(living) || AstralitaCromicaArmorItem.hasFullSet(living))
 					&& source.isIn(DamageTypeTags.IS_FREEZING)) {
+				return false;
+			}
+			if (entity instanceof ServerPlayerEntity voidPlayer
+					&& !voidPlayer.isSpectator()
+					&& source.isOf(DamageTypes.OUT_OF_WORLD)
+					&& VoidSkyRescueManager.rescueToOverworldSky(voidPlayer)) {
 				return false;
 			}
 			if (entity instanceof ServerPlayerEntity downedPlayer && DownedStateManager.isDowned(downedPlayer)) {
@@ -362,13 +461,16 @@ public class Prueba_no1 implements ModInitializer {
 			return true;
 		});
 
-		// Efecto "Je je" y Bonus de Set Completo de Escarlata Refinada
+		// Efecto "Je je" y Bonus de Set Completo de Armaduras
 		DustParticleEffect refinedScarletDust = new DustParticleEffect(0xEF233C, 1.1F);
 		DustParticleEffect refinedNetheriteDust = new DustParticleEffect(0x3B3136, 1.0F);
+		DustParticleEffect salarioGoldDust = new DustParticleEffect(0xFACC15, 1.25F);
+		DustParticleEffect salarioJadeDust = new DustParticleEffect(0x10B981, 1.15F);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamageTaken, damageTaken, blocked) -> {
 			if (!(entity.getWorld() instanceof ServerWorld serverWorld)) {
 				return;
 			}
+			pruebano1.modid.world.WorldDayDifficultyManager.onAfterDamage(entity, source, damageTaken, blocked);
 			Entity rawAttacker = source.getAttacker();
 			if (rawAttacker == null && source.getSource() instanceof ProjectileEntity proj) {
 				rawAttacker = proj.getOwner();
@@ -400,7 +502,56 @@ public class Prueba_no1 implements ModInitializer {
 				}
 			}
 
-			if (blocked || source.isOf(DamageTypes.THORNS) || !RefinedScarletArmorItem.hasFullSet(entity)) {
+			if (blocked) {
+				return;
+			}
+			AstralitaSpikeChargeManager.onAfterEntityDamaged(entity, source, baseDamageTaken, blocked);
+			DailyMissionManager.onAfterEntityDamaged(entity, source, damageTaken, blocked);
+
+			// Bonus cuerpo a cuerpo de Anorita / Astralita cuando atacan con cualquier arma cuerpo a cuerpo distinta a su espada
+			if (!source.isOf(DamageTypes.THORNS)
+					&& !source.isOf(DamageTypes.INDIRECT_MAGIC)
+					&& source.getSource() instanceof LivingEntity meleeAttacker
+					&& meleeAttacker != entity) {
+				if (AnoritaArmorItem.hasFullSet(meleeAttacker)
+						&& !(meleeAttacker.getMainHandStack().getItem() instanceof AnoritaSwordItem)) {
+					AnoritaSwordItem.triggerSonicCrystalPulse(serverWorld, meleeAttacker, entity, meleeAttacker.getMainHandStack());
+				}
+				if (AstralitaCromicaArmorItem.hasFullSet(meleeAttacker)
+						&& !(meleeAttacker.getMainHandStack().getItem() instanceof AstralitaCromicaSwordItem)) {
+					AstralitaCromicaSwordItem.applyArmorPiercingBonus(serverWorld, meleeAttacker, entity, baseDamageTaken);
+				}
+			}
+
+			// Pulso dorado de emergencia de Salario Imperial (<=35% HP, cooldown 25s)
+			if (entity.isAlive()
+					&& SalarioImperialArmorItem.hasFullSet(entity)
+					&& entity.getHealth() <= entity.getMaxHealth() * 0.35F) {
+				long nowTick = serverWorld.getTime();
+				Long prevPulse = LAST_SALARIO_IMPERIAL_PULSE_TICK.get(entity.getUuid());
+				if (prevPulse == null || nowTick < prevPulse || nowTick - prevPulse >= 500L) {
+					LAST_SALARIO_IMPERIAL_PULSE_TICK.put(entity.getUuid(), nowTick);
+					entity.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 240, 1, false, true, true));
+					entity.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 100, 0, false, true, true));
+					for (HostileEntity hostile : serverWorld.getEntitiesByClass(
+							HostileEntity.class,
+							entity.getBoundingBox().expand(4.5D),
+							LivingEntity::isAlive
+					)) {
+						double kx = entity.getX() - hostile.getX();
+						double kz = entity.getZ() - hostile.getZ();
+						hostile.takeKnockback(1.25D, kx, kz);
+					}
+					serverWorld.playSound(null, entity.getX(), entity.getY() + 1.0D, entity.getZ(),
+							SoundEvents.BLOCK_BELL_RESONATE, SoundCategory.PLAYERS, 1.2F, 1.25F);
+					serverWorld.spawnParticles(salarioGoldDust, entity.getX(), entity.getBodyY(0.55D), entity.getZ(),
+							20, 1.1D, 0.5D, 1.1D, 0.06D);
+					serverWorld.spawnParticles(salarioJadeDust, entity.getX(), entity.getBodyY(0.55D), entity.getZ(),
+							16, 1.0D, 0.45D, 1.0D, 0.05D);
+				}
+			}
+
+			if (source.isOf(DamageTypes.THORNS) || !RefinedScarletArmorItem.hasFullSet(entity)) {
 				return;
 			}
 			if (source.getAttacker() instanceof LivingEntity attacker && attacker.isAlive() && attacker != entity) {
@@ -433,6 +584,29 @@ public class Prueba_no1 implements ModInitializer {
 		// Anular aparición de mobs hostiles ajenos dentro de La Casa Blanca y de cualquier mob normal de Minecraft en El Palacio Nacional
 		ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
 			ActiveBossTracker.onServerLoad(entity);
+			pruebano1.modid.world.WorldDayDifficultyManager.onEntityLoad(entity, world);
+			ValiiUwuManager.onEntityLoaded(entity, world);
+			PibbleManager.onEntityLoaded(entity);
+			if (entity instanceof FallingBlockEntity falling
+					&& falling.getBlockState().getBlock() instanceof FallingBlock
+					&& IslaPensteinStructure.isPosInIslandOceanPerimeter(world, falling.getBlockPos())) {
+				world.getServer().execute(() -> {
+					if (!falling.isRemoved()) {
+						falling.discard();
+					}
+				});
+			}
+			if (entity instanceof ItemEntity itemEntity && itemEntity.getOwner() == null) {
+				ItemStack stack = itemEntity.getStack();
+				if ((stack.isOf(Items.KELP) || stack.isOf(Items.SEAGRASS))
+						&& IslaPensteinStructure.isPosInIslandOceanPerimeter(world, itemEntity.getBlockPos())) {
+					world.getServer().execute(() -> {
+						if (!itemEntity.isRemoved()) {
+							itemEntity.discard();
+						}
+					});
+				}
+			}
 			if (entity instanceof Monster && !isAllowedInCasaBlanca(entity)) {
 				if (CasaBlancaStructure.isPosInCasaBlanca(world, entity.getBlockPos())) {
 					world.getServer().execute(() -> {
@@ -461,11 +635,16 @@ public class Prueba_no1 implements ModInitializer {
 				}
 			}
 		});
-		ServerEntityEvents.ENTITY_UNLOAD.register((entity, world) -> ActiveBossTracker.onServerUnload(entity));
+		ServerEntityEvents.ENTITY_UNLOAD.register((entity, world) -> {
+			ActiveBossTracker.onServerUnload(entity);
+			PibbleManager.onEntityUnloaded(entity);
+			ValiiUwuManager.onEntityUnloaded(entity);
+		});
 
 		// Cuando cualquier jugador muere, hacer caer un rayo y enviar el sonido y el efecto visual a todos los jugadores
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
 			if (entity.getWorld() instanceof ServerWorld bossWorld) {
+				DailyMissionManager.onEntityKilled(bossWorld, entity, damageSource);
 				if (entity instanceof JefriPensteinEntity) {
 					DungeonProgressionState.recordBossDefeated(bossWorld, DungeonProgressionState.DungeonStage.ISLA_PENSTEIN);
 				} else if (entity instanceof JoseTorresEntity) {
@@ -484,12 +663,15 @@ public class Prueba_no1 implements ModInitializer {
 					DungeonProgressionState.recordMiniBossDefeated(bossWorld, "entity_amlo");
 				} else if (entity instanceof pruebano1.modid.entity.ClaudiaSheinbaumEntity) {
 					DungeonProgressionState.recordBossDefeated(bossWorld, DungeonProgressionState.DungeonStage.PALACIO_NACIONAL);
+				} else if (entity instanceof ValiiUwuEntity deadValii) {
+					ValiiUwuManager.onValiiDeath(bossWorld, deadValii);
 				}
 			}
 			if (entity instanceof ServerPlayerEntity deadPlayer) {
 				DeathMuralState.recordPlayerDeath(deadPlayer.getServer(), deadPlayer, damageSource);
 				DownedStateManager.onPlayerDeathOrDisconnect(deadPlayer);
 				CasinoPrankManager.onPlayerDisconnectOrDeath(deadPlayer);
+				AstralitaSpikeChargeManager.onPlayerDisconnectOrDeath(deadPlayer);
 
 				// Hacer caer un rayo en la posición donde murió (cosmético para NO quemar los ítems que soltó)
 				ServerWorld world = deadPlayer.getServerWorld();
@@ -518,9 +700,15 @@ public class Prueba_no1 implements ModInitializer {
 		// Mostrar el título "Isla Penstein" en la pantalla cuando un jugador ingresa a la dungeon
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			PibbleManager.tick(server);
+			ValiiUwuManager.tick(server);
 			DownedStateManager.tick(server);
 			CasinoPrankManager.tick(server);
 			DeathRespawnLockManager.tick(server);
+			pruebano1.modid.world.WorldDayDifficultyManager.tickServer(server);
+			AntiGlitchWaveManager.tickServer(server);
+			VoidSkyRescueManager.tickServer(server);
+			AstralitaSpikeChargeManager.tickServer(server);
+			DailyMissionManager.tickServer(server);
 			islandTitleCheckTimer++;
 			if (islandTitleCheckTimer < 15) {
 				return;
@@ -531,7 +719,11 @@ public class Prueba_no1 implements ModInitializer {
 			int upgradedCasaJoseTorresChunksThisCycle = 0;
 			int upgradedPalacioNacionalChunksThisCycle = 0;
 			int upgradedCisternaChunksThisCycle = 0;
+			int sanitizedIslaPensteinChunksThisCycle = 0;
 			ServerWorld overworld = server.getOverworld();
+			IslaPensteinWorldState islaState = overworld != null
+					? IslaPensteinWorldState.get(overworld)
+					: null;
 			CasaBlancaStructure.WhiteHouseAnchor whiteHouseAnchor = overworld != null
 					? CasaBlancaStructure.getOrResolveUniqueAnchor(overworld)
 					: null;
@@ -563,23 +755,62 @@ public class Prueba_no1 implements ModInitializer {
 			boolean anyPlayerInCisterna = false;
 			List<ServerPlayerEntity> cisternaPlayers = null;
 
-			DustParticleEffect jotwilsWarmEmber = new DustParticleEffect(0xFF7B00, 0.7F);
 			for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-				if (RefinedScarletArmorItem.hasFullSet(player)) {
+				boolean hasJotwils = JotwilsScarletArmorItem.hasFullSet(player);
+				boolean hasRefined = RefinedScarletArmorItem.hasFullSet(player);
+				boolean hasSalario = SalarioImperialArmorItem.hasFullSet(player);
+				boolean hasAnorita = AnoritaArmorItem.hasFullSet(player);
+				boolean hasAstralita = AstralitaCromicaArmorItem.hasFullSet(player);
+
+				if (hasRefined || hasSalario || hasAnorita || hasAstralita) {
 					player.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 60, 0, true, false, true));
 					if (player.isOnFire()) {
 						player.extinguish();
 					}
 				}
-				if (JotwilsScarletArmorItem.hasFullSet(player)) {
+				if (hasJotwils) {
 					if (player.getFrozenTicks() > 0) {
 						player.setFrozenTicks(0);
 					}
 					player.getServerWorld().spawnParticles(
-							jotwilsWarmEmber,
+							JOTWILS_WARM_EMBER,
 							player.getX(), player.getY() + 0.85D, player.getZ(),
 							1, 0.35D, 0.45D, 0.35D, 0.01D
 					);
+				}
+				if (hasAnorita) {
+					boolean inDebaniBlackout = DamaDelAbismoEntity.isPlayerInPhase2Blackout(player.getServerWorld(), player);
+					if (!inDebaniBlackout) {
+						player.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, 260, 0, true, false, false));
+					} else {
+						StatusEffectInstance nv = player.getStatusEffect(StatusEffects.NIGHT_VISION);
+						if (nv != null && (nv.isAmbient() || nv.getDuration() <= 265)) {
+							player.removeStatusEffect(StatusEffects.NIGHT_VISION);
+						}
+					}
+					player.addStatusEffect(new StatusEffectInstance(StatusEffects.WATER_BREATHING, 60, 0, true, false, false));
+					if (player.isTouchingWater()) {
+						player.addStatusEffect(new StatusEffectInstance(StatusEffects.DOLPHINS_GRACE, 60, 0, true, false, true));
+					}
+					if (!inDebaniBlackout) {
+						if (player.hasStatusEffect(StatusEffects.BLINDNESS)) {
+							player.removeStatusEffect(StatusEffects.BLINDNESS);
+						}
+						if (player.hasStatusEffect(StatusEffects.DARKNESS)) {
+							player.removeStatusEffect(StatusEffects.DARKNESS);
+						}
+					}
+					if (player.hasStatusEffect(StatusEffects.NAUSEA)) {
+						player.removeStatusEffect(StatusEffects.NAUSEA);
+					}
+					if (player.hasStatusEffect(StatusEffects.POISON)) {
+						player.removeStatusEffect(StatusEffects.POISON);
+					}
+				}
+				if (hasAstralita) {
+					if (player.getFrozenTicks() > 0) {
+						player.setFrozenTicks(0);
+					}
 				}
 				ServerWorld world = player.getServerWorld();
 				boolean insideIsland = IslaPensteinStructure.isPosOnIsland(world, player.getBlockPos());
@@ -647,6 +878,12 @@ public class Prueba_no1 implements ModInitializer {
 					if (world == overworld && whiteHouseAnchor != null && !player.isSpectator()) {
 						maintainCasaBlancaSecurityPatrols(world, player, whiteHouseAnchor);
 					}
+					if (world == overworld
+							&& whiteHouseState != null
+							&& !whiteHouseState.arePrisonsSpawned()
+							&& DungeonProgressionState.get(server).isDungeonCompleted(DungeonProgressionState.DungeonStage.CASA_BLANCA)) {
+						WhiteHousePrisonManager.ensurePrisonsSpawned(overworld);
+					}
 				} else {
 					PLAYERS_IN_CASA_BLANCA.remove(playerId);
 				}
@@ -663,6 +900,9 @@ public class Prueba_no1 implements ModInitializer {
 								new SubtitleS2CPacket(Text.literal("Plaza de la Constitución, México").formatted(Formatting.RED))
 						);
 						DungeonProgressionState.checkAndWarnOnDungeonEntry(player, DungeonProgressionState.DungeonStage.PALACIO_NACIONAL);
+					}
+					if (world == overworld && palacioAnchor != null && !player.isSpectator()) {
+						maintainPalacioNacionalPatrols(world, player, palacioAnchor);
 					}
 				} else {
 					PLAYERS_IN_PALACIO_NACIONAL.remove(playerId);
@@ -780,6 +1020,37 @@ public class Prueba_no1 implements ModInitializer {
 						);
 					}
 				}
+
+				// Sanear progresivamente chunks de Isla Penstein (eliminar arena flotante, algas huérfanas y entidades acumuladas)
+				if (world == overworld
+						&& islaState != null
+						&& sanitizedIslaPensteinChunksThisCycle < 32) {
+					ChunkPos nearIsland = IslaPensteinStructure.findIslandStartChunkWithin(
+							overworld.getSeed(),
+							player.getChunkPos().x,
+							player.getChunkPos().z,
+							IslaPensteinStructure.CHUNK_RADIUS + 4
+					);
+					if (nearIsland != null && IslaPensteinStructure.isValidIslandCenter(
+							overworld.getSeed(),
+							overworld.getChunkManager().getChunkGenerator(),
+							overworld.getChunkManager().getChunkGenerator().getBiomeSource(),
+							overworld.getChunkManager().getNoiseConfig(),
+							overworld,
+							nearIsland
+					)) {
+						int budget = 32 - sanitizedIslaPensteinChunksThisCycle;
+						sanitizedIslaPensteinChunksThisCycle += sanitizeNearbyIslaPensteinChunks(
+								overworld,
+								nearIsland,
+								islaState,
+								player.getChunkPos().x,
+								player.getChunkPos().z,
+								budget,
+								null
+						);
+					}
+				}
 			}
 
 			if (overworld != null && cisternaAnchor != null && cisternaState != null) {
@@ -849,6 +1120,7 @@ public class Prueba_no1 implements ModInitializer {
 
 		// Comandos "/casablanca guardar|limpiar|tp", "/casajosetorres guardar|limpiar|tp" y "/islapenstein guardar|limpiar"
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+			DailyMissionManager.registerCommands(dispatcher);
 			dispatcher.register(
 					CommandManager.literal("casablanca")
 							.requires(source -> source.hasPermissionLevel(2))
@@ -1088,6 +1360,59 @@ public class Prueba_no1 implements ModInitializer {
 												true
 										);
 										return 1;
+									})
+							)
+							.then(CommandManager.literal("reparar")
+									.executes(ctx -> {
+										ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+										ServerWorld overworld = ctx.getSource().getServer().getOverworld();
+										if (overworld == null || player.getServerWorld() != overworld) {
+											player.sendMessage(
+													Text.literal("Debes estar en el Overworld dentro de una Isla Penstein para repararla.")
+															.formatted(Formatting.RED),
+													false
+											);
+											return 0;
+										}
+										ChunkPos startChunk = IslaPensteinStructure.findIslandStartChunkWithin(
+												overworld.getSeed(),
+												player.getChunkPos().x,
+												player.getChunkPos().z,
+												IslaPensteinStructure.CHUNK_RADIUS + 4
+										);
+										if (startChunk == null || !IslaPensteinStructure.isValidIslandCenter(
+												overworld.getSeed(),
+												overworld.getChunkManager().getChunkGenerator(),
+												overworld.getChunkManager().getChunkGenerator().getBiomeSource(),
+												overworld.getChunkManager().getNoiseConfig(),
+												overworld,
+												startChunk
+										)) {
+											player.sendMessage(
+													Text.literal("Debes estar dentro o cerca de una Isla Penstein para repararla.")
+															.formatted(Formatting.RED),
+													false
+											);
+											return 0;
+										}
+										IslaPensteinWorldState state = IslaPensteinWorldState.get(overworld);
+										state.resetSanitizedChunks();
+										int[] purgedEntities = new int[1];
+										int repaired = sanitizeNearbyIslaPensteinChunks(
+												overworld,
+												startChunk,
+												state,
+												player.getChunkPos().x,
+												player.getChunkPos().z,
+												1024,
+												purgedEntities
+										);
+										player.sendMessage(
+												Text.literal("Reparados " + repaired + " chunks cargados de Isla Penstein y eliminadas " + purgedEntities[0] + " entidades de lag (arena cayendo / algas flotantes).")
+														.formatted(Formatting.GREEN),
+												false
+										);
+										return repaired;
 									})
 							)
 			);
@@ -1428,6 +1753,11 @@ public class Prueba_no1 implements ModInitializer {
 											state.resetAll();
 											DungeonProgressionState.broadcastToAll(ctx.getSource().getServer());
 										}
+										ServerWorld overworld = ctx.getSource().getServer().getOverworld();
+										if (overworld != null) {
+											PalacioNacionalWorldState.get(overworld).setAmloSummoned(false);
+											CisternaWorldState.get(overworld).setNinaSummoned(false);
+										}
 										ctx.getSource().sendFeedback(
 												() -> Text.literal("Se reinició el progreso global de dungeons derrotadas.")
 														.formatted(Formatting.YELLOW),
@@ -1437,7 +1767,76 @@ public class Prueba_no1 implements ModInitializer {
 									})
 							)
 			);
+			dispatcher.register(
+					CommandManager.literal("antiglitch")
+							.requires(source -> source.hasPermissionLevel(2))
+							.executes(ctx -> {
+								ServerPlayerEntity executor = ctx.getSource().getPlayer();
+								long currentDay = 10L;
+								if (ctx.getSource().getServer().getOverworld() != null) {
+									currentDay = Math.max(10L, (ctx.getSource().getServer().getOverworld().getTimeOfDay() / 24000L) + 1L);
+								}
+								if (executor != null) {
+									AntiGlitchWaveManager.triggerManualForPlayer(executor, currentDay);
+									ctx.getSource().sendFeedback(
+											() -> Text.literal("Onda glitch de Anti-Lon Terry activada desde la dirección del Spawn.")
+													.formatted(Formatting.AQUA),
+											false
+									);
+									return 1;
+								}
+								int count = AntiGlitchWaveManager.triggerManual(ctx.getSource().getServer(), currentDay);
+								ctx.getSource().sendFeedback(
+										() -> Text.literal("Onda glitch enviada a " + count + " jugador(es) en el Overworld.")
+												.formatted(Formatting.AQUA),
+										false
+								);
+								return count;
+							})
+							.then(CommandManager.argument("dia", IntegerArgumentType.integer(10))
+									.executes(ctx -> {
+										int dia = IntegerArgumentType.getInteger(ctx, "dia");
+										int count = AntiGlitchWaveManager.triggerManual(ctx.getSource().getServer(), dia);
+										ctx.getSource().sendFeedback(
+												() -> Text.literal("Onda glitch (Día " + dia + ") activada para " + count + " jugador(es).")
+														.formatted(Formatting.AQUA),
+												false
+										);
+										return count;
+									})
+							)
+			);
 		});
+	}
+
+	private static int sanitizeNearbyIslaPensteinChunks(
+			ServerWorld overworld,
+			ChunkPos startChunk,
+			IslaPensteinWorldState state,
+			int originChunkX,
+			int originChunkZ,
+			int maxChunks,
+			int[] purgedEntitiesOut
+	) {
+		int centerX = startChunk.getCenterX();
+		int centerZ = startChunk.getCenterZ();
+		return upgradeNearbyStructureChunks(
+				overworld,
+				startChunk.x,
+				startChunk.z,
+				IslaPensteinStructure.CHUNK_RADIUS,
+				originChunkX,
+				originChunkZ,
+				maxChunks,
+				state::isChunkSanitized,
+				(cx, cz) -> {
+					int purged = IslaPensteinPiece.sanitizeLegacyIslandChunk(overworld, cx, cz, centerX, centerZ);
+					if (purgedEntitiesOut != null) {
+						purgedEntitiesOut[0] += purged;
+					}
+					state.markChunkSanitized(cx, cz);
+				}
+		);
 	}
 
 	private static int upgradeNearbyPalacioNacionalChunks(
@@ -1448,6 +1847,9 @@ public class Prueba_no1 implements ModInitializer {
 			int originChunkZ,
 			int maxChunks
 	) {
+		if (state.areAllRadiusChunksUpgraded(anchor.startChunkX(), anchor.startChunkZ(), PalacioNacionalStructure.CHUNK_RADIUS)) {
+			return 0;
+		}
 		return upgradeNearbyStructureChunks(
 				overworld,
 				anchor.startChunkX(),
@@ -1472,6 +1874,9 @@ public class Prueba_no1 implements ModInitializer {
 			int originChunkZ,
 			int maxChunks
 	) {
+		if (state.areAllRadiusChunksUpgraded(anchor.startChunkX(), anchor.startChunkZ(), CisternaStructure.CHUNK_RADIUS)) {
+			return 0;
+		}
 		return upgradeNearbyStructureChunks(
 				overworld,
 				anchor.startChunkX(),
@@ -1496,6 +1901,9 @@ public class Prueba_no1 implements ModInitializer {
 			int originChunkZ,
 			int maxChunks
 	) {
+		if (state.areAllRadiusChunksUpgraded(anchor.startChunkX(), anchor.startChunkZ(), CasaBlancaStructure.CHUNK_RADIUS)) {
+			return 0;
+		}
 		return upgradeNearbyStructureChunks(
 				overworld,
 				anchor.startChunkX(),
@@ -1520,6 +1928,9 @@ public class Prueba_no1 implements ModInitializer {
 			int originChunkZ,
 			int maxChunks
 	) {
+		if (state.areAllRadiusChunksUpgraded(anchor.startChunkX(), anchor.startChunkZ(), CasaJoseTorresStructure.CHUNK_RADIUS)) {
+			return 0;
+		}
 		return upgradeNearbyStructureChunks(
 				overworld,
 				anchor.startChunkX(),
@@ -1688,6 +2099,7 @@ public class Prueba_no1 implements ModInitializer {
 	private static boolean isAllowedInCasaJoseTorres(net.minecraft.entity.Entity entity) {
 		return isProtectedModBoss(entity)
 				|| entity instanceof PibbleEntity
+				|| entity instanceof ValiiUwuEntity
 				|| entity instanceof CasaJoseTorresMobEntity
 				|| CharlieEpsteinSummonHelper.isEpsteinSummon(entity)
 				|| entity.getCommandTags().contains(JoseTorresEntity.SUMMONED_ZOMBIE_TAG);
@@ -1799,13 +2211,139 @@ public class Prueba_no1 implements ModInitializer {
 	private static boolean isAllowedInCasaBlanca(net.minecraft.entity.Entity entity) {
 		return isProtectedModBoss(entity)
 				|| entity instanceof PibbleEntity
+				|| entity instanceof ValiiUwuEntity
 				|| entity instanceof WhiteHouseGuardEntity
 				|| CharlieEpsteinSummonHelper.isEpsteinSummon(entity);
+	}
+
+	private static void maintainPalacioNacionalPatrols(
+			ServerWorld world,
+			ServerPlayerEntity player,
+			PalacioNacionalStructure.PalaceAnchor anchor
+	) {
+		if (world.getDifficulty() == Difficulty.PEACEFUL
+				|| ActiveBossTracker.isPlayerProtectedByBossCinematic(world, player.getBlockPos())) {
+			return;
+		}
+
+		int mobsNear = world.getEntitiesByClass(
+				PalacioNacionalMobEntity.class,
+				new Box(player.getBlockPos()).expand(115.0D),
+				LivingEntity::isAlive
+		).size();
+		if (mobsNear >= 24) {
+			return;
+		}
+
+		boolean amloActive = ActiveBossTracker.hasServerBoss(
+				world,
+				pruebano1.modid.entity.AmloEntity.class,
+				new BlockPos(anchor.centerX(), anchor.baseY() + 1, anchor.centerZ() + PalacioNacionalPiece.MINI_BOSS_SPAWN_REL_Z),
+				95.0D,
+				pruebano1.modid.entity.AmloEntity::isAlive
+		);
+
+		net.minecraft.util.math.random.Random rand = world.getRandom();
+		int spawnedThisCycle = 0;
+		for (int attempt = 0; attempt < 14 && spawnedThisCycle < 2 && mobsNear < 24; attempt++) {
+			double angle = rand.nextDouble() * (Math.PI * 2.0D);
+			double dist = 16.0D + rand.nextDouble() * 50.0D;
+			int sx = (int) Math.floor(player.getX() + Math.cos(angle) * dist);
+			int sz = (int) Math.floor(player.getZ() + Math.sin(angle) * dist);
+			int dx = sx - anchor.centerX();
+			int dz = sz - anchor.centerZ();
+
+			// Mantener dentro de la propiedad del Palacio Nacional / Zócalo
+			if (Math.abs(dx) > 168 || dz < -154 || dz > 168) {
+				continue;
+			}
+			// Evitar spawnear patrullas dentro del Gran Patio Central / Salón Magno (arena de Claudia Sheinbaum)
+			if (Math.abs(dx) <= 49 && dz >= -126 && dz <= -42) {
+				continue;
+			}
+			// Evitar interrumpir el duelo activo contra AMLO en la explanada de la Piedra del Sol
+			int dStatZ = dz - PalacioNacionalPiece.MINI_BOSS_SPAWN_REL_Z;
+			if (amloActive && (dx * dx + dStatZ * dStatZ) <= 28 * 28) {
+				continue;
+			}
+
+			boolean inWingBuilding = Math.abs(dx) >= 51 && Math.abs(dx) <= 114 && dz >= -154 && dz <= -18;
+			boolean inNorthSouthPalaceHall = Math.abs(dx) <= 50 && ((dz >= -154 && dz <= -127) || (dz >= -41 && dz <= -18));
+			int targetRelY = 1;
+			if (inWingBuilding) {
+				int floorIdx = rand.nextInt(3);
+				targetRelY = switch (floorIdx) {
+					case 0 -> 1;
+					case 1 -> 11;
+					default -> 21;
+				};
+			} else if (inNorthSouthPalaceHall) {
+				targetRelY = rand.nextBoolean() ? 11 : 1;
+			}
+
+			BlockPos candidate = null;
+			for (int dy : new int[]{0, 1, -1}) {
+				BlockPos test = new BlockPos(sx, anchor.baseY() + targetRelY + dy, sz);
+				if (!world.isChunkLoaded(test) || !PalacioNacionalStructure.isPosInPalacioNacional(world, test)) {
+					continue;
+				}
+				if (world.getBlockState(test.down()).isSolidBlock(world, test.down())
+						&& world.getBlockState(test).getCollisionShape(world, test).isEmpty()
+						&& world.getFluidState(test).isEmpty()
+						&& world.getBlockState(test.up()).getCollisionShape(world, test.up()).isEmpty()
+						&& world.getFluidState(test.up()).isEmpty()) {
+					candidate = test;
+					break;
+				}
+			}
+			if (candidate == null) {
+				continue;
+			}
+
+			if (world.getEntitiesByClass(PalacioNacionalMobEntity.class, new Box(candidate).expand(8.0D), LivingEntity::isAlive).size() >= 2) {
+				continue;
+			}
+			if (world.getEntitiesByClass(PalacioNacionalMobEntity.class, new Box(candidate).expand(30.0D), LivingEntity::isAlive).size() >= 14) {
+				continue;
+			}
+			boolean tooCloseToPlayer = false;
+			for (ServerPlayerEntity p : world.getPlayers()) {
+				if (!p.isSpectator() && p.squaredDistanceTo(sx + 0.5D, candidate.getY(), sz + 0.5D) < 16.0D * 16.0D) {
+					tooCloseToPlayer = true;
+					break;
+				}
+			}
+			if (tooCloseToPlayer) {
+				continue;
+			}
+
+			int roll = rand.nextInt(100);
+			EntityType<PalacioNacionalMobEntity> mobType;
+			if (roll < 32) {
+				mobType = ModEntities.PALACIO_ABANDERADO;
+			} else if (roll < 58) {
+				mobType = ModEntities.PALACIO_SERVIDOR_NACION;
+			} else if (roll < 80) {
+				mobType = ModEntities.PALACIO_VOCERO_MANANERA;
+			} else {
+				mobType = ModEntities.PALACIO_GRANADERO;
+			}
+
+			PalacioNacionalMobEntity mob = mobType.create(world, SpawnReason.NATURAL);
+			if (mob != null) {
+				mob.refreshPositionAndAngles(sx + 0.5D, candidate.getY(), sz + 0.5D, rand.nextFloat() * 360.0F, 0.0F);
+				world.spawnEntity(mob);
+				spawnedThisCycle++;
+				mobsNear++;
+			}
+		}
 	}
 
 	private static boolean isAllowedInPalacioNacional(net.minecraft.entity.Entity entity) {
 		if (isProtectedModBoss(entity)
 				|| entity instanceof PibbleEntity
+				|| entity instanceof ValiiUwuEntity
+				|| entity instanceof PalacioNacionalMobEntity
 				|| CharlieEpsteinSummonHelper.isEpsteinSummon(entity)
 				|| entity.getCommandTags().contains(pruebano1.modid.entity.ClaudiaSheinbaumEntity.CLAUDIA_SUMMON_TAG)) {
 			return true;
@@ -1903,6 +2441,7 @@ public class Prueba_no1 implements ModInitializer {
 	private static boolean isAllowedInCisterna(net.minecraft.entity.Entity entity) {
 		if (isProtectedModBoss(entity)
 				|| entity instanceof PibbleEntity
+				|| entity instanceof ValiiUwuEntity
 				|| entity instanceof CisternaHoodedEntity
 				|| entity instanceof BetitoEntity
 				|| CharlieEpsteinSummonHelper.isEpsteinSummon(entity)) {
@@ -1928,6 +2467,60 @@ public class Prueba_no1 implements ModInitializer {
 				|| entity instanceof NinaFubolitaEntity
 				|| entity instanceof pruebano1.modid.entity.AmloEntity
 				|| entity instanceof pruebano1.modid.entity.ClaudiaSheinbaumEntity;
+	}
+
+	private static void injectItemIntoEmptySlot(LootableContainerBlockEntity chest, ItemStack stack, Random random) {
+		if (stack.isEmpty()) {
+			return;
+		}
+		List<Integer> emptySlots = new ArrayList<>();
+		for (int i = 0; i < chest.size(); i++) {
+			if (chest.getStack(i).isEmpty()) {
+				emptySlots.add(i);
+			}
+		}
+		if (!emptySlots.isEmpty()) {
+			chest.setStack(emptySlots.get(random.nextInt(emptySlots.size())), stack);
+			chest.markDirty();
+		}
+	}
+
+	private static void clearAllServerCaches(net.minecraft.server.MinecraftServer server) {
+		PLAYERS_IN_ISLA_PENSTEIN.clear();
+		PLAYERS_IN_CASA_JOSE_TORRES.clear();
+		PLAYERS_IN_CASA_BLANCA.clear();
+		PLAYERS_IN_PALACIO_NACIONAL.clear();
+		PLAYERS_IN_CISTERNA.clear();
+		PLACED_DUNGEON_WAYSTONES.clear();
+		LAST_SALARIO_IMPERIAL_PULSE_TICK.clear();
+		islandTitleCheckTimer = 0;
+		pruebano1.modid.world.IslaPensteinStructure.clearCaches();
+		pruebano1.modid.world.IslaPensteinWorldState.clearCache();
+		pruebano1.modid.world.CasaJoseTorresStructure.clearCaches();
+		pruebano1.modid.world.CasaBlancaStructure.clearCaches();
+		pruebano1.modid.world.PalacioNacionalStructure.clearCaches();
+		pruebano1.modid.world.CisternaStructure.clearCaches();
+		pruebano1.modid.world.CisternaWorldState.clearCache();
+		if (server != null) {
+			pruebano1.modid.world.DrafteaCasinoManager.clearServerCaches(server);
+			pruebano1.modid.world.LobbyTowerManager.clearServerCaches(server);
+		}
+		pruebano1.modid.world.CisternaHordeManager.clearServerCaches();
+		pruebano1.modid.world.PibbleManager.clearServerCaches();
+		pruebano1.modid.world.ValiiUwuManager.clearServerCaches();
+		pruebano1.modid.world.DownedStateManager.clearServerCaches();
+		pruebano1.modid.world.CasinoPrankManager.clearServerCaches();
+		pruebano1.modid.world.DeathRespawnLockManager.clearAll();
+		pruebano1.modid.entity.ActiveBossTracker.clearServer();
+		pruebano1.modid.world.AntiGlitchWaveManager.reset();
+		pruebano1.modid.world.VoidSkyRescueManager.clearAll();
+		AstralitaSpikeChargeManager.clearServerCaches();
+		DailyMissionManager.clearServerCaches();
+		pruebano1.modid.world.DrafteaCasinoProtection.clearServerCaches();
+		pruebano1.modid.world.WorldDayDifficultyManager.clearServerCaches();
+		pruebano1.modid.entity.CisternaHoodedEntity.clearServerCaches();
+		pruebano1.modid.item.AnoritaSwordItem.clearServerCaches();
+		pruebano1.modid.item.AstralitaCromicaSwordItem.clearServerCaches();
 	}
 
 	public static Identifier id(String path) {

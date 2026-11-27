@@ -1,6 +1,7 @@
 package pruebano1.modid;
 
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.minecraft.block.Block;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
@@ -21,146 +22,245 @@ public class ModItemGroups {
             .icon(() -> new ItemStack(ModItem.SCARLET_INGOT))
             .displayName(Text.translatable("itemgroup.prueba_no1.scarlet_group"))
             .entries((displayContext, entries) -> {
-                // 1. Bloques y Minerales
+                // 1. Menas y Bloques Minerales (Etapas I - VI)
                 entries.add(ModBlocks.SCARLET_ORE);
                 entries.add(ModBlocks.DEEPSLATE_SCARLET_ORE);
                 entries.add(ModBlocks.SCARLET_BLOCK);
                 entries.add(ModBlocks.REFINED_SCARLET_BLOCK);
+                entries.add(ModBlocks.JADE_VOLCANICO_ORE);
+                entries.add(ModBlocks.DEEPSLATE_JADE_VOLCANICO_ORE);
+                entries.add(ModBlocks.SALARIO_IMPERIAL_BLOCK);
+                entries.add(ModBlocks.ANORITA_ORE);
+                entries.add(ModBlocks.ANORITA_BLOCK);
+                entries.add(ModBlocks.FULGURITE_BLOCK);
+                entries.add(ModBlocks.TALLO_CORALINO_ASTRAL);
+                entries.add(ModBlocks.BULBO_CROMICO);
+                entries.add(ModBlocks.BROTE_CORALINO_ASTRAL);
+                entries.add(ModBlocks.ASTRALITA_ORE);
+                entries.add(ModBlocks.ASTRALITA_CROMICA_BLOCK);
 
-                // 2. Materiales
+                // 2. Minerales en Bruto, Lingotes, Plantillas y Materiales (Etapas I - VI)
+                entries.add(ModItem.RAW_SCARLET);
                 entries.add(ModItem.SCARLET_INGOT);
                 entries.add(ModItem.FIRE_BALL);
                 entries.add(ModItem.HEAT_DIAMOND);
                 entries.add(ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE);
                 entries.add(ModItem.REFINED_SCARLET_INGOT);
                 entries.add(ModItem.REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE);
+                entries.add(ModItem.DOLAR_ESTADOUNIDENSE);
+                entries.add(ModItem.BOLIVAR_VENEZOLANO);
+                entries.add(ModItem.SALARIADO_MINIMO);
+                entries.add(ModItem.JADE_VOLCANICO);
+                entries.add(ModItem.SALARIO_IMPERIAL_INGOT);
+                entries.add(ModItem.SALARIO_IMPERIAL_UPGRADE_SMITHING_TEMPLATE);
+                entries.add(ModItem.RAW_ANORITA);
+                entries.add(ModItem.ANORITA_INGOT);
+                entries.add(ModItem.ANORITA_UPGRADE_SMITHING_TEMPLATE);
+                entries.add(ModItem.RESIDUO_BETITO);
+                entries.add(ModItem.ESENCIA_BUSCADORA);
+                entries.add(ModItem.NUCLEO_HIDROSTATICO);
+                entries.add(ModItem.FULGURITA_ELECTRICA);
+                entries.add(ModItem.RAW_ASTRALITA);
+                entries.add(ModItem.ASTRALITA_CROMICA_INGOT);
+                entries.add(ModItem.ASTRALITA_CROMICA_UPGRADE_SMITHING_TEMPLATE);
 
-                // 3. Armas y Herramientas
+                // 3. Armas y Herramientas (Etapas I - VI)
                 entries.add(ModItem.SCARLET_SWORD);
                 entries.add(ModItem.SCARLET_PICKAXE);
                 entries.add(ModItem.SCARLET_AXE);
                 entries.add(ModItem.SCARLET_SHOVEL);
                 entries.add(ModItem.SCARLET_HOE);
+
                 entries.add(ModItem.JOTWILS_SCARLET_SWORD);
                 entries.add(ModItem.JOTWILS_SCARLET_PICKAXE);
                 entries.add(ModItem.JOTWILS_SCARLET_AXE);
                 entries.add(ModItem.JOTWILS_SCARLET_SHOVEL);
                 entries.add(ModItem.JOTWILS_SCARLET_HOE);
+
                 entries.add(ModItem.REFINED_SCARLET_SWORD);
                 entries.add(ModItem.REFINED_SCARLET_PICKAXE);
                 entries.add(ModItem.REFINED_SCARLET_AXE);
                 entries.add(ModItem.REFINED_SCARLET_SHOVEL);
                 entries.add(ModItem.REFINED_SCARLET_HOE);
-                entries.add(ModItem.LUPA);
 
-                // 4. Armadura y Alas (Scarty)
+                entries.add(ModItem.SALARIO_IMPERIAL_SWORD);
+                entries.add(ModItem.SALARIO_IMPERIAL_PICKAXE);
+                entries.add(ModItem.SALARIO_IMPERIAL_AXE);
+                entries.add(ModItem.SALARIO_IMPERIAL_SHOVEL);
+                entries.add(ModItem.SALARIO_IMPERIAL_HOE);
+
+                entries.add(ModItem.ANORITA_SWORD);
+                entries.add(ModItem.ANORITA_TRIDENT);
+                entries.add(ModItem.ANORITA_PICKAXE);
+                entries.add(ModItem.ANORITA_AXE);
+                entries.add(ModItem.ANORITA_SHOVEL);
+                entries.add(ModItem.ANORITA_HOE);
+
+                entries.add(ModItem.ASTRALITA_CROMICA_SWORD);
+                entries.add(ModItem.ASTRALITA_CROMICA_PICKAXE);
+                entries.add(ModItem.ASTRALITA_CROMICA_AXE);
+                entries.add(ModItem.ASTRALITA_CROMICA_SHOVEL);
+                entries.add(ModItem.ASTRALITA_CROMICA_HOE);
+
+                // 4. Armaduras, Alas y Cosméticos (Etapas I - VI)
                 entries.add(ModItem.SCARLET_HELMET);
                 entries.add(ModItem.SCARLET_CHESTPLATE);
                 entries.add(ModItem.SCARLET_LEGGINGS);
                 entries.add(ModItem.SCARLET_BOOTS);
+
                 entries.add(ModItem.JOTWILS_SCARLET_HELMET);
                 entries.add(ModItem.JOTWILS_SCARLET_CHESTPLATE);
                 entries.add(ModItem.JOTWILS_SCARLET_LEGGINGS);
                 entries.add(ModItem.JOTWILS_SCARLET_BOOTS);
+
                 entries.add(ModItem.REFINED_SCARLET_HELMET);
                 entries.add(ModItem.REFINED_SCARLET_CHESTPLATE);
                 entries.add(ModItem.REFINED_SCARLET_LEGGINGS);
                 entries.add(ModItem.REFINED_SCARLET_BOOTS);
-                entries.add(ModItem.SCARTY);
 
-                // 5. Brazaletes y Tótems Especiales
+                entries.add(ModItem.SALARIO_IMPERIAL_HELMET);
+                entries.add(ModItem.SALARIO_IMPERIAL_CHESTPLATE);
+                entries.add(ModItem.SALARIO_IMPERIAL_LEGGINGS);
+                entries.add(ModItem.SALARIO_IMPERIAL_BOOTS);
+
+                entries.add(ModItem.ANORITA_HELMET);
+                entries.add(ModItem.ANORITA_CHESTPLATE);
+                entries.add(ModItem.ANORITA_LEGGINGS);
+                entries.add(ModItem.ANORITA_BOOTS);
+
+                entries.add(ModItem.ASTRALITA_CROMICA_HELMET);
+                entries.add(ModItem.ASTRALITA_CROMICA_CHESTPLATE);
+                entries.add(ModItem.ASTRALITA_CROMICA_LEGGINGS);
+                entries.add(ModItem.ASTRALITA_CROMICA_BOOTS);
+
+                entries.add(ModItem.SCARTY);
+                entries.add(ModItem.GRUPO_FIRME_HAT);
+                entries.add(ModItem.PODCAST_HEADPHONES);
+                entries.add(ModItem.MEXICO_GREEN_SHIRT);
+                entries.add(ModItem.MEXICO_WHITE_SHIRT);
+                entries.add(ModItem.LON_TERRY_MASK);
+
+                // 5. Utilidades, Brazaletes, Mochilas y Tótems
+                entries.add(ModItem.LUPA);
+                entries.add(ModItem.MEGAFONO);
+                entries.add(ModItem.ANEXADOR);
+                entries.add(ModItem.TOKEN_FORNAIT);
                 entries.add(ModItem.SCARLET_BRACELET);
                 entries.add(ModItem.GOLDEN_SCARLET_BRACELET);
+                entries.add(ModItem.HEAT_BRACELET);
+                entries.add(ModItem.REFINED_SCARLET_BRACELET);
+                entries.add(ModItem.TERRY_BACKPACK_WHITE);
+                entries.add(ModItem.TERRY_BACKPACK_CYAN);
+                entries.add(ModItem.TERRY_BACKPACK_PURPLE);
+                entries.add(ModItem.TERRY_BACKPACK_GOLD);
                 entries.add(ModItem.NAZITOTEM);
                 entries.add(ModItem.ISRATOTEM);
                 entries.add(ModItem.LONTOTEM);
 
-                // 6. Ítems, Bloques y Drops de la Dungeon (Isla Penstein) y Bosses
+                // 6. Comidas y Bebidas (Etapas I - VI y Casino)
+                entries.add(ModItem.BANANA);
+                entries.add(ModItem.BANANA_JADE_VOLCANICA);
+                entries.add(ModItem.MARIJUANA);
+                entries.add(ModItem.MANGO);
+                entries.add(ModItem.GOLDEN_MANGO);
+                entries.add(ModItem.HAMBURGUESA);
+                entries.add(ModItem.GOLDEN_HAMBURGUESA);
+                entries.add(ModItem.CHOCOLATE_DEL_BIENESTAR);
+                entries.add(ModItem.GOLDEN_CHOCOLATE_DEL_BIENESTAR);
+                entries.add(ModItem.KILO_DE_TORTILLAS);
+                entries.add(ModItem.GOLDEN_KILO_DE_TORTILLAS);
+                entries.add(ModItem.COCA_COLA_3L);
+                entries.add(ModItem.GOLDEN_COCA_COLA_3L);
+                entries.add(ModItem.SHOT_DE_YAKULT);
+                entries.add(ModItem.PIZZA_CROMICA);
+
+                // 7. Objetos, Llaves y Bloques de Dungeons y Casino
                 entries.add(ModBlocks.JEFRI_MAILBOX);
-                entries.add(ModBlocks.PODCAST_CASSETTE);
-                entries.add(ModBlocks.WHITE_HOUSE_MAILBOX);
-                entries.add(ModBlocks.AMLO_STATUE);
-                entries.add(ModBlocks.CASILLA_ELECTORAL);
                 entries.add(ModItem.ARREST_WARRANT);
-                entries.add(ModItem.GUN_PERMIT);
-                entries.add(ModItem.CABECITA_DE_ALGODON);
-                entries.add(ModItem.INE);
+                entries.add(ModBlocks.PODCAST_CASSETTE);
+                entries.add(ModBlocks.PODCAST_MICROPHONE);
                 entries.add(ModItem.JOSE_TORRES_ACCORDION);
                 entries.add(ModItem.TOALLA_KOTEX);
                 entries.add(ModItem.ICE_BALL);
+                entries.add(ModBlocks.WHITE_HOUSE_MAILBOX);
+                entries.add(ModItem.GUN_PERMIT);
+                entries.add(ModBlocks.AMLO_STATUE);
+                entries.add(ModBlocks.CASILLA_ELECTORAL);
+                entries.add(ModItem.CABECITA_DE_ALGODON);
+                entries.add(ModItem.INE);
                 entries.add(ModItem.BIENESTAR_CARD);
-                entries.add(ModItem.CHOCOLATE_DEL_BIENESTAR);
-                entries.add(ModItem.BANANA);
-                entries.add(ModItem.MANGO);
-                entries.add(ModItem.MARIJUANA);
-                entries.add(ModItem.GRUPO_FIRME_HAT);
-                entries.add(ModItem.PODCAST_HEADPHONES);
-                entries.add(ModBlocks.PODCAST_MICROPHONE);
-                entries.add(ModItem.MEXICO_GREEN_SHIRT);
-                entries.add(ModItem.MEXICO_WHITE_SHIRT);
-
-                // 7. Casino Draftea
+                entries.add(ModBlocks.CISTERNA_HATCH);
+                entries.add(ModBlocks.FOREST_WALL_NOTICE);
+                entries.add(ModBlocks.FOREST_GROUND_NOTICE);
+                entries.add(ModItem.SOCCER_BALL);
+                entries.add(ModItem.ABYSS_SCROLL);
+                entries.add(ModItem.MOLOTOV_COCKTAIL);
+                entries.add(ModItem.ABYSSAL_WATER_BOLT);
+                entries.add(ModItem.BETITO_VOMIT);
+                entries.add(ModBlocks.ANTI_GLITCH_BLOCK);
+                entries.add(ModBlocks.ANTI_ERROR_CORE);
+                entries.add(ModBlocks.ANTI_CORRUPTED_VOID);
                 entries.add(ModBlocks.DRAFTEA);
+                entries.add(ModBlocks.RULETA_TODO_O_NADA);
+                entries.add(ModBlocks.MESA_DRAFTEA_DIAZ);
+                entries.add(ModBlocks.DEATH_MURAL);
+                entries.add(ModItem.TONY_COIN);
                 entries.add(ModBlocks.CASINO_LIGHT);
                 entries.add(ModBlocks.DRAFTEA_LIGHT);
                 entries.add(ModBlocks.CASINO_CHAIR);
                 entries.add(ModBlocks.DJ_TURNTABLE);
                 entries.add(ModBlocks.DJ_MIXER);
                 entries.add(ModBlocks.DJ_CONTROLLER);
-                entries.add(ModBlocks.MESA_DRAFTEA_DIAZ);
-                entries.add(ModBlocks.RULETA_TODO_O_NADA);
-                entries.add(ModBlocks.DEATH_MURAL);
-                for (net.minecraft.block.Block decor : ModBlocks.CASINO_DECOR) {
+                for (Block decor : ModBlocks.CASINO_DECOR) {
                     entries.add(decor);
                 }
-                entries.add(ModItem.TONY_COIN);
-                entries.add(ModItem.SHOT_DE_YAKULT);
-                entries.add(ModItem.ANEXADOR);
-                entries.add(ModItem.TOKEN_FORNAIT);
-                entries.add(ModItem.MEGAFONO);
 
-                // 7b. La Cisterna
-                entries.add(ModBlocks.CISTERNA_HATCH);
-                entries.add(ModBlocks.FOREST_WALL_NOTICE);
-                entries.add(ModBlocks.FOREST_GROUND_NOTICE);
-                entries.add(ModItem.ABYSS_SCROLL);
-                entries.add(ModItem.SOCCER_BALL);
-                entries.add(ModItem.MOLOTOV_COCKTAIL);
-                entries.add(ModItem.ABYSSAL_WATER_BOLT);
-                entries.add(ModItem.BETITO_VOMIT);
-
-                // 8. Huevos Generadores (Jefes y Familia de Niños)
+                // 8. Huevos Generadores (Ordenados por Etapa)
                 entries.add(ModItem.PIBBLE_SPAWN_EGG);
+                entries.add(ModItem.VALII_UWU_SPAWN_EGG);
+
                 entries.add(ModItem.JEFRI_PENSTEIN_SPAWN_EGG);
-                entries.add(ModItem.JOSE_TORRES_SPAWN_EGG);
-                entries.add(ModItem.GUSGRI_SPAWN_EGG);
-                entries.add(ModItem.TIA_KARI_SPAWN_EGG);
-                entries.add(ModItem.CARLITA_SPAWN_EGG);
-                entries.add(ModItem.GRUPO_FIRME_SPAWN_EGG);
-                entries.add(ModItem.CHARLIE_KIRK_SPAWN_EGG);
-                entries.add(ModItem.DONALD_TRUMP_SPAWN_EGG);
-                entries.add(ModItem.WHITE_HOUSE_GUARD_PISTOL_SPAWN_EGG);
-                entries.add(ModItem.WHITE_HOUSE_GUARD_RIFLE_SPAWN_EGG);
-                entries.add(ModItem.WHITE_HOUSE_GUARD_BAZOOKA_SPAWN_EGG);
                 entries.add(ModItem.PI_DIDI_SPAWN_EGG);
                 entries.add(ModItem.YOSTIN_BIBER_SPAWN_EGG);
                 entries.add(ModItem.VITOR_JUGO_SPAWN_EGG);
                 entries.add(ModItem.FER_OVILLA_SPAWN_EGG);
                 entries.add(ModItem.VALENTINA_PRIETA_SPAWN_EGG);
-                entries.add(ModItem.TONY_FASE1_SPAWN_EGG);
-                entries.add(ModItem.TONY_FASE2_SPAWN_EGG);
-                entries.add(ModItem.TONY_FASE3_SPAWN_EGG);
+
+                entries.add(ModItem.JOSE_TORRES_SPAWN_EGG);
+                entries.add(ModItem.GUSGRI_SPAWN_EGG);
+                entries.add(ModItem.TIA_KARI_SPAWN_EGG);
+                entries.add(ModItem.CARLITA_SPAWN_EGG);
+                entries.add(ModItem.GRUPO_FIRME_SPAWN_EGG);
+
+                entries.add(ModItem.CHARLIE_KIRK_SPAWN_EGG);
+                entries.add(ModItem.DONALD_TRUMP_SPAWN_EGG);
+                entries.add(ModItem.WHITE_HOUSE_GUARD_PISTOL_SPAWN_EGG);
+                entries.add(ModItem.WHITE_HOUSE_GUARD_RIFLE_SPAWN_EGG);
+                entries.add(ModItem.WHITE_HOUSE_GUARD_BAZOOKA_SPAWN_EGG);
+                entries.add(ModItem.MADURO_SPAWN_EGG);
+                entries.add(ModItem.CHAPITO_SPAWN_EGG);
+                entries.add(ModItem.PI_DIDI_PRISIONERO_SPAWN_EGG);
+
+                entries.add(ModItem.AMLO_SPAWN_EGG);
+                entries.add(ModItem.CLAUDIA_SHEINBAUM_SPAWN_EGG);
+                entries.add(ModItem.PALACIO_ABANDERADO_SPAWN_EGG);
+                entries.add(ModItem.PALACIO_SERVIDOR_NACION_SPAWN_EGG);
+                entries.add(ModItem.PALACIO_VOCERO_MANANERA_SPAWN_EGG);
+                entries.add(ModItem.PALACIO_GRANADERO_SPAWN_EGG);
+
                 entries.add(ModItem.DAMA_DEL_ABISMO_SPAWN_EGG);
                 entries.add(ModItem.NINA_FUBOLITA_SPAWN_EGG);
                 entries.add(ModItem.NINA_FUTBOLISTA_SPAWN_EGG);
+                entries.add(ModItem.BETITO_SPAWN_EGG);
                 entries.add(ModItem.CISTERNA_HOODED_MOLOTOV_SPAWN_EGG);
                 entries.add(ModItem.CISTERNA_HOODED_SIGN_SPAWN_EGG);
                 entries.add(ModItem.CISTERNA_HOODED_GAS_SPAWN_EGG);
                 entries.add(ModItem.CISTERNA_HOODED_BLOATED_SPAWN_EGG);
                 entries.add(ModItem.CISTERNA_HOODED_PURPLE_SPAWN_EGG);
-                entries.add(ModItem.BETITO_SPAWN_EGG);
-                entries.add(ModItem.AMLO_SPAWN_EGG);
-                entries.add(ModItem.CLAUDIA_SHEINBAUM_SPAWN_EGG);
+
+                entries.add(ModItem.TONY_FASE1_SPAWN_EGG);
+                entries.add(ModItem.TONY_FASE2_SPAWN_EGG);
+                entries.add(ModItem.TONY_FASE3_SPAWN_EGG);
             })
             .build();
 

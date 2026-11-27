@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "prueba_no1:raw_astralita",
+    "prueba_no1:raw_astralita",
+    "prueba_no1:fulgurita_electrica",
+    "prueba_no1:nucleo_hidrostatico"
+  ],
+  "result": {
+    "id": "prueba_no1:astralita_cromica_ingot",
+    "count": 1
+  }
+}

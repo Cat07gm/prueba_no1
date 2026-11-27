@@ -12,6 +12,7 @@ import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModEffects;
 import pruebano1.modid.world.CasaBlancaStructure;
+import pruebano1.modid.world.DownedStateManager;
 
 import java.util.List;
 import java.util.UUID;
@@ -45,6 +46,7 @@ public final class CharlieEpsteinSummonHelper {
                 && player.isAlive()
                 && !player.isSpectator()
                 && !player.isCreative()
+                && !DownedStateManager.isDowned(player)
                 && player.hasStatusEffect(ModEffects.EPSTEIN_EFFECT);
     }
 
@@ -88,11 +90,13 @@ public final class CharlieEpsteinSummonHelper {
             return false;
         }
 
-        boolean charlieActive = !world.getEntitiesByClass(
+        boolean charlieActive = ActiveBossTracker.hasServerBoss(
+                world,
                 CharlieKirkEntity.class,
-                kid.getBoundingBox().expand(140.0D),
+                kid.getBlockPos(),
+                140.0D,
                 c -> c.isAlive() && !c.isDyingCinematic()
-        ).isEmpty();
+        );
         if (!charlieActive) {
             despawnWithSmoke(world, kid);
             return true;

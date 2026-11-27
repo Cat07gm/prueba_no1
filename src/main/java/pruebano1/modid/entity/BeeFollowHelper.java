@@ -51,6 +51,17 @@ public final class BeeFollowHelper {
             State state,
             @Nullable Runnable onWorldChangeCallback
     ) {
+        tickBeeFollow(world, npc, player, state, 1.0D, onWorldChangeCallback);
+    }
+
+    public static void tickBeeFollow(
+            ServerWorld world,
+            MobEntity npc,
+            ServerPlayerEntity player,
+            State state,
+            double speedMultiplier,
+            @Nullable Runnable onWorldChangeCallback
+    ) {
         ServerWorld targetWorld = player.getServerWorld();
         if (targetWorld != world) {
             Vec3d spot = computeNaturalFollowSpot(targetWorld, player, npc);
@@ -138,10 +149,11 @@ public final class BeeFollowHelper {
                 double goalDist = toGoal.horizontalLength();
                 double vy = MathHelper.clamp(toGoal.y * 0.14D, -0.10D, 0.10D);
                 if (goalDist > 0.25D) {
-                    double idleSpeed = Math.min(0.042D, goalDist * 0.032D);
+                    double idleSpeed = Math.min(0.042D * speedMultiplier, goalDist * 0.032D * speedMultiplier);
+                    double idleLerp = MathHelper.clamp(0.08D * speedMultiplier, 0.08D, 0.16D);
                     Vec3d horizDir = new Vec3d(toGoal.x, 0.0D, toGoal.z).normalize().multiply(idleSpeed);
                     Vec3d desired = new Vec3d(horizDir.x, vy, horizDir.z);
-                    npc.setVelocity(npc.getVelocity().lerp(desired, 0.08D));
+                    npc.setVelocity(npc.getVelocity().lerp(desired, idleLerp));
                 } else {
                     Vec3d cur = npc.getVelocity();
                     npc.setVelocity(cur.x * 0.80D, vy, cur.z * 0.80D);
@@ -186,8 +198,9 @@ public final class BeeFollowHelper {
         Vec3d moveDelta = new Vec3d(toGoalX + swayX, targetY - npc.getY(), toGoalZ + swayZ);
         double moveDist = moveDelta.length();
         if (moveDist > 0.08D) {
-            double maxSpeed = horizDist > 9.5D ? 0.38D : 0.30D;
-            double speed = MathHelper.clamp(moveDist * 0.09D, 0.038D, maxSpeed);
+            double maxSpeed = (horizDist > 9.5D ? 0.38D : 0.30D) * speedMultiplier;
+            double speed = MathHelper.clamp(moveDist * 0.09D * speedMultiplier, 0.038D * speedMultiplier, maxSpeed);
+            double chaseLerp = MathHelper.clamp(0.11D * speedMultiplier, 0.11D, 0.22D);
             Vec3d desiredVel = moveDelta.normalize().multiply(speed);
             if (npc.horizontalCollision) {
                 desiredVel = new Vec3d(desiredVel.x, Math.max(desiredVel.y, 0.14D), desiredVel.z);
@@ -197,19 +210,20 @@ public final class BeeFollowHelper {
             } else {
                 state.stuckTicks = 0;
             }
-            npc.setVelocity(npc.getVelocity().lerp(desiredVel, 0.11D));
+            npc.setVelocity(npc.getVelocity().lerp(desiredVel, chaseLerp));
         } else {
             npc.setVelocity(npc.getVelocity().multiply(0.75D));
             state.stuckTicks = 0;
         }
 
+        float turnStep = 14.0F * (float) Math.min(speedMultiplier, 1.4D);
         if (horizDist > 4.5D && npc.getVelocity().horizontalLengthSquared() > 0.0025D) {
             Vec3d vel = npc.getVelocity();
             float travelYaw = (float) (MathHelper.atan2(vel.z, vel.x) * (180.0D / Math.PI)) - 90.0F;
-            float nextYaw = stepAngle(npc.getYaw(), travelYaw, 14.0F);
+            float nextYaw = stepAngle(npc.getYaw(), travelYaw, turnStep);
             applyLookRotation(npc, nextYaw, 0.0F);
         } else {
-            facePlayerSmoothly(npc, player, 14.0F);
+            facePlayerSmoothly(npc, player, turnStep);
         }
     }
 

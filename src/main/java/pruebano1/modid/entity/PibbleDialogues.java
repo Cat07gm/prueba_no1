@@ -59,7 +59,7 @@ public final class PibbleDialogues {
                 : null;
         return new DialogueScript(
                 ID_INTRO,
-                "Primera plática",
+                "",
                 List.of(
                         "Que onda, al fin caen por aquí, Los MoMos. Soy Pibble, y por el momento el único aliado que no les quiere meter un plomazo.",
                         "Aquí en la azotea del Lobby están a salvo. Si arman una Lupa pueden analizar bloques, objetos o enemigos raros antes de que aparezcan en el libro.",
@@ -76,7 +76,7 @@ public final class PibbleDialogues {
         if (state == null || !state.isDungeonCompleted(DungeonStage.ISLA_PENSTEIN)) {
             return new DialogueScript(
                     ID_GUIDE,
-                    "Objetivo actual",
+                    "",
                     List.of(
                             "Tu primera misión es bajar a Jefri Penstein en Isla Penstein. Consigue su mapa con un Israelita y arma buen equipo de Escarlata.",
                             "En la isla también te esperan Pi Didi dentro de la mansión y los escoltas Yostin Biber, Vitor Jugo, Fer Ovilla y Valentina Prieta.",
@@ -89,7 +89,7 @@ public final class PibbleDialogues {
         if (!state.isDungeonCompleted(DungeonStage.CASA_JOSE_TORRES)) {
             return new DialogueScript(
                     ID_GUIDE,
-                    "Objetivo actual",
+                    "",
                     List.of(
                             "Ya tumbaste Isla Penstein. Tu siguiente objetivo es José Torres, que se transforma en Jhoseph towers en su mansión de tierra firme.",
                             "No sueltes el Acordeon de José Torres; úsalo sobre el Cassete de Podcast junto a la piscina del patio trasero.",
@@ -102,7 +102,7 @@ public final class PibbleDialogues {
         if (!state.isDungeonCompleted(DungeonStage.CASA_BLANCA)) {
             return new DialogueScript(
                     ID_GUIDE,
-                    "Objetivo actual",
+                    "",
                     List.of(
                             "El siguiente blanco está en La Casa Blanca: tienes que derrotar a Charlie Kirk en el Salón Principal de Conferencias.",
                             "Sus jardines están llenos de guardias del Servicio Secreto armados con pistola, rifle y bazooka; lleva el Permiso para portar armas al buzón Sur.",
@@ -115,7 +115,7 @@ public final class PibbleDialogues {
         if (!state.isDungeonCompleted(DungeonStage.PALACIO_NACIONAL)) {
             return new DialogueScript(
                     ID_GUIDE,
-                    "Objetivo actual",
+                    "",
                     List.of(
                             "El siguiente frente pesado es El Palacio Nacional en la Plaza de la Constitución.",
                             "Coloca la Cabecita de algodón que suelta Charlie Kirk en la Estatua de AMLO del Zócalo para conseguir la INE, y regístrala en la Casilla Electoral interior para enfrentar a Claudia Sheinbaum."
@@ -127,7 +127,7 @@ public final class PibbleDialogues {
         if (!state.isDungeonCompleted(DungeonStage.CISTERNA)) {
             return new DialogueScript(
                     ID_GUIDE,
-                    "Objetivo actual",
+                    "",
                     List.of(
                             "Después de El Palacio Nacional toca La Cisterna, escondida en un bosque con niebla.",
                             "Coloca en la cancha el balón que soltó Claudia para enfrentar a La Niña Futbolista, abre la compuerta azul, baja entre las Buscadoras y despierta a Debani con la Ubicación de Debani."
@@ -136,9 +136,22 @@ public final class PibbleDialogues {
                     DungeonStage.CISTERNA
             );
         }
+        if (!state.isDungeonCompleted(DungeonStage.ANTI_LON_TERRY)) {
+            return new DialogueScript(
+                    ID_GUIDE,
+                    "",
+                    List.of(
+                            "Las cinco dungeons anteriores ya quedaron superadas, pero la realidad empezó a glichearse cada múltiplo de 10 días.",
+                            "Cuando llegue el Día 10, 20, 30... verás avanzar desde el Spawn una onda expansiva de Anti-Lon Terry que corrompe todo brevemente sin destruir nada.",
+                            "La última etapa de tu Enciclopedia ya muestra los tres bloques decorativos de Anti-Lon Terry mientras preparamos el cierre definitivo."
+                    ),
+                    DEFAULT_TICKS_PER_LINE,
+                    DungeonStage.ANTI_LON_TERRY
+            );
+        }
         return new DialogueScript(
                 ID_GUIDE,
-                "Objetivo actual",
+                "",
                 List.of(
                         "Ya tumbaron todas las dungeons disponibles por ahora. Por fin se respira algo de paz por aquí.",
                         "Si quieres repasar fichas o estadísticas desbloqueadas, abre el libro con la tecla G o pásate al casino un rato."
@@ -151,7 +164,7 @@ public final class PibbleDialogues {
     private static DialogueScript buildAllyScript() {
         return new DialogueScript(
                 ID_ALLY,
-                "Sobre Pibble",
+                "",
                 List.of(
                         "Si me pides que te siga voy flotando junto a tu hombro; aunque uses un Waystone o te alejes mucho, alcanzo tu paso sin problema.",
                         "También puedes dejarme esperando donde quieras o mandarme de vuelta a la azotea del Lobby cuando prefieras andar solo.",

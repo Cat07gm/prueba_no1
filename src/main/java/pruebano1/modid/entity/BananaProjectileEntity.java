@@ -71,8 +71,8 @@ public class BananaProjectileEntity extends ThrownEntity implements GeoEntity {
         }
 
         if (this.getWorld() instanceof ServerWorld serverWorld) {
-            // Quitar 5 corazones de daño (10.0F)
-            hitEntity.damage(serverWorld, this.getDamageSources().thrown(this, owner), 10.0F);
+            // Quitar 3.25 corazones de daño (6.5F)
+            hitEntity.damage(serverWorld, this.getDamageSources().thrown(this, owner), 6.5F);
 
             // Reproducir el efecto de sonido personalizado al impactar
             serverWorld.playSound(

@@ -94,6 +94,7 @@ public final class EncyclopediaRegistry {
         registerFood(list);
         registerMisc(list);
         registerStructures(list);
+        ProgressionEncyclopediaEntries.registerAll(list);
 
         // Ordenar manteniendo el orden interno por etapas (Base -> Etapa I -> II -> III -> IV)
         list.sort((a, b) -> Integer.compare(stageSortRank(a.getStage()), stageSortRank(b.getStage())));
@@ -111,91 +112,114 @@ public final class EncyclopediaRegistry {
     }
 
     private static void registerResources(List<EncyclopediaEntry> list) {
+        list.add(EncyclopediaEntry.builder("raw_scarlet", "Escarlata en Bruto")
+                .type("Mineral sin refinar")
+                .category(EncyclopediaCategory.RESOURCES)
+                .stage(DungeonStage.ISLA_PENSTEIN)
+                .icon(ModItem.RAW_SCARLET)
+                .description("Trozo carmesí obtenido al picar Mena de Escarlata bajo tierra. Fúndelo en un Horno o Alto Horno para conseguir Lingotes de Escarlata.")
+                .mystery(
+                        "Mineral rojizo recién extraído de las cuevas que debe fundirse antes de forjar herramientas.",
+                        "Pica Mena de Escarlata bajo tierra con pico de hierro o examínalo con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Uso principal", "Fundir en Lingote de Escarlata", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Bonificación", "Compatible con Fortuna", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Minería subterránea",
+                        SlotRef.link(ModBlocks.SCARLET_ORE, "scarlet_ore"),
+                        "Cae al minar Mena de Escarlata o Mena de Escarlata de Pizarra sin Toque de Seda."
+                ))
+                .related("scarlet_ingot", "Ver Lingote de Escarlata")
+                .keywords("raw scarlet escarlata en bruto mena mineral fundir")
+                .build());
+
         list.add(EncyclopediaEntry.builder("scarlet_ingot", "Lingote de Escarlata")
-                .type("Material / Lingote")
+                .type("Lingote principal")
                 .category(EncyclopediaCategory.RESOURCES)
                 .stage(DungeonStage.ISLA_PENSTEIN)
                 .icon(ModItem.SCARLET_INGOT)
                 .description("Lingote de escarlata. Es el material principal para fabricar armas, herramientas, armaduras, brazaletes y las alas Scarty rumbo a Isla Penstein.")
                 .mystery(
-                        "Aleación carmesí necesaria para equipar a Los MoMos antes de cruzar hacia Isla Penstein.",
+                        "Aleación carmesí necesaria para equiparte antes de cruzar hacia Isla Penstein.",
                         "Pídele el primer encargo a Pibble en el Lobby o analiza un Lingote de Escarlata con la Lupa."
                 )
                 .stats(
-                        new StatInfo("Calidad", "ligeramente superior al Diamante", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new StatInfo("Usos principales", "Armas, Armadura, Alas y objetos especiales")
+                        new StatInfo("Calidad", "Superior al Diamante", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Usos principales", "Armas, armadura, alas y accesorios")
                 )
                 .obtaining(
                         ObtainingMethod.smelting(
                                 "Horno",
-                                SlotRef.link(ModBlocks.SCARLET_ORE, "scarlet_ore"),
+                                SlotRef.link(ModItem.RAW_SCARLET, "raw_scarlet"),
                                 SlotRef.of(ModItem.SCARLET_INGOT),
-                                "Funde Mena de Escarlata para obtener lingotes."
+                                "Funde Escarlata en Bruto para obtener lingotes."
                         ),
                         ObtainingMethod.blasting(
-                                "Alto Horno (Más rápido)",
-                                SlotRef.link(ModBlocks.SCARLET_ORE, "scarlet_ore"),
+                                "Alto Horno más rápido",
+                                SlotRef.link(ModItem.RAW_SCARLET, "raw_scarlet"),
                                 SlotRef.of(ModItem.SCARLET_INGOT),
-                                "También funciona con la mena de pizarra profunda."
+                                "También funciona directamente con las menas recogidas con Toque de Seda."
                         ),
                         ObtainingMethod.shapeless(
                                 "Mesa de Crafteo",
                                 List.of(SlotRef.link(ModBlocks.SCARLET_BLOCK, "scarlet_block")),
                                 SlotRef.of(ModItem.SCARLET_INGOT, 9),
-                                "Recupera 9 lingotes al deshacer un Bloque de Escarlata."
+                                "Recupera nueve lingotes al deshacer un Bloque de Escarlata."
                         )
                 )
                 .keywords("scarlet ingot mineral lingote metal fundir")
                 .build());
 
         list.add(EncyclopediaEntry.builder("scarlet_ore", "Mena de Escarlata")
-                .type("Mineral Subterráneo")
+                .type("Mineral subterráneo")
                 .category(EncyclopediaCategory.RESOURCES, EncyclopediaCategory.BLOCKS)
                 .stage(DungeonStage.ISLA_PENSTEIN)
                 .icon(ModBlocks.SCARLET_ORE)
-                .description("Mineral poco común escondido bajo tierra. Al picarlo obtienes el bloque para fundirlo en un Horno o Alto Horno.")
+                .description("Veta rojiza oculta bajo tierra. Al picarla suelta Escarlata en Bruto escalada con Fortuna, o el bloque completo si usas Toque de Seda.")
                 .mystery(
                         "Veta subterránea rojiza oculta en galerías de piedra media.",
-                        "Desbloquea la Etapa I hablando con Pibble o apunta tu Lupa al bloque en una cueva."
+                        "Desbloquea la primera etapa hablando con Pibble o apunta tu Lupa al bloque en una cueva."
                 )
                 .stats(
                         new StatInfo("Altura recomendada", "Nivel 0 a 16", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Herramienta mínima", "Pico de Hierro")
                 )
                 .drops(
-                        DropInfo.link(ModItem.SCARLET_INGOT, "Lingote de Escarlata", "Al fundir en horno", "scarlet_ingot")
+                        DropInfo.link(ModItem.RAW_SCARLET, "Escarlata en Bruto", "Suelta unidades extra con Fortuna", "raw_scarlet")
                 )
                 .obtaining(ObtainingMethod.info(
                         "Minería",
                         SlotRef.of(Items.IRON_PICKAXE),
                         "Búscalo en cuevas y minas entre las capas 0 y 16. Necesitas al menos un Pico de Hierro."
                 ))
-                .keywords("ore mena piedra mineral picar")
+                .keywords("ore mena piedra mineral picar raw scarlet")
                 .build());
 
         list.add(EncyclopediaEntry.builder("deepslate_scarlet_ore", "Mena de Escarlata de Pizarra")
-                .type("Mineral Profundo")
+                .type("Mineral profundo")
                 .category(EncyclopediaCategory.RESOURCES, EncyclopediaCategory.BLOCKS)
                 .stage(DungeonStage.ISLA_PENSTEIN)
                 .icon(ModBlocks.DEEPSLATE_SCARLET_ORE)
-                .description("Variante profunda de la Mena de Escarlata. Es más dura de picar, pero aparece con mayor frecuencia en las cuevas más bajas.")
+                .description("Variante profunda de la Mena de Escarlata. Es más dura de picar, aparece con mayor frecuencia en pizarra baja y suelta Escarlata en Bruto.")
                 .mystery(
                         "Veta de escarlata comprimida entre capas profundas de pizarra.",
-                        "Recibe la misión de Etapa I o examina este mineral bajo tierra usando la Lupa."
+                        "Recibe la misión de Isla Penstein o examina este mineral bajo tierra usando la Lupa."
                 )
                 .stats(
-                        new StatInfo("Altura recomendada", "Nivel -64 a -1", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Altura recomendada", "Nivel menos 64 a menos 1", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Herramienta mínima", "Pico de Hierro")
                 )
                 .drops(
-                        DropInfo.link(ModItem.SCARLET_INGOT, "Lingote de Escarlata", "Al fundir en horno", "scarlet_ingot")
+                        DropInfo.link(ModItem.RAW_SCARLET, "Escarlata en Bruto", "Suelta unidades extra con Fortuna", "raw_scarlet")
                 )
                 .obtaining(ObtainingMethod.info(
-                        "Minería Profunda",
+                        "Minería profunda",
                         SlotRef.of(Items.IRON_PICKAXE),
-                        "Encuéntralo en las profundidades de pizarra entre -64 y -1. Requiere Pico de Hierro o superior."
+                        "Encuéntralo en profundidades de pizarra entre menos 64 y menos 1. Requiere Pico de Hierro o superior."
                 ))
-                .keywords("deepslate ore mena pizarra profunda")
+                .keywords("deepslate ore mena pizarra profunda raw scarlet")
                 .build());
 
         list.add(EncyclopediaEntry.builder("heat_diamond", "Diamante de calor")
@@ -924,24 +948,24 @@ public final class EncyclopediaRegistry {
         SlotRef refinedIngot = SlotRef.link(ModItem.REFINED_SCARLET_INGOT, "refined_scarlet_ingot");
 
         list.add(EncyclopediaEntry.builder("refined_scarlet_helmet", "Casco de Escarlata Refinada")
-                .type("Armadura / Cabeza")
+                .type("Armadura de cabeza")
                 .category(EncyclopediaCategory.ARMOR)
                 .stage(DungeonStage.CASA_BLANCA)
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModItem.REFINED_SCARLET_HELMET)
-                .description("Casco reforzado con incrustaciones irregulares de Netherita y cuernos asimétricos de Escarlata. Al vestir las 4 piezas activa Fragmentos Cortantes e inmunidad al fuego.")
+                .description("Casco reforzado con incrustaciones de Netherita y cuernos asimétricos de Escarlata. Al vestir las cuatro piezas activa Fragmentos Cortantes e inmunidad al fuego.")
                 .mystery(
-                        "Yelmo con cuernos de fundición imperfecta diseñado para resistir La Casa Blanca.",
-                        "Derrota a José Torres para abrir Etapa III o analízalo con la Lupa."
+                        "Yelmo con cuernos de fundición carmesí diseñado para resistir La Casa Blanca.",
+                        "Derrota a José Torres para avanzar o analízalo con la Lupa."
                 )
                 .statsSupplier(() -> buildGearStats(ModItem.REFINED_SCARLET_HELMET, List.of(
-                        new StatInfo("Dureza", "+3.5", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new StatInfo("Resistencia empuje", "+12%", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Dureza", "3.5 por pieza", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Resistencia empuje", "12 por ciento por pieza", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Reparación", "Lingote de Escarlata Refinada")
                 )))
                 .effects(
-                        new EffectInfo("Bonus 4/4: Fragmentos Cortantes", "Los picos sobresalientes devuelven 2 corazones de daño al atacante.", EncyclopediaEntry.RED_STAT_COLOR),
-                        new EffectInfo("Bonus 4/4: Inmunidad Ígnea", "Otorga Resistencia al Fuego e inmunidad total contra fuego y lava.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                        new EffectInfo("Conjunto completo, Fragmentos cortantes", "Los picos sobresalientes devuelven dos corazones de daño al atacante.", EncyclopediaEntry.RED_STAT_COLOR),
+                        new EffectInfo("Conjunto completo, Inmunidad ígnea", "Otorga Resistencia al Fuego e inmunidad total contra fuego y lava.", EncyclopediaEntry.GOLD_STAT_COLOR)
                 )
                 .obtaining(ObtainingMethod.smithing(
                         "Mesa de Herrería",
@@ -955,24 +979,24 @@ public final class EncyclopediaRegistry {
                 .build());
 
         list.add(EncyclopediaEntry.builder("refined_scarlet_chestplate", "Pechera de Escarlata Refinada")
-                .type("Armadura / Torso")
+                .type("Armadura de pecho")
                 .category(EncyclopediaCategory.ARMOR)
                 .stage(DungeonStage.CASA_BLANCA)
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModItem.REFINED_SCARLET_CHESTPLATE)
-                .description("Coraza pesada con hombreras de Netherita sin fundir del todo y picos de Escarlata y Netherita sobresalientes en espalda y pecho. Parte central del set de Escarlata Refinada.")
+                .description("Coraza pesada con hombreras oscuras de Netherita y picos de Escarlata en espalda y torso. Sostiene diez puntos de defensa por sí sola y contribuye al total de veintiocho puntos.")
                 .mystery(
                         "Blindaje pectoral con espolones dorsales, púas en hombros y núcleo carmesí.",
                         "Completa Casa de José Torres o examínala con la Lupa."
                 )
                 .statsSupplier(() -> buildGearStats(ModItem.REFINED_SCARLET_CHESTPLATE, List.of(
-                        new StatInfo("Dureza", "+3.5", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new StatInfo("Resistencia empuje", "+12%", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Dureza", "3.5 por pieza", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Resistencia empuje", "12 por ciento por pieza", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Reparación", "Lingote de Escarlata Refinada")
                 )))
                 .effects(
-                        new EffectInfo("Bonus 4/4: Fragmentos Cortantes", "Los picos sobresalientes devuelven 2 corazones de daño al atacante.", EncyclopediaEntry.RED_STAT_COLOR),
-                        new EffectInfo("Bonus 4/4: Inmunidad Ígnea", "Otorga Resistencia al Fuego e inmunidad total contra fuego y lava.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                        new EffectInfo("Conjunto completo, Fragmentos cortantes", "Los picos sobresalientes devuelven dos corazones de daño al atacante.", EncyclopediaEntry.RED_STAT_COLOR),
+                        new EffectInfo("Conjunto completo, Inmunidad ígnea", "Otorga Resistencia al Fuego e inmunidad total contra fuego y lava.", EncyclopediaEntry.GOLD_STAT_COLOR)
                 )
                 .obtaining(ObtainingMethod.smithing(
                         "Mesa de Herrería",
@@ -986,24 +1010,24 @@ public final class EncyclopediaRegistry {
                 .build());
 
         list.add(EncyclopediaEntry.builder("refined_scarlet_leggings", "Grebas de Escarlata Refinada")
-                .type("Armadura / Piernas")
+                .type("Armadura de piernas")
                 .category(EncyclopediaCategory.ARMOR)
                 .stage(DungeonStage.CASA_BLANCA)
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModItem.REFINED_SCARLET_LEGGINGS)
-                .description("Grebas blindadas con hebilla de escoria, rodilleras y picos en muslos y caderas. Aportan dureza y resistencia al empuje superior a la Netherita.")
+                .description("Grebas blindadas con hebilla de escoria, rodilleras y picos en muslos y caderas. Aportan ocho puntos de defensa y gran estabilidad contra explosiones y retroceso.")
                 .mystery(
-                        "Protección de piernas con fragmentos irregulares de Escarlata y Netherita.",
-                        "Desbloquea Etapa III con José Torres o usa la Lupa."
+                        "Protección de piernas con fragmentos oscuros de Escarlata y Netherita.",
+                        "Desbloquea La Casa Blanca tras vencer a José Torres o usa la Lupa."
                 )
                 .statsSupplier(() -> buildGearStats(ModItem.REFINED_SCARLET_LEGGINGS, List.of(
-                        new StatInfo("Dureza", "+3.5", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new StatInfo("Resistencia empuje", "+12%", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Dureza", "3.5 por pieza", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Resistencia empuje", "12 por ciento por pieza", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Reparación", "Lingote de Escarlata Refinada")
                 )))
                 .effects(
-                        new EffectInfo("Bonus 4/4: Fragmentos Cortantes", "Los picos sobresalientes devuelven 2 corazones de daño al atacante.", EncyclopediaEntry.RED_STAT_COLOR),
-                        new EffectInfo("Bonus 4/4: Inmunidad Ígnea", "Otorga Resistencia al Fuego e inmunidad total contra fuego y lava.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                        new EffectInfo("Conjunto completo, Fragmentos cortantes", "Los picos sobresalientes devuelven dos corazones de daño al atacante.", EncyclopediaEntry.RED_STAT_COLOR),
+                        new EffectInfo("Conjunto completo, Inmunidad ígnea", "Otorga Resistencia al Fuego e inmunidad total contra fuego y lava.", EncyclopediaEntry.GOLD_STAT_COLOR)
                 )
                 .obtaining(ObtainingMethod.smithing(
                         "Mesa de Herrería",
@@ -1017,24 +1041,24 @@ public final class EncyclopediaRegistry {
                 .build());
 
         list.add(EncyclopediaEntry.builder("refined_scarlet_boots", "Botas de Escarlata Refinada")
-                .type("Armadura / Pies")
+                .type("Armadura de pies")
                 .category(EncyclopediaCategory.ARMOR)
                 .stage(DungeonStage.CASA_BLANCA)
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModItem.REFINED_SCARLET_BOOTS)
-                .description("Botas con espinilleras de Netherita, aletas en los tobillos y espuelas traseras sobresalientes. Completan las 4 piezas necesarias para activar el bonus completo.")
+                .description("Botas con espinilleras de Netherita y espuelas traseras sobresalientes. Aportan cinco puntos de defensa para completar los veintiocho puntos totales y activar los efectos del set.")
                 .mystery(
                         "Calzado reforzado con espolones metálicos para asaltar La Casa Blanca.",
                         "Derrota a José Torres o analízalas con la Lupa."
                 )
                 .statsSupplier(() -> buildGearStats(ModItem.REFINED_SCARLET_BOOTS, List.of(
-                        new StatInfo("Dureza", "+3.5", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new StatInfo("Resistencia empuje", "+12%", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Dureza", "3.5 por pieza", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Resistencia empuje", "12 por ciento por pieza", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Reparación", "Lingote de Escarlata Refinada")
                 )))
                 .effects(
-                        new EffectInfo("Bonus 4/4: Fragmentos Cortantes", "Los picos sobresalientes devuelven 2 corazones de daño al atacante.", EncyclopediaEntry.RED_STAT_COLOR),
-                        new EffectInfo("Bonus 4/4: Inmunidad Ígnea", "Otorga Resistencia al Fuego e inmunidad total contra fuego y lava.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                        new EffectInfo("Conjunto completo, Fragmentos cortantes", "Los picos sobresalientes devuelven dos corazones de daño al atacante.", EncyclopediaEntry.RED_STAT_COLOR),
+                        new EffectInfo("Conjunto completo, Inmunidad ígnea", "Otorga Resistencia al Fuego e inmunidad total contra fuego y lava.", EncyclopediaEntry.GOLD_STAT_COLOR)
                 )
                 .obtaining(ObtainingMethod.smithing(
                         "Mesa de Herrería",
@@ -1054,14 +1078,14 @@ public final class EncyclopediaRegistry {
                 .category(EncyclopediaCategory.ACCESSORIES)
                 .stage(DungeonStage.ISLA_PENSTEIN)
                 .icon(ModItem.SCARLET_BRACELET)
-                .description("Reliquia portátil que cura salud al instante cuando haces clic derecho.")
+                .description("Reliquia portátil que cura salud al instante cuando haces clic derecho. Comparte recarga de 25 segundos con todos los demás brazaletes.")
                 .mystery(
                         "Amuleto de emergencia que recupera vida sin consumir comida ni pociones.",
                         "Habla con Pibble sobre el primer objetivo o analízalo con la Lupa."
                 )
                 .stats(
                         new StatInfo("Curación", "4 corazones", EncyclopediaEntry.GREEN_STAT_COLOR),
-                        new StatInfo("Recarga", "25 seg", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Recarga", "25 seg (compartida)", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Usos", "100 cargas")
                 )
                 .effects(
@@ -1073,31 +1097,148 @@ public final class EncyclopediaRegistry {
                                 '#', SlotRef.link(ModItem.SCARLET_INGOT, "scarlet_ingot"),
                                 'D', SlotRef.of(Items.DIAMOND)),
                         SlotRef.of(ModItem.SCARLET_BRACELET),
-                        "También puedes mejorarlo rodeándolo de oro."
+                        "También sirve como base para el Brazalete Dorado o el Brazalete Refinado."
                 ))
-                .related("golden_scarlet_bracelet", "Ver Mejora Dorada")
+                .related("refined_scarlet_bracelet", "Ver Brazalete Refinado")
                 .keywords("bracelet brazalete curacion vida")
                 .build());
 
+        list.add(EncyclopediaEntry.builder("terry_backpack_white", "Mochila Terry Blanca")
+                .type("Mochila de cinco espacios")
+                .category(EncyclopediaCategory.ACCESSORIES)
+                .stage(null)
+                .icon(ModItem.TERRY_BACKPACK_WHITE)
+                .description("Mochila ligera de viajero. Haz clic derecho teniéndola en la mano para abrir cinco ranuras extra de almacenamiento.")
+                .mystery(
+                        "Equipaje básico de viajero para llevar suministros en tus expediciones.",
+                        "Se fabrica desde el inicio o escaneándola con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Capacidad", "Cinco espacios", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Uso", "Clic derecho en mano")
+                )
+                .obtaining(ObtainingMethod.shaped(
+                        "Mesa de Crafteo",
+                        patternGrid("SLS", "LCL", "LWL",
+                                'S', SlotRef.of(Items.STRING),
+                                'L', SlotRef.of(Items.LEATHER),
+                                'C', SlotRef.of(Items.CHEST),
+                                'W', SlotRef.of(Items.WHITE_WOOL)),
+                        SlotRef.of(ModItem.TERRY_BACKPACK_WHITE),
+                        "Conserva sus objetos al moverla y al mejorarla a Mochila Azul Cian."
+                ))
+                .related("terry_backpack_cyan", "Ver Mochila Azul Cian")
+                .keywords("mochila backpack terry blanca almacenamiento viaje")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("terry_backpack_cyan", "Mochila Terry Azul Cian")
+                .type("Mochila de nueve espacios")
+                .category(EncyclopediaCategory.ACCESSORIES)
+                .stage(DungeonStage.ISLA_PENSTEIN)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.TERRY_BACKPACK_CYAN)
+                .description("Evolución de la Mochila Terry Blanca con nueve ranuras de carga en fila completa estilo cofre.")
+                .mystery(
+                        "Mochila intermedia mejorada con hierro a partir de la Mochila Terry Blanca.",
+                        "Desbloquea Isla Penstein o analízala con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Capacidad", "Nueve espacios", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Uso", "Clic derecho en mano")
+                )
+                .obtaining(ObtainingMethod.shaped(
+                        "Mesa de Crafteo",
+                        patternGrid("ILI", "LCL", "IWI",
+                                'I', SlotRef.of(Items.IRON_INGOT),
+                                'L', SlotRef.of(Items.LEATHER),
+                                'C', SlotRef.link(ModItem.TERRY_BACKPACK_WHITE, "terry_backpack_white"),
+                                'W', SlotRef.of(Items.CYAN_WOOL)),
+                        SlotRef.of(ModItem.TERRY_BACKPACK_CYAN),
+                        "Se fabrica mejorando la Mochila Terry Blanca y conserva todos los objetos que llevaba dentro."
+                ))
+                .related("terry_backpack_purple", "Ver Mochila Morada")
+                .keywords("mochila backpack terry cian azul almacenamiento rara")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("terry_backpack_purple", "Mochila Terry Morada")
+                .type("Mochila de catorce espacios")
+                .category(EncyclopediaCategory.ACCESSORIES)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModItem.TERRY_BACKPACK_PURPLE)
+                .description("Mochila de expedición amatista reforzada con Diamantes y evolucionada desde la Mochila Azul Cian. Ofrece catorce ranuras organizadas en dos filas.")
+                .mystery(
+                        "Equipaje de expedición forjado con diamantes y amatista.",
+                        "Desbloquea Casa de José Torres o analízala con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Capacidad", "Catorce espacios", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new StatInfo("Uso", "Clic derecho en mano")
+                )
+                .obtaining(ObtainingMethod.shaped(
+                        "Mesa de Crafteo",
+                        patternGrid("DAD", "LCL", "DWD",
+                                'D', SlotRef.of(Items.DIAMOND),
+                                'A', SlotRef.of(Items.AMETHYST_SHARD),
+                                'L', SlotRef.of(Items.LEATHER),
+                                'C', SlotRef.link(ModItem.TERRY_BACKPACK_CYAN, "terry_backpack_cyan"),
+                                'W', SlotRef.of(Items.PURPLE_WOOL)),
+                        SlotRef.of(ModItem.TERRY_BACKPACK_PURPLE),
+                        "Mejora tu Mochila Azul Cian conservando su contenido; ideal para dungeons."
+                ))
+                .related("terry_backpack_gold", "Ver Edición Lon Terry")
+                .keywords("mochila backpack terry morada diamante amatista epica almacenamiento")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("terry_backpack_gold", "Mochila Terry Dorada")
+                .type("Mochila real de dieciocho espacios")
+                .category(EncyclopediaCategory.ACCESSORIES)
+                .stage(DungeonStage.CASA_BLANCA)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModItem.TERRY_BACKPACK_GOLD)
+                .description("La mochila definitiva con los colores de Lon Terry, evolucionada desde la Mochila Morada con oro y Escarlata. Cuenta con dieciocho ranuras y resistencia al fuego.")
+                .mystery(
+                        "Reliquia de viaje insignia de Lon Terry con doble fila de carga y protección ígnea.",
+                        "Desbloquea La Casa Blanca o analízala con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Capacidad", "Dieciocho espacios", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Protección", "No arde en fuego ni lava", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Estilo", "Edición real Lon Terry")
+                )
+                .obtaining(ObtainingMethod.shaped(
+                        "Mesa de Crafteo",
+                        patternGrid("GGG", "#C#", "#R#",
+                                'G', SlotRef.of(Items.GOLD_INGOT),
+                                '#', SlotRef.link(ModItem.SCARLET_INGOT, "scarlet_ingot"),
+                                'C', SlotRef.link(ModItem.TERRY_BACKPACK_PURPLE, "terry_backpack_purple"),
+                                'R', SlotRef.of(Items.RED_WOOL)),
+                        SlotRef.of(ModItem.TERRY_BACKPACK_GOLD),
+                        "Mejora la Mochila Terry Morada conservando tus objetos; es la mochila de mayor capacidad."
+                ))
+                .related("terry_backpack_purple", "Ver Mochila Morada")
+                .keywords("mochila backpack terry dorada oro lon terry escarlata epica almacenamiento")
+                .build());
+
         list.add(EncyclopediaEntry.builder("golden_scarlet_bracelet", "Brazalete de Escarlata Dorado")
-                .type("Accesorio Mejorado")
+                .type("Accesorio de curación")
                 .category(EncyclopediaCategory.ACCESSORIES)
                 .stage(DungeonStage.ISLA_PENSTEIN)
                 .icon(ModItem.GOLDEN_SCARLET_BRACELET)
-                .description("Versión mejorada del Brazalete de Escarlata. Restaura más vida en menos tiempo de espera y te da Prisa Minera al usarlo.")
+                .description("Versión mejorada del Brazalete de Escarlata. Restaura seis corazones y te da Prisa Minera al usarlo. Comparte recarga de veinticinco segundos con los demás brazaletes.")
                 .mystery(
                         "Evolución dorada del brazalete carmesí con mejor curación y prisa minera.",
-                        "Se habilita con Etapa I o escaneándolo con la Lupa en la mano secundaria."
+                        "Se habilita con Isla Penstein o escaneándolo con la Lupa en la mano secundaria."
                 )
                 .stats(
-                        new StatInfo("Curación", "6 corazones", EncyclopediaEntry.GREEN_STAT_COLOR),
-                        new StatInfo("Recarga", "22 seg", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new StatInfo("Usos", "80 cargas"),
-                        new StatInfo("Bono extra", "Prisa Minera I (10s)")
+                        new StatInfo("Curación", "Seis corazones", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Recarga", "Veinticinco segundos compartida", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Usos", "Cien cargas"),
+                        new StatInfo("Efecto extra", "Prisa Minera I por diez segundos")
                 )
                 .effects(
-                        new EffectInfo("Curación Mayor", "Clic derecho recupera 6 corazones al instante.", EncyclopediaEntry.GREEN_STAT_COLOR),
-                        new EffectInfo("Prisa Minera I", "Picas más rápido durante 10 segundos al activarlo.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                        new EffectInfo("Curación mayor", "Clic derecho recupera seis corazones al momento.", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new EffectInfo("Prisa Minera", "Picas más rápido durante diez segundos al activarlo.", EncyclopediaEntry.GOLD_STAT_COLOR)
                 )
                 .obtaining(ObtainingMethod.shaped(
                         "Mesa de Crafteo",
@@ -1105,9 +1246,76 @@ public final class EncyclopediaRegistry {
                                 'G', SlotRef.of(Items.GOLD_INGOT),
                                 'B', SlotRef.link(ModItem.SCARLET_BRACELET, "scarlet_bracelet")),
                         SlotRef.of(ModItem.GOLDEN_SCARLET_BRACELET),
-                        "Mejora un Brazalete de Escarlata rodeándolo con 8 lingotes de oro."
+                        "Mejora un Brazalete de Escarlata rodeándolo con ocho lingotes de oro."
                 ))
+                .related("heat_bracelet", "Ver Brazalete de calor")
                 .keywords("bracelet brazalete dorado oro curar haste")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("heat_bracelet", "Brazalete de calor")
+                .type("Accesorio ígneo de área")
+                .category(EncyclopediaCategory.ACCESSORIES)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.HEAT_BRACELET)
+                .description("Brazalete térmico forjado con FireBalls y un Diamante de calor. Al activarlo envuelve un área de cinco por cinco en llamas que queman solo a enemigos durante seis segundos y da Resistencia al Fuego al portador por cinco segundos.")
+                .mystery(
+                        "Reliquia de calor capaz de prender fuego a enemigos alrededor sin dañar aliados ni jugadores.",
+                        "Desbloquea Casa de José Torres o analízalo con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Área", "Cinco por cinco bloques", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Quemadura", "Seis segundos solo a enemigos", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Portador", "Resistencia al Fuego por cinco segundos", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Recarga", "Veinticinco segundos compartida", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Usos", "Cien cargas e ignífugo")
+                )
+                .effects(
+                        new EffectInfo("Ola de calor", "Prende fuego seis segundos a todos los enemigos cercanos excluyendo jugadores y aliados.", EncyclopediaEntry.RED_STAT_COLOR),
+                        new EffectInfo("Escudo ígneo", "Concede Resistencia al Fuego al portador durante cinco segundos.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.shaped(
+                        "Mesa de Crafteo",
+                        patternGrid("FFF", "F F", "FDF",
+                                'F', SlotRef.link(ModItem.FIRE_BALL, "fire_ball"),
+                                'D', SlotRef.link(ModItem.HEAT_DIAMOND, "heat_diamond")),
+                        SlotRef.of(ModItem.HEAT_BRACELET),
+                        "Forja seis FireBalls junto a un Diamante de calor; este brazalete no tiene versión dorada."
+                ))
+                .related("refined_scarlet_bracelet", "Ver Brazalete Refinado")
+                .keywords("brazalete heat bracelet calor fuego fireball diamante resistencia")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("refined_scarlet_bracelet", "Brazalete Refinado")
+                .type("Accesorio ofensivo de herrería")
+                .category(EncyclopediaCategory.ACCESSORIES)
+                .stage(DungeonStage.CASA_BLANCA)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModItem.REFINED_SCARLET_BRACELET)
+                .description("Brazalete de combate forjado únicamente en la Mesa de Herrería fusionando un Brazalete de Escarlata común con Escarlata Refinada. Desata una onda de choque de cinco por cinco que empuja e inflige quince de daño instantáneo a los enemigos sin efectos secundarios.")
+                .mystery(
+                        "Evolución ofensiva de Escarlata Refinada forjada únicamente en la Mesa de Herrería.",
+                        "Desbloquea La Casa Blanca o analízalo con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Daño", "Quince puntos instantáneo", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Empuje", "Área de cinco por cinco solo enemigos", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new StatInfo("Recarga", "Veinticinco segundos compartida", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Usos", "Cien cargas e ignífugo")
+                )
+                .effects(
+                        new EffectInfo("Onda de choque", "Empuja con fuerza e inflige quince de daño instantáneo a cada enemigo cercano sin afectar jugadores.", EncyclopediaEntry.RED_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.smithing(
+                        "Mesa de Herrería",
+                        SlotRef.link(ModItem.REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE, "refined_scarlet_upgrade_smithing_template"),
+                        SlotRef.link(ModItem.SCARLET_BRACELET, "scarlet_bracelet"),
+                        SlotRef.link(ModItem.REFINED_SCARLET_INGOT, "refined_scarlet_ingot"),
+                        SlotRef.of(ModItem.REFINED_SCARLET_BRACELET),
+                        "Solo se puede forjar en la Mesa de Herrería usando el Brazalete de Escarlata común."
+                ))
+                .related("scarlet_bracelet", "Ver Brazalete Común")
+                .keywords("brazalete refined bracelet refinado herreria empuje knockback quince")
                 .build());
 
         list.add(EncyclopediaEntry.builder("grupo_firme_hat", "Sombrero de Grupo Firme")
@@ -1215,16 +1423,16 @@ public final class EncyclopediaRegistry {
         list.add(EncyclopediaEntry.builder("nazitotem", "Nazitotem")
                 .type("Tótem Especial")
                 .category(EncyclopediaCategory.TOTEMS)
-                .stage(DungeonStage.ISLA_PENSTEIN)
+                .stage(null)
                 .icon(ModItem.NAZITOTEM)
-                .description("Tótem especial que evita que mueras cuando lo llevas en la mano")
+                .description("Tótem especial que evita que mueras cuando lo llevas en la mano o en el bolsillo.")
                 .mystery(
-                        "Tótem de dudosa procedencia capaz de frenar una caída mortal en combate.",
-                        "Desbloquea Etapa I con Pibble o analízalo mediante la Lupa."
+                        "Tótem capaz de frenar una caída mortal en cualquier punto del viaje.",
+                        "Explora Isla Penstein o analízalo mediante la Lupa."
                 )
                 .stats(
-                        new StatInfo("Protección", "Evita 1 muerte"),
-                        new StatInfo("Uso", "En cualquier mano")
+                        new StatInfo("Protección", "Evita una muerte"),
+                        new StatInfo("Uso", "Manos o ranura de bolsillo")
                 )
                 .effectsSupplier(() -> buildDeathProtectionEffects(ModItem.NAZITOTEM, List.of(
                         new EffectInfo("Segunda Oportunidad", "Se consume automáticamente ante un golpe mortal.", EncyclopediaEntry.RED_STAT_COLOR)
@@ -1232,59 +1440,61 @@ public final class EncyclopediaRegistry {
                 .obtaining(ObtainingMethod.info(
                         "Cómo conseguirlo",
                         SlotRef.link(ModItem.NAZITOTEM, "isla_penstein"),
-                        "Se consigue explorando Isla Penstein y enemistandote con los Nazillagers."
+                        "Se consigue explorando Isla Penstein y enfrentando a los Nazillagers."
                 ))
-                .keywords("totem nazitotem inmortal muerte")
+                .keywords("totem nazitotem inmortal muerte inicio")
                 .build());
 
         list.add(EncyclopediaEntry.builder("isratotem", "Isratotem")
                 .type("Tótem Protector")
                 .category(EncyclopediaCategory.TOTEMS)
-                .stage(DungeonStage.ISLA_PENSTEIN)
+                .stage(null)
                 .icon(ModItem.ISRATOTEM)
-                .description("Tótem avanzado que te salva de morir y otorga 5 corazones dorados extra de protección")
+                .description("Tótem protector que te salva de morir y otorga cinco corazones dorados extra de protección.")
                 .mystery(
                         "Tótem con escudo de absorción ligado a ciertos mercaderes de la isla.",
-                        "Activa Etapa I con un NPC aliado o regístralo antes con la Lupa."
+                        "Alíate en Isla Penstein o regístralo desde el inicio con la Lupa."
                 )
                 .stats(
-                        new StatInfo("Escudo extra", "5 corazones dorados", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new StatInfo("Uso", "En cualquier mano")
+                        new StatInfo("Escudo extra", "Cinco corazones dorados", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Uso", "Manos o ranura de bolsillo")
                 )
                 .effectsSupplier(() -> buildDeathProtectionEffects(ModItem.ISRATOTEM, List.of(
-                        new EffectInfo("Escudo Dorado", "Garantiza 5 corazones de Absorción justo al revivir.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                        new EffectInfo("Escudo Dorado", "Garantiza cinco corazones de Absorción justo al revivir.", EncyclopediaEntry.GOLD_STAT_COLOR)
                 )))
                 .obtaining(ObtainingMethod.info(
                         "Cómo conseguirlo",
                         SlotRef.link(ModItem.ISRATOTEM, "isla_penstein"),
-                        "Recompensa especial ligada a Isla Penstein y Aliandote con los Israelitas."
+                        "Recompensa especial ligada a Isla Penstein al aliarte con los Israelitas."
                 ))
-                .keywords("totem isratotem absorcion")
+                .keywords("totem isratotem absorcion inicio")
                 .build());
 
         list.add(EncyclopediaEntry.builder("lontotem", "Lontotem")
                 .type("Tótem Supremo")
                 .category(EncyclopediaCategory.TOTEMS)
-                .stage(DungeonStage.ISLA_PENSTEIN)
+                .stage(DungeonStage.ANTI_LON_TERRY)
+                .rarity(EncyclopediaRarity.EPIC)
                 .icon(ModItem.LONTOTEM)
-                .description("El tótem más poderoso del mod. Si recibes un golpe letal, te mantiene con vida, te rodea con 8 corazones dorados extra y desata poderosas bendiciones.")
+                .description("El tótem definitivo para resistir contra Anti Lon Terry. Si recibes un golpe letal, restaura la mitad de tu vida máxima, otorga doce corazones dorados de escudo y desata Regeneración III, Resistencia II, Fuerza II y Velocidad II.")
                 .mystery(
-                        "Seguro de vida definitivo cuando las peleas de Los MoMos se ponen feas.",
-                        "Disponible al iniciar la Etapa I o tras escanear un ejemplar con la Lupa."
+                        "Seguro de vida definitivo reservado para la etapa final de Anti Lon Terry.",
+                        "Alcanza la etapa de Anti Lon Terry o escanea un ejemplar con la Lupa."
                 )
                 .stats(
-                        new StatInfo("Escudo máximo", "8 corazones dorados", EncyclopediaEntry.PURPLE_STAT_COLOR),
-                        new StatInfo("Uso", "En cualquier mano")
+                        new StatInfo("Escudo máximo", "Doce corazones dorados", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new StatInfo("Curación al activar", "Mitad de tu vida máxima", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Uso", "Manos o ranura de bolsillo")
                 )
                 .effectsSupplier(() -> buildDeathProtectionEffects(ModItem.LONTOTEM, List.of(
-                        new EffectInfo("Doble Vida", "Te protege con 8 corazones de Absorción y fuertes mejoras temporales.", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                        new EffectInfo("Resurrección Suprema", "Restaura la mitad de tu vida máxima, otorga doce corazones de Absorción y desata fuerza, defensa y velocidad.", EncyclopediaEntry.PURPLE_STAT_COLOR)
                 )))
                 .obtaining(ObtainingMethod.info(
-                        "Reliquia Épica",
-                        SlotRef.link(ModItem.LONTOTEM, "isla_penstein"),
-                        "Tesoro supremo para los combates más canijos de Lon Terry."
+                        "Reliquia Final",
+                        SlotRef.link(ModItem.LONTOTEM, "lontotem"),
+                        "Tesoro supremo entregado por jefes principales para resistir el combate contra Anti Lon Terry."
                 ))
-                .keywords("totem lontotem epico doble vida")
+                .keywords("totem lontotem epico doble vida anti lon terry")
                 .build());
     }
 
@@ -1400,7 +1610,7 @@ public final class EncyclopediaRegistry {
                 .stage(DungeonStage.CISTERNA)
                 .rarity(EncyclopediaRarity.EPIC)
                 .icon(ModBlocks.CISTERNA_HATCH)
-                .description("Compuerta azul metálica de 3x3 que aparece en el centro de la cancha tras derrotar a La Niña Futbolista. Haz clic derecho sobre ella para abrir el conducto vertical hacia las profundidades de La Cisterna.")
+                .description("Compuerta azul metálica de tres por tres bloques que aparece en el centro de la cancha tras derrotar a La Niña Futbolista. Haz clic derecho sobre ella para abrir el conducto vertical hacia las profundidades de La Cisterna.")
                 .mystery(
                         "Sello hidráulico azul oculto bajo el círculo central de una cancha en medio de la niebla.",
                         "Vence a La Niña Futbolista en la superficie de La Cisterna o examínala con la Lupa."
@@ -1408,7 +1618,7 @@ public final class EncyclopediaRegistry {
                 .stats(
                         new StatInfo("Resistencia", "Indestructible"),
                         new StatInfo("Activación", "Derrotar a La Niña Futbolista", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new StatInfo("Acceso", "Espiral submarina hasta Y = -54", EncyclopediaEntry.GOLD_STAT_COLOR)
+                        new StatInfo("Acceso", "Espiral submarina hasta altura menos 58", EncyclopediaEntry.GOLD_STAT_COLOR)
                 )
                 .effects(
                         new EffectInfo("Apertura Vertical", "Clic derecho abre la entrada al tiro con colchón de agua y puente cerrado hacia la espiral.", EncyclopediaEntry.CYAN_STAT_COLOR)
@@ -1675,6 +1885,93 @@ public final class EncyclopediaRegistry {
                 .related("entity_claudia_sheinbaum", "Ver Jefa Final Claudia Sheinbaum")
                 .keywords("casilla electoral mampara ine altar invocar claudia sheinbaum palacio nacional")
                 .build());
+
+        list.add(EncyclopediaEntry.builder("anti_glitch_block", "Bloque Glitch Anti")
+                .type("Bloque Decorativo · Anti-Lon Terry")
+                .category(EncyclopediaCategory.BLOCKS)
+                .stage(DungeonStage.ANTI_LON_TERRY)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModBlocks.ANTI_GLITCH_BLOCK)
+                .description("Bloque corrupto decorativo de Anti-Lon Terry con franjas horizontales desfasadas en cian eléctrico, morado neón y aberración cromática. Sus ondas expansivas aparecen en el mundo cada múltiplo de 10 días desde la dirección del Spawn sin alterar permanentemente las construcciones.")
+                .mystery(
+                        "Anomalía digital cian-morado vinculada a la última etapa del códice.",
+                        "Supera La Cisterna para desbloquear la etapa Anti-Lon Terry o analízalo con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Brillo propio", "Nivel 12 (Emisivo en oscuridad)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Herramienta", "Picable con Pico", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Aparición", "Onda cada múltiplo de 10 días", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new StatInfo("Uso", "Decorativo (Creativo)", EncyclopediaEntry.GREEN_STAT_COLOR)
+                )
+                .effects(
+                        new EffectInfo("Distorsión Animada", "Alterna franjas de error y destellos cian/morados en sus 6 caras visibles incluso en oscuridad total.", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Onda Expansiva y Creativo",
+                        SlotRef.of(ModBlocks.ANTI_GLITCH_BLOCK),
+                        "Forma parte de la franja glitch de 8 bloques que recorre el Overworld cada múltiplo de 10 días. Disponible como bloque decorativo picable en la pestaña creativa del mod."
+                ))
+                .related("anti_error_core", "Ver Núcleo de Error Anti")
+                .keywords("anti lon terry glitch bloque error cian morado decorativo picable etapa 6")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("anti_error_core", "Núcleo de Error Anti")
+                .type("Bloque Decorativo · Anti-Lon Terry")
+                .category(EncyclopediaCategory.BLOCKS)
+                .stage(DungeonStage.ANTI_LON_TERRY)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModBlocks.ANTI_ERROR_CORE)
+                .description("Núcleo luminoso blanco-cian rodeado por un marco morado corrupto y cortes de datos negros característicos del rostro y brazos de Anti-Lon Terry. Ideal para construcciones futuristas o salas temáticas.")
+                .mystery(
+                        "Núcleo incandescente digital encerrado en geometría morada inestable.",
+                        "Desbloquea la etapa Anti-Lon Terry tras conquistar La Cisterna o apúntale con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Brillo propio", "Nivel 12 (Emisivo en oscuridad)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Herramienta", "Picable con Pico", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Aparición", "Onda cada múltiplo de 10 días", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new StatInfo("Uso", "Decorativo (Creativo)", EncyclopediaEntry.GREEN_STAT_COLOR)
+                )
+                .effects(
+                        new EffectInfo("Núcleo Parpadeante", "Pulsa entre blanco intenso y cian neón con desgarros horizontales animados.", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Onda Expansiva y Creativo",
+                        SlotRef.of(ModBlocks.ANTI_ERROR_CORE),
+                        "Aparece dentro de la onda de choque cada 10 días y está disponible como bloque decorativo picable en el inventario creativo."
+                ))
+                .related("anti_corrupted_void", "Ver Vacío Corrupto Anti")
+                .keywords("anti lon terry nucleo error core blanco cian morado decorativo picable")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("anti_corrupted_void", "Vacío Corrupto Anti")
+                .type("Bloque Decorativo · Anti-Lon Terry")
+                .category(EncyclopediaCategory.BLOCKS)
+                .stage(DungeonStage.ANTI_LON_TERRY)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModBlocks.ANTI_CORRUPTED_VOID)
+                .description("Bloque de oscuridad profunda índigo con fragmentos morados de datos rotos y chispas cian de interferencia que contrastan con los núcleos brillantes durante las ondas de Anti-Lon Terry.")
+                .mystery(
+                        "Textura oscura de datos faltantes salpicada de estática púrpura y cian.",
+                        "Completa La Cisterna para abrir la etapa final o regístralo con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Brillo propio", "Nivel 12 (Emisivo en oscuridad)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Herramienta", "Picable con Pico", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Aparición", "Onda cada múltiplo de 10 días", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new StatInfo("Uso", "Decorativo (Creativo)", EncyclopediaEntry.GREEN_STAT_COLOR)
+                )
+                .effects(
+                        new EffectInfo("Estática del Vacío", "Las teselas púrpuras y destellos digitales saltan aleatoriamente de posición sin pérdida de contraste nocturno.", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Onda Expansiva y Creativo",
+                        SlotRef.of(ModBlocks.ANTI_CORRUPTED_VOID),
+                        "Complementa los bloques de error en las ondas cada múltiplo de 10 días y se puede construir libremente desde el menú creativo."
+                ))
+                .related("anti_glitch_block", "Ver Bloque Glitch Anti")
+                .keywords("anti lon terry vacio corrupto void negro morado cian error decorativo picable")
+                .build());
     }
 
     private static void registerEntities(List<EncyclopediaEntry> list) {
@@ -1707,6 +2004,40 @@ public final class EncyclopediaRegistry {
                         "Espera frente al punto de aparición en la cima de la Torre del Lobby (también recuperable con /lobby pibble)."
                 ))
                 .keywords("pibble aliado npc lobby hada guia perro companero momos")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("entity_valii_uwu", "Valii Uwu")
+                .type("Hada compañera única")
+                .category(EncyclopediaCategory.ENTITIES)
+                .stage(null)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(Items.PINK_PETALS)
+                .entityPreview(new EntityPreviewConfig(
+                        () -> ModEntities.VALII_UWU,
+                        94.0F, 25.0F, 0.36F, 0.0F, 6.0F, false
+                ))
+                .description("Pequeña hada guardiana que aparece junto a Pibble en la azotea de la Torre del Lobby. Solo existe una en todo el mundo, te sigue, pasea por el área y combate monstruos cuerpo a cuerpo o lanzando magia a distancia; si llega a morir, reaparece sola en la Torre del Lobby.")
+                .mystery(
+                        "Un hada miniatura aguarda levitando junto al refugio inicial del Lobby.",
+                        "Se encuentra desde el inicio frente al Waystone en la cima de la Torre del Lobby."
+                )
+                .statsSupplier(() -> buildEntityStats(ModEntities.VALII_UWU, List.of(
+                        new StatInfo("Actitud", "Aliada única y defensiva", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new StatInfo("Magia a distancia", "8 HP con chispas Hello Kitty", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Reaparición", "Torre del Lobby al morir", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )))
+                .effects(
+                        new EffectInfo("Compañera de combate", "Con clic derecho puedes indicarle que te siga, espere, pasee por el área o regrese al Lobby.", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new EffectInfo("Magia a distancia", "Cuando detecta enemigos lejos dispara proyectiles mágicos de ocho puntos de daño que liberan partículas de Hello Kitty al impactar.", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new EffectInfo("Vínculo único", "Solo existe una Valii Uwu por mundo; regenera salud fuera de combate y vuelve al Lobby si cae.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Dónde aparece",
+                        SlotRef.of(Items.PINK_PETALS),
+                        "Nace en la cima de la Torre del Lobby junto a Pibble y regresa allí si llega a caer en batalla."
+                ))
+                .related("entity_pibble", "Ver Guía Pibble en el Lobby")
+                .keywords("valii uwu hada fairy aliada lobby unica companera")
                 .build());
 
         list.add(EncyclopediaEntry.builder("entity_jefri_penstein", "Jefri Penstein")
@@ -1963,10 +2294,14 @@ public final class EncyclopediaRegistry {
                         new EffectInfo("Cómo invocarlo", "Usa el Permiso para portar armas en el Buzón de la Casa Blanca de la entrada Sur.", EncyclopediaEntry.GOLD_STAT_COLOR)
                 )
                 .drops(
-                        DropInfo.link(ModItem.SCARLET_INGOT, "Lingote de Escarlata", "x8–12 (100%)", "scarlet_ingot"),
-                        DropInfo.link(ModItem.TONY_COIN, "Tony Coin", "x12–20 (100%)", "tony_coin"),
-                        DropInfo.link(ModItem.LONTOTEM, "Lontotem", "x1 (100%)", "lontotem"),
-                        DropInfo.link(ModItem.CABECITA_DE_ALGODON, "Cabecita de algodón", "x1 (100%)", "cabecita_de_algodon")
+                        DropInfo.link(ModItem.SALARIO_IMPERIAL_UPGRADE_SMITHING_TEMPLATE, "Plantilla de Salario Imperial", "Botín garantizado para avanzar de etapa", "salario_imperial_upgrade_smithing_template"),
+                        DropInfo.link(ModItem.SCARLET_INGOT, "Lingote de Escarlata", "Ocho a doce lingotes garantizados", "scarlet_ingot"),
+                        DropInfo.link(ModItem.DOLAR_ESTADOUNIDENSE, "Dólar Estadounidense", "Divisa verde para comerciar con Maduro", "dolar_estadounidense"),
+                        DropInfo.link(ModItem.BOLIVAR_VENEZOLANO, "Bolívar Venezolano", "Billetes naranjas para conseguir Salariado Mínimo", "bolivar_venezolano"),
+                        DropInfo.link(ModItem.HAMBURGUESA, "Hamburguesa", "Alimento con Fuerza I", "hamburguesa"),
+                        DropInfo.link(ModItem.TONY_COIN, "Tony Coin", "Doce a veinte monedas garantizadas", "tony_coin"),
+                        DropInfo.link(ModItem.LONTOTEM, "Lontotem", "Tótem garantizado", "lontotem"),
+                        DropInfo.link(ModItem.CABECITA_DE_ALGODON, "Cabecita de algodón", "Llave garantizada para el Palacio Nacional", "cabecita_de_algodon")
                 )
                 .obtaining(ObtainingMethod.info(
                         "Invocación",
@@ -2099,8 +2434,156 @@ public final class EncyclopediaRegistry {
                 .keywords("agente seguridad guardia bazooka cohete explosion casa blanca")
                 .build());
 
+        list.add(EncyclopediaEntry.builder("entity_palacio_abanderado", "Militante de Morena")
+                .type("Vanguardia del Zócalo")
+                .category(EncyclopediaCategory.ENTITIES)
+                .stage(DungeonStage.PALACIO_NACIONAL)
+                .rarity(EncyclopediaRarity.UNCOMMON)
+                .icon(ModItem.PALACIO_ABANDERADO_SPAWN_EGG)
+                .entityPreview(new EntityPreviewConfig(
+                        () -> ModEntities.PALACIO_ABANDERADO,
+                        50.0F, 13.0F, 1.05F, 22.0F, 8.0F, false
+                ))
+                .description("Simpatizante con playera blanca y bandera ondeante en mano. Embiste velozmente con el asta para ralentizarte y agita su estandarte en mitin para dar Velocidad y Fuerza a sus compañeros cercanos.")
+                .mystery(
+                        "Manifestante ágil que patrulla el Zócalo y las galerías del Palacio Nacional portando una bandera blanca.",
+                        "Desbloquea El Palacio Nacional o analízalo con la Lupa."
+                )
+                .statsSupplier(() -> buildEntityStats(ModEntities.PALACIO_ABANDERADO, List.of(
+                        new StatInfo("Ataque especial", "Embestida de asta con once de daño", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Soporte", "Arenga con Velocidad y Fuerza", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Ubicación", "El Palacio Nacional", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )))
+                .effects(
+                        new EffectInfo("Embestida con bandera", "Se lanza desde media distancia clavando el asta e infligiendo once de daño con Lentitud breve.", EncyclopediaEntry.RED_STAT_COLOR),
+                        new EffectInfo("Arenga de mitin", "Alza su bandera para dar Velocidad I y Fuerza I a los aliados cercanos del Palacio.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
+                .drops(
+                        DropInfo.link(ModItem.CHOCOLATE_DEL_BIENESTAR, "Chocolate del Bienestar", "Probabilidad de veinticinco por ciento", "chocolate_del_bienestar"),
+                        DropInfo.link(ModItem.TONY_COIN, "Tony Coin", "Una a dos monedas con veintidós por ciento", "tony_coin")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Dónde aparece",
+                        SlotRef.link(ModBlocks.AMLO_STATUE, "palacio_nacional"),
+                        "Patrulla la Plaza de la Constitución y las tres plantas de El Palacio Nacional."
+                ))
+                .related("palacio_nacional", "Ver El Palacio Nacional")
+                .keywords("militante abanderado morena bandera blanca zocalo palacio nacional")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("entity_palacio_servidor_nacion", "Servidor de la Nación")
+                .type("Tirador del Palacio Nacional")
+                .category(EncyclopediaCategory.ENTITIES)
+                .stage(DungeonStage.PALACIO_NACIONAL)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.PALACIO_SERVIDOR_NACION_SPAWN_EGG)
+                .entityPreview(new EntityPreviewConfig(
+                        () -> ModEntities.PALACIO_SERVIDOR_NACION,
+                        50.0F, 13.0F, 1.05F, -18.0F, 8.0F, false
+                ))
+                .description("Operador de chaleco guinda con portapapeles que mantiene distancia mientras arroja abanicos de Tarjetas del Bienestar. Con su auditoría aplica Fatiga Minera II, Debilidad y daño extra si ya estabas marcado con Luminiscencia.")
+                .mystery(
+                        "Enemigo a distancia vestido con chaleco guinda oficial en el complejo del Zócalo.",
+                        "Alcanza El Palacio Nacional o apúntale desde lejos con la Lupa."
+                )
+                .statsSupplier(() -> buildEntityStats(ModEntities.PALACIO_SERVIDOR_NACION, List.of(
+                        new StatInfo("Ataque", "Abanico de dos o tres tarjetas", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Habilidad", "Auditoría y censo", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Ubicación", "El Palacio Nacional", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                )))
+                .effects(
+                        new EffectInfo("Dispersión de becas", "Lanza abanicos de Tarjetas del Bienestar que marcan con Luminiscencia y ralentizan brevemente.", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new EffectInfo("Censo y auditoría", "Levanta su portapapeles para aplicar Fatiga Minera II, Debilidad I y cuatro de daño mágico extra si ya brillabas.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
+                .drops(
+                        DropInfo.link(ModItem.BIENESTAR_CARD, "Tarjeta del Banco del Bienestar", "Una o dos con cincuenta y cinco por ciento", "bienestar_card"),
+                        DropInfo.link(ModItem.CHOCOLATE_DEL_BIENESTAR, "Chocolate del Bienestar", "Probabilidad de treinta por ciento", "chocolate_del_bienestar")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Dónde aparece",
+                        SlotRef.link(ModBlocks.CASILLA_ELECTORAL, "palacio_nacional"),
+                        "Patrulla los accesos del Zócalo y las salas interiores de El Palacio Nacional."
+                ))
+                .related("palacio_nacional", "Ver El Palacio Nacional")
+                .keywords("servidor nacion chaleco guinda censo tarjetas bienestar palacio nacional")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("entity_palacio_vocero_mananera", "Vocero de la Mañanera")
+                .type("Orador acústico del Palacio")
+                .category(EncyclopediaCategory.ENTITIES)
+                .stage(DungeonStage.PALACIO_NACIONAL)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.PALACIO_VOCERO_MANANERA_SPAWN_EGG)
+                .entityPreview(new EntityPreviewConfig(
+                        () -> ModEntities.PALACIO_VOCERO_MANANERA,
+                        50.0F, 13.0F, 1.05F, 18.0F, 8.0F, false
+                ))
+                .description("Orador de traje oscuro, corbata guinda y megáfono presidencial. Dispara ondas acústicas que empujan e infligen daño mágico; al bajar de ochenta por ciento de salud alza su pizarra de Otros Datos reduciendo sesenta por ciento del daño y curándose.")
+                .mystery(
+                        "Presentador de conferencia que proyecta ondas sonoras desde el megáfono mientras defiende su postura.",
+                        "Se revela en El Palacio Nacional o al examinarlo con la Lupa."
+                )
+                .statsSupplier(() -> buildEntityStats(ModEntities.PALACIO_VOCERO_MANANERA, List.of(
+                        new StatInfo("Onda sonora", "Nueve puntos de daño mágico y empuje", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Defensa", "Otros Datos reduce sesenta por ciento del daño", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Ubicación", "El Palacio Nacional", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )))
+                .effects(
+                        new EffectInfo("Onda matutina", "Onda viajera de megáfono que atraviesa el aire causando daño mágico y Lentitud I.", EncyclopediaEntry.RED_STAT_COLOR),
+                        new EffectInfo("Yo tengo otros datos", "Al bajar de ochenta por ciento de vida alza su gráfica por tres segundos y medio, reduciendo sesenta por ciento del daño, curando tres corazones y repeliendo golpes.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
+                .drops(
+                        DropInfo.link(ModItem.BIENESTAR_CARD, "Tarjeta del Banco del Bienestar", "Una o dos con treinta por ciento", "bienestar_card"),
+                        DropInfo.link(ModItem.TONY_COIN, "Tony Coin", "Una o dos con veintiocho por ciento", "tony_coin")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Dónde aparece",
+                        SlotRef.link(ModBlocks.AMLO_STATUE, "palacio_nacional"),
+                        "Patrulla la explanada del Zócalo y las cámaras del Palacio Nacional."
+                ))
+                .related("palacio_nacional", "Ver El Palacio Nacional")
+                .keywords("vocero mananera megafono otros datos grafica conferencia palacio nacional")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("entity_palacio_granadero", "Granadero del Zócalo")
+                .type("Tanque antidisturbios")
+                .category(EncyclopediaCategory.ENTITIES)
+                .stage(DungeonStage.PALACIO_NACIONAL)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.PALACIO_GRANADERO_SPAWN_EGG)
+                .entityPreview(new EntityPreviewConfig(
+                        () -> ModEntities.PALACIO_GRANADERO,
+                        50.0F, 13.0F, 1.05F, -20.0F, 8.0F, false
+                ))
+                .description("Unidad pesada antidisturbios con casco de visor, tolete y enorme escudo frontal que bloquea cincuenta y cinco por ciento del daño de proyectiles frontales. Su embestida con escudo desactiva tu escudo y te lanza por los aires.")
+                .mystery(
+                        "Guardia blindado que resguarda las puertas de hierro y escalinatas del Palacio Nacional.",
+                        "Avanza hacia El Palacio Nacional o escanéalo con la Lupa antes de atacarlo de frente."
+                )
+                .statsSupplier(() -> buildEntityStats(ModEntities.PALACIO_GRANADERO, List.of(
+                        new StatInfo("Blindaje", "Once puntos de armadura y veinticuatro corazones", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Escudo frontal", "Mitiga cincuenta y cinco por ciento de proyectiles", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Especial", "Escudazo que rompe guardia", EncyclopediaEntry.RED_STAT_COLOR)
+                )))
+                .effects(
+                        new EffectInfo("Muro antidisturbios", "Su escudo frontal reduce cincuenta y cinco por ciento el daño de flechas y proyectiles por el frente.", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new EffectInfo("Escudazo rompedor", "Carga y golpea en área frontal desactivando escudos con doce puntos y medio de daño.", EncyclopediaEntry.RED_STAT_COLOR)
+                )
+                .drops(
+                        DropInfo.link(ModItem.CHOCOLATE_DEL_BIENESTAR, "Chocolate del Bienestar", "Probabilidad de treinta y cinco por ciento", "chocolate_del_bienestar"),
+                        DropInfo.link(ModItem.TONY_COIN, "Tony Coin", "Una o dos monedas con veintidós por ciento", "tony_coin")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Dónde aparece",
+                        SlotRef.link(ModBlocks.CASILLA_ELECTORAL, "palacio_nacional"),
+                        "Patrulla junto a los demás cuerpos de choque en el Zócalo y dentro de El Palacio Nacional."
+                ))
+                .related("palacio_nacional", "Ver El Palacio Nacional")
+                .keywords("granadero escudo antidisturbios tolete zocalo palacio nacional tanque")
+                .build());
+
         list.add(EncyclopediaEntry.builder("entity_amlo", "AMLO")
-                .type("Mini-Jefe del Zócalo · Entidad")
+                .type("Minijefe del Zócalo")
                 .category(EncyclopediaCategory.ENTITIES)
                 .stage(DungeonStage.PALACIO_NACIONAL)
                 .rarity(EncyclopediaRarity.EPIC)
@@ -2109,28 +2592,28 @@ public final class EncyclopediaRegistry {
                         () -> ModEntities.AMLO,
                         50.0F, 13.0F, 1.05F, 22.0F, 8.0F, false
                 ))
-                .description("Guardián de la explanada del Zócalo vestido de traje oscuro y corbata guinda. Descarta los golpes cuerpo a cuerpo y solo encadena cuatro ataques especiales de área, control de posición y proyectiles del Bienestar.")
+                .description("Guardián de la explanada del Zócalo vestido con traje oscuro y corbata guinda. Descarta golpes cuerpo a cuerpo y encadena cuatro ataques especiales de área, control de movimiento y proyectiles del Bienestar.")
                 .mystery(
-                        "Figura apostada frente a El Palacio Nacional bajo la bandera del Zócalo. Su ficha permanece velada hasta desbloquear la Etapa IV o examinarlo con la Lupa.",
+                        "Figura apostada frente a El Palacio Nacional bajo la bandera del Zócalo.",
                         "Derrota a Charlie Kirk para conseguir la Cabecita de algodón y colócala en la Estatua de AMLO."
                 )
                 .statsSupplier(() -> buildEntityStats(ModEntities.AMLO, List.of(
-                        new StatInfo("Estilo", "Solo 4 Ataques Especiales", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new StatInfo("Cadencia", "2.0 s entre técnicas", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new StatInfo("Barra de Jefe", "Amarillo Dorado", EncyclopediaEntry.GOLD_STAT_COLOR)
+                        new StatInfo("Estilo", "Cuatro ataques especiales", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Ritmo", "Dos segundos entre técnicas", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Barra de jefe", "Amarillo dorado", EncyclopediaEntry.GOLD_STAT_COLOR)
                 )))
                 .effects(
-                        new EffectInfo("1. Ahí están las masacres", "Señala a un jugador al azar y fija un círculo de 4.5 bloques en el suelo donde lo vio; desde el cielo caen ráfagas de misiles explosivos que abren una grieta temporal de 8 s.", EncyclopediaEntry.RED_STAT_COLOR),
-                        new EffectInfo("2. Abrazos no balazos", "Extiende los brazos, jala hacia él a jugadores frontales hasta a 50 bloques, golpea cada 0.3 s durante 5 s y los libera con el efecto Je je (quien recibe el efecto buffea con sus golpes a mobs y jugadores).", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new EffectInfo("3. Becas benito juarez", "Dispara Tarjetas del Banco del Bienestar en ráfagas dirigidas y descargas radiales que frenan brevemente al objetivo con Luminiscencia.", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new EffectInfo("4. Despensa del DIF", "Alza una gigantesca caja del DIF sobre la cabeza (mayor que la esfera helada y la montaña de dinero) y lanza dos seguidas con enorme explosión sin romper el mapa.", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                        new EffectInfo("Ahí están las masacres", "Marca un círculo en el suelo donde te vio y hace caer ráfagas explosivas desde el cielo que dejan una grieta temporal de ocho segundos.", EncyclopediaEntry.RED_STAT_COLOR),
+                        new EffectInfo("Abrazos no balazos", "Extiende los brazos, atrae a los jugadores frontales hasta cincuenta bloques y los libera tras cinco segundos aplicando un efecto que fortalece a enemigos cercanos al golpear.", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new EffectInfo("Becas benito juárez", "Dispara Tarjetas del Banco del Bienestar en ráfagas dirigidas que frenan al objetivo con Luminiscencia.", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new EffectInfo("Despensa del DIF", "Alza una gigantesca caja sobre su cabeza y lanza dos seguidas que explotan con gran fuerza sin destruir bloques.", EncyclopediaEntry.PURPLE_STAT_COLOR)
                 )
                 .drops(
-                        DropInfo.link(ModItem.INE, "INE", "x1 (100%)", "ine"),
-                        DropInfo.link(ModItem.BIENESTAR_CARD, "Tarjeta del Banco del Bienestar", "x8–14 (100%)", "bienestar_card"),
-                        DropInfo.link(ModItem.CHOCOLATE_DEL_BIENESTAR, "Chocolate del Bienestar", "x4–7 (100%)", "chocolate_del_bienestar"),
-                        DropInfo.link(ModItem.REFINED_SCARLET_INGOT, "Lingote Refinado de Escarlata", "x4–7 (100%)", "refined_scarlet_ingot"),
-                        DropInfo.link(ModItem.TONY_COIN, "Tony Coin", "x10–16 (100%)", "tony_coin")
+                        DropInfo.link(ModItem.INE, "INE", "Llave garantizada para la Casilla Electoral", "ine"),
+                        DropInfo.link(ModItem.BIENESTAR_CARD, "Tarjeta del Banco del Bienestar", "Ocho a catorce unidades garantizadas", "bienestar_card"),
+                        DropInfo.link(ModItem.CHOCOLATE_DEL_BIENESTAR, "Chocolate del Bienestar", "Cuatro a siete tabletas garantizadas", "chocolate_del_bienestar"),
+                        DropInfo.link(ModItem.REFINED_SCARLET_INGOT, "Lingote Refinado de Escarlata", "Cuatro a siete lingotes garantizados", "refined_scarlet_ingot"),
+                        DropInfo.link(ModItem.TONY_COIN, "Tony Coin", "Diez a dieciséis monedas garantizadas", "tony_coin")
                 )
                 .obtaining(ObtainingMethod.info(
                         "Invocación en el Zócalo",
@@ -2142,7 +2625,7 @@ public final class EncyclopediaRegistry {
                 .build());
 
         list.add(EncyclopediaEntry.builder("entity_claudia_sheinbaum", "Claudia Sheinbaum")
-                .type("Jefa Final · Palacio Nacional")
+                .type("Jefa final del Palacio Nacional")
                 .category(EncyclopediaCategory.ENTITIES)
                 .stage(DungeonStage.PALACIO_NACIONAL)
                 .rarity(EncyclopediaRarity.EPIC)
@@ -2151,37 +2634,38 @@ public final class EncyclopediaRegistry {
                         () -> ModEntities.CLAUDIA_SHEINBAUM,
                         50.0F, 13.0F, 1.05F, -18.0F, 8.0F, false
                 ))
-                .description("Jefa final de El Palacio Nacional, vestida con vestido blanco bordado y banda presidencial tricolor. Combate a distancia media dentro del Patio Central alternando únicamente tres ataques especiales de alto impacto y control total de sala.")
+                .description("Jefa final de El Palacio Nacional, vestida con vestido blanco bordado y banda presidencial tricolor. Combate a media distancia en el Patio Central alternando tres ataques de control total de la sala.")
                 .mystery(
-                        "Mandataria que aguarda en el Patio Central interior. Su expediente completo permanece cerrado hasta avanzar a la Etapa IV o usar la Lupa.",
-                        "Obtén la INE derrotando a AMLO en el Zócalo y regístrala en la Casilla Electoral interior."
+                        "Mandataria que aguarda en el Patio Central interior detrás de las puertas del palacio.",
+                        "Obtén la INE derrotando a AMLO en el Zócalo y úsala en la Casilla Electoral interior."
                 )
                 .statsSupplier(() -> buildEntityStats(ModEntities.CLAUDIA_SHEINBAUM, List.of(
-                        new StatInfo("Estilo", "Solo 3 Ataques Especiales", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new StatInfo("Cadencia", "2.1 s entre técnicas", EncyclopediaEntry.RED_STAT_COLOR),
-                        new StatInfo("Barra de Jefe", "Verde Presidencial", EncyclopediaEntry.GREEN_STAT_COLOR)
+                        new StatInfo("Estilo", "Tres ataques especiales", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Ritmo", "Dos segundos entre técnicas", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Barra de jefe", "Verde presidencial", EncyclopediaEntry.GREEN_STAT_COLOR)
                 )))
                 .effects(
-                        new EffectInfo("1. No voy a responder eso", "Señala al jugador más cercano y lo proyecta a enorme velocidad horizontal hasta estrellarlo contra los muros del palacio con gran daño de choque.", EncyclopediaEntry.RED_STAT_COLOR),
-                        new EffectInfo("2. Estamos hablando de Futbol", "Lanza una lluvia de balones de fútbol y luego despliega tras su espalda una colosal Carpeta de Investigación durante unos segundos, castigando globalmente con daño y 4 efectos negativos breves.", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new EffectInfo("3. Voy abrir una carpeta de investigacion", "Abre una carpeta entre sus manos, eleva a todos los jugadores y los deja caer desde lo alto mientras invoca 6 escoltas con efectos positivos por cada jugador.", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                        new EffectInfo("No voy a responder eso", "Señala al jugador más cercano y lo proyecta con fuerza contra los muros del patio causando gran daño de impacto.", EncyclopediaEntry.RED_STAT_COLOR),
+                        new EffectInfo("Estamos hablando de Fútbol", "Lanza una lluvia de balones y despliega una enorme carpeta detrás de sí para castigar toda la arena con daño y cuatro efectos negativos breves.", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new EffectInfo("Carpeta de investigación", "Eleva a todos los jugadores antes de dejarlos caer desde lo alto mientras invoca escoltas reforzados.", EncyclopediaEntry.PURPLE_STAT_COLOR)
                 )
                 .drops(
-                        DropInfo.link(ModItem.LONTOTEM, "Lontotem", "x1 (100%)", "lontotem"),
-                        DropInfo.link(ModItem.SOCCER_BALL, "Balón de Fútbol", "x1 (100%)", "soccer_ball"),
-                        DropInfo.link(ModItem.REFINED_SCARLET_INGOT, "Lingote Refinado de Escarlata", "x8–12 (100%)", "refined_scarlet_ingot"),
-                        DropInfo.link(ModItem.SCARLET_INGOT, "Lingote de Escarlata", "x10–14 (100%)", "scarlet_ingot"),
-                        DropInfo.link(ModItem.BIENESTAR_CARD, "Tarjeta del Banco del Bienestar", "x12–18 (100%)", "bienestar_card"),
-                        DropInfo.link(ModItem.CHOCOLATE_DEL_BIENESTAR, "Chocolate del Bienestar", "x6–10 (100%)", "chocolate_del_bienestar"),
-                        DropInfo.link(ModItem.TONY_COIN, "Tony Coin", "x16–24 (100%)", "tony_coin")
+                        DropInfo.link(ModItem.ANORITA_UPGRADE_SMITHING_TEMPLATE, "Plantilla de Anorita", "Botín garantizado para avanzar a La Cisterna", "anorita_upgrade_smithing_template"),
+                        DropInfo.link(ModItem.LONTOTEM, "Lontotem", "Tótem garantizado", "lontotem"),
+                        DropInfo.link(ModItem.SOCCER_BALL, "Balón de Fútbol", "Llave garantizada para La Cisterna", "soccer_ball"),
+                        DropInfo.link(ModItem.REFINED_SCARLET_INGOT, "Lingote Refinado de Escarlata", "Ocho a doce lingotes garantizados", "refined_scarlet_ingot"),
+                        DropInfo.link(ModItem.SCARLET_INGOT, "Lingote de Escarlata", "Diez a catorce lingotes garantizados", "scarlet_ingot"),
+                        DropInfo.link(ModItem.BIENESTAR_CARD, "Tarjeta del Banco del Bienestar", "Doce a dieciocho unidades garantizadas", "bienestar_card"),
+                        DropInfo.link(ModItem.CHOCOLATE_DEL_BIENESTAR, "Chocolate del Bienestar", "Seis a diez tabletas garantizadas", "chocolate_del_bienestar"),
+                        DropInfo.link(ModItem.TONY_COIN, "Tony Coin", "Dieciséis a veinticuatro monedas garantizadas", "tony_coin")
                 )
                 .obtaining(ObtainingMethod.info(
                         "Invocación en el Patio Central",
                         SlotRef.link(ModBlocks.CASILLA_ELECTORAL, "casilla_electoral"),
-                        "Usa la INE obtenida de AMLO sobre la Casilla Electoral ubicada al Norte del Patio Central."
+                        "Usa la INE obtenida de AMLO sobre la Casilla Electoral ubicada al norte del Patio Central."
                 ))
                 .related("palacio_nacional", "Ver El Palacio Nacional")
-                .keywords("claudia sheinbaum jefa final palacio nacional no voy a responder futbol carpeta investigacion ine")
+                .keywords("claudia sheinbaum jefa final palacio nacional no voy a responder futbol carpeta investigacion ine anorita")
                 .build());
 
         list.add(EncyclopediaEntry.builder("entity_nina_fubolita", "La Niña Futbolista")
@@ -2263,7 +2747,7 @@ public final class EncyclopediaRegistry {
                 ))
                 .description("Jefa final de vestido azul que yace dormida en el fondo inundado de La Cisterna. Al usar la Ubicación de Debani sobre ella se activa una escena por el bosque y la espiral submarina antes de comenzar el combate bajo el agua.")
                 .mystery(
-                        "Entidad abisal dormida bajo toneladas de agua en las profundidades de La Cisterna.",
+                        "Entidad subacuática dormida bajo toneladas de agua en las profundidades de La Cisterna.",
                         "Completa El Palacio Nacional para abrir Etapa V o analízala en el fondo con la Lupa."
                 )
                 .statsSupplier(() -> buildEntityStats(ModEntities.DAMA_DEL_ABISMO, List.of(
@@ -2272,17 +2756,21 @@ public final class EncyclopediaRegistry {
                         new StatInfo("Invocación", "Ubicación de Debani", EncyclopediaEntry.CYAN_STAT_COLOR)
                 )))
                 .effects(
-                        new EffectInfo("1. Torbellino Abisal", "Atrae a los jugadores cercanos hacia un vórtice acuático con daño continuo y presión.", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new EffectInfo("1. Torbellino Submarino", "Atrae a los jugadores cercanos hacia un vórtice acuático con daño continuo y presión.", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new EffectInfo("2. Embestida Veloz", "Encadena 2 o 3 embestidas submarinas a gran velocidad con fuerte empuje.", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new EffectInfo("3. Esferas de Presión Acuática", "Dispara proyectiles abisales teledirigidos que drenan oxígeno al impactar.", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new EffectInfo("3. Esferas de Presión Acuática", "Dispara proyectiles acuáticos teledirigidos que drenan oxígeno al impactar.", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new EffectInfo("Fase 2: Debani casi Encontrada", "Al 50% de vida apaga las linternas del fondo, oscurece la arena, acelera sus ataques e invoca buscadoras de refuerzo.", EncyclopediaEntry.PURPLE_STAT_COLOR)
                 )
                 .drops(
-                        DropInfo.of(Items.DIAMOND, "Diamante", "Botín garantizado y escalado por jugadores"),
+                        DropInfo.link(ModItem.ASTRALITA_CROMICA_UPGRADE_SMITHING_TEMPLATE, "Plantilla de Astralita Crómica", "Botín garantizado para forjar el equipo final", "astralita_cromica_upgrade_smithing_template"),
+                        DropInfo.link(ModItem.NUCLEO_HIDROSTATICO, "Núcleo Hidrostático", "Catalizador hidrostático garantizado", "nucleo_hidrostatico"),
+                        DropInfo.link(ModItem.KILO_DE_TORTILLAS, "Kilo de Tortillas", "Provisión resistente garantizada", "kilo_de_tortillas"),
+                        DropInfo.link(ModItem.COCA_COLA_3L, "Coca Cola de 3 Litros", "Bebida energética garantizada", "coca_cola_3l"),
+                        DropInfo.of(Items.DIAMOND, "Diamante", "Botín garantizado para todo el grupo"),
                         DropInfo.of(Items.DIAMOND_BLOCK, "Bloque de Diamante", "Botín abundante de jefe final"),
                         DropInfo.link(ModItem.SCARLET_INGOT, "Lingote de Escarlata", "Botín garantizado de etapa alta", "scarlet_ingot"),
                         DropInfo.link(ModBlocks.SCARLET_BLOCK, "Bloque de Escarlata", "Material sólido de etapa alta", "scarlet_block"),
-                        DropInfo.link(ModItem.REFINED_SCARLET_INGOT, "Lingote de Escarlata Refinada", "Lingote avanzado del abismo", "refined_scarlet_ingot")
+                        DropInfo.link(ModItem.REFINED_SCARLET_INGOT, "Lingote de Escarlata Refinada", "Lingote avanzado de las profundidades", "refined_scarlet_ingot")
                 )
                 .obtaining(ObtainingMethod.info(
                         "Invocación",
@@ -2410,7 +2898,7 @@ public final class EncyclopediaRegistry {
                 .build());
 
         list.add(EncyclopediaEntry.builder("entity_betito", "Betito")
-                .type("Coloso Abisal Raro · La Cisterna")
+                .type("Coloso sumergido de La Cisterna")
                 .category(EncyclopediaCategory.ENTITIES)
                 .stage(DungeonStage.CISTERNA)
                 .rarity(EncyclopediaRarity.EPIC)
@@ -2419,31 +2907,36 @@ public final class EncyclopediaRegistry {
                         () -> ModEntities.BETITO,
                         38.0F, 12.0F, 0.78F, 22.0F, 8.0F, false
                 ))
-                .description("Versión colosal y muchísimo más hinchada que no puede volar ni nadar: camina lentísimo por las rampas o permanece hundido en el fondo. Escupe vómito tóxico a gran distancia y al contacto libera una onda expansiva que poppea Tótems en área sin dañar tu armadura.")
+                .description("Versión colosal que no puede volar ni nadar y permanece hundida en el fondo de La Cisterna. Escupe vómito tóxico a gran distancia y al tocarte libera una onda que activa tótems en área sin dañar tu armadura.")
                 .mystery(
-                        "Gigante ultrapesado rarísimo que yace hundido en los niveles más profundos.",
-                        "Alcanza la Etapa V o analízalo con la Lupa."
+                        "Gigante pesado que yace hundido en los niveles más profundos de La Cisterna.",
+                        "Alcanza la quinta etapa o analízalo con la Lupa."
                 )
                 .statsSupplier(() -> buildEntityStats(ModEntities.BETITO, List.of(
-                        new StatInfo("Rareza", "Raro (fijo en últimos niveles)", EncyclopediaEntry.PURPLE_STAT_COLOR),
-                        new StatInfo("Agua", "Permanece hundido", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new StatInfo("Contacto", "Poppea Tótem en área", EncyclopediaEntry.RED_STAT_COLOR)
+                        new StatInfo("Aparición", "Fijo en últimos niveles profundos", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new StatInfo("Agua", "Permanece hundido en el suelo", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Contacto", "Activa tótems cercanos", EncyclopediaEntry.RED_STAT_COLOR)
                 )))
                 .effects(
-                        new EffectInfo("Vómito Tóxico", "Lanza descargas corrosivas a larga distancia con Náusea, Veneno y Lentitud.", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new EffectInfo("Onda de Choque", "Al tocarte detona un pulso en área que consume Tótems sin romper armadura.", EncyclopediaEntry.RED_STAT_COLOR)
+                        new EffectInfo("Vómito tóxico", "Lanza descargas corrosivas a larga distancia con Náusea, Veneno y Lentitud.", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new EffectInfo("Onda de choque", "Al tocarte detona un pulso cercano que consume tótems sin dañar la durabilidad de tu armadura.", EncyclopediaEntry.RED_STAT_COLOR)
+                )
+                .drops(
+                        DropInfo.link(ModItem.RESIDUO_BETITO, "Residuo de Betito", "Una o dos unidades garantizadas para el Núcleo Hidrostático", "residuo_betito"),
+                        DropInfo.link(ModItem.NUCLEO_HIDROSTATICO, "Núcleo Hidrostático", "Catalizador poco común de nivel profundo", "nucleo_hidrostatico"),
+                        DropInfo.link(ModItem.KILO_DE_TORTILLAS, "Kilo de Tortillas", "Provisión resistente en combate", "kilo_de_tortillas")
                 )
                 .obtaining(ObtainingMethod.info(
                         "Dónde aparece",
                         SlotRef.link(ModBlocks.CISTERNA_HATCH, "cisterna"),
-                        "Muy raro en niveles intermedios de la espiral; aparición garantizada en los últimos niveles profundos."
+                        "Muy raro en niveles intermedios de la espiral; aparición asegurada en los últimos niveles profundos."
                 ))
                 .related("cisterna", "Ver La Cisterna")
-                .keywords("betito hinchado gigante coloso vomito hundido totem area cisterna")
+                .keywords("betito hinchado gigante coloso vomito hundido totem area cisterna residuo")
                 .build());
 
         list.add(EncyclopediaEntry.builder("entity_cisterna_hooded_purple", "Buscadora Morada")
-                .type("Hostigador Veloz · La Cisterna")
+                .type("Hostigadora veloz de La Cisterna")
                 .category(EncyclopediaCategory.ENTITIES)
                 .stage(DungeonStage.CISTERNA)
                 .rarity(EncyclopediaRarity.RARE)
@@ -2452,22 +2945,26 @@ public final class EncyclopediaRegistry {
                         () -> ModEntities.CISTERNA_HOODED_PURPLE,
                         50.0F, 13.0F, 1.05F, 22.0F, 8.0F, false
                 ))
-                .description("Buscadora ágil con playera promocional de campaña morada y cabello largo que corre entre los árboles con niebla y nada rápido en la parte inundada de La Cisterna. Al golpearte rocía pintura en aerosol morada sobre las orillas de tu pantalla.")
+                .description("Buscadora ágil con playera morada y cabello largo que corre entre los árboles con niebla y nada rápido bajo el agua. Al golpearte rocía pintura en aerosol morada sobre los bordes de tu pantalla.")
                 .mystery(
-                        "Buscadora rápida con prenda publicitaria morada que presiona sin descanso con pintura en aerosol.",
-                        "Alcanza la Etapa V o analízala con la Lupa."
+                        "Buscadora rápida con prenda morada que presiona sin descanso con pintura en aerosol.",
+                        "Llega a La Cisterna o analízala con la Lupa."
                 )
                 .statsSupplier(() -> buildEntityStats(ModEntities.CISTERNA_HOODED_PURPLE, List.of(
-                        new StatInfo("Ataque", "Aerosol en bordes del HUD", EncyclopediaEntry.PURPLE_STAT_COLOR),
-                        new StatInfo("Ubicación", "Bosque y Cisterna", EncyclopediaEntry.CYAN_STAT_COLOR)
+                        new StatInfo("Ataque", "Aerosol morado en bordes de pantalla", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new StatInfo("Ubicación", "Bosque y La Cisterna", EncyclopediaEntry.CYAN_STAT_COLOR)
                 )))
+                .drops(
+                        DropInfo.link(ModItem.ESENCIA_BUSCADORA, "Esencia Buscadora", "Cae en los niveles finales para el Núcleo Hidrostático", "esencia_buscadora"),
+                        DropInfo.link(ModItem.KILO_DE_TORTILLAS, "Kilo de Tortillas", "Botín ocasional de provisión", "kilo_de_tortillas")
+                )
                 .obtaining(ObtainingMethod.info(
                         "Dónde aparece",
                         SlotRef.link(ModBlocks.CISTERNA_HATCH, "cisterna"),
                         "Aparece en las oleadas de La Cisterna y en patrullas dispersas del bosque."
                 ))
                 .related("cisterna", "Ver La Cisterna")
-                .keywords("buscadora buscadoras morada campana rapido nadador cisterna bosque")
+                .keywords("buscadora buscadoras morada campana rapido nadador cisterna bosque esencia")
                 .build());
 
         list.add(EncyclopediaEntry.builder("entity_pi_didi", "Pi Didi")
@@ -2929,7 +3426,7 @@ public final class EncyclopediaRegistry {
                 .stage(DungeonStage.CISTERNA)
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModItem.ABYSS_SCROLL)
-                .description("Documento abisal que suelta La Niña Futbolista al caer en la cancha de La Cisterna. Haz clic derecho con él sobre Debani en el fondo inundado para activar la cinemática e iniciar la batalla final.")
+                .description("Documento sellado que suelta La Niña Futbolista al caer en la cancha de La Cisterna. Haz clic derecho con él sobre Debani en el fondo inundado para activar la cinemática e iniciar la batalla final.")
                 .mystery(
                         "Reliquia húmeda vinculada al fondo de La Cisterna en el bosque neblinoso.",
                         "Derrota a La Niña Futbolista en la cancha de La Cisterna o examínala con la Lupa."
@@ -2940,7 +3437,7 @@ public final class EncyclopediaRegistry {
                         new StatInfo("Requisito", "100% jugadores en La Cisterna", EncyclopediaEntry.RED_STAT_COLOR)
                 )
                 .effects(
-                        new EffectInfo("Despertar Abisal", "Inicia la cinemática de 42 segundos por el bosque con niebla y la espiral submarina.", EncyclopediaEntry.CYAN_STAT_COLOR)
+                        new EffectInfo("Despertar Sumergido", "Inicia la cinemática de 42 segundos por el bosque con niebla y la espiral submarina.", EncyclopediaEntry.CYAN_STAT_COLOR)
                 )
                 .obtaining(
                         ObtainingMethod.info(
@@ -2950,7 +3447,7 @@ public final class EncyclopediaRegistry {
                         )
                 )
                 .related("entity_dama_del_abismo", "Ver Jefa Debani")
-                .keywords("ubicacion debani pergamino abismo scroll llave invocar cisterna la nina futbolista")
+                .keywords("ubicacion debani pergamino registro scroll llave invocar cisterna la nina futbolista")
                 .build());
 
         list.add(EncyclopediaEntry.builder("molotov_cocktail", "Cóctel Molotov")
@@ -2992,7 +3489,7 @@ public final class EncyclopediaRegistry {
                 .keywords("coctel molotov bomba fuego quimico proyectil arco ballesta crafteo cisterna")
                 .build());
 
-        list.add(EncyclopediaEntry.builder("abyssal_water_bolt", "Esfera de Presión Abisal")
+        list.add(EncyclopediaEntry.builder("abyssal_water_bolt", "Esfera de Presión Subacuática")
                 .type("Proyectil / Munición Subacuática")
                 .category(EncyclopediaCategory.MISC, EncyclopediaCategory.TOOLS)
                 .stage(DungeonStage.CISTERNA)
@@ -3000,7 +3497,7 @@ public final class EncyclopediaRegistry {
                 .icon(ModItem.ABYSSAL_WATER_BOLT)
                 .description("Orbe de alta presión hidrodinámica arrojable con clic derecho y compatible como munición para arcos y ballestas. Viaja en línea recta incluso bajo el agua sin perder velocidad y drena oxígeno al impactar.")
                 .mystery(
-                        "Carga concentrada de presión abisal utilizada en el fondo inundado de La Cisterna.",
+                        "Carga concentrada de presión hidráulica utilizada en el fondo inundado de La Cisterna.",
                         "Alcanza la Etapa V o inspecciona la esfera con la Lupa."
                 )
                 .stats(
@@ -3009,7 +3506,7 @@ public final class EncyclopediaRegistry {
                         new StatInfo("Efecto extra", "Drena aire + Lentitud II", EncyclopediaEntry.PURPLE_STAT_COLOR)
                 )
                 .effects(
-                        new EffectInfo("Presión Abisal", "Empuja al objetivo, reduce su reserva de oxígeno y mantiene trayectoria recta bajo el agua.", EncyclopediaEntry.CYAN_STAT_COLOR)
+                        new EffectInfo("Presión Subacuática", "Empuja al objetivo, reduce su reserva de oxígeno y mantiene trayectoria recta bajo el agua.", EncyclopediaEntry.CYAN_STAT_COLOR)
                 )
                 .obtaining(
                         ObtainingMethod.shaped(
@@ -3019,7 +3516,7 @@ public final class EncyclopediaRegistry {
                                         'C', SlotRef.of(Items.PRISMARINE_CRYSTALS),
                                         'P', SlotRef.of(Items.ENDER_PEARL)),
                                 SlotRef.of(ModItem.ABYSSAL_WATER_BOLT, 4),
-                                "Produce 4 Esferas de Presión Abisal arrojadizas y compatibles con arcos y ballestas."
+                                "Produce 4 Esferas de Presión Subacuática arrojadizas y compatibles con arcos y ballestas."
                         ),
                         ObtainingMethod.info(
                                 "Combate Final",
@@ -3028,7 +3525,7 @@ public final class EncyclopediaRegistry {
                         )
                 )
                 .related("entity_dama_del_abismo", "Ver a Debani")
-                .keywords("esfera presion abisal agua proyectil subacuatico arco ballesta crafteo debani cisterna")
+                .keywords("esfera presion subacuatica agua proyectil arco ballesta crafteo debani cisterna")
                 .build());
 
         list.add(EncyclopediaEntry.builder("betito_vomit", "Vómito Tóxico de Betito")
@@ -3037,7 +3534,7 @@ public final class EncyclopediaRegistry {
                 .stage(DungeonStage.CISTERNA)
                 .rarity(EncyclopediaRarity.UNCOMMON)
                 .icon(ModItem.BETITO_VOMIT)
-                .description("Masa cáustica de bilis abisal que puedes arrojar con clic derecho o disparar con arcos y ballestas. Conserva su empuje bajo el agua y salpica efectos tóxicos en área al impactar.")
+                .description("Masa cáustica de bilis concentrada que puedes arrojar con clic derecho o disparar con arcos y ballestas. Conserva su empuje bajo el agua y salpica efectos tóxicos en área al impactar.")
                 .mystery(
                         "Residuo biológico altamente corrosivo asociado a Betito en los niveles profundos.",
                         "Llega a la Etapa V o analízalo mediante la Lupa."
@@ -3071,7 +3568,7 @@ public final class EncyclopediaRegistry {
                 .build());
 
         list.add(EncyclopediaEntry.builder("soccer_ball", "Balón de Fútbol")
-                .type("Objeto Colocable / Llave de Cancha")
+                .type("Objeto Colocable y Llave de Cancha")
                 .category(EncyclopediaCategory.MISC, EncyclopediaCategory.TOOLS)
                 .stage(DungeonStage.CISTERNA)
                 .rarity(EncyclopediaRarity.COMMON)
@@ -3079,7 +3576,7 @@ public final class EncyclopediaRegistry {
                 .description("Balón colocable de La Cisterna. El jugador solo puede ponerlo y quitarlo como bloque, sin arrojarlo ni dispararlo con arcos o ballestas. Jefes como Claudia Sheinbaum y La Niña Futbolista sí pueden lanzarlo. Al colocarlo en la cancha de La Cisterna invocas por única vez a La Niña Futbolista.")
                 .mystery(
                         "Pelota de fútbol necesaria para iniciar el duelo en la cancha sobre La Cisterna.",
-                        "Alcanza la Etapa V o analízala directamente con la Lupa."
+                        "Alcanza la quinta etapa o analízala directamente con la Lupa."
                 )
                 .stats(
                         new StatInfo("Jugador", "Solo colocar y quitar como bloque", EncyclopediaEntry.CYAN_STAT_COLOR),
@@ -3093,25 +3590,16 @@ public final class EncyclopediaRegistry {
                         ObtainingMethod.info(
                                 "Botín de El Palacio Nacional",
                                 SlotRef.link(ModItem.CLAUDIA_SHEINBAUM_SPAWN_EGG, "entity_claudia_sheinbaum"),
-                                "Claudia Sheinbaum lo suelta garantizado (100%) al derrotarla."
-                        ),
-                        ObtainingMethod.shaped(
-                                "Mesa de Crafteo",
-                                patternGrid("LWL", "WBW", "LWL",
-                                        'L', SlotRef.of(Items.LEATHER),
-                                        'W', SlotRef.of(Items.WHITE_WOOL),
-                                        'B', SlotRef.of(Items.BLACK_DYE)),
-                                SlotRef.of(ModItem.SOCCER_BALL),
-                                "Fabrica un Balón de Fútbol colocable."
+                                "Claudia Sheinbaum lo suelta garantizado al derrotarla."
                         ),
                         ObtainingMethod.info(
                                 "Botín de Cancha",
                                 SlotRef.link(ModItem.NINA_FUTBOLISTA_SPAWN_EGG, "entity_nina_futbolista"),
-                                "También puede caer (25%) al derrotar Niñas Futbolistas en la cancha."
+                                "También puede caer con veinticinco por ciento de probabilidad al derrotar Niñas Futbolistas en la cancha."
                         )
                 )
                 .related("entity_nina_fubolita", "Ver La Niña Futbolista")
-                .keywords("balon pelota futbol bloque colocar claudia sheinbaum nina futbolista cancha cisterna crafteo")
+                .keywords("balon pelota futbol bloque colocar claudia sheinbaum nina futbolista cancha cisterna")
                 .build());
 
         list.add(EncyclopediaEntry.builder("jose_torres_accordion", "Acordeon de José Torres")
@@ -3739,13 +4227,14 @@ public final class EncyclopediaRegistry {
                 .stats(
                         new StatInfo("Tamaño", "480 x 480 bloques", EncyclopediaEntry.GOLD_STAT_COLOR),
                         new StatInfo("Protección", "Anti-explosiones y sin mobs vanilla", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Patrullas", "4 unidades políticas únicas", EncyclopediaEntry.PURPLE_STAT_COLOR),
                         new StatInfo("Frente (Zócalo)", "Mini-Jefe: AMLO", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Interior", "Jefa Final: Claudia Sheinbaum", EncyclopediaEntry.RED_STAT_COLOR)
                 )
                 .structureContents(
                         StructureFeatureInfo.of(
                                 "Plaza de la Constitución (El Zócalo) y Arena del Mini-Jefe",
-                                "Explanada monumental con la Bandera de México, anillo ceremonial de la Piedra del Sol y la Estatua de AMLO frente al palacio para invocar y derrotar a AMLO.",
+                                "Explanada monumental con la Bandera de México, anillo ceremonial de la Piedra del Sol, patrullas de Militantes, Servidores, Voceros y Granaderos, y la Estatua de AMLO frente al palacio para invocar y derrotar a AMLO.",
                                 Items.GREEN_BANNER
                         ),
                         StructureFeatureInfo.of(
@@ -3787,20 +4276,20 @@ public final class EncyclopediaRegistry {
                 .build());
 
         list.add(EncyclopediaEntry.builder("cisterna", "La Cisterna")
-                .type("Dungeon Subterránea · Etapa V")
+                .type("Dungeon Subterránea de Quinta Etapa")
                 .category(EncyclopediaCategory.STRUCTURES)
                 .stage(DungeonStage.CISTERNA)
                 .rarity(EncyclopediaRarity.EPIC)
                 .icon(ModBlocks.CISTERNA_HATCH)
-                .description("Penúltima dungeon antes de ir al End por Anti-Lon Terry. En medio de un bosque con niebla continua tapizado con avisos de zona clausurada se esconde una cancha de fútbol de medio tamaño. Al colocar el Balón de Fútbol sobre el pasto de la cancha aparece por primera vez La Niña Futbolista, y tras vencerla abres la compuerta azul hacia una espiral inundada en su mitad inferior, llena de oleadas de buscadoras hasta el fondo donde espera Debani.")
+                .description("Penúltima dungeon antes de ir al End por Anti-Lon Terry. En medio de un bosque con niebla continua tapizado con avisos de zona clausurada se esconde una cancha de fútbol de medio tamaño. Al colocar el Balón de Fútbol sobre el pasto de la cancha aparece por primera vez La Niña Futbolista, y tras vencerla abres la compuerta azul hacia una espiral profunda inundada en su mitad inferior, llena de nueve oleadas crecientes hasta el fondo donde espera Debani.")
                 .mystery(
                         "Bosque cubierto de niebla perpetua de día y de noche alrededor de una cancha solitaria.",
                         "Conquista El Palacio Nacional o explora la superficie y la espiral submarina usando la Lupa."
                 )
                 .stats(
-                        new StatInfo("Superficie", "240 x 240 bloques (Bosque + Cancha)", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new StatInfo("Profundidad", "Espiral hasta Y = -54 (Inundada)", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new StatInfo("Mini-Jefe", "La Niña Futbolista", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Superficie", "Doscientos cuarenta por doscientos cuarenta bloques", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Profundidad", "Espiral inundada hasta altura menos 58", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Mini Jefe", "La Niña Futbolista", EncyclopediaEntry.GREEN_STAT_COLOR),
                         new StatInfo("Jefa Final", "Debani", EncyclopediaEntry.RED_STAT_COLOR)
                 )
                 .structureContents(
@@ -3811,12 +4300,12 @@ public final class EncyclopediaRegistry {
                         ),
                         StructureFeatureInfo.of(
                                 "Espiral Submarina de La Cisterna",
-                                "Camino descendente azul de 8 bloques de ancho con barrera central infranqueable para evitar saltos directos, bolsas de aire en muros y ventilas de burbujas en el fondo.",
+                                "Camino descendente azul con múltiples vueltas, barrera central infranqueable para evitar saltos directos, bolsas de aire en muros y ventilas de burbujas en el fondo.",
                                 Items.LIGHT_BLUE_CONCRETE
                         ),
                         StructureFeatureInfo.of(
                                 "Cámara Profunda de Debani",
-                                "Arena sumergida a Y = -54 iluminada por linternas marinas que se apagan al iniciar la Fase 2 del jefe final.",
+                                "Arena sumergida a altura menos 58 iluminada por linternas marinas que se apagan al iniciar la segunda fase del jefe final.",
                                 Items.SEA_LANTERN
                         )
                 )
@@ -3824,14 +4313,14 @@ public final class EncyclopediaRegistry {
                         StructureStepInfo.link(
                                 1,
                                 "Invoca y Derrota a La Niña Futbolista",
-                                "Coloca el Balón de Fútbol que suelta Claudia Sheinbaum sobre la cancha para invocarla por única vez y conseguir la Ubicación de Debani y la Tapa Azul de 3x3.",
+                                "Coloca el Balón de Fútbol que suelta Claudia Sheinbaum sobre la cancha para invocarla por única vez y conseguir la Ubicación de Debani y la Tapa Azul.",
                                 ModItem.SOCCER_BALL,
                                 "entity_nina_fubolita"
                         ),
                         StructureStepInfo.link(
                                 2,
                                 "Abre la Tapa Azul y Desciende la Espiral",
-                                "Haz clic derecho sobre la compuerta para abrir el tiro, cruza el puente cerrado y despeja las 6 oleadas crecientes hasta el fondo inundado.",
+                                "Haz clic derecho sobre la compuerta para abrir el tiro, cruza el puente cerrado y despeja las nueve oleadas crecientes hasta el fondo inundado.",
                                 ModBlocks.CISTERNA_HATCH,
                                 "cisterna_hatch"
                         ),
@@ -3848,7 +4337,7 @@ public final class EncyclopediaRegistry {
                 .build());
     }
 
-    private static List<StatInfo> buildGearStats(ItemConvertible item, List<StatInfo> extraStats) {
+    public static List<StatInfo> buildGearStats(ItemConvertible item, List<StatInfo> extraStats) {
         ItemStack stack = new ItemStack(item);
         List<StatInfo> stats = new ArrayList<>();
 
@@ -3866,7 +4355,7 @@ public final class EncyclopediaRegistry {
                         stats.add(new StatInfo("Fuerza extra", formatPercent(value), EncyclopediaEntry.RED_STAT_COLOR));
                     }
                 } else if (attr.equals(EntityAttributes.ARMOR) && op == EntityAttributeModifier.Operation.ADD_VALUE) {
-                    stats.add(new StatInfo("Defensa", "+" + formatNumber(value), EncyclopediaEntry.CYAN_STAT_COLOR));
+                    stats.add(new StatInfo("Defensa", formatNumber(value) + " puntos", EncyclopediaEntry.CYAN_STAT_COLOR));
                 }
             }
         }
@@ -3879,18 +4368,18 @@ public final class EncyclopediaRegistry {
         return stats;
     }
 
-    private static List<StatInfo> buildConsumableStats(ItemConvertible item, List<StatInfo> extraStats) {
+    public static List<StatInfo> buildConsumableStats(ItemConvertible item, List<StatInfo> extraStats) {
         ItemStack stack = new ItemStack(item);
         List<StatInfo> stats = new ArrayList<>();
         FoodComponent food = stack.get(DataComponentTypes.FOOD);
         if (food != null) {
-            stats.add(new StatInfo("Alimento", "+" + formatNumber(food.nutrition() / 2.0) + " muslos", EncyclopediaEntry.GREEN_STAT_COLOR));
+            stats.add(new StatInfo("Alimento", formatNumber(food.nutrition() / 2.0) + " muslos", EncyclopediaEntry.GREEN_STAT_COLOR));
         }
         stats.addAll(extraStats);
         return stats;
     }
 
-    private static List<EffectInfo> buildConsumableEffects(ItemConvertible item, List<EffectInfo> extraEffects) {
+    public static List<EffectInfo> buildConsumableEffects(ItemConvertible item, List<EffectInfo> extraEffects) {
         ItemStack stack = new ItemStack(item);
         List<EffectInfo> effects = new ArrayList<>();
         ConsumableComponent consumable = stack.get(DataComponentTypes.CONSUMABLE);
@@ -3922,7 +4411,7 @@ public final class EncyclopediaRegistry {
                     int seconds = Math.max(1, instance.getDuration() / 20);
                     String detail = seconds + " seg";
                     if (chance < 0.999F) {
-                        detail += " (" + Math.round(chance * 100.0F) + "%)";
+                        detail += " con " + Math.round(chance * 100.0F) + " por ciento";
                     }
                     target.add(new EffectInfo(name + " " + roman, detail, EncyclopediaEntry.CYAN_STAT_COLOR));
                 }
@@ -3930,7 +4419,7 @@ public final class EncyclopediaRegistry {
         }
     }
 
-    private static List<StatInfo> buildEntityStats(
+    public static List<StatInfo> buildEntityStats(
             EntityType<? extends LivingEntity> entityType,
             List<StatInfo> extraStats
     ) {
@@ -3941,7 +4430,7 @@ public final class EncyclopediaRegistry {
                 double hp = container.getValue(EntityAttributes.MAX_HEALTH);
                 stats.add(new StatInfo(
                         "Vida",
-                        formatNumber(hp / 2.0) + " corazones (" + formatNumber(hp) + " HP)",
+                        formatNumber(hp / 2.0) + " corazones o " + formatNumber(hp) + " puntos",
                         EncyclopediaEntry.RED_STAT_COLOR
                 ));
             }
@@ -3960,7 +4449,7 @@ public final class EncyclopediaRegistry {
         return stats;
     }
 
-    private static List<SlotRef> patternGrid(
+    public static List<SlotRef> patternGrid(
             String r0, String r1, String r2,
             Object... keyPairs
     ) {
@@ -3981,7 +4470,7 @@ public final class EncyclopediaRegistry {
     }
 
     private static String formatHeartsOrPts(double hp) {
-        return formatNumber(hp / 2.0) + " corazones (" + formatNumber(hp) + " HP)";
+        return formatNumber(hp / 2.0) + " corazones o " + formatNumber(hp) + " de daño";
     }
 
     private static String formatNumber(double value) {
@@ -3993,7 +4482,7 @@ public final class EncyclopediaRegistry {
 
     private static String formatPercent(double ratio) {
         long pct = Math.round(ratio * 100.0);
-        return (pct >= 0 ? "+" : "") + pct + "%";
+        return (pct >= 0 ? "mas " : "menos ") + Math.abs(pct) + " por ciento";
     }
 
     private static String toRoman(int level) {

@@ -69,6 +69,10 @@ public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
     private static final VoxelShape TOP_RAIL = Block.createCuboidShape(0, 10, 0, 16, 15, 16);
     private static final VoxelShape PEDESTAL_NS = Block.createCuboidShape(0, 0, 3, 16, 10, 13);
     private static final VoxelShape PEDESTAL_EW = Block.createCuboidShape(3, 0, 0, 13, 10, 16);
+    private static final VoxelShape TOP_WITH_PEDESTAL_NS = VoxelShapes.union(TOP, PEDESTAL_NS);
+    private static final VoxelShape TOP_WITH_PEDESTAL_EW = VoxelShapes.union(TOP, PEDESTAL_EW);
+    private static final VoxelShape TOP_RAIL_WITH_PEDESTAL_NS = VoxelShapes.union(TOP_RAIL, PEDESTAL_NS);
+    private static final VoxelShape TOP_RAIL_WITH_PEDESTAL_EW = VoxelShapes.union(TOP_RAIL, PEDESTAL_EW);
 
     public MesaDrafteaDiazBlock(Settings settings) {
         super(settings);
@@ -124,12 +128,14 @@ public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
         int x = partX(part);
         int z = partZ(part);
         boolean edge = Math.abs(x) == HALF_LENGTH || Math.abs(z) == HALF_DEPTH;
-        VoxelShape top = edge ? TOP_RAIL : TOP;
         if (z == 0 && Math.abs(x) < HALF_LENGTH) {
-            Direction.Axis axis = state.get(FACING).getAxis();
-            return VoxelShapes.union(top, axis == Direction.Axis.Z ? PEDESTAL_NS : PEDESTAL_EW);
+            boolean axisZ = state.get(FACING).getAxis() == Direction.Axis.Z;
+            if (edge) {
+                return axisZ ? TOP_RAIL_WITH_PEDESTAL_NS : TOP_RAIL_WITH_PEDESTAL_EW;
+            }
+            return axisZ ? TOP_WITH_PEDESTAL_NS : TOP_WITH_PEDESTAL_EW;
         }
-        return top;
+        return edge ? TOP_RAIL : TOP;
     }
 
     @Override

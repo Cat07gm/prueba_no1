@@ -31,8 +31,11 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import pruebano1.modid.ModBlocks;
 import pruebano1.modid.ModItem;
+import pruebano1.modid.compat.WaystonesIntegration;
 import pruebano1.modid.item.JotwilsScarletArmorItem;
+import pruebano1.modid.world.CisternaStructure;
 import pruebano1.modid.world.DrafteaCasinoManager;
+import pruebano1.modid.world.PalacioNacionalStructure;
 
 import java.util.List;
 
@@ -477,7 +480,10 @@ public class IceBallProjectileEntity extends ThrownItemEntity implements FlyingI
     }
 
     private static boolean canReplaceWithIceOrSnow(ServerWorld world, BlockPos pos) {
-        if (DrafteaCasinoManager.isProtectedBlock(world, pos)) {
+        if (DrafteaCasinoManager.isProtectedBlock(world, pos)
+                || PalacioNacionalStructure.isPosInPalacioNacional(world, pos)
+                || CisternaStructure.isPosInCisterna(world, pos)
+                || WaystonesIntegration.isUnbreakableWaystone(world, pos)) {
             return false;
         }
         BlockState state = world.getBlockState(pos);

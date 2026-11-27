@@ -275,10 +275,10 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
 
     public static DefaultAttributeContainer.Builder createCharlieKirkAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.MAX_HEALTH, 1650.0D)
+                .add(EntityAttributes.MAX_HEALTH, 1000.0D)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.30D)
                 .add(EntityAttributes.ATTACK_DAMAGE, 12.0D)
-                .add(EntityAttributes.ARMOR, 14.0D)
+                .add(EntityAttributes.ARMOR, 10.0D)
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, 1.0D)
                 .add(EntityAttributes.FOLLOW_RANGE, 64.0D)
                 .add(EntityAttributes.STEP_HEIGHT, 1.0D);
@@ -1149,6 +1149,11 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
             this.dropStack(world, new ItemStack(ModItem.TONY_COIN, 12 + this.random.nextInt(9) + 6 * extra));
             this.dropStack(world, new ItemStack(ModItem.LONTOTEM, 1));
             this.dropStack(world, new ItemStack(ModItem.CABECITA_DE_ALGODON, 1));
+            this.dropStack(world, new ItemStack(ModItem.SALARIO_IMPERIAL_UPGRADE_SMITHING_TEMPLATE, 1 + extra));
+            this.dropStack(world, new ItemStack(ModItem.DOLAR_ESTADOUNIDENSE, 16 + this.random.nextInt(9) + 6 * extra));
+            this.dropStack(world, new ItemStack(ModItem.BOLIVAR_VENEZOLANO, 16 + this.random.nextInt(9) + 6 * extra));
+            this.dropStack(world, new ItemStack(ModItem.HAMBURGUESA, 4 + this.random.nextInt(3) + 2 * extra));
+            pruebano1.modid.world.WhiteHousePrisonManager.ensurePrisonsSpawned(world);
             pruebano1.modid.world.DungeonProgressionState.recordBossDefeated(
                     world,
                     pruebano1.modid.world.DungeonProgressionState.DungeonStage.CASA_BLANCA
@@ -1161,26 +1166,27 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
 
     private void applyCinematicPlayerImmunityAndFreezeMobs(ServerWorld world, double radius) {
         Box area = this.getBoundingBox().expand(radius);
-        List<PlayerEntity> players = world.getEntitiesByClass(PlayerEntity.class, area, PlayerEntity::isAlive);
-        for (PlayerEntity player : players) {
+        for (ServerPlayerEntity player : world.getPlayers(pl -> pl.isAlive() && area.contains(pl.getPos()))) {
             player.fallDistance = 0.0F;
             player.setFireTicks(0);
             player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 15, 4, true, false, false));
         }
 
-        List<MobEntity> mobs = world.getEntitiesByClass(
-                MobEntity.class,
-                area,
-                mob -> mob != this && mob.isAlive()
-        );
-        for (MobEntity mob : mobs) {
-            mob.getNavigation().stop();
-            mob.setTarget(null);
-            mob.setAttacker(null);
-            mob.setVelocity(0.0D, Math.min(0.0D, mob.getVelocity().y), 0.0D);
-            if (!mob.isAiDisabled()) {
-                mob.setAiDisabled(true);
-                mob.addCommandTag(CINEMATIC_FROZEN_TAG);
+        if (this.getSpawnCinematicTicks() == 1 || this.deathCinematicTicks == 1 || this.age % 10 == 0) {
+            List<MobEntity> mobs = world.getEntitiesByClass(
+                    MobEntity.class,
+                    area,
+                    mob -> mob != this && mob.isAlive()
+            );
+            for (MobEntity mob : mobs) {
+                mob.getNavigation().stop();
+                mob.setTarget(null);
+                mob.setAttacker(null);
+                mob.setVelocity(0.0D, Math.min(0.0D, mob.getVelocity().y), 0.0D);
+                if (!mob.isAiDisabled()) {
+                    mob.setAiDisabled(true);
+                    mob.addCommandTag(CINEMATIC_FROZEN_TAG);
+                }
             }
         }
     }
@@ -1297,10 +1303,12 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
     @Override
     public void remove(RemovalReason reason) {
         if (this.getWorld() instanceof ServerWorld serverWorld) {
-            CharlieEpsteinSummonHelper.discardAllEpsteinSummonsNear(serverWorld, this.getPos(), 140.0D);
-            releaseCinematicFrozenMobs(serverWorld, 140.0D);
-            if (reason == RemovalReason.KILLED || reason == RemovalReason.DISCARDED) {
+            if (reason.shouldDestroy()) {
+                CharlieEpsteinSummonHelper.discardAllEpsteinSummonsNear(serverWorld, this.getPos(), 140.0D);
+                releaseCinematicFrozenMobs(serverWorld, 140.0D);
                 discardSummonedDonaldTrump(serverWorld);
+            } else if (this.getSpawnCinematicTicks() > 0 || this.isDyingCinematic()) {
+                releaseCinematicFrozenMobs(serverWorld, 140.0D);
             }
         }
         this.bossBar.clearPlayers();
@@ -1310,6 +1318,11 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
     @Override
     public boolean cannotDespawn() {
         return true;
+    }
+
+    @Override
+    protected boolean isDisallowedInPeaceful() {
+        return false;
     }
 
     @Override

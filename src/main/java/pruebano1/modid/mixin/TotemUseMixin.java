@@ -1,20 +1,27 @@
 package pruebano1.modid.mixin;
 
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.DeathProtectionComponent;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.world.World;
+import net.minecraft.world.event.GameEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -22,6 +29,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pruebano1.modid.ModItem;
+import pruebano1.modid.inventory.PlayerPocketSlotAccess;
+import pruebano1.modid.item.AstralitaCromicaArmorItem;
+import pruebano1.modid.network.PocketTotemPopPayload;
 import pruebano1.modid.world.DownedStateManager;
 
 @Mixin(LivingEntity.class)
@@ -75,7 +85,42 @@ public abstract class TotemUseMixin extends Entity {
     @Inject(method = "tryUseDeathProtector", at = @At("RETURN"), cancellable = true)
     private void onTotemConsumed(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
         if (!cir.getReturnValue()) {
+            if (!source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                    && (Object) this instanceof PlayerPocketSlotAccess pocketAccess) {
+                ItemStack pocketStack = pocketAccess.pruebaNo1$getPocketStack();
+                if (!pocketStack.isEmpty() && pocketStack.contains(DataComponentTypes.DEATH_PROTECTION)) {
+                    ItemStack consumedCopy = pocketStack.copyWithCount(1);
+                    ItemStack remaining = pocketStack.copy();
+                    remaining.decrement(1);
+                    pocketAccess.pruebaNo1$setPocketStack(remaining.isEmpty() ? ItemStack.EMPTY : remaining);
+
+                    if ((Object) this instanceof ServerPlayerEntity serverPlayer) {
+                        serverPlayer.incrementStat(Stats.USED.getOrCreateStat(consumedCopy.getItem()));
+                        Criteria.USED_TOTEM.trigger(serverPlayer, consumedCopy);
+                        serverPlayer.emitGameEvent(GameEvent.ITEM_INTERACT_FINISH);
+                        ServerPlayNetworking.send(serverPlayer, new PocketTotemPopPayload(consumedCopy));
+                    }
+
+                    this.setHealth(1.0F);
+                    DeathProtectionComponent deathProtection = consumedCopy.get(DataComponentTypes.DEATH_PROTECTION);
+                    if (deathProtection != null) {
+                        deathProtection.applyDeathEffects(consumedCopy, (LivingEntity) (Object) this);
+                    }
+                    this.getWorld().sendEntityStatus(this, EntityStatuses.USE_TOTEM_OF_UNDYING);
+
+                    this.pruebaNo1$consumedTotem = consumedCopy;
+                    cir.setReturnValue(true);
+                }
+            }
+        }
+
+        if (!cir.getReturnValue()) {
             this.pruebaNo1$consumedTotem = ItemStack.EMPTY;
+            if (!source.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_INVULNERABILITY)
+                    && AstralitaCromicaArmorItem.tryTriggerMiracleLonTotem((LivingEntity) (Object) this, source)) {
+                cir.setReturnValue(true);
+                return;
+            }
             if ((Object) this instanceof ServerPlayerEntity serverPlayer
                     && DownedStateManager.tryEnterDownedState(serverPlayer, source)) {
                 this.setHealth(2.0F);
@@ -94,8 +139,8 @@ public abstract class TotemUseMixin extends Entity {
         if (totemStack.isOf(ModItem.ISRATOTEM)) {
             this.setAbsorptionAmount(10.0F);
         } else if (totemStack.isOf(ModItem.LONTOTEM)) {
-            this.setHealth(2.0F);
-            this.setAbsorptionAmount(16.0F);
+            this.setHealth(Math.max(10.0F, ((LivingEntity) (Object) this).getMaxHealth() * 0.5F));
+            this.setAbsorptionAmount(24.0F);
         }
 
         // Anuncio en el chat y sonido global de explosión en el servidor
@@ -126,21 +171,17 @@ public abstract class TotemUseMixin extends Entity {
             // Enviar mensaje a todos los jugadores en el chat
             server.getPlayerManager().broadcast(chatMessage, false);
 
-            // Reproducir sonido de impacto explosivo (altos fuertes y bajos al comenzar y al terminar) para TODOS los jugadores
+            // Reproducir sonido de impacto explosivo (altos fuertes y bajos al comenzar y al terminar) directo a cada jugador
             for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-                double px = player.getX();
-                double py = player.getY();
-                double pz = player.getZ();
-
                 // 1. Al comenzar: Impacto seco con agudos fuertes (chasquido explosivo) y golpe grave profundo
-                player.getWorld().playSound(null, px, py, pz, SoundEvents.ITEM_MACE_SMASH_GROUND_HEAVY, SoundCategory.PLAYERS, 1.5F, 0.85F);
-                player.getWorld().playSound(null, px, py, pz, SoundEvents.ENTITY_FIREWORK_ROCKET_LARGE_BLAST, SoundCategory.PLAYERS, 1.3F, 0.70F);
-                player.getWorld().playSound(null, px, py, pz, SoundEvents.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.PLAYERS, 1.2F, 0.75F);
+                player.playSoundToPlayer(SoundEvents.ITEM_MACE_SMASH_GROUND_HEAVY, SoundCategory.PLAYERS, 1.5F, 0.85F);
+                player.playSoundToPlayer(SoundEvents.ENTITY_FIREWORK_ROCKET_LARGE_BLAST, SoundCategory.PLAYERS, 1.3F, 0.70F);
+                player.playSoundToPlayer(SoundEvents.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.PLAYERS, 1.2F, 0.75F);
 
                 // 2. Cuerpo y final: Explosión real con retumbo de bajos profundos y agudos al terminar
-                player.getWorld().playSound(null, px, py, pz, SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.PLAYERS, 1.4F, 0.60F);
-                player.getWorld().playSound(null, px, py, pz, SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, SoundCategory.PLAYERS, 1.4F, 0.65F);
-                player.getWorld().playSound(null, px, py, pz, SoundEvents.ENTITY_DRAGON_FIREBALL_EXPLODE, SoundCategory.PLAYERS, 1.2F, 0.75F);
+                player.playSoundToPlayer(SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.PLAYERS, 1.4F, 0.60F);
+                player.playSoundToPlayer(SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, SoundCategory.PLAYERS, 1.4F, 0.65F);
+                player.playSoundToPlayer(SoundEvents.ENTITY_DRAGON_FIREBALL_EXPLODE, SoundCategory.PLAYERS, 1.2F, 0.75F);
             }
         }
     }

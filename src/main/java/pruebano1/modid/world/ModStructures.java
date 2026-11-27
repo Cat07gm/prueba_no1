@@ -188,6 +188,17 @@ public class ModStructures {
             Identifier.of(Prueba_no1.MOD_ID, "cisterna_feature_placed")
     );
 
+    public static final Feature<DefaultFeatureConfig> ASTRAL_CORAL_PLANT_FEATURE = Registry.register(
+            Registries.FEATURE,
+            Identifier.of(Prueba_no1.MOD_ID, "astral_coral_plant_feature"),
+            new AstralCoralPlantFeature(DefaultFeatureConfig.CODEC)
+    );
+
+    public static final RegistryKey<PlacedFeature> ASTRAL_CORAL_PLANT_PLACED_KEY = RegistryKey.of(
+            RegistryKeys.PLACED_FEATURE,
+            Identifier.of(Prueba_no1.MOD_ID, "astral_coral_plant_placed")
+    );
+
     public static void registerModStructures() {
         Prueba_no1.LOGGER.info("Registrando Isla Penstein, Casino 'Draftea Tony Diaz', La Casa de José Torres, La Casa Blanca, El Palacio Nacional y La Cisterna para " + Prueba_no1.MOD_ID);
     }

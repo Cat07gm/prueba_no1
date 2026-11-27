@@ -2,21 +2,32 @@ package pruebano1.modid.world;
 
 import net.minecraft.block.*;
 import net.minecraft.block.entity.LootableContainerBlockEntity;
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.FallingBlockEntity;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.loot.LootTable;
 import net.minecraft.loot.LootTables;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.StructureContext;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.world.BlockView;
+import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import pruebano1.modid.ModBlocks;
@@ -35,6 +46,12 @@ public class IslaPensteinPiece extends StructurePiece {
     public static final int ISLAND_RADIUS = 52 * SCALE; // 260 bloques de radio = 520x520 bloques
     public static final int SEA_LEVEL = 62;
     public static final int PLATEAU_Y = 74;
+
+    private static final int TERRAFORM_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS;
+    private static final int BUILD_FLAGS = Block.NOTIFY_LISTENERS | Block.SKIP_DROPS;
+    private static final int SANITIZE_MIN_Y = 40;
+    private static final int SANITIZE_MAX_Y = IslaPensteinCustomEdits.MAX_SAVE_Y;
+    private static final int SANITIZE_Y_SPAN = SANITIZE_MAX_Y - SANITIZE_MIN_Y + 1;
 
     private final int centerX;
     private final int centerZ;
@@ -123,6 +140,10 @@ public class IslaPensteinPiece extends StructurePiece {
         spawnIslandInhabitants(world, chunkBox, centerX, centerZ, random);
     }
 
+    private static double sq(double value) {
+        return value * value;
+    }
+
     /**
      * Calcula el factor de forma (0.0 en la orilla del mar -> 1.0+ en el centro) de la isla.
      */
@@ -130,11 +151,11 @@ public class IslaPensteinPiece extends StructurePiece {
         double sx = dx / (double) SCALE;
         double sz = dz / (double) SCALE;
 
-        double mainBody = 1.0 - (Math.pow(sx / 34.0, 2) + Math.pow(sz / 31.0, 2));
-        double northPoint = 1.0 - (Math.pow((sx - 6.0) / 15.0, 2) + Math.pow((sz + 27.0) / 18.0, 2));
-        double southWestPoint = 1.0 - (Math.pow((sx + 19.0) / 19.0, 2) + Math.pow((sz - 21.0) / 17.0, 2));
-        double southEastPoint = 1.0 - (Math.pow((sx - 10.0) / 20.0, 2) + Math.pow((sz - 24.0) / 17.0, 2));
-        double northWestCape = 1.0 - (Math.pow((sx + 21.0) / 16.0, 2) + Math.pow((sz + 13.0) / 16.0, 2));
+        double mainBody = 1.0 - (sq(sx / 34.0) + sq(sz / 31.0));
+        double northPoint = 1.0 - (sq((sx - 6.0) / 15.0) + sq((sz + 27.0) / 18.0));
+        double southWestPoint = 1.0 - (sq((sx + 19.0) / 19.0) + sq((sz - 21.0) / 17.0));
+        double southEastPoint = 1.0 - (sq((sx - 10.0) / 20.0) + sq((sz - 24.0) / 17.0));
+        double northWestCape = 1.0 - (sq((sx + 21.0) / 16.0) + sq((sz + 13.0) / 16.0));
 
         double shape = Math.max(
                 mainBody,
@@ -145,7 +166,7 @@ public class IslaPensteinPiece extends StructurePiece {
         );
 
         // Ensenada suave de la bahía Este
-        double eastBayCut = Math.max(0.0, 1.0 - (Math.pow((sx - 28.0) / 13.0, 2) + Math.pow((sz + 11.0) / 11.0, 2)));
+        double eastBayCut = Math.max(0.0, 1.0 - (sq((sx - 28.0) / 13.0) + sq((sz + 11.0) / 11.0)));
         shape -= eastBayCut * 0.44;
 
         // Ondulación suave de la costa
@@ -155,11 +176,9 @@ public class IslaPensteinPiece extends StructurePiece {
     }
 
     /**
-     * Altura superficial 100% continua y sin saltos bruscos:
-     * Sube suavemente con curva smoothstep desde SEA_LEVEL (62) hasta la meseta central en PLATEAU_Y (74).
+     * Altura superficial 100% continua a partir del factor de forma ya calculado.
      */
-    public static int getIslandSurfaceY(int dx, int dz) {
-        double shape = getIslandShapeFactor(dx, dz);
+    public static int getIslandSurfaceYFromShape(double shape) {
         if (shape <= 0.0) {
             return SEA_LEVEL - 4;
         }
@@ -168,6 +187,20 @@ public class IslaPensteinPiece extends StructurePiece {
         double t = Math.min(1.0, shape / 0.38);
         double smooth = t * t * (3.0 - 2.0 * t);
         return SEA_LEVEL + (int) Math.round(smooth * (PLATEAU_Y - SEA_LEVEL));
+    }
+
+    /**
+     * Altura superficial 100% continua y sin saltos bruscos:
+     * Sube suavemente con curva smoothstep desde SEA_LEVEL (62) hasta la meseta central en PLATEAU_Y (74).
+     */
+    public static int getIslandSurfaceY(int dx, int dz) {
+        return getIslandSurfaceYFromShape(getIslandShapeFactor(dx, dz));
+    }
+
+    private static int getChunkMaxSectionTopY(StructureWorldAccess world, Chunk chunk, int capY) {
+        int highestIdx = chunk.getHighestNonEmptySection();
+        int sectionTop = highestIdx >= 0 ? (chunk.sectionIndexToCoord(highestIdx) << 4) + 15 : SEA_LEVEL;
+        return Math.min(Math.min(world.getTopYInclusive(), capY), Math.max(SEA_LEVEL, sectionTop));
     }
 
     private static void generateIslandTerrain(
@@ -182,48 +215,83 @@ public class IslaPensteinPiece extends StructurePiece {
         int maxX = Math.min(centerX + (ISLAND_RADIUS + margin), chunkBox.getMaxX());
         int minZ = Math.max(centerZ - (ISLAND_RADIUS + margin), chunkBox.getMinZ());
         int maxZ = Math.min(centerZ + (ISLAND_RADIUS + margin), chunkBox.getMaxZ());
+        if (minX > maxX || minZ > maxZ) {
+            return;
+        }
 
         BlockPos.Mutable pos = new BlockPos.Mutable();
+        BlockState waterState = Blocks.WATER.getDefaultState();
+        BlockState airState = Blocks.AIR.getDefaultState();
+        BlockState sandState = Blocks.SAND.getDefaultState();
+        BlockState sandstoneState = Blocks.SANDSTONE.getDefaultState();
+        BlockState stoneState = Blocks.STONE.getDefaultState();
+        BlockState dirtState = Blocks.DIRT.getDefaultState();
+        BlockState grassState = Blocks.GRASS_BLOCK.getDefaultState();
+        BlockState andesiteState = Blocks.ANDESITE.getDefaultState();
+        BlockState mossyCobbleState = Blocks.MOSSY_COBBLESTONE.getDefaultState();
+
+        int cachedChunkX = Integer.MIN_VALUE;
+        int cachedChunkZ = Integer.MIN_VALUE;
+        int cachedMaxClearY = SEA_LEVEL;
 
         for (int x = minX; x <= maxX; x++) {
             int dx = x - centerX;
+            int chunkX = x >> 4;
             for (int z = minZ; z <= maxZ; z++) {
                 int dz = z - centerZ;
+                int chunkZ = z >> 4;
+                if (chunkX != cachedChunkX || chunkZ != cachedChunkZ) {
+                    cachedChunkX = chunkX;
+                    cachedChunkZ = chunkZ;
+                    cachedMaxClearY = getChunkMaxSectionTopY(world, world.getChunk(chunkX, chunkZ), 110);
+                }
+
                 double shape = getIslandShapeFactor(dx, dz);
 
                 if (shape <= 0.0) {
-                    // Foso oceánico perimetral: si había alguna isla vanilla cerca, sumergirla suavemente bajo el mar
-                    // para que jamás haya cortes bruscos ni choques con tierra normal
+                    // Foso oceánico perimetral: solo excavar si el terreno natural (isla vanilla) sobresale por encima del lecho marino deseado.
+                    // Nunca colocar arena flotante sobre agua profunda del océano.
                     int floorDepth = SEA_LEVEL - 1 - (int) Math.min(10.0, Math.round(-shape * 28.0));
-                    for (int y = floorDepth + 1; y <= 105; y++) {
+                    int oceanFloorTopY = world.getTopY(Heightmap.Type.OCEAN_FLOOR_WG, x, z);
+                    if (oceanFloorTopY <= floorDepth + 1 && cachedMaxClearY <= SEA_LEVEL + 1) {
+                        continue;
+                    }
+
+                    int clearTop = Math.min(105, Math.max(cachedMaxClearY, oceanFloorTopY));
+                    for (int y = floorDepth + 1; y <= clearTop; y++) {
                         pos.set(x, y, z);
                         BlockState cur = world.getBlockState(pos);
                         if (y <= SEA_LEVEL) {
                             if (!cur.isOf(Blocks.WATER)) {
-                                world.setBlockState(pos, Blocks.WATER.getDefaultState(), Block.NOTIFY_LISTENERS);
+                                world.setBlockState(pos, waterState, TERRAFORM_FLAGS);
                             }
                         } else if (!cur.isAir()) {
-                            world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
+                            world.setBlockState(pos, airState, TERRAFORM_FLAGS);
                         }
                     }
+
                     pos.set(x, floorDepth, z);
-                    if (!world.getBlockState(pos).isSolidBlock(world, pos)) {
-                        world.setBlockState(pos, Blocks.SAND.getDefaultState(), Block.NOTIFY_LISTENERS);
+                    if (world.getBlockState(pos).isSolidBlock(world, pos)) {
+                        pos.set(x, floorDepth - 1, z);
+                        boolean solidBelow = world.getBlockState(pos).isSolidBlock(world, pos);
+                        pos.set(x, floorDepth, z);
+                        BlockState capState = solidBelow ? sandState : sandstoneState;
+                        world.setBlockState(pos, capState, TERRAFORM_FLAGS);
                     }
                     continue;
                 }
 
-                int surfaceY = getIslandSurfaceY(dx, dz);
+                int surfaceY = getIslandSurfaceYFromShape(shape);
 
                 // Determinar si es playa de arena (costa Este/Noreste o toda la orilla baja Y<=64) o acantilado rocoso (costa Oeste/Sur media)
                 boolean isBeach = (surfaceY <= SEA_LEVEL + 2) || (dx > 25 && dz < 35 && surfaceY <= SEA_LEVEL + 5);
                 boolean isRockySlope = !isBeach && (dx < -40 || dz > 95) && (surfaceY <= SEA_LEVEL + 7);
 
-                // Limpiar bloques superiores hasta Y=110
-                for (int y = surfaceY + 1; y <= 110; y++) {
+                // Limpiar bloques superiores presentes en el chunk hasta Y=110
+                for (int y = surfaceY + 1; y <= cachedMaxClearY; y++) {
                     pos.set(x, y, z);
                     if (!world.getBlockState(pos).isAir()) {
-                        world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
+                        world.setBlockState(pos, airState, TERRAFORM_FLAGS);
                     }
                 }
 
@@ -233,22 +301,20 @@ public class IslaPensteinPiece extends StructurePiece {
                     BlockState stateToPlace;
                     if (y == surfaceY) {
                         if (isBeach) {
-                            stateToPlace = Blocks.SAND.getDefaultState();
+                            stateToPlace = sandState;
                         } else if (isRockySlope) {
-                            stateToPlace = (random.nextInt(3) == 0)
-                                    ? Blocks.MOSSY_COBBLESTONE.getDefaultState()
-                                    : Blocks.ANDESITE.getDefaultState();
+                            stateToPlace = (random.nextInt(3) == 0) ? mossyCobbleState : andesiteState;
                         } else {
-                            stateToPlace = Blocks.GRASS_BLOCK.getDefaultState();
+                            stateToPlace = grassState;
                         }
                     } else if (y >= surfaceY - 4) {
-                        stateToPlace = isBeach
-                                ? Blocks.SANDSTONE.getDefaultState()
-                                : (isRockySlope ? Blocks.STONE.getDefaultState() : Blocks.DIRT.getDefaultState());
+                        stateToPlace = isBeach ? sandstoneState : (isRockySlope ? stoneState : dirtState);
                     } else {
-                        stateToPlace = Blocks.STONE.getDefaultState();
+                        stateToPlace = stoneState;
                     }
-                    world.setBlockState(pos, stateToPlace, Block.NOTIFY_LISTENERS);
+                    if (world.getBlockState(pos) != stateToPlace) {
+                        world.setBlockState(pos, stateToPlace, TERRAFORM_FLAGS);
+                    }
                 }
 
                 // Vegetación y flores tropicales en las colinas verdes fuera de los edificios
@@ -259,7 +325,7 @@ public class IslaPensteinPiece extends StructurePiece {
                         BlockState flora = (random.nextInt(6) == 0)
                                 ? Blocks.BLUE_ORCHID.getDefaultState()
                                 : (random.nextInt(3) == 0 ? Blocks.FERN.getDefaultState() : Blocks.SHORT_GRASS.getDefaultState());
-                        world.setBlockState(pos, flora, Block.NOTIFY_LISTENERS);
+                        world.setBlockState(pos, flora, TERRAFORM_FLAGS);
                     }
                 }
             }
@@ -922,6 +988,200 @@ public class IslaPensteinPiece extends StructurePiece {
         }
     }
 
+    public static boolean isAquaticPlant(BlockState state) {
+        return state.isOf(Blocks.KELP)
+                || state.isOf(Blocks.KELP_PLANT)
+                || state.isOf(Blocks.SEAGRASS)
+                || state.isOf(Blocks.TALL_SEAGRASS);
+    }
+
+    public static boolean isValidAquaticSupport(
+            BlockView world,
+            BlockPos supportPos,
+            BlockState plantState,
+            BlockState supportState
+    ) {
+        if (plantState.isOf(Blocks.KELP) || plantState.isOf(Blocks.KELP_PLANT)) {
+            return supportState.isOf(Blocks.KELP)
+                    || supportState.isOf(Blocks.KELP_PLANT)
+                    || (supportState.isSideSolidFullSquare(world, supportPos, Direction.UP)
+                    && !supportState.isOf(Blocks.MAGMA_BLOCK));
+        }
+        if (plantState.isOf(Blocks.SEAGRASS)) {
+            return supportState.isSideSolidFullSquare(world, supportPos, Direction.UP)
+                    && !supportState.isOf(Blocks.MAGMA_BLOCK);
+        }
+        if (plantState.isOf(Blocks.TALL_SEAGRASS)) {
+            if (plantState.contains(TallSeagrassBlock.HALF)
+                    && plantState.get(TallSeagrassBlock.HALF) == DoubleBlockHalf.UPPER) {
+                return supportState.isOf(Blocks.TALL_SEAGRASS)
+                        && supportState.contains(TallSeagrassBlock.HALF)
+                        && supportState.get(TallSeagrassBlock.HALF) == DoubleBlockHalf.LOWER;
+            }
+            return supportState.isSideSolidFullSquare(world, supportPos, Direction.UP)
+                    && !supportState.isOf(Blocks.MAGMA_BLOCK);
+        }
+        return true;
+    }
+
+    /**
+     * Sanea de forma no destructiva un chunk ya generado de Isla Penstein en mundos guardados:
+     * elimina arena flotante sobre el océano, algas/hierba marina huérfanas, hojas caducas y
+     * entidades acumuladas (FallingBlockEntity / ItemEntity de kelp/seagrass).
+     */
+    public static int sanitizeLegacyIslandChunk(
+            ServerWorld world,
+            int chunkX,
+            int chunkZ,
+            int centerX,
+            int centerZ
+    ) {
+        Chunk chunk = world.getChunk(chunkX, chunkZ);
+        int baseX = chunkX << 4;
+        int baseZ = chunkZ << 4;
+        int maxScanY = Math.min(SANITIZE_MAX_Y, getChunkMaxSectionTopY(world, chunk, SANITIZE_MAX_Y));
+
+        BlockState waterState = Blocks.WATER.getDefaultState();
+        BlockState sandstoneState = Blocks.SANDSTONE.getDefaultState();
+        BlockPos.Mutable pos = new BlockPos.Mutable();
+        BlockPos.Mutable belowPos = new BlockPos.Mutable();
+
+        int[] removeYs = new int[SANITIZE_Y_SPAN];
+        int sectionCount = chunk.getSectionArray().length;
+
+        for (int lx = 0; lx < 16; lx++) {
+            int wx = baseX + lx;
+            int dx = wx - centerX;
+            for (int lz = 0; lz < 16; lz++) {
+                int wz = baseZ + lz;
+                int dz = wz - centerZ;
+                boolean inOceanPerimeter = getIslandShapeFactor(dx, dz) <= 0.0D;
+
+                int removeCount = 0;
+                BlockState simulatedBelow = null;
+
+                for (int y = SANITIZE_MIN_Y; y <= maxScanY; ) {
+                    int secIdx = chunk.getSectionIndex(y);
+                    if (secIdx < 0 || secIdx >= sectionCount) {
+                        simulatedBelow = null;
+                        y = (y & ~15) + 16;
+                        continue;
+                    }
+                    ChunkSection section = chunk.getSection(secIdx);
+                    if (section == null || section.isEmpty()) {
+                        simulatedBelow = null;
+                        y = (y & ~15) + 16;
+                        continue;
+                    }
+
+                    int sectionEndY = Math.min(maxScanY, (y & ~15) + 15);
+                    for (; y <= sectionEndY; y++) {
+                        pos.set(wx, y, wz);
+                        BlockState cur = chunk.getBlockState(pos);
+                        if (cur.isAir() || cur.isOf(Blocks.WATER)) {
+                            simulatedBelow = cur;
+                            continue;
+                        }
+
+                        if (y >= IslaPensteinCustomEdits.MIN_SAVE_Y
+                                && cur.getBlock() instanceof LeavesBlock
+                                && cur.contains(LeavesBlock.PERSISTENT)
+                                && !cur.get(LeavesBlock.PERSISTENT)) {
+                            world.setBlockState(pos, cur.with(LeavesBlock.PERSISTENT, true), TERRAFORM_FLAGS);
+                            simulatedBelow = cur;
+                            continue;
+                        }
+
+                        boolean isFalling = cur.getBlock() instanceof FallingBlock;
+                        boolean isPlant = isAquaticPlant(cur);
+                        if (!isFalling && !isPlant) {
+                            simulatedBelow = cur;
+                            continue;
+                        }
+
+                        belowPos.set(wx, y - 1, wz);
+                        BlockState below = (simulatedBelow != null) ? simulatedBelow : chunk.getBlockState(belowPos);
+
+                        if (isFalling) {
+                            if (FallingBlock.canFallThrough(below)) {
+                                if (inOceanPerimeter && y <= SEA_LEVEL) {
+                                    removeYs[removeCount++] = y;
+                                    simulatedBelow = waterState;
+                                } else if (y >= IslaPensteinCustomEdits.MIN_SAVE_Y) {
+                                    world.setBlockState(pos, sandstoneState, TERRAFORM_FLAGS);
+                                    simulatedBelow = sandstoneState;
+                                } else {
+                                    simulatedBelow = cur;
+                                }
+                            } else {
+                                simulatedBelow = cur;
+                            }
+                        } else {
+                            if (!isValidAquaticSupport(world, belowPos, cur, below)) {
+                                removeYs[removeCount++] = y;
+                                simulatedBelow = waterState;
+                            } else {
+                                simulatedBelow = cur;
+                            }
+                        }
+                    }
+                }
+
+                // Aplicar sustituciones por agua de arriba hacia abajo para evitar cascadas de ruptura
+                for (int i = removeCount - 1; i >= 0; i--) {
+                    pos.set(wx, removeYs[i], wz);
+                    world.setBlockState(pos, waterState, TERRAFORM_FLAGS);
+                }
+            }
+        }
+
+        return purgeLagEntitiesInChunk(world, chunkX, chunkZ);
+    }
+
+    public static int purgeLagEntitiesInChunk(ServerWorld world, int chunkX, int chunkZ) {
+        int baseX = chunkX << 4;
+        int baseZ = chunkZ << 4;
+        Box chunkEntityBox = new Box(
+                baseX, world.getBottomY(), baseZ,
+                baseX + 16.0D, world.getTopYInclusive(), baseZ + 16.0D
+        );
+        int removed = 0;
+        for (FallingBlockEntity falling : world.getEntitiesByClass(
+                FallingBlockEntity.class,
+                chunkEntityBox,
+                e -> !e.isRemoved() && e.getBlockState().getBlock() instanceof FallingBlock
+        )) {
+            falling.discard();
+            removed++;
+        }
+        for (ItemEntity item : world.getEntitiesByClass(
+                ItemEntity.class,
+                chunkEntityBox,
+                e -> !e.isRemoved()
+                        && e.getOwner() == null
+                        && (e.getStack().isOf(Items.KELP) || e.getStack().isOf(Items.SEAGRASS))
+        )) {
+            item.discard();
+            removed++;
+        }
+        return removed;
+    }
+
+    private static int placementFlagsFor(BlockState state) {
+        Block block = state.getBlock();
+        if (block instanceof WallBlock
+                || block instanceof FenceBlock
+                || block instanceof PaneBlock
+                || block instanceof StairsBlock
+                || block instanceof LanternBlock
+                || block instanceof CarpetBlock
+                || block instanceof JefriMailboxBlock
+                || block instanceof ChestBlock) {
+            return BUILD_FLAGS;
+        }
+        return TERRAFORM_FLAGS;
+    }
+
     private static void fillClipped(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -942,12 +1202,15 @@ public class IslaPensteinPiece extends StructurePiece {
         if (x0 > x1 || z0 > z1) {
             return;
         }
+        int flags = placementFlagsFor(state);
         BlockPos.Mutable pos = new BlockPos.Mutable();
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
                 for (int y = minY; y <= maxY; y++) {
                     pos.set(x, y, z);
-                    world.setBlockState(pos, state, Block.NOTIFY_LISTENERS);
+                    if (world.getBlockState(pos) != state) {
+                        world.setBlockState(pos, state, flags);
+                    }
                 }
             }
         }
@@ -966,7 +1229,10 @@ public class IslaPensteinPiece extends StructurePiece {
         int wx = centerX + dx;
         int wz = centerZ + dz;
         if (chunkBox.contains(wx, y, wz)) {
-            world.setBlockState(new BlockPos(wx, y, wz), state, Block.NOTIFY_LISTENERS);
+            BlockPos pos = new BlockPos(wx, y, wz);
+            if (world.getBlockState(pos) != state) {
+                world.setBlockState(pos, state, placementFlagsFor(state));
+            }
         }
     }
 }

@@ -175,10 +175,10 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
 
     public static DefaultAttributeContainer.Builder createDonaldTrumpAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.MAX_HEALTH, 1300.0D)
+                .add(EntityAttributes.MAX_HEALTH, 800.0D)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.28D)
                 .add(EntityAttributes.ATTACK_DAMAGE, 9.0D)
-                .add(EntityAttributes.ARMOR, 12.0D)
+                .add(EntityAttributes.ARMOR, 9.0D)
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, 0.85D)
                 .add(EntityAttributes.FOLLOW_RANGE, 64.0D)
                 .add(EntityAttributes.STEP_HEIGHT, 1.2D);
@@ -441,7 +441,12 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
 
                 for (int row = 0; row < 3; row++) {
                     BlockPos placePos = basePos.up(row);
-                    if (world.isChunkLoaded(placePos) && world.getBlockState(placePos).isAir()) {
+                    if (world.isChunkLoaded(placePos)
+                            && world.getBlockState(placePos).isAir()
+                            && !pruebano1.modid.world.DrafteaCasinoManager.isProtectedBlock(world, placePos)
+                            && !pruebano1.modid.world.PalacioNacionalStructure.isPosInPalacioNacional(world, placePos)
+                            && !pruebano1.modid.world.CisternaStructure.isPosInCisterna(world, placePos)
+                            && !pruebano1.modid.compat.WaystonesIntegration.isUnbreakableWaystone(world, placePos)) {
                         BlockState wallState;
                         if (row == 2) {
                             wallState = Blocks.IRON_BARS.getDefaultState();
@@ -836,6 +841,9 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
 
             this.dropStack(serverWorld, new ItemStack(ModItem.SCARLET_INGOT, 4 + this.random.nextInt(4) + 2 * this.scaledExtraPlayers));
             this.dropStack(serverWorld, new ItemStack(ModItem.TONY_COIN, 6 + this.random.nextInt(5) + 4 * this.scaledExtraPlayers));
+            this.dropStack(serverWorld, new ItemStack(ModItem.DOLAR_ESTADOUNIDENSE, 12 + this.random.nextInt(7) + 4 * this.scaledExtraPlayers));
+            this.dropStack(serverWorld, new ItemStack(ModItem.BOLIVAR_VENEZOLANO, 10 + this.random.nextInt(7) + 3 * this.scaledExtraPlayers));
+            this.dropStack(serverWorld, new ItemStack(ModItem.HAMBURGUESA, 3 + this.random.nextInt(3) + this.scaledExtraPlayers));
         }
         this.bossBar.clearPlayers();
         super.onDeath(damageSource);
@@ -843,7 +851,7 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
 
     @Override
     public void remove(RemovalReason reason) {
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (reason.shouldDestroy() && this.getWorld() instanceof ServerWorld serverWorld) {
             clearTemporaryWallBlocks(serverWorld);
         }
         this.bossBar.clearPlayers();
@@ -898,6 +906,11 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
     @Override
     public boolean cannotDespawn() {
         return true;
+    }
+
+    @Override
+    protected boolean isDisallowedInPeaceful() {
+        return false;
     }
 
     @Override

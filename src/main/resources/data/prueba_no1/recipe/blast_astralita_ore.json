@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": "prueba_no1:astralita_ore",
+  "result": {
+    "id": "prueba_no1:raw_astralita"
+  },
+  "experience": 2.5,
+  "cookingtime": 100
+}

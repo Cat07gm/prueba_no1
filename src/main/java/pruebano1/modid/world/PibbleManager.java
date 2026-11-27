@@ -28,6 +28,7 @@ import pruebano1.modid.network.PibbleOpenMenuPayload;
 
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Coordina al único Pibble guía del mundo: aparición inicial en la azotea del Lobby,
@@ -36,6 +37,7 @@ import java.util.UUID;
  */
 public final class PibbleManager {
 
+    private static final Set<PibbleEntity> LOADED_PIBBLES = ConcurrentHashMap.newKeySet();
     private static int tickCounter = 0;
 
     @Nullable
@@ -134,11 +136,12 @@ public final class PibbleManager {
         if (activeGuide != null) {
             releasePendingForcedChunk();
             // Eliminar duplicados accidentales marcados como guía si alguno coexistiera
-            for (ServerWorld world : server.getWorlds()) {
-                for (PibbleEntity other : world.getEntitiesByType(
-                        ModEntities.PIBBLE,
-                        e -> e.isUniqueWorldGuide() && !e.getUuid().equals(trackedUuid)
-                )) {
+            for (PibbleEntity other : LOADED_PIBBLES) {
+                if (!other.isRemoved()
+                        && other.getWorld() instanceof ServerWorld otherWorld
+                        && otherWorld.getServer() == server
+                        && other.isUniqueWorldGuide()
+                        && !other.getUuid().equals(trackedUuid)) {
                     other.discard();
                 }
             }
@@ -205,8 +208,21 @@ public final class PibbleManager {
         }
     }
 
+    public static void onEntityLoaded(Entity entity) {
+        if (entity instanceof PibbleEntity pibble) {
+            LOADED_PIBBLES.add(pibble);
+        }
+    }
+
+    public static void onEntityUnloaded(Entity entity) {
+        if (entity instanceof PibbleEntity pibble) {
+            LOADED_PIBBLES.remove(pibble);
+        }
+    }
+
     public static void clearServerCaches() {
         tickCounter = 0;
+        LOADED_PIBBLES.clear();
         releasePendingForcedChunk();
     }
 
@@ -384,6 +400,15 @@ public final class PibbleManager {
     private static PibbleEntity findLoadedGuide(MinecraftServer server, @Nullable UUID uuid) {
         if (uuid == null) {
             return null;
+        }
+        for (PibbleEntity pibble : LOADED_PIBBLES) {
+            if (pibble.isAlive()
+                    && !pibble.isRemoved()
+                    && pibble.getWorld() instanceof ServerWorld sw
+                    && sw.getServer() == server
+                    && uuid.equals(pibble.getUuid())) {
+                return pibble;
+            }
         }
         for (ServerWorld world : server.getWorlds()) {
             Entity entity = world.getEntity(uuid);

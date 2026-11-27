@@ -46,6 +46,17 @@ public class LobbyTowerWorldState extends PersistentState {
     private int pibbleChunkZ;
     @Nullable
     private UUID pibbleFollowingUuid;
+
+    private boolean valiiSpawned;
+    private boolean valiiPendingRespawn;
+    @Nullable
+    private UUID valiiUuid;
+    private String valiiDim = "minecraft:overworld";
+    private int valiiChunkX;
+    private int valiiChunkZ;
+    @Nullable
+    private UUID valiiFollowingUuid;
+
     private final Set<UUID> introReadPlayers = new HashSet<>();
 
     public static LobbyTowerWorldState get(ServerWorld overworld) {
@@ -79,6 +90,19 @@ public class LobbyTowerWorldState extends PersistentState {
         if (nbt.containsUuid("PibbleFollowingUuid")) {
             state.pibbleFollowingUuid = nbt.getUuid("PibbleFollowingUuid");
         }
+        state.valiiSpawned = nbt.getBoolean("ValiiSpawned");
+        state.valiiPendingRespawn = nbt.getBoolean("ValiiPendingRespawn");
+        if (nbt.containsUuid("ValiiUuid")) {
+            state.valiiUuid = nbt.getUuid("ValiiUuid");
+        }
+        if (nbt.contains("ValiiDim", NbtElement.STRING_TYPE)) {
+            state.valiiDim = nbt.getString("ValiiDim");
+        }
+        state.valiiChunkX = nbt.getInt("ValiiChunkX");
+        state.valiiChunkZ = nbt.getInt("ValiiChunkZ");
+        if (nbt.containsUuid("ValiiFollowingUuid")) {
+            state.valiiFollowingUuid = nbt.getUuid("ValiiFollowingUuid");
+        }
         if (nbt.contains("IntroReadPlayers", NbtElement.LIST_TYPE)) {
             NbtList list = nbt.getList("IntroReadPlayers", NbtElement.STRING_TYPE);
             for (int i = 0; i < list.size(); i++) {
@@ -111,6 +135,17 @@ public class LobbyTowerWorldState extends PersistentState {
         nbt.putInt("PibbleChunkZ", pibbleChunkZ);
         if (pibbleFollowingUuid != null) {
             nbt.putUuid("PibbleFollowingUuid", pibbleFollowingUuid);
+        }
+        nbt.putBoolean("ValiiSpawned", valiiSpawned);
+        nbt.putBoolean("ValiiPendingRespawn", valiiPendingRespawn);
+        if (valiiUuid != null) {
+            nbt.putUuid("ValiiUuid", valiiUuid);
+        }
+        nbt.putString("ValiiDim", valiiDim != null ? valiiDim : "minecraft:overworld");
+        nbt.putInt("ValiiChunkX", valiiChunkX);
+        nbt.putInt("ValiiChunkZ", valiiChunkZ);
+        if (valiiFollowingUuid != null) {
+            nbt.putUuid("ValiiFollowingUuid", valiiFollowingUuid);
         }
         NbtList list = new NbtList();
         for (UUID id : introReadPlayers) {
@@ -229,5 +264,58 @@ public class LobbyTowerWorldState extends PersistentState {
         if (introReadPlayers.add(playerUuid)) {
             this.markDirty();
         }
+    }
+
+    public boolean isValiiSpawned() {
+        return valiiSpawned;
+    }
+
+    public boolean isValiiPendingRespawn() {
+        return valiiPendingRespawn;
+    }
+
+    @Nullable
+    public UUID getValiiUuid() {
+        return valiiUuid;
+    }
+
+    public String getValiiDim() {
+        return valiiDim;
+    }
+
+    public int getValiiChunkX() {
+        return valiiChunkX;
+    }
+
+    public int getValiiChunkZ() {
+        return valiiChunkZ;
+    }
+
+    @Nullable
+    public UUID getValiiFollowingUuid() {
+        return valiiFollowingUuid;
+    }
+
+    public void setValiiLocation(UUID uuid, String dim, int chunkX, int chunkZ) {
+        this.valiiSpawned = true;
+        this.valiiPendingRespawn = false;
+        this.valiiUuid = uuid;
+        this.valiiDim = dim;
+        this.valiiChunkX = chunkX;
+        this.valiiChunkZ = chunkZ;
+        this.markDirty();
+    }
+
+    public void setValiiFollowingUuid(@Nullable UUID uuid) {
+        this.valiiFollowingUuid = uuid;
+        this.markDirty();
+    }
+
+    public void markValiiDeadForRespawn() {
+        this.valiiSpawned = false;
+        this.valiiPendingRespawn = true;
+        this.valiiUuid = null;
+        this.valiiFollowingUuid = null;
+        this.markDirty();
     }
 }

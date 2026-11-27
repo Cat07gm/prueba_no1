@@ -140,6 +140,19 @@ public class CasaJoseTorresPiece extends StructurePiece {
             Random random,
             boolean useTreeBlockerPlaceholder
     ) {
+        generateChunkForHouse(world, chunkBox, centerX, baseY, centerZ, random, useTreeBlockerPlaceholder, true);
+    }
+
+    private static void generateChunkForHouse(
+            StructureWorldAccess world,
+            BlockBox chunkBox,
+            int centerX,
+            int baseY,
+            int centerZ,
+            Random random,
+            boolean useTreeBlockerPlaceholder,
+            boolean applyTreesAndEdits
+    ) {
         // 1. Nivelación de los 420x420 bloques y transición suave sin cortes bruscos con el terreno exterior
         prepareEstateTerrainAndBlending(world, chunkBox, centerX, baseY, centerZ, useTreeBlockerPlaceholder);
 
@@ -159,12 +172,16 @@ public class CasaJoseTorresPiece extends StructurePiece {
         buildMansionInteriorDetails(world, chunkBox, centerX, baseY, centerZ, random);
 
         // 7. Pinos gigantes del patio trasero (Foto 2) y cipreses esbeltos frontales (Foto 1)
-        buildEstateTrees(world, chunkBox, centerX, baseY, centerZ);
+        if (applyTreesAndEdits) {
+            buildEstateTrees(world, chunkBox, centerX, baseY, centerZ);
+        }
 
         // 8. Habitantes iniciales de La Casa de José Torres y cambios personalizados guardados
         if (!useTreeBlockerPlaceholder) {
             spawnEstateInhabitants(world, chunkBox, centerX, baseY, centerZ, random);
-            CasaJoseTorresCustomEdits.applyCustomChunkIfPresent(world, chunkBox, centerX, baseY, centerZ);
+            if (applyTreesAndEdits) {
+                CasaJoseTorresCustomEdits.applyCustomChunkIfPresent(world, chunkBox, centerX, baseY, centerZ);
+            }
         }
     }
 
@@ -194,6 +211,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
                 anchor.baseY(),
                 anchor.centerZ(),
                 world.getRandom(),
+                false,
                 false
         );
         postCleanJoseTorresChunk(world, chunkBox, anchor.centerX(), anchor.baseY(), anchor.centerZ());
@@ -2776,6 +2794,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
         // Fase 2: Limpiar hojas flotantes y troncos huérfanos en la corona de transición exterior
         cachedChunkX = Integer.MIN_VALUE;
         cachedChunkZ = Integer.MIN_VALUE;
+        it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<OuterTrunkInfo> outerTrunkCache = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
         for (int wx = minX; wx <= maxX; wx++) {
             int dx = wx - centerX;
             boolean insideCoreX = wx >= chunkBox.getMinX() && wx <= chunkBox.getMaxX();
@@ -2807,7 +2826,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
                     }
                     boolean isNonPersistentLeaf = st.isIn(BlockTags.LEAVES) && !isPersistentLeaf(st);
                     if ((st.isIn(BlockTags.LOGS) || isNonPersistentLeaf)
-                            && !hasValidOuterTreeSupport(world, wx, y, wz, centerX, baseY, centerZ)) {
+                            && !hasValidOuterTreeSupport(world, wx, y, wz, centerX, baseY, centerZ, outerTrunkCache)) {
                         world.setBlockState(pos, air, CLEAR_FLAGS);
                     }
                 }
@@ -2858,6 +2877,10 @@ public class CasaJoseTorresPiece extends StructurePiece {
         }
     }
 
+    private record OuterTrunkInfo(int rootY, int topTrunkY, int[] xs, int[] zs) {
+        private static final OuterTrunkInfo INVALID = new OuterTrunkInfo(0, -1, new int[0], new int[0]);
+    }
+
     private static boolean hasValidOuterTreeSupport(
             StructureWorldAccess world,
             int wx,
@@ -2865,11 +2888,13 @@ public class CasaJoseTorresPiece extends StructurePiece {
             int wz,
             int centerX,
             int baseY,
-            int centerZ
+            int centerZ,
+            it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<OuterTrunkInfo> outerTrunkCache
     ) {
         int bottomY = Math.max(world.getBottomY() + 1, Math.min(baseY - 32, 56));
         int topLimit = Math.min(world.getTopYInclusive(), Math.max(baseY + 72, y + 32));
         BlockPos.Mutable scan = new BlockPos.Mutable();
+        boolean cacheableHeight = y <= baseY + 40 && outerTrunkCache != null;
 
         for (int ox = -6; ox <= 6; ox++) {
             int tx = wx + ox;
@@ -2881,6 +2906,27 @@ public class CasaJoseTorresPiece extends StructurePiece {
                     continue;
                 }
                 if (!world.isChunkLoaded(tx >> 4, tz >> 4)) {
+                    continue;
+                }
+
+                if (cacheableHeight) {
+                    long colKey = (((long) tx) << 32) | (tz & 0xFFFFFFFFL);
+                    OuterTrunkInfo cached = outerTrunkCache.get(colKey);
+                    if (cached == null) {
+                        cached = resolveOuterTrunkInfo(world, scan, tx, tz, bottomY, baseY, topLimit);
+                        outerTrunkCache.put(colKey, cached);
+                    }
+                    if (cached != OuterTrunkInfo.INVALID && cached.rootY <= y + 2 && cached.topTrunkY >= y - 4) {
+                        int startCy = Math.max(cached.rootY, y - 4);
+                        int endCy = Math.min(cached.topTrunkY, y + 2);
+                        for (int cy = startCy; cy <= endCy; cy++) {
+                            int idx = cy - cached.rootY;
+                            int lx = cached.xs[idx];
+                            if (lx != Integer.MIN_VALUE && Math.abs(wx - lx) <= 6 && Math.abs(wz - cached.zs[idx]) <= 6) {
+                                return true;
+                            }
+                        }
+                    }
                     continue;
                 }
 
@@ -2956,6 +3002,86 @@ public class CasaJoseTorresPiece extends StructurePiece {
             }
         }
         return false;
+    }
+
+    private static OuterTrunkInfo resolveOuterTrunkInfo(
+            StructureWorldAccess world,
+            BlockPos.Mutable scan,
+            int tx,
+            int tz,
+            int bottomY,
+            int baseY,
+            int topLimit
+    ) {
+        int tGroundY = findSolidGroundTopY(world, scan, tx, tz, bottomY, Math.min(topLimit, baseY + 48));
+        if (tGroundY == Integer.MIN_VALUE) {
+            return OuterTrunkInfo.INVALID;
+        }
+        int rootY = -1;
+        for (int ry = tGroundY + 1; ry <= Math.min(topLimit, tGroundY + 3); ry++) {
+            if (world.getBlockState(scan.set(tx, ry, tz)).isIn(BlockTags.LOGS)) {
+                rootY = ry;
+                break;
+            }
+        }
+        if (rootY < 0) {
+            return OuterTrunkInfo.INVALID;
+        }
+        int maxLen = Math.max(1, topLimit - rootY + 1);
+        int[] xs = new int[maxLen];
+        int[] zs = new int[maxLen];
+        java.util.Arrays.fill(xs, Integer.MIN_VALUE);
+        xs[0] = tx;
+        zs[0] = tz;
+
+        int curX = tx;
+        int curZ = tz;
+        int topTrunkY = rootY;
+        int gap = 0;
+        for (int cy = rootY + 1; cy <= topLimit; cy++) {
+            int foundX = Integer.MIN_VALUE;
+            int foundZ = Integer.MIN_VALUE;
+            if (world.getBlockState(scan.set(curX, cy, curZ)).isIn(BlockTags.LOGS)) {
+                foundX = curX;
+                foundZ = curZ;
+            } else {
+                outerBranch:
+                for (int bx = -1; bx <= 1; bx++) {
+                    for (int bz = -1; bz <= 1; bz++) {
+                        if (bx == 0 && bz == 0) {
+                            continue;
+                        }
+                        int nx = curX + bx;
+                        int nz = curZ + bz;
+                        if (Math.abs(nx - tx) <= 3 && Math.abs(nz - tz) <= 3
+                                && world.isChunkLoaded(nx >> 4, nz >> 4)
+                                && world.getBlockState(scan.set(nx, cy, nz)).isIn(BlockTags.LOGS)) {
+                            foundX = nx;
+                            foundZ = nz;
+                            break outerBranch;
+                        }
+                    }
+                }
+            }
+
+            if (foundX != Integer.MIN_VALUE) {
+                curX = foundX;
+                curZ = foundZ;
+                topTrunkY = cy;
+                gap = 0;
+                xs[cy - rootY] = curX;
+                zs[cy - rootY] = curZ;
+            } else {
+                gap++;
+                if (gap > 1) {
+                    break;
+                }
+            }
+        }
+        if (!hasCrownLeaves(world, scan, curX, topTrunkY, curZ, topLimit)) {
+            return OuterTrunkInfo.INVALID;
+        }
+        return new OuterTrunkInfo(rootY, topTrunkY, xs, zs);
     }
 
     private static int findSolidGroundTopY(

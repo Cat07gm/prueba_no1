@@ -127,6 +127,7 @@ import pruebano1.modid.block.RuletaTodoONadaBlock;
 import pruebano1.modid.entity.PibbleEntity;
 import pruebano1.modid.entity.TonyCasinoNpcEntity;
 import pruebano1.modid.entity.TonyFase1Entity;
+import pruebano1.modid.entity.ValiiUwuEntity;
 
 import java.util.Set;
 import java.util.UUID;
@@ -145,13 +146,19 @@ public final class DrafteaCasinoProtection {
     private DrafteaCasinoProtection() {
     }
 
+    public static void clearServerCaches() {
+        PLAYERS_IN_CASINO.clear();
+        PLAYERS_IN_LOBBY.clear();
+        zoneCheckTimer = 0;
+    }
+
     public static void registerServer() {
         ServerWorldEvents.LOAD.register((server, world) -> DrafteaCasinoManager.onOverworldLoaded(world));
 
         ServerLifecycleEvents.SERVER_STARTED.register(DrafteaCasinoManager::ensurePlacedOnServerStart);
 
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
-            PLAYERS_IN_CASINO.clear();
+            clearServerCaches();
             DrafteaCasinoManager.clearServerCaches(server);
         });
 
@@ -159,9 +166,11 @@ public final class DrafteaCasinoProtection {
                 ServerPlayNetworking.send(handler.getPlayer(), DrafteaCasinoManager.getBoundsPayloadForServer(server))
         );
 
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
-                PLAYERS_IN_CASINO.remove(handler.getPlayer().getUuid())
-        );
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            UUID playerId = handler.getPlayer().getUuid();
+            PLAYERS_IN_CASINO.remove(playerId);
+            PLAYERS_IN_LOBBY.remove(playerId);
+        });
 
         // Proteger bloques del casino frente a jugadores sin creativo
         AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> {
@@ -302,6 +311,21 @@ public final class DrafteaCasinoProtection {
                                     return 1;
                                 })
                         )
+                        .then(CommandManager.literal("valii")
+                                .executes(context -> {
+                                    ServerWorld overworld = context.getSource().getServer().getOverworld();
+                                    if (!ValiiUwuManager.summonOrRecoverToLobby(overworld)) {
+                                        context.getSource().sendError(Text.literal("No hay torre del Lobby activa en este mundo. Usa /lobby generar primero."));
+                                        return 0;
+                                    }
+                                    context.getSource().sendFeedback(
+                                            () -> Text.literal("Valii Uwu regresó a su puesto en la azotea del Lobby.")
+                                                    .formatted(Formatting.LIGHT_PURPLE),
+                                            true
+                                    );
+                                    return 1;
+                                })
+                        )
                 )
         );
     }
@@ -381,7 +405,7 @@ public final class DrafteaCasinoProtection {
         if (player.isCreative() || entity instanceof PlayerEntity) {
             return false;
         }
-        if (entity instanceof PibbleEntity) {
+        if (entity instanceof PibbleEntity || entity instanceof ValiiUwuEntity) {
             return true;
         }
         boolean isProtectedEntity = entity instanceof ArmorStandEntity
@@ -405,7 +429,8 @@ public final class DrafteaCasinoProtection {
         if (player.getStackInHand(hand).isOf(pruebano1.modid.ModItem.LUPA)) {
             return false;
         }
-        if (entity instanceof PibbleEntity) {
+        if (entity instanceof PibbleEntity || entity instanceof ValiiUwuEntity
+                || entity instanceof pruebano1.modid.entity.LonTerryMaskShrineEntity) {
             return isEntityGriefItem(player.getStackInHand(hand));
         }
         if (!DrafteaCasinoManager.isProtectedBlock(world, entity.getBlockPos())) {

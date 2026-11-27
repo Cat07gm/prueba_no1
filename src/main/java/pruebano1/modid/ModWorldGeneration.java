@@ -2,11 +2,13 @@ package pruebano1.modid;
 
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.util.Identifier;
+import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.feature.PlacedFeature;
 import pruebano1.modid.entity.ModEntities;
@@ -26,6 +28,28 @@ public class ModWorldGeneration {
             Identifier.of(Prueba_no1.MOD_ID, "deepslate_scarlet_ore_placed")
     );
 
+    // Etapa IV (Salario Imperial): Jade Volcánico profundo (Y=-64 a Y=-12)
+    public static final RegistryKey<PlacedFeature> JADE_VOLCANICO_ORE_PLACED_KEY = RegistryKey.of(
+            RegistryKeys.PLACED_FEATURE,
+            Identifier.of(Prueba_no1.MOD_ID, "deepslate_jade_volcanico_ore_placed")
+    );
+
+    // Etapa V (Anorita): Geoda Sombría (incrustada en geodas) + veta profunda (Y=-64 a Y=-36)
+    public static final RegistryKey<PlacedFeature> ANORITA_GEODE_ORE_PLACED_KEY = RegistryKey.of(
+            RegistryKeys.PLACED_FEATURE,
+            Identifier.of(Prueba_no1.MOD_ID, "anorita_geode_ore_placed")
+    );
+    public static final RegistryKey<PlacedFeature> ANORITA_DEEP_ORE_PLACED_KEY = RegistryKey.of(
+            RegistryKeys.PLACED_FEATURE,
+            Identifier.of(Prueba_no1.MOD_ID, "anorita_deep_ore_placed")
+    );
+
+    // Etapa VI (Astralita Crómica): En el End (islas entre Y=12 y Y=76)
+    public static final RegistryKey<PlacedFeature> ASTRALITA_ORE_PLACED_KEY = RegistryKey.of(
+            RegistryKeys.PLACED_FEATURE,
+            Identifier.of(Prueba_no1.MOD_ID, "astralita_ore_placed")
+    );
+
     public static void generateModWorldGen() {
         Prueba_no1.LOGGER.info("Registrando generación de menas y estructuras en el mundo para " + Prueba_no1.MOD_ID);
 
@@ -39,6 +63,36 @@ public class ModWorldGeneration {
                 BiomeSelectors.foundInOverworld(),
                 GenerationStep.Feature.UNDERGROUND_ORES,
                 DEEPSLATE_SCARLET_ORE_PLACED_KEY
+        );
+
+        BiomeModifications.addFeature(
+                BiomeSelectors.foundInOverworld(),
+                GenerationStep.Feature.UNDERGROUND_ORES,
+                JADE_VOLCANICO_ORE_PLACED_KEY
+        );
+
+        BiomeModifications.addFeature(
+                BiomeSelectors.foundInOverworld(),
+                GenerationStep.Feature.UNDERGROUND_ORES,
+                ANORITA_GEODE_ORE_PLACED_KEY
+        );
+
+        BiomeModifications.addFeature(
+                BiomeSelectors.foundInOverworld(),
+                GenerationStep.Feature.UNDERGROUND_ORES,
+                ANORITA_DEEP_ORE_PLACED_KEY
+        );
+
+        BiomeModifications.addFeature(
+                BiomeSelectors.foundInTheEnd(),
+                GenerationStep.Feature.UNDERGROUND_ORES,
+                ASTRALITA_ORE_PLACED_KEY
+        );
+
+        BiomeModifications.addFeature(
+                BiomeSelectors.foundInTheEnd(),
+                GenerationStep.Feature.VEGETAL_DECORATION,
+                ModStructures.ASTRAL_CORAL_PLANT_PLACED_KEY
         );
 
         // Generador completo de los 520x520 bloques de la Isla Penstein
@@ -114,5 +168,25 @@ public class ModWorldGeneration {
         BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), SpawnGroup.MONSTER, ModEntities.TIA_KARI, 26, 1, 2);
         BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), SpawnGroup.MONSTER, ModEntities.CARLITA, 26, 1, 2);
         BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), SpawnGroup.MONSTER, ModEntities.GRUPO_FIRME, 25, 1, 2);
+
+        // Evento único (Día 80+): Creepers en todas las dimensiones (filtrados antes del Día 80 en DimensionalCreeperSpawnMixin)
+        BiomeModifications.addSpawn(
+                BiomeSelectors.includeByKey(BiomeKeys.WARPED_FOREST, BiomeKeys.CRIMSON_FOREST),
+                SpawnGroup.MONSTER, EntityType.CREEPER, 4, 1, 2
+        );
+        BiomeModifications.addSpawn(
+                BiomeSelectors.foundInTheNether().and(BiomeSelectors.excludeByKey(BiomeKeys.WARPED_FOREST, BiomeKeys.CRIMSON_FOREST)),
+                SpawnGroup.MONSTER, EntityType.CREEPER, 28, 1, 2
+        );
+        BiomeModifications.addSpawn(
+                BiomeSelectors.foundInTheEnd(),
+                SpawnGroup.MONSTER, EntityType.CREEPER, 3, 1, 2
+        );
+        BiomeModifications.addSpawn(
+                ctx -> !BiomeSelectors.foundInOverworld().test(ctx)
+                        && !BiomeSelectors.foundInTheNether().test(ctx)
+                        && !BiomeSelectors.foundInTheEnd().test(ctx),
+                SpawnGroup.MONSTER, EntityType.CREEPER, 20, 1, 2
+        );
     }
 }

@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_anorita_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "prueba_no1:anorita_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_nucleo_hidrostatico": {
+      "conditions": {
+        "items": [
+          {
+            "items": "prueba_no1:nucleo_hidrostatico"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "prueba_no1:anorita_trident"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_anorita_ingot",
+      "has_nucleo_hidrostatico"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "prueba_no1:anorita_trident"
+    ]
+  }
+}

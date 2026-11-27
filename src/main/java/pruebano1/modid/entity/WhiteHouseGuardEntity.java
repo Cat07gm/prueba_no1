@@ -20,6 +20,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import pruebano1.modid.ModItem;
 import pruebano1.modid.ModParticles;
 import pruebano1.modid.ModSounds;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -109,18 +110,20 @@ public class WhiteHouseGuardEntity extends HostileEntity implements GeoEntity {
         this.goalSelector.add(5, new LookAroundGoal(this));
 
         this.targetSelector.add(1, new RevengeGoal(this));
-        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true, BossScalingHelper::isValidCombatTarget));
     }
 
     @Override
     protected void mobTick(ServerWorld world) {
         super.mobTick(world);
 
-        boolean charlieCinematic = !world.getEntitiesByClass(
+        boolean charlieCinematic = ActiveBossTracker.hasServerBoss(
+                world,
                 CharlieKirkEntity.class,
-                this.getBoundingBox().expand(240.0D),
+                this.getBlockPos(),
+                240.0D,
                 CharlieKirkEntity::isInAnyCinematic
-        ).isEmpty();
+        );
         if (charlieCinematic) {
             this.getNavigation().stop();
             this.setVelocity(Vec3d.ZERO);
@@ -128,7 +131,10 @@ public class WhiteHouseGuardEntity extends HostileEntity implements GeoEntity {
         }
 
         LivingEntity target = this.getTarget();
-        if (target == null || !target.isAlive()) {
+        if (target == null || !BossScalingHelper.isValidCombatTarget(target, world)) {
+            if (target != null) {
+                this.setTarget(null);
+            }
             this.burstRemaining = 0;
             this.burstTickTimer = 0;
             if (this.attackCooldown > 0) {
@@ -294,6 +300,13 @@ public class WhiteHouseGuardEntity extends HostileEntity implements GeoEntity {
         }
         if (this.random.nextFloat() < 0.14F) {
             this.dropStack(world, new ItemStack(Items.GOLD_INGOT, 1));
+        }
+        this.dropStack(world, new ItemStack(ModItem.DOLAR_ESTADOUNIDENSE, 1 + this.random.nextInt(3)));
+        if (this.random.nextFloat() < 0.35F) {
+            this.dropStack(world, new ItemStack(ModItem.BOLIVAR_VENEZOLANO, 1 + this.random.nextInt(2)));
+        }
+        if (this.random.nextFloat() < 0.25F) {
+            this.dropStack(world, new ItemStack(ModItem.HAMBURGUESA, 1));
         }
     }
 

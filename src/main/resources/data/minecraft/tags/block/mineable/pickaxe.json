@@ -4,6 +4,15 @@
     "prueba_no1:scarlet_ore",
     "prueba_no1:deepslate_scarlet_ore",
     "prueba_no1:scarlet_block",
+    "prueba_no1:refined_scarlet_block",
+    "prueba_no1:jade_volcanico_ore",
+    "prueba_no1:deepslate_jade_volcanico_ore",
+    "prueba_no1:salario_imperial_block",
+    "prueba_no1:anorita_ore",
+    "prueba_no1:anorita_block",
+    "prueba_no1:fulgurite_block",
+    "prueba_no1:astralita_ore",
+    "prueba_no1:astralita_cromica_block",
     "prueba_no1:casino_light",
     "prueba_no1:draftea_light",
     "prueba_no1:casino_chair",
@@ -16,6 +25,10 @@
     "prueba_no1:neon_sign_cards",
     "prueba_no1:neon_sign_chip",
     "prueba_no1:neon_sign_dice",
-    "prueba_no1:neon_sign_777"
+    "prueba_no1:neon_sign_777",
+    "prueba_no1:podcast_microphone",
+    "prueba_no1:anti_glitch_block",
+    "prueba_no1:anti_error_core",
+    "prueba_no1:anti_corrupted_void"
   ]
 }

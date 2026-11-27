@@ -1,6 +1,11 @@
 {
   "replace": false,
   "values": [
-    "prueba_no1:scarlet_boots"
+    "prueba_no1:scarlet_boots",
+    "prueba_no1:jotwils_scarlet_boots",
+    "prueba_no1:refined_scarlet_boots",
+    "prueba_no1:salario_imperial_boots",
+    "prueba_no1:anorita_boots",
+    "prueba_no1:astralita_cromica_boots"
   ]
 }

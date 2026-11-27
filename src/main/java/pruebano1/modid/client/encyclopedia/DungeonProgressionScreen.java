@@ -235,7 +235,7 @@ public class DungeonProgressionScreen extends Screen {
                     false, null, 3, 54,
                     "La Cisterna",
                     "La Niña Futbolista (Superficie) + Debani",
-                    "Bosque cubierto de niebla eterna con una cancha central cuya compuerta azul oculta un enorme depósito en espiral inundado hacia el abismo.",
+                    "Bosque cubierto de niebla eterna con una cancha central cuya compuerta azul oculta un enorme depósito en espiral inundado en las profundidades.",
                     "Vence a La Niña Futbolista para obtener la Ubicación de Debani, abre la tapa azul, desciende la espiral submarina y úsala en Debani.",
                     "Ubicación de Debani",
                     () -> new ItemStack(ModItem.ABYSS_SCROLL),
@@ -247,18 +247,18 @@ public class DungeonProgressionScreen extends Screen {
             ),
             new ProgressionNode(
                     5, "VI",
-                    null,
+                    DungeonStage.ANTI_LON_TERRY,
                     null,
                     false, null, 4, 54,
-                    "???",
-                    "???",
-                    "Etapa reservada para el tramo final de futuras actualizaciones.",
-                    "Disponible más adelante conforme crezca la historia del mod.",
-                    "???",
-                    () -> ItemStack.EMPTY,
+                    "Anti-Lon Terry",
+                    "Anti-Lon Terry",
+                    "Etapa final marcada por anomalías digitales azul-morado. Cada múltiplo de 10 días libera una onda expansiva glitch desde el Spawn que corrompe brevemente todo a su paso y deja bloques decorativos picables en el códice.",
+                    "Supera La Cisterna para abrir el capítulo final en la Enciclopedia y prepárate cada 10 días ante el paso de las ondas de error.",
+                    "Anomalías cada 10 días",
+                    () -> new ItemStack(ModBlocks.ANTI_ERROR_CORE),
                     null,
                     14.0F, 40.0F, 1.0F, false,
-                    null,
+                    "anti_glitch_block",
                     NodeFrameKind.CHALLENGE,
                     405, 22
             ),
@@ -368,6 +368,10 @@ public class DungeonProgressionScreen extends Screen {
     private int selectedNodeIndex = 0;
     private int hoveredNodeIndex = -1;
     private final Map<EntityType<?>, LivingEntity> entityCache = new HashMap<>();
+    @Nullable
+    private net.minecraft.client.world.ClientWorld cachedEntityWorld = null;
+    private final Vector3f scratchPreviewTranslation = new Vector3f();
+    private final ItemStack headerSwordIcon = new ItemStack(ModItem.SCARLET_SWORD);
     private float previewYawDeg = 22.0F;
     private float previewPitchDeg = 8.0F;
     private boolean autoRotateBoss3D = true;
@@ -409,6 +413,8 @@ public class DungeonProgressionScreen extends Screen {
 
     @Override
     public void removed() {
+        this.entityCache.clear();
+        this.cachedEntityWorld = null;
         com.mojang.blaze3d.systems.RenderSystem.disableScissor();
         com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         super.removed();
@@ -555,7 +561,7 @@ public class DungeonProgressionScreen extends Screen {
     }
 
     private void renderTopHeader(DrawContext context, int mouseX, int mouseY) {
-        EncyclopediaTheme.drawScaledItem(context, new ItemStack(ModItem.SCARLET_SWORD), winX + 22, winY + 17.0F, 1.05F);
+        EncyclopediaTheme.drawScaledItem(context, this.headerSwordIcon, winX + 22, winY + 17.0F, 1.05F);
         Text title = Text.literal("PROGRESIÓN DE DUNGEONS");
         context.drawTextWithShadow(this.textRenderer, title, winX + 36, winY + 11, EncyclopediaTheme.GOLD_BRIGHT);
 
@@ -866,7 +872,7 @@ public class DungeonProgressionScreen extends Screen {
                         scL, scT, scR, scB,
                         nx + size / 2.0F, ny + size / 2.0F + 2.0F,
                         entityScale,
-                        new Vector3f(0.0F, node.entityOffsetY(), 0.0F),
+                        this.scratchPreviewTranslation.set(0.0F, node.entityOffsetY(), 0.0F),
                         22.0F, 8.0F,
                         entity,
                         spoilerSilhouette
@@ -962,7 +968,7 @@ public class DungeonProgressionScreen extends Screen {
                                 x + 3, clipT, x + w - 3, clipB,
                                 x + w / 2.0F, y + stageH / 2.0F + 4.0F,
                                 sc,
-                                new Vector3f(0.0F, node.entityOffsetY(), 0.0F),
+                                this.scratchPreviewTranslation.set(0.0F, node.entityOffsetY(), 0.0F),
                                 bossDiscovered ? previewYawDeg : 22.0F,
                                 bossDiscovered ? previewPitchDeg : 8.0F,
                                 entity,
@@ -1190,6 +1196,10 @@ public class DungeonProgressionScreen extends Screen {
     private LivingEntity getOrCreatePreviewEntity(EntityType<? extends LivingEntity> type) {
         if (client == null || client.world == null) {
             return null;
+        }
+        if (this.cachedEntityWorld != client.world) {
+            this.entityCache.clear();
+            this.cachedEntityWorld = client.world;
         }
         return entityCache.computeIfAbsent(type, t -> {
             Entity created = t.create(client.world, SpawnReason.LOAD);

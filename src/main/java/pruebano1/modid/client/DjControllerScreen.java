@@ -29,6 +29,9 @@ public class DjControllerScreen extends Screen {
     private static final int COLOR_PANEL = 0xEE0B0B0D;
     private static final int COLOR_BORDER = 0xFF9B5CFF;
     private static final int COLOR_HEADER = 0xFF2A1450;
+    private static final Text STATUS_OUTSIDE = Text.literal("Estás fuera del casino: aquí no se escucha").formatted(Formatting.RED);
+    private static final Text STATUS_PLAYING = Text.literal("Sonando en todo el casino").formatted(Formatting.GRAY);
+    private static final Text STATUS_SILENT = Text.literal("Sin música").formatted(Formatting.GRAY);
 
     private final BlockPos controllerPos;
     private final List<ButtonWidget> songButtons = new ArrayList<>();
@@ -36,6 +39,8 @@ public class DjControllerScreen extends Screen {
     private final List<Integer> songIndexes = new ArrayList<>();
     /** Página actual de canciones (-1 = elegir al abrir). */
     private int page = -1;
+    private int lastLabeledPlayingIndex = Integer.MIN_VALUE;
+    private Text formattedTitle;
     private Text pageLabel;
     private int pageLabelY;
     private VolumeSlider volumeSlider;
@@ -54,6 +59,10 @@ public class DjControllerScreen extends Screen {
     protected void init() {
         songButtons.clear();
         songIndexes.clear();
+        lastLabeledPlayingIndex = Integer.MIN_VALUE;
+        if (formattedTitle == null) {
+            formattedTitle = Text.literal("♫ ").append(this.title).append(" ♫").formatted(Formatting.WHITE);
+        }
         int songs = CasinoSongs.SONGS.size();
 
         // Cuántas canciones caben por página según el alto de la ventana (entre 3 y 8)
@@ -151,6 +160,10 @@ public class DjControllerScreen extends Screen {
 
     private void refreshSongLabels() {
         int playing = CasinoMusicClient.getSongIndex();
+        if (playing == lastLabeledPlayingIndex) {
+            return;
+        }
+        lastLabeledPlayingIndex = playing;
         for (int i = 0; i < songButtons.size(); i++) {
             int songIndex = songIndexes.get(i);
             String title = CasinoSongs.SONGS.get(songIndex).title();
@@ -203,7 +216,7 @@ public class DjControllerScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
         context.drawCenteredTextWithShadow(this.textRenderer,
-                Text.literal("♫ ").append(this.title).append(" ♫").formatted(Formatting.WHITE),
+                formattedTitle,
                 this.width / 2, panelTop + 9, 0xFFFFFF);
         if (pageLabel != null) {
             context.drawCenteredTextWithShadow(this.textRenderer, pageLabel, this.width / 2, pageLabelY, 0xAAAAAA);
@@ -211,11 +224,11 @@ public class DjControllerScreen extends Screen {
 
         Text status;
         if (!CasinoMusicClient.isLocalPlayerInsideCasino()) {
-            status = Text.literal("Estás fuera del casino: aquí no se escucha").formatted(Formatting.RED);
+            status = STATUS_OUTSIDE;
         } else if (CasinoSongs.isValid(CasinoMusicClient.getSongIndex())) {
-            status = Text.literal("Sonando en todo el casino").formatted(Formatting.GRAY);
+            status = STATUS_PLAYING;
         } else {
-            status = Text.literal("Sin música").formatted(Formatting.GRAY);
+            status = STATUS_SILENT;
         }
         context.drawCenteredTextWithShadow(this.textRenderer, status, this.width / 2, statusTextY, 0xAAAAAA);
     }

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "prueba_no1:astralita_cromica_upgrade_smithing_template",
+  "base": "prueba_no1:anorita_boots",
+  "addition": "prueba_no1:astralita_cromica_ingot",
+  "result": {
+    "id": "prueba_no1:astralita_cromica_boots"
+  }
+}

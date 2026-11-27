@@ -31,7 +31,7 @@ import pruebano1.modid.compat.WaystonesIntegration;
  * Generador de la 5.ª Gran Dungeon: "La Cisterna" (Etapa V).
  * - Superficie (240x240 bloques): Cancha de fútbol a mitad de escala rodeada por un bosque neblinoso denso
  *   con avisos de zona clausurada en troncos, suelo y carteles.
- * - Subsuelo (hasta Y = -54): Gigantesca cisterna cilíndrica azul con camino en espiral obligatorio,
+ * - Subsuelo (hasta Y = -58): Gigantesca cisterna cilíndrica azul con camino en espiral de niveles ampliados,
  *   cilindro invisible anti-atajo en el centro, mitad inferior inundada, bolsas de aire y burbujas en el fondo.
  */
 public class CisternaPiece extends StructurePiece {
@@ -43,14 +43,14 @@ public class CisternaPiece extends StructurePiece {
     public static final int TREE_CLEAR_RADIUS = ESTATE_RADIUS + 4;    // 108
     public static final int TREE_BLOCKER_RADIUS = ESTATE_RADIUS + 10; // 114
 
-    public static final int BOTTOM_Y = -54;
+    public static final int BOTTOM_Y = -58;
     public static final int CISTERN_INNER_RADIUS = 41;
     public static final int CISTERN_WALL_OUTER = 45;
     public static final double RAMP_INNER_RADIUS = 32.5D;
     public static final double RAMP_OUTER_RADIUS = 41.0D;
     public static final double BARRIER_INNER_RADIUS = 31.0D;
     public static final double BARRIER_OUTER_RADIUS = 32.4D;
-    public static final double SPIRAL_PITCH = 16.0D;
+    public static final double SPIRAL_PITCH = 11.0D;
     public static final int TOP_RAMP_OFFSET = 9;
 
     private static final int CLEAR_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS;
@@ -794,7 +794,7 @@ public class CisternaPiece extends StructurePiece {
 
         // Carteles de madera en el corredor Sur y entrada Norte de la cancha
         placeWarningSign(world, chunkBox, centerX - 4, baseY + 1, centerZ + 52, 14,
-                "ZONA CLAUSURADA", "CISTERNA PROHIBIDA", "NO BAJAR AL POZO", "PELIGRO ABISAL");
+                "ZONA CLAUSURADA", "CISTERNA PROHIBIDA", "NO BAJAR AL POZO", "PELIGRO EXTREMO");
         placeWarningSign(world, chunkBox, centerX + 4, baseY + 1, centerZ + 40, 2,
                 "AVISO OFICIAL", "ACCESO RESTRINGIDO", "NIEBLA PERMANENTE", "BAJO SU RIESGO");
         placeWarningSign(world, chunkBox, centerX - 4, baseY + 1, centerZ + 32, 15,
@@ -982,7 +982,7 @@ public class CisternaPiece extends StructurePiece {
                         }
                     }
 
-                    // D. Rampa en espiral ancha (32.5 <= R < 41.0, k = 0..11 para llegar al fondo sin importar baseY)
+                    // D. Rampa en espiral ancha (32.5 <= R < 41.0, k = 0..18 para llegar al fondo con mas vueltas/niveles)
                     if (dist >= RAMP_INNER_RADIUS && dist < RAMP_OUTER_RADIUS) {
                         double raw = Math.atan2(dz, dx) + (Math.PI / 2.0D);
                         if (raw < 0.0D) {
@@ -990,7 +990,7 @@ public class CisternaPiece extends StructurePiece {
                         }
                         double turnFrac = raw / (2.0D * Math.PI);
 
-                        for (int k = 0; k <= 11; k++) {
+                        for (int k = 0; k <= 18; k++) {
                             double exactY = topRampY - (k + turnFrac) * SPIRAL_PITCH;
                             int floorY = (int) Math.round(exactY);
                             if (floorY > topRampY || floorY < bottomRampY) {
@@ -1124,15 +1124,17 @@ public class CisternaPiece extends StructurePiece {
             setBlock(world, chunkBox, vx, BOTTOM_Y + 8, vz, seaLantern);
         }
 
-        // I. 4 Nichos laterales de bolsas de aire en la pared sumergida
-        int[] pocketAngles = {0, 90, 180, 270};
+        // I. 6 Nichos laterales de bolsas de aire en la pared sumergida para acompañar la espiral ampliada
+        int[] pocketAngles = {0, 90, 180, 270, 0, 180};
         int[] pocketHeights = {
-                Math.max(BOTTOM_Y + 2, waterSurfaceY - 12),
-                Math.max(BOTTOM_Y + 2, waterSurfaceY - 24),
-                Math.max(BOTTOM_Y + 2, waterSurfaceY - 36),
+                Math.max(BOTTOM_Y + 2, waterSurfaceY - 10),
+                Math.max(BOTTOM_Y + 2, waterSurfaceY - 20),
+                Math.max(BOTTOM_Y + 2, waterSurfaceY - 30),
+                Math.max(BOTTOM_Y + 2, waterSurfaceY - 40),
+                Math.max(BOTTOM_Y + 2, waterSurfaceY - 50),
                 BOTTOM_Y + 2
         };
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < pocketAngles.length; i++) {
             double rad = Math.toRadians(pocketAngles[i]);
             int dirX = (int) Math.round(Math.cos(rad));
             int dirZ = (int) Math.round(Math.sin(rad));
@@ -1142,7 +1144,7 @@ public class CisternaPiece extends StructurePiece {
             }
             int doorX = centerX + dirX * 41;
             int doorZ = centerZ + dirZ * 41;
-            Direction gateFacing = Direction.fromHorizontalQuarterTurns(i);
+            Direction gateFacing = Direction.fromHorizontalQuarterTurns(i % 4);
             setBlock(world, chunkBox, doorX, py, doorZ, openGate.with(FenceGateBlock.FACING, gateFacing));
             setBlock(world, chunkBox, doorX, py + 1, doorZ, openGate.with(FenceGateBlock.FACING, gateFacing));
             for (int depth = 1; depth <= 2; depth++) {

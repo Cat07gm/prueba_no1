@@ -95,6 +95,25 @@ public final class ActiveBossTracker {
         return null;
     }
 
+    public static boolean hasActiveBossNearClient(@Nullable World world, @Nullable Entity viewer, double maxDist) {
+        if (world == null || viewer == null || CLIENT_BOSSES.isEmpty()) {
+            return false;
+        }
+        double maxSq = maxDist * maxDist;
+        for (LivingEntity entry : CLIENT_BOSSES) {
+            if (entry.isRemoved() || !entry.isAlive() || entry.getWorld() != world) {
+                continue;
+            }
+            if (entry instanceof PiDidiEntity pi && !pi.isInCombat()) {
+                continue;
+            }
+            if (entry.squaredDistanceTo(viewer) <= maxSq) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static <T extends LivingEntity> boolean hasServerBoss(
             ServerWorld world,
             Class<T> type,
@@ -128,7 +147,8 @@ public final class ActiveBossTracker {
         return hasServerBoss(world, JefriPensteinEntity.class, playerPos, 80.0D, JefriPensteinEntity::isInAnyCinematic)
                 || hasServerBoss(world, JoseTorresEntity.class, playerPos, 80.0D, JoseTorresEntity::isInAnyCinematic)
                 || hasServerBoss(world, CharlieKirkEntity.class, playerPos, 240.0D, CharlieKirkEntity::isInAnyCinematic)
-                || hasServerBoss(world, DamaDelAbismoEntity.class, playerPos, 260.0D, DamaDelAbismoEntity::isInAnyCinematic);
+                || hasServerBoss(world, DamaDelAbismoEntity.class, playerPos, 260.0D, DamaDelAbismoEntity::isInAnyCinematic)
+                || hasServerBoss(world, AmloEntity.class, playerPos, 110.0D, AmloEntity::isInSpawnCinematic);
     }
 
     public static boolean isNearActiveBoss(ServerWorld world, BlockPos center, double radius) {

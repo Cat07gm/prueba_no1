@@ -136,11 +136,14 @@ public class ValentinaPrietaEntity extends HostileEntity implements GeoEntity {
             return;
         }
 
-        // Contador de tropiezos: cada 12 segundos (240 ticks) caminando se tropieza y pierde 0.5 corazones (1.0F)
+        // Contador de tropiezos: cada 12 segundos (240 ticks) caminando se tropieza y pierde 1 corazón (2.0F)
+        // Solo avanzar cuando haya combate activo o un jugador cerca para evitar explosiones e ítems en el suelo sin jugadores
         double horizontalSpeedSq = this.getVelocity().horizontalLengthSquared();
         boolean isMoving = horizontalSpeedSq > 0.0008D || this.getNavigation().isFollowingPath();
+        boolean playerNearbyOrTargeting = (this.getTarget() != null && this.getTarget().isAlive())
+                || world.isPlayerInRange(this.getX(), this.getY(), this.getZ(), 42.0D);
 
-        if (this.isAlive() && isMoving && !this.isTouchingWater()) {
+        if (this.isAlive() && isMoving && !this.isTouchingWater() && playerNearbyOrTargeting) {
             this.walkingTicks++;
             if (this.walkingTicks >= TRIP_INTERVAL_TICKS) {
                 this.walkingTicks = 0;

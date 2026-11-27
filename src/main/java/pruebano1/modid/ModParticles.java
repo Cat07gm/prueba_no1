@@ -32,6 +32,24 @@ public class ModParticles {
             FabricParticleTypes.simple(true)
     );
 
+    public static final SimpleParticleType VALII_PINK_PETAL = Registry.register(
+            Registries.PARTICLE_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "valii_pink_petal"),
+            FabricParticleTypes.simple(true)
+    );
+
+    public static final SimpleParticleType VALII_WHITE_FLOWER = Registry.register(
+            Registries.PARTICLE_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "valii_white_flower"),
+            FabricParticleTypes.simple(true)
+    );
+
+    public static final SimpleParticleType ASTRALITA_STAR = Registry.register(
+            Registries.PARTICLE_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "astralita_star"),
+            FabricParticleTypes.simple(true)
+    );
+
     public static void registerModParticles() {
         Prueba_no1.LOGGER.info("Registrando partículas personalizadas para " + Prueba_no1.MOD_ID);
     }

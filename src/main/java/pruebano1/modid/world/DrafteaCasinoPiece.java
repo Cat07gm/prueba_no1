@@ -126,7 +126,7 @@ public final class DrafteaCasinoPiece {
             return;
         }
 
-        int bottomY = Math.max(world.getBottomY() + 1, baseY - 14);
+        int bottomY = Math.max(world.getBottomY() + 1, baseY - 54);
         int topClearY = Math.min(world.getTopYInclusive(), baseY + 38);
         BlockPos.Mutable pos = new BlockPos.Mutable();
 
@@ -142,12 +142,14 @@ public final class DrafteaCasinoPiece {
                         && dz >= PLAZA_MIN_Z && dz <= PLAZA_MAX_Z;
 
                 if (insidePlaza) {
-                    // Cimiento firme hasta debajo del suelo natural para que ninguna esquina flote
-                    for (int y = bottomY; y < baseY; y++) {
+                    // Cimiento firme hacia abajo hasta tocar terreno natural sólido (cubre ríos/océanos sin huecos flotantes)
+                    for (int y = baseY - 1; y >= bottomY; y--) {
                         pos.set(wx, y, wz);
                         BlockState cur = world.getBlockState(pos);
                         if (y >= baseY - 2 || cur.isAir() || cur.isLiquid() || cur.isReplaceable()) {
                             world.setBlockState(pos, foundation, Block.NOTIFY_LISTENERS);
+                        } else {
+                            break;
                         }
                     }
 
@@ -178,12 +180,14 @@ public final class DrafteaCasinoPiece {
 
                 if (distOut <= 4) {
                     int stepY = baseY - distOut;
-                    // Solo rellena huecos: el terreno natural que ya existe no se toca
-                    for (int y = bottomY; y < stepY; y++) {
+                    // Rellena huecos hacia abajo hasta terreno natural sólido
+                    for (int y = stepY - 1; y >= bottomY; y--) {
                         pos.set(wx, y, wz);
                         BlockState cur = world.getBlockState(pos);
                         if (cur.isAir() || cur.isLiquid() || cur.isReplaceable()) {
                             world.setBlockState(pos, foundation, Block.NOTIFY_LISTENERS);
+                        } else {
+                            break;
                         }
                     }
 

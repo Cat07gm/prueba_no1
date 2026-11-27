@@ -37,7 +37,7 @@ import java.util.Set;
  */
 public final class CisternaHordeManager {
 
-    private static final int[] HORDE_COUNTS = {8, 11, 14, 18, 22, 26};
+    private static final int[] HORDE_COUNTS = {6, 7, 9, 11, 13, 15, 17, 19, 22};
     private static final Set<Integer> TRIGGERED_TIERS = new HashSet<>();
     private static int surfacePatrolTick = 0;
     private static int pitchRespawnTick = 0;
@@ -81,19 +81,16 @@ public final class CisternaHordeManager {
         if (!dungeonDone && !hasFinalBoss) {
             BlockPos bossPos = anchor.finalBossFloorPos();
             if (overworld.isChunkLoaded(bossPos.getX() >> 4, bossPos.getZ() >> 4)) {
-                Box bossCheck = new Box(bossPos).expand(70.0D, 40.0D, 70.0D);
-                if (overworld.getEntitiesByClass(DamaDelAbismoEntity.class, bossCheck, DamaDelAbismoEntity::isAlive).isEmpty()) {
-                    DamaDelAbismoEntity boss = ModEntities.DAMA_DEL_ABISMO.create(overworld, SpawnReason.STRUCTURE);
-                    if (boss != null) {
-                        boss.prepareDormantAtBottom(
-                                overworld,
-                                bossPos.getX() + 0.5D,
-                                bossPos.getY(),
-                                bossPos.getZ() + 0.5D,
-                                new BlockPos(anchor.centerX(), anchor.baseY(), anchor.centerZ())
-                        );
-                        overworld.spawnEntity(boss);
-                    }
+                DamaDelAbismoEntity boss = ModEntities.DAMA_DEL_ABISMO.create(overworld, SpawnReason.STRUCTURE);
+                if (boss != null) {
+                    boss.prepareDormantAtBottom(
+                            overworld,
+                            bossPos.getX() + 0.5D,
+                            bossPos.getY(),
+                            bossPos.getZ() + 0.5D,
+                            new BlockPos(anchor.centerX(), anchor.baseY(), anchor.centerZ())
+                    );
+                    overworld.spawnEntity(boss);
                 }
             }
         }
@@ -113,7 +110,7 @@ public final class CisternaHordeManager {
 
         int connectedPlayers = Math.max(1, server.getPlayerManager().getPlayerList().size());
 
-        // 3. Hordas progresivas al bajar por la espiral subterránea (6 niveles desde baseY-14 hasta BOTTOM_Y+14)
+        // 3. Hordas progresivas al bajar por la espiral subterránea (9 niveles desde baseY-14 hasta BOTTOM_Y+14)
         int topCheckY = anchor.baseY() - 14;
         int bottomCheckY = CisternaPiece.BOTTOM_Y + 14;
         int span = Math.max(24, topCheckY - bottomCheckY);
@@ -152,7 +149,7 @@ public final class CisternaHordeManager {
 
         int bestY = Integer.MIN_VALUE;
         double bestDiff = Double.MAX_VALUE;
-        for (int k = 0; k <= 11; k++) {
+        for (int k = 0; k <= 18; k++) {
             int candFloor = (int) Math.round(topRampY - (k + turnFrac) * CisternaPiece.SPIRAL_PITCH);
             if (candFloor <= topRampY && candFloor >= CisternaPiece.BOTTOM_Y + 1) {
                 double diff = Math.abs((candFloor + 1.0D) - refY);
@@ -173,7 +170,7 @@ public final class CisternaHordeManager {
             int connectedPlayers
     ) {
         int extraConnected = Math.max(0, connectedPlayers - 1);
-        int count = HORDE_COUNTS[tier] + extraConnected * (4 + tier);
+        int count = HORDE_COUNTS[tier] + extraConnected * (2 + tier / 2);
         Random rand = world.getRandom();
         double cx = anchor.centerX() + 0.5D;
         double cz = anchor.centerZ() + 0.5D;
@@ -184,7 +181,7 @@ public final class CisternaHordeManager {
                 SoundEvents.ENTITY_ELDER_GUARDIAN_AMBIENT, SoundCategory.HOSTILE, 1.4F, 0.72F);
         triggerPlayer.sendMessage(
                 Text.literal("[La Cisterna] ").formatted(Formatting.DARK_AQUA)
-                        .append(Text.literal("Oleada del nivel " + (tier + 1) + "/6 en la espiral")
+                        .append(Text.literal("Oleada del nivel " + (tier + 1) + "/" + HORDE_COUNTS.length + " en la espiral")
                                 .formatted(Formatting.RED)),
                 true
         );
@@ -216,13 +213,13 @@ public final class CisternaHordeManager {
             }
         }
 
-        // Aparición muy rara de Betito en niveles 3-4 (8%), garantizada en niveles finales (5-6)
+        // Aparición rara de Betito en niveles 3-4 (10%), garantizada desde el nivel 5 en adelante (tiers 4-8)
         int betitosDesired = 0;
-        if (tier >= 5) {
+        if (tier >= 6) {
             betitosDesired = 1 + (connectedPlayers >= 3 ? 1 : 0);
-        } else if (tier == 4) {
+        } else if (tier >= 4) {
             betitosDesired = (connectedPlayers >= 4) ? 2 : 1;
-        } else if (tier >= 2 && rand.nextInt(100) < 8) {
+        } else if (tier >= 2 && rand.nextInt(100) < 10) {
             betitosDesired = 1;
         }
 

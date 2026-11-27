@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "FFF",
+    "F F",
+    "FDF"
+  ],
+  "key": {
+    "F": "prueba_no1:fire_ball",
+    "D": "prueba_no1:heat_diamond"
+  },
+  "result": {
+    "id": "prueba_no1:heat_bracelet",
+    "count": 1
+  }
+}

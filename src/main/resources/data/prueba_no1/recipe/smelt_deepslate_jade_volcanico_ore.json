@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "prueba_no1:deepslate_jade_volcanico_ore",
+  "result": {
+    "id": "prueba_no1:jade_volcanico"
+  },
+  "experience": 1.5,
+  "cookingtime": 200
+}

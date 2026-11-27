@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "prueba_no1:anorita"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "prueba_no1:anorita"
+      }
+    ]
+  }
+}

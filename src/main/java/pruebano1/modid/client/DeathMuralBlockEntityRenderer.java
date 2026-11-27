@@ -116,17 +116,24 @@ public class DeathMuralBlockEntityRenderer implements BlockEntityRenderer<DeathM
         fillFrontQuad(vc, entry, fullBright, -0.84F, 1.76F, 0.84F, 1.772F, 0.138F,
                 POSTER_U0, POSTER_V0, POSTER_U1, POSTER_V1, 181, 147, 102);
 
+        List<String> lines = entity.getTopLines();
+        List<Integer> counts = entity.getTopCounts();
+        int maxRows = Math.min(5, lines.size());
+        // Emitir todas las líneas separadoras antes de dibujar texto para no invalidar vc al cambiar de RenderLayer
+        for (int i = 0; i + 1 < maxRows; i++) {
+            float rowTop = 3.16F - i * 0.255F;
+            fillFrontQuad(vc, entry, fullBright, -0.82F, rowTop - 0.175F, 0.82F, rowTop - 0.167F, 0.138F,
+                    POSTER_U0, POSTER_V0, POSTER_U1, POSTER_V1, 214, 194, 158);
+        }
+
         // 5. Textos limpios en tinta sobre el pergamino (sin tarjetas ni causas bajo el nombre)
         drawPosterTextCentered(matrices, vertexConsumers, "Papeados", 0.0F, 3.52F, 0.144F,
                 0.0155F, EncyclopediaTheme.INK_TITLE);
 
-        List<String> lines = entity.getTopLines();
-        List<Integer> counts = entity.getTopCounts();
         if (lines.isEmpty()) {
             drawPosterTextCentered(matrices, vertexConsumers, "Sin registros todavía", 0.0F, 2.75F, 0.144F,
                     0.0110F, EncyclopediaTheme.INK_MUTED);
         } else {
-            int maxRows = Math.min(5, lines.size());
             for (int i = 0; i < maxRows; i++) {
                 float rowTop = 3.16F - i * 0.255F;
                 int count = i < counts.size() ? counts.get(i) : 0;
@@ -138,11 +145,6 @@ public class DeathMuralBlockEntityRenderer implements BlockEntityRenderer<DeathM
                         0.0118F, rowColor);
                 drawPosterTextRight(matrices, vertexConsumers, String.valueOf(count), 0.82F, rowTop, 0.144F,
                         0.0118F, countColor);
-
-                if (i + 1 < maxRows) {
-                    fillFrontQuad(vc, entry, fullBright, -0.82F, rowTop - 0.175F, 0.82F, rowTop - 0.167F, 0.138F,
-                            POSTER_U0, POSTER_V0, POSTER_U1, POSTER_V1, 214, 194, 158);
-                }
             }
         }
 

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "GGG",
+    "#C#",
+    "#R#"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "#": "prueba_no1:scarlet_ingot",
+    "C": "prueba_no1:terry_backpack_purple",
+    "R": "minecraft:red_wool"
+  },
+  "result": {
+    "id": "prueba_no1:terry_backpack_gold",
+    "count": 1
+  }
+}

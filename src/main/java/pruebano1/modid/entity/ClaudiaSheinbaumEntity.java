@@ -171,10 +171,10 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
 
     public static DefaultAttributeContainer.Builder createClaudiaAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.MAX_HEALTH, 2400.0D)
+                .add(EntityAttributes.MAX_HEALTH, 1200.0D)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.30D)
                 .add(EntityAttributes.ATTACK_DAMAGE, 0.0D)
-                .add(EntityAttributes.ARMOR, 15.0D)
+                .add(EntityAttributes.ARMOR, 11.0D)
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, 0.95D)
                 .add(EntityAttributes.FOLLOW_RANGE, 76.0D)
                 .add(EntityAttributes.STEP_HEIGHT, 1.2D);
@@ -341,12 +341,6 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
         this.levitatedPlayerUuids.clear();
     }
 
-    private void broadcastAttackBanner(ServerWorld world, String label, Formatting color) {
-        for (ServerPlayerEntity p : collectFightPlayers(world, 110.0D)) {
-            p.sendMessage(Text.literal(label).formatted(color), true);
-        }
-    }
-
     // -------------------------------------------------------------------------
     // ATAQUE ESPECIAL 1: "No voy a responder eso"
     // -------------------------------------------------------------------------
@@ -363,7 +357,6 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
         this.dataTracker.set(SHOWING_HAND_CARPETA, false);
         this.triggerAnim("actionController", "no_responder_point");
 
-        broadcastAttackBanner(world, "No voy a responder eso", Formatting.RED);
         world.playSound(null, this.getX(), this.getY(), this.getZ(),
                 SoundEvents.ENTITY_EVOKER_PREPARE_ATTACK, SoundCategory.HOSTILE, 1.35F, 1.05F);
     }
@@ -467,7 +460,6 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
         this.dataTracker.set(SHOWING_HAND_CARPETA, false);
         this.triggerAnim("actionController", "estamos_hablando_futbol");
 
-        broadcastAttackBanner(world, "Estamos hablando de Futbol", Formatting.GREEN);
         world.playSound(null, this.getX(), this.getY(), this.getZ(),
                 SoundEvents.ENTITY_EVOKER_CAST_SPELL, SoundCategory.HOSTILE, 1.35F, 1.1F);
     }
@@ -482,7 +474,6 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
 
         if (ticks == FUTBOL_CARPETA_APPEAR_TICK) {
             this.dataTracker.set(SHOWING_GIANT_CARPETA, true);
-            broadcastAttackBanner(world, "Carpeta de Investigación", Formatting.GOLD);
             world.playSound(null, this.getX(), this.getY() + 1.5D, this.getZ(),
                     SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.HOSTILE, 1.4F, 1.15F);
         }
@@ -564,7 +555,6 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
         this.dataTracker.set(SHOWING_HAND_CARPETA, true);
         this.triggerAnim("actionController", "abrir_carpeta_levitar");
 
-        broadcastAttackBanner(world, "Voy abrir una carpeta de investigacion", Formatting.DARK_PURPLE);
         world.playSound(null, this.getX(), this.getY() + 1.2D, this.getZ(),
                 SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.HOSTILE, 1.5F, 0.85F);
     }
@@ -628,12 +618,13 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
                 this.getBoundingBox().expand(120.0D),
                 m -> m.isAlive() && m.getCommandTags().contains(CLAUDIA_SUMMON_TAG)
         ).size();
-        int maxTotalSummons = Math.max(12, activePlayers.size() * 12);
+        int perPlayerCount = 3 + Math.min(3, this.scaledExtraPlayers);
+        int maxTotalSummons = Math.max(6, activePlayers.size() * (perPlayerCount * 2));
         int remainingBudget = Math.max(0, maxTotalSummons - existingSummons);
 
         for (ServerPlayerEntity player : activePlayers) {
-            for (int i = 0; i < 6 && remainingBudget > 0; i++) {
-                double angle = i * (Math.PI * 2.0D / 6.0D) + this.random.nextDouble() * 0.35D;
+            for (int i = 0; i < perPlayerCount && remainingBudget > 0; i++) {
+                double angle = i * (Math.PI * 2.0D / perPlayerCount) + this.random.nextDouble() * 0.35D;
                 double dist = 4.0D + this.random.nextDouble() * 3.0D;
                 int sx = MathHelper.floor(player.getX() + Math.cos(angle) * dist);
                 int sz = MathHelper.floor(player.getZ() + Math.sin(angle) * dist);
@@ -648,19 +639,20 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    /**
-     * Hook modular para invocar a los mobs propios de la dungeon Palacio Nacional
-     * cuando se añadan sus entidades dedicadas; entretanto usa escoltas temporales con buffs.
-     */
     @Nullable
     private MobEntity spawnPalacioInvestigationMob(ServerWorld world, BlockPos spawnPos) {
-        HuskEntity escort = EntityType.HUSK.create(world, SpawnReason.MOB_SUMMONED);
+        int roll = this.random.nextInt(4);
+        EntityType<PalacioNacionalMobEntity> escortType = switch (roll) {
+            case 0 -> ModEntities.PALACIO_ABANDERADO;
+            case 1 -> ModEntities.PALACIO_SERVIDOR_NACION;
+            case 2 -> ModEntities.PALACIO_VOCERO_MANANERA;
+            default -> ModEntities.PALACIO_GRANADERO;
+        };
+        PalacioNacionalMobEntity escort = escortType.create(world, SpawnReason.MOB_SUMMONED);
         if (escort == null) {
             return null;
         }
-        escort.setBaby(false);
         escort.addCommandTag(CLAUDIA_SUMMON_TAG);
-        escort.setCustomName(Text.literal("Agente de Carpeta").formatted(Formatting.GOLD));
         escort.refreshPositionAndAngles(
                 spawnPos.getX() + 0.5D,
                 spawnPos.getY(),
@@ -669,10 +661,7 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
                 0.0F
         );
         escort.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 1200, 0, false, true, true));
-        escort.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 1200, 0, false, true, true));
         escort.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 1200, 0, false, true, true));
-        escort.equipStack(net.minecraft.entity.EquipmentSlot.OFFHAND, new ItemStack(ModItem.CHOCOLATE_DEL_BIENESTAR, 1 + this.random.nextInt(2)));
-        escort.setEquipmentDropChance(net.minecraft.entity.EquipmentSlot.OFFHAND, 0.45F);
         world.spawnEntity(escort);
 
         world.spawnParticles(GOLD_DUST, escort.getX(), escort.getBodyY(0.5D), escort.getZ(), 10, 0.35D, 0.45D, 0.35D, 0.03D);
@@ -763,6 +752,7 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
             int extra = this.scaledExtraPlayers;
             this.dropStack(serverWorld, new ItemStack(ModItem.LONTOTEM, 1));
             this.dropStack(serverWorld, new ItemStack(ModItem.SOCCER_BALL, 1));
+            this.dropStack(serverWorld, new ItemStack(ModItem.ANORITA_UPGRADE_SMITHING_TEMPLATE, 1 + extra));
             this.dropStack(serverWorld, new ItemStack(ModItem.REFINED_SCARLET_INGOT, 8 + this.random.nextInt(5) + 4 * extra));
             this.dropStack(serverWorld, new ItemStack(ModItem.SCARLET_INGOT, 10 + this.random.nextInt(5) + 4 * extra));
             this.dropStack(serverWorld, new ItemStack(ModItem.TONY_COIN, 16 + this.random.nextInt(9) + 8 * extra));
@@ -777,7 +767,7 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
 
     @Override
     public void remove(RemovalReason reason) {
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (reason.shouldDestroy() && this.getWorld() instanceof ServerWorld serverWorld) {
             discardSummonedInvestigationMobs(serverWorld);
         }
         this.bossBar.clearPlayers();
@@ -809,6 +799,11 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
     @Override
     public boolean cannotDespawn() {
         return true;
+    }
+
+    @Override
+    protected boolean isDisallowedInPeaceful() {
+        return false;
     }
 
     @Override

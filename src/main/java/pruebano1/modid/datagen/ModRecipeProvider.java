@@ -127,22 +127,23 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                         .criterion(hasItem(ModItem.SCARLET_INGOT), conditionsFromItem(ModItem.SCARLET_INGOT))
                         .offerTo(exporter);
 
-                // Scarty (Elytra de Escarlata: Membrana de Phantom + Lingote de Escarlata + Diamante)
+                // Scarty (Elytra de Escarlata: Elytra + Lingotes de Escarlata + Diamante + Membranas de Phantom)
                 createShaped(RecipeCategory.COMBAT, ModItem.SCARTY)
-                        .pattern("M#M")
                         .pattern("#D#")
+                        .pattern("#E#")
                         .pattern("M M")
                         .input('M', Items.PHANTOM_MEMBRANE)
                         .input('#', ModItem.SCARLET_INGOT)
                         .input('D', Items.DIAMOND)
+                        .input('E', Items.ELYTRA)
                         .criterion(hasItem(ModItem.SCARLET_INGOT), conditionsFromItem(ModItem.SCARLET_INGOT))
                         .offerTo(exporter);
 
                 // Brazalete de Escarlata (Versión 1: Lingote de Escarlata + Diamante)
                 createShaped(RecipeCategory.TOOLS, ModItem.SCARLET_BRACELET)
-                        .pattern(" # ")
+                        .pattern("###")
                         .pattern("# #")
-                        .pattern(" D ")
+                        .pattern("#D#")
                         .input('#', ModItem.SCARLET_INGOT)
                         .input('D', Items.DIAMOND)
                         .criterion(hasItem(ModItem.SCARLET_INGOT), conditionsFromItem(ModItem.SCARLET_INGOT))
@@ -157,6 +158,19 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                         .input('B', ModItem.SCARLET_BRACELET)
                         .criterion(hasItem(ModItem.SCARLET_BRACELET), conditionsFromItem(ModItem.SCARLET_BRACELET))
                         .offerTo(exporter);
+
+                // Brazalete de calor (Etapa 2: 6 FireBalls en herradura + 1 Diamante de calor)
+                createShaped(RecipeCategory.TOOLS, ModItem.HEAT_BRACELET)
+                        .pattern("FFF")
+                        .pattern("F F")
+                        .pattern("FDF")
+                        .input('F', ModItem.FIRE_BALL)
+                        .input('D', ModItem.HEAT_DIAMOND)
+                        .criterion(hasItem(ModItem.HEAT_DIAMOND), conditionsFromItem(ModItem.HEAT_DIAMOND))
+                        .offerTo(exporter, RegistryKey.of(RegistryKeys.RECIPE, Identifier.of(Prueba_no1.MOD_ID, "heat_bracelet")));
+
+                // Brazalete Refinado (Etapa 3: Herrería con Brazalete común + Escarlata Refinada)
+                offerRefinedScarletUpgrade(exporter, ModItem.SCARLET_BRACELET, RecipeCategory.TOOLS, ModItem.REFINED_SCARLET_BRACELET, "refined_scarlet_bracelet_smithing");
 
                 // =============================================================
                 // ESCARLATA REFINADA (Fusión, Compactación, Duplicado y Herrería)

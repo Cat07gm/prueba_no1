@@ -16,12 +16,13 @@ import pruebano1.modid.world.DrafteaCasinoManager;
 public final class WaystonesIntegration {
 
     public static final String MOD_ID = "waystones";
+    private static final boolean LOADED = FabricLoader.getInstance().isModLoaded(MOD_ID);
 
     private WaystonesIntegration() {
     }
 
     public static boolean isLoaded() {
-        return FabricLoader.getInstance().isModLoaded(MOD_ID);
+        return LOADED;
     }
 
     public static void registerIfLoaded() {

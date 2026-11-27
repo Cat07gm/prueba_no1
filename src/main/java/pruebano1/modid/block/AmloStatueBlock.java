@@ -19,20 +19,20 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import pruebano1.modid.ModItem;
+import pruebano1.modid.entity.ActiveBossTracker;
 import pruebano1.modid.entity.AmloEntity;
 import pruebano1.modid.entity.ModEntities;
 import pruebano1.modid.world.DungeonProgressionState;
 import pruebano1.modid.world.PalacioNacionalStructure;
 import pruebano1.modid.world.PalacioNacionalWorldState;
-
-import java.util.List;
 
 /**
  * Altar indestructible "Estatua de AMLO" ubicado en la explanada del Zócalo frente al Palacio Nacional.
@@ -80,26 +80,30 @@ public class AmloStatueBlock extends HorizontalFacingBlock {
             PalacioNacionalWorldState pState = overworld != null ? PalacioNacionalWorldState.get(overworld) : null;
             DungeonProgressionState prog = DungeonProgressionState.get(serverWorld.getServer());
             boolean defeatedBefore = prog != null && prog.isMiniBossDefeated("entity_amlo");
-            if (defeatedBefore && pState != null && !pState.isAmloSummoned()) {
-                pState.setAmloSummoned(true);
-            }
-            if (pState != null && pState.isAmloSummoned()) {
-                player.sendMessage(Text.literal("Ya lo invocaste"), true);
-                return ActionResult.SUCCESS;
-            }
-
-            List<AmloEntity> activeMiniBosses = serverWorld.getEntitiesByClass(
+            boolean amloAlive = ActiveBossTracker.hasServerBoss(
+                    serverWorld,
                     AmloEntity.class,
-                    new Box(pos).expand(220.0D),
+                    pos,
+                    220.0D,
                     AmloEntity::isAlive
             );
-            if (!activeMiniBosses.isEmpty()) {
+            if (amloAlive) {
                 player.sendMessage(
                         Text.literal("AMLO ya se encuentra combatiendo en el Zócalo")
                                 .formatted(Formatting.RED),
                         true
                 );
                 return ActionResult.SUCCESS;
+            }
+            if (defeatedBefore) {
+                if (pState != null && !pState.isAmloSummoned()) {
+                    pState.setAmloSummoned(true);
+                }
+                player.sendMessage(Text.literal("Ya lo invocaste"), true);
+                return ActionResult.SUCCESS;
+            }
+            if (pState != null && pState.isAmloSummoned()) {
+                pState.setAmloSummoned(false);
             }
 
             ItemStack main = player.getMainHandStack();
@@ -114,6 +118,11 @@ public class AmloStatueBlock extends HorizontalFacingBlock {
                                         .formatted(Formatting.YELLOW)),
                         true
                 );
+                return ActionResult.SUCCESS;
+            }
+
+            if (serverWorld.getDifficulty() == Difficulty.PEACEFUL) {
+                player.sendMessage(Text.literal("No se puede invocar a AMLO en modo Pacífico").formatted(Formatting.RED), true);
                 return ActionResult.SUCCESS;
             }
 
@@ -139,9 +148,9 @@ public class AmloStatueBlock extends HorizontalFacingBlock {
             }
 
             Direction facing = state.get(FACING);
-            BlockPos frontPos = pos.offset(facing, 2);
+            BlockPos frontPos = pos.offset(facing, 5);
             double spawnX = frontPos.getX() + 0.5D;
-            double spawnY = frontPos.getY();
+            double spawnY = findSurfaceY(serverWorld, frontPos, pos.getY());
             double spawnZ = frontPos.getZ() + 0.5D;
 
             AmloEntity boss = ModEntities.AMLO.create(serverWorld, SpawnReason.EVENT);
@@ -160,10 +169,10 @@ public class AmloStatueBlock extends HorizontalFacingBlock {
                 );
                 serverWorld.spawnParticles(
                         ParticleTypes.END_ROD,
-                        spawnX, spawnY + 1.2D, spawnZ,
-                        30, 0.7D, 0.9D, 0.7D, 0.08D
+                        spawnX, spawnY + 0.25D, spawnZ,
+                        14, 0.35D, 0.2D, 0.35D, 0.04D
                 );
-                world.playSound(null, pos, SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.HOSTILE, 1.4F, 1.1F);
+                world.playSound(null, pos, SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.BLOCKS, 1.2F, 1.0F);
 
                 Text encounterMsg = Text.literal(
                         player.getName().getString() + " colocó la Cabecita de algodón sobre la Estatua de AMLO y comenzó el combate en el Zócalo."
@@ -172,5 +181,17 @@ public class AmloStatueBlock extends HorizontalFacingBlock {
             }
         }
         return ActionResult.SUCCESS;
+    }
+
+    private static double findSurfaceY(ServerWorld world, BlockPos basePos, int fallbackY) {
+        for (int dy = 2; dy >= -2; dy--) {
+            BlockPos candidate = new BlockPos(basePos.getX(), fallbackY + dy, basePos.getZ());
+            if (world.isChunkLoaded(candidate)
+                    && world.getBlockState(candidate.down()).isSolidBlock(world, candidate.down())
+                    && world.getBlockState(candidate).getCollisionShape(world, candidate).isEmpty()) {
+                return candidate.getY();
+            }
+        }
+        return fallbackY;
     }
 }

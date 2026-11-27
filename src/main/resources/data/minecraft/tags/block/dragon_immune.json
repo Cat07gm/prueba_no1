@@ -1,6 +1,14 @@
 {
   "replace": false,
   "values": [
-    "prueba_no1:draftea"
+    "prueba_no1:draftea",
+    "prueba_no1:jefri_mailbox",
+    "prueba_no1:white_house_mailbox",
+    "prueba_no1:podcast_cassette",
+    "prueba_no1:ruleta_todo_o_nada",
+    "prueba_no1:death_mural",
+    "prueba_no1:cisterna_hatch",
+    "prueba_no1:amlo_statue",
+    "prueba_no1:casilla_electoral"
   ]
 }

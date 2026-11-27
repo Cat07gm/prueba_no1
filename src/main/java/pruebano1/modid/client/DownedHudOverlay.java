@@ -67,6 +67,11 @@ public final class DownedHudOverlay {
         clearHold(client);
     }
 
+    public static void reset() {
+        lastHeldTargetUuid = null;
+        holdSendCooldown = 0;
+    }
+
     private static void clearHold(@Nullable MinecraftClient client) {
         if (lastHeldTargetUuid != null && client != null && client.getNetworkHandler() != null) {
             ClientPlayNetworking.send(new ReviveHoldPayload(lastHeldTargetUuid, false));

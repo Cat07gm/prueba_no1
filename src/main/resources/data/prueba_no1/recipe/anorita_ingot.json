@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "prueba_no1:raw_anorita",
+    "prueba_no1:raw_anorita",
+    "minecraft:echo_shard",
+    "minecraft:ghast_tear"
+  ],
+  "result": {
+    "id": "prueba_no1:anorita_ingot",
+    "count": 1
+  }
+}

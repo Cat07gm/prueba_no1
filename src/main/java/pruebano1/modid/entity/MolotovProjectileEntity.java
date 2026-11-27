@@ -24,6 +24,10 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import pruebano1.modid.ModItem;
+import pruebano1.modid.compat.WaystonesIntegration;
+import pruebano1.modid.world.CisternaStructure;
+import pruebano1.modid.world.DrafteaCasinoManager;
+import pruebano1.modid.world.PalacioNacionalStructure;
 
 /**
  * Cóctel incendiario lanzado por el Encapuchado Incendiario de La Cisterna.
@@ -32,7 +36,7 @@ import pruebano1.modid.ModItem;
  */
 public class MolotovProjectileEntity extends ThrownItemEntity implements FlyingItemEntity {
 
-    private float impactDamage = 9.0F;
+    private float impactDamage = 7.0F;
     private boolean underwaterChemical = false;
 
     public MolotovProjectileEntity(EntityType<? extends ThrownItemEntity> entityType, World world) {
@@ -167,15 +171,23 @@ public class MolotovProjectileEntity extends ThrownItemEntity implements FlyingI
             }
         }
 
-        // Prender fuego en suelo firme seco (evitando quemar troncos o carteles)
+        // Prender fuego en suelo firme seco (evitando quemar troncos, carteles o zonas protegidas)
         BlockPos.Mutable scan = new BlockPos.Mutable();
+        BlockPos.Mutable belowPos = new BlockPos.Mutable();
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 for (int dy = -1; dy <= 1; dy++) {
                     scan.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
-                    BlockState below = world.getBlockState(scan.down());
+                    if (DrafteaCasinoManager.isProtectedBlock(world, scan)
+                            || CisternaStructure.isPosInCisterna(world, scan)
+                            || PalacioNacionalStructure.isPosInPalacioNacional(world, scan)
+                            || WaystonesIntegration.isUnbreakableWaystone(world, scan)) {
+                        continue;
+                    }
+                    belowPos.set(scan.getX(), scan.getY() - 1, scan.getZ());
+                    BlockState below = world.getBlockState(belowPos);
                     if (world.getBlockState(scan).isAir()
-                            && below.isSideSolidFullSquare(world, scan.down(), Direction.UP)
+                            && below.isSideSolidFullSquare(world, belowPos, Direction.UP)
                             && !below.isIn(BlockTags.LOGS)
                             && !below.isIn(BlockTags.PLANKS)
                             && !below.isIn(BlockTags.LEAVES)) {

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "DAD",
+    "LCL",
+    "DWD"
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "A": "minecraft:amethyst_shard",
+    "L": "minecraft:leather",
+    "C": "prueba_no1:terry_backpack_cyan",
+    "W": "minecraft:purple_wool"
+  },
+  "result": {
+    "id": "prueba_no1:terry_backpack_purple",
+    "count": 1
+  }
+}

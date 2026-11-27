@@ -49,7 +49,7 @@ public class DrafteaCasinoFeature extends Feature<DefaultFeatureConfig> {
         int minZ = chunkPos.getStartZ();
         BlockBox chunkBox = new BlockBox(
                 minX,
-                anchor.baseY() - 18,
+                Math.max(world.getBottomY(), anchor.baseY() - 56),
                 minZ,
                 minX + 15,
                 anchor.baseY() + 45,

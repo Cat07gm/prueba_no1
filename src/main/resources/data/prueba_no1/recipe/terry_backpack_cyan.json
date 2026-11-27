@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ILI",
+    "LCL",
+    "IWI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "L": "minecraft:leather",
+    "C": "prueba_no1:terry_backpack_white",
+    "W": "minecraft:cyan_wool"
+  },
+  "result": {
+    "id": "prueba_no1:terry_backpack_cyan",
+    "count": 1
+  }
+}

@@ -1,7 +1,5 @@
 package pruebano1.modid.world;
 
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -14,9 +12,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
-import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
-import net.minecraft.world.biome.source.util.MultiNoiseUtil;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.noise.NoiseConfig;
 import org.jetbrains.annotations.Nullable;
@@ -28,9 +24,8 @@ import pruebano1.modid.entity.TonyFase2Entity;
 import pruebano1.modid.entity.TonyFase3Entity;
 import pruebano1.modid.network.CasinoBoundsPayload;
 
-import java.util.List;
-
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -167,7 +162,7 @@ public final class DrafteaCasinoManager {
                     int minZ = cz << 4;
                     BlockBox chunkBox = new BlockBox(
                             minX,
-                            anchor.baseY() - 18,
+                            Math.max(overworld.getBottomY(), anchor.baseY() - 56),
                             minZ,
                             minX + 15,
                             anchor.baseY() + 45,
@@ -306,98 +301,43 @@ public final class DrafteaCasinoManager {
             }
 
             BlockPos spawnPos = overworld.getSpawnPos();
-            int spawnChunkX = spawnPos.getX() >> 4;
-            int spawnChunkZ = spawnPos.getZ() >> 4;
+            int baseChunkX = spawnPos.getX() >> 4;
+            int baseChunkZ = spawnPos.getZ() >> 4;
+            if (server != null && !LobbyTowerManager.isDisabled(server)) {
+                LobbyTowerManager.LobbyAnchor lobbyAnchor = LobbyTowerManager.resolveAnchorForGeneration(
+                        overworld, chunkGenerator, noiseConfig, heightLimit
+                );
+                baseChunkX = lobbyAnchor.chunkX();
+                baseChunkZ = lobbyAnchor.chunkZ();
+            }
 
-            // Priorizar ubicaciones al Norte del spawn (~176-208 bloques) para dejar amplio espacio al Lobby principal
-            // sin perder visibilidad desde el inicio; alternativas en anillo de 11 a 15 chunks.
-            int[][] candidateOffsets = {
-                    {0, -11}, {1, -11}, {-1, -11},
-                    {0, -12}, {2, -12}, {-2, -12},
-                    {-11, 0}, {11, 0}, {0, 11},
-                    {8, -8}, {-8, -8}, {8, 8}, {-8, 8},
-                    {0, -13}, {-13, 0}, {13, 0}, {0, 13},
-                    {0, -14}, {6, -12}, {-6, -12}, {-14, 0}, {14, 0}, {0, 14},
-                    {0, -15}, {-15, 0}, {15, 0}, {0, 15}
-            };
-
-            CasinoAnchor bestAnchor = null;
-            double bestScore = Double.MAX_VALUE;
-            MultiNoiseUtil.MultiNoiseSampler sampler = noiseConfig.getMultiNoiseSampler();
+            // Posición fija directamente al Norte de la Torre del Lobby (mismo X, -11 chunks Z),
+            // para que la entrada principal del casino mire siempre de frente a la Torre del Lobby.
+            int cx = baseChunkX;
+            int cz = baseChunkZ - 11;
+            int centerX = (cx << 4) + 8;
+            int centerZ = (cz << 4) + 8;
             int seaLevel = chunkGenerator.getSeaLevel();
 
-            for (int i = 0; i < candidateOffsets.length; i++) {
-                int cx = spawnChunkX + candidateOffsets[i][0];
-                int cz = spawnChunkZ + candidateOffsets[i][1];
-                int centerX = (cx << 4) + 8;
-                int centerZ = (cz << 4) + 8;
-
-                int[] heights = new int[25];
-                int hIdx = 0;
-                int minH = Integer.MAX_VALUE;
-                int maxH = Integer.MIN_VALUE;
-                int waterOrOceanCount = 0;
-                int nonGreenGrassCount = 0;
-
-                for (int ox = -36; ox <= 36; ox += 18) {
-                    for (int oz = -32; oz <= 32; oz += 16) {
-                        int sx = centerX + ox;
-                        int sz = centerZ + oz;
-
-                        RegistryEntry<Biome> biome = biomeSource.getBiome(sx >> 2, 64 >> 2, sz >> 2, sampler);
-                        int surfaceY = chunkGenerator.getHeightInGround(
-                                sx, sz, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, heightLimit, noiseConfig
-                        );
-                        int oceanFloorY = chunkGenerator.getHeightInGround(
-                                sx, sz, Heightmap.Type.OCEAN_FLOOR_WG, heightLimit, noiseConfig
-                        );
-
-                        if (biome.isIn(BiomeTags.IS_OCEAN) || biome.isIn(BiomeTags.IS_DEEP_OCEAN)
-                                || biome.isIn(BiomeTags.IS_RIVER) || oceanFloorY + 1 < surfaceY
-                                || surfaceY < seaLevel) {
-                            waterOrOceanCount++;
-                        }
-                        if (!GreenGrassBiomeHelper.isGreenGrassBiomeExcludingSavanna(biome, new BlockPos(sx, 64, sz))) {
-                            nonGreenGrassCount++;
-                        }
-
-                        heights[hIdx++] = surfaceY;
-                        if (surfaceY < minH) minH = surfaceY;
-                        if (surfaceY > maxH) maxH = surfaceY;
-                    }
-                }
-
-                Arrays.sort(heights);
-                int medianH = heights[heights.length / 2];
-                int slope = maxH - minH;
-
-                double score = (waterOrOceanCount * 600.0)
-                        + (nonGreenGrassCount * 45.0)
-                        + (slope * 12.0)
-                        + (i * 1.5);
-                if (medianH > 105) {
-                    score += (medianH - 105) * 4.0;
-                }
-
-                if (score < bestScore) {
-                    bestScore = score;
-                    int baseY = Math.max(heightLimit.getBottomY() + 10, medianH + 1);
-                    baseY = Math.min(heightLimit.getTopYInclusive() - 48, baseY);
-                    bestAnchor = new CasinoAnchor(cx, baseY, cz);
-                }
-
-                // Aceptar rápido si la primera/segunda opción norte es tierra firme verde y muy plana
-                if (waterOrOceanCount == 0 && nonGreenGrassCount == 0 && slope <= 4 && i <= 2) {
-                    break;
+            int[] heights = new int[25];
+            int hIdx = 0;
+            for (int ox = -36; ox <= 36; ox += 18) {
+                for (int oz = -32; oz <= 32; oz += 16) {
+                    heights[hIdx++] = chunkGenerator.getHeightInGround(
+                            centerX + ox, centerZ + oz, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, heightLimit, noiseConfig
+                    );
                 }
             }
 
-            if (bestAnchor == null) {
-                bestAnchor = new CasinoAnchor(spawnChunkX, Math.max(heightLimit.getBottomY() + 10, spawnPos.getY()), spawnChunkZ - 11);
-            }
+            Arrays.sort(heights);
+            int medianH = heights[heights.length / 2];
+            int baseY = Math.max(seaLevel + 1, medianH + 1);
+            baseY = Math.max(heightLimit.getBottomY() + 10, baseY);
+            baseY = Math.min(heightLimit.getTopYInclusive() - 48, baseY);
 
-            SERVER_ANCHORS.put(server, bestAnchor);
-            return bestAnchor;
+            CasinoAnchor fixedAnchor = new CasinoAnchor(cx, baseY, cz);
+            SERVER_ANCHORS.put(server, fixedAnchor);
+            return fixedAnchor;
         }
     }
 
@@ -411,7 +351,7 @@ public final class DrafteaCasinoManager {
             return cached;
         }
         ServerWorld overworld = server.getOverworld();
-        if (overworld != null) {
+        if (overworld != null && server.isOnThread()) {
             DrafteaCasinoWorldState state = DrafteaCasinoWorldState.get(overworld);
             if (state.isInitialized()) {
                 CasinoAnchor restored = new CasinoAnchor(state.getStartChunkX(), state.getBaseY(), state.getStartChunkZ());
@@ -423,19 +363,26 @@ public final class DrafteaCasinoManager {
     }
 
     public static boolean isProtectedBlock(@Nullable World world, @Nullable BlockPos pos) {
-        if (world == null || pos == null || world.getRegistryKey() != World.OVERWORLD) {
+        if (pos == null) {
+            return false;
+        }
+        return isProtectedBlock(world, pos.getX(), pos.getY(), pos.getZ());
+    }
+
+    public static boolean isProtectedBlock(@Nullable World world, int x, int y, int z) {
+        if (world == null || world.getRegistryKey() != World.OVERWORLD) {
             return false;
         }
         // La torre del Lobby principal comparte toda la protección de bloques del casino
-        if (LobbyTowerManager.isProtected(world, pos)) {
+        if (LobbyTowerManager.isProtected(world, x, y, z)) {
             return true;
         }
         if (world.isClient()) {
             BlockBox box = clientProtectedBox;
-            return box != null && box.contains(pos);
+            return box != null && box.contains(x, y, z);
         }
         CasinoAnchor anchor = getAnchor(world.getServer());
-        return anchor != null && anchor.protectedBox().contains(pos);
+        return anchor != null && anchor.protectedBox().contains(x, y, z);
     }
 
     public static boolean isInSafeZone(@Nullable ServerWorld world, @Nullable BlockPos pos) {

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "III",
+    "III",
+    "III"
+  ],
+  "key": {
+    "I": "prueba_no1:anorita_ingot"
+  },
+  "result": {
+    "id": "prueba_no1:anorita_block",
+    "count": 1
+  }
+}

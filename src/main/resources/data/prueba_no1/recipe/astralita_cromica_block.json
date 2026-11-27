@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "III",
+    "III",
+    "III"
+  ],
+  "key": {
+    "I": "prueba_no1:astralita_cromica_ingot"
+  },
+  "result": {
+    "id": "prueba_no1:astralita_cromica_block",
+    "count": 1
+  }
+}

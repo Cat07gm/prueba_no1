@@ -185,10 +185,10 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
 
     public static DefaultAttributeContainer.Builder createJefriPensteinAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.MAX_HEALTH, 700.0D)
+                .add(EntityAttributes.MAX_HEALTH, 500.0D)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.28D)
                 .add(EntityAttributes.ATTACK_DAMAGE, 10.0D)
-                .add(EntityAttributes.ARMOR, 10.0D)
+                .add(EntityAttributes.ARMOR, 8.0D)
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, 0.85D)
                 .add(EntityAttributes.FOLLOW_RANGE, 56.0D)
                 .add(EntityAttributes.STEP_HEIGHT, 1.0D);
@@ -966,6 +966,11 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
     @Override
     public boolean cannotDespawn() {
         return true;
+    }
+
+    @Override
+    protected boolean isDisallowedInPeaceful() {
+        return false;
     }
 
     @Override

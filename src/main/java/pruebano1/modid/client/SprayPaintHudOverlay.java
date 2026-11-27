@@ -37,6 +37,7 @@ public final class SprayPaintHudOverlay {
         }
     }
 
+    private static final Random SPLATTER_RNG = new Random();
     private static final List<Splatter> ACTIVE = new ArrayList<>();
 
     private SprayPaintHudOverlay() {
@@ -98,7 +99,8 @@ public final class SprayPaintHudOverlay {
     }
 
     private static void renderSplatterCluster(DrawContext ctx, int w, int h, int seed, float alpha, float dripProgress) {
-        Random rng = new Random(seed * 747796405L + 2891336453L);
+        Random rng = SPLATTER_RNG;
+        rng.setSeed(seed * 747796405L + 2891336453L);
         int edgeXMargin = Math.max(18, Math.round(w * 0.14F));
         int edgeYMargin = Math.max(16, Math.round(h * 0.14F));
 

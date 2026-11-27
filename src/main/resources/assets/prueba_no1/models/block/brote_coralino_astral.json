@@ -1,0 +1,8 @@
+{
+  "parent": "prueba_no1:block/astral_coral_cross",
+  "textures": {
+    "base": "prueba_no1:block/brote_coralino_astral",
+    "glow": "prueba_no1:block/brote_coralino_astral_glow",
+    "particle": "prueba_no1:block/brote_coralino_astral"
+  }
+}

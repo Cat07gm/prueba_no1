@@ -18,7 +18,11 @@ import net.minecraft.util.Rarity;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.util.shape.VoxelShapes;
 import pruebano1.modid.block.AmloStatueBlock;
+import pruebano1.modid.block.AntiGlitchBlock;
+import pruebano1.modid.block.BroteCoralinoAstralBlock;
+import pruebano1.modid.block.BulboCromicoBlock;
 import pruebano1.modid.block.CasinoBarStoolBlock;
+import pruebano1.modid.block.TalloCoralinoAstralBlock;
 import pruebano1.modid.block.CasinoChairBlock;
 import pruebano1.modid.block.CasinoDecorBlock;
 import pruebano1.modid.block.CasinoSofaBlock;
@@ -488,6 +492,168 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.DESTROY)
             .sounds(BlockSoundGroup.WOOL));
 
+    // BLOQUES DECORATIVOS Y PICABLES DE ANTI-LON TERRY (Etapa VI)
+    public static final RegistryKey<Block> ANTI_GLITCH_BLOCK_KEY = blockKey("anti_glitch_block");
+    public static final RegistryKey<Item> ANTI_GLITCH_BLOCK_ITEM_KEY = itemKey("anti_glitch_block");
+    public static final Block ANTI_GLITCH_BLOCK = new AntiGlitchBlock(AbstractBlock.Settings.create()
+            .registryKey(ANTI_GLITCH_BLOCK_KEY)
+            .mapColor(MapColor.PURPLE)
+            .strength(1.8f, 6.0f)
+            .luminance(AntiGlitchBlock::luminanceForState)
+            .emissiveLighting(Blocks::always)
+            .sounds(BlockSoundGroup.AMETHYST_BLOCK));
+
+    public static final RegistryKey<Block> ANTI_ERROR_CORE_KEY = blockKey("anti_error_core");
+    public static final RegistryKey<Item> ANTI_ERROR_CORE_ITEM_KEY = itemKey("anti_error_core");
+    public static final Block ANTI_ERROR_CORE = new AntiGlitchBlock(AbstractBlock.Settings.create()
+            .registryKey(ANTI_ERROR_CORE_KEY)
+            .mapColor(MapColor.CYAN)
+            .strength(1.8f, 6.0f)
+            .luminance(AntiGlitchBlock::luminanceForState)
+            .emissiveLighting(Blocks::always)
+            .sounds(BlockSoundGroup.AMETHYST_BLOCK));
+
+    public static final RegistryKey<Block> ANTI_CORRUPTED_VOID_KEY = blockKey("anti_corrupted_void");
+    public static final RegistryKey<Item> ANTI_CORRUPTED_VOID_ITEM_KEY = itemKey("anti_corrupted_void");
+    public static final Block ANTI_CORRUPTED_VOID = new AntiGlitchBlock(AbstractBlock.Settings.create()
+            .registryKey(ANTI_CORRUPTED_VOID_KEY)
+            .mapColor(MapColor.BLACK)
+            .strength(1.8f, 6.0f)
+            .luminance(AntiGlitchBlock::luminanceForState)
+            .emissiveLighting(Blocks::always)
+            .sounds(BlockSoundGroup.AMETHYST_BLOCK));
+
+    public static final RegistryKey<Block> JADE_VOLCANICO_ORE_KEY = blockKey("jade_volcanico_ore");
+    public static final RegistryKey<Item> JADE_VOLCANICO_ORE_ITEM_KEY = itemKey("jade_volcanico_ore");
+    public static final Block JADE_VOLCANICO_ORE = new Block(AbstractBlock.Settings.create()
+            .registryKey(JADE_VOLCANICO_ORE_KEY)
+            .mapColor(MapColor.EMERALD_GREEN)
+            .requiresTool()
+            .strength(3.8f, 4.0f)
+            .luminance(state -> 5)
+            .sounds(BlockSoundGroup.STONE));
+
+    public static final RegistryKey<Block> DEEPSLATE_JADE_VOLCANICO_ORE_KEY = blockKey("deepslate_jade_volcanico_ore");
+    public static final RegistryKey<Item> DEEPSLATE_JADE_VOLCANICO_ORE_ITEM_KEY = itemKey("deepslate_jade_volcanico_ore");
+    public static final Block DEEPSLATE_JADE_VOLCANICO_ORE = new Block(AbstractBlock.Settings.create()
+            .registryKey(DEEPSLATE_JADE_VOLCANICO_ORE_KEY)
+            .mapColor(MapColor.EMERALD_GREEN)
+            .requiresTool()
+            .strength(5.0f, 4.5f)
+            .luminance(state -> 5)
+            .sounds(BlockSoundGroup.DEEPSLATE));
+
+    public static final RegistryKey<Block> SALARIO_IMPERIAL_BLOCK_KEY = blockKey("salario_imperial_block");
+    public static final RegistryKey<Item> SALARIO_IMPERIAL_BLOCK_ITEM_KEY = itemKey("salario_imperial_block");
+    public static final Block SALARIO_IMPERIAL_BLOCK = new Block(AbstractBlock.Settings.create()
+            .registryKey(SALARIO_IMPERIAL_BLOCK_KEY)
+            .mapColor(MapColor.EMERALD_GREEN)
+            .requiresTool()
+            .strength(35.0f, 1200.0f)
+            .luminance(state -> 7)
+            .sounds(BlockSoundGroup.NETHERITE));
+
+    public static final RegistryKey<Block> ANORITA_ORE_KEY = blockKey("anorita_ore");
+    public static final RegistryKey<Item> ANORITA_ORE_ITEM_KEY = itemKey("anorita_ore");
+    public static final Block ANORITA_ORE = new Block(AbstractBlock.Settings.create()
+            .registryKey(ANORITA_ORE_KEY)
+            .mapColor(MapColor.PURPLE)
+            .requiresTool()
+            .strength(5.5f, 6.0f)
+            .luminance(state -> 8)
+            .sounds(BlockSoundGroup.AMETHYST_CLUSTER));
+
+    public static final RegistryKey<Block> ANORITA_BLOCK_KEY = blockKey("anorita_block");
+    public static final RegistryKey<Item> ANORITA_BLOCK_ITEM_KEY = itemKey("anorita_block");
+    public static final Block ANORITA_BLOCK = new Block(AbstractBlock.Settings.create()
+            .registryKey(ANORITA_BLOCK_KEY)
+            .mapColor(MapColor.PURPLE)
+            .requiresTool()
+            .strength(40.0f, 1200.0f)
+            .luminance(state -> 10)
+            .sounds(BlockSoundGroup.AMETHYST_BLOCK));
+
+    public static final RegistryKey<Block> FULGURITE_BLOCK_KEY = blockKey("fulgurite_block");
+    public static final RegistryKey<Item> FULGURITE_BLOCK_ITEM_KEY = itemKey("fulgurite_block");
+    public static final Block FULGURITE_BLOCK = new Block(AbstractBlock.Settings.create()
+            .registryKey(FULGURITE_BLOCK_KEY)
+            .mapColor(MapColor.LIGHT_BLUE)
+            .requiresTool()
+            .strength(3.2f, 5.0f)
+            .luminance(state -> 10)
+            .sounds(BlockSoundGroup.GLASS));
+
+    public static final RegistryKey<Block> ASTRALITA_ORE_KEY = blockKey("astralita_ore");
+    public static final RegistryKey<Item> ASTRALITA_ORE_ITEM_KEY = itemKey("astralita_ore");
+    public static final Block ASTRALITA_ORE = new Block(AbstractBlock.Settings.create()
+            .registryKey(ASTRALITA_ORE_KEY)
+            .mapColor(MapColor.WHITE_GRAY)
+            .requiresTool()
+            .strength(6.5f, 9.0f)
+            .luminance(state -> 12)
+            .sounds(BlockSoundGroup.AMETHYST_CLUSTER));
+
+    public static final RegistryKey<Block> ASTRALITA_CROMICA_BLOCK_KEY = blockKey("astralita_cromica_block");
+    public static final RegistryKey<Item> ASTRALITA_CROMICA_BLOCK_ITEM_KEY = itemKey("astralita_cromica_block");
+    public static final Block ASTRALITA_CROMICA_BLOCK = new Block(AbstractBlock.Settings.create()
+            .registryKey(ASTRALITA_CROMICA_BLOCK_KEY)
+            .mapColor(MapColor.MAGENTA)
+            .requiresTool()
+            .strength(48.0f, 1500.0f)
+            .luminance(state -> 15)
+            .sounds(BlockSoundGroup.NETHERITE));
+
+    // Plantas coralinas astrales del End (Etapa VI)
+    public static final RegistryKey<Block> TALLO_CORALINO_ASTRAL_KEY = blockKey("tallo_coralino_astral");
+    public static final RegistryKey<Item> TALLO_CORALINO_ASTRAL_ITEM_KEY = itemKey("tallo_coralino_astral");
+    public static final Block TALLO_CORALINO_ASTRAL = new TalloCoralinoAstralBlock(AbstractBlock.Settings.create()
+            .registryKey(TALLO_CORALINO_ASTRAL_KEY)
+            .mapColor(MapColor.PALE_PURPLE)
+            .strength(0.8f, 2.0f)
+            .luminance(state -> 6)
+            .nonOpaque()
+            .sounds(BlockSoundGroup.CORAL));
+
+    public static final RegistryKey<Block> BULBO_CROMICO_KEY = blockKey("bulbo_cromico");
+    public static final RegistryKey<Item> BULBO_CROMICO_ITEM_KEY = itemKey("bulbo_cromico");
+    public static final Block BULBO_CROMICO = new BulboCromicoBlock(AbstractBlock.Settings.create()
+            .registryKey(BULBO_CROMICO_KEY)
+            .mapColor(MapColor.DIAMOND_BLUE)
+            .strength(0.6f, 1.5f)
+            .luminance(state -> 14)
+            .nonOpaque()
+            .sounds(BlockSoundGroup.AMETHYST_CLUSTER));
+
+    public static final RegistryKey<Block> BROTE_CORALINO_ASTRAL_KEY = blockKey("brote_coralino_astral");
+    public static final RegistryKey<Item> BROTE_CORALINO_ASTRAL_ITEM_KEY = itemKey("brote_coralino_astral");
+    public static final Block BROTE_CORALINO_ASTRAL = new BroteCoralinoAstralBlock(AbstractBlock.Settings.create()
+            .registryKey(BROTE_CORALINO_ASTRAL_KEY)
+            .mapColor(MapColor.MAGENTA)
+            .noCollision()
+            .ticksRandomly()
+            .breakInstantly()
+            .luminance(state -> 9)
+            .pistonBehavior(PistonBehavior.DESTROY)
+            .sounds(BlockSoundGroup.AMETHYST_CLUSTER));
+
+    private static void registerAntiBlock(RegistryKey<Block> blockKey, RegistryKey<Item> itemKey, Block block) {
+        Registry.register(Registries.BLOCK, blockKey, block);
+        Registry.register(
+                Registries.ITEM,
+                itemKey,
+                new BlockItem(block, new Item.Settings().registryKey(itemKey).rarity(Rarity.EPIC))
+        );
+    }
+
+    private static void registerProgressionBlock(RegistryKey<Block> blockKey, RegistryKey<Item> itemKey, Block block, Rarity rarity, boolean fireproof) {
+        Registry.register(Registries.BLOCK, blockKey, block);
+        Item.Settings settings = new Item.Settings().registryKey(itemKey).rarity(rarity);
+        if (fireproof) {
+            settings = settings.fireproof();
+        }
+        Registry.register(Registries.ITEM, itemKey, new BlockItem(block, settings));
+    }
+
     private static void registerSimple(Block block, RegistryKey<Block> key) {
         registerBlock(key, itemKey(key.getValue().getPath()), block);
     }
@@ -522,6 +688,17 @@ public class ModBlocks {
                 REFINED_SCARLET_BLOCK_ITEM_KEY,
                 new BlockItem(REFINED_SCARLET_BLOCK, new Item.Settings().registryKey(REFINED_SCARLET_BLOCK_ITEM_KEY).fireproof())
         );
+        registerProgressionBlock(JADE_VOLCANICO_ORE_KEY, JADE_VOLCANICO_ORE_ITEM_KEY, JADE_VOLCANICO_ORE, Rarity.RARE, false);
+        registerProgressionBlock(DEEPSLATE_JADE_VOLCANICO_ORE_KEY, DEEPSLATE_JADE_VOLCANICO_ORE_ITEM_KEY, DEEPSLATE_JADE_VOLCANICO_ORE, Rarity.RARE, false);
+        registerProgressionBlock(SALARIO_IMPERIAL_BLOCK_KEY, SALARIO_IMPERIAL_BLOCK_ITEM_KEY, SALARIO_IMPERIAL_BLOCK, Rarity.RARE, true);
+        registerProgressionBlock(ANORITA_ORE_KEY, ANORITA_ORE_ITEM_KEY, ANORITA_ORE, Rarity.RARE, false);
+        registerProgressionBlock(ANORITA_BLOCK_KEY, ANORITA_BLOCK_ITEM_KEY, ANORITA_BLOCK, Rarity.EPIC, true);
+        registerProgressionBlock(FULGURITE_BLOCK_KEY, FULGURITE_BLOCK_ITEM_KEY, FULGURITE_BLOCK, Rarity.RARE, false);
+        registerProgressionBlock(ASTRALITA_ORE_KEY, ASTRALITA_ORE_ITEM_KEY, ASTRALITA_ORE, Rarity.EPIC, true);
+        registerProgressionBlock(ASTRALITA_CROMICA_BLOCK_KEY, ASTRALITA_CROMICA_BLOCK_ITEM_KEY, ASTRALITA_CROMICA_BLOCK, Rarity.EPIC, true);
+        registerProgressionBlock(TALLO_CORALINO_ASTRAL_KEY, TALLO_CORALINO_ASTRAL_ITEM_KEY, TALLO_CORALINO_ASTRAL, Rarity.RARE, true);
+        registerProgressionBlock(BULBO_CROMICO_KEY, BULBO_CROMICO_ITEM_KEY, BULBO_CROMICO, Rarity.EPIC, true);
+        registerProgressionBlock(BROTE_CORALINO_ASTRAL_KEY, BROTE_CORALINO_ASTRAL_ITEM_KEY, BROTE_CORALINO_ASTRAL, Rarity.RARE, true);
         registerBlock(JEFRI_MAILBOX_KEY, JEFRI_MAILBOX_ITEM_KEY, JEFRI_MAILBOX);
         registerBlock(WHITE_HOUSE_MAILBOX_KEY, WHITE_HOUSE_MAILBOX_ITEM_KEY, WHITE_HOUSE_MAILBOX);
         registerBlock(PODCAST_CASSETTE_KEY, PODCAST_CASSETTE_ITEM_KEY, PODCAST_CASSETTE);
@@ -541,13 +718,22 @@ public class ModBlocks {
         registerBlock(DJ_TURNTABLE_KEY, DJ_TURNTABLE_ITEM_KEY, DJ_TURNTABLE);
         registerBlock(DJ_MIXER_KEY, DJ_MIXER_ITEM_KEY, DJ_MIXER);
         registerBlock(DJ_CONTROLLER_KEY, DJ_CONTROLLER_ITEM_KEY, DJ_CONTROLLER);
+        registerAntiBlock(ANTI_GLITCH_BLOCK_KEY, ANTI_GLITCH_BLOCK_ITEM_KEY, ANTI_GLITCH_BLOCK);
+        registerAntiBlock(ANTI_ERROR_CORE_KEY, ANTI_ERROR_CORE_ITEM_KEY, ANTI_ERROR_CORE);
+        registerAntiBlock(ANTI_CORRUPTED_VOID_KEY, ANTI_CORRUPTED_VOID_ITEM_KEY, ANTI_CORRUPTED_VOID);
 
-        //Inyectar al inventario del creativo
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> {
+        //Inyectar al inventario del creativo ordenado por categoría
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(entries -> {
             entries.add(SCARLET_ORE);
             entries.add(DEEPSLATE_SCARLET_ORE);
-            entries.add(SCARLET_BLOCK);
-            entries.add(REFINED_SCARLET_BLOCK);
+            entries.add(JADE_VOLCANICO_ORE);
+            entries.add(DEEPSLATE_JADE_VOLCANICO_ORE);
+            entries.add(ANORITA_ORE);
+            entries.add(FULGURITE_BLOCK);
+            entries.add(ASTRALITA_ORE);
+            entries.add(TALLO_CORALINO_ASTRAL);
+            entries.add(BULBO_CROMICO);
+            entries.add(BROTE_CORALINO_ASTRAL);
         });
 
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.FUNCTIONAL).register(entries -> {
@@ -576,9 +762,17 @@ public class ModBlocks {
         });
 
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.BUILDING_BLOCKS).register(entries -> {
+            entries.add(SCARLET_BLOCK);
             entries.add(REFINED_SCARLET_BLOCK);
+            entries.add(SALARIO_IMPERIAL_BLOCK);
+            entries.add(ANORITA_BLOCK);
+            entries.add(FULGURITE_BLOCK);
+            entries.add(ASTRALITA_CROMICA_BLOCK);
             entries.add(CASINO_LIGHT);
             entries.add(DRAFTEA_LIGHT);
+            entries.add(ANTI_GLITCH_BLOCK);
+            entries.add(ANTI_ERROR_CORE);
+            entries.add(ANTI_CORRUPTED_VOID);
         });
     }
 }

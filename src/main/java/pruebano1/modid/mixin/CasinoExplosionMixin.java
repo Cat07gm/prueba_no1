@@ -41,23 +41,23 @@ public abstract class CasinoExplosionMixin {
             return;
         }
 
-        boolean hasProtected = false;
-        for (BlockPos pos : blocks) {
+        List<BlockPos> filtered = null;
+        int size = blocks.size();
+        for (int i = 0; i < size; i++) {
+            BlockPos pos = blocks.get(i);
             if (isExplosionProtected(this.world, pos)) {
-                hasProtected = true;
-                break;
-            }
-        }
-        if (!hasProtected) {
-            return;
-        }
-
-        List<BlockPos> filtered = new ArrayList<>(blocks.size());
-        for (BlockPos pos : blocks) {
-            if (!isExplosionProtected(this.world, pos)) {
+                if (filtered == null) {
+                    filtered = new ArrayList<>(size);
+                    for (int j = 0; j < i; j++) {
+                        filtered.add(blocks.get(j));
+                    }
+                }
+            } else if (filtered != null) {
                 filtered.add(pos);
             }
         }
-        cir.setReturnValue(filtered);
+        if (filtered != null) {
+            cir.setReturnValue(filtered);
+        }
     }
 }

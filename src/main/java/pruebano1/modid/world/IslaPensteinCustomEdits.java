@@ -3,6 +3,9 @@ package pruebano1.modid.world;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.FallingBlock;
+import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.nbt.*;
 import net.minecraft.registry.Registries;
@@ -15,6 +18,7 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.WorldView;
 import pruebano1.modid.Prueba_no1;
 
 import java.io.InputStream;
@@ -22,6 +26,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -36,25 +41,51 @@ public class IslaPensteinCustomEdits {
     public static final int MIN_SAVE_Y = 60;
     public static final int MAX_SAVE_Y = 104;
     private static final int Y_COUNT = MAX_SAVE_Y - MIN_SAVE_Y + 1;
+    private static final int PLACE_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS;
 
     // Mapa en memoria: clave "(relChunkX)_(relChunkZ)" -> datos comprimidos del chunk con bloques y BlockEntities (cofres, etc.)
     private static final Map<String, SavedChunkData> SAVED_CHUNKS = new ConcurrentHashMap<>();
-    private static boolean initialized = false;
+    private static volatile boolean initialized = false;
 
     public record SavedBlockEntity(int relX, int y, int relZ, NbtCompound nbt) {}
 
-    public record SavedChunkData(List<NbtCompound> paletteNbt, int[] blockIndices, List<SavedBlockEntity> blockEntities) {}
+    public record SavedChunkData(
+            List<NbtCompound> paletteNbt,
+            List<BlockState> decodedPalette,
+            int[] blockIndices,
+            List<SavedBlockEntity> blockEntities
+    ) {}
 
     private static String chunkKey(int relChunkX, int relChunkZ) {
         return relChunkX + "_" + relChunkZ;
     }
 
-    public static synchronized void ensureLoaded() {
+    public static void ensureLoaded() {
         if (initialized) {
             return;
         }
-        initialized = true;
-        reloadFromDisk();
+        synchronized (IslaPensteinCustomEdits.class) {
+            if (initialized) {
+                return;
+            }
+            reloadFromDisk();
+            initialized = true;
+        }
+    }
+
+    private static List<BlockState> decodeAndSanitizePalette(List<NbtCompound> paletteNbt) {
+        RegistryEntryLookup<Block> blockLookup = Registries.BLOCK;
+        List<BlockState> decoded = new ArrayList<>(paletteNbt.size());
+        for (NbtCompound stateNbt : paletteNbt) {
+            BlockState state = NbtHelper.toBlockState(blockLookup, stateNbt);
+            if (state.getBlock() instanceof LeavesBlock
+                    && state.contains(LeavesBlock.PERSISTENT)
+                    && !state.get(LeavesBlock.PERSISTENT)) {
+                state = state.with(LeavesBlock.PERSISTENT, true);
+            }
+            decoded.add(state);
+        }
+        return decoded;
     }
 
     public static synchronized int reloadFromDisk() {
@@ -102,7 +133,8 @@ public class IslaPensteinCustomEdits {
                     }
 
                     if (indices.length == 16 * 16 * Y_COUNT) {
-                        SAVED_CHUNKS.put(key, new SavedChunkData(palette, indices, beList));
+                        List<BlockState> decodedPalette = decodeAndSanitizePalette(palette);
+                        SAVED_CHUNKS.put(key, new SavedChunkData(palette, decodedPalette, indices, beList));
                     }
                 }
                 Prueba_no1.LOGGER.info("Cargados " + SAVED_CHUNKS.size() + " chunks personalizados de Isla Penstein con inventarios.");
@@ -111,6 +143,39 @@ public class IslaPensteinCustomEdits {
             Prueba_no1.LOGGER.error("Error al cargar isla_penstein_custom.nbt", e);
         }
         return SAVED_CHUNKS.size();
+    }
+
+    private static BlockState sanitizeSavedBlockState(
+            WorldView world,
+            int wx,
+            int y,
+            int wz,
+            boolean inOceanPerimeter,
+            BlockState state,
+            BlockState prevYState,
+            BlockPos.Mutable belowPos
+    ) {
+        if (state.getBlock() instanceof LeavesBlock
+                && state.contains(LeavesBlock.PERSISTENT)
+                && !state.get(LeavesBlock.PERSISTENT)) {
+            state = state.with(LeavesBlock.PERSISTENT, true);
+        }
+        if (state.getBlock() instanceof FallingBlock) {
+            belowPos.set(wx, y - 1, wz);
+            BlockState below = (prevYState != null) ? prevYState : world.getBlockState(belowPos);
+            if (FallingBlock.canFallThrough(below)) {
+                return (inOceanPerimeter && y <= IslaPensteinPiece.SEA_LEVEL)
+                        ? Blocks.WATER.getDefaultState()
+                        : Blocks.SANDSTONE.getDefaultState();
+            }
+        } else if (IslaPensteinPiece.isAquaticPlant(state)) {
+            belowPos.set(wx, y - 1, wz);
+            BlockState below = (prevYState != null) ? prevYState : world.getBlockState(belowPos);
+            if (!IslaPensteinPiece.isValidAquaticSupport(world, belowPos, state, below)) {
+                return Blocks.WATER.getDefaultState();
+            }
+        }
+        return state;
     }
 
     /**
@@ -139,28 +204,36 @@ public class IslaPensteinCustomEdits {
             return;
         }
 
-        RegistryEntryLookup<Block> blockLookup = Registries.BLOCK;
-        List<BlockState> decodedPalette = new ArrayList<>(data.paletteNbt().size());
-        for (NbtCompound stateNbt : data.paletteNbt()) {
-            decodedPalette.add(NbtHelper.toBlockState(blockLookup, stateNbt));
-        }
-
+        List<BlockState> decodedPalette = data.decodedPalette();
         int baseX = chunkX << 4;
         int baseZ = chunkZ << 4;
         BlockPos.Mutable pos = new BlockPos.Mutable();
+        BlockPos.Mutable belowPos = new BlockPos.Mutable();
         int idx = 0;
 
-        // 1. Colocar los bloques
+        // 1. Colocar los bloques saneando arena flotante y algas/hierba marina huérfanas
         for (int lx = 0; lx < 16; lx++) {
             int wx = baseX + lx;
+            int dx = wx - centerX;
             for (int lz = 0; lz < 16; lz++) {
                 int wz = baseZ + lz;
+                int dz = wz - centerZ;
+                boolean inOceanPerimeter = IslaPensteinPiece.getIslandShapeFactor(dx, dz) <= 0.0D;
+                BlockState prevYState = null;
+
                 for (int y = MIN_SAVE_Y; y <= MAX_SAVE_Y; y++) {
                     int palIndex = data.blockIndices()[idx++];
                     if (palIndex >= 0 && palIndex < decodedPalette.size()) {
-                        BlockState state = decodedPalette.get(palIndex);
+                        BlockState state = sanitizeSavedBlockState(
+                                world, wx, y, wz, inOceanPerimeter, decodedPalette.get(palIndex), prevYState, belowPos
+                        );
                         pos.set(wx, y, wz);
-                        world.setBlockState(pos, state, Block.NOTIFY_LISTENERS);
+                        if (world.getBlockState(pos) != state) {
+                            world.setBlockState(pos, state, PLACE_FLAGS);
+                        }
+                        prevYState = state;
+                    } else {
+                        prevYState = null;
                     }
                 }
             }
@@ -170,18 +243,30 @@ public class IslaPensteinCustomEdits {
         if (data.blockEntities() != null) {
             for (SavedBlockEntity sbe : data.blockEntities()) {
                 BlockPos targetPos = new BlockPos(baseX + sbe.relX(), sbe.y(), baseZ + sbe.relZ());
+                BlockState stateAtPos = world.getBlockState(targetPos);
+                NbtCompound beData = sbe.nbt().copy();
+                beData.putInt("x", targetPos.getX());
+                beData.putInt("y", targetPos.getY());
+                beData.putInt("z", targetPos.getZ());
+
                 BlockEntity be = world.getBlockEntity(targetPos);
                 if (be != null) {
                     try {
-                        // Clonar NBT y actualizar coordenadas exactas para que coincidan con la posición de la isla en este mundo
-                        NbtCompound beData = sbe.nbt().copy();
-                        beData.putInt("x", targetPos.getX());
-                        beData.putInt("y", targetPos.getY());
-                        beData.putInt("z", targetPos.getZ());
-                        be.read(beData, world.toServerWorld().getRegistryManager());
+                        be.read(beData, world.getRegistryManager());
                         be.markDirty();
                     } catch (Exception e) {
                         Prueba_no1.LOGGER.warn("No se pudo restaurar BlockEntity en " + targetPos, e);
+                    }
+                } else {
+                    try {
+                        BlockEntity createdBe = BlockEntity.createFromNbt(
+                                targetPos, stateAtPos, beData, world.getRegistryManager()
+                        );
+                        if (createdBe != null) {
+                            world.getChunk(targetPos).setBlockEntity(createdBe);
+                        }
+                    } catch (Exception e) {
+                        Prueba_no1.LOGGER.warn("No se pudo crear BlockEntity en " + targetPos, e);
                     }
                 }
             }
@@ -219,9 +304,12 @@ public class IslaPensteinCustomEdits {
         ensureLoaded();
         int playerChunkX = playerPos.getX() >> 4;
         int playerChunkZ = playerPos.getZ() >> 4;
+        int centerX = startChunk.getCenterX();
+        int centerZ = startChunk.getCenterZ();
         int savedCount = 0;
         int savedChests = 0;
         BlockPos.Mutable pos = new BlockPos.Mutable();
+        BlockPos.Mutable belowPos = new BlockPos.Mutable();
 
         for (int cx = playerChunkX - chunkRadius; cx <= playerChunkX + chunkRadius; cx++) {
             for (int cz = playerChunkZ - chunkRadius; cz <= playerChunkZ + chunkRadius; cz++) {
@@ -234,6 +322,7 @@ public class IslaPensteinCustomEdits {
 
                 List<BlockState> paletteStates = new ArrayList<>();
                 List<NbtCompound> paletteNbt = new ArrayList<>();
+                Map<BlockState, Integer> stateToIndex = new HashMap<>();
                 List<SavedBlockEntity> chunkBlockEntities = new ArrayList<>();
                 int[] indices = new int[16 * 16 * Y_COUNT];
                 int idx = 0;
@@ -241,18 +330,32 @@ public class IslaPensteinCustomEdits {
                 int baseZ = cz << 4;
 
                 for (int lx = 0; lx < 16; lx++) {
+                    int wx = baseX + lx;
+                    int dx = wx - centerX;
                     for (int lz = 0; lz < 16; lz++) {
+                        int wz = baseZ + lz;
+                        int dz = wz - centerZ;
+                        boolean inOceanPerimeter = IslaPensteinPiece.getIslandShapeFactor(dx, dz) <= 0.0D;
+                        BlockState prevYState = null;
+
                         for (int y = MIN_SAVE_Y; y <= MAX_SAVE_Y; y++) {
-                            pos.set(baseX + lx, y, baseZ + lz);
-                            BlockState state = world.getBlockState(pos);
-                            if (pruebano1.modid.compat.WaystonesIntegration.isWaystoneBlock(state.getBlock())) {
+                            pos.set(wx, y, wz);
+                            BlockState rawState = world.getBlockState(pos);
+                            if (pruebano1.modid.compat.WaystonesIntegration.isWaystoneBlock(rawState.getBlock())) {
                                 indices[idx++] = -1;
+                                prevYState = null;
                                 continue;
                             }
 
-                            int palIdx = paletteStates.indexOf(state);
-                            if (palIdx == -1) {
+                            BlockState state = sanitizeSavedBlockState(
+                                    world, wx, y, wz, inOceanPerimeter, rawState, prevYState, belowPos
+                            );
+                            prevYState = state;
+
+                            Integer palIdx = stateToIndex.get(state);
+                            if (palIdx == null) {
                                 palIdx = paletteStates.size();
+                                stateToIndex.put(state, palIdx);
                                 paletteStates.add(state);
                                 paletteNbt.add(NbtHelper.fromBlockState(state));
                             }
@@ -269,7 +372,10 @@ public class IslaPensteinCustomEdits {
                     }
                 }
 
-                SAVED_CHUNKS.put(chunkKey(relChunkX, relChunkZ), new SavedChunkData(paletteNbt, indices, chunkBlockEntities));
+                SAVED_CHUNKS.put(
+                        chunkKey(relChunkX, relChunkZ),
+                        new SavedChunkData(paletteNbt, paletteStates, indices, chunkBlockEntities)
+                );
                 savedCount++;
             }
         }

@@ -90,10 +90,10 @@ public class PiDidiEntity extends HostileEntity implements GeoEntity {
 
     public static DefaultAttributeContainer.Builder createPiDidiAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.MAX_HEALTH, 400.0D) // 200 corazones (1 corazón = 2 puntos)
+                .add(EntityAttributes.MAX_HEALTH, 300.0D) // 150 corazones (1 corazón = 2 puntos)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.27D)
                 .add(EntityAttributes.ATTACK_DAMAGE, 10.0D) // 5 corazones base
-                .add(EntityAttributes.ARMOR, 8.0D) // 8 puntos de armadura
+                .add(EntityAttributes.ARMOR, 6.0D) // 6 puntos de armadura
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, 0.5D)
                 .add(EntityAttributes.FOLLOW_RANGE, 32.0D);
     }
@@ -329,6 +329,17 @@ public class PiDidiEntity extends HostileEntity implements GeoEntity {
     public void onStoppedTrackingBy(ServerPlayerEntity player) {
         super.onStoppedTrackingBy(player);
         this.bossBar.removePlayer(player);
+    }
+
+    @Override
+    protected boolean isDisallowedInPeaceful() {
+        return false;
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        this.bossBar.clearPlayers();
+        super.remove(reason);
     }
 
     @Override

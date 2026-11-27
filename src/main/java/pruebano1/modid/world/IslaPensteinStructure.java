@@ -9,6 +9,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.ServerWorldAccess;
+import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.biome.source.util.MultiNoiseUtil;
@@ -47,6 +48,7 @@ public class IslaPensteinStructure extends Structure {
 
     public static void clearCaches() {
         VALID_CENTER_CACHE.clear();
+        IslaPensteinWorldState.clearCache();
     }
 
     public IslaPensteinStructure(Config config) {
@@ -59,7 +61,11 @@ public class IslaPensteinStructure extends Structure {
      * en línea recta cuando cruza el borde de una región de RandomSpreadStructurePlacement.
      */
     public static ChunkPos findIslandStartChunk(long seed, int chunkX, int chunkZ) {
-        int r = CHUNK_RADIUS;
+        return findIslandStartChunkWithin(seed, chunkX, chunkZ, CHUNK_RADIUS);
+    }
+
+    public static ChunkPos findIslandStartChunkWithin(long seed, int chunkX, int chunkZ, int searchChunkRadius) {
+        int r = searchChunkRadius;
         int[][] cornerOffsets = {{0, 0}, {-r, -r}, {r, -r}, {-r, r}, {r, r}};
         for (int[] off : cornerOffsets) {
             ChunkPos candidate = PLACEMENT.getStartChunk(seed, chunkX + off[0], chunkZ + off[1]);
@@ -121,12 +127,47 @@ public class IslaPensteinStructure extends Structure {
         });
     }
 
+    private static ChunkPos getValidIslandStartAt(ServerWorldAccess worldAccess, BlockPos pos) {
+        ServerWorld serverWorld = worldAccess.toServerWorld();
+        if (serverWorld.getRegistryKey() != World.OVERWORLD) {
+            return null;
+        }
+        long seed = serverWorld.getSeed();
+        ChunkPos startChunk = findIslandStartChunk(seed, pos.getX() >> 4, pos.getZ() >> 4);
+        if (startChunk == null) {
+            return null;
+        }
+        boolean valid = isValidIslandCenter(
+                seed,
+                serverWorld.getChunkManager().getChunkGenerator(),
+                serverWorld.getChunkManager().getChunkGenerator().getBiomeSource(),
+                serverWorld.getChunkManager().getNoiseConfig(),
+                serverWorld,
+                startChunk
+        );
+        return valid ? startChunk : null;
+    }
+
+    public static boolean isPosInIslandCleanupZone(ServerWorld world, BlockPos pos) {
+        return getValidIslandStartAt(world, pos) != null;
+    }
+
+    public static boolean isPosInIslandOceanPerimeter(ServerWorld world, BlockPos pos) {
+        ChunkPos startChunk = getValidIslandStartAt(world, pos);
+        if (startChunk == null) {
+            return false;
+        }
+        int dx = pos.getX() - startChunk.getCenterX();
+        int dz = pos.getZ() - startChunk.getCenterZ();
+        return IslaPensteinPiece.getIslandShapeFactor(dx, dz) <= 0.04D;
+    }
+
     /**
      * Comprueba en O(1) si una posición del mundo se encuentra dentro de los 520x520 bloques de una Isla Penstein válida.
      */
     public static boolean isPosOnIsland(ServerWorldAccess worldAccess, BlockPos pos) {
         ServerWorld serverWorld = worldAccess.toServerWorld();
-        if (serverWorld.getRegistryKey() != net.minecraft.world.World.OVERWORLD) {
+        if (serverWorld.getRegistryKey() != World.OVERWORLD) {
             return false;
         }
         long seed = serverWorld.getSeed();

@@ -232,6 +232,34 @@ public class ModSounds {
             SoundEvent.of(RULETA_LOSE_ID)
     );
 
+    public static final Identifier ANTI_GLITCH_WAVE_ID = Identifier.of(Prueba_no1.MOD_ID, "anti_glitch_wave");
+    public static final SoundEvent ANTI_GLITCH_WAVE = Registry.register(
+            Registries.SOUND_EVENT,
+            ANTI_GLITCH_WAVE_ID,
+            SoundEvent.of(ANTI_GLITCH_WAVE_ID)
+    );
+
+    public static final Identifier ANTI_GLITCH_IMPACT_ID = Identifier.of(Prueba_no1.MOD_ID, "anti_glitch_impact");
+    public static final SoundEvent ANTI_GLITCH_IMPACT = Registry.register(
+            Registries.SOUND_EVENT,
+            ANTI_GLITCH_IMPACT_ID,
+            SoundEvent.of(ANTI_GLITCH_IMPACT_ID)
+    );
+
+    public static final Identifier AMLO_AY_MIS_CACAHUATES_ID = Identifier.of(Prueba_no1.MOD_ID, "amlo_ay_mis_cacahuates");
+    public static final SoundEvent AMLO_AY_MIS_CACAHUATES = Registry.register(
+            Registries.SOUND_EVENT,
+            AMLO_AY_MIS_CACAHUATES_ID,
+            SoundEvent.of(AMLO_AY_MIS_CACAHUATES_ID)
+    );
+
+    public static final Identifier AMLO_AHI_ESTAN_LAS_MASACRES_ID = Identifier.of(Prueba_no1.MOD_ID, "amlo_ahi_estan_las_masacres");
+    public static final SoundEvent AMLO_AHI_ESTAN_LAS_MASACRES = Registry.register(
+            Registries.SOUND_EVENT,
+            AMLO_AHI_ESTAN_LAS_MASACRES_ID,
+            SoundEvent.of(AMLO_AHI_ESTAN_LAS_MASACRES_ID)
+    );
+
     public static void registerModSounds() {
         Prueba_no1.LOGGER.info("Registrando sonidos personalizados para " + Prueba_no1.MOD_ID);
     }

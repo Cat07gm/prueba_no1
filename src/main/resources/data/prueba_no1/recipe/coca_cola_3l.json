@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:chorus_fruit",
+    "minecraft:sugar",
+    "minecraft:sugar",
+    "minecraft:redstone",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "prueba_no1:coca_cola_3l",
+    "count": 1
+  }
+}

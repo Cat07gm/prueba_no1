@@ -17,9 +17,11 @@ import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModBlocks;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.entity.AbyssalWaterBoltEntity;
+import pruebano1.modid.entity.AnoritaTridentEntity;
 import pruebano1.modid.entity.BetitoEntity;
 import pruebano1.modid.entity.BetitoVomitEntity;
 import pruebano1.modid.entity.CasaJoseTorresMobEntity;
+import pruebano1.modid.entity.ChapitoEntity;
 import pruebano1.modid.entity.CharlieKirkEntity;
 import pruebano1.modid.entity.CisternaHoodedEntity;
 import pruebano1.modid.entity.DamaDelAbismoEntity;
@@ -27,19 +29,23 @@ import pruebano1.modid.entity.DonaldTrumpEntity;
 import pruebano1.modid.entity.FerOvillaEntity;
 import pruebano1.modid.entity.JefriPensteinEntity;
 import pruebano1.modid.entity.JoseTorresEntity;
+import pruebano1.modid.entity.MaduroEntity;
 import pruebano1.modid.entity.MangoProjectileEntity;
 import pruebano1.modid.entity.MolotovProjectileEntity;
 import pruebano1.modid.entity.NinaFubolitaEntity;
 import pruebano1.modid.entity.NinaFutbolistaEntity;
+import pruebano1.modid.entity.PalacioNacionalMobEntity;
 import pruebano1.modid.entity.PiDidiEntity;
 import pruebano1.modid.entity.PibbleEntity;
 import pruebano1.modid.entity.SoccerBallProjectileEntity;
 import pruebano1.modid.entity.TonyFase1Entity;
 import pruebano1.modid.entity.TonyFase2Entity;
 import pruebano1.modid.entity.TonyFase3Entity;
+import pruebano1.modid.entity.ValiiUwuEntity;
 import pruebano1.modid.entity.ValentinaPrietaEntity;
 import pruebano1.modid.entity.VitorJugoEntity;
 import pruebano1.modid.entity.WhiteHouseGuardEntity;
+import pruebano1.modid.entity.WhiteHousePrisonerEntity;
 import pruebano1.modid.entity.YostinBiberEntity;
 import pruebano1.modid.world.CisternaStructure;
 
@@ -114,6 +120,12 @@ public final class LupaAnalysisHelper {
 
         register(map, ModItem.SCARLET_BRACELET, "scarlet_bracelet", "Brazalete de Escarlata");
         register(map, ModItem.GOLDEN_SCARLET_BRACELET, "golden_scarlet_bracelet", "Brazalete de Escarlata Dorado");
+        register(map, ModItem.HEAT_BRACELET, "heat_bracelet", "Brazalete de calor");
+        register(map, ModItem.REFINED_SCARLET_BRACELET, "refined_scarlet_bracelet", "Brazalete Refinado");
+        register(map, ModItem.TERRY_BACKPACK_WHITE, "terry_backpack_white", "Mochila Terry Blanca");
+        register(map, ModItem.TERRY_BACKPACK_CYAN, "terry_backpack_cyan", "Mochila Terry Azul Cian");
+        register(map, ModItem.TERRY_BACKPACK_PURPLE, "terry_backpack_purple", "Mochila Terry Morada");
+        register(map, ModItem.TERRY_BACKPACK_GOLD, "terry_backpack_gold", "Mochila Terry Dorada");
         register(map, ModItem.NAZITOTEM, "nazitotem", "Nazitotem");
         register(map, ModItem.ISRATOTEM, "isratotem", "Isratotem");
         register(map, ModItem.LONTOTEM, "lontotem", "Lontotem");
@@ -161,6 +173,10 @@ public final class LupaAnalysisHelper {
         register(map, ModBlocks.CASILLA_ELECTORAL.asItem(), "casilla_electoral", "Casilla Electoral");
         register(map, ModItem.AMLO_SPAWN_EGG, "entity_amlo", "AMLO");
         register(map, ModItem.CLAUDIA_SHEINBAUM_SPAWN_EGG, "entity_claudia_sheinbaum", "Claudia Sheinbaum");
+        register(map, ModItem.PALACIO_ABANDERADO_SPAWN_EGG, "entity_palacio_abanderado", "Militante de Morena");
+        register(map, ModItem.PALACIO_SERVIDOR_NACION_SPAWN_EGG, "entity_palacio_servidor_nacion", "Servidor de la Nación");
+        register(map, ModItem.PALACIO_VOCERO_MANANERA_SPAWN_EGG, "entity_palacio_vocero_mananera", "Vocero de la Mañanera");
+        register(map, ModItem.PALACIO_GRANADERO_SPAWN_EGG, "entity_palacio_granadero", "Granadero del Zócalo");
         register(map, ModItem.GUARD_BULLET, "entity_white_house_guard_rifle", "Agente de Seguridad (Rifle de Asalto)");
         register(map, ModItem.GUARD_ROCKET, "entity_white_house_guard_bazooka", "Agente de Seguridad (Bazooka)");
 
@@ -191,7 +207,7 @@ public final class LupaAnalysisHelper {
         register(map, ModItem.ABYSS_SCROLL, "abyss_scroll", "Ubicación de Debani");
         register(map, ModItem.SOCCER_BALL, "soccer_ball", "Balón de Fútbol");
         register(map, ModItem.MOLOTOV_COCKTAIL, "molotov_cocktail", "Cóctel Molotov");
-        register(map, ModItem.ABYSSAL_WATER_BOLT, "abyssal_water_bolt", "Esfera de Presión Abisal");
+        register(map, ModItem.ABYSSAL_WATER_BOLT, "abyssal_water_bolt", "Esfera de Presión Subacuática");
         register(map, ModItem.DAMA_DEL_ABISMO_SPAWN_EGG, "entity_dama_del_abismo", "Debani");
         register(map, ModItem.NINA_FUBOLITA_SPAWN_EGG, "entity_nina_fubolita", "La Niña Futbolista");
         register(map, ModItem.NINA_FUTBOLISTA_SPAWN_EGG, "entity_nina_futbolista", "Niña Futbolista");
@@ -202,6 +218,86 @@ public final class LupaAnalysisHelper {
         register(map, ModItem.CISTERNA_HOODED_PURPLE_SPAWN_EGG, "entity_cisterna_hooded_purple", "Buscadora Morada");
         register(map, ModItem.BETITO_SPAWN_EGG, "entity_betito", "Betito");
         register(map, ModItem.BETITO_VOMIT, "betito_vomit", "Vómito Tóxico de Betito");
+
+        register(map, ModBlocks.ANTI_GLITCH_BLOCK.asItem(), "anti_glitch_block", "Bloque Glitch Anti");
+        register(map, ModBlocks.ANTI_ERROR_CORE.asItem(), "anti_error_core", "Núcleo de Error Anti");
+        register(map, ModBlocks.ANTI_CORRUPTED_VOID.asItem(), "anti_corrupted_void", "Vacío Corrupto Anti");
+
+        register(map, ModItem.DOLAR_ESTADOUNIDENSE, "dolar_estadounidense", "Dólar Estadounidense");
+        register(map, ModItem.BOLIVAR_VENEZOLANO, "bolivar_venezolano", "Bolívar Venezolano");
+        register(map, ModItem.SALARIADO_MINIMO, "salariado_minimo", "Salariado Mínimo");
+        register(map, ModBlocks.JADE_VOLCANICO_ORE.asItem(), "jade_volcanico_ore", "Mena de Jade Volcánico");
+        register(map, ModBlocks.DEEPSLATE_JADE_VOLCANICO_ORE.asItem(), "deepslate_jade_volcanico_ore", "Mena de Jade Volcánico de Pizarra");
+        register(map, ModItem.JADE_VOLCANICO, "jade_volcanico", "Jade Volcánico");
+        register(map, ModItem.SALARIO_IMPERIAL_INGOT, "salario_imperial_ingot", "Lingote de Salario Imperial");
+        register(map, ModBlocks.SALARIO_IMPERIAL_BLOCK.asItem(), "salario_imperial_block", "Bloque de Salario Imperial");
+        register(map, ModItem.SALARIO_IMPERIAL_UPGRADE_SMITHING_TEMPLATE, "salario_imperial_upgrade_smithing_template", "Plantilla de Salario Imperial");
+        register(map, ModItem.SALARIO_IMPERIAL_SWORD, "salario_imperial_sword", "Espada de Salario Imperial");
+        register(map, ModItem.SALARIO_IMPERIAL_PICKAXE, "salario_imperial_pickaxe", "Pico de Salario Imperial");
+        register(map, ModItem.SALARIO_IMPERIAL_AXE, "salario_imperial_axe", "Hacha de Salario Imperial");
+        register(map, ModItem.SALARIO_IMPERIAL_SHOVEL, "salario_imperial_shovel", "Pala de Salario Imperial");
+        register(map, ModItem.SALARIO_IMPERIAL_HOE, "salario_imperial_hoe", "Azada de Salario Imperial");
+        register(map, ModItem.SALARIO_IMPERIAL_HELMET, "salario_imperial_helmet", "Casco de Salario Imperial");
+        register(map, ModItem.SALARIO_IMPERIAL_CHESTPLATE, "salario_imperial_chestplate", "Pechera de Salario Imperial");
+        register(map, ModItem.SALARIO_IMPERIAL_LEGGINGS, "salario_imperial_leggings", "Grebas de Salario Imperial");
+        register(map, ModItem.SALARIO_IMPERIAL_BOOTS, "salario_imperial_boots", "Botas de Salario Imperial");
+
+        register(map, ModBlocks.ANORITA_ORE.asItem(), "anorita_ore", "Mena de Anorita");
+        register(map, ModItem.RAW_ANORITA, "raw_anorita", "Anorita en Bruto");
+        register(map, ModItem.ANORITA_INGOT, "anorita_ingot", "Lingote de Anorita");
+        register(map, ModBlocks.ANORITA_BLOCK.asItem(), "anorita_block", "Bloque de Anorita");
+        register(map, ModItem.ANORITA_UPGRADE_SMITHING_TEMPLATE, "anorita_upgrade_smithing_template", "Plantilla de Anorita");
+        register(map, ModItem.ANORITA_SWORD, "anorita_sword", "Espada de Anorita");
+        register(map, ModItem.ANORITA_TRIDENT, "anorita_trident", "Tridente de Anorita");
+        register(map, ModItem.ANORITA_PICKAXE, "anorita_pickaxe", "Pico de Anorita");
+        register(map, ModItem.ANORITA_AXE, "anorita_axe", "Hacha de Anorita");
+        register(map, ModItem.ANORITA_SHOVEL, "anorita_shovel", "Pala de Anorita");
+        register(map, ModItem.ANORITA_HOE, "anorita_hoe", "Azada de Anorita");
+        register(map, ModItem.ANORITA_HELMET, "anorita_helmet", "Casco de Anorita");
+        register(map, ModItem.ANORITA_CHESTPLATE, "anorita_chestplate", "Pechera de Anorita");
+        register(map, ModItem.ANORITA_LEGGINGS, "anorita_leggings", "Grebas de Anorita");
+        register(map, ModItem.ANORITA_BOOTS, "anorita_boots", "Botas de Anorita");
+
+        register(map, ModItem.RESIDUO_BETITO, "residuo_betito", "Residuo de Betito");
+        register(map, ModItem.ESENCIA_BUSCADORA, "esencia_buscadora", "Esencia Buscadora");
+        register(map, ModItem.NUCLEO_HIDROSTATICO, "nucleo_hidrostatico", "Núcleo Hidrostático");
+        register(map, ModBlocks.FULGURITE_BLOCK.asItem(), "fulgurite_block", "Bloque de Fulgurita");
+        register(map, ModItem.FULGURITA_ELECTRICA, "fulgurita_electrica", "Fulgurita Eléctrica");
+        register(map, ModBlocks.ASTRALITA_ORE.asItem(), "astralita_ore", "Mena de Astralita");
+        register(map, ModBlocks.TALLO_CORALINO_ASTRAL.asItem(), "tallo_coralino_astral", "Tallo Coralino Astral");
+        register(map, ModBlocks.BULBO_CROMICO.asItem(), "bulbo_cromico", "Bulbo Crómico");
+        register(map, ModBlocks.BROTE_CORALINO_ASTRAL.asItem(), "brote_coralino_astral", "Brote Coralino Astral");
+        register(map, ModItem.RAW_ASTRALITA, "raw_astralita", "Astralita en Bruto");
+        register(map, ModItem.ASTRALITA_CROMICA_INGOT, "astralita_cromica_ingot", "Lingote de Astralita Crómica");
+        register(map, ModBlocks.ASTRALITA_CROMICA_BLOCK.asItem(), "astralita_cromica_block", "Bloque de Astralita Crómica");
+        register(map, ModItem.ASTRALITA_CROMICA_UPGRADE_SMITHING_TEMPLATE, "astralita_cromica_upgrade_smithing_template", "Plantilla de Astralita Crómica");
+        register(map, ModItem.ASTRALITA_CROMICA_SWORD, "astralita_cromica_sword", "Espada de Astralita Crómica");
+        register(map, ModItem.ASTRALITA_CROMICA_PICKAXE, "astralita_cromica_pickaxe", "Pico de Astralita Crómica");
+        register(map, ModItem.ASTRALITA_CROMICA_AXE, "astralita_cromica_axe", "Hacha de Astralita Crómica");
+        register(map, ModItem.ASTRALITA_CROMICA_SHOVEL, "astralita_cromica_shovel", "Pala de Astralita Crómica");
+        register(map, ModItem.ASTRALITA_CROMICA_HOE, "astralita_cromica_hoe", "Azada de Astralita Crómica");
+        register(map, ModItem.ASTRALITA_CROMICA_HELMET, "astralita_cromica_helmet", "Casco de Astralita Crómica");
+        register(map, ModItem.ASTRALITA_CROMICA_CHESTPLATE, "astralita_cromica_chestplate", "Pechera de Astralita Crómica");
+        register(map, ModItem.ASTRALITA_CROMICA_LEGGINGS, "astralita_cromica_leggings", "Grebas de Astralita Crómica");
+        register(map, ModItem.ASTRALITA_CROMICA_BOOTS, "astralita_cromica_boots", "Botas de Astralita Crómica");
+
+        register(map, ModItem.BANANA_JADE_VOLCANICA, "banana_jade_volcanica", "Banana de Jade Volcánica");
+        register(map, ModItem.PIZZA_CROMICA, "pizza_cromica", "Pizza Crómica");
+        register(map, ModItem.GOLDEN_MANGO, "golden_mango", "Mango Dorado");
+        register(map, ModItem.HAMBURGUESA, "hamburguesa", "Hamburguesa");
+        register(map, ModItem.GOLDEN_HAMBURGUESA, "golden_hamburguesa", "Hamburguesa Dorada");
+        register(map, ModItem.GOLDEN_CHOCOLATE_DEL_BIENESTAR, "golden_chocolate_del_bienestar", "Chocolate del Bienestar Dorado");
+        register(map, ModItem.KILO_DE_TORTILLAS, "kilo_de_tortillas", "Kilo de Tortillas");
+        register(map, ModItem.GOLDEN_KILO_DE_TORTILLAS, "golden_kilo_de_tortillas", "Kilo de Tortillas Dorado");
+        register(map, ModItem.COCA_COLA_3L, "coca_cola_3l", "Coca Cola de 3 Litros");
+        register(map, ModItem.GOLDEN_COCA_COLA_3L, "golden_coca_cola_3l", "Coca Cola de 3 Litros Dorada");
+
+        register(map, ModItem.CHAPITO_SPAWN_EGG, "entity_chapito", "El Chapito");
+        register(map, ModItem.MADURO_SPAWN_EGG, "entity_maduro", "Maduro");
+        register(map, ModItem.PI_DIDI_PRISIONERO_SPAWN_EGG, "entity_pi_didi_prisionero", "Pi Didi Prisionero");
+        register(map, ModItem.RAW_SCARLET, "raw_scarlet", "Escarlata en Bruto");
+        register(map, ModItem.VALII_UWU_SPAWN_EGG, "entity_valii_uwu", "Valii_UwU");
+        register(map, ModItem.LON_TERRY_MASK, "lon_terry_mask", "Máscara de Lon Terry");
 
         itemTargets = map;
         return itemTargets;
@@ -288,6 +384,12 @@ public final class LupaAnalysisHelper {
         if (entity instanceof PibbleEntity) {
             return new AnalysisEntryMeta("entity_pibble", "Pibble");
         }
+        if (entity instanceof ValiiUwuEntity) {
+            return new AnalysisEntryMeta("entity_valii_uwu", "Valii Uwu");
+        }
+        if (entity instanceof pruebano1.modid.entity.LonTerryMaskShrineEntity) {
+            return new AnalysisEntryMeta("lon_terry_mask", "Máscara de Lon Terry");
+        }
         if (entity instanceof JefriPensteinEntity) {
             return new AnalysisEntryMeta("entity_jefri_penstein", "Jefri Penstein");
         }
@@ -326,11 +428,28 @@ public final class LupaAnalysisHelper {
         if (entity instanceof DonaldTrumpEntity) {
             return new AnalysisEntryMeta("entity_donald_trump", "Donald Trump");
         }
+        if (entity instanceof ChapitoEntity) {
+            return new AnalysisEntryMeta("entity_chapito", "El Chapito");
+        }
+        if (entity instanceof MaduroEntity) {
+            return new AnalysisEntryMeta("entity_maduro", "Maduro");
+        }
+        if (entity instanceof WhiteHousePrisonerEntity prisoner && prisoner.getKind() == WhiteHousePrisonerEntity.Kind.PI_DIDI) {
+            return new AnalysisEntryMeta("entity_pi_didi_prisionero", "Pi Didi Prisionero");
+        }
         if (entity instanceof pruebano1.modid.entity.AmloEntity) {
             return new AnalysisEntryMeta("entity_amlo", "AMLO");
         }
         if (entity instanceof pruebano1.modid.entity.ClaudiaSheinbaumEntity) {
             return new AnalysisEntryMeta("entity_claudia_sheinbaum", "Claudia Sheinbaum");
+        }
+        if (entity instanceof PalacioNacionalMobEntity palacioMob) {
+            return switch (palacioMob.getVariant()) {
+                case ABANDERADO -> new AnalysisEntryMeta("entity_palacio_abanderado", "Militante de Morena");
+                case SERVIDOR_NACION -> new AnalysisEntryMeta("entity_palacio_servidor_nacion", "Servidor de la Nación");
+                case VOCERO_MANANERA -> new AnalysisEntryMeta("entity_palacio_vocero_mananera", "Vocero de la Mañanera");
+                case GRANADERO -> new AnalysisEntryMeta("entity_palacio_granadero", "Granadero del Zócalo");
+            };
         }
         if (entity instanceof pruebano1.modid.entity.BienestarCardProjectileEntity) {
             return new AnalysisEntryMeta("bienestar_card", "Tarjeta del Banco del Bienestar");
@@ -358,7 +477,10 @@ public final class LupaAnalysisHelper {
             return new AnalysisEntryMeta("entity_dama_del_abismo", "Debani");
         }
         if (entity instanceof AbyssalWaterBoltEntity) {
-            return new AnalysisEntryMeta("abyssal_water_bolt", "Esfera de Presión Abisal");
+            return new AnalysisEntryMeta("abyssal_water_bolt", "Esfera de Presión Subacuática");
+        }
+        if (entity instanceof AnoritaTridentEntity) {
+            return new AnalysisEntryMeta("anorita_trident", "Tridente de Anorita");
         }
         if (entity instanceof NinaFubolitaEntity) {
             return new AnalysisEntryMeta("entity_nina_fubolita", "La Niña Futbolista");
@@ -433,6 +555,15 @@ public final class LupaAnalysisHelper {
         }
         if (block == ModBlocks.DEATH_MURAL) {
             return new AnalysisEntryMeta("death_mural", "Mural de Muertes");
+        }
+        if (block == ModBlocks.ANTI_GLITCH_BLOCK) {
+            return new AnalysisEntryMeta("anti_glitch_block", "Bloque Glitch Anti");
+        }
+        if (block == ModBlocks.ANTI_ERROR_CORE) {
+            return new AnalysisEntryMeta("anti_error_core", "Núcleo de Error Anti");
+        }
+        if (block == ModBlocks.ANTI_CORRUPTED_VOID) {
+            return new AnalysisEntryMeta("anti_corrupted_void", "Vacío Corrupto Anti");
         }
         return getItemTargets().get(block.asItem());
     }

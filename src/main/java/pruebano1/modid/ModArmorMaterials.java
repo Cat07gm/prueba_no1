@@ -37,6 +37,20 @@ public class ModArmorMaterials {
             Identifier.of(Prueba_no1.MOD_ID, "jotwils_scarlet")
     );
 
+    // Llaves Visuales para Etapas IV, V y VI (Salario Imperial, Anorita y Astralita Crómica)
+    public static final RegistryKey<EquipmentAsset> SALARIO_IMPERIAL_ASSET_KEY = RegistryKey.of(
+            EquipmentAssetKeys.REGISTRY_KEY,
+            Identifier.of(Prueba_no1.MOD_ID, "salario_imperial")
+    );
+    public static final RegistryKey<EquipmentAsset> ANORITA_ASSET_KEY = RegistryKey.of(
+            EquipmentAssetKeys.REGISTRY_KEY,
+            Identifier.of(Prueba_no1.MOD_ID, "anorita")
+    );
+    public static final RegistryKey<EquipmentAsset> ASTRALITA_CROMICA_ASSET_KEY = RegistryKey.of(
+            EquipmentAssetKeys.REGISTRY_KEY,
+            Identifier.of(Prueba_no1.MOD_ID, "astralita_cromica")
+    );
+
     // Llaves Visuales de Prendas Decorativas de La Casa de José Torres (sin armadura ni efectos)
     public static final RegistryKey<EquipmentAsset> GRUPO_FIRME_HAT_ASSET_KEY = RegistryKey.of(
             EquipmentAssetKeys.REGISTRY_KEY,
@@ -53,6 +67,10 @@ public class ModArmorMaterials {
     public static final RegistryKey<EquipmentAsset> MEXICO_WHITE_SHIRT_ASSET_KEY = RegistryKey.of(
             EquipmentAssetKeys.REGISTRY_KEY,
             Identifier.of(Prueba_no1.MOD_ID, "mexico_white_shirt")
+    );
+    public static final RegistryKey<EquipmentAsset> LON_TERRY_MASK_ASSET_KEY = RegistryKey.of(
+            EquipmentAssetKeys.REGISTRY_KEY,
+            Identifier.of(Prueba_no1.MOD_ID, "lon_terry_mask")
     );
 
     // 2. El Material Cerrado (Record)
@@ -90,20 +108,71 @@ public class ModArmorMaterials {
             JOTWILS_SCARLET_ASSET_KEY
     );
 
-    // Material Escarlata Refinada: superior a Escarlata y Netherita
+    // Material Escarlata Refinada: superior a Escarlata y Netherita (28 puntos totales = 4 iconos cian)
     public static final ArmorMaterial REFINED_SCARLET = new ArmorMaterial(
             42, // Multiplicador de durabilidad base (Netherita = 37)
             Util.make(new EnumMap<>(EquipmentType.class), map -> {
-                map.put(EquipmentType.BOOTS, 4);
-                map.put(EquipmentType.LEGGINGS, 7);
-                map.put(EquipmentType.CHESTPLATE, 9);
-                map.put(EquipmentType.HELMET, 4);
-            }), // 24 puntos de defensa totales
+                map.put(EquipmentType.BOOTS, 5);
+                map.put(EquipmentType.LEGGINGS, 8);
+                map.put(EquipmentType.CHESTPLATE, 10);
+                map.put(EquipmentType.HELMET, 5);
+            }), // 28 puntos de defensa totales
             24, // Encantabilidad
             SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
             3.5F, // Dureza (Toughness) - Netherita = 3.0F
             0.12F, // Resistencia al empuje por pieza (48% total)
             ModToolMaterials.REFINED_SCARLET_REPAIR,
             REFINED_SCARLET_ASSET_KEY
+    );
+
+    // Material Salario Imperial (Etapa IV): 38 puntos de defensa totales (9 iconos cian)
+    public static final ArmorMaterial SALARIO_IMPERIAL = new ArmorMaterial(
+            48,
+            Util.make(new EnumMap<>(EquipmentType.class), map -> {
+                map.put(EquipmentType.BOOTS, 7);
+                map.put(EquipmentType.LEGGINGS, 11);
+                map.put(EquipmentType.CHESTPLATE, 13);
+                map.put(EquipmentType.HELMET, 7);
+            }),
+            25,
+            SoundEvents.ITEM_ARMOR_EQUIP_GOLD,
+            4.5F,
+            0.15F,
+            ModToolMaterials.SALARIO_IMPERIAL_REPAIR,
+            SALARIO_IMPERIAL_ASSET_KEY
+    );
+
+    // Material Anorita (Etapa V): 48 puntos de defensa totales (4 iconos morados)
+    public static final ArmorMaterial ANORITA = new ArmorMaterial(
+            55,
+            Util.make(new EnumMap<>(EquipmentType.class), map -> {
+                map.put(EquipmentType.BOOTS, 9);
+                map.put(EquipmentType.LEGGINGS, 14);
+                map.put(EquipmentType.CHESTPLATE, 16);
+                map.put(EquipmentType.HELMET, 9);
+            }),
+            26,
+            SoundEvents.ITEM_ARMOR_EQUIP_DIAMOND,
+            5.5F,
+            0.18F,
+            ModToolMaterials.ANORITA_REPAIR,
+            ANORITA_ASSET_KEY
+    );
+
+    // Material Astralita Crómica (Etapa VI): 60 puntos de defensa totales (llena por completo la barra morada)
+    public static final ArmorMaterial ASTRALITA_CROMICA = new ArmorMaterial(
+            65,
+            Util.make(new EnumMap<>(EquipmentType.class), map -> {
+                map.put(EquipmentType.BOOTS, 11);
+                map.put(EquipmentType.LEGGINGS, 18);
+                map.put(EquipmentType.CHESTPLATE, 20);
+                map.put(EquipmentType.HELMET, 11);
+            }),
+            28,
+            SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
+            7.0F,
+            0.22F,
+            ModToolMaterials.ASTRALITA_CROMICA_REPAIR,
+            ASTRALITA_CROMICA_ASSET_KEY
     );
 }

@@ -422,5 +422,39 @@
         "volume": 0.9
       }
     ]
+  },
+  "anti_glitch_wave": {
+    "subtitle": "subtitles.prueba_no1.anti_glitch_wave",
+    "sounds": [
+      {
+        "name": "prueba_no1:anti_glitch_wave",
+        "stream": false
+      }
+    ]
+  },
+  "anti_glitch_impact": {
+    "subtitle": "subtitles.prueba_no1.anti_glitch_impact",
+    "sounds": [
+      {
+        "name": "prueba_no1:anti_glitch_impact",
+        "stream": false
+      }
+    ]
+  },
+  "amlo_ay_mis_cacahuates": {
+    "sounds": [
+      {
+        "name": "prueba_no1:amlo_ay_mis_cacahuates",
+        "stream": false
+      }
+    ]
+  },
+  "amlo_ahi_estan_las_masacres": {
+    "sounds": [
+      {
+        "name": "prueba_no1:amlo_ahi_estan_las_masacres",
+        "stream": false
+      }
+    ]
   }
 }

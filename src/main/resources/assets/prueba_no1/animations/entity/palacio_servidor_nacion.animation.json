@@ -1,0 +1,99 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "idle": {
+      "loop": true,
+      "animation_length": 2.2,
+      "bones": {
+        "head": {
+          "rotation": {
+            "0.0": {"vector": [0, -4, 0]},
+            "1.1": {"vector": [3, 4, 0]},
+            "2.2": {"vector": [0, -4, 0]}
+          }
+        },
+        "right_arm": {
+          "rotation": {
+            "0.0": {"vector": [-12, 0, 4]},
+            "1.1": {"vector": [-16, 0, 7]},
+            "2.2": {"vector": [-12, 0, 4]}
+          }
+        },
+        "left_arm": {
+          "rotation": {
+            "0.0": {"vector": [-22, -6, -4]},
+            "1.1": {"vector": [-26, -6, -6]},
+            "2.2": {"vector": [-22, -6, -4]}
+          }
+        }
+      }
+    },
+    "walk": {
+      "loop": true,
+      "animation_length": 0.9,
+      "bones": {
+        "right_arm": {
+          "rotation": {
+            "0.0": {"vector": [-26, 0, 4]},
+            "0.45": {"vector": [22, 0, 4]},
+            "0.9": {"vector": [-26, 0, 4]}
+          }
+        },
+        "left_arm": {
+          "rotation": {
+            "0.0": {"vector": [-18, -6, -4]},
+            "0.45": {"vector": [-30, -6, -4]},
+            "0.9": {"vector": [-18, -6, -4]}
+          }
+        },
+        "right_leg": {
+          "rotation": {
+            "0.0": {"vector": [28, 0, 0]},
+            "0.45": {"vector": [-28, 0, 0]},
+            "0.9": {"vector": [28, 0, 0]}
+          }
+        },
+        "left_leg": {
+          "rotation": {
+            "0.0": {"vector": [-28, 0, 0]},
+            "0.45": {"vector": [28, 0, 0]},
+            "0.9": {"vector": [-28, 0, 0]}
+          }
+        }
+      }
+    },
+    "attack": {
+      "loop": false,
+      "animation_length": 0.42,
+      "bones": {
+        "right_arm": {
+          "rotation": {
+            "0.0": {"vector": [-15, 0, 4]},
+            "0.15": {"vector": [-95, -18, 12]},
+            "0.42": {"vector": [-15, 0, 4]}
+          }
+        }
+      }
+    },
+    "special": {
+      "loop": false,
+      "animation_length": 0.72,
+      "bones": {
+        "left_arm": {
+          "rotation": {
+            "0.0": {"vector": [-22, -6, -4]},
+            "0.25": {"vector": [-72, -16, -8]},
+            "0.72": {"vector": [-22, -6, -4]}
+          }
+        },
+        "right_arm": {
+          "rotation": {
+            "0.0": {"vector": [-12, 0, 4]},
+            "0.25": {"vector": [-82, 8, 6]},
+            "0.72": {"vector": [-12, 0, 4]}
+          }
+        }
+      }
+    }
+  }
+}

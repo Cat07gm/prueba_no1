@@ -35,6 +35,7 @@ import net.minecraft.network.packet.s2c.play.TitleS2CPacket;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -66,6 +67,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -88,6 +90,20 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
     public static final int SPECIAL_BECAS = 3;
     public static final int SPECIAL_DESPENSA_DIF = 4;
 
+    public static final int SPAWN_CINEMATIC_DURATION_TICKS = 140; // 7.0 s
+    public static final int INTRO_SEQUENCE_TOTAL_TICKS = 185;     // 9.25 s (incluye huida rápida de la limusina)
+    public static final int LIMO_ARRIVE_START_TICK = 26;
+    public static final int LIMO_PARK_TICK = 64;
+    public static final int LIMO_DOOR_OPEN_TICK = 68;
+    public static final int CACAHUATE_VOICE_TICK = 72;
+    public static final int GRAB_PEANUT_ANIM_TICK = 112;
+    public static final int PEANUT_PICKED_UP_TICK = 121;
+    public static final int LIMO_DEPART_TICK = 125;
+
+    public static final int VOICE_NONE = 0;
+    public static final int VOICE_CACAHUATES = 1;
+    public static final int VOICE_MASACRES = 2;
+
     private static final int ATTACK_GAP_TICKS = 40; // 2.0 s entre especiales
     private static final int MASACRES_CIRCLE_LOCK_TICKS = 24;
     private static final int MASACRES_DURATION_TICKS = 76;
@@ -107,6 +123,7 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("walk");
     private static final RawAnimation SPAWN_INTRO_ANIM = RawAnimation.begin().thenPlay("spawn_intro");
+    private static final RawAnimation CINEMATIC_GRAB_PEANUT_ANIM = RawAnimation.begin().thenPlay("cinematic_grab_peanut");
     private static final RawAnimation MASACRES_POINT_ANIM = RawAnimation.begin().thenPlay("masacres_point");
     private static final RawAnimation ABRAZOS_HUG_ANIM = RawAnimation.begin().thenPlay("abrazos_hug");
     private static final RawAnimation BECAS_CARDS_ANIM = RawAnimation.begin().thenPlay("becas_cards");
@@ -129,6 +146,30 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
     );
     private static final TrackedData<Boolean> SHOWING_DESPENSA = DataTracker.registerData(
             AmloEntity.class, TrackedDataHandlerRegistry.BOOLEAN
+    );
+    private static final TrackedData<Integer> SPAWN_CINEMATIC_TICKS = DataTracker.registerData(
+            AmloEntity.class, TrackedDataHandlerRegistry.INTEGER
+    );
+    private static final TrackedData<Integer> INTRO_SEQUENCE_TICKS = DataTracker.registerData(
+            AmloEntity.class, TrackedDataHandlerRegistry.INTEGER
+    );
+    private static final TrackedData<Float> INTRO_ANCHOR_X = DataTracker.registerData(
+            AmloEntity.class, TrackedDataHandlerRegistry.FLOAT
+    );
+    private static final TrackedData<Float> INTRO_ANCHOR_Y = DataTracker.registerData(
+            AmloEntity.class, TrackedDataHandlerRegistry.FLOAT
+    );
+    private static final TrackedData<Float> INTRO_ANCHOR_Z = DataTracker.registerData(
+            AmloEntity.class, TrackedDataHandlerRegistry.FLOAT
+    );
+    private static final TrackedData<Float> INTRO_YAW = DataTracker.registerData(
+            AmloEntity.class, TrackedDataHandlerRegistry.FLOAT
+    );
+    private static final TrackedData<Integer> VOICE_SEQ = DataTracker.registerData(
+            AmloEntity.class, TrackedDataHandlerRegistry.INTEGER
+    );
+    private static final TrackedData<Integer> VOICE_TYPE = DataTracker.registerData(
+            AmloEntity.class, TrackedDataHandlerRegistry.INTEGER
     );
 
     private static final class SkyMissile {
@@ -156,6 +197,7 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
     private int specialCooldown = 28;
     private int lastSpecialType = SPECIAL_NONE;
     private int scaledExtraPlayers = 0;
+    private boolean spawnInitialized = false;
 
     // Estado de "Ahí están las masacres"
     @Nullable
@@ -186,14 +228,22 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
         builder.add(ACTIVE_SPECIAL, SPECIAL_NONE);
         builder.add(SPECIAL_TICKS, 0);
         builder.add(SHOWING_DESPENSA, false);
+        builder.add(SPAWN_CINEMATIC_TICKS, 0);
+        builder.add(INTRO_SEQUENCE_TICKS, 0);
+        builder.add(INTRO_ANCHOR_X, 0.0F);
+        builder.add(INTRO_ANCHOR_Y, 0.0F);
+        builder.add(INTRO_ANCHOR_Z, 0.0F);
+        builder.add(INTRO_YAW, 0.0F);
+        builder.add(VOICE_SEQ, 0);
+        builder.add(VOICE_TYPE, VOICE_NONE);
     }
 
     public static DefaultAttributeContainer.Builder createAmloAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.MAX_HEALTH, 2000.0D)
+                .add(EntityAttributes.MAX_HEALTH, 1100.0D)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.28D)
                 .add(EntityAttributes.ATTACK_DAMAGE, 0.0D)
-                .add(EntityAttributes.ARMOR, 13.0D)
+                .add(EntityAttributes.ARMOR, 10.0D)
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, 0.90D)
                 .add(EntityAttributes.FOLLOW_RANGE, 64.0D)
                 .add(EntityAttributes.STEP_HEIGHT, 1.2D);
@@ -226,16 +276,111 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
         return this.dataTracker.get(MOVING);
     }
 
-    public void startEncounterIntro(ServerWorld world, double x, double y, double z) {
-        this.refreshPositionAndAngles(x, y, z, this.getYaw(), 0.0F);
+    public boolean isInSpawnCinematic() {
+        int ticks = this.dataTracker.get(SPAWN_CINEMATIC_TICKS);
+        return ticks > 0 && ticks <= SPAWN_CINEMATIC_DURATION_TICKS;
+    }
+
+    public int getSpawnCinematicTicks() {
+        return this.dataTracker.get(SPAWN_CINEMATIC_TICKS);
+    }
+
+    public boolean isIntroSequenceActive() {
+        int ticks = this.dataTracker.get(INTRO_SEQUENCE_TICKS);
+        return ticks > 0 && ticks <= INTRO_SEQUENCE_TOTAL_TICKS;
+    }
+
+    public int getIntroSequenceTicks() {
+        return this.dataTracker.get(INTRO_SEQUENCE_TICKS);
+    }
+
+    public Vec3d getIntroAnchorPos() {
+        return new Vec3d(
+                this.dataTracker.get(INTRO_ANCHOR_X),
+                this.dataTracker.get(INTRO_ANCHOR_Y),
+                this.dataTracker.get(INTRO_ANCHOR_Z)
+        );
+    }
+
+    public float getIntroYaw() {
+        return this.dataTracker.get(INTRO_YAW);
+    }
+
+    public int getVoiceSeq() {
+        return this.dataTracker.get(VOICE_SEQ);
+    }
+
+    public int getVoiceType() {
+        return this.dataTracker.get(VOICE_TYPE);
+    }
+
+    private void triggerVoice(int voiceType) {
+        this.dataTracker.set(VOICE_TYPE, voiceType);
+        this.dataTracker.set(VOICE_SEQ, this.dataTracker.get(VOICE_SEQ) + 1);
+    }
+
+    public void startEncounterIntro(ServerWorld world, double anchorX, double anchorY, double anchorZ) {
+        this.spawnInitialized = true;
+        float introYaw = MathHelper.wrapDegrees(this.getYaw());
+        double yawRad = Math.toRadians(introYaw);
+        double fx = -Math.sin(yawRad);
+        double fz = Math.cos(yawRad);
+
+        this.dataTracker.set(INTRO_ANCHOR_X, (float) anchorX);
+        this.dataTracker.set(INTRO_ANCHOR_Y, (float) anchorY);
+        this.dataTracker.set(INTRO_ANCHOR_Z, (float) anchorZ);
+        this.dataTracker.set(INTRO_YAW, introYaw);
+        this.dataTracker.set(SPAWN_CINEMATIC_TICKS, 1);
+        this.dataTracker.set(INTRO_SEQUENCE_TICKS, 1);
+        this.dataTracker.set(MOVING, false);
+
+        this.bossBar.setVisible(false);
         this.specialCooldown = 28;
-        this.triggerAnim("actionController", "spawn_intro");
-        world.playSound(null, x, y, z, SoundEvents.BLOCK_BELL_RESONATE, SoundCategory.HOSTILE, 1.4F, 0.95F);
+        this.getNavigation().stop();
+
+        double amloStartX = anchorX - fx * 2.15D;
+        double amloStartZ = anchorZ - fz * 2.15D;
+        this.refreshPositionAndAngles(amloStartX, anchorY, amloStartZ, introYaw, 0.0F);
+        this.setBodyYaw(introYaw);
+        this.setHeadYaw(introYaw);
+        this.setVelocity(Vec3d.ZERO);
+
+        double pushX = anchorX + fx * 5.8D;
+        double pushZ = anchorZ + fz * 5.8D;
+        double pushY = findSurfaceY(world, MathHelper.floor(pushX), MathHelper.floor(anchorY), MathHelper.floor(pushZ));
+        float lookYaw = MathHelper.wrapDegrees((float) (MathHelper.atan2(-fz, -fx) * (180.0D / Math.PI)) - 90.0F);
+        for (ServerPlayerEntity sp : world.getPlayers(p ->
+                BossScalingHelper.isValidCombatPlayer(p)
+                        && p.squaredDistanceTo(anchorX, anchorY, anchorZ) <= 3.8D * 3.8D
+        )) {
+            sp.teleport(world, pushX, pushY, pushZ, Set.of(), lookYaw, 6.0F, true);
+            sp.setVelocity(Vec3d.ZERO);
+            sp.velocityModified = true;
+        }
+
+        world.playSound(null, anchorX, anchorY, anchorZ, SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.HOSTILE, 0.7F, 1.5F);
     }
 
     @Override
     protected void mobTick(ServerWorld world) {
         super.mobTick(world);
+
+        if (!this.spawnInitialized) {
+            double surfaceY = findSurfaceY(world, MathHelper.floor(this.getX()), MathHelper.floor(this.getY()), MathHelper.floor(this.getZ()));
+            startEncounterIntro(world, this.getX(), surfaceY, this.getZ());
+        }
+
+        if (this.isInSpawnCinematic()) {
+            tickSpawnCinematic(world);
+            return;
+        }
+
+        if (!this.bossBar.isVisible()) {
+            this.bossBar.setVisible(true);
+        }
+        if (this.isIntroSequenceActive()) {
+            tickDepartingLimoTrailer(world);
+        }
 
         if (this.age % 20 == 0) {
             this.scaledExtraPlayers = BossScalingHelper.updateBossScaling(world, this, 68.0D);
@@ -275,6 +420,141 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
         this.dataTracker.set(MOVING, active == SPECIAL_NONE && moved);
 
         tickSpecialAttacks(world, target);
+    }
+
+    private void tickSpawnCinematic(ServerWorld world) {
+        int tick = this.getSpawnCinematicTicks();
+        int seq = this.getIntroSequenceTicks();
+
+        double anchorX = this.dataTracker.get(INTRO_ANCHOR_X);
+        double anchorY = this.dataTracker.get(INTRO_ANCHOR_Y);
+        double anchorZ = this.dataTracker.get(INTRO_ANCHOR_Z);
+        float introYaw = this.dataTracker.get(INTRO_YAW);
+        double yawRad = Math.toRadians(introYaw);
+        double fx = -Math.sin(yawRad);
+        double fz = Math.cos(yawRad);
+
+        double startX = anchorX - fx * 2.15D;
+        double startZ = anchorZ - fz * 2.15D;
+        double grabX = anchorX - fx * 0.55D;
+        double grabZ = anchorZ - fz * 0.55D;
+
+        this.getNavigation().stop();
+        this.setVelocity(Vec3d.ZERO);
+
+        if (tick < LIMO_DOOR_OPEN_TICK) {
+            this.setPosition(startX, anchorY, startZ);
+            this.setYaw(introYaw);
+            this.setBodyYaw(introYaw);
+            this.setHeadYaw(introYaw);
+            this.dataTracker.set(MOVING, false);
+
+            if (tick == 58) {
+                world.playSound(null, anchorX - fx * 3.15D, anchorY, anchorZ - fz * 3.15D,
+                        SoundEvents.BLOCK_ANVIL_STEP, SoundCategory.HOSTILE, 0.7F, 0.6F);
+                world.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                        anchorX - fx * 3.15D, anchorY + 0.15D, anchorZ - fz * 3.15D,
+                        10, 1.1D, 0.08D, 0.5D, 0.02D);
+            }
+            if (tick == 66) {
+                world.playSound(null, startX, anchorY + 0.6D, startZ,
+                        SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN, SoundCategory.HOSTILE, 1.0F, 0.85F);
+            }
+        } else if (tick < CACAHUATE_VOICE_TICK) {
+            this.setPosition(startX, anchorY, startZ);
+            this.setYaw(introYaw);
+            this.setBodyYaw(introYaw);
+            this.setHeadYaw(introYaw);
+            this.dataTracker.set(MOVING, false);
+        } else if (tick <= 110) {
+            if (tick == CACAHUATE_VOICE_TICK) {
+                triggerVoice(VOICE_CACAHUATES);
+            }
+            double u = (tick - CACAHUATE_VOICE_TICK) / (double) (110 - CACAHUATE_VOICE_TICK);
+            double curX = MathHelper.lerp(u, startX, grabX);
+            double curZ = MathHelper.lerp(u, startZ, grabZ);
+            this.setPosition(curX, anchorY, curZ);
+            this.setYaw(introYaw);
+            this.setBodyYaw(introYaw);
+            this.setHeadYaw(introYaw);
+            this.getLookControl().lookAt(anchorX, anchorY + 0.15D, anchorZ);
+            this.dataTracker.set(MOVING, true);
+        } else {
+            this.setPosition(grabX, anchorY, grabZ);
+            this.setYaw(introYaw);
+            this.setBodyYaw(introYaw);
+            this.setHeadYaw(introYaw);
+            this.dataTracker.set(MOVING, false);
+
+            if (tick == GRAB_PEANUT_ANIM_TICK) {
+                this.triggerAnim("actionController", "cinematic_grab_peanut");
+            }
+            if (tick == PEANUT_PICKED_UP_TICK) {
+                world.playSound(null, anchorX, anchorY + 0.2D, anchorZ,
+                        SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.HOSTILE, 1.2F, 1.1F);
+                world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, anchorX, anchorY + 0.2D, anchorZ, 10, 0.25D, 0.2D, 0.25D, 0.04D);
+                world.spawnParticles(ABRAZO_WARM_DUST, anchorX, anchorY + 0.2D, anchorZ, 8, 0.22D, 0.15D, 0.22D, 0.02D);
+            }
+            if (tick == 122) {
+                world.playSound(null, startX, anchorY + 0.6D, startZ,
+                        SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE, SoundCategory.HOSTILE, 1.0F, 0.9F);
+            }
+            if (tick == LIMO_DEPART_TICK) {
+                world.playSound(null, anchorX - fx * 3.15D, anchorY + 0.4D, anchorZ - fz * 3.15D,
+                        SoundEvents.ENTITY_MINECART_RIDING, SoundCategory.HOSTILE, 1.1F, 1.2F);
+            }
+            if (tick >= LIMO_DEPART_TICK && tick % 2 == 0) {
+                spawnLimoDepartureSmoke(world, seq > 0 ? seq : tick);
+            }
+        }
+
+        if (tick >= SPAWN_CINEMATIC_DURATION_TICKS) {
+            this.dataTracker.set(SPAWN_CINEMATIC_TICKS, 0);
+            this.dataTracker.set(INTRO_SEQUENCE_TICKS, SPAWN_CINEMATIC_DURATION_TICKS + 1);
+            this.dataTracker.set(MOVING, false);
+            this.bossBar.setVisible(true);
+            this.specialCooldown = 24;
+        } else {
+            this.dataTracker.set(SPAWN_CINEMATIC_TICKS, tick + 1);
+            this.dataTracker.set(INTRO_SEQUENCE_TICKS, seq > 0 ? seq + 1 : tick + 1);
+        }
+    }
+
+    private void tickDepartingLimoTrailer(ServerWorld world) {
+        int seq = this.getIntroSequenceTicks();
+        if (seq <= 0) {
+            return;
+        }
+        if (seq >= LIMO_DEPART_TICK && seq <= INTRO_SEQUENCE_TOTAL_TICKS && seq % 2 == 0) {
+            spawnLimoDepartureSmoke(world, seq);
+        }
+        if (seq >= INTRO_SEQUENCE_TOTAL_TICKS) {
+            this.dataTracker.set(INTRO_SEQUENCE_TICKS, 0);
+        } else {
+            this.dataTracker.set(INTRO_SEQUENCE_TICKS, seq + 1);
+        }
+    }
+
+    private void spawnLimoDepartureSmoke(ServerWorld world, int seqTick) {
+        double anchorX = this.dataTracker.get(INTRO_ANCHOR_X);
+        double anchorY = this.dataTracker.get(INTRO_ANCHOR_Y);
+        double anchorZ = this.dataTracker.get(INTRO_ANCHOR_Z);
+        double yawRad = Math.toRadians(this.dataTracker.get(INTRO_YAW));
+        double fx = -Math.sin(yawRad);
+        double fz = Math.cos(yawRad);
+        double dirX = fz;
+        double dirZ = -fx;
+
+        double raw = MathHelper.clamp((seqTick - LIMO_DEPART_TICK) / (double) (INTRO_SEQUENCE_TOTAL_TICKS - LIMO_DEPART_TICK), 0.0D, 1.0D);
+        double accel = raw * raw * (0.45D + 1.55D * raw);
+        double s = 0.95D + accel * 23.0D;
+
+        double bx = anchorX - fx * 3.15D + dirX * (s - 3.1D);
+        double bz = anchorZ - fz * 3.15D + dirZ * (s - 3.1D);
+        world.spawnParticles(ParticleTypes.SMOKE, bx, anchorY + 0.25D, bz, 3, 0.25D, 0.08D, 0.25D, 0.02D);
+        if (seqTick <= LIMO_DEPART_TICK + 16) {
+            world.spawnParticles(ParticleTypes.CLOUD, bx + dirX * 0.8D, anchorY + 0.12D, bz + dirZ * 0.8D, 2, 0.2D, 0.05D, 0.2D, 0.01D);
+        }
     }
 
     @Nullable
@@ -372,12 +652,6 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
         this.becasTargetUuid = null;
     }
 
-    private void broadcastAttackBanner(ServerWorld world, String label, Formatting color) {
-        for (ServerPlayerEntity p : collectFightPlayers(world, 72.0D)) {
-            p.sendMessage(Text.literal(label).formatted(color), true);
-        }
-    }
-
     // -------------------------------------------------------------------------
     // ATAQUE ESPECIAL 1: "Ahí están las masacres"
     // -------------------------------------------------------------------------
@@ -396,9 +670,7 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
         this.dataTracker.set(SPECIAL_TICKS, 1);
         this.dataTracker.set(SHOWING_DESPENSA, false);
         this.triggerAnim("actionController", "masacres_point");
-
-        broadcastAttackBanner(world, "Ahí están las masacres", Formatting.RED);
-        world.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_EVOKER_PREPARE_ATTACK, SoundCategory.HOSTILE, 1.3F, 0.85F);
+        triggerVoice(VOICE_MASACRES);
     }
 
     private void tickMasacresAttack(ServerWorld world) {
@@ -620,7 +892,6 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
         this.dataTracker.set(SHOWING_DESPENSA, false);
         this.triggerAnim("actionController", "abrazos_hug");
 
-        broadcastAttackBanner(world, "Abrazos no balazos", Formatting.GOLD);
         world.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_EVOKER_PREPARE_SUMMON, SoundCategory.HOSTILE, 1.35F, 1.0F);
     }
 
@@ -725,7 +996,6 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
         this.dataTracker.set(SHOWING_DESPENSA, false);
         this.triggerAnim("actionController", "becas_cards");
 
-        broadcastAttackBanner(world, "Becas Benito Juárez", Formatting.DARK_RED);
         world.playSound(null, this.getX(), this.getY(), this.getZ(),
                 SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.HOSTILE, 1.4F, 0.95F);
     }
@@ -813,7 +1083,6 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
         this.dataTracker.set(SHOWING_DESPENSA, true);
         this.triggerAnim("actionController", "despensa_dif");
 
-        broadcastAttackBanner(world, "Despensa del DIF", Formatting.LIGHT_PURPLE);
         world.playSound(null, this.getX(), this.getY() + 2.0D, this.getZ(),
                 SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.HOSTILE, 1.5F, 0.95F);
     }
@@ -894,6 +1163,12 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
 
     @Override
     public boolean damage(ServerWorld world, DamageSource source, float amount) {
+        if (source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return super.damage(world, source, amount);
+        }
+        if (this.isInSpawnCinematic()) {
+            return false;
+        }
         if (source.isOf(DamageTypes.FALL) || source.isOf(DamageTypes.IN_WALL)) {
             return false;
         }
@@ -950,7 +1225,7 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
 
     @Override
     public void remove(RemovalReason reason) {
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (reason.shouldDestroy() && this.getWorld() instanceof ServerWorld serverWorld) {
             restoreTemporaryFissureBlocks(serverWorld);
         }
         this.bossBar.clearPlayers();
@@ -972,6 +1247,7 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
+        nbt.putBoolean("SpawnInitialized", this.spawnInitialized);
         nbt.putInt("FissureRestoreTicks", this.fissureRestoreTicks);
         if (!this.temporaryFissureBlocks.isEmpty()) {
             NbtList list = new NbtList();
@@ -990,6 +1266,7 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
+        this.spawnInitialized = nbt.getBoolean("SpawnInitialized");
         this.fissureRestoreTicks = nbt.getInt("FissureRestoreTicks");
         this.temporaryFissureBlocks.clear();
         if (nbt.contains("FissureBlocks", NbtElement.LIST_TYPE)) {
@@ -1009,6 +1286,11 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
     }
 
     @Override
+    protected boolean isDisallowedInPeaceful() {
+        return false;
+    }
+
+    @Override
     protected SoundEvent getHurtSound(DamageSource source) {
         return SoundEvents.ENTITY_PLAYER_HURT;
     }
@@ -1021,6 +1303,9 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "movement", 5, state -> {
+            if (this.isInSpawnCinematic() && this.getSpawnCinematicTicks() >= GRAB_PEANUT_ANIM_TICK) {
+                return PlayState.STOP;
+            }
             if (this.isMovingClient() || state.isMoving()) {
                 return state.setAndContinue(WALK_ANIM);
             }
@@ -1030,6 +1315,7 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
         controllers.add(
                 new AnimationController<>(this, "actionController", 2, state -> PlayState.STOP)
                         .triggerableAnim("spawn_intro", SPAWN_INTRO_ANIM)
+                        .triggerableAnim("cinematic_grab_peanut", CINEMATIC_GRAB_PEANUT_ANIM)
                         .triggerableAnim("masacres_point", MASACRES_POINT_ANIM)
                         .triggerableAnim("abrazos_hug", ABRAZOS_HUG_ANIM)
                         .triggerableAnim("becas_cards", BECAS_CARDS_ANIM)

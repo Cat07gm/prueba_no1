@@ -66,7 +66,7 @@ public class CasaBlancaFeature extends Feature<DefaultFeatureConfig> {
                 context.getRandom(),
                 true
         );
-        CasaBlancaWorldState.get(serverWorld).markChunkUpgraded(chunkX, chunkZ);
+        CasaBlancaWorldState.markChunkUpgradedSafe(serverWorld, chunkX, chunkZ);
         return true;
     }
 }

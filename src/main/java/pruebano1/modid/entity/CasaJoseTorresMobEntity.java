@@ -174,11 +174,13 @@ public class CasaJoseTorresMobEntity extends HostileEntity implements GeoEntity 
     protected void mobTick(ServerWorld world) {
         super.mobTick(world);
 
-        boolean joseInCinematic = !world.getEntitiesByClass(
+        boolean joseInCinematic = ActiveBossTracker.hasServerBoss(
+                world,
                 JoseTorresEntity.class,
-                this.getBoundingBox().expand(220.0D),
+                this.getBlockPos(),
+                220.0D,
                 JoseTorresEntity::isInAnyCinematic
-        ).isEmpty();
+        );
         if (joseInCinematic) {
             this.getNavigation().stop();
             this.setVelocity(Vec3d.ZERO);

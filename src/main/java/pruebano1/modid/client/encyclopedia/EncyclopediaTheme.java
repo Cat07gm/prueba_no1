@@ -28,6 +28,10 @@ import org.joml.Vector3f;
  */
 public final class EncyclopediaTheme {
 
+    private static final Quaternionf SCRATCH_ENTITY_ROTATION = new Quaternionf();
+    private static final Quaternionf SCRATCH_CAMERA_OVERRIDE = new Quaternionf();
+    private static final Quaternionf SCRATCH_CAMERA_CONJUGATE = new Quaternionf();
+
     // Cubierta y marcos de Madera Oscura (estilo Atril / Roble Oscuro de Minecraft)
     public static final int WOOD_OUTER_BORDER = 0xFF140B06;
     public static final int WOOD_SHADOW = 0xFF22130B;
@@ -553,11 +557,11 @@ public final class EncyclopediaTheme {
 
         float pitchRad = (float) Math.toRadians(pitchDeg);
         float yawRad = (float) Math.toRadians(yawDeg);
-        Quaternionf rotation = new Quaternionf()
+        Quaternionf rotation = SCRATCH_ENTITY_ROTATION.identity()
                 .rotateZ((float) Math.PI)
                 .rotateX(pitchRad)
                 .rotateY(yawRad);
-        Quaternionf cameraOverride = new Quaternionf().rotateX(pitchRad);
+        Quaternionf cameraOverride = SCRATCH_CAMERA_OVERRIDE.identity().rotateX(pitchRad);
 
         context.enableScissor(scissorLeft, scissorTop, scissorRight, scissorBottom);
         try {
@@ -597,7 +601,7 @@ public final class EncyclopediaTheme {
 
             DiffuseLighting.enableForLevel();
             if (overrideCameraAngle != null) {
-                dispatcher.setRotation(overrideCameraAngle.conjugate(new Quaternionf()));
+                dispatcher.setRotation(overrideCameraAngle.conjugate(SCRATCH_CAMERA_CONJUGATE));
             }
             dispatcher.setRenderShadows(false);
 

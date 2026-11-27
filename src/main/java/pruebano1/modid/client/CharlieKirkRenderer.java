@@ -29,6 +29,8 @@ public class CharlieKirkRenderer extends GeoEntityRenderer<CharlieKirkEntity> {
             Prueba_no1.MOD_ID,
             "textures/entity/guard_projectile_white.png"
     );
+    private static final RenderLayer WHITE_CUTOUT_LAYER = RenderLayer.getEntityCutoutNoCull(WHITE_TEXTURE);
+    private static final int[] RIFLE_BURST_TICKS = {22, 32, 42, 52};
 
     public CharlieKirkRenderer(EntityRendererFactory.Context renderManager) {
         super(renderManager, new DefaultedEntityGeoModel<>(Identifier.of(Prueba_no1.MOD_ID, "charlie_kirk")));
@@ -76,7 +78,7 @@ public class CharlieKirkRenderer extends GeoEntityRenderer<CharlieKirkEntity> {
 
         boolean phase2 = animatable.isPhase2();
         float baseAngle = animatable.getWeaponCircleAngle() + partialTick * CharlieKirkEntity.WEAPON_CIRCLE_ROT_SPEED;
-        VertexConsumer vc = bufferSource.getBuffer(RenderLayer.getEntityCutoutNoCull(WHITE_TEXTURE));
+        VertexConsumer vc = bufferSource.getBuffer(WHITE_CUTOUT_LAYER);
         int fullLight = LightmapTextureManager.MAX_LIGHT_COORDINATE;
 
         for (int i = 0; i < CharlieKirkEntity.WEAPON_CIRCLE_COUNT; i++) {
@@ -92,8 +94,7 @@ public class CharlieKirkRenderer extends GeoEntityRenderer<CharlieKirkEntity> {
             // Retroceso visual breve en el momento de disparo
             float recoil = 0.0F;
             if (!CharlieKirkEntity.isBazookaSlot(i, phase2)) {
-                int[] burstTicks = {22, 32, 42, 52};
-                for (int bt : burstTicks) {
+                for (int bt : RIFLE_BURST_TICKS) {
                     float dt = t - bt;
                     if (dt >= 0.0F && dt < 5.0F) {
                         recoil = (1.0F - dt / 5.0F) * 0.18F;

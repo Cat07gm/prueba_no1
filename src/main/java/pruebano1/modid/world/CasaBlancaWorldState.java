@@ -5,6 +5,7 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateManager;
+import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.Prueba_no1;
 
 import java.util.Set;
@@ -18,12 +19,15 @@ public class CasaBlancaWorldState extends PersistentState {
 
     public static final int CURRENT_LAYOUT_VERSION = 4;
     private static final String STATE_KEY = Prueba_no1.MOD_ID + "_casa_blanca";
+    private static volatile CasaBlancaWorldState cachedOverworldState = null;
 
-    private boolean initialized = false;
-    private int startChunkX = 0;
-    private int baseY = 72;
-    private int startChunkZ = 0;
-    private int layoutVersion = 0;
+    private volatile boolean initialized = false;
+    private volatile int startChunkX = 0;
+    private volatile int baseY = 72;
+    private volatile int startChunkZ = 0;
+    private volatile int layoutVersion = 0;
+    private volatile boolean prisonsSpawned = false;
+    private volatile boolean allRadiusChunksUpgraded = false;
     private final Set<Long> upgradedChunks = ConcurrentHashMap.newKeySet();
 
     public static final Type<CasaBlancaWorldState> TYPE = new Type<>(
@@ -35,12 +39,22 @@ public class CasaBlancaWorldState extends PersistentState {
     public CasaBlancaWorldState() {
     }
 
+    public static void clearCache() {
+        cachedOverworldState = null;
+    }
+
+    @Nullable
+    public static CasaBlancaWorldState peekCached() {
+        return cachedOverworldState;
+    }
+
     public static CasaBlancaWorldState fromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
         CasaBlancaWorldState state = new CasaBlancaWorldState();
         state.initialized = nbt.getBoolean("Initialized");
         state.startChunkX = nbt.getInt("StartChunkX");
         state.baseY = nbt.getInt("BaseY");
         state.startChunkZ = nbt.getInt("StartChunkZ");
+        state.prisonsSpawned = nbt.getBoolean("PrisonsSpawned");
         int loadedVersion = nbt.getInt("LayoutVersion");
         if (loadedVersion >= CURRENT_LAYOUT_VERSION && nbt.contains("UpgradedChunks")) {
             state.layoutVersion = loadedVersion;
@@ -60,15 +74,49 @@ public class CasaBlancaWorldState extends PersistentState {
         nbt.putInt("StartChunkX", this.startChunkX);
         nbt.putInt("BaseY", this.baseY);
         nbt.putInt("StartChunkZ", this.startChunkZ);
+        nbt.putBoolean("PrisonsSpawned", this.prisonsSpawned);
         nbt.putInt("LayoutVersion", this.layoutVersion);
         long[] arr = this.upgradedChunks.stream().mapToLong(Long::longValue).toArray();
         nbt.putLongArray("UpgradedChunks", arr);
         return nbt;
     }
 
-    public static synchronized CasaBlancaWorldState get(ServerWorld overworld) {
+    public boolean arePrisonsSpawned() {
+        return this.prisonsSpawned;
+    }
+
+    public void setPrisonsSpawned(boolean prisonsSpawned) {
+        if (this.prisonsSpawned != prisonsSpawned) {
+            this.prisonsSpawned = prisonsSpawned;
+            this.markDirty();
+        }
+    }
+
+    public static CasaBlancaWorldState get(ServerWorld overworld) {
+        if (overworld.getServer() != null && !overworld.getServer().isOnThread()) {
+            CasaBlancaWorldState cached = cachedOverworldState;
+            return cached != null ? cached : new CasaBlancaWorldState();
+        }
         PersistentStateManager manager = overworld.getPersistentStateManager();
-        return manager.getOrCreate(TYPE, STATE_KEY);
+        CasaBlancaWorldState state = manager.getOrCreate(TYPE, STATE_KEY);
+        cachedOverworldState = state;
+        return state;
+    }
+
+    public static void markChunkUpgradedSafe(ServerWorld overworld, int chunkX, int chunkZ) {
+        if (overworld == null) {
+            return;
+        }
+        if (overworld.getServer() != null && !overworld.getServer().isOnThread()) {
+            CasaBlancaWorldState cached = cachedOverworldState;
+            if (cached != null) {
+                cached.layoutVersion = CURRENT_LAYOUT_VERSION;
+                cached.upgradedChunks.add(packChunkPos(chunkX, chunkZ));
+            }
+            overworld.getServer().execute(() -> get(overworld).markChunkUpgraded(chunkX, chunkZ));
+            return;
+        }
+        get(overworld).markChunkUpgraded(chunkX, chunkZ);
     }
 
     public boolean isInitialized() {
@@ -88,14 +136,40 @@ public class CasaBlancaWorldState extends PersistentState {
     }
 
     public void setAnchor(int startChunkX, int baseY, int startChunkZ) {
+        boolean anchorChanged = this.startChunkX != startChunkX || this.startChunkZ != startChunkZ;
         this.initialized = true;
         this.startChunkX = startChunkX;
         this.baseY = baseY;
         this.startChunkZ = startChunkZ;
+        if (anchorChanged) {
+            this.allRadiusChunksUpgraded = false;
+        }
         if (this.layoutVersion < CURRENT_LAYOUT_VERSION) {
             this.layoutVersion = CURRENT_LAYOUT_VERSION;
         }
         this.markDirty();
+    }
+
+    public boolean areAllRadiusChunksUpgraded(int startChunkX, int startChunkZ, int radius) {
+        if (this.layoutVersion < CURRENT_LAYOUT_VERSION) {
+            return false;
+        }
+        if (this.allRadiusChunksUpgraded) {
+            return true;
+        }
+        int diameter = radius * 2 + 1;
+        if (this.upgradedChunks.size() < diameter * diameter) {
+            return false;
+        }
+        for (int cx = startChunkX - radius; cx <= startChunkX + radius; cx++) {
+            for (int cz = startChunkZ - radius; cz <= startChunkZ + radius; cz++) {
+                if (!this.upgradedChunks.contains(packChunkPos(cx, cz))) {
+                    return false;
+                }
+            }
+        }
+        this.allRadiusChunksUpgraded = true;
+        return true;
     }
 
     public boolean isChunkUpgraded(int chunkX, int chunkZ) {
@@ -111,6 +185,7 @@ public class CasaBlancaWorldState extends PersistentState {
 
     public void resetUpgradedChunks() {
         this.layoutVersion = CURRENT_LAYOUT_VERSION;
+        this.allRadiusChunksUpgraded = false;
         this.upgradedChunks.clear();
         this.markDirty();
     }

@@ -88,6 +88,7 @@ public class ModModelProvider extends FabricModelProvider {
         itemModelGenerator.register(ModItem.SCARTY, Models.GENERATED);
         itemModelGenerator.register(ModItem.SCARLET_BRACELET, Models.GENERATED);
         itemModelGenerator.register(ModItem.GOLDEN_SCARLET_BRACELET, Models.GENERATED);
+        itemModelGenerator.register(ModItem.REFINED_SCARLET_BRACELET, Models.GENERATED);
         itemModelGenerator.register(ModItem.NAZITOTEM, Models.GENERATED);
         itemModelGenerator.register(ModItem.ISRATOTEM, Models.GENERATED);
         itemModelGenerator.register(ModItem.LONTOTEM, Models.GENERATED);
@@ -105,6 +106,7 @@ public class ModModelProvider extends FabricModelProvider {
         // Escarlata Jotwils (modelos de dos capas: textura base + capa emisiva *_glow)
         registerEmissiveTwoLayer(itemModelGenerator, ModItem.FIRE_BALL, Models.GENERATED_TWO_LAYERS);
         registerEmissiveTwoLayer(itemModelGenerator, ModItem.HEAT_DIAMOND, Models.GENERATED_TWO_LAYERS);
+        registerEmissiveTwoLayer(itemModelGenerator, ModItem.HEAT_BRACELET, Models.GENERATED_TWO_LAYERS);
         registerEmissiveTwoLayer(itemModelGenerator, ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE, Models.GENERATED_TWO_LAYERS);
         registerEmissiveTwoLayer(itemModelGenerator, ModItem.JOTWILS_SCARLET_SWORD, HANDHELD_TWO_LAYERS);
         registerEmissiveTwoLayer(itemModelGenerator, ModItem.JOTWILS_SCARLET_PICKAXE, HANDHELD_TWO_LAYERS);

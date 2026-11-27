@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " E ",
+    "BEB",
+    " E "
+  ],
+  "key": {
+    "B": "prueba_no1:residuo_betito",
+    "E": "prueba_no1:esencia_buscadora"
+  },
+  "result": {
+    "id": "prueba_no1:nucleo_hidrostatico",
+    "count": 1
+  }
+}

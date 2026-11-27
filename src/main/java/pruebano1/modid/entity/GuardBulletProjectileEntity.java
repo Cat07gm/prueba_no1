@@ -22,10 +22,10 @@ import pruebano1.modid.ModSounds;
  */
 public class GuardBulletProjectileEntity extends ThrownItemEntity implements FlyingItemEntity {
 
-    /** Daño normal de pistola (ajustable luego si se aclara otro valor). */
-    public static final float PISTOL_BULLET_DAMAGE = 9.0F;
+    /** Daño normal de pistola. */
+    public static final float PISTOL_BULLET_DAMAGE = 8.0F;
     /** Daño por bala en ráfaga de 4 disparos del rifle de asalto (menor que la pistola). */
-    public static final float RIFLE_BULLET_DAMAGE = 5.0F;
+    public static final float RIFLE_BULLET_DAMAGE = 4.0F;
 
     private float hitDamage = PISTOL_BULLET_DAMAGE;
 

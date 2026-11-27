@@ -32,20 +32,14 @@ public final class NpcMissionBriefingHelper {
         DungeonStage nextStage = state != null ? state.getNextActiveStage() : DungeonStage.ISLA_PENSTEIN;
 
         String speaker;
-        String title;
+        String title = "";
         List<String> lines;
 
         if (npc instanceof TonyFase3Entity) {
             speaker = "Guardia Tony";
-            title = "Parte de seguridad";
             lines = buildGuardLines(nextStage);
-        } else if (npc instanceof TonyFase2Entity) {
-            speaker = "Tony";
-            title = "Chisme del salón";
-            lines = buildClientLines(nextStage);
         } else {
             speaker = "Tony";
-            title = "Encargo actual";
             lines = buildClientLines(nextStage);
         }
 
@@ -90,6 +84,10 @@ public final class NpcMissionBriefingHelper {
                     "La última parada antes del End por Anti-Lon Terry está en un bosque con niebla: La Cisterna.",
                     "Coloca en la cancha el balón que soltó Claudia para sacar a La Niña Futbolista, abre la compuerta azul, baja la espiral inundada entre Buscadoras y usa la Ubicación de Debani."
             );
+            case ANTI_LON_TERRY -> List.of(
+                    "Las cinco fortalezas previas ya cayeron, pero cada 10 días las ondas glitch de Anti-Lon Terry barren el mundo desde la dirección del Spawn.",
+                    "Los bloques decorativos de esta última etapa ya aparecen registrados en tu Enciclopedia mientras preparamos el cierre contra Anti-Lon Terry."
+            );
         };
     }
 
@@ -109,7 +107,7 @@ public final class NpcMissionBriefingHelper {
                     "Lleva el Acordeon de José Torres al Cassete de Podcast en la piscina si quieres que salga a pelear en modo Jhoseph towers."
             );
             case CASA_BLANCA -> List.of(
-                    "El chisme grande es La Casa Blanca: allá adentro te espera Charlie Kirk.",
+                    "El siguiente objetivo es La Casa Blanca: allá adentro te espera Charlie Kirk.",
                     "Ve preparado contra los agentes del Servicio Secreto y contra Donald Trump, que entra con su corbata roja apenas Charlie pase a segunda fase."
             );
             case PALACIO_NACIONAL -> List.of(
@@ -118,6 +116,10 @@ public final class NpcMissionBriefingHelper {
             case CISTERNA -> List.of(
                     "Dicen que en medio del bosque con niebla hay una cancha rodeada de Buscadoras. Abajo espera Debani.",
                     "Llévate el balón que suelta Claudia para ponerlo en la cancha, respiración acuática, escudo y tótems porque la gran buscadora explota al contacto."
+            );
+            case ANTI_LON_TERRY -> List.of(
+                    "Con Debani derrotada solo quedan las anomalías de Anti-Lon Terry: cada múltiplo de 10 días pasa una franja glitch desde el Spawn.",
+                    "Ya puedes revisar sus bloques decorativos en la última etapa de la Enciclopedia con la tecla G."
             );
         };
     }

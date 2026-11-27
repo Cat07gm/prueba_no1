@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "prueba_no1:astralita_cromica_block"
+  ],
+  "result": {
+    "id": "prueba_no1:astralita_cromica_ingot",
+    "count": 9
+  }
+}

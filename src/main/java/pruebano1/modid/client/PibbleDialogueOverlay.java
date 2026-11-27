@@ -19,7 +19,7 @@ import java.util.List;
  */
 public final class PibbleDialogueOverlay {
 
-    private static final float SUBTITLE_SCALE = 0.78F;
+    private static final float SUBTITLE_SCALE = 1.0F;
     private static final float FADE_IN_TICKS = 4.0F;
     private static final float FADE_OUT_TICKS = 6.0F;
 
@@ -89,7 +89,6 @@ public final class PibbleDialogueOverlay {
 
     private static void finishAndPrintToChat() {
         String speaker = activeSpeaker;
-        String title = activeTitle;
         List<String> lines = activeLines;
         reset();
 
@@ -97,12 +96,8 @@ public final class PibbleDialogueOverlay {
         if (client == null || client.inGameHud == null || lines.isEmpty()) {
             return;
         }
-        String headerLabel = title.isEmpty() ? "[" + speaker + "]" : "[" + speaker + " — " + title + "]";
-        client.inGameHud.getChatHud().addMessage(
-                Text.literal(headerLabel).formatted(Formatting.LIGHT_PURPLE)
-        );
         for (String line : lines) {
-            MutableText msg = Text.literal("  - ").formatted(Formatting.GOLD)
+            MutableText msg = Text.literal(speaker + ": ").formatted(Formatting.GOLD)
                     .append(Text.literal(line).formatted(Formatting.WHITE));
             client.inGameHud.getChatHud().addMessage(msg);
         }
@@ -136,7 +131,7 @@ public final class PibbleDialogueOverlay {
         int screenW = context.getScaledWindowWidth();
         int screenH = context.getScaledWindowHeight();
         int scaledW = Math.round(screenW / SUBTITLE_SCALE);
-        int maxTextWidth = Math.min(280, Math.max(140, (int) (scaledW * 0.68F)));
+        int maxTextWidth = Math.min(320, Math.max(160, Math.round(scaledW * 0.70F)));
 
         String rawLine = activeLines.get(currentLineIndex);
         Text styledLine = Text.literal(activeSpeaker + ": ").formatted(Formatting.GOLD)
@@ -148,13 +143,13 @@ public final class PibbleDialogueOverlay {
             textW = Math.max(textW, client.textRenderer.getWidth(ot));
         }
 
-        int padX = 7;
-        int padY = 4;
-        int lineH = 10;
+        int padX = 8;
+        int padY = 5;
+        int lineH = 11;
         int boxW = textW + padX * 2;
         int boxH = wrapped.size() * lineH + padY * 2 - 1;
 
-        float anchorBottomY = (screenH - 64.0F) / SUBTITLE_SCALE;
+        float anchorBottomY = (screenH - 68.0F) / SUBTITLE_SCALE;
         int boxX = Math.round((scaledW - boxW) / 2.0F);
         int boxY = Math.round(anchorBottomY - boxH);
 

@@ -23,6 +23,7 @@ import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.world.CasaBlancaStructure;
 import pruebano1.modid.world.CasaJoseTorresStructure;
 import pruebano1.modid.world.IslaPensteinStructure;
+import pruebano1.modid.world.PalacioNacionalStructure;
 
 public class ModEntities {
 
@@ -356,6 +357,35 @@ public class ModEntities {
                     .build(PIBBLE_KEY)
     );
 
+    public static final RegistryKey<EntityType<?>> VALII_UWU_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "valii_uwu")
+    );
+
+    public static final EntityType<ValiiUwuEntity> VALII_UWU = Registry.register(
+            Registries.ENTITY_TYPE,
+            VALII_UWU_KEY,
+            EntityType.Builder.create(ValiiUwuEntity::new, SpawnGroup.CREATURE)
+                    .dimensions(0.55F, 0.70F)
+                    .maxTrackingRange(64)
+                    .build(VALII_UWU_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> VALII_MAGIC_PROJECTILE_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "valii_magic_projectile")
+    );
+
+    public static final EntityType<ValiiMagicProjectileEntity> VALII_MAGIC_PROJECTILE = Registry.register(
+            Registries.ENTITY_TYPE,
+            VALII_MAGIC_PROJECTILE_KEY,
+            EntityType.Builder.<ValiiMagicProjectileEntity>create(ValiiMagicProjectileEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.30F, 0.30F)
+                    .maxTrackingRange(64)
+                    .trackingTickInterval(4)
+                    .build(VALII_MAGIC_PROJECTILE_KEY)
+    );
+
     public static final RegistryKey<EntityType<?>> DONALD_TRUMP_KEY = RegistryKey.of(
             RegistryKeys.ENTITY_TYPE,
             Identifier.of(Prueba_no1.MOD_ID, "donald_trump")
@@ -529,6 +559,20 @@ public class ModEntities {
                     .build(ABYSSAL_WATER_BOLT_PROJECTILE_KEY)
     );
 
+    public static final RegistryKey<EntityType<?>> ANORITA_TRIDENT_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "anorita_trident")
+    );
+    public static final EntityType<AnoritaTridentEntity> ANORITA_TRIDENT = Registry.register(
+            Registries.ENTITY_TYPE,
+            ANORITA_TRIDENT_KEY,
+            EntityType.Builder.<AnoritaTridentEntity>create(AnoritaTridentEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.5F, 0.5F)
+                    .maxTrackingRange(64)
+                    .trackingTickInterval(4)
+                    .build(ANORITA_TRIDENT_KEY)
+    );
+
     public static final RegistryKey<EntityType<?>> BETITO_KEY = RegistryKey.of(
             RegistryKeys.ENTITY_TYPE,
             Identifier.of(Prueba_no1.MOD_ID, "betito")
@@ -691,11 +735,125 @@ public class ModEntities {
                     .build(DESPENSA_DIF_PROJECTILE_KEY)
     );
 
+    public static final RegistryKey<EntityType<?>> PALACIO_ABANDERADO_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "palacio_abanderado")
+    );
+    public static final EntityType<PalacioNacionalMobEntity> PALACIO_ABANDERADO = Registry.register(
+            Registries.ENTITY_TYPE,
+            PALACIO_ABANDERADO_KEY,
+            EntityType.Builder.create(PalacioNacionalMobEntity::createAbanderado, SpawnGroup.MONSTER)
+                    .dimensions(0.6F, 1.95F)
+                    .maxTrackingRange(64)
+                    .build(PALACIO_ABANDERADO_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> PALACIO_SERVIDOR_NACION_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "palacio_servidor_nacion")
+    );
+    public static final EntityType<PalacioNacionalMobEntity> PALACIO_SERVIDOR_NACION = Registry.register(
+            Registries.ENTITY_TYPE,
+            PALACIO_SERVIDOR_NACION_KEY,
+            EntityType.Builder.create(PalacioNacionalMobEntity::createServidorNacion, SpawnGroup.MONSTER)
+                    .dimensions(0.6F, 1.95F)
+                    .maxTrackingRange(64)
+                    .build(PALACIO_SERVIDOR_NACION_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> PALACIO_VOCERO_MANANERA_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "palacio_vocero_mananera")
+    );
+    public static final EntityType<PalacioNacionalMobEntity> PALACIO_VOCERO_MANANERA = Registry.register(
+            Registries.ENTITY_TYPE,
+            PALACIO_VOCERO_MANANERA_KEY,
+            EntityType.Builder.create(PalacioNacionalMobEntity::createVoceroMananera, SpawnGroup.MONSTER)
+                    .dimensions(0.6F, 1.95F)
+                    .maxTrackingRange(64)
+                    .build(PALACIO_VOCERO_MANANERA_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> PALACIO_GRANADERO_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "palacio_granadero")
+    );
+    public static final EntityType<PalacioNacionalMobEntity> PALACIO_GRANADERO = Registry.register(
+            Registries.ENTITY_TYPE,
+            PALACIO_GRANADERO_KEY,
+            EntityType.Builder.create(PalacioNacionalMobEntity::createGranadero, SpawnGroup.MONSTER)
+                    .dimensions(0.7F, 2.0F)
+                    .maxTrackingRange(64)
+                    .build(PALACIO_GRANADERO_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> CHAPITO_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "chapito")
+    );
+    public static final EntityType<ChapitoEntity> CHAPITO = Registry.register(
+            Registries.ENTITY_TYPE,
+            CHAPITO_KEY,
+            EntityType.Builder.create(ChapitoEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.6F, 1.8F)
+                    .maxTrackingRange(64)
+                    .build(CHAPITO_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> MADURO_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "maduro")
+    );
+    public static final EntityType<MaduroEntity> MADURO = Registry.register(
+            Registries.ENTITY_TYPE,
+            MADURO_KEY,
+            EntityType.Builder.create(MaduroEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.65F, 1.9F)
+                    .maxTrackingRange(64)
+                    .build(MADURO_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> PI_DIDI_PRISIONERO_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "pi_didi_prisionero")
+    );
+    public static final EntityType<WhiteHousePrisonerEntity> PI_DIDI_PRISIONERO = Registry.register(
+            Registries.ENTITY_TYPE,
+            PI_DIDI_PRISIONERO_KEY,
+            EntityType.Builder.create(WhiteHousePrisonerEntity::createPiDidiPrisoner, SpawnGroup.MISC)
+                    .dimensions(0.7F, 2.05F)
+                    .maxTrackingRange(64)
+                    .build(PI_DIDI_PRISIONERO_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> LON_TERRY_MASK_SHRINE_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "lon_terry_mask_shrine")
+    );
+    public static final EntityType<LonTerryMaskShrineEntity> LON_TERRY_MASK_SHRINE = Registry.register(
+            Registries.ENTITY_TYPE,
+            LON_TERRY_MASK_SHRINE_KEY,
+            EntityType.Builder.<LonTerryMaskShrineEntity>create(LonTerryMaskShrineEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.85F, 1.05F)
+                    .makeFireImmune()
+                    .maxTrackingRange(64)
+                    .trackingTickInterval(10)
+                    .build(LON_TERRY_MASK_SHRINE_KEY)
+    );
+
     public static void registerModEntities() {
         Prueba_no1.LOGGER.info("Registrando entidades para " + Prueba_no1.MOD_ID);
+        FabricDefaultAttributeRegistry.register(CHAPITO, ChapitoEntity.createChapitoAttributes());
+        FabricDefaultAttributeRegistry.register(MADURO, MaduroEntity.createMaduroAttributes());
+        FabricDefaultAttributeRegistry.register(PI_DIDI_PRISIONERO, WhiteHousePrisonerEntity.createPrisonerAttributes());
         FabricDefaultAttributeRegistry.register(AMLO, AmloEntity.createAmloAttributes());
         FabricDefaultAttributeRegistry.register(CLAUDIA_SHEINBAUM, ClaudiaSheinbaumEntity.createClaudiaAttributes());
+        FabricDefaultAttributeRegistry.register(PALACIO_ABANDERADO, PalacioNacionalMobEntity.createAttributes(PalacioNacionalMobEntity.Variant.ABANDERADO));
+        FabricDefaultAttributeRegistry.register(PALACIO_SERVIDOR_NACION, PalacioNacionalMobEntity.createAttributes(PalacioNacionalMobEntity.Variant.SERVIDOR_NACION));
+        FabricDefaultAttributeRegistry.register(PALACIO_VOCERO_MANANERA, PalacioNacionalMobEntity.createAttributes(PalacioNacionalMobEntity.Variant.VOCERO_MANANERA));
+        FabricDefaultAttributeRegistry.register(PALACIO_GRANADERO, PalacioNacionalMobEntity.createAttributes(PalacioNacionalMobEntity.Variant.GRANADERO));
         FabricDefaultAttributeRegistry.register(PIBBLE, PibbleEntity.createPibbleAttributes());
+        FabricDefaultAttributeRegistry.register(VALII_UWU, ValiiUwuEntity.createValiiUwuAttributes());
         FabricDefaultAttributeRegistry.register(DONALD_TRUMP, DonaldTrumpEntity.createDonaldTrumpAttributes());
         FabricDefaultAttributeRegistry.register(PI_DIDI, PiDidiEntity.createPiDidiAttributes());
         FabricDefaultAttributeRegistry.register(YOSTIN_BIBER, YostinBiberEntity.createYostinBiberAttributes());
@@ -742,6 +900,39 @@ public class ModEntities {
         SpawnRestriction.register(TIA_KARI, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canJoseTorresMobSpawn);
         SpawnRestriction.register(CARLITA, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canJoseTorresMobSpawn);
         SpawnRestriction.register(GRUPO_FIRME, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canJoseTorresMobSpawn);
+
+        // Solo permitir mobs del Palacio Nacional dentro del Zócalo y Palacio Nacional
+        SpawnRestriction.register(PALACIO_ABANDERADO, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canPalacioMobSpawn);
+        SpawnRestriction.register(PALACIO_SERVIDOR_NACION, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canPalacioMobSpawn);
+        SpawnRestriction.register(PALACIO_VOCERO_MANANERA, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canPalacioMobSpawn);
+        SpawnRestriction.register(PALACIO_GRANADERO, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canPalacioMobSpawn);
+    }
+
+    public static boolean canPalacioMobSpawn(
+            EntityType<? extends HostileEntity> type,
+            ServerWorldAccess world,
+            SpawnReason spawnReason,
+            BlockPos pos,
+            Random random
+    ) {
+        if (world.getDifficulty() == Difficulty.PEACEFUL) {
+            return false;
+        }
+        if (!world.getBlockState(pos.down()).isSolidBlock(world, pos.down())) {
+            return false;
+        }
+        if (!PalacioNacionalStructure.isPosInPalacioNacional(world, pos)) {
+            return false;
+        }
+        if (world.getEntitiesByClass(PalacioNacionalMobEntity.class, new Box(pos).expand(7.0D), LivingEntity::isAlive).size() >= 2) {
+            return false;
+        }
+        int nearby28 = world.getEntitiesByClass(PalacioNacionalMobEntity.class, new Box(pos).expand(30.0D), LivingEntity::isAlive).size();
+        if (nearby28 >= 14) {
+            return false;
+        }
+        int totalPalacioMobs = world.getEntitiesByClass(PalacioNacionalMobEntity.class, new Box(pos).expand(140.0D), LivingEntity::isAlive).size();
+        return totalPalacioMobs < 26;
     }
 
     public static boolean canJoseTorresMobSpawn(
@@ -799,6 +990,13 @@ public class ModEntities {
         return totalDungeonGuards < 28;
     }
 
+    public static boolean isIslandChildMob(LivingEntity entity) {
+        return entity instanceof YostinBiberEntity
+                || entity instanceof VitorJugoEntity
+                || entity instanceof FerOvillaEntity
+                || entity instanceof ValentinaPrietaEntity;
+    }
+
     private static boolean canIslandChildSpawn(
             EntityType<? extends HostileEntity> type,
             ServerWorldAccess world,
@@ -816,8 +1014,17 @@ public class ModEntities {
         if (!IslaPensteinStructure.isPosOnIsland(world, pos)) {
             return false;
         }
-        // Controlar cantidad local para que haya muchos niños en toda la isla sin saturar el combate
-        int nearbyCount = world.getEntitiesByClass(HostileEntity.class, new Box(pos).expand(28.0D), Mob -> true).size();
-        return nearbyCount < 12;
+        // Controlar cantidad local y total para evitar acumulación excesiva de entidades en la isla
+        if (world.getEntitiesByClass(HostileEntity.class, new Box(pos).expand(7.0D),
+                m -> m.isAlive() && isIslandChildMob(m)).size() >= 3) {
+            return false;
+        }
+        int nearbyCount = world.getEntitiesByClass(HostileEntity.class, new Box(pos).expand(28.0D),
+                m -> m.isAlive() && isIslandChildMob(m)).size();
+        if (nearbyCount >= 10) {
+            return false;
+        }
+        return world.getEntitiesByClass(HostileEntity.class, new Box(pos).expand(140.0D),
+                m -> m.isAlive() && isIslandChildMob(m)).size() < 36;
     }
 }

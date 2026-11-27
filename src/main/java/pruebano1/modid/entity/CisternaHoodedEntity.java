@@ -33,8 +33,10 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import pruebano1.modid.ModItem;
 import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.network.SprayPaintSplatterPayload;
+import pruebano1.modid.world.CisternaStructure;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
@@ -55,11 +57,11 @@ import java.util.concurrent.ConcurrentHashMap;
 public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
 
     public enum Variant {
-        MOLOTOV(38.0D, 3.0D, 0.23D, 9.0D, 0.068D),
-        SIGN(44.0D, 6.0D, 0.24D, 10.5D, 0.075D),
-        PEPPER_GAS(36.0D, 2.0D, 0.25D, 7.0D, 0.078D),
-        BLOATED_BOMBER(52.0D, 4.0D, 0.08D, 2.0D, 0.038D),
-        PURPLE(40.0D, 4.0D, 0.29D, 8.5D, 0.092D);
+        MOLOTOV(32.0D, 3.0D, 0.23D, 7.0D, 0.068D),
+        SIGN(38.0D, 5.0D, 0.24D, 8.5D, 0.075D),
+        PEPPER_GAS(30.0D, 2.0D, 0.25D, 6.0D, 0.078D),
+        BLOATED_BOMBER(32.0D, 2.0D, 0.08D, 2.0D, 0.038D),
+        PURPLE(34.0D, 3.0D, 0.29D, 7.0D, 0.092D);
 
         final double baseHealth;
         final double baseArmor;
@@ -131,6 +133,10 @@ public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
         return player != null && INSTAKILL_BYPASS_DOWNED.contains(player.getUuid());
     }
 
+    public static void clearServerCaches() {
+        INSTAKILL_BYPASS_DOWNED.clear();
+    }
+
     /**
      * Poppea Tótem de Inmortalidad o mata al jugador si no tiene Tótem/Escudo,
      * utilizando daño tipo sonicBoom (BYPASSES_ARMOR) para NO destruir la durabilidad de la armadura.
@@ -196,7 +202,7 @@ public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
     }
 
     private void applyDepthScaling() {
-        double mult = this.depthTier * 0.20D;
+        double mult = this.depthTier * 0.10D;
         EntityAttributeInstance hpAttr = this.getAttributeInstance(EntityAttributes.MAX_HEALTH);
         if (hpAttr != null) {
             hpAttr.removeModifier(DEPTH_HEALTH_MOD);
@@ -305,7 +311,7 @@ public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
 
         this.getLookControl().lookAt(target, 30.0F, 30.0F);
         double distSq = this.squaredDistanceTo(target);
-        double scaledDmg = this.variant.baseDamage * (1.0D + this.depthTier * 0.20D);
+        double scaledDmg = this.variant.baseDamage * (1.0D + this.depthTier * 0.10D);
         boolean los = this.canSee(target);
 
         // Nado controlado bajo el agua: los de rango mantienen distancia y los cuerpo a cuerpo se acercan
@@ -632,6 +638,24 @@ public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
             return false;
         }
         return super.handleFallDamage(fallDistance, damageMultiplier, damageSource);
+    }
+
+    @Override
+    public void onDeath(DamageSource damageSource) {
+        super.onDeath(damageSource);
+        if (this.getWorld() instanceof ServerWorld serverWorld) {
+            boolean highDepthOrOutside = this.depthTier >= 4 || !CisternaStructure.isPosInCisterna(serverWorld, this.getBlockPos());
+            if (highDepthOrOutside) {
+                if (this.depthTier >= 5 || !CisternaStructure.isPosInCisterna(serverWorld, this.getBlockPos())) {
+                    this.dropStack(serverWorld, new ItemStack(ModItem.ESENCIA_BUSCADORA, 1 + this.random.nextInt(2)));
+                } else if (this.random.nextFloat() < 0.80F) {
+                    this.dropStack(serverWorld, new ItemStack(ModItem.ESENCIA_BUSCADORA, 1));
+                }
+            }
+            if (this.random.nextFloat() < 0.22F) {
+                this.dropStack(serverWorld, new ItemStack(ModItem.KILO_DE_TORTILLAS, 1));
+            }
+        }
     }
 
     @Override

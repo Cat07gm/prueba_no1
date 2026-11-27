@@ -11,13 +11,14 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.world.World;
+import pruebano1.modid.item.BraceletHelper;
 
 /**
  * Clase para los Brazaletes de Escarlata (Versión 1 y Versión 2 Dorada).
  * Al hacer clic derecho:
  * - Cura de golpe la cantidad de vida configurada (1 corazón = 2.0F de vida).
  * - Si es la versión dorada (giveHaste = true), da Prisa Minera I por 10 segundos (200 ticks).
- * - Aplica el tiempo de espera (cooldown) y gasta 1 punto de durabilidad.
+ * - Aplica el tiempo de espera compartido (25s entre todos los brazaletes) y gasta 1 punto de durabilidad.
  */
 public class ScarletBraceletItem extends Item {
 
@@ -34,6 +35,9 @@ public class ScarletBraceletItem extends Item {
 
     @Override
     public ActionResult use(World world, PlayerEntity user, Hand hand) {
+        if (BraceletHelper.isOnBraceletCooldown(user)) {
+            return ActionResult.FAIL;
+        }
         ItemStack stack = user.getStackInHand(hand);
 
         if (!world.isClient()) {
@@ -45,8 +49,8 @@ public class ScarletBraceletItem extends Item {
                 user.addStatusEffect(new StatusEffectInstance(StatusEffects.HASTE, 10 * 20, 0));
             }
 
-            // Activar el tiempo de recarga (Cooldown)
-            user.getItemCooldownManager().set(stack, this.cooldownTicks);
+            // Activar el tiempo de recarga compartido para todos los brazaletes
+            BraceletHelper.applySharedCooldown(user);
 
             // Gastar 1 uso de durabilidad
             stack.damage(1, user, LivingEntity.getSlotForHand(hand));

@@ -17,6 +17,9 @@ import net.minecraft.util.math.RotationAxis;
 import pruebano1.modid.block.DrafteaBlock;
 import pruebano1.modid.block.DrafteaBlockEntity;
 
+import java.util.IdentityHashMap;
+import java.util.Map;
+
 /**
  * Dibuja en la pantalla de la Draftea los ítems de los 3 rodillos
  * (los que van pasando mientras gira y, al final, el premio que salió).
@@ -30,6 +33,7 @@ public class DrafteaBlockEntityRenderer implements BlockEntityRenderer<DrafteaBl
     /** La cara de la pantalla está en z = 3 del modelo; dibujamos un poquito por delante. */
     private static final float SCREEN_Z = 2.9F;
     private static final float ITEM_SCALE = 0.17F;
+    private static final Map<Item, ItemStack> REEL_STACK_CACHE = new IdentityHashMap<>();
 
     private final ItemRenderer itemRenderer;
 
@@ -63,7 +67,8 @@ public class DrafteaBlockEntityRenderer implements BlockEntityRenderer<DrafteaBl
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
             matrices.scale(ITEM_SCALE, ITEM_SCALE, ITEM_SCALE);
             // Brillo máximo: la pantalla está "encendida"
-            itemRenderer.renderItem(new ItemStack(item), ModelTransformationMode.FIXED,
+            ItemStack cachedStack = REEL_STACK_CACHE.computeIfAbsent(item, ItemStack::new);
+            itemRenderer.renderItem(cachedStack, ModelTransformationMode.FIXED,
                     LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV,
                     matrices, vertexConsumers, entity.getWorld(), 0);
             matrices.pop();

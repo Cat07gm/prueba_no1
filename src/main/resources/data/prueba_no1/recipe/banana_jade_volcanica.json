@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "JJJ",
+    "JBJ",
+    "JJJ"
+  ],
+  "key": {
+    "J": "prueba_no1:jade_volcanico",
+    "B": "prueba_no1:banana"
+  },
+  "result": {
+    "id": "prueba_no1:banana_jade_volcanica",
+    "count": 1
+  }
+}

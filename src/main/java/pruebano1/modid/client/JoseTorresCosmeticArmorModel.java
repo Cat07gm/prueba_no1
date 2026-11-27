@@ -35,6 +35,10 @@ public class JoseTorresCosmeticArmorModel<S extends BipedEntityRenderState> exte
         return new JoseTorresCosmeticArmorModel<>(getJerseyShirtTexturedModelData(baby).createModel());
     }
 
+    public static <S extends BipedEntityRenderState> JoseTorresCosmeticArmorModel<S> createLonTerryMaskModel(boolean baby) {
+        return new JoseTorresCosmeticArmorModel<>(getLonTerryMaskTexturedModelData(baby).createModel());
+    }
+
     public static TexturedModelData getCowboyHatTexturedModelData(boolean baby) {
         ModelData modelData = ArmorEntityModel.getModelData(new Dilation(0.2F));
         ModelPartData root = modelData.getRoot();
@@ -101,6 +105,65 @@ public class JoseTorresCosmeticArmorModel<S extends BipedEntityRenderState> exte
                 ModelPartBuilder.create()
                         .uv(0, 32).cuboid(-1.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, new Dilation(0.30F)),
                 ModelTransform.pivot(5.0F, 2.0F, 0.0F));
+        TexturedModelData textured = TexturedModelData.of(modelData, 64, 64);
+        return baby ? textured.transform(BipedEntityModel.BABY_TRANSFORMER) : textured;
+    }
+
+    public static TexturedModelData getLonTerryMaskTexturedModelData(boolean baby) {
+        ModelData modelData = ArmorEntityModel.getModelData(new Dilation(0.2F));
+        ModelPartData root = modelData.getRoot();
+        ModelPartData head = root.getChild("head");
+
+        // Placa frontal calavera con cuernos superiores de Lon Terry (todas las islas UV en y = 32..63)
+        head.addChild("mask_horn_r",
+                ModelPartBuilder.create()
+                        .uv(0, 32).cuboid(-4.0F, -10.1F, -4.85F, 1.0F, 2.0F, 1.0F, Dilation.NONE),
+                ModelTransform.NONE);
+        head.addChild("mask_horn_l",
+                ModelPartBuilder.create()
+                        .uv(8, 32).cuboid(3.0F, -10.1F, -4.85F, 1.0F, 2.0F, 1.0F, Dilation.NONE),
+                ModelTransform.NONE);
+        head.addChild("mask_forehead",
+                ModelPartBuilder.create()
+                        .uv(0, 36).cuboid(-4.0F, -8.1F, -4.85F, 8.0F, 2.0F, 1.0F, Dilation.NONE),
+                ModelTransform.NONE);
+        head.addChild("mask_outer_r",
+                ModelPartBuilder.create()
+                        .uv(20, 32).cuboid(-4.0F, -6.1F, -4.85F, 1.0F, 2.0F, 1.0F, Dilation.NONE),
+                ModelTransform.NONE);
+        head.addChild("mask_bridge",
+                ModelPartBuilder.create()
+                        .uv(26, 32).cuboid(-1.0F, -6.1F, -4.85F, 2.0F, 2.0F, 1.0F, Dilation.NONE),
+                ModelTransform.NONE);
+        head.addChild("mask_outer_l",
+                ModelPartBuilder.create()
+                        .uv(34, 32).cuboid(3.0F, -6.1F, -4.85F, 1.0F, 2.0F, 1.0F, Dilation.NONE),
+                ModelTransform.NONE);
+        head.addChild("mask_eye_backing",
+                ModelPartBuilder.create()
+                        .uv(0, 40).cuboid(-3.0F, -6.1F, -4.40F, 6.0F, 2.0F, 1.0F, Dilation.NONE),
+                ModelTransform.NONE);
+        head.addChild("mask_upper_jaw",
+                ModelPartBuilder.create()
+                        .uv(0, 44).cuboid(-4.0F, -4.1F, -4.85F, 8.0F, 1.0F, 1.0F, Dilation.NONE),
+                ModelTransform.NONE);
+        head.addChild("mask_chin",
+                ModelPartBuilder.create()
+                        .uv(0, 48).cuboid(-3.0F, -3.1F, -4.85F, 6.0F, 1.0F, 1.0F, Dilation.NONE),
+                ModelTransform.NONE);
+        head.addChild("mask_strap_r",
+                ModelPartBuilder.create()
+                        .uv(22, 38).cuboid(-4.40F, -6.0F, -4.35F, 1.0F, 1.0F, 8.0F, Dilation.NONE),
+                ModelTransform.NONE);
+        head.addChild("mask_strap_l",
+                ModelPartBuilder.create()
+                        .uv(22, 48).cuboid(3.40F, -6.0F, -4.35F, 1.0F, 1.0F, 8.0F, Dilation.NONE),
+                ModelTransform.NONE);
+        head.addChild("mask_strap_back",
+                ModelPartBuilder.create()
+                        .uv(0, 52).cuboid(-4.0F, -6.0F, 3.40F, 8.0F, 1.0F, 1.0F, Dilation.NONE),
+                ModelTransform.NONE);
+
         TexturedModelData textured = TexturedModelData.of(modelData, 64, 64);
         return baby ? textured.transform(BipedEntityModel.BABY_TRANSFORMER) : textured;
     }

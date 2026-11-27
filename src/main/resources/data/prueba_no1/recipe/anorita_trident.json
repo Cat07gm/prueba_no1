@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "EAE",
+    " N ",
+    " A "
+  ],
+  "key": {
+    "A": "prueba_no1:anorita_ingot",
+    "N": "prueba_no1:nucleo_hidrostatico",
+    "E": "minecraft:echo_shard"
+  },
+  "result": {
+    "id": "prueba_no1:anorita_trident",
+    "count": 1
+  }
+}

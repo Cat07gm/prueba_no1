@@ -306,6 +306,15 @@ public class DeathMuralState extends PersistentState {
                 || (attacker != null && attacker.getCommandTags().contains(pruebano1.modid.entity.ClaudiaSheinbaumEntity.CLAUDIA_SUMMON_TAG))) {
             return new DeathAttribution(BOSS_CLAUDIA, "Carpeta o embate de Claudia Sheinbaum");
         }
+        if (attacker instanceof pruebano1.modid.entity.PalacioNacionalMobEntity pm) {
+            String msg = switch (pm.getVariant()) {
+                case ABANDERADO -> "Arenga de Militante de Morena";
+                case SERVIDOR_NACION -> "Auditoría de Servidor de la Nación";
+                case VOCERO_MANANERA -> "Onda mañanera del Vocero";
+                case GRANADERO -> "Escudazo de Granadero del Zócalo";
+            };
+            return new DeathAttribution(BOSS_WORLD, msg);
+        }
         if (attacker instanceof WhiteHouseGuardEntity
                 || direct instanceof GuardBulletProjectileEntity
                 || direct instanceof GuardRocketProjectileEntity) {

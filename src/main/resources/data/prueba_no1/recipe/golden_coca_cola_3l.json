@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "GFG",
+    "GGG"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "F": "prueba_no1:coca_cola_3l"
+  },
+  "result": {
+    "id": "prueba_no1:golden_coca_cola_3l",
+    "count": 1
+  }
+}

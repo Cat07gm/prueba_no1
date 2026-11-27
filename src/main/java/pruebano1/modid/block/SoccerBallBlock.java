@@ -29,6 +29,7 @@ import pruebano1.modid.entity.ModEntities;
 import pruebano1.modid.entity.NinaFubolitaEntity;
 import pruebano1.modid.world.CisternaStructure;
 import pruebano1.modid.world.CisternaWorldState;
+import pruebano1.modid.world.DungeonProgressionState;
 
 /**
  * Balon de futbol colocable y recogible.
@@ -90,20 +91,27 @@ public class SoccerBallBlock extends Block {
         }
 
         CisternaWorldState cState = CisternaWorldState.get(serverWorld);
-        if (cState.isNinaSummoned() || cState.isHatchRevealed()) {
+        if (cState.isHatchRevealed()) {
             return;
+        }
+        DungeonProgressionState prog = DungeonProgressionState.get(serverWorld.getServer());
+        boolean ninaDefeated = prog != null && prog.isMiniBossDefeated("entity_nina_fubolita");
+        boolean bossAlive = ActiveBossTracker.hasServerBoss(
+                serverWorld, NinaFubolitaEntity.class, anchor.fieldCenterPos(), 150.0D, NinaFubolitaEntity::isAlive);
+        if (ninaDefeated || bossAlive) {
+            if (!cState.isNinaSummoned()) {
+                cState.setNinaSummoned(true);
+            }
+            return;
+        }
+        if (cState.isNinaSummoned()) {
+            cState.setNinaSummoned(false);
         }
 
         if (serverWorld.getDifficulty() == Difficulty.PEACEFUL) {
             if (placer instanceof ServerPlayerEntity sp) {
                 sp.sendMessage(Text.literal("No se puede invocar a La Niña Futbolista en modo Pacífico").formatted(Formatting.RED), true);
             }
-            return;
-        }
-
-        if (ActiveBossTracker.hasServerBoss(
-                serverWorld, NinaFubolitaEntity.class, anchor.fieldCenterPos(), 150.0D, NinaFubolitaEntity::isAlive)) {
-            cState.setNinaSummoned(true);
             return;
         }
 

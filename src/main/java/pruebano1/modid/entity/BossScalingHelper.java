@@ -22,16 +22,18 @@ import java.util.List;
 /**
  * Utilidad compartida para:
  * 1. Filtrar jugadores válidos en combate (ignorando jugadores caídos esperando reanimación).
- * 2. Escalar dinámicamente vida máxima, daño y recompensas de jefes/subjefes según cuántos MoMos
- *    haya en el área de pelea (+45% vida y +15% daño por cada MoMo adicional al primero).
+ * 2. Escalar dinámicamente vida máxima, daño, defensa y recompensas de jefes/subjefes según cuántos MoMos
+ *    haya en el área de pelea (+32% vida, +10% daño y +1 armadura hasta +4 por cada MoMo adicional al primero).
  */
 public final class BossScalingHelper {
 
     private static final Identifier HEALTH_SCALE_ID = Identifier.of(Prueba_no1.MOD_ID, "momos_health_scale");
     private static final Identifier ATTACK_SCALE_ID = Identifier.of(Prueba_no1.MOD_ID, "momos_attack_scale");
+    private static final Identifier ARMOR_SCALE_ID = Identifier.of(Prueba_no1.MOD_ID, "momos_armor_scale");
 
-    public static final double HEALTH_BONUS_PER_EXTRA_PLAYER = 0.45D;
-    public static final float DAMAGE_BONUS_PER_EXTRA_PLAYER = 0.15F;
+    public static final double HEALTH_BONUS_PER_EXTRA_PLAYER = 0.32D;
+    public static final float DAMAGE_BONUS_PER_EXTRA_PLAYER = 0.10F;
+    public static final double ARMOR_BONUS_PER_EXTRA_PLAYER = 1.0D;
 
     private BossScalingHelper() {
     }
@@ -129,6 +131,23 @@ public final class BossScalingHelper {
                             ATTACK_SCALE_ID,
                             desiredAtk,
                             EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+                    ));
+                }
+            }
+        }
+
+        EntityAttributeInstance armorAttr = boss.getAttributeInstance(EntityAttributes.ARMOR);
+        if (armorAttr != null && armorAttr.getBaseValue() > 0.0D) {
+            double desiredArmor = Math.min(4.0D, ARMOR_BONUS_PER_EXTRA_PLAYER * extraPlayers);
+            EntityAttributeModifier existing = armorAttr.getModifier(ARMOR_SCALE_ID);
+            double currentArmor = existing != null ? existing.value() : 0.0D;
+            if (Math.abs(currentArmor - desiredArmor) > 0.001D) {
+                armorAttr.removeModifier(ARMOR_SCALE_ID);
+                if (desiredArmor > 0.0D) {
+                    armorAttr.addTemporaryModifier(new EntityAttributeModifier(
+                            ARMOR_SCALE_ID,
+                            desiredArmor,
+                            EntityAttributeModifier.Operation.ADD_VALUE
                     ));
                 }
             }

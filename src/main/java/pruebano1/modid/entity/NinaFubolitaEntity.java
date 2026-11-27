@@ -56,6 +56,7 @@ public class NinaFubolitaEntity extends HostileEntity implements GeoEntity {
     );
 
     private int kickCooldown = 20;
+    private int scaledExtraPlayers = 0;
 
     public NinaFubolitaEntity(EntityType<? extends HostileEntity> entityType, World world) {
         super(entityType, world);
@@ -87,6 +88,9 @@ public class NinaFubolitaEntity extends HostileEntity implements GeoEntity {
     @Override
     protected void mobTick(ServerWorld world) {
         super.mobTick(world);
+        if (this.age % 20 == 0) {
+            this.scaledExtraPlayers = BossScalingHelper.updateBossScaling(world, this, 44.0D);
+        }
         this.bossBar.setPercent(Math.max(0.0F, this.getHealth() / this.getMaxHealth()));
 
         LivingEntity target = this.getTarget();
@@ -125,6 +129,7 @@ public class NinaFubolitaEntity extends HostileEntity implements GeoEntity {
         double dz = target.getZ() - this.getZ();
         double horiz = Math.sqrt(dx * dx + dz * dz);
         ball.setPosition(this.getX(), this.getY() + 0.6D, this.getZ());
+        ball.setCustomDamage(1.5F * BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers));
         ball.setVelocity(dx, dy + horiz * 0.14D, dz, 1.35F, 4.0F);
         world.spawnEntity(ball);
 
@@ -218,6 +223,11 @@ public class NinaFubolitaEntity extends HostileEntity implements GeoEntity {
     @Override
     public boolean cannotDespawn() {
         return true;
+    }
+
+    @Override
+    protected boolean isDisallowedInPeaceful() {
+        return false;
     }
 
     @Override

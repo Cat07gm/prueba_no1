@@ -16,7 +16,18 @@
 		"RangedWeaponCisternaAmmoMixin",
 		"BowCisternaAmmoMixin",
 		"CrossbowCisternaAmmoMixin",
-		"MaxHealthAttributeMixin"
+		"MaxHealthAttributeMixin",
+		"ArmorAttributeLimitMixin",
+		"CreeperEntityAccessor",
+		"PlayerPocketMixin",
+		"ServerPlayerPocketMixin",
+		"PlayerScreenHandlerPocketMixin",
+		"ServerCreativePocketSlotMixin",
+		"SlotAccessor",
+		"ShapedRecipeBackpackUpgradeMixin",
+		"LightningFulguriteMixin",
+		"ProgressionArmorLivingMixin",
+		"DimensionalCreeperSpawnMixin"
 	],
 	"client": [
 		"ScartyElytraRendererMixin",
@@ -25,12 +36,26 @@
 		"SplashOverlayMixin",
 		"RotatingCubeMapRendererMixin",
 		"LogoDrawerMixin",
+		"GameMenuScreenMixin",
 		"ScreenBackgroundMixin",
 		"CharlieCinematicCameraMixin",
 		"CisternaFogMixin",
+		"CisternaNightVisionMixin",
 		"DeathScreenMixin",
 		"ClientDeathRespawnMixin",
-		"HandledScreenAccessor"
+		"HandledScreenAccessor",
+		"HandledScreenDayBannerMixin",
+		"InventoryScreenPocketMixin",
+		"CreativeInventoryScreenPocketMixin",
+		"ClientPlayNetworkHandlerTotemMixin",
+		"ArmorHudOverlayMixin",
+		"PlayerEntityRenderStatePoseMixin",
+		"PlayerPoseRendererMixin",
+		"PlayerPoseModelMixin",
+		"PlayerConsumeHeldItemMixin",
+		"HeldItemConsumeAnimationMixin",
+		"SoundManagerProceduralMixin",
+		"SoundLoaderProceduralMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

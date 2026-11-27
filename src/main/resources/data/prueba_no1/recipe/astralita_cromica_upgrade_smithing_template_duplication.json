@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DTD",
+    "DBD",
+    "DDD"
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "T": "prueba_no1:astralita_cromica_upgrade_smithing_template",
+    "B": "prueba_no1:astralita_cromica_block"
+  },
+  "result": {
+    "id": "prueba_no1:astralita_cromica_upgrade_smithing_template",
+    "count": 2
+  }
+}

@@ -142,9 +142,16 @@ public class ScartyEntityModel extends ElytraEntityModel {
     public void setAngles(BipedEntityRenderState state) {
         super.setAngles(state);
 
-        float sneakOffset = state.isInSneakingPose ? 3.0F : 0.0F;
+        float sneakProgress = (state instanceof PlayerPoseRenderStateAccess access)
+                ? access.pruebaNo1$getEffectiveSneak()
+                : (state.isInSneakingPose ? 1.0F : 0.0F);
+        float jumpProgress = (state instanceof PlayerPoseRenderStateAccess access)
+                ? access.pruebaNo1$getJumpBlend()
+                : 0.0F;
+
+        float sneakOffset = 3.2F * sneakProgress;
         this.harness.pivotY = sneakOffset;
-        this.harness.pitch = state.isInSneakingPose ? 0.35F : 0.0F;
+        this.harness.pitch = 0.50F * sneakProgress + 0.08F * jumpProgress;
 
         // Calculamos cuánto están abiertas las alas (0.0 quieto en el suelo -> 1.0 planeando en el aire)
         float openFactor = MathHelper.clamp((Math.abs(state.leftWingRoll) - 0.2618F) / (1.5708F - 0.2618F), 0.0F, 1.0F);
@@ -159,7 +166,9 @@ public class ScartyEntityModel extends ElytraEntityModel {
         this.rightWingPart.pivotZ = 1.4F;
 
         // Mantener el diseño del boceto erguido en la espalda y desplegar las alas en 3D al volar
-        float wingPitch = state.isInSneakingPose ? 0.35F : openFactor * 0.25F;
+        float wingPitch = (sneakProgress > 0.01F)
+                ? MathHelper.lerp(sneakProgress, openFactor * 0.25F, 0.48F)
+                : openFactor * 0.25F + 0.10F * jumpProgress;
         float wingRoll = openFactor * 0.32F;
         float wingYaw = 0.18F - (openFactor * 0.14F);
 

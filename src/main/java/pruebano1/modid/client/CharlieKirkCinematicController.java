@@ -3,6 +3,7 @@ package pruebano1.modid.client;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
@@ -17,6 +18,7 @@ import pruebano1.modid.entity.CharlieKirkEntity;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Controla la coreografía cinematográfica suave de cámara y la pantalla en negro
@@ -55,6 +57,16 @@ public final class CharlieKirkCinematicController {
     private static boolean chunkCullingOverridden = false;
     private static boolean savedChunkCulling = true;
 
+    private static long cachedPortraitWorldTick = Long.MIN_VALUE;
+    private static int cachedPortraitEntityId = -1;
+    private static int cachedPortraitIndexOffset = -1;
+    @Nullable
+    private static UUID cachedPortraitTargetUuid = null;
+    private static int cachedPortraitAngleBucket = Integer.MIN_VALUE;
+    private static double cachedPortraitMaxReqDist = -1.0D;
+    private static double cachedChosenAngle = 0.0D;
+    private static double cachedBestClearDist = 0.0D;
+
     private CharlieKirkCinematicController() {
     }
 
@@ -90,7 +102,7 @@ public final class CharlieKirkCinematicController {
         Vec3d centerVec = new Vec3d(centerPos.getX() + 0.5D, centerPos.getY() + 1.0D, centerPos.getZ() + 0.5D);
         cachedPlayers = client.world.getPlayers().stream()
                 .filter(p -> p.isAlive() && !p.isSpectator() && p.squaredDistanceTo(centerVec) <= maxDistSq)
-                .sorted(Comparator.comparing(p -> p.getUuid().toString()))
+                .sorted(Comparator.comparing(Entity::getUuid))
                 .toList();
 
         if (isCameraOverrideActive()) {
@@ -111,6 +123,12 @@ public final class CharlieKirkCinematicController {
         localElapsedTicks = 0;
         centerPos = BlockPos.ORIGIN;
         cachedPlayers = Collections.emptyList();
+        cachedPortraitWorldTick = Long.MIN_VALUE;
+        cachedPortraitEntityId = -1;
+        cachedPortraitIndexOffset = -1;
+        cachedPortraitTargetUuid = null;
+        cachedPortraitAngleBucket = Integer.MIN_VALUE;
+        cachedPortraitMaxReqDist = -1.0D;
         restoreChunkCulling(client != null ? client : activeClient);
         if (client != null) {
             activeClient = null;
@@ -326,25 +344,46 @@ public final class CharlieKirkCinematicController {
         double bestClearDist = maxRequestedDist + 0.65D;
 
         if (activeClient != null && activeClient.world != null) {
-            bestClearDist = -1.0D;
-            double fullClearRequirement = maxRequestedDist + 0.55D;
+            long worldTick = activeClient.world.getTime();
+            int angleBucket = Math.round((float) (preferredCenter * 20.0D));
+            UUID targetUuid = target.getUuid();
+            if (worldTick == cachedPortraitWorldTick
+                    && activeEntityId == cachedPortraitEntityId
+                    && indexOffset == cachedPortraitIndexOffset
+                    && angleBucket == cachedPortraitAngleBucket
+                    && cachedPortraitMaxReqDist == maxRequestedDist
+                    && targetUuid.equals(cachedPortraitTargetUuid)) {
+                chosenAngle = cachedChosenAngle;
+                bestClearDist = cachedBestClearDist;
+            } else {
+                bestClearDist = -1.0D;
+                double fullClearRequirement = maxRequestedDist + 0.55D;
 
-            for (double offset : PORTRAIT_ANGLE_PREFERENCES) {
-                double candCenter = preferredCenter + offset;
-                double c1 = measureRayClearance(target, lookTarget, candCenter + startOrbitDeltaRad, startHeight, fullClearRequirement);
-                double c2 = measureRayClearance(target, lookTarget, candCenter + midOrbit, midHeight, fullClearRequirement);
-                double c3 = measureRayClearance(target, lookTarget, candCenter + endOrbitDeltaRad, endHeight, fullClearRequirement);
-                double minClear = Math.min(c1, Math.min(c2, c3));
+                for (double offset : PORTRAIT_ANGLE_PREFERENCES) {
+                    double candCenter = preferredCenter + offset;
+                    double c1 = measureRayClearance(target, lookTarget, candCenter + startOrbitDeltaRad, startHeight, fullClearRequirement);
+                    double c2 = measureRayClearance(target, lookTarget, candCenter + midOrbit, midHeight, fullClearRequirement);
+                    double c3 = measureRayClearance(target, lookTarget, candCenter + endOrbitDeltaRad, endHeight, fullClearRequirement);
+                    double minClear = Math.min(c1, Math.min(c2, c3));
 
-                if (minClear >= fullClearRequirement) {
-                    chosenAngle = candCenter;
-                    bestClearDist = minClear;
-                    break;
+                    if (minClear >= fullClearRequirement) {
+                        chosenAngle = candCenter;
+                        bestClearDist = minClear;
+                        break;
+                    }
+                    if (minClear > bestClearDist) {
+                        bestClearDist = minClear;
+                        chosenAngle = candCenter;
+                    }
                 }
-                if (minClear > bestClearDist) {
-                    bestClearDist = minClear;
-                    chosenAngle = candCenter;
-                }
+                cachedPortraitWorldTick = worldTick;
+                cachedPortraitEntityId = activeEntityId;
+                cachedPortraitIndexOffset = indexOffset;
+                cachedPortraitTargetUuid = targetUuid;
+                cachedPortraitAngleBucket = angleBucket;
+                cachedPortraitMaxReqDist = maxRequestedDist;
+                cachedChosenAngle = chosenAngle;
+                cachedBestClearDist = bestClearDist;
             }
         }
 

@@ -66,7 +66,7 @@ public class CasaJoseTorresFeature extends Feature<DefaultFeatureConfig> {
                 context.getRandom(),
                 true
         );
-        CasaJoseTorresWorldState.get(serverWorld).markChunkUpgraded(chunkX, chunkZ);
+        CasaJoseTorresWorldState.markChunkUpgradedSafe(serverWorld, chunkX, chunkZ);
         return true;
     }
 }

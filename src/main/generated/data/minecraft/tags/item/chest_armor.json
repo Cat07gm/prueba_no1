@@ -1,8 +1,12 @@
 {
+  "replace": false,
   "values": [
     "prueba_no1:scarlet_chestplate",
     "prueba_no1:jotwils_scarlet_chestplate",
     "prueba_no1:refined_scarlet_chestplate",
+    "prueba_no1:salario_imperial_chestplate",
+    "prueba_no1:anorita_chestplate",
+    "prueba_no1:astralita_cromica_chestplate",
     "prueba_no1:scarty"
   ]
 }

@@ -24,6 +24,77 @@ fabricApi {
 	}
 }
 
+loom {
+	runs {
+		client2 {
+			client()
+			configName = "Minecraft Client 2"
+			ideConfigGenerated(true)
+			runDir = "run2"
+			programArgs "--username", "Tester2"
+		}
+	}
+}
+
+tasks.register("prepareRun2") {
+	def srcRunDir = layout.projectDirectory.dir("run").asFile
+	def dstRunDir = layout.projectDirectory.dir("run2").asFile
+	doLast {
+		def srcMods = new File(srcRunDir, "mods")
+		def dstMods = new File(dstRunDir, "mods")
+		dstMods.mkdirs()
+		if (srcMods.exists()) {
+			srcMods.listFiles()?.each { f ->
+				if (f.isFile() && f.name.endsWith(".jar")) {
+					def target = new File(dstMods, f.name)
+					if (!target.exists() || target.length() != f.length()) {
+						java.nio.file.Files.copy(
+							f.toPath(),
+							target.toPath(),
+							java.nio.file.StandardCopyOption.REPLACE_EXISTING
+						)
+					}
+				}
+			}
+		}
+
+		def srcConfig = new File(srcRunDir, "config")
+		def dstConfig = new File(dstRunDir, "config")
+		dstConfig.mkdirs()
+		if (srcConfig.exists()) {
+			srcConfig.eachFileRecurse { f ->
+				def rel = srcConfig.toPath().relativize(f.toPath())
+				def target = dstConfig.toPath().resolve(rel).toFile()
+				if (f.isDirectory()) {
+					target.mkdirs()
+				} else if (!target.exists()) {
+					target.parentFile.mkdirs()
+					java.nio.file.Files.copy(f.toPath(), target.toPath())
+				}
+			}
+		}
+
+		def srcOptions = new File(srcRunDir, "options.txt")
+		def dstOptions = new File(dstRunDir, "options.txt")
+		if (srcOptions.exists() && !dstOptions.exists()) {
+			def lines = srcOptions.readLines("UTF-8").collect { line ->
+				if (line.startsWith("fullscreen:")) return "fullscreen:false"
+				if (line.startsWith("pauseOnLostFocus:")) return "pauseOnLostFocus:false"
+				return line
+			}
+			if (!lines.any { it.startsWith("pauseOnLostFocus:") }) {
+				lines.add("pauseOnLostFocus:false")
+			}
+			dstOptions.parentFile.mkdirs()
+			dstOptions.write(lines.join("\n") + "\n", "UTF-8")
+		}
+	}
+}
+
+tasks.matching { it.name == "runClient2" }.configureEach {
+	dependsOn("prepareRun2")
+}
+
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -41,6 +112,14 @@ dependencies {
 			"run/mods/waystones-fabric-1.21.4-21.4.19.jar",
 			"run/mods/1.21.4-balm-fabric-1.21.4-21.4.41.jar"
 	)
+}
+
+sourceSets {
+	main {
+		resources {
+			setSrcDirs(['src/main/resources', 'src/main/generated'])
+		}
+	}
 }
 
 processResources {

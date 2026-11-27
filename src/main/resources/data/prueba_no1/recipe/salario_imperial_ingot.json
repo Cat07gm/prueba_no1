@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "prueba_no1:salariado_minimo",
+    "prueba_no1:salariado_minimo",
+    "prueba_no1:salariado_minimo",
+    "prueba_no1:salariado_minimo",
+    "prueba_no1:jade_volcanico",
+    "prueba_no1:jade_volcanico",
+    "prueba_no1:jade_volcanico",
+    "prueba_no1:jade_volcanico"
+  ],
+  "result": {
+    "id": "prueba_no1:salario_imperial_ingot",
+    "count": 1
+  }
+}

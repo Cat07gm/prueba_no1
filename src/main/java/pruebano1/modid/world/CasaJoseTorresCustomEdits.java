@@ -40,22 +40,41 @@ public class CasaJoseTorresCustomEdits {
     private static final int Y_COUNT = MAX_REL_Y - MIN_REL_Y + 1;
 
     private static final Map<String, SavedChunkData> SAVED_CHUNKS = new ConcurrentHashMap<>();
-    private static boolean initialized = false;
+    private static volatile boolean initialized = false;
 
     public record SavedBlockEntity(int relX, int relY, int relZ, NbtCompound nbt) {}
 
-    public record SavedChunkData(List<NbtCompound> paletteNbt, int[] blockIndices, List<SavedBlockEntity> blockEntities) {}
+    public record SavedChunkData(
+            List<NbtCompound> paletteNbt,
+            List<BlockState> decodedPalette,
+            int[] blockIndices,
+            List<SavedBlockEntity> blockEntities
+    ) {}
 
     private static String chunkKey(int relChunkX, int relChunkZ) {
         return relChunkX + "_" + relChunkZ;
     }
 
-    public static synchronized void ensureLoaded() {
+    public static void ensureLoaded() {
         if (initialized) {
             return;
         }
-        initialized = true;
-        reloadFromDisk();
+        synchronized (CasaJoseTorresCustomEdits.class) {
+            if (initialized) {
+                return;
+            }
+            reloadFromDisk();
+            initialized = true;
+        }
+    }
+
+    private static List<BlockState> decodePalette(List<NbtCompound> paletteNbt) {
+        RegistryEntryLookup<Block> blockLookup = Registries.BLOCK;
+        List<BlockState> decoded = new ArrayList<>(paletteNbt.size());
+        for (NbtCompound stateNbt : paletteNbt) {
+            decoded.add(NbtHelper.toBlockState(blockLookup, stateNbt));
+        }
+        return decoded;
     }
 
     public static synchronized int reloadFromDisk() {
@@ -103,7 +122,7 @@ public class CasaJoseTorresCustomEdits {
                     }
 
                     if (indices.length == 16 * 16 * Y_COUNT) {
-                        SAVED_CHUNKS.put(key, new SavedChunkData(palette, indices, beList));
+                        SAVED_CHUNKS.put(key, new SavedChunkData(palette, decodePalette(palette), indices, beList));
                     }
                 }
                 Prueba_no1.LOGGER.info("Cargados " + SAVED_CHUNKS.size() + " chunks personalizados de La Casa de José Torres.");
@@ -138,11 +157,7 @@ public class CasaJoseTorresCustomEdits {
             return;
         }
 
-        RegistryEntryLookup<Block> blockLookup = Registries.BLOCK;
-        List<BlockState> decodedPalette = new ArrayList<>(data.paletteNbt().size());
-        for (NbtCompound stateNbt : data.paletteNbt()) {
-            decodedPalette.add(NbtHelper.toBlockState(blockLookup, stateNbt));
-        }
+        List<BlockState> decodedPalette = data.decodedPalette();
 
         int baseX = chunkX << 4;
         int baseZ = chunkZ << 4;
@@ -177,7 +192,9 @@ public class CasaJoseTorresCustomEdits {
                             state = grassState;
                         }
                         pos.set(wx, wy, wz);
-                        world.setBlockState(pos, state, Block.NOTIFY_LISTENERS);
+                        if (world.getBlockState(pos) != state) {
+                            world.setBlockState(pos, state, Block.NOTIFY_LISTENERS);
+                        }
                     }
                 }
             }
@@ -297,6 +314,7 @@ public class CasaJoseTorresCustomEdits {
                 }
 
                 List<NbtCompound> palette = new ArrayList<>();
+                List<BlockState> decodedPalette = new ArrayList<>();
                 Map<BlockState, Integer> stateToIndex = new java.util.HashMap<>();
                 int[] indices = new int[16 * 16 * Y_COUNT];
                 List<SavedBlockEntity> blockEntities = new ArrayList<>();
@@ -322,6 +340,7 @@ public class CasaJoseTorresCustomEdits {
                                 palIdx = palette.size();
                                 stateToIndex.put(state, palIdx);
                                 palette.add(NbtHelper.fromBlockState(state));
+                                decodedPalette.add(state);
                             }
                             indices[idx++] = palIdx;
 
@@ -334,7 +353,7 @@ public class CasaJoseTorresCustomEdits {
                     }
                 }
 
-                SAVED_CHUNKS.put(chunkKey(relChunkX, relChunkZ), new SavedChunkData(palette, indices, blockEntities));
+                SAVED_CHUNKS.put(chunkKey(relChunkX, relChunkZ), new SavedChunkData(palette, decodedPalette, indices, blockEntities));
                 savedCount++;
             }
         }

@@ -29,8 +29,8 @@ import java.util.List;
  */
 public class GuardRocketProjectileEntity extends ThrownItemEntity implements FlyingItemEntity {
 
-    public static final float DIRECT_HIT_DAMAGE = 14.0F;
-    public static final float MAX_SPLASH_DAMAGE = 11.0F;
+    public static final float DIRECT_HIT_DAMAGE = 12.0F;
+    public static final float MAX_SPLASH_DAMAGE = 9.0F;
     public static final double EXPLOSION_RADIUS = 4.2D;
 
     private float directHitDamage = DIRECT_HIT_DAMAGE;

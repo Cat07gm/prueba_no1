@@ -1,0 +1,943 @@
+package pruebano1.modid.world;
+
+import com.mojang.brigadier.CommandDispatcher;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.CropBlock;
+import net.minecraft.block.NetherWartBlock;
+import net.minecraft.block.SweetBerryBushBlock;
+import net.minecraft.command.argument.EntityArgumentType;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.EnchantmentLevelEntry;
+import net.minecraft.enchantment.Enchantments;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.mob.BlazeEntity;
+import net.minecraft.entity.mob.CreeperEntity;
+import net.minecraft.entity.mob.EndermanEntity;
+import net.minecraft.entity.mob.GhastEntity;
+import net.minecraft.entity.mob.HoglinEntity;
+import net.minecraft.entity.mob.MagmaCubeEntity;
+import net.minecraft.entity.mob.Monster;
+import net.minecraft.entity.mob.PiglinBruteEntity;
+import net.minecraft.entity.mob.PiglinEntity;
+import net.minecraft.entity.mob.SpiderEntity;
+import net.minecraft.entity.mob.WitherSkeletonEntity;
+import net.minecraft.entity.mob.ZoglinEntity;
+import net.minecraft.entity.mob.ZombifiedPiglinEntity;
+import net.minecraft.entity.projectile.ProjectileEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.registry.tag.EntityTypeTags;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.CommandManager;
+import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.stat.ServerStatHandler;
+import net.minecraft.stat.Stats;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.random.Random;
+import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
+import pruebano1.modid.ModBlocks;
+import pruebano1.modid.ModItem;
+import pruebano1.modid.Prueba_no1;
+import pruebano1.modid.entity.LonTerryMaskShrineEntity;
+import pruebano1.modid.entity.ModEntities;
+import pruebano1.modid.network.DailyMissionSyncPayload;
+import pruebano1.modid.world.DailyMissionCatalog.DailyMissionDef;
+import pruebano1.modid.world.DailyMissionState.PlayerMissionRecord;
+import pruebano1.modid.world.DungeonProgressionState.DungeonStage;
+
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Motor del sistema de Misiones Diarias en vida real:
+ * - Activación manual por administrador (/misiondiaria activar|nueva|desactivar|reasignar|completar|estado).
+ * - Asignación aleatoria distinta por cada jugador.
+ * - Seguimiento de progreso en tiempo real y notificación en esquina al completar.
+ * - Entrega de recompensas secretas individuales al hacer clic derecho sobre la Máscara de Lon Terry
+ *   flotando afuera de la entrada de la Torre ADN del Lobby.
+ */
+public final class DailyMissionManager {
+
+    private record StatBaseline(int cycleId, long travelCmBase, int fishBase, int breedBase) {
+    }
+
+    private record EnchantPick(RegistryKey<Enchantment> key, int level) {
+    }
+
+    private static final List<EnchantPick> HIGH_ENCHANT_POOL = List.of(
+            new EnchantPick(Enchantments.SHARPNESS, 5),
+            new EnchantPick(Enchantments.PROTECTION, 4),
+            new EnchantPick(Enchantments.MENDING, 1),
+            new EnchantPick(Enchantments.UNBREAKING, 3),
+            new EnchantPick(Enchantments.EFFICIENCY, 5),
+            new EnchantPick(Enchantments.LOOTING, 3),
+            new EnchantPick(Enchantments.FORTUNE, 3),
+            new EnchantPick(Enchantments.POWER, 5),
+            new EnchantPick(Enchantments.FEATHER_FALLING, 4)
+    );
+
+    private static final Map<UUID, StatBaseline> STAT_BASELINES = new ConcurrentHashMap<>();
+    private static final Map<UUID, Float> DAMAGE_BUFFER = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> LAST_SHRINE_INTERACT_TICK = new ConcurrentHashMap<>();
+    private static int serverTickCounter = 0;
+
+    private DailyMissionManager() {
+    }
+
+    public static void clearServerCaches() {
+        STAT_BASELINES.clear();
+        DAMAGE_BUFFER.clear();
+        LAST_SHRINE_INTERACT_TICK.clear();
+        serverTickCounter = 0;
+    }
+
+    public static void registerCommands(CommandDispatcher<ServerCommandSource> dispatcher) {
+        dispatcher.register(
+                CommandManager.literal("misiondiaria")
+                        .requires(source -> source.hasPermissionLevel(2))
+                        .then(CommandManager.literal("activar")
+                                .executes(ctx -> activateNewDailyCycle(ctx.getSource()))
+                        )
+                        .then(CommandManager.literal("nueva")
+                                .executes(ctx -> activateNewDailyCycle(ctx.getSource()))
+                        )
+                        .then(CommandManager.literal("desactivar")
+                                .executes(ctx -> deactivateDailyCycle(ctx.getSource()))
+                        )
+                        .then(CommandManager.literal("estado")
+                                .executes(ctx -> reportDailyStatus(ctx.getSource()))
+                        )
+                        .then(CommandManager.literal("reasignar")
+                                .then(CommandManager.argument("jugador", EntityArgumentType.player())
+                                        .executes(ctx -> reassignPlayerMission(
+                                                ctx.getSource(),
+                                                EntityArgumentType.getPlayer(ctx, "jugador")
+                                        ))
+                                )
+                        )
+                        .then(CommandManager.literal("completar")
+                                .then(CommandManager.argument("jugador", EntityArgumentType.player())
+                                        .executes(ctx -> forceCompletePlayerMission(
+                                                ctx.getSource(),
+                                                EntityArgumentType.getPlayer(ctx, "jugador")
+                                        ))
+                                )
+                        )
+        );
+    }
+
+    private static int activateNewDailyCycle(ServerCommandSource source) {
+        MinecraftServer server = source.getServer();
+        DailyMissionState state = DailyMissionState.get(server);
+        if (state == null) {
+            return 0;
+        }
+        int nextCycle = Math.max(1, state.getHighestCycleId() + 1);
+        state.setActiveCycleId(nextCycle);
+        String today = LocalDate.now().toString();
+        state.setCycleDateLabel(today);
+        DAMAGE_BUFFER.clear();
+
+        List<ServerPlayerEntity> players = new ArrayList<>(server.getPlayerManager().getPlayerList());
+        int completedDungeons = countCompletedDungeons(server);
+        List<DailyMissionDef> pool = DailyMissionCatalog.eligibleForStageCount(completedDungeons);
+        List<DailyMissionDef> shuffled = new ArrayList<>(pool);
+        Collections.shuffle(shuffled, new java.util.Random(server.getOverworld().getRandom().nextLong()));
+
+        int idx = 0;
+        for (ServerPlayerEntity player : players) {
+            PlayerMissionRecord rec = state.getOrCreateRecord(player.getUuid());
+            DailyMissionDef chosen = pickDistinctMissionForPlayer(shuffled, idx, rec.getMissionId(), server.getOverworld().getRandom());
+            idx++;
+            assignMissionToRecord(server, state, player, rec, chosen, nextCycle);
+            syncToPlayer(player, state, rec, false);
+            player.sendMessage(
+                    Text.translatable("message.prueba_no1.daily_mission.activated", nextCycle, Text.translatable(chosen.titleKey()))
+                            .formatted(Formatting.GOLD),
+                    false
+            );
+            player.playSoundToPlayer(SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.85F, 1.15F);
+        }
+
+        ensureLobbyMaskShrine(server.getOverworld(), false);
+        source.sendFeedback(
+                () -> Text.translatable("message.prueba_no1.daily_mission.admin_activated", nextCycle, today, players.size())
+                        .formatted(Formatting.GREEN),
+                true
+        );
+        return Math.max(1, players.size());
+    }
+
+    private static int deactivateDailyCycle(ServerCommandSource source) {
+        MinecraftServer server = source.getServer();
+        DailyMissionState state = DailyMissionState.get(server);
+        if (state == null) {
+            return 0;
+        }
+        state.setActiveCycleId(0);
+        STAT_BASELINES.clear();
+        DAMAGE_BUFFER.clear();
+
+        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            PlayerMissionRecord rec = state.getRecords().get(player.getUuid());
+            syncToPlayer(player, state, rec, false);
+        }
+        source.sendFeedback(
+                () -> Text.translatable("message.prueba_no1.daily_mission.admin_deactivated").formatted(Formatting.YELLOW),
+                true
+        );
+        return 1;
+    }
+
+    private static int reassignPlayerMission(ServerCommandSource source, ServerPlayerEntity targetPlayer) {
+        MinecraftServer server = source.getServer();
+        DailyMissionState state = DailyMissionState.get(server);
+        if (state == null || state.getActiveCycleId() <= 0) {
+            source.sendError(Text.translatable("message.prueba_no1.daily_mission.no_active_mission"));
+            return 0;
+        }
+        PlayerMissionRecord rec = state.getOrCreateRecord(targetPlayer.getUuid());
+        int completedDungeons = countCompletedDungeons(server);
+        List<DailyMissionDef> pool = new ArrayList<>(DailyMissionCatalog.eligibleForStageCount(completedDungeons));
+        Collections.shuffle(pool, new java.util.Random(targetPlayer.getRandom().nextLong()));
+        DailyMissionDef chosen = pickDistinctMissionForPlayer(pool, 0, rec.getMissionId(), targetPlayer.getRandom());
+        assignMissionToRecord(server, state, targetPlayer, rec, chosen, state.getActiveCycleId());
+        syncToPlayer(targetPlayer, state, rec, false);
+        targetPlayer.sendMessage(
+                Text.translatable("message.prueba_no1.daily_mission.reassigned_player", Text.translatable(chosen.titleKey()))
+                        .formatted(Formatting.AQUA),
+                false
+        );
+        source.sendFeedback(
+                () -> Text.translatable(
+                        "message.prueba_no1.daily_mission.admin_reassigned",
+                        targetPlayer.getName(),
+                        Text.translatable(chosen.titleKey())
+                ).formatted(Formatting.GREEN),
+                true
+        );
+        return 1;
+    }
+
+    private static int forceCompletePlayerMission(ServerCommandSource source, ServerPlayerEntity targetPlayer) {
+        MinecraftServer server = source.getServer();
+        DailyMissionState state = DailyMissionState.get(server);
+        if (state == null || state.getActiveCycleId() <= 0) {
+            source.sendError(Text.translatable("message.prueba_no1.daily_mission.no_active_mission"));
+            return 0;
+        }
+        PlayerMissionRecord rec = ensurePlayerRecord(server, state, targetPlayer);
+        boolean newlyCompleted = !rec.isCompleted();
+        rec.setProgress(rec.getTarget());
+        rec.setCompleted(true);
+        state.markDirty();
+        syncToPlayer(targetPlayer, state, rec, newlyCompleted);
+        source.sendFeedback(
+                () -> Text.translatable("message.prueba_no1.daily_mission.admin_completed", targetPlayer.getName())
+                        .formatted(Formatting.GREEN),
+                true
+        );
+        return 1;
+    }
+
+    private static int reportDailyStatus(ServerCommandSource source) {
+        MinecraftServer server = source.getServer();
+        DailyMissionState state = DailyMissionState.get(server);
+        if (state == null || state.getActiveCycleId() <= 0) {
+            source.sendFeedback(
+                    () -> Text.translatable("message.prueba_no1.daily_mission.status_inactive").formatted(Formatting.YELLOW),
+                    false
+            );
+            return 1;
+        }
+        int cycle = state.getActiveCycleId();
+        source.sendFeedback(
+                () -> Text.literal("Ciclo #" + cycle + " (" + state.getCycleDateLabel() + ")").formatted(Formatting.GOLD),
+                false
+        );
+        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            PlayerMissionRecord rec = ensurePlayerRecord(server, state, player);
+            DailyMissionDef def = DailyMissionCatalog.byId(rec.getMissionId());
+            String status = rec.isClaimed() ? "Reclamada" : (rec.isCompleted() ? "Lista para reclamar" : "En curso");
+            String maskTag = rec.isMaskEverDropped() ? " [Máscara obtenida]" : "";
+            Text title = def != null ? Text.translatable(def.titleKey()) : Text.literal(rec.getMissionId());
+            source.sendFeedback(
+                    () -> Text.literal(" - ")
+                            .append(player.getName())
+                            .append(": ")
+                            .append(title)
+                            .append(" (" + rec.getProgress() + "/" + rec.getTarget() + ") [" + status + "]" + maskTag)
+                            .formatted(rec.isClaimed() ? Formatting.GREEN : (rec.isCompleted() ? Formatting.AQUA : Formatting.GRAY)),
+                    false
+            );
+        }
+        return 1;
+    }
+
+    public static void onPlayerJoin(ServerPlayerEntity player) {
+        MinecraftServer server = player.getServer();
+        DailyMissionState state = DailyMissionState.get(server);
+        if (state == null) {
+            return;
+        }
+        if (state.getActiveCycleId() <= 0) {
+            syncToPlayer(player, state, null, false);
+            return;
+        }
+        PlayerMissionRecord rec = ensurePlayerRecord(server, state, player);
+        restoreBaselineForRecord(player, state.getActiveCycleId(), rec);
+        syncToPlayer(player, state, rec, false);
+    }
+
+    public static void onPlayerDisconnect(UUID playerUuid) {
+        if (playerUuid != null) {
+            STAT_BASELINES.remove(playerUuid);
+            DAMAGE_BUFFER.remove(playerUuid);
+            LAST_SHRINE_INTERACT_TICK.remove(playerUuid);
+        }
+    }
+
+    public static void tickServer(MinecraftServer server) {
+        serverTickCounter++;
+        if (serverTickCounter % 40 == 0 && server.getOverworld() != null) {
+            ensureLobbyMaskShrine(server.getOverworld(), false);
+        }
+        if (serverTickCounter % 20 != 0) {
+            return;
+        }
+        DailyMissionState state = DailyMissionState.get(server);
+        if (state == null || state.getActiveCycleId() <= 0) {
+            return;
+        }
+        int cycle = state.getActiveCycleId();
+        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            if (player.isSpectator()) {
+                continue;
+            }
+            PlayerMissionRecord rec = ensurePlayerRecord(server, state, player);
+            if (rec.isCompleted()) {
+                continue;
+            }
+            String missionId = rec.getMissionId();
+            if ("travel_blocks".equals(missionId) || "catch_fish".equals(missionId) || "breed_animals".equals(missionId)) {
+                StatBaseline base = STAT_BASELINES.computeIfAbsent(
+                        player.getUuid(),
+                        id -> createRestoredBaseline(player, cycle, rec)
+                );
+                if (base.cycleId() != cycle) {
+                    base = createRestoredBaseline(player, cycle, rec);
+                    STAT_BASELINES.put(player.getUuid(), base);
+                }
+                int statProgress = switch (missionId) {
+                    case "travel_blocks" -> (int) Math.max(0L, (readTravelCm(player.getStatHandler()) - base.travelCmBase()) / 100L);
+                    case "catch_fish" -> Math.max(0, readFishCaught(player.getStatHandler()) - base.fishBase());
+                    case "breed_animals" -> Math.max(0, readAnimalsBred(player.getStatHandler()) - base.breedBase());
+                    default -> rec.getProgress();
+                };
+                if (statProgress > rec.getProgress()) {
+                    setMissionProgress(state, player, rec, statProgress);
+                }
+            }
+        }
+    }
+
+    public static void onEntityKilled(ServerWorld world, LivingEntity victim, DamageSource source) {
+        if (world == null || victim == null || source == null) {
+            return;
+        }
+        ServerPlayerEntity killer = resolvePlayerAttacker(source);
+        if (killer == null || killer.isSpectator() || killer == victim) {
+            return;
+        }
+        MinecraftServer server = world.getServer();
+        DailyMissionState state = DailyMissionState.get(server);
+        if (state == null || state.getActiveCycleId() <= 0) {
+            return;
+        }
+        PlayerMissionRecord rec = ensurePlayerRecord(server, state, killer);
+        if (rec.isCompleted()) {
+            return;
+        }
+        boolean match = switch (rec.getMissionId()) {
+            case "kill_hostiles" -> victim instanceof Monster;
+            case "kill_undead" -> victim.getType().isIn(EntityTypeTags.UNDEAD);
+            case "kill_creepers" -> victim instanceof CreeperEntity;
+            case "kill_spiders" -> victim instanceof SpiderEntity;
+            case "kill_nether_mobs" -> isNetherMob(victim);
+            case "kill_endermen" -> victim instanceof EndermanEntity;
+            default -> false;
+        };
+        if (match) {
+            addMissionProgress(state, killer, rec, 1);
+        }
+    }
+
+    public static void onAfterEntityDamaged(LivingEntity victim, DamageSource source, float damageTaken, boolean blocked) {
+        if (blocked || damageTaken <= 0.0F || victim == null || !(victim instanceof Monster)) {
+            return;
+        }
+        ServerPlayerEntity attacker = resolvePlayerAttacker(source);
+        if (attacker == null || attacker.isSpectator() || attacker == victim) {
+            return;
+        }
+        MinecraftServer server = attacker.getServer();
+        DailyMissionState state = DailyMissionState.get(server);
+        if (state == null || state.getActiveCycleId() <= 0) {
+            return;
+        }
+        PlayerMissionRecord rec = ensurePlayerRecord(server, state, attacker);
+        if (rec.isCompleted()) {
+            return;
+        }
+        if ("deal_hostile_damage".equals(rec.getMissionId())) {
+            float buffered = DAMAGE_BUFFER.getOrDefault(attacker.getUuid(), 0.0F) + damageTaken;
+            int whole = (int) Math.floor(buffered);
+            DAMAGE_BUFFER.put(attacker.getUuid(), buffered - whole);
+            if (whole > 0) {
+                addMissionProgress(state, attacker, rec, whole);
+            }
+        } else if ("ranged_hits".equals(rec.getMissionId()) && source.getSource() instanceof ProjectileEntity) {
+            addMissionProgress(state, attacker, rec, 1);
+        }
+    }
+
+    public static void onBlockBroken(World world, net.minecraft.entity.player.PlayerEntity player, BlockPos pos, BlockState blockState) {
+        if (world.isClient() || !(player instanceof ServerPlayerEntity sp) || sp.isCreative() || sp.isSpectator()) {
+            return;
+        }
+        MinecraftServer server = sp.getServer();
+        DailyMissionState state = DailyMissionState.get(server);
+        if (state == null || state.getActiveCycleId() <= 0) {
+            return;
+        }
+        PlayerMissionRecord rec = ensurePlayerRecord(server, state, sp);
+        if (rec.isCompleted()) {
+            return;
+        }
+        boolean match = switch (rec.getMissionId()) {
+            case "mine_ores" -> isOreBlock(blockState);
+            case "mine_stone" -> isStoneBlock(blockState);
+            case "chop_logs" -> blockState.isIn(BlockTags.LOGS);
+            case "harvest_crops" -> isMatureCropBlock(blockState);
+            default -> false;
+        };
+        if (match) {
+            addMissionProgress(state, sp, rec, 1);
+        }
+    }
+
+    public static void handleMaskShrineInteract(ServerPlayerEntity player, LonTerryMaskShrineEntity shrine) {
+        MinecraftServer server = player.getServer();
+        if (server == null) {
+            return;
+        }
+        long nowTick = server.getOverworld() != null ? server.getOverworld().getTime() : 0L;
+        Long lastTick = LAST_SHRINE_INTERACT_TICK.get(player.getUuid());
+        if (lastTick != null && Math.abs(nowTick - lastTick) < 8L) {
+            return;
+        }
+        LAST_SHRINE_INTERACT_TICK.put(player.getUuid(), nowTick);
+
+        DailyMissionState state = DailyMissionState.get(server);
+        if (state == null || state.getActiveCycleId() <= 0) {
+            player.sendMessage(
+                    Text.translatable("message.prueba_no1.daily_mission.no_active_mission").formatted(Formatting.YELLOW),
+                    false
+            );
+            player.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.PLAYERS, 0.7F, 0.85F);
+            return;
+        }
+
+        PlayerMissionRecord rec = ensurePlayerRecord(server, state, player);
+        if (!rec.isCompleted()) {
+            DailyMissionDef def = DailyMissionCatalog.byId(rec.getMissionId());
+            Text title = def != null ? Text.translatable(def.titleKey()) : Text.literal(rec.getMissionId());
+            player.sendMessage(
+                    Text.translatable("message.prueba_no1.daily_mission.in_progress", title, rec.getProgress(), rec.getTarget())
+                            .formatted(Formatting.GOLD),
+                    false
+            );
+            player.playSoundToPlayer(SoundEvents.UI_BUTTON_CLICK.value(), SoundCategory.PLAYERS, 0.65F, 1.0F);
+            return;
+        }
+
+        if (rec.isClaimed()) {
+            player.sendMessage(
+                    Text.translatable("message.prueba_no1.daily_mission.already_claimed").formatted(Formatting.AQUA),
+                    false
+            );
+            player.playSoundToPlayer(SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.7F, 1.25F);
+            return;
+        }
+
+        // ¡Completada y sin reclamar! Sortear recompensa secreta individual y soltarla desde la Máscara.
+        List<ItemStack> rewards = rollSecretRewards(server, player, rec);
+        rec.setClaimed(true);
+        rec.setClaimedRewards(rewards);
+        state.markDirty();
+
+        ServerWorld world = shrine.getWorld() instanceof ServerWorld sw ? sw : player.getServerWorld();
+        Vec3d spawnOrigin = new Vec3d(shrine.getX(), shrine.getY() + 0.50D, shrine.getZ());
+        Vec3d toPlayer = new Vec3d(player.getX() - spawnOrigin.x, 0.0D, player.getZ() - spawnOrigin.z);
+        Vec3d dir = toPlayer.lengthSquared() > 1.0E-4D ? toPlayer.normalize() : new Vec3d(0.0D, 0.0D, 1.0D);
+
+        for (int i = 0; i < rewards.size(); i++) {
+            ItemStack dropStack = rewards.get(i).copy();
+            ItemEntity itemEntity = new ItemEntity(world, spawnOrigin.x, spawnOrigin.y, spawnOrigin.z, dropStack);
+            double spread = (i - (rewards.size() - 1) * 0.5D) * 0.05D;
+            itemEntity.setVelocity(
+                    dir.x * 0.16D + (-dir.z * spread),
+                    0.26D + world.getRandom().nextDouble() * 0.08D,
+                    dir.z * 0.16D + (dir.x * spread)
+            );
+            itemEntity.setPickupDelay(4);
+            world.spawnEntity(itemEntity);
+        }
+
+        world.spawnParticles(ParticleTypes.TOTEM_OF_UNDYING, spawnOrigin.x, spawnOrigin.y + 0.25D, spawnOrigin.z,
+                32, 0.35D, 0.35D, 0.35D, 0.16D);
+        world.spawnParticles(ParticleTypes.END_ROD, spawnOrigin.x, spawnOrigin.y + 0.25D, spawnOrigin.z,
+                18, 0.3D, 0.35D, 0.3D, 0.05D);
+        world.playSound(null, spawnOrigin.x, spawnOrigin.y, spawnOrigin.z,
+                SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.9F, 1.15F);
+        player.playSoundToPlayer(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 0.85F, 1.05F);
+
+        syncToPlayer(player, state, rec, false);
+        player.sendMessage(
+                Text.translatable("message.prueba_no1.daily_mission.claimed").formatted(Formatting.GREEN),
+                false
+        );
+    }
+
+    public static void ensureLobbyMaskShrine(@Nullable ServerWorld overworld, boolean forceLoadChunk) {
+        if (overworld == null || overworld.getRegistryKey() != World.OVERWORLD) {
+            return;
+        }
+        MinecraftServer server = overworld.getServer();
+        LobbyTowerWorldState towerState = LobbyTowerWorldState.get(overworld);
+        if (towerState.isDisabled() || !towerState.isPlaced()) {
+            return;
+        }
+        LobbyTowerManager.LobbyAnchor anchor = LobbyTowerManager.getAnchor(server);
+        if (anchor == null) {
+            return;
+        }
+        Vec3d pos = anchor.dailyMaskShrinePos();
+        int chunkX = MathHelper.floor(pos.x) >> 4;
+        int chunkZ = MathHelper.floor(pos.z) >> 4;
+        if (!forceLoadChunk && !overworld.isChunkLoaded(chunkX, chunkZ)) {
+            return;
+        }
+        if (forceLoadChunk) {
+            overworld.getChunk(chunkX, chunkZ);
+        }
+
+        Box searchBox = Box.of(pos, 18.0D, 14.0D, 18.0D);
+        List<LonTerryMaskShrineEntity> existing = overworld.getEntitiesByClass(
+                LonTerryMaskShrineEntity.class,
+                searchBox,
+                e -> !e.isRemoved()
+        );
+        if (!existing.isEmpty()) {
+            LonTerryMaskShrineEntity primary = existing.get(0);
+            if (primary.squaredDistanceTo(pos) > 0.04D
+                    || Math.abs(MathHelper.wrapDegrees(primary.getYaw() - 25.0F)) > 1.0F) {
+                primary.refreshPositionAndAngles(pos.x, pos.y, pos.z, 25.0F, 0.0F);
+            }
+            for (int i = 1; i < existing.size(); i++) {
+                existing.get(i).discard();
+            }
+            return;
+        }
+
+        LonTerryMaskShrineEntity shrine = ModEntities.LON_TERRY_MASK_SHRINE.create(overworld, SpawnReason.STRUCTURE);
+        if (shrine == null) {
+            return;
+        }
+        shrine.refreshPositionAndAngles(pos.x, pos.y, pos.z, 25.0F, 0.0F);
+        shrine.setCustomName(Text.translatable("entity.prueba_no1.lon_terry_mask_shrine"));
+        shrine.setCustomNameVisible(false);
+        overworld.spawnEntity(shrine);
+    }
+
+    private static PlayerMissionRecord ensurePlayerRecord(MinecraftServer server, DailyMissionState state, ServerPlayerEntity player) {
+        PlayerMissionRecord rec = state.getOrCreateRecord(player.getUuid());
+        int cycle = state.getActiveCycleId();
+        if (cycle > 0 && (rec.getAssignedCycleId() != cycle || DailyMissionCatalog.byId(rec.getMissionId()) == null)) {
+            int completedDungeons = countCompletedDungeons(server);
+            List<DailyMissionDef> pool = new ArrayList<>(DailyMissionCatalog.eligibleForStageCount(completedDungeons));
+            Collections.shuffle(pool, new java.util.Random(player.getRandom().nextLong() ^ player.getUuid().getLeastSignificantBits()));
+            DailyMissionDef chosen = pickDistinctMissionForPlayer(pool, 0, rec.getLastMissionId(), player.getRandom());
+            assignMissionToRecord(server, state, player, rec, chosen, cycle);
+        }
+        return rec;
+    }
+
+    private static DailyMissionDef pickDistinctMissionForPlayer(
+            List<DailyMissionDef> pool,
+            int preferredIndex,
+            @Nullable String avoidMissionId,
+            Random random
+    ) {
+        if (pool.isEmpty()) {
+            return DailyMissionCatalog.all().get(0);
+        }
+        DailyMissionDef candidate = pool.get(Math.floorMod(preferredIndex, pool.size()));
+        if (avoidMissionId != null && candidate.id().equals(avoidMissionId) && pool.size() > 1) {
+            for (int offset = 1; offset < pool.size(); offset++) {
+                DailyMissionDef alt = pool.get(Math.floorMod(preferredIndex + offset, pool.size()));
+                if (!alt.id().equals(avoidMissionId)) {
+                    return alt;
+                }
+            }
+            return pool.get(random.nextInt(pool.size()));
+        }
+        return candidate;
+    }
+
+    private static void assignMissionToRecord(
+            MinecraftServer server,
+            DailyMissionState state,
+            ServerPlayerEntity player,
+            PlayerMissionRecord rec,
+            DailyMissionDef def,
+            int cycleId
+    ) {
+        Random random = player.getRandom();
+        int step = Math.max(1, def.step());
+        int span = Math.max(0, (def.maxTarget() - def.minTarget()) / step);
+        int rolledTarget = def.minTarget() + random.nextInt(span + 1) * step;
+
+        if (!rec.getMissionId().isEmpty()) {
+            rec.setLastMissionId(rec.getMissionId());
+        }
+        rec.setAssignedCycleId(cycleId);
+        rec.setMissionId(def.id());
+        rec.setProgress(0);
+        rec.setTarget(rolledTarget);
+        rec.setCompleted(false);
+        rec.setClaimed(false);
+        rec.setClaimedRewards(List.of());
+        DAMAGE_BUFFER.remove(player.getUuid());
+        captureFreshBaseline(player, cycleId);
+        state.markDirty();
+    }
+
+    private static void captureFreshBaseline(ServerPlayerEntity player, int cycleId) {
+        ServerStatHandler stats = player.getStatHandler();
+        STAT_BASELINES.put(
+                player.getUuid(),
+                new StatBaseline(cycleId, readTravelCm(stats), readFishCaught(stats), readAnimalsBred(stats))
+        );
+    }
+
+    private static void restoreBaselineForRecord(ServerPlayerEntity player, int cycleId, PlayerMissionRecord rec) {
+        STAT_BASELINES.computeIfAbsent(player.getUuid(), id -> createRestoredBaseline(player, cycleId, rec));
+    }
+
+    private static StatBaseline createRestoredBaseline(ServerPlayerEntity player, int cycleId, PlayerMissionRecord rec) {
+        ServerStatHandler stats = player.getStatHandler();
+        long curTravel = readTravelCm(stats);
+        int curFish = readFishCaught(stats);
+        int curBreed = readAnimalsBred(stats);
+        long travelOffset = "travel_blocks".equals(rec.getMissionId()) ? rec.getProgress() * 100L : 0L;
+        int fishOffset = "catch_fish".equals(rec.getMissionId()) ? rec.getProgress() : 0;
+        int breedOffset = "breed_animals".equals(rec.getMissionId()) ? rec.getProgress() : 0;
+        return new StatBaseline(
+                cycleId,
+                Math.max(0L, curTravel - travelOffset),
+                Math.max(0, curFish - fishOffset),
+                Math.max(0, curBreed - breedOffset)
+        );
+    }
+
+    private static long readTravelCm(ServerStatHandler stats) {
+        return (long) stats.getStat(Stats.CUSTOM.getOrCreateStat(Stats.WALK_ONE_CM))
+                + (long) stats.getStat(Stats.CUSTOM.getOrCreateStat(Stats.SPRINT_ONE_CM))
+                + (long) stats.getStat(Stats.CUSTOM.getOrCreateStat(Stats.SWIM_ONE_CM))
+                + (long) stats.getStat(Stats.CUSTOM.getOrCreateStat(Stats.AVIATE_ONE_CM));
+    }
+
+    private static int readFishCaught(ServerStatHandler stats) {
+        return stats.getStat(Stats.CUSTOM.getOrCreateStat(Stats.FISH_CAUGHT));
+    }
+
+    private static int readAnimalsBred(ServerStatHandler stats) {
+        return stats.getStat(Stats.CUSTOM.getOrCreateStat(Stats.ANIMALS_BRED));
+    }
+
+    private static void addMissionProgress(DailyMissionState state, ServerPlayerEntity player, PlayerMissionRecord rec, int delta) {
+        if (delta <= 0 || rec.isCompleted()) {
+            return;
+        }
+        setMissionProgress(state, player, rec, rec.getProgress() + delta);
+    }
+
+    private static void setMissionProgress(DailyMissionState state, ServerPlayerEntity player, PlayerMissionRecord rec, int nextValue) {
+        int clamped = MathHelper.clamp(nextValue, 0, rec.getTarget());
+        if (clamped == rec.getProgress() && !rec.isCompleted()) {
+            return;
+        }
+        rec.setProgress(clamped);
+        boolean justCompleted = false;
+        if (clamped >= rec.getTarget() && !rec.isCompleted()) {
+            rec.setCompleted(true);
+            justCompleted = true;
+        }
+        state.markDirty();
+        syncToPlayer(player, state, rec, justCompleted);
+    }
+
+    public static void syncToPlayer(
+            ServerPlayerEntity player,
+            DailyMissionState state,
+            @Nullable PlayerMissionRecord rec,
+            boolean triggerToast
+    ) {
+        if (player == null) {
+            return;
+        }
+        boolean active = state != null && state.getActiveCycleId() > 0 && rec != null;
+        List<ItemStack> revealed = (active && rec.isClaimed())
+                ? List.copyOf(rec.getClaimedRewards())
+                : List.of();
+        DailyMissionSyncPayload payload = new DailyMissionSyncPayload(
+                active,
+                state != null ? state.getActiveCycleId() : 0,
+                state != null ? state.getCycleDateLabel() : "",
+                active ? rec.getMissionId() : "",
+                active ? rec.getProgress() : 0,
+                active ? rec.getTarget() : 1,
+                active && rec.isCompleted(),
+                active && rec.isClaimed(),
+                triggerToast && active && rec.isCompleted(),
+                revealed
+        );
+        ServerPlayNetworking.send(player, payload);
+    }
+
+    private static List<ItemStack> rollSecretRewards(MinecraftServer server, ServerPlayerEntity player, PlayerMissionRecord rec) {
+        Random random = player.getRandom();
+        int completedDungeons = countCompletedDungeons(server);
+
+        List<ItemStack> rewards = new ArrayList<>();
+
+        // 1. Paquete principal variado por jugador (minerales, progreso y exploración)
+        int pool = random.nextInt(10);
+        switch (pool) {
+            case 0 -> {
+                rewards.add(new ItemStack(Items.DIAMOND, 4 + random.nextInt(5)));
+                rewards.add(new ItemStack(Items.LAPIS_LAZULI, 12 + random.nextInt(13)));
+            }
+            case 1 -> {
+                rewards.add(new ItemStack(Items.EMERALD_BLOCK, 1 + random.nextInt(2)));
+                rewards.add(new ItemStack(Items.EXPERIENCE_BOTTLE, 10 + random.nextInt(9)));
+            }
+            case 2 -> {
+                rewards.add(new ItemStack(Items.GOLD_INGOT, 10 + random.nextInt(9)));
+                rewards.add(new ItemStack(ModItem.SCARLET_INGOT, 3 + random.nextInt(4)));
+            }
+            case 3 -> {
+                rewards.add(new ItemStack(Items.NETHERITE_SCRAP, 1 + random.nextInt(2)));
+                rewards.add(new ItemStack(Items.QUARTZ, 12 + random.nextInt(13)));
+            }
+            case 4 -> {
+                rewards.add(new ItemStack(Items.ENDER_PEARL, 6 + random.nextInt(7)));
+                rewards.add(new ItemStack(Items.BLAZE_ROD, 4 + random.nextInt(5)));
+            }
+            case 5 -> {
+                rewards.add(new ItemStack(ModItem.TONY_COIN, 4 + random.nextInt(6)));
+                rewards.add(new ItemStack(ModItem.SCARLET_INGOT, 2 + random.nextInt(4)));
+            }
+            case 6 -> {
+                rewards.add(new ItemStack(Items.IRON_BLOCK, 2 + random.nextInt(3)));
+                rewards.add(new ItemStack(Items.COAL_BLOCK, 2 + random.nextInt(3)));
+            }
+            case 7 -> {
+                if (completedDungeons >= 3) {
+                    rewards.add(new ItemStack(ModItem.JADE_VOLCANICO, 3 + random.nextInt(4)));
+                } else {
+                    rewards.add(new ItemStack(ModItem.HEAT_DIAMOND, 1 + random.nextInt(2)));
+                }
+                rewards.add(new ItemStack(Items.OBSIDIAN, 6 + random.nextInt(7)));
+            }
+            case 8 -> {
+                rewards.add(new ItemStack(Items.AMETHYST_SHARD, 10 + random.nextInt(9)));
+                rewards.add(new ItemStack(Items.DIAMOND, 3 + random.nextInt(4)));
+            }
+            default -> {
+                if (completedDungeons >= 4) {
+                    rewards.add(new ItemStack(ModItem.RAW_ANORITA, 2 + random.nextInt(3)));
+                } else {
+                    rewards.add(new ItemStack(ModItem.REFINED_SCARLET_INGOT, 1 + (completedDungeons >= 2 ? 1 : 0)));
+                }
+                rewards.add(new ItemStack(Items.GOLD_BLOCK, 1 + random.nextInt(2)));
+            }
+        }
+
+        // 2. Consumible / utilidad variada
+        switch (random.nextInt(6)) {
+            case 0 -> rewards.add(new ItemStack(Items.GOLDEN_APPLE, 2 + random.nextInt(3)));
+            case 1 -> rewards.add(new ItemStack(Items.GOLDEN_CARROT, 8 + random.nextInt(9)));
+            case 2 -> rewards.add(new ItemStack(Items.FIREWORK_ROCKET, 16 + random.nextInt(17)));
+            case 3 -> rewards.add(new ItemStack(ModItem.SHOT_DE_YAKULT, 2 + random.nextInt(3)));
+            case 4 -> rewards.add(new ItemStack(ModItem.HAMBURGUESA, 3 + random.nextInt(4)));
+            default -> rewards.add(new ItemStack(ModItem.MANGO, 4 + random.nextInt(5)));
+        }
+
+        // 3. Jackpots raros de baja probabilidad (tótems especiales, libros encantados altos y reliquia en cualquier etapa 1 vez por jugador)
+        if (random.nextFloat() < 0.05F) {
+            rewards.add(new ItemStack(ModItem.LONTOTEM));
+        }
+        if (random.nextFloat() < 0.06F) {
+            rewards.add(new ItemStack(ModItem.ISRATOTEM));
+        }
+        if (random.nextFloat() < 0.06F) {
+            rewards.add(new ItemStack(ModItem.NAZITOTEM));
+        }
+        if (random.nextFloat() < 0.14F) {
+            ItemStack book = createHighEnchantedBook(server, random);
+            if (!book.isEmpty()) {
+                rewards.add(book);
+            }
+        }
+        if (random.nextFloat() < 0.07F) {
+            rewards.add(new ItemStack(Items.ENCHANTED_GOLDEN_APPLE));
+        }
+        if (!rec.isMaskEverDropped() && random.nextFloat() < 0.05F) {
+            rewards.add(new ItemStack(ModItem.LON_TERRY_MASK));
+            rec.setMaskEverDropped(true);
+            DungeonProgressionState prog = DungeonProgressionState.get(server);
+            if (prog != null && prog.markEntryDiscoveredForPlayer(player.getUuid(), "lon_terry_mask")) {
+                DungeonProgressionState.syncToPlayer(player);
+            }
+        }
+
+        return rewards;
+    }
+
+    private static ItemStack createHighEnchantedBook(MinecraftServer server, Random random) {
+        Registry<Enchantment> registry = server.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT);
+        EnchantPick pick = HIGH_ENCHANT_POOL.get(random.nextInt(HIGH_ENCHANT_POOL.size()));
+        Optional<RegistryEntry.Reference<Enchantment>> entryOpt = registry.getOptional(pick.key());
+        if (entryOpt.isPresent()) {
+            RegistryEntry<Enchantment> entry = entryOpt.get();
+            int level = Math.min(pick.level(), entry.value().getMaxLevel());
+            return EnchantmentHelper.getEnchantedBookWith(new EnchantmentLevelEntry(entry, Math.max(1, level)));
+        }
+        return ItemStack.EMPTY;
+    }
+
+    private static int countCompletedDungeons(MinecraftServer server) {
+        DungeonProgressionState prog = DungeonProgressionState.get(server);
+        if (prog == null) {
+            return 0;
+        }
+        int count = 0;
+        for (DungeonStage stage : DungeonStage.values()) {
+            if (prog.isDungeonCompleted(stage)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    @Nullable
+    private static ServerPlayerEntity resolvePlayerAttacker(@Nullable DamageSource source) {
+        if (source == null) {
+            return null;
+        }
+        Entity attacker = source.getAttacker();
+        if (attacker instanceof ServerPlayerEntity sp) {
+            return sp;
+        }
+        if (source.getSource() instanceof ProjectileEntity proj && proj.getOwner() instanceof ServerPlayerEntity owner) {
+            return owner;
+        }
+        return null;
+    }
+
+    private static boolean isNetherMob(LivingEntity entity) {
+        return entity instanceof BlazeEntity
+                || entity instanceof GhastEntity
+                || entity instanceof MagmaCubeEntity
+                || entity instanceof PiglinEntity
+                || entity instanceof PiglinBruteEntity
+                || entity instanceof HoglinEntity
+                || entity instanceof ZoglinEntity
+                || entity instanceof WitherSkeletonEntity
+                || entity instanceof ZombifiedPiglinEntity;
+    }
+
+    private static boolean isOreBlock(BlockState state) {
+        return state.isIn(BlockTags.COAL_ORES)
+                || state.isIn(BlockTags.IRON_ORES)
+                || state.isIn(BlockTags.COPPER_ORES)
+                || state.isIn(BlockTags.GOLD_ORES)
+                || state.isIn(BlockTags.REDSTONE_ORES)
+                || state.isIn(BlockTags.LAPIS_ORES)
+                || state.isIn(BlockTags.DIAMOND_ORES)
+                || state.isIn(BlockTags.EMERALD_ORES)
+                || state.isOf(Blocks.NETHER_QUARTZ_ORE)
+                || state.isOf(Blocks.ANCIENT_DEBRIS)
+                || state.isOf(ModBlocks.SCARLET_ORE)
+                || state.isOf(ModBlocks.DEEPSLATE_SCARLET_ORE)
+                || state.isOf(ModBlocks.JADE_VOLCANICO_ORE)
+                || state.isOf(ModBlocks.DEEPSLATE_JADE_VOLCANICO_ORE)
+                || state.isOf(ModBlocks.ANORITA_ORE)
+                || state.isOf(ModBlocks.ASTRALITA_ORE);
+    }
+
+    private static boolean isStoneBlock(BlockState state) {
+        return state.isIn(BlockTags.BASE_STONE_OVERWORLD)
+                || state.isOf(Blocks.COBBLESTONE)
+                || state.isOf(Blocks.COBBLED_DEEPSLATE)
+                || state.isOf(Blocks.NETHERRACK)
+                || state.isOf(Blocks.BLACKSTONE)
+                || state.isOf(Blocks.BASALT)
+                || state.isOf(Blocks.END_STONE);
+    }
+
+    private static boolean isMatureCropBlock(BlockState state) {
+        if (state.getBlock() instanceof CropBlock crop) {
+            return crop.isMature(state);
+        }
+        if (state.getBlock() instanceof SweetBerryBushBlock) {
+            return state.contains(SweetBerryBushBlock.AGE) && state.get(SweetBerryBushBlock.AGE) >= 2;
+        }
+        if (state.getBlock() instanceof NetherWartBlock) {
+            return state.contains(NetherWartBlock.AGE) && state.get(NetherWartBlock.AGE) >= 3;
+        }
+        return state.isOf(Blocks.SUGAR_CANE) || state.isOf(Blocks.MELON) || state.isOf(Blocks.PUMPKIN);
+    }
+}

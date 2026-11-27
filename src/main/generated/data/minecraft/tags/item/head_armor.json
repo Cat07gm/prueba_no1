@@ -1,7 +1,11 @@
 {
+  "replace": false,
   "values": [
     "prueba_no1:scarlet_helmet",
     "prueba_no1:jotwils_scarlet_helmet",
-    "prueba_no1:refined_scarlet_helmet"
+    "prueba_no1:refined_scarlet_helmet",
+    "prueba_no1:salario_imperial_helmet",
+    "prueba_no1:anorita_helmet",
+    "prueba_no1:astralita_cromica_helmet"
   ]
 }

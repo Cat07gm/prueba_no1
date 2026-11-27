@@ -46,12 +46,17 @@ public final class DrafteaCasinoCustomEdits {
     private static final String FILE_NAME = "draftea_casino_custom.nbt";
 
     private static final Map<String, SavedChunkData> SAVED_CHUNKS = new ConcurrentHashMap<>();
-    private static boolean initialized = false;
+    private static volatile boolean initialized = false;
 
     public record SavedBlockEntity(int relX, int relY, int relZ, NbtCompound nbt) {
     }
 
-    public record SavedChunkData(List<NbtCompound> paletteNbt, int[] blockIndices, List<SavedBlockEntity> blockEntities) {
+    public record SavedChunkData(
+            List<NbtCompound> paletteNbt,
+            List<BlockState> decodedPalette,
+            int[] blockIndices,
+            List<SavedBlockEntity> blockEntities
+    ) {
     }
 
     private DrafteaCasinoCustomEdits() {
@@ -69,12 +74,26 @@ public final class DrafteaCasinoCustomEdits {
         return Paths.get("src", "main", "resources", "assets", Prueba_no1.MOD_ID, FILE_NAME);
     }
 
-    public static synchronized void ensureLoaded() {
+    public static void ensureLoaded() {
         if (initialized) {
             return;
         }
-        initialized = true;
-        reloadFromDisk();
+        synchronized (DrafteaCasinoCustomEdits.class) {
+            if (initialized) {
+                return;
+            }
+            reloadFromDisk();
+            initialized = true;
+        }
+    }
+
+    private static List<BlockState> decodePalette(List<NbtCompound> paletteNbt) {
+        RegistryEntryLookup<Block> blockLookup = Registries.BLOCK;
+        List<BlockState> decoded = new ArrayList<>(paletteNbt.size());
+        for (NbtCompound stateNbt : paletteNbt) {
+            decoded.add(NbtHelper.toBlockState(blockLookup, stateNbt));
+        }
+        return decoded;
     }
 
     public static synchronized int reloadFromDisk() {
@@ -122,7 +141,7 @@ public final class DrafteaCasinoCustomEdits {
                     }
 
                     if (indices.length == 16 * 16 * Y_COUNT) {
-                        SAVED_CHUNKS.put(key, new SavedChunkData(palette, indices, beList));
+                        SAVED_CHUNKS.put(key, new SavedChunkData(palette, decodePalette(palette), indices, beList));
                     }
                 }
                 Prueba_no1.LOGGER.info("Cargados " + SAVED_CHUNKS.size() + " chunks personalizados de Draftea Tony Diaz.");
@@ -163,11 +182,7 @@ public final class DrafteaCasinoCustomEdits {
             return;
         }
 
-        RegistryEntryLookup<Block> blockLookup = Registries.BLOCK;
-        List<BlockState> decodedPalette = new ArrayList<>(data.paletteNbt().size());
-        for (NbtCompound stateNbt : data.paletteNbt()) {
-            decodedPalette.add(NbtHelper.toBlockState(blockLookup, stateNbt));
-        }
+        List<BlockState> decodedPalette = data.decodedPalette();
 
         int baseX = chunkX << 4;
         int baseZ = chunkZ << 4;
@@ -186,7 +201,9 @@ public final class DrafteaCasinoCustomEdits {
                     if (insideBuild && palIndex >= 0 && palIndex < decodedPalette.size()) {
                         BlockState state = decodedPalette.get(palIndex);
                         pos.set(wx, baseY + relY, wz);
-                        world.setBlockState(pos, state, Block.NOTIFY_LISTENERS);
+                        if (world.getBlockState(pos) != state) {
+                            world.setBlockState(pos, state, Block.NOTIFY_LISTENERS);
+                        }
                     }
                 }
             }
@@ -296,7 +313,7 @@ public final class DrafteaCasinoCustomEdits {
                     }
                 }
 
-                SAVED_CHUNKS.put(chunkKey(relChunkX, relChunkZ), new SavedChunkData(paletteNbt, indices, chunkBlockEntities));
+                SAVED_CHUNKS.put(chunkKey(relChunkX, relChunkZ), new SavedChunkData(paletteNbt, paletteStates, indices, chunkBlockEntities));
                 savedChunks++;
             }
         }

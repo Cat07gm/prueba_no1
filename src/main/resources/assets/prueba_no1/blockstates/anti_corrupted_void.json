@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "transient_wave=false": { "model": "prueba_no1:block/anti_corrupted_void" },
+    "transient_wave=true": { "model": "prueba_no1:block/anti_corrupted_void" }
+  }
+}

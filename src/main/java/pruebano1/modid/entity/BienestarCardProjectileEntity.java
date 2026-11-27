@@ -94,9 +94,12 @@ public class BienestarCardProjectileEntity extends ThrownItemEntity implements F
         if (hit == owner) {
             return;
         }
-        boolean palacioOwner = owner instanceof AmloEntity || owner instanceof ClaudiaSheinbaumEntity;
+        boolean palacioOwner = owner instanceof AmloEntity
+                || owner instanceof ClaudiaSheinbaumEntity
+                || owner instanceof PalacioNacionalMobEntity;
         if (palacioOwner && (hit instanceof AmloEntity
                 || hit instanceof ClaudiaSheinbaumEntity
+                || hit instanceof PalacioNacionalMobEntity
                 || hit.getCommandTags().contains(ClaudiaSheinbaumEntity.CLAUDIA_SUMMON_TAG))) {
             return;
         }
@@ -109,13 +112,18 @@ public class BienestarCardProjectileEntity extends ThrownItemEntity implements F
             );
 
             if (hit instanceof LivingEntity living && living.isAlive()) {
-                // Frenar al enemigo por unos instantes
-                living.setVelocity(0.0D, Math.min(0.0D, living.getVelocity().y), 0.0D);
-                living.velocityModified = true;
-                if (living instanceof ServerPlayerEntity sp) {
-                    sp.networkHandler.sendPacket(new EntityVelocityUpdateS2CPacket(sp));
+                boolean isBossCard = !(owner instanceof PalacioNacionalMobEntity);
+                if (isBossCard) {
+                    // Frenar al enemigo por unos instantes
+                    living.setVelocity(0.0D, Math.min(0.0D, living.getVelocity().y), 0.0D);
+                    living.velocityModified = true;
+                    if (living instanceof ServerPlayerEntity sp) {
+                        sp.networkHandler.sendPacket(new EntityVelocityUpdateS2CPacket(sp));
+                    }
+                    living.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 26, 4, false, true, true), owner);
+                } else {
+                    living.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 30, 1, false, true, true), owner);
                 }
-                living.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 26, 4, false, true, true), owner);
                 living.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 100, 0, false, true, true), owner);
             }
 

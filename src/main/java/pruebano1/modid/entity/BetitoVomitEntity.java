@@ -29,7 +29,7 @@ public class BetitoVomitEntity extends ThrownItemEntity implements FlyingItemEnt
     private static final DustParticleEffect LIME_BILE_DUST = new DustParticleEffect(0x84CC16, 1.25F);
     private static final DustParticleEffect OLIVE_BILE_DUST = new DustParticleEffect(0x4D7C0F, 1.35F);
 
-    private float impactDamage = 9.0F;
+    private float impactDamage = 7.5F;
 
     public BetitoVomitEntity(EntityType<? extends ThrownItemEntity> entityType, World world) {
         super(entityType, world);

@@ -9,20 +9,36 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.DeathScreen;
+import net.minecraft.client.gui.screen.ingame.HandledScreens;
+import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.item.model.special.SpecialModelTypes;
 import net.minecraft.client.option.Perspective;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.Arm;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
+import pruebano1.modid.client.AmloCinematicController;
 import pruebano1.modid.client.AmloRenderer;
+import pruebano1.modid.client.AmloVoiceSoundInstance;
+import pruebano1.modid.client.AnoritaTridentEntityRenderer;
+import pruebano1.modid.client.AnoritaTridentSpecialModelRenderer;
+import pruebano1.modid.client.AntiGlitchHudOverlay;
+import pruebano1.modid.client.AntiGlitchWaveClient;
+import pruebano1.modid.client.AstralitaStarParticle;
 import pruebano1.modid.client.BananaProjectileRenderer;
 import pruebano1.modid.client.BetitoRenderer;
 import pruebano1.modid.client.CasaJoseTorresMobRenderer;
@@ -35,7 +51,10 @@ import pruebano1.modid.client.CisternaCinematicController;
 import pruebano1.modid.client.CisternaClientState;
 import pruebano1.modid.client.CisternaHoodedRenderer;
 import pruebano1.modid.client.ClaudiaSheinbaumRenderer;
+import pruebano1.modid.client.ClientDailyMissionState;
+import pruebano1.modid.client.DailyMissionHudOverlay;
 import pruebano1.modid.client.DamaDelAbismoRenderer;
+import pruebano1.modid.client.LonTerryMaskShrineRenderer;
 import pruebano1.modid.client.DayCounterOverlay;
 import pruebano1.modid.client.DeathMuralBlockEntityRenderer;
 import pruebano1.modid.client.DeathMuralScreen;
@@ -60,30 +79,39 @@ import pruebano1.modid.client.JoseTorresBossMusicInstance;
 import pruebano1.modid.client.JoseTorresRenderer;
 import pruebano1.modid.client.JoseTorresVoiceSoundInstance;
 import pruebano1.modid.client.KotexProjectileRenderer;
+import pruebano1.modid.client.PalacioNacionalMobRenderer;
 import pruebano1.modid.client.PiDidiBossMusicInstance;
 import pruebano1.modid.client.PiDidiRenderer;
 import pruebano1.modid.client.PibbleDialogueOverlay;
 import pruebano1.modid.client.PibbleInteractionScreen;
 import pruebano1.modid.client.PibbleRenderer;
 import pruebano1.modid.client.PlayerDeathKoOverlay;
+import pruebano1.modid.client.PrisonNpcRenderer;
 import pruebano1.modid.client.SprayPaintHudOverlay;
 import pruebano1.modid.client.TonyFase1Renderer;
 import pruebano1.modid.client.TonyFase2Renderer;
 import pruebano1.modid.client.TonyFase3Renderer;
 import pruebano1.modid.client.ValentinaPrietaRenderer;
+import pruebano1.modid.client.ValiiFloralParticle;
+import pruebano1.modid.client.ValiiMagicProjectileRenderer;
+import pruebano1.modid.client.ValiiUwuInteractionScreen;
+import pruebano1.modid.client.ValiiUwuRenderer;
 import pruebano1.modid.client.VitorJugoRenderer;
 import pruebano1.modid.client.WeedLeafParticle;
 import pruebano1.modid.client.WhiteHouseGuardRenderer;
 import pruebano1.modid.client.YostinBiberRenderer;
 import pruebano1.modid.entity.ActiveBossTracker;
+import pruebano1.modid.entity.AmloEntity;
 import pruebano1.modid.entity.CharlieKirkEntity;
 import pruebano1.modid.entity.DamaDelAbismoEntity;
 import pruebano1.modid.entity.JefriPensteinEntity;
 import pruebano1.modid.entity.JoseTorresEntity;
+import pruebano1.modid.entity.LonTerryMaskShrineEntity;
 import pruebano1.modid.entity.ModEntities;
 import pruebano1.modid.entity.PiDidiEntity;
 import pruebano1.modid.network.CharlieEpsteinPopupPayload;
 import pruebano1.modid.network.CisternaBoundsPayload;
+import pruebano1.modid.network.DailyMissionSyncPayload;
 import pruebano1.modid.network.DeathMuralOpenPayload;
 import pruebano1.modid.network.DownedPlayersSyncPayload;
 import pruebano1.modid.network.PibbleDialoguePayload;
@@ -91,6 +119,10 @@ import pruebano1.modid.network.PibbleOpenMenuPayload;
 import pruebano1.modid.network.PlayerDeathKoPayload;
 import pruebano1.modid.network.PrankClientStatePayload;
 import pruebano1.modid.network.RuletaOpenPayload;
+import pruebano1.modid.network.ValiiUwuOpenMenuPayload;
+import pruebano1.modid.network.AntiGlitchWavePayload;
+import pruebano1.modid.network.AstralitaSpikeChargePayload;
+import pruebano1.modid.world.AstralitaSpikeChargeManager;
 import pruebano1.modid.world.CasinoPrankManager;
 import pruebano1.modid.world.DownedStateManager;
 
@@ -102,24 +134,34 @@ public class Prueba_no1Client implements ClientModInitializer {
     private static JefriBossMusicInstance activeJefriMusic = null;
     private static JoseTorresBossMusicInstance activeJoseTorresMusic = null;
     private static JoseTorresVoiceSoundInstance activeJoseTorresVoice = null;
+    private static AmloVoiceSoundInstance activeAmloVoice = null;
     private static CharlieKirkBossMusicInstance activeCharlieKirkMusic = null;
     private static int lastCharlieMusicEntityId = -1;
     private static boolean charlieIntroFinished = false;
     private static int lastJoseEntityId = -1;
     private static int lastJoseVoiceSeq = 0;
+    private static int lastAmloEntityId = -1;
+    private static int lastAmloVoiceSeq = 0;
     private static int activeTiktokCinematicTick = 0;
     private static int activeJoseTorresCinematicTick = 0;
     private static int activeCharlieKirkCinematicTick = 0;
     private static boolean activeDeathCageCinematic = false;
     private static boolean activeCisternaCinematic = false;
+    private static boolean activeAmloCinematic = false;
     private static boolean wasInJefriCinematic = false;
     private static boolean savedHudHidden = false;
     private static Perspective savedPerspective = Perspective.FIRST_PERSON;
     private static KeyBinding encyclopediaKey = null;
+    private static KeyBinding dailyMissionsKey = null;
 
     @Nullable
     public static KeyBinding getEncyclopediaKey() {
         return encyclopediaKey;
+    }
+
+    @Nullable
+    public static KeyBinding getDailyMissionsKey() {
+        return dailyMissionsKey;
     }
 
     public static boolean isInAnyBossCinematic() {
@@ -128,6 +170,7 @@ public class Prueba_no1Client implements ClientModInitializer {
                 || activeJoseTorresCinematicTick > 0
                 || activeCharlieKirkCinematicTick > 0
                 || activeCisternaCinematic
+                || activeAmloCinematic
                 || wasInJefriCinematic;
     }
 
@@ -139,6 +182,13 @@ public class Prueba_no1Client implements ClientModInitializer {
                 GLFW.GLFW_KEY_G,
                 "category.prueba_no1.lon_terry"
         ));
+        dailyMissionsKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.prueba_no1.daily_missions",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_H,
+                "category.prueba_no1.lon_terry"
+        ));
+        LonTerryMaskShrineEntity.clientReadyChecker = ClientDailyMissionState::isReadyToClaim;
 
         EntityRendererRegistry.register(ModEntities.PI_DIDI, PiDidiRenderer::new);
         EntityRendererRegistry.register(ModEntities.YOSTIN_BIBER, YostinBiberRenderer::new);
@@ -165,6 +215,8 @@ public class Prueba_no1Client implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.GUARD_BULLET_PROJECTILE, GuardProjectileRenderer::bullet);
         EntityRendererRegistry.register(ModEntities.GUARD_ROCKET_PROJECTILE, GuardProjectileRenderer::rocket);
         EntityRendererRegistry.register(ModEntities.PIBBLE, PibbleRenderer::new);
+        EntityRendererRegistry.register(ModEntities.VALII_UWU, ValiiUwuRenderer::new);
+        EntityRendererRegistry.register(ModEntities.VALII_MAGIC_PROJECTILE, ValiiMagicProjectileRenderer::new);
         EntityRendererRegistry.register(ModEntities.DAMA_DEL_ABISMO, DamaDelAbismoRenderer::new);
         EntityRendererRegistry.register(ModEntities.NINA_FUBOLITA, NinaFubolitaRenderer::new);
         EntityRendererRegistry.register(ModEntities.NINA_FUTBOLISTA, NinaFutbolistaRenderer::new);
@@ -182,6 +234,11 @@ public class Prueba_no1Client implements ClientModInitializer {
                 new net.minecraft.client.render.entity.FlyingItemEntityRenderer<>(ctx, 1.25F, true));
         EntityRendererRegistry.register(ModEntities.BETITO_VOMIT_PROJECTILE, ctx ->
                 new net.minecraft.client.render.entity.FlyingItemEntityRenderer<>(ctx, 1.15F, false));
+        EntityRendererRegistry.register(ModEntities.ANORITA_TRIDENT, AnoritaTridentEntityRenderer::new);
+        SpecialModelTypes.ID_MAPPER.put(
+                Identifier.of(Prueba_no1.MOD_ID, "anorita_trident"),
+                AnoritaTridentSpecialModelRenderer.Unbaked.CODEC
+        );
         EntityRendererRegistry.register(ModEntities.GUSGRI, CasaJoseTorresMobRenderer::gusgri);
         EntityRendererRegistry.register(ModEntities.TIA_KARI, CasaJoseTorresMobRenderer::tiaKari);
         EntityRendererRegistry.register(ModEntities.CARLITA, CasaJoseTorresMobRenderer::carlita);
@@ -190,9 +247,17 @@ public class Prueba_no1Client implements ClientModInitializer {
                 new net.minecraft.client.render.entity.FlyingItemEntityRenderer<>(ctx, 1.0F, false));
         EntityRendererRegistry.register(ModEntities.AMLO, AmloRenderer::new);
         EntityRendererRegistry.register(ModEntities.CLAUDIA_SHEINBAUM, ClaudiaSheinbaumRenderer::new);
+        EntityRendererRegistry.register(ModEntities.PALACIO_ABANDERADO, PalacioNacionalMobRenderer::abanderado);
+        EntityRendererRegistry.register(ModEntities.PALACIO_SERVIDOR_NACION, PalacioNacionalMobRenderer::servidorNacion);
+        EntityRendererRegistry.register(ModEntities.PALACIO_VOCERO_MANANERA, PalacioNacionalMobRenderer::voceroMananera);
+        EntityRendererRegistry.register(ModEntities.PALACIO_GRANADERO, PalacioNacionalMobRenderer::granadero);
+        EntityRendererRegistry.register(ModEntities.CHAPITO, PrisonNpcRenderer::chapito);
+        EntityRendererRegistry.register(ModEntities.MADURO, PrisonNpcRenderer::maduro);
+        EntityRendererRegistry.register(ModEntities.PI_DIDI_PRISIONERO, PrisonNpcRenderer::piDidiPrisionero);
         EntityRendererRegistry.register(ModEntities.BIENESTAR_CARD_PROJECTILE, ctx ->
                 new net.minecraft.client.render.entity.FlyingItemEntityRenderer<>(ctx, 1.15F, false));
         EntityRendererRegistry.register(ModEntities.DESPENSA_DIF_PROJECTILE, DespensaDifProjectileRenderer::new);
+        EntityRendererRegistry.register(ModEntities.LON_TERRY_MASK_SHRINE, LonTerryMaskShrineRenderer::new);
 
         // Pantalla de la Draftea: dibuja los ítems de los rodillos
         BlockEntityRendererFactories.register(ModBlockEntities.DRAFTEA, DrafteaBlockEntityRenderer::new);
@@ -203,12 +268,34 @@ public class Prueba_no1Client implements ClientModInitializer {
                 ModBlocks.CASINO_PALM_POT, ModBlocks.CASINO_MONSTERA_POT,
                 ModBlocks.FOREST_WALL_NOTICE, ModBlocks.FOREST_GROUND_NOTICE,
                 ModBlocks.PODCAST_MICROPHONE,
-                ModBlocks.AMLO_STATUE, ModBlocks.CASILLA_ELECTORAL, ModBlocks.SOCCER_BALL_BLOCK);
+                ModBlocks.AMLO_STATUE, ModBlocks.CASILLA_ELECTORAL, ModBlocks.SOCCER_BALL_BLOCK,
+                ModBlocks.ASTRALITA_ORE, ModBlocks.ASTRALITA_CROMICA_BLOCK,
+                ModBlocks.TALLO_CORALINO_ASTRAL, ModBlocks.BULBO_CROMICO, ModBlocks.BROTE_CORALINO_ASTRAL);
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(),
+                ModBlocks.JADE_VOLCANICO_ORE,
+                ModBlocks.DEEPSLATE_JADE_VOLCANICO_ORE,
+                ModBlocks.SALARIO_IMPERIAL_BLOCK);
 
         ParticleFactoryRegistry.getInstance().register(ModParticles.HELLO_KITTY, HelloKittyParticle.Factory::new);
         ParticleFactoryRegistry.getInstance().register(ModParticles.WEED_LEAF, WeedLeafParticle.Factory::new);
         ParticleFactoryRegistry.getInstance().register(ModParticles.ENCAPSULATED_VIRUS, EncapsulatedVirusParticle.Factory::new);
         ParticleFactoryRegistry.getInstance().register(ModParticles.CHARLIE_WEAPON, CharlieWeaponParticle.Factory::new);
+        ParticleFactoryRegistry.getInstance().register(ModParticles.VALII_PINK_PETAL, ValiiFloralParticle.Factory::new);
+        ParticleFactoryRegistry.getInstance().register(ModParticles.VALII_WHITE_FLOWER, ValiiFloralParticle.Factory::new);
+        ParticleFactoryRegistry.getInstance().register(ModParticles.ASTRALITA_STAR, AstralitaStarParticle.Factory::new);
+
+        HandledScreens.register(
+                pruebano1.modid.screen.ModScreenHandlers.TERRY_BACKPACK,
+                pruebano1.modid.client.TerryBackpackScreen::new
+        );
+        LivingEntityFeatureRendererRegistrationCallback.EVENT.register((entityType, entityRenderer, registrationHelper, context) -> {
+            if (entityRenderer instanceof PlayerEntityRenderer playerRenderer) {
+                registrationHelper.register(new pruebano1.modid.client.PlayerPocketItemFeatureRenderer(playerRenderer));
+            }
+        });
+        ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.PocketTotemPopPayload.ID, (payload, context) -> {
+            context.client().execute(() -> pruebano1.modid.client.PocketTotemClientCache.record(payload.stack()));
+        });
 
         // Recibir aviso cuando cualquier jugador muere para activar el sonido y el GIF/efecto K.O. en pantalla
         ClientPlayNetworking.registerGlobalReceiver(PlayerDeathKoPayload.ID, (payload, context) -> {
@@ -252,26 +339,30 @@ public class Prueba_no1Client implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(CisternaBoundsPayload.ID, (payload, context) -> {
             context.client().execute(() -> CisternaClientState.setBounds(payload));
         });
-        ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.SprayPaintSplatterPayload.ID, (payload, context) -> {
-            context.client().execute(() -> SprayPaintHudOverlay.trigger(payload.durationTicks(), payload.seed()));
-        });
+		ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.SprayPaintSplatterPayload.ID, (payload, context) -> {
+			context.client().execute(() -> SprayPaintHudOverlay.trigger(payload.durationTicks(), payload.seed()));
+		});
+		ClientPlayNetworking.registerGlobalReceiver(AntiGlitchWavePayload.ID, (payload, context) -> {
+			context.client().execute(() -> AntiGlitchWaveClient.queueWave(payload));
+		});
+		ClientPlayNetworking.registerGlobalReceiver(AstralitaSpikeChargePayload.ID, (payload, context) -> {
+			context.client().execute(() -> AstralitaSpikeChargeManager.applyClientPayload(payload));
+		});
         ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.DungeonProgressionPayload.ID, (payload, context) -> {
             context.client().execute(() -> pruebano1.modid.client.encyclopedia.ClientDungeonProgression.applyPayload(payload));
+        });
+        ClientPlayNetworking.registerGlobalReceiver(DailyMissionSyncPayload.ID, (payload, context) -> {
+            context.client().execute(() -> ClientDailyMissionState.applyPayload(payload));
         });
         ClientPlayNetworking.registerGlobalReceiver(PibbleOpenMenuPayload.ID, (payload, context) ->
                 context.client().execute(() -> MinecraftClient.getInstance().setScreen(new PibbleInteractionScreen(payload)))
         );
+        ClientPlayNetworking.registerGlobalReceiver(ValiiUwuOpenMenuPayload.ID, (payload, context) ->
+                context.client().execute(() -> MinecraftClient.getInstance().setScreen(new ValiiUwuInteractionScreen(payload)))
+        );
         ClientPlayNetworking.registerGlobalReceiver(PibbleDialoguePayload.ID, (payload, context) ->
                 context.client().execute(() -> PibbleDialogueOverlay.startDialogue(payload))
         );
-        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-            pruebano1.modid.world.LobbyTowerManager.clearClientBounds();
-            pruebano1.modid.client.encyclopedia.ClientDungeonProgression.reset();
-            PibbleDialogueOverlay.reset();
-            DownedStateManager.clearClientCache();
-            CasinoPrankManager.clearClientState();
-        });
-
         // Música del casino: recibir lo que eligió el DJ, abrir su interfaz y reproducir solo dentro del casino
         ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.CasinoMusicStatePayload.ID, (payload, context) ->
                 context.client().execute(() -> pruebano1.modid.client.CasinoMusicClient.onState(payload))
@@ -279,29 +370,38 @@ public class Prueba_no1Client implements ClientModInitializer {
         pruebano1.modid.block.DjControllerBlock.clientScreenOpener = pos ->
                 MinecraftClient.getInstance().setScreen(new pruebano1.modid.client.DjControllerScreen(pos));
         ClientTickEvents.END_CLIENT_TICK.register(pruebano1.modid.client.CasinoMusicClient::tick);
-        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) ->
-                client.execute(pruebano1.modid.client.CasinoMusicClient::reset)
-        );
-
-        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) ->
-                pruebano1.modid.world.DrafteaCasinoManager.clearClientBounds()
-        );
         ClientEntityEvents.ENTITY_LOAD.register((entity, world) -> ActiveBossTracker.onClientLoad(entity));
         ClientEntityEvents.ENTITY_UNLOAD.register((entity, world) -> ActiveBossTracker.onClientUnload(entity));
 
-        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) ->
-                client.execute(() -> {
-                    CharlieKirkCinematicController.reset(client);
-                    CisternaCinematicController.reset(client);
-                    CisternaClientState.clear();
-                    SprayPaintHudOverlay.clear();
-                    CharlieEpsteinPopupOverlay.reset();
-                    PlayerDeathKoOverlay.reset();
-                    DayCounterOverlay.reset();
-                    ActiveBossTracker.clearClient();
-                    stopAllBossAudio(client);
-                })
-        );
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            pruebano1.modid.world.LobbyTowerManager.clearClientBounds();
+            pruebano1.modid.world.DrafteaCasinoManager.clearClientBounds();
+            pruebano1.modid.client.encyclopedia.ClientDungeonProgression.reset();
+            PibbleDialogueOverlay.reset();
+            DownedStateManager.clearClientCache();
+            AstralitaSpikeChargeManager.clearClientCache();
+            CasinoPrankManager.clearClientState();
+            DownedHudOverlay.reset();
+            client.execute(() -> {
+                pruebano1.modid.client.CasinoMusicClient.reset();
+                CharlieKirkCinematicController.reset(client);
+                CisternaCinematicController.reset(client);
+                AmloCinematicController.reset(client);
+                restorePlayerViewAfterCinematic(client);
+                CisternaClientState.clear();
+                SprayPaintHudOverlay.clear();
+                AntiGlitchHudOverlay.clear();
+                AntiGlitchWaveClient.reset(client);
+                CharlieEpsteinPopupOverlay.reset();
+                PlayerDeathKoOverlay.reset();
+                DayCounterOverlay.reset();
+                ClientDailyMissionState.reset();
+                DailyMissionHudOverlay.reset();
+                pruebano1.modid.client.PocketTotemClientCache.clear();
+                ActiveBossTracker.clearClient();
+                stopAllBossAudio(client);
+            });
+        });
 
         net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> {
             if (world.isClient() && (DownedStateManager.isDowned(player)
@@ -346,7 +446,9 @@ public class Prueba_no1Client implements ClientModInitializer {
             DownedHudOverlay.render(drawContext, tickDelta);
             PrankHudOverlay.render(drawContext, tickDelta);
             SprayPaintHudOverlay.render(drawContext, tickDelta);
+            AntiGlitchHudOverlay.render(drawContext, tickDelta);
             DayCounterOverlay.renderHud(drawContext, tickDelta);
+            DailyMissionHudOverlay.render(drawContext, tickDelta);
             if (PlayerDeathKoOverlay.isActive()) {
                 PlayerDeathKoOverlay.render(drawContext, tickDelta);
             }
@@ -356,7 +458,7 @@ public class Prueba_no1Client implements ClientModInitializer {
             if (PibbleDialogueOverlay.isActive()) {
                 PibbleDialogueOverlay.render(drawContext, tickDelta);
             }
-            if (activeTiktokCinematicTick > 0 || activeDeathCageCinematic || activeJoseTorresCinematicTick > 0 || activeCharlieKirkCinematicTick > 0 || activeCisternaCinematic) {
+            if (activeTiktokCinematicTick > 0 || activeDeathCageCinematic || activeJoseTorresCinematicTick > 0 || activeCharlieKirkCinematicTick > 0 || activeCisternaCinematic || activeAmloCinematic) {
                 int w = drawContext.getScaledWindowWidth();
                 int h = drawContext.getScaledWindowHeight();
                 int barHeight = Math.max(16, h / 10);
@@ -398,6 +500,13 @@ public class Prueba_no1Client implements ClientModInitializer {
                     || screen instanceof net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen) {
                 ScreenEvents.afterRender(screen).register((scr, drawContext, mouseX, mouseY, tickDelta) ->
                         DayCounterOverlay.renderInventoryWidget(scr, drawContext, mouseX, mouseY, tickDelta));
+                ScreenMouseEvents.allowMouseClick(screen).register((scr, mouseX, mouseY, button) ->
+                        !DayCounterOverlay.onInventoryMouseClick(scr, mouseX, mouseY, button));
+                ScreenMouseEvents.allowMouseRelease(screen).register((scr, mouseX, mouseY, button) ->
+                        !DayCounterOverlay.onInventoryMouseRelease(scr, mouseX, mouseY, button));
+                ScreenMouseEvents.allowMouseScroll(screen).register((scr, mouseX, mouseY, horizontalAmount, verticalAmount) ->
+                        !DayCounterOverlay.onInventoryMouseScroll(scr, mouseX, mouseY, verticalAmount));
+                ScreenEvents.remove(screen).register(scr -> DayCounterOverlay.onInventoryClosed());
             }
         });
 
@@ -409,15 +518,18 @@ public class Prueba_no1Client implements ClientModInitializer {
             CasinoPrankManager.tickClient();
             DownedHudOverlay.tickClient(client);
             SprayPaintHudOverlay.tick(client);
+            DailyMissionHudOverlay.tick();
             activeTiktokCinematicTick = 0;
             activeJoseTorresCinematicTick = 0;
             activeCharlieKirkCinematicTick = 0;
             activeDeathCageCinematic = false;
             activeCisternaCinematic = false;
+            activeAmloCinematic = false;
 
             if (client.world == null || client.player == null || !client.player.isAlive()) {
                 CharlieKirkCinematicController.reset(client);
                 CisternaCinematicController.reset(client);
+                AmloCinematicController.reset(client);
                 CharlieEpsteinPopupOverlay.reset();
                 restorePlayerViewAfterCinematic(client);
                 stopAllBossAudio(client);
@@ -430,6 +542,17 @@ public class Prueba_no1Client implements ClientModInitializer {
                         client.setScreen(new EncyclopediaScreen());
                     }
                 }
+            }
+            if (dailyMissionsKey != null) {
+                while (dailyMissionsKey.wasPressed()) {
+                    if (client.currentScreen == null) {
+                        client.setScreen(new pruebano1.modid.client.encyclopedia.DailyMissionScreen(null));
+                    }
+                }
+            }
+
+            if (!client.isPaused() && client.world.getTime() % 4L == 0L) {
+                spawnAstralitaSwordAura(client);
             }
 
             DamaDelAbismoEntity dama = ActiveBossTracker.findFirstClient(
@@ -535,6 +658,61 @@ public class Prueba_no1Client implements ClientModInitializer {
                 if (activeCharlieKirkMusic != null) {
                     client.getSoundManager().stop(activeCharlieKirkMusic);
                     activeCharlieKirkMusic = null;
+                }
+            }
+
+            AmloEntity amlo = ActiveBossTracker.findFirstClient(
+                    client.world,
+                    AmloEntity.class,
+                    client.player,
+                    128.0D,
+                    AmloEntity::isAlive
+            );
+            if (amlo != null) {
+                if (amlo.getId() != lastAmloEntityId) {
+                    lastAmloEntityId = amlo.getId();
+                    lastAmloVoiceSeq = amlo.isInSpawnCinematic() ? 0 : amlo.getVoiceSeq();
+                }
+                int curVoiceSeq = amlo.getVoiceSeq();
+                if (curVoiceSeq != lastAmloVoiceSeq) {
+                    lastAmloVoiceSeq = curVoiceSeq;
+                    int voiceType = amlo.getVoiceType();
+                    if (voiceType == AmloEntity.VOICE_CACAHUATES || voiceType == AmloEntity.VOICE_MASACRES) {
+                        if (activeAmloVoice != null) {
+                            client.getSoundManager().stop(activeAmloVoice);
+                        }
+                        net.minecraft.sound.SoundEvent voiceEvent = (voiceType == AmloEntity.VOICE_CACAHUATES)
+                                ? ModSounds.AMLO_AY_MIS_CACAHUATES
+                                : ModSounds.AMLO_AHI_ESTAN_LAS_MASACRES;
+                        activeAmloVoice = new AmloVoiceSoundInstance(amlo, voiceEvent);
+                        client.getSoundManager().play(activeAmloVoice);
+                    }
+                }
+
+                if (amlo.isInSpawnCinematic()) {
+                    enforceCinematicView(client);
+                    activeAmloCinematic = true;
+                    AmloCinematicController.update(client, amlo);
+                    client.player.setVelocity(Vec3d.ZERO);
+                    if (client.options != null) {
+                        client.options.forwardKey.setPressed(false);
+                        client.options.backKey.setPressed(false);
+                        client.options.leftKey.setPressed(false);
+                        client.options.rightKey.setPressed(false);
+                        client.options.jumpKey.setPressed(false);
+                        client.options.sprintKey.setPressed(false);
+                    }
+                    return;
+                } else {
+                    AmloCinematicController.reset(client);
+                }
+            } else {
+                AmloCinematicController.reset(client);
+                lastAmloEntityId = -1;
+                lastAmloVoiceSeq = 0;
+                if (activeAmloVoice != null) {
+                    client.getSoundManager().stop(activeAmloVoice);
+                    activeAmloVoice = null;
                 }
             }
 
@@ -690,8 +868,10 @@ public class Prueba_no1Client implements ClientModInitializer {
             }
         });
 
-        // Actualizar el contador de días después de que los flags de cinemática de jefes estén al día
+        // Actualizar el contador de días, la onda glitch de Anti-Lon Terry y sus artefactos de borde HUD
         ClientTickEvents.END_CLIENT_TICK.register(DayCounterOverlay::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(AntiGlitchWaveClient::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(AntiGlitchHudOverlay::tick);
     }
 
     private static void stopJefriAndPiDidiAudio(MinecraftClient client) {
@@ -724,15 +904,24 @@ public class Prueba_no1Client implements ClientModInitializer {
             activeJefriMusic = null;
             activeJoseTorresMusic = null;
             activeJoseTorresVoice = null;
+            activeAmloVoice = null;
             activeCharlieKirkMusic = null;
             lastCharlieMusicEntityId = -1;
             charlieIntroFinished = false;
             lastJoseEntityId = -1;
+            lastAmloEntityId = -1;
+            lastAmloVoiceSeq = 0;
             return;
         }
         stopJoseJefriAndPiDidiAudio(client);
         lastCharlieMusicEntityId = -1;
         charlieIntroFinished = false;
+        lastAmloEntityId = -1;
+        lastAmloVoiceSeq = 0;
+        if (activeAmloVoice != null) {
+            client.getSoundManager().stop(activeAmloVoice);
+            activeAmloVoice = null;
+        }
         if (activeCharlieKirkMusic != null) {
             client.getSoundManager().stop(activeCharlieKirkMusic);
             activeCharlieKirkMusic = null;
@@ -837,6 +1026,73 @@ public class Prueba_no1Client implements ClientModInitializer {
             wasInJefriCinematic = false;
             client.options.hudHidden = savedHudHidden;
             client.options.setPerspective(savedPerspective);
+        }
+    }
+
+    private static void spawnAstralitaSwordAura(MinecraftClient client) {
+        if (client.world == null || client.player == null) {
+            return;
+        }
+        double time = client.world.getTime() * 0.28D;
+        for (PlayerEntity player : client.world.getPlayers()) {
+            if (player.isSpectator() || player.squaredDistanceTo(client.player) > 24.0D * 24.0D) {
+                continue;
+            }
+            float yawRad = player.getBodyYaw() * MathHelper.RADIANS_PER_DEGREE;
+            double fwdX = -MathHelper.sin(yawRad);
+            double fwdZ = MathHelper.cos(yawRad);
+            double rightX = -MathHelper.cos(yawRad);
+            double rightZ = -MathHelper.sin(yawRad);
+            double ang = time + (player.getId() * 1.3D);
+
+            boolean mainHeld = player.getMainHandStack().isOf(ModItem.ASTRALITA_CROMICA_SWORD);
+            boolean offHeld = !mainHeld && player.getOffHandStack().isOf(ModItem.ASTRALITA_CROMICA_SWORD);
+            if (mainHeld || offHeld) {
+                double sideSign = mainHeld
+                        ? (player.getMainArm() == Arm.RIGHT ? 1.0D : -1.0D)
+                        : (player.getMainArm() == Arm.RIGHT ? -1.0D : 1.0D);
+                double forwardDist = (player == client.player && client.options.getPerspective().isFirstPerson()) ? 0.68D : 0.48D;
+                double px = player.getX() + fwdX * forwardDist + rightX * (sideSign * 0.44D) + Math.cos(ang) * 0.08D;
+                double py = player.getY() + (player.isSwimming() ? 0.55D : 1.05D) + Math.sin(ang * 1.4D) * 0.14D;
+                double pz = player.getZ() + fwdZ * forwardDist + rightZ * (sideSign * 0.44D) + Math.sin(ang) * 0.08D;
+
+                client.world.addParticle(
+                        ModParticles.ASTRALITA_STAR,
+                        px, py, pz,
+                        Math.cos(ang) * 0.008D,
+                        0.018D,
+                        Math.sin(ang) * 0.008D
+                );
+            }
+
+            // Destellos estelares sutiles de la armadura de Astralita Crómica (sin obstruir primera persona)
+            boolean hasHead = player.getEquippedStack(EquipmentSlot.HEAD).isOf(ModItem.ASTRALITA_CROMICA_HELMET);
+            boolean hasBodyArmor = player.getEquippedStack(EquipmentSlot.CHEST).isOf(ModItem.ASTRALITA_CROMICA_CHESTPLATE)
+                    || player.getEquippedStack(EquipmentSlot.LEGS).isOf(ModItem.ASTRALITA_CROMICA_LEGGINGS)
+                    || player.getEquippedStack(EquipmentSlot.FEET).isOf(ModItem.ASTRALITA_CROMICA_BOOTS);
+            boolean isFirstPersonSelf = (player == client.player && client.options.getPerspective().isFirstPerson());
+            if (!isFirstPersonSelf && (hasHead || hasBodyArmor) && ((client.world.getTime() + player.getId()) % 3L == 0L)) {
+                double px;
+                double py;
+                double pz;
+                if (hasHead && (!hasBodyArmor || client.world.getTime() % 6L < 3L)) {
+                    px = player.getX() - fwdX * 0.22D + Math.cos(ang) * 0.24D;
+                    py = player.getY() + (player.isSwimming() ? 0.55D : player.getStandingEyeHeight() + 0.28D) + Math.sin(ang * 1.3D) * 0.08D;
+                    pz = player.getZ() - fwdZ * 0.22D + Math.sin(ang) * 0.24D;
+                } else {
+                    double tBand = 0.65D + (0.5D + 0.5D * Math.sin(ang * 0.7D)) * 0.70D;
+                    px = player.getX() + Math.cos(ang * 1.1D) * 0.34D;
+                    py = player.getY() + (player.isSwimming() ? 0.35D : tBand);
+                    pz = player.getZ() + Math.sin(ang * 1.1D) * 0.34D;
+                }
+                client.world.addParticle(
+                        ModParticles.ASTRALITA_STAR,
+                        px, py, pz,
+                        Math.cos(ang) * 0.004D,
+                        0.011D,
+                        Math.sin(ang) * 0.004D
+                );
+            }
         }
     }
 }

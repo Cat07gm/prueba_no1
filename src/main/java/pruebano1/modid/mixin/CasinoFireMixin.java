@@ -1,5 +1,8 @@
 package pruebano1.modid.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.FireBlock;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -32,5 +35,27 @@ public abstract class CasinoFireMixin {
                 || (world instanceof ServerWorld sw && CisternaStructure.isPosInCisterna(sw, pos))) {
             ci.cancel();
         }
+    }
+
+    @WrapOperation(
+            method = "scheduledTick",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/server/world/ServerWorld;setBlockState(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/BlockState;I)Z",
+                    ordinal = 1
+            )
+    )
+    private boolean preventScheduledTickFireSpread(
+            ServerWorld world,
+            BlockPos pos,
+            BlockState state,
+            int flags,
+            Operation<Boolean> original
+    ) {
+        if (DrafteaCasinoManager.isProtectedBlock(world, pos)
+                || CisternaStructure.isPosInCisterna(world, pos)) {
+            return false;
+        }
+        return original.call(world, pos, state, flags);
     }
 }

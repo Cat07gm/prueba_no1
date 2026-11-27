@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "prueba_no1:anorita_upgrade_smithing_template",
+  "base": "prueba_no1:salario_imperial_chestplate",
+  "addition": "prueba_no1:anorita_ingot",
+  "result": {
+    "id": "prueba_no1:anorita_chestplate"
+  }
+}

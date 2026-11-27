@@ -1,17 +1,17 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
+  "pattern": [
+    "###",
+    "# #",
+    "#D#"
+  ],
   "key": {
     "#": "prueba_no1:scarlet_ingot",
     "D": "minecraft:diamond"
   },
-  "pattern": [
-    " # ",
-    "# #",
-    " D "
-  ],
   "result": {
-    "count": 1,
-    "id": "prueba_no1:scarlet_bracelet"
+    "id": "prueba_no1:scarlet_bracelet",
+    "count": 1
   }
 }

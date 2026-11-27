@@ -51,6 +51,7 @@ import pruebano1.modid.block.BossSummonHelper;
 import pruebano1.modid.network.CisternaBoundsPayload;
 import pruebano1.modid.world.CisternaPiece;
 import pruebano1.modid.world.CisternaStructure;
+import pruebano1.modid.world.CisternaWorldState;
 import pruebano1.modid.world.DungeonProgressionState;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -163,10 +164,10 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
 
     public static DefaultAttributeContainer.Builder createDamaDelAbismoAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.MAX_HEALTH, 2800.0D)
+                .add(EntityAttributes.MAX_HEALTH, 1500.0D)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.34D)
                 .add(EntityAttributes.ATTACK_DAMAGE, 15.0D)
-                .add(EntityAttributes.ARMOR, 16.0D)
+                .add(EntityAttributes.ARMOR, 12.0D)
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, 0.75D)
                 .add(EntityAttributes.FOLLOW_RANGE, 64.0D);
     }
@@ -407,8 +408,9 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
                         this.getBoundingBox().expand(60.0D),
                         e -> e.isAlive() && e.getCommandTags().contains(DAMA_SUMMON_TAG)
                 ).size();
-                if (aliveSummons < 4) {
-                    summonHoodedReinforcements(world, 3);
+                int cap = 3 + this.scaledExtraPlayers;
+                if (aliveSummons < cap) {
+                    summonHoodedReinforcements(world, Math.min(2 + this.scaledExtraPlayers, cap - aliveSummons));
                 }
             }
         }
@@ -492,7 +494,7 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
                 this.hasDungeonCenter() ? this.getDungeonCenterPos() : this.getBlockPos()
         ).expand(240.0D, 220.0D, 240.0D);
 
-        for (PlayerEntity p : world.getEntitiesByClass(PlayerEntity.class, freezeArea, PlayerEntity::isAlive)) {
+        for (ServerPlayerEntity p : world.getPlayers(pl -> pl.isAlive() && freezeArea.contains(pl.getPos()))) {
             p.fallDistance = 0.0F;
             p.setFireTicks(0);
             p.setAir(p.getMaxAir()); // Nadie se ahoga durante la cinemática
@@ -500,13 +502,15 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
             p.addStatusEffect(new StatusEffectInstance(StatusEffects.WATER_BREATHING, 40, 0, true, false, false));
         }
 
-        for (MobEntity mob : world.getEntitiesByClass(MobEntity.class, freezeArea, m -> m != this && m.isAlive())) {
-            mob.getNavigation().stop();
-            mob.setTarget(null);
-            mob.setVelocity(Vec3d.ZERO);
-            if (!mob.isAiDisabled()) {
-                mob.setAiDisabled(true);
-                mob.addCommandTag(CINEMATIC_FROZEN_TAG);
+        if (ticks == 1 || ticks % 10 == 0) {
+            for (MobEntity mob : world.getEntitiesByClass(MobEntity.class, freezeArea, m -> m != this && m.isAlive())) {
+                mob.getNavigation().stop();
+                mob.setTarget(null);
+                mob.setVelocity(Vec3d.ZERO);
+                if (!mob.isAiDisabled()) {
+                    mob.setAiDisabled(true);
+                    mob.addCommandTag(CINEMATIC_FROZEN_TAG);
+                }
             }
         }
 
@@ -816,8 +820,36 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
         }
     }
 
+    public static boolean isPlayerInPhase2Blackout(@Nullable ServerWorld world, @Nullable ServerPlayerEntity player) {
+        if (world == null || player == null) {
+            return false;
+        }
+        if (ActiveBossTracker.hasServerBoss(
+                world,
+                DamaDelAbismoEntity.class,
+                player.getBlockPos(),
+                65.0D,
+                d -> d.isAlive() && d.isPhase2()
+        )) {
+            return true;
+        }
+        if (world.getRegistryKey() == World.OVERWORLD) {
+            CisternaWorldState state = CisternaWorldState.get(world);
+            if (state != null && state.isPhase2Darkness()) {
+                CisternaStructure.CisternaAnchor anchor = CisternaStructure.getOrResolveUniqueAnchor(world);
+                if (anchor != null && player.getY() <= anchor.baseY() + 2.0D) {
+                    double dx = player.getX() - (anchor.centerX() + 0.5D);
+                    double dz = player.getZ() - (anchor.centerZ() + 0.5D);
+                    return (dx * dx + dz * dz) <= 52.0D * 52.0D;
+                }
+            }
+        }
+        return false;
+    }
+
     private void activatePhase2(ServerWorld world) {
         this.dataTracker.set(PHASE_2, true);
+        this.darknessPulseTimer = 80;
         this.bossBar.setColor(BossBar.Color.PURPLE);
         this.bossBar.setName(Text.literal("Debani casi Encontrada").formatted(Formatting.LIGHT_PURPLE));
 
@@ -827,13 +859,14 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
             broadcastCisternaBounds(world);
         }
 
-        summonHoodedReinforcements(world, 5 + this.scaledExtraPlayers);
+        summonHoodedReinforcements(world, 3 + this.scaledExtraPlayers);
 
         world.playSound(null, this.getX(), this.getY(), this.getZ(),
                 SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.HOSTILE, 1.5F, 0.85F);
         world.spawnParticles(ABYSS_PURPLE_DUST, this.getX(), this.getBodyY(0.5D), this.getZ(), 45, 1.5D, 1.2D, 1.5D, 0.1D);
 
         for (ServerPlayerEntity p : BossScalingHelper.collectArenaPlayers(world, this, 65.0D)) {
+            p.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 120, 0, true, false, true));
             p.networkHandler.sendPacket(new TitleFadeS2CPacket(5, 45, 10));
             p.networkHandler.sendPacket(new TitleS2CPacket(Text.literal("Debani casi Encontrada").formatted(Formatting.LIGHT_PURPLE)));
             p.networkHandler.sendPacket(new SubtitleS2CPacket(Text.literal("Las luces se apagan bajo el agua").formatted(Formatting.LIGHT_PURPLE)));
@@ -915,6 +948,10 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
             this.dropStack(world, new ItemStack(ModItem.SCARLET_INGOT, 16 + 5 * extra));
             this.dropStack(world, new ItemStack(pruebano1.modid.ModBlocks.SCARLET_BLOCK, 2 + extra));
             this.dropStack(world, new ItemStack(ModItem.REFINED_SCARLET_INGOT, 5 + 2 * extra));
+            this.dropStack(world, new ItemStack(ModItem.ASTRALITA_CROMICA_UPGRADE_SMITHING_TEMPLATE, 1 + extra));
+            this.dropStack(world, new ItemStack(ModItem.NUCLEO_HIDROSTATICO, 2 + this.random.nextInt(2) + extra));
+            this.dropStack(world, new ItemStack(ModItem.KILO_DE_TORTILLAS, 4 + this.random.nextInt(3) + 2 * extra));
+            this.dropStack(world, new ItemStack(ModItem.COCA_COLA_3L, 2 + this.random.nextInt(2) + extra));
 
             DungeonProgressionState.recordBossDefeated(world, DungeonProgressionState.DungeonStage.CISTERNA);
 
@@ -970,6 +1007,31 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
     @Override
     public boolean cannotDespawn() {
         return true;
+    }
+
+    @Override
+    protected boolean isDisallowedInPeaceful() {
+        return false;
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if ((reason.shouldDestroy() || this.isInSpawnCinematic())
+                && this.getWorld() instanceof ServerWorld serverWorld) {
+            Box freezeArea = new Box(
+                    this.hasDungeonCenter() ? this.getDungeonCenterPos() : this.getBlockPos()
+            ).expand(240.0D, 220.0D, 240.0D);
+            for (MobEntity mob : serverWorld.getEntitiesByClass(
+                    MobEntity.class,
+                    freezeArea,
+                    m -> m.getCommandTags().contains(CINEMATIC_FROZEN_TAG)
+            )) {
+                mob.setAiDisabled(false);
+                mob.removeCommandTag(CINEMATIC_FROZEN_TAG);
+            }
+        }
+        this.bossBar.clearPlayers();
+        super.remove(reason);
     }
 
     @Override

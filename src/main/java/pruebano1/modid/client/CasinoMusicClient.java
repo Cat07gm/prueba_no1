@@ -50,9 +50,13 @@ public final class CasinoMusicClient {
 
     public static void reset() {
         songIndex = -1;
+        djVolume = 70;
         playSerial = 0;
         if (current != null) {
-            MinecraftClient.getInstance().getSoundManager().stop(current);
+            MinecraftClient mc = MinecraftClient.getInstance();
+            if (mc != null && mc.getSoundManager() != null) {
+                mc.getSoundManager().stop(current);
+            }
             current = null;
         }
     }

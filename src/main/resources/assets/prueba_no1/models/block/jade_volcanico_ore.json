@@ -1,0 +1,36 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "base": "prueba_no1:block/jade_volcanico_ore",
+    "glow": "prueba_no1:block/jade_volcanico_ore_glow",
+    "particle": "prueba_no1:block/jade_volcanico_ore"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "down":  { "texture": "#base", "cullface": "down" },
+        "up":    { "texture": "#base", "cullface": "up" },
+        "north": { "texture": "#base", "cullface": "north" },
+        "south": { "texture": "#base", "cullface": "south" },
+        "west":  { "texture": "#base", "cullface": "west" },
+        "east":  { "texture": "#base", "cullface": "east" }
+      }
+    },
+    {
+      "from": [-0.004, -0.004, -0.004],
+      "to": [16.004, 16.004, 16.004],
+      "shade": false,
+      "light_emission": 15,
+      "faces": {
+        "down":  { "texture": "#glow", "cullface": "down" },
+        "up":    { "texture": "#glow", "cullface": "up" },
+        "north": { "texture": "#glow", "cullface": "north" },
+        "south": { "texture": "#glow", "cullface": "south" },
+        "west":  { "texture": "#glow", "cullface": "west" },
+        "east":  { "texture": "#glow", "cullface": "east" }
+      }
+    }
+  ]
+}

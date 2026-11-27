@@ -251,10 +251,10 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
 
     public static DefaultAttributeContainer.Builder createJoseTorresAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.MAX_HEALTH, 1000.0D) // 1000 HP (500 corazones)
+                .add(EntityAttributes.MAX_HEALTH, 700.0D) // 700 HP (350 corazones)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.29D)
                 .add(EntityAttributes.ATTACK_DAMAGE, 0.0D) // No ataca cuerpo a cuerpo
-                .add(EntityAttributes.ARMOR, 12.0D)       // Un poco más blindado que Jefri Penstein (10)
+                .add(EntityAttributes.ARMOR, 9.0D)       // Un poco más blindado que Jefri Penstein (8)
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, 0.85D)
                 .add(EntityAttributes.FOLLOW_RANGE, 56.0D)
                 .add(EntityAttributes.STEP_HEIGHT, 1.0D);
@@ -1493,6 +1493,11 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
     @Override
     public boolean cannotDespawn() {
         return true;
+    }
+
+    @Override
+    protected boolean isDisallowedInPeaceful() {
+        return false;
     }
 
     @Override

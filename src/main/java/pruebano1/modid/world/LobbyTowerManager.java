@@ -100,6 +100,16 @@ public final class LobbyTowerManager {
             return new Vec3d(centerX() + 1.65D, baseY + LobbyTowerPiece.ROOF_Y + 2.15D, centerZ() + 1.45D);
         }
 
+        /** Posición simétrica frente al spawn en la azotea del Lobby donde habita Valii Uwu. */
+        public Vec3d valiiHomePos() {
+            return new Vec3d(centerX() - 1.65D, baseY + LobbyTowerPiece.ROOF_Y + 2.05D, centerZ() + 1.45D);
+        }
+
+        /** Máscara flotante de Misiones Diarias afuera de la entrada sur de la Torre ADN del Lobby. */
+        public Vec3d dailyMaskShrinePos() {
+            return new Vec3d(centerX() + 2.35D, baseY + 1.55D, centerZ() + 13.65D);
+        }
+
         /** Centro de la base del tótem Mural de Muertes en el costado oeste de la azotea mirando al Este. */
         public BlockPos deathMuralPos() {
             return new BlockPos(centerX() - 8, baseY + LobbyTowerPiece.ROOF_Y + 1, centerZ());
@@ -215,6 +225,8 @@ public final class LobbyTowerManager {
 
         ensureCenterpiece(overworld, anchor);
         PibbleManager.ensureLobbyPibble(overworld);
+        ValiiUwuManager.ensureLobbyValii(overworld);
+        DailyMissionManager.ensureLobbyMaskShrine(overworld, true);
     }
 
     /** Waystone en el centro de la cima; sin el mod Waystones queda una magnetita decorativa. */
@@ -243,6 +255,7 @@ public final class LobbyTowerManager {
         GENERATED_CHUNKS_IN_SESSION.remove(server);
         DISABLED_SERVERS.remove(server);
         PibbleManager.clearServerCaches();
+        ValiiUwuManager.clearServerCaches();
     }
 
     public static void recordGeneratedChunk(MinecraftServer server, int chunkX, int chunkZ) {
@@ -309,7 +322,7 @@ public final class LobbyTowerManager {
             return cached;
         }
         ServerWorld overworld = server.getOverworld();
-        if (overworld != null) {
+        if (overworld != null && server.isOnThread()) {
             LobbyTowerWorldState state = LobbyTowerWorldState.get(overworld);
             if (state.isInitialized() && !state.isDisabled()) {
                 LobbyAnchor restored = new LobbyAnchor(state.getChunkX(), state.getBaseY(), state.getChunkZ());
@@ -322,15 +335,22 @@ public final class LobbyTowerManager {
 
     /** Toda la torre y su plaza: no se rompe ni se coloca nada y los jugadores no reciben daño. */
     public static boolean isProtected(@Nullable World world, @Nullable BlockPos pos) {
-        if (world == null || pos == null || world.getRegistryKey() != World.OVERWORLD) {
+        if (pos == null) {
+            return false;
+        }
+        return isProtected(world, pos.getX(), pos.getY(), pos.getZ());
+    }
+
+    public static boolean isProtected(@Nullable World world, int x, int y, int z) {
+        if (world == null || world.getRegistryKey() != World.OVERWORLD) {
             return false;
         }
         if (world.isClient()) {
             BlockBox box = clientProtectedBox;
-            return box != null && box.contains(pos);
+            return box != null && box.contains(x, y, z);
         }
         LobbyAnchor anchor = getAnchor(world.getServer());
-        return anchor != null && anchor.protectedBox().contains(pos);
+        return anchor != null && anchor.protectedBox().contains(x, y, z);
     }
 
     public static void setClientBounds(LobbyBoundsPayload payload) {

@@ -28,7 +28,12 @@ public abstract class CasinoPistonMixin {
             CallbackInfoReturnable<Boolean> cir
     ) {
         if (DrafteaCasinoManager.isProtectedBlock(world, pos)
-                || DrafteaCasinoManager.isProtectedBlock(world, pos.offset(direction))) {
+                || DrafteaCasinoManager.isProtectedBlock(
+                        world,
+                        pos.getX() + direction.getOffsetX(),
+                        pos.getY() + direction.getOffsetY(),
+                        pos.getZ() + direction.getOffsetZ()
+                )) {
             cir.setReturnValue(false);
         }
     }

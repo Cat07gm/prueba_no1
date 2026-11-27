@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider;
 import net.minecraft.registry.RegistryWrapper;
 import pruebano1.modid.ModBlocks;
+import pruebano1.modid.ModItem;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -19,11 +20,13 @@ public class ModLootTableProvider extends FabricBlockLootTableProvider {
 
     @Override
     public void generate() {
-        // addDrop hace que el bloque se suelte a sí mismo al picarlo (con condición survives_explosion)
-        addDrop(ModBlocks.SCARLET_ORE);
-        addDrop(ModBlocks.DEEPSLATE_SCARLET_ORE);
+        addDrop(ModBlocks.SCARLET_ORE, oreDrops(ModBlocks.SCARLET_ORE, ModItem.RAW_SCARLET));
+        addDrop(ModBlocks.DEEPSLATE_SCARLET_ORE, oreDrops(ModBlocks.DEEPSLATE_SCARLET_ORE, ModItem.RAW_SCARLET));
         addDrop(ModBlocks.SCARLET_BLOCK);
         addDrop(ModBlocks.REFINED_SCARLET_BLOCK);
+        addDrop(ModBlocks.ANTI_GLITCH_BLOCK);
+        addDrop(ModBlocks.ANTI_ERROR_CORE);
+        addDrop(ModBlocks.ANTI_CORRUPTED_VOID);
 
         // NOTA: Si en el futuro creas un mineral en bruto (ej. RAW_SCARLET) que funcione con Fortuna y Toque Sedoso,
         // simplemente usarías:

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "prueba_no1:item/raw_astralita",
+    "layer1": "prueba_no1:item/raw_astralita_glow"
+  }
+}

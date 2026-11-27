@@ -56,7 +56,7 @@ public class FerOvillaEntity extends HostileEntity implements GeoEntity {
         return HostileEntity.createHostileAttributes()
                 .add(EntityAttributes.MAX_HEALTH, 20.0D)      // 10 corazones
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.18D)  // Movimiento lento
-                .add(EntityAttributes.ATTACK_DAMAGE, 10.0D)   // 5 corazones
+                .add(EntityAttributes.ATTACK_DAMAGE, 6.5D)    // 3.25 corazones
                 .add(EntityAttributes.ARMOR, 2.0D)            // 2 puntos de armadura
                 .add(EntityAttributes.FOLLOW_RANGE, 35.0D);   // Visión de 35 bloques
     }
