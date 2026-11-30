@@ -73,11 +73,12 @@ public class DungeonProgressionState extends PersistentState {
             "entity_cisterna_hooded_sign",
             "entity_cisterna_hooded_gas",
             "entity_cisterna_hooded_bloated",
-            "entity_cisterna_hooded_purple",
+            "entity_feminista",
             "entity_betito",
             "entity_chapito",
             "entity_maduro",
-            "entity_pi_didi_prisionero"
+            "entity_pi_didi_prisionero",
+            "entity_anti_lon_terry"
     );
 
     public static final List<String> ALL_DISCOVERABLE_ENTRY_IDS = List.of(
@@ -96,7 +97,6 @@ public class DungeonProgressionState extends PersistentState {
             "scarlet_chestplate",
             "scarlet_leggings",
             "scarlet_boots",
-            "scarty",
             "fire_ball",
             "heat_diamond",
             "jotwils_upgrade_smithing_template",
@@ -131,9 +131,11 @@ public class DungeonProgressionState extends PersistentState {
             "terry_backpack_gold",
             "nazitotem",
             "isratotem",
+            "cuacktotem",
             "lontotem",
             "jefri_mailbox",
             "white_house_mailbox",
+            "prime_minister_cartography_table",
             "podcast_cassette",
             "draftea",
             "draftea_light",
@@ -211,11 +213,12 @@ public class DungeonProgressionState extends PersistentState {
             "entity_cisterna_hooded_sign",
             "entity_cisterna_hooded_gas",
             "entity_cisterna_hooded_bloated",
-            "entity_cisterna_hooded_purple",
+            "entity_feminista",
             "entity_betito",
             "anti_glitch_block",
             "anti_error_core",
             "anti_corrupted_void",
+            "anti_force_field",
             "dolar_estadounidense",
             "bolivar_venezolano",
             "salariado_minimo",
@@ -279,7 +282,22 @@ public class DungeonProgressionState extends PersistentState {
             "entity_chapito",
             "entity_maduro",
             "entity_pi_didi_prisionero",
-            "lon_terry_mask"
+            "lon_terry_mask",
+            "scarty",
+            "entity_anti_lon_terry",
+            "anti_lon_terry_dungeon",
+            "entity_roque",
+            "entity_churrumais",
+            "entity_ziox",
+            "entity_charlie_kirk_ally",
+            "entity_amlo_ally",
+            "milofans",
+            "gta6_fisico",
+            "pormhub",
+            "moto_de_roque",
+            "sixseven",
+            "token_pirata",
+            "titulo_top1_reynosa"
     );
 
     public static final Set<String> ALL_DISCOVERABLE_ENTRY_SET = Set.copyOf(ALL_DISCOVERABLE_ENTRY_IDS);
@@ -290,7 +308,7 @@ public class DungeonProgressionState extends PersistentState {
         CASA_BLANCA("casa_blanca", "La Casa Blanca", "Charlie Kirk"),
         PALACIO_NACIONAL("palacio_nacional", "El Palacio Nacional", "Claudia Sheinbaum"),
         CISTERNA("cisterna", "La Cisterna", "Debani"),
-        ANTI_LON_TERRY("anti_lon_terry", "Anti-Lon Terry", "Anti-Lon Terry");
+        ANTI_LON_TERRY("anti_lon_terry", "Zona Anti", "Anti Lon Terry");
 
         private final String id;
         private final String dungeonDisplayName;
@@ -363,7 +381,7 @@ public class DungeonProgressionState extends PersistentState {
             case CASA_BLANCA -> "entity_charlie_kirk";
             case PALACIO_NACIONAL -> "entity_claudia_sheinbaum";
             case CISTERNA -> "entity_dama_del_abismo";
-            case ANTI_LON_TERRY -> null;
+            case ANTI_LON_TERRY -> "entity_anti_lon_terry";
         };
     }
 
@@ -413,10 +431,10 @@ public class DungeonProgressionState extends PersistentState {
                     "entity_cisterna_hooded_sign",
                     "entity_cisterna_hooded_gas",
                     "entity_cisterna_hooded_bloated",
-                    "entity_cisterna_hooded_purple",
+                    "entity_feminista",
                     "entity_betito"
             );
-            case ANTI_LON_TERRY -> List.of();
+            case ANTI_LON_TERRY -> List.of("entity_anti_lon_terry");
         };
     }
 

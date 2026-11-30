@@ -24,9 +24,6 @@
                                     16
                                 ],
                          "faces":  {
-                                       "north":  {
-                                                     "texture":  "#leather"
-                                                 },
                                        "south":  {
                                                      "texture":  "#leather"
                                                  },

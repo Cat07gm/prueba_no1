@@ -1200,16 +1200,6 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
             serverWorld.playSound(null, this.getX(), this.getY(), this.getZ(),
                     SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 1.4F, 1.05F);
 
-            for (ServerPlayerEntity player : serverWorld.getPlayers(p -> p.squaredDistanceTo(this) <= 6400.0D)) {
-                player.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 60, 20));
-                player.networkHandler.sendPacket(new TitleS2CPacket(
-                        Text.literal("AMLO Derrotado").formatted(Formatting.GOLD)
-                ));
-                player.networkHandler.sendPacket(new SubtitleS2CPacket(
-                        Text.literal("Obtuviste la INE para entrar a la Casilla Electoral").formatted(Formatting.AQUA)
-                ));
-            }
-
             int extra = this.scaledExtraPlayers;
             this.dropStack(serverWorld, new ItemStack(ModItem.INE, 1));
             this.dropStack(serverWorld, new ItemStack(ModItem.BIENESTAR_CARD, 16 + this.random.nextInt(9) + 6 * extra));

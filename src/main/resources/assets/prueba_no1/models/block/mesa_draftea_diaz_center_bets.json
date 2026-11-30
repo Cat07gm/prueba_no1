@@ -100,12 +100,6 @@
                                                 },
                                        "west":  {
                                                     "texture":  "#leather"
-                                                },
-                                       "up":  {
-                                                  "texture":  "#leather"
-                                              },
-                                       "down":  {
-                                                    "texture":  "#leather"
                                                 }
                                    }
                      },

@@ -33,9 +33,14 @@ public class DeathMuralBlockEntity extends BlockEntity {
     private final List<String> topCauses = new ArrayList<>();
     private final List<String> topBossLines = new ArrayList<>();
     private String topBossLine = "Sin bajas";
+    private int renderDataVersion = 0;
 
     public DeathMuralBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.DEATH_MURAL, pos, state);
+    }
+
+    public int getRenderDataVersion() {
+        return this.renderDataVersion;
     }
 
     public int getTotalDeaths() {
@@ -96,6 +101,7 @@ public class DeathMuralBlockEntity extends BlockEntity {
         this.topBossLine = !this.topBossLines.isEmpty()
                 ? this.topBossLines.get(0) + " bajas"
                 : "Sin bajas";
+        this.renderDataVersion++;
 
         this.markDirty();
         if (this.world != null && !this.world.isClient()) {
@@ -195,6 +201,7 @@ public class DeathMuralBlockEntity extends BlockEntity {
                 this.topBossLines.add(list.getString(i));
             }
         }
+        this.renderDataVersion++;
     }
 
     @Override

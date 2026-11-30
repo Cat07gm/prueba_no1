@@ -71,10 +71,20 @@ public class GuardBulletProjectileEntity extends ThrownItemEntity implements Fly
         Entity hitEntity = entityHitResult.getEntity();
         Entity owner = this.getOwner();
 
-        if (hitEntity == owner
-                || hitEntity instanceof WhiteHouseGuardEntity
+        if (hitEntity == owner) {
+            return;
+        }
+        if (owner instanceof CharlieKirkAllyEntity) {
+            if (CharlieKirkAllyEntity.isFriendlyTarget(hitEntity)) {
+                return;
+            }
+        } else if (pruebano1.modid.world.AntiLonTerryDungeonManager.isAntiTeam(owner)
+                && pruebano1.modid.world.AntiLonTerryDungeonManager.isAntiTeam(hitEntity)) {
+            return;
+        } else if (hitEntity instanceof WhiteHouseGuardEntity
                 || hitEntity instanceof CharlieKirkEntity
                 || hitEntity instanceof DonaldTrumpEntity
+                || hitEntity instanceof AntiLonTerryEntity
                 || CharlieEpsteinSummonHelper.isEpsteinSummon(hitEntity)) {
             return;
         }

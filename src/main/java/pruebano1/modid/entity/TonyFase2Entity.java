@@ -113,6 +113,11 @@ public class TonyFase2Entity extends TonyCasinoNpcEntity {
         });
     }
 
+    private boolean hasNearbyPlayerForAmbientAi() {
+        return !this.isCasinoBound()
+                || this.getWorld().isPlayerInRange(this.getX(), this.getY(), this.getZ(), 48.0D);
+    }
+
     private boolean isInsideCasinoWalkBounds(BlockPos pos) {
         if (!(this.getWorld() instanceof ServerWorld serverWorld)) {
             return true;
@@ -220,6 +225,10 @@ public class TonyFase2Entity extends TonyCasinoNpcEntity {
                 this.searchCooldown--;
                 return false;
             }
+            if (!this.entity.hasNearbyPlayerForAmbientAi()) {
+                this.searchCooldown = 40;
+                return false;
+            }
             this.searchCooldown = 90 + this.entity.random.nextInt(120);
             return this.pickNearbyMachine();
         }
@@ -294,20 +303,27 @@ public class TonyFase2Entity extends TonyCasinoNpcEntity {
             List<Float> yawCandidates = new ArrayList<>();
 
             int baseY = origin.getY();
+            BlockPos.Mutable pos = new BlockPos.Mutable();
+            BlockPos.Mutable stand = new BlockPos.Mutable();
+            BlockPos.Mutable check = new BlockPos.Mutable();
             for (int dx = -12; dx <= 12; dx++) {
+                int wx = origin.getX() + dx;
                 for (int dz = -12; dz <= 12; dz++) {
+                    int wz = origin.getZ() + dz;
                     for (int dy = -1; dy <= 1; dy++) {
-                        BlockPos pos = new BlockPos(origin.getX() + dx, baseY + dy, origin.getZ() + dz);
+                        pos.set(wx, baseY + dy, wz);
                         BlockState state = world.getBlockState(pos);
                         if (!state.isOf(ModBlocks.DRAFTEA) || state.get(DrafteaBlock.HALF) != DoubleBlockHalf.LOWER) {
                             continue;
                         }
                         Direction facing = state.get(DrafteaBlock.FACING);
-                        BlockPos stand = pos.offset(facing, 2);
+                        stand.set(pos, facing.getOffsetX() * 2, 0, facing.getOffsetZ() * 2);
                         if (this.entity.isCasinoBound() && !this.entity.isInsideCasinoWalkBounds(stand)) {
                             continue;
                         }
-                        if (world.isAir(stand) && world.isAir(stand.up()) && world.getBlockState(stand.down()).isSolid()) {
+                        if (world.isAir(stand)
+                                && world.isAir(check.set(stand, 0, 1, 0))
+                                && world.getBlockState(check.set(stand, 0, -1, 0)).isSolid()) {
                             standCandidates.add(stand.toImmutable());
                             yawCandidates.add(yawToward(stand.getX() + 0.5, stand.getZ() + 0.5,
                                     pos.getX() + 0.5, pos.getZ() + 0.5));
@@ -342,7 +358,7 @@ public class TonyFase2Entity extends TonyCasinoNpcEntity {
 
         @Override
         public boolean canStart() {
-            if (this.entity.isAtMachine()) {
+            if (this.entity.isAtMachine() || !this.entity.hasNearbyPlayerForAmbientAi()) {
                 return false;
             }
             if (this.cooldown > 0) {

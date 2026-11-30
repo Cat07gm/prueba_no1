@@ -1,7 +1,6 @@
 package pruebano1.modid.world;
 
 import net.minecraft.block.*;
-import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.FallingBlockEntity;
@@ -10,10 +9,7 @@ import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.loot.LootTable;
-import net.minecraft.loot.LootTables;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.StructureContext;
 import net.minecraft.structure.StructurePiece;
@@ -687,12 +683,6 @@ public class IslaPensteinPiece extends StructurePiece {
             );
         }
 
-        // 4 Cofres de botín dentro de la Residencia Principal
-        placeLootChest(world, chunkBox, new BlockPos(centerX - 30, baseY + 1, centerZ + 52), LootTables.END_CITY_TREASURE_CHEST, random);
-        placeLootChest(world, chunkBox, new BlockPos(centerX + 44, baseY + 1, centerZ + 52), LootTables.END_CITY_TREASURE_CHEST, random);
-        placeLootChest(world, chunkBox, new BlockPos(centerX - 30, baseY + 1, centerZ + 34), LootTables.WOODLAND_MANSION_CHEST, random);
-        placeLootChest(world, chunkBox, new BlockPos(centerX + 44, baseY + 1, centerZ + 34), LootTables.WOODLAND_MANSION_CHEST, random);
-
         // PEDESTAL Y BUZÓN INDESTRUCTIBLE DE JEFRI PENSTEIN frente a la entrada Norte de la Residencia Principal (dx = 7, dz = 8)
         fillClipped(world, chunkBox, centerX, centerZ, 5, PLATEAU_Y, 6, 9, PLATEAU_Y, 10, Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState());
         setRel(world, chunkBox, centerX, centerZ, 7, PLATEAU_Y + 1, 8, Blocks.GOLD_BLOCK.getDefaultState());
@@ -706,21 +696,6 @@ public class IslaPensteinPiece extends StructurePiece {
                 8,
                 ModBlocks.JEFRI_MAILBOX.getDefaultState().with(JefriMailboxBlock.FACING, Direction.NORTH)
         );
-    }
-
-    private static void placeLootChest(
-            StructureWorldAccess world,
-            BlockBox chunkBox,
-            BlockPos pos,
-            RegistryKey<LootTable> lootTable,
-            Random random
-    ) {
-        if (chunkBox.contains(pos)) {
-            world.setBlockState(pos, Blocks.CHEST.getDefaultState(), Block.NOTIFY_LISTENERS);
-            if (world.getBlockEntity(pos) instanceof LootableContainerBlockEntity chest) {
-                chest.setLootTable(lootTable, random.nextLong());
-            }
-        }
     }
 
     /**

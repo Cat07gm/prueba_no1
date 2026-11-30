@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PL",
+    "##",
+    "##"
+  ],
+  "key": {
+    "P": "minecraft:paper",
+    "L": "minecraft:lapis_lazuli",
+    "#": "#minecraft:planks"
+  },
+  "result": {
+    "id": "prueba_no1:prime_minister_cartography_table",
+    "count": 1
+  }
+}

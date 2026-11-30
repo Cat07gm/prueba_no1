@@ -5,6 +5,7 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.structure.StructurePieceType;
+import net.minecraft.structure.processor.StructureProcessorType;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
@@ -199,7 +200,70 @@ public class ModStructures {
             Identifier.of(Prueba_no1.MOD_ID, "astral_coral_plant_placed")
     );
 
+    public static final RegistryKey<Structure> ANTI_LON_TERRY_DUNGEON_KEY = RegistryKey.of(
+            RegistryKeys.STRUCTURE,
+            Identifier.of(Prueba_no1.MOD_ID, "anti_lon_terry_dungeon")
+    );
+
+    public static final StructurePieceType ANTI_LON_TERRY_DUNGEON_PIECE = Registry.register(
+            Registries.STRUCTURE_PIECE,
+            Identifier.of(Prueba_no1.MOD_ID, "anti_lon_terry_dungeon_piece"),
+            AntiLonTerryDungeonPiece::new
+    );
+
+    public static final StructureType<AntiLonTerryDungeonStructure> ANTI_LON_TERRY_DUNGEON_TYPE = Registry.register(
+            Registries.STRUCTURE_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "anti_lon_terry_dungeon"),
+            () -> AntiLonTerryDungeonStructure.CODEC
+    );
+
+    public static final Feature<DefaultFeatureConfig> ANTI_LON_TERRY_DUNGEON_FEATURE = Registry.register(
+            Registries.FEATURE,
+            Identifier.of(Prueba_no1.MOD_ID, "anti_lon_terry_dungeon_feature"),
+            new AntiLonTerryDungeonFeature(DefaultFeatureConfig.CODEC)
+    );
+
+    public static final RegistryKey<PlacedFeature> ANTI_LON_TERRY_DUNGEON_PLACED_KEY = RegistryKey.of(
+            RegistryKeys.PLACED_FEATURE,
+            Identifier.of(Prueba_no1.MOD_ID, "anti_lon_terry_dungeon_feature_placed")
+    );
+
+    public static final StructureProcessorType<IsraelitaVillageProcessor> ISRAELITA_VILLAGE_PROCESSOR = Registry.register(
+            Registries.STRUCTURE_PROCESSOR,
+            Identifier.of(Prueba_no1.MOD_ID, "israelita_village"),
+            () -> IsraelitaVillageProcessor.CODEC
+    );
+
+    public static final Feature<DefaultFeatureConfig> VILLAGE_ENHANCEMENT_FEATURE = Registry.register(
+            Registries.FEATURE,
+            Identifier.of(Prueba_no1.MOD_ID, "village_enhancement_feature"),
+            new VillageEnhancementFeature(DefaultFeatureConfig.CODEC)
+    );
+
+    public static final RegistryKey<PlacedFeature> VILLAGE_ENHANCEMENT_PLACED_KEY = RegistryKey.of(
+            RegistryKeys.PLACED_FEATURE,
+            Identifier.of(Prueba_no1.MOD_ID, "village_enhancement_feature_placed")
+    );
+
+    public static final StructurePieceType MAZI_MILITARY_BASE_PIECE = Registry.register(
+            Registries.STRUCTURE_PIECE,
+            Identifier.of(Prueba_no1.MOD_ID, "mazi_military_base_piece"),
+            MaziMilitaryBasePiece::new
+    );
+
+    public static final StructureType<MaziMilitaryBaseStructure> MAZI_MILITARY_BASE_TYPE = Registry.register(
+            Registries.STRUCTURE_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "mazi_military_base"),
+            () -> MaziMilitaryBaseStructure.CODEC
+    );
+
+    public static final StructureProcessorType<MaziStructureProcessor> MAZI_STRUCTURE_PROCESSOR = Registry.register(
+            Registries.STRUCTURE_PROCESSOR,
+            Identifier.of(Prueba_no1.MOD_ID, "mazi_structure"),
+            () -> MaziStructureProcessor.CODEC
+    );
+
     public static void registerModStructures() {
-        Prueba_no1.LOGGER.info("Registrando Isla Penstein, Casino 'Draftea Tony Diaz', La Casa de José Torres, La Casa Blanca, El Palacio Nacional y La Cisterna para " + Prueba_no1.MOD_ID);
+        Prueba_no1.LOGGER.info("Registrando Isla Penstein, Casino 'Draftea Tony Diaz', La Casa de José Torres, La Casa Blanca, El Palacio Nacional, La Cisterna y Zona Anti (Anti Lon Terry) para " + Prueba_no1.MOD_ID);
     }
 }

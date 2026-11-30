@@ -46,6 +46,8 @@ import pruebano1.modid.network.ValiiUwuOpenMenuPayload;
 import pruebano1.modid.world.DrafteaCasinoManager;
 import pruebano1.modid.world.DungeonProgressionState;
 import pruebano1.modid.world.LobbyTowerManager;
+import pruebano1.modid.world.StoryDialogueManager;
+import pruebano1.modid.world.StoryProgressionState;
 import pruebano1.modid.world.ValiiUwuManager;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -416,7 +418,7 @@ public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
         }
 
         if (current == null || this.targetScanCooldown <= 0) {
-            this.targetScanCooldown = 8;
+            this.targetScanCooldown = (mode == MODE_STAY && current == null && LobbyTowerManager.isProtected(world, this.getBlockPos())) ? 24 : 8;
             LivingEntity best = findPriorityCombatTarget(world, followed, center, scanRange, leashSq);
             if (best != null && best != current) {
                 this.setTarget(best);
@@ -868,6 +870,9 @@ public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
 
     private void spawnFloralParticles() {
         World world = this.getWorld();
+        if (!world.isPlayerInRange(this.getX(), this.getY(), this.getZ(), 28.0D)) {
+            return;
+        }
         if (this.isSpinning()) {
             if ((this.age % 5) == 0) {
                 double angle = (this.age * 0.55D) + this.getId();
@@ -985,6 +990,12 @@ public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
         }
         if (player instanceof ServerPlayerEntity serverPlayer) {
             DungeonProgressionState.recordEntityDiscoveredForPlayer(serverPlayer, "entity_valii_uwu");
+            StoryProgressionState story = StoryProgressionState.get(serverPlayer.getServer());
+            if (story != null && (!story.hasNpcBeenTalkedTo("valii_uwu")
+                    || story.getCurrentStep() == StoryProgressionState.StoryStep.TALK_VALII_INTRO)) {
+                StoryDialogueManager.tryHandleNpcDialogue(serverPlayer, this, "valii_uwu", "Valii Uwu");
+                return ActionResult.SUCCESS;
+            }
             this.getWorld().playSound(
                     null,
                     this.getX(), this.getY(), this.getZ(),
@@ -1077,6 +1088,9 @@ public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
                             true
                     );
                 }
+            }
+            case ValiiUwuActionPayload.ACTION_TALK -> {
+                StoryDialogueManager.tryHandleNpcDialogue(player, valii, "valii_uwu", "Valii Uwu");
             }
             default -> {
             }

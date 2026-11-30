@@ -24,16 +24,10 @@
                                     16
                                 ],
                          "faces":  {
-                                       "north":  {
-                                                     "texture":  "#leather"
-                                                 },
                                        "south":  {
                                                      "texture":  "#leather"
                                                  },
                                        "east":  {
-                                                    "texture":  "#leather"
-                                                },
-                                       "west":  {
                                                     "texture":  "#leather"
                                                 },
                                        "up":  {

@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.client.AmloCinematicController;
 import pruebano1.modid.client.CharlieKirkCinematicController;
 import pruebano1.modid.client.CisternaCinematicController;
+import pruebano1.modid.client.StoryDialogueCameraController;
 import pruebano1.modid.world.CasinoPrankManager;
 
 /**
@@ -71,6 +72,15 @@ public abstract class CharlieCinematicCameraMixin {
                 this.setRotation(pose.yaw(), pose.pitch());
             }
             return;
+        }
+        if (StoryDialogueCameraController.isCameraFocusActive()) {
+            CharlieKirkCinematicController.CameraPose pose = StoryDialogueCameraController.computeCameraLookPose(
+                    this.getYaw(),
+                    this.getPitch()
+            );
+            if (pose != null) {
+                this.setRotation(pose.yaw(), pose.pitch());
+            }
         }
         int dizzyTicks = CasinoPrankManager.getClientYakultDizzyTicks();
         if (dizzyTicks > 0 && focusedEntity != null) {

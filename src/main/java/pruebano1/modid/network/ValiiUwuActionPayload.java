@@ -16,6 +16,7 @@ public record ValiiUwuActionPayload(int entityId, int action) implements CustomP
     public static final int ACTION_STAY = 1;
     public static final int ACTION_WANDER = 2;
     public static final int ACTION_RETURN_LOBBY = 3;
+    public static final int ACTION_TALK = 4;
 
     public static final CustomPayload.Id<ValiiUwuActionPayload> ID = new CustomPayload.Id<>(
             Identifier.of(Prueba_no1.MOD_ID, "valii_uwu_action")

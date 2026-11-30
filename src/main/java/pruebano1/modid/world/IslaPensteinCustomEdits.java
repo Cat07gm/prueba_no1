@@ -7,6 +7,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.FallingBlock;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.nbt.*;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryEntryLookup;
@@ -88,6 +89,47 @@ public class IslaPensteinCustomEdits {
         return decoded;
     }
 
+    static boolean isVanillaLootContainer(BlockEntity be) {
+        return be instanceof LootableContainerBlockEntity container
+                && container.getLootTable() != null
+                && "minecraft".equals(container.getLootTable().getValue().getNamespace());
+    }
+
+    static boolean stripVanillaLootBeIfPresent(
+            NbtCompound beCompound,
+            List<NbtCompound> palette,
+            int[] indices,
+            String yKey,
+            int minY,
+            int yCount
+    ) {
+        NbtCompound data = beCompound.getCompound("data");
+        if (!data.contains("LootTable", NbtElement.STRING_TYPE)
+                || !data.getString("LootTable").startsWith("minecraft:")) {
+            return false;
+        }
+        if (indices.length == 16 * 16 * yCount) {
+            int lx = beCompound.getInt("x");
+            int yVal = beCompound.getInt(yKey);
+            int lz = beCompound.getInt("z");
+            if (lx >= 0 && lx < 16 && lz >= 0 && lz < 16 && yVal >= minY && yVal < minY + yCount) {
+                int airIdx = -1;
+                for (int i = 0; i < palette.size(); i++) {
+                    if ("minecraft:air".equals(palette.get(i).getString("Name"))) {
+                        airIdx = i;
+                        break;
+                    }
+                }
+                if (airIdx < 0) {
+                    airIdx = palette.size();
+                    palette.add(NbtHelper.fromBlockState(Blocks.AIR.getDefaultState()));
+                }
+                indices[(lx * 16 + lz) * yCount + (yVal - minY)] = airIdx;
+            }
+        }
+        return true;
+    }
+
     public static synchronized int reloadFromDisk() {
         SAVED_CHUNKS.clear();
         try {
@@ -123,6 +165,9 @@ public class IslaPensteinCustomEdits {
                         NbtList beNbtList = cTag.getList("BlockEntities", NbtElement.COMPOUND_TYPE);
                         for (int i = 0; i < beNbtList.size(); i++) {
                             NbtCompound beCompound = beNbtList.getCompound(i);
+                            if (stripVanillaLootBeIfPresent(beCompound, palette, indices, "y", MIN_SAVE_Y, Y_COUNT)) {
+                                continue;
+                            }
                             beList.add(new SavedBlockEntity(
                                     beCompound.getInt("x"),
                                     beCompound.getInt("y"),
@@ -347,9 +392,13 @@ public class IslaPensteinCustomEdits {
                                 continue;
                             }
 
-                            BlockState state = sanitizeSavedBlockState(
-                                    world, wx, y, wz, inOceanPerimeter, rawState, prevYState, belowPos
-                            );
+                            BlockEntity be = world.getBlockEntity(pos);
+                            boolean skipVanillaLoot = isVanillaLootContainer(be);
+                            BlockState state = skipVanillaLoot
+                                    ? Blocks.AIR.getDefaultState()
+                                    : sanitizeSavedBlockState(
+                                            world, wx, y, wz, inOceanPerimeter, rawState, prevYState, belowPos
+                                    );
                             prevYState = state;
 
                             Integer palIdx = stateToIndex.get(state);
@@ -362,8 +411,7 @@ public class IslaPensteinCustomEdits {
                             indices[idx++] = palIdx;
 
                             // Si tiene inventario o datos (cofre, barril, dispensador, etc.), guardar su NBT completo
-                            BlockEntity be = world.getBlockEntity(pos);
-                            if (be != null) {
+                            if (be != null && !skipVanillaLoot) {
                                 NbtCompound beTag = be.createNbtWithId(world.getRegistryManager());
                                 chunkBlockEntities.add(new SavedBlockEntity(lx, y, lz, beTag));
                                 savedChests++;

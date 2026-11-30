@@ -33,7 +33,7 @@ public class CisternaHoodedRenderer extends GeoEntityRenderer<CisternaHoodedEnti
         return new CisternaHoodedRenderer(context, "cisterna_hooded_bloated", 0.72F);
     }
 
-    public static CisternaHoodedRenderer purple(EntityRendererFactory.Context context) {
-        return new CisternaHoodedRenderer(context, "cisterna_hooded_purple", 0.5F);
+    public static CisternaHoodedRenderer feminista(EntityRendererFactory.Context context) {
+        return new CisternaHoodedRenderer(context, "feminista", 0.5F);
     }
 }

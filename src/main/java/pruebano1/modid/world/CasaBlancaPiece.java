@@ -1,15 +1,11 @@
 package pruebano1.modid.world;
 
 import net.minecraft.block.*;
-import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.block.enums.BedPart;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.block.enums.SlabType;
-import net.minecraft.loot.LootTable;
-import net.minecraft.loot.LootTables;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
@@ -645,13 +641,10 @@ public class CasaBlancaPiece extends StructurePiece {
             fillBox(world, chunkBox, bx - 4, baseY + 5, gz - 4, bx + 4, baseY + 5, gz + 4, chiseled);
             fillBox(world, chunkBox, bx - 3, baseY + 6, gz - 3, bx + 3, baseY + 6, gz + 3, slate);
             setBlock(world, chunkBox, bx, baseY + 7, gz, Blocks.LANTERN.getDefaultState());
-            // Escritorio, monitor y cofre de suministros de guardia
+            // Escritorio y monitor de guardia
             setBlock(world, chunkBox, bx, baseY + 1, gz + (isSouthMainGate ? 1 : -1), Blocks.DARK_OAK_PLANKS.getDefaultState());
             setBlock(world, chunkBox, bx, baseY + 2, gz + (isSouthMainGate ? 1 : -1), Blocks.BLACK_CONCRETE.getDefaultState());
             setBlock(world, chunkBox, bx, baseY + 4, gz, Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true));
-            if (isSouthMainGate && side == -1) {
-                placeLootChest(world, chunkBox, new BlockPos(bx - 1, baseY + 1, gz - 1), Direction.SOUTH, LootTables.SIMPLE_DUNGEON_CHEST, random);
-            }
         }
         // Pilar decorativo interno bajo el arco
         setBlock(world, chunkBox, gx - 13, baseY + 1, gz, pillar);
@@ -1665,24 +1658,20 @@ public class CasaBlancaPiece extends StructurePiece {
         placeSofaRow(world, chunkBox, centerX - 48, baseY + 1, centerZ + 22, 4, false, Direction.NORTH);
         setBlock(world, chunkBox, centerX - 46, baseY + 1, centerZ + 19, ModBlocks.CASINO_COFFEE_TABLE.getDefaultState());
         placeFireplace(world, chunkBox, centerX - 51, baseY + 1, centerZ + 25, Direction.EAST);
-        placeLootChest(world, chunkBox, new BlockPos(centerX - 50, baseY + 1, centerZ + 32), Direction.SOUTH, LootTables.WOODLAND_MANSION_CHEST, random);
 
         placeRug(world, chunkBox, centerX - 49, baseY + 1, centerZ - 29, centerX - 41, centerZ - 8, blueCarpet, whiteCarpet);
         fillBox(world, chunkBox, centerX - 50, baseY + 1, centerZ - 26, centerX - 50, baseY + 5, centerZ - 14, Blocks.BOOKSHELF.getDefaultState());
         placeComputerDesk(world, chunkBox, centerX - 44, baseY + 1, centerZ - 24, Direction.SOUTH);
-        placeLootChest(world, chunkBox, new BlockPos(centerX - 41, baseY + 1, centerZ - 32), Direction.SOUTH, LootTables.BASTION_TREASURE_CHEST, random);
 
         // East State Rooms (dx = +40..+51): Green Room (Sur) & Treaty Parlor (Norte)
         placeRug(world, chunkBox, centerX + 41, baseY + 1, centerZ + 8, centerX + 49, centerZ + 28, greenCarpet, yellowCarpet);
         placeSofaRow(world, chunkBox, centerX + 44, baseY + 1, centerZ + 22, 4, false, Direction.NORTH);
         setBlock(world, chunkBox, centerX + 46, baseY + 1, centerZ + 19, ModBlocks.CASINO_COFFEE_TABLE.getDefaultState());
         placeFireplace(world, chunkBox, centerX + 51, baseY + 1, centerZ + 25, Direction.WEST);
-        placeLootChest(world, chunkBox, new BlockPos(centerX + 50, baseY + 1, centerZ + 32), Direction.SOUTH, LootTables.WOODLAND_MANSION_CHEST, random);
 
         placeRug(world, chunkBox, centerX + 41, baseY + 1, centerZ - 29, centerX + 49, centerZ - 8, yellowCarpet, whiteCarpet);
         fillBox(world, chunkBox, centerX + 50, baseY + 1, centerZ - 26, centerX + 50, baseY + 5, centerZ - 14, Blocks.BOOKSHELF.getDefaultState());
         placeComputerDesk(world, chunkBox, centerX + 45, baseY + 1, centerZ - 24, Direction.SOUTH);
-        placeLootChest(world, chunkBox, new BlockPos(centerX + 41, baseY + 1, centerZ - 32), Direction.SOUTH, LootTables.END_CITY_TREASURE_CHEST, random);
 
         // 2.º Piso Suites: Yellow Oval Room (Sur), Lincoln Bedroom (Oeste), Queen's Bedroom (Este)
         int f2 = baseY + 9;
@@ -1698,14 +1687,12 @@ public class CasaBlancaPiece extends StructurePiece {
         placeDoubleBed(world, chunkBox, centerX - 47, f2, centerZ - 4, Direction.WEST, Blocks.RED_BED);
         placeDoubleBed(world, chunkBox, centerX - 47, f2, centerZ - 3, Direction.WEST, Blocks.RED_BED);
         placeFireplace(world, chunkBox, centerX - 51, f2, centerZ + 12, Direction.EAST);
-        placeLootChest(world, chunkBox, new BlockPos(centerX - 49, f2, centerZ - 26), Direction.EAST, LootTables.END_CITY_TREASURE_CHEST, random);
 
         // Suite Presidencial Este (2.º piso)
         placeRug(world, chunkBox, centerX + 41, f2, centerZ - 18, centerX + 49, centerZ + 18, blueCarpet, whiteCarpet);
         placeDoubleBed(world, chunkBox, centerX + 47, f2, centerZ - 4, Direction.EAST, Blocks.BLUE_BED);
         placeDoubleBed(world, chunkBox, centerX + 47, f2, centerZ - 3, Direction.EAST, Blocks.BLUE_BED);
         placeFireplace(world, chunkBox, centerX + 51, f2, centerZ + 12, Direction.WEST);
-        placeLootChest(world, chunkBox, new BlockPos(centerX + 49, f2, centerZ - 26), Direction.WEST, LootTables.BASTION_TREASURE_CHEST, random);
 
         // Iluminación abundante de pasillos laterales y suites (Planta Baja, 2.º Piso, balcón Sur y bajo alfombras)
         for (int side : new int[]{-1, 1}) {
@@ -1789,7 +1776,6 @@ public class CasaBlancaPiece extends StructurePiece {
         placeSofaRow(world, chunkBox, centerX - 78, baseY + 1, centerZ + 7, 3, true, Direction.WEST);
         setBlock(world, chunkBox, centerX - 82, baseY + 1, centerZ + 8, ModBlocks.CASINO_COFFEE_TABLE.getDefaultState());
         setBlock(world, chunkBox, centerX - 96, baseY + 1, centerZ + 16, ModBlocks.CASINO_PALM_POT.getDefaultState());
-        placeLootChest(world, chunkBox, new BlockPos(centerX - 72, baseY + 1, centerZ + 18), Direction.WEST, LootTables.END_CITY_TREASURE_CHEST, random);
         setBlock(world, chunkBox, centerX - 82, baseY + 7, centerZ + 16, lanternHang);
 
         // 2. SALA DEL GABINETE (dx = -105..-70, dz = -22..-2)
@@ -1800,7 +1786,6 @@ public class CasaBlancaPiece extends StructurePiece {
             setBlock(world, chunkBox, centerX + x, baseY + 1, centerZ - 8,
                     ModBlocks.CASINO_CHAIR.getDefaultState().with(HorizontalFacingBlock.FACING, Direction.NORTH));
         }
-        placeLootChest(world, chunkBox, new BlockPos(centerX - 105, baseY + 1, centerZ - 22), Direction.EAST, LootTables.WOODLAND_MANSION_CHEST, random);
         setBlock(world, chunkBox, centerX - 87, baseY + 7, centerZ - 12, lanternHang);
 
         // Escaleras al 2.º piso del Ala Oeste (Situation Room)
@@ -1821,11 +1806,9 @@ public class CasaBlancaPiece extends StructurePiece {
         fillBox(world, chunkBox, centerX - 92, f2 + 2, centerZ - 23, centerX - 88, f2 + 3, centerZ - 23, Blocks.LIME_CONCRETE.getDefaultState());
         fillBox(world, chunkBox, centerX - 84, f2 + 2, centerZ - 23, centerX - 80, f2 + 3, centerZ - 23, Blocks.GREEN_CONCRETE.getDefaultState());
         setBlock(world, chunkBox, centerX - 86, f2 + 2, centerZ - 23, gold);
-        // Consolas de mando y cofres de arsenal
+        // Consolas de mando
         fillBox(world, chunkBox, centerX - 94, f2, centerZ - 10, centerX - 80, f2, centerZ + 2, Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState());
         fillBox(world, chunkBox, centerX - 92, f2, centerZ - 8, centerX - 82, f2, centerZ, Blocks.CARTOGRAPHY_TABLE.getDefaultState());
-        placeLootChest(world, chunkBox, new BlockPos(centerX - 70, f2, centerZ - 21), Direction.WEST, LootTables.BASTION_TREASURE_CHEST, random);
-        placeLootChest(world, chunkBox, new BlockPos(centerX - 70, f2, centerZ + 21), Direction.WEST, LootTables.END_CITY_TREASURE_CHEST, random);
         // Iluminación completa del Ala Oeste (Planta Baja, Oficina Oval, Gabinete y Situation Room)
         for (int lx : new int[]{-98, -87, -76}) {
             for (int lz : new int[]{-16, -4, 10, 20}) {
@@ -1891,7 +1874,6 @@ public class CasaBlancaPiece extends StructurePiece {
         fillBox(world, chunkBox, centerX + 100, baseY + 1, centerZ - 21, centerX + 106, baseY + 1, centerZ - 17, quartz);
         setBlock(world, chunkBox, centerX + 102, baseY + 1, centerZ - 21, Blocks.SMOKER.getDefaultState().with(SmokerBlock.FACING, Direction.SOUTH));
         setBlock(world, chunkBox, centerX + 104, baseY + 1, centerZ - 21, Blocks.BARREL.getDefaultState().with(BarrelBlock.FACING, Direction.SOUTH));
-        placeLootChest(world, chunkBox, new BlockPos(centerX + 106, baseY + 1, centerZ - 10), Direction.WEST, LootTables.VILLAGE_SAVANNA_HOUSE_CHEST, random);
         setBlock(world, chunkBox, centerX + 87, baseY + 7, centerZ - 12, lanternHang);
 
         // Escaleras al 2.º piso del Ala Este
@@ -1909,14 +1891,12 @@ public class CasaBlancaPiece extends StructurePiece {
         placeRug(world, chunkBox, centerX + 70, f2, centerZ - 20, centerX + 104, centerZ + 20, redCarpet, yellowCarpet);
         fillBox(world, chunkBox, centerX + 72, f2, centerZ - 21, centerX + 100, f2 + 4, centerZ - 21, Blocks.BOOKSHELF.getDefaultState());
         fillBox(world, chunkBox, centerX + 72, f2, centerZ + 21, centerX + 100, f2 + 4, centerZ + 21, Blocks.BOOKSHELF.getDefaultState());
-        // Vitrinas doradas del museo con botín épico
+        // Vitrinas doradas del museo
         for (int vx : new int[]{78, 88, 98}) {
             setBlock(world, chunkBox, centerX + vx, f2, centerZ, chiseled);
             setBlock(world, chunkBox, centerX + vx, f2 + 1, centerZ, gold);
             setBlock(world, chunkBox, centerX + vx, f2 + 2, centerZ, Blocks.GLASS.getDefaultState());
         }
-        placeLootChest(world, chunkBox, new BlockPos(centerX + 70, f2, centerZ - 18), Direction.EAST, LootTables.WOODLAND_MANSION_CHEST, random);
-        placeLootChest(world, chunkBox, new BlockPos(centerX + 70, f2, centerZ + 18), Direction.EAST, LootTables.END_CITY_TREASURE_CHEST, random);
         // Iluminación completa del Ala Este (Teatro, Comedor de Estado y Biblioteca-Museo)
         for (int lx : new int[]{76, 87, 98}) {
             for (int lz : new int[]{-16, -4, 10, 18}) {
@@ -2253,22 +2233,6 @@ public class CasaBlancaPiece extends StructurePiece {
         BlockState upper = lower.with(DoorBlock.HALF, DoubleBlockHalf.UPPER);
         setBlock(world, chunkBox, x, y, z, lower);
         setBlock(world, chunkBox, x, y + 1, z, upper);
-    }
-
-    private static void placeLootChest(
-            StructureWorldAccess world,
-            BlockBox chunkBox,
-            BlockPos pos,
-            Direction facing,
-            RegistryKey<LootTable> lootTable,
-            Random random
-    ) {
-        if (chunkBox.contains(pos)) {
-            world.setBlockState(pos, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, facing), Block.NOTIFY_LISTENERS);
-            if (world.getBlockEntity(pos) instanceof LootableContainerBlockEntity chest) {
-                chest.setLootTable(lootTable, random.nextLong());
-            }
-        }
     }
 
     private static void setBlock(

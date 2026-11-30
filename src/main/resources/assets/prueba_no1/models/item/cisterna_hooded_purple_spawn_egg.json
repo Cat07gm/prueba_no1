@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "prueba_no1:item/cisterna_hooded_purple_spawn_egg"
-  }
-}

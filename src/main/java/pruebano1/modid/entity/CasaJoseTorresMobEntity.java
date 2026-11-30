@@ -130,6 +130,15 @@ public class CasaJoseTorresMobEntity extends HostileEntity implements GeoEntity 
         return this.member;
     }
 
+    private float getScaledSpecialDamage(float baseSpecialDamage) {
+        double baseAttr = this.member.attackDamage;
+        if (baseAttr <= 0.0D) {
+            return baseSpecialDamage;
+        }
+        double scale = this.getAttributeValue(EntityAttributes.ATTACK_DAMAGE) / baseAttr;
+        return (float) (baseSpecialDamage * scale);
+    }
+
     public static DefaultAttributeContainer.Builder createAttributes(Member member) {
         return HostileEntity.createHostileAttributes()
                 .add(EntityAttributes.MAX_HEALTH, member.maxHealth)
@@ -316,7 +325,7 @@ public class CasaJoseTorresMobEntity extends HostileEntity implements GeoEntity 
             );
             if (!victims.isEmpty()) {
                 LivingEntity victim = victims.get(0);
-                victim.damage(world, this.getDamageSources().mobAttack(this), 8.0F);
+                victim.damage(world, this.getDamageSources().mobAttack(this), getScaledSpecialDamage(8.0F));
                 victim.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 50, 0), this);
                 Vec3d kb = new Vec3d(this.waveDir.x, 0.0D, this.waveDir.z);
                 if (kb.lengthSquared() > 1.0E-4D) {
@@ -401,7 +410,11 @@ public class CasaJoseTorresMobEntity extends HostileEntity implements GeoEntity 
     }
 
     private void throwMango(ServerWorld world, LivingEntity target) {
-        MangoProjectileEntity mango = new MangoProjectileEntity(world, this, MangoProjectileEntity.DEFAULT_DAMAGE);
+        MangoProjectileEntity mango = new MangoProjectileEntity(
+                world,
+                this,
+                getScaledSpecialDamage(MangoProjectileEntity.DEFAULT_DAMAGE)
+        );
         double dx = target.getX() - this.getX();
         double dy = target.getBodyY(0.55D) - mango.getY();
         double dz = target.getZ() - this.getZ();
@@ -448,7 +461,7 @@ public class CasaJoseTorresMobEntity extends HostileEntity implements GeoEntity 
                 if (this.squaredDistanceTo(living) > 5.2D * 5.2D) {
                     continue;
                 }
-                living.damage(world, this.getDamageSources().mobAttack(this), 8.5F);
+                living.damage(world, this.getDamageSources().mobAttack(this), getScaledSpecialDamage(8.5F));
                 Vec3d away = living.getPos().subtract(this.getPos());
                 Vec3d horiz = new Vec3d(away.x, 0.0D, away.z);
                 if (horiz.lengthSquared() < 1.0E-4D) {
@@ -495,10 +508,10 @@ public class CasaJoseTorresMobEntity extends HostileEntity implements GeoEntity 
         super.dropLoot(world, damageSource, causedByPlayer);
         switch (this.member) {
             case GUSGRI -> {
-                if (this.random.nextFloat() < 0.18F) {
+                if (this.random.nextFloat() < 0.07F) {
                     this.dropStack(world, new ItemStack(ModItem.PODCAST_HEADPHONES));
                 }
-                if (this.random.nextFloat() < 0.18F) {
+                if (this.random.nextFloat() < 0.07F) {
                     this.dropStack(world, new ItemStack(ModBlocks.PODCAST_MICROPHONE));
                 }
                 if (this.random.nextFloat() < 0.32F) {
@@ -509,7 +522,7 @@ public class CasaJoseTorresMobEntity extends HostileEntity implements GeoEntity 
                 }
             }
             case TIA_KARI -> {
-                if (this.random.nextFloat() < 0.20F) {
+                if (this.random.nextFloat() < 0.08F) {
                     this.dropStack(world, new ItemStack(ModItem.MEXICO_GREEN_SHIRT));
                 }
                 if (this.random.nextFloat() < 0.35F) {
@@ -520,7 +533,7 @@ public class CasaJoseTorresMobEntity extends HostileEntity implements GeoEntity 
                 }
             }
             case CARLITA -> {
-                if (this.random.nextFloat() < 0.20F) {
+                if (this.random.nextFloat() < 0.08F) {
                     this.dropStack(world, new ItemStack(ModItem.MEXICO_WHITE_SHIRT));
                 }
                 if (this.random.nextFloat() < 0.55F) {
@@ -531,11 +544,14 @@ public class CasaJoseTorresMobEntity extends HostileEntity implements GeoEntity 
                 }
             }
             case GRUPO_FIRME -> {
-                if (this.random.nextFloat() < 0.20F) {
+                if (this.random.nextFloat() < 0.08F) {
                     this.dropStack(world, new ItemStack(ModItem.GRUPO_FIRME_HAT));
                 }
-                if (this.random.nextFloat() < 0.12F) {
+                if (this.random.nextFloat() < 0.05F) {
                     this.dropStack(world, new ItemStack(ModBlocks.PODCAST_MICROPHONE));
+                }
+                if (this.random.nextFloat() < 0.08F) {
+                    this.dropStack(world, new ItemStack(ModItem.KILO_DE_TORTILLAS, 1));
                 }
                 if (this.random.nextFloat() < 0.32F) {
                     this.dropStack(world, new ItemStack(ModItem.MANGO, 1 + this.random.nextInt(2)));

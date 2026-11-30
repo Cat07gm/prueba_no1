@@ -22,6 +22,7 @@ import net.minecraft.item.equipment.EquipmentAsset;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.TriState;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -250,6 +251,9 @@ public abstract class RefinedScarletArmorRendererMixin<S extends BipedEntityRend
     @Unique
     private S currentRenderState;
 
+    @Unique
+    private long currentRenderTimeMs;
+
     @Inject(
             method = "<init>(Lnet/minecraft/client/render/entity/feature/FeatureRendererContext;Lnet/minecraft/client/render/entity/model/BipedEntityModel;Lnet/minecraft/client/render/entity/model/BipedEntityModel;Lnet/minecraft/client/render/entity/model/BipedEntityModel;Lnet/minecraft/client/render/entity/model/BipedEntityModel;Lnet/minecraft/client/render/entity/equipment/EquipmentRenderer;)V",
             at = @At("RETURN")
@@ -292,6 +296,7 @@ public abstract class RefinedScarletArmorRendererMixin<S extends BipedEntityRend
     ) {
         this.currentRenderBaby = state.baby;
         this.currentRenderState = state;
+        this.currentRenderTimeMs = Util.getMeasuringTimeMs();
     }
 
     @Inject(
@@ -352,7 +357,7 @@ public abstract class RefinedScarletArmorRendererMixin<S extends BipedEntityRend
                     assetKey);
             RenderLayer glowLayer = resolveTierGlowLayer(tier, isLegs);
             if (glowLayer != null) {
-                long nowMs = System.currentTimeMillis();
+                long nowMs = this.currentRenderTimeMs;
                 if (tier == Tier3DArmorModel.Tier.ASTRALITA_CROMICA) {
                     float baseCycle = (nowMs % 2200L) / 2200.0F;
                     float slotOffset = switch (slot) {
@@ -628,7 +633,7 @@ public abstract class RefinedScarletArmorRendererMixin<S extends BipedEntityRend
         }
 
         boolean isLegs = slot == EquipmentSlot.LEGS;
-        float pulse = 0.86F + 0.14F * MathHelper.sin((System.currentTimeMillis() % 3200L) / 3200.0F * MathHelper.TAU);
+        float pulse = 0.86F + 0.14F * MathHelper.sin((this.currentRenderTimeMs % 3200L) / 3200.0F * MathHelper.TAU);
         int alpha = MathHelper.clamp(Math.round(pulse * 255.0F), 200, 255);
         int argb = (alpha << 24) | 0xFFFFFF;
 

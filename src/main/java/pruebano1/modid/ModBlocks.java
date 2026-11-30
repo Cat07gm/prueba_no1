@@ -18,6 +18,7 @@ import net.minecraft.util.Rarity;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.util.shape.VoxelShapes;
 import pruebano1.modid.block.AmloStatueBlock;
+import pruebano1.modid.block.AntiForceFieldBlock;
 import pruebano1.modid.block.AntiGlitchBlock;
 import pruebano1.modid.block.BroteCoralinoAstralBlock;
 import pruebano1.modid.block.BulboCromicoBlock;
@@ -38,8 +39,11 @@ import pruebano1.modid.block.DrafteaBlock;
 import pruebano1.modid.block.JefriMailboxBlock;
 import pruebano1.modid.block.PodcastCassetteBlock;
 import pruebano1.modid.block.PodcastMicrophoneBlock;
+import pruebano1.modid.block.PrimeMinisterCartographyTableBlock;
 import pruebano1.modid.block.RuletaTodoONadaBlock;
 import pruebano1.modid.block.SoccerBallBlock;
+import pruebano1.modid.block.VillageLightPoleBlock;
+import pruebano1.modid.block.VillageLightPoleTopBlock;
 import pruebano1.modid.block.WhiteHouseMailboxBlock;
 import pruebano1.modid.item.CosmeticBlockItem;
 
@@ -179,7 +183,6 @@ public class ModBlocks {
             .mapColor(MapColor.PURPLE)
             .strength(0.8f, 6.0f)
             .luminance(state -> 15)
-            .emissiveLighting(Blocks::always)
             .sounds(BlockSoundGroup.LANTERN));
 
     // LUZ DRAFTEA (Iluminación fija en el tono morado característico de las máquinas Draftea)
@@ -197,7 +200,6 @@ public class ModBlocks {
             .mapColor(MapColor.PURPLE)
             .strength(0.8f, 6.0f)
             .luminance(state -> 15)
-            .emissiveLighting(Blocks::always)
             .sounds(BlockSoundGroup.LANTERN));
 
     // SILLA NEGRA DE CASINO (Banquito giratorio acolchado para sentarse)
@@ -523,6 +525,19 @@ public class ModBlocks {
             .emissiveLighting(Blocks::always)
             .sounds(BlockSoundGroup.AMETHYST_BLOCK));
 
+    public static final RegistryKey<Block> ANTI_FORCE_FIELD_KEY = blockKey("anti_force_field");
+    public static final RegistryKey<Item> ANTI_FORCE_FIELD_ITEM_KEY = itemKey("anti_force_field");
+    public static final Block ANTI_FORCE_FIELD = new AntiForceFieldBlock(AbstractBlock.Settings.create()
+            .registryKey(ANTI_FORCE_FIELD_KEY)
+            .mapColor(MapColor.GOLD)
+            .strength(-1.0f, 3600000.0f)
+            .nonOpaque()
+            .noBlockBreakParticles()
+            .dropsNothing()
+            .luminance(AntiForceFieldBlock::luminanceForState)
+            .pistonBehavior(PistonBehavior.BLOCK)
+            .sounds(BlockSoundGroup.AMETHYST_BLOCK));
+
     public static final RegistryKey<Block> JADE_VOLCANICO_ORE_KEY = blockKey("jade_volcanico_ore");
     public static final RegistryKey<Item> JADE_VOLCANICO_ORE_ITEM_KEY = itemKey("jade_volcanico_ore");
     public static final Block JADE_VOLCANICO_ORE = new Block(AbstractBlock.Settings.create()
@@ -636,6 +651,36 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.DESTROY)
             .sounds(BlockSoundGroup.AMETHYST_CLUSTER));
 
+    // CIVILIZACIÓN ISRAELITA: MESA DE CARTOGRAFÍA DEL PRIMER MINISTRO Y POSTES DECORATIVOS DE ALDEA
+    public static final RegistryKey<Block> PRIME_MINISTER_CARTOGRAPHY_TABLE_KEY = blockKey("prime_minister_cartography_table");
+    public static final RegistryKey<Item> PRIME_MINISTER_CARTOGRAPHY_TABLE_ITEM_KEY = itemKey("prime_minister_cartography_table");
+    public static final Block PRIME_MINISTER_CARTOGRAPHY_TABLE = new PrimeMinisterCartographyTableBlock(AbstractBlock.Settings.create()
+            .registryKey(PRIME_MINISTER_CARTOGRAPHY_TABLE_KEY)
+            .mapColor(MapColor.OAK_TAN)
+            .strength(2.5f)
+            .sounds(BlockSoundGroup.WOOD));
+
+    public static final RegistryKey<Block> VILLAGE_LIGHT_POLE_KEY = blockKey("village_light_pole");
+    public static final RegistryKey<Item> VILLAGE_LIGHT_POLE_ITEM_KEY = itemKey("village_light_pole");
+    public static final Block VILLAGE_LIGHT_POLE = new VillageLightPoleBlock(AbstractBlock.Settings.create()
+            .registryKey(VILLAGE_LIGHT_POLE_KEY)
+            .mapColor(MapColor.SPRUCE_BROWN)
+            .strength(1.2f, 2.0f)
+            .dropsNothing()
+            .nonOpaque()
+            .sounds(BlockSoundGroup.WOOD));
+
+    public static final RegistryKey<Block> VILLAGE_LIGHT_POLE_TOP_KEY = blockKey("village_light_pole_top");
+    public static final RegistryKey<Item> VILLAGE_LIGHT_POLE_TOP_ITEM_KEY = itemKey("village_light_pole_top");
+    public static final Block VILLAGE_LIGHT_POLE_TOP = new VillageLightPoleTopBlock(AbstractBlock.Settings.create()
+            .registryKey(VILLAGE_LIGHT_POLE_TOP_KEY)
+            .mapColor(MapColor.IRON_GRAY)
+            .strength(1.2f, 2.0f)
+            .dropsNothing()
+            .nonOpaque()
+            .luminance(state -> 15)
+            .sounds(BlockSoundGroup.LANTERN));
+
     private static void registerAntiBlock(RegistryKey<Block> blockKey, RegistryKey<Item> itemKey, Block block) {
         Registry.register(Registries.BLOCK, blockKey, block);
         Registry.register(
@@ -721,6 +766,10 @@ public class ModBlocks {
         registerAntiBlock(ANTI_GLITCH_BLOCK_KEY, ANTI_GLITCH_BLOCK_ITEM_KEY, ANTI_GLITCH_BLOCK);
         registerAntiBlock(ANTI_ERROR_CORE_KEY, ANTI_ERROR_CORE_ITEM_KEY, ANTI_ERROR_CORE);
         registerAntiBlock(ANTI_CORRUPTED_VOID_KEY, ANTI_CORRUPTED_VOID_ITEM_KEY, ANTI_CORRUPTED_VOID);
+        registerAntiBlock(ANTI_FORCE_FIELD_KEY, ANTI_FORCE_FIELD_ITEM_KEY, ANTI_FORCE_FIELD);
+        registerBlock(PRIME_MINISTER_CARTOGRAPHY_TABLE_KEY, PRIME_MINISTER_CARTOGRAPHY_TABLE_ITEM_KEY, PRIME_MINISTER_CARTOGRAPHY_TABLE);
+        registerBlock(VILLAGE_LIGHT_POLE_KEY, VILLAGE_LIGHT_POLE_ITEM_KEY, VILLAGE_LIGHT_POLE);
+        registerBlock(VILLAGE_LIGHT_POLE_TOP_KEY, VILLAGE_LIGHT_POLE_TOP_ITEM_KEY, VILLAGE_LIGHT_POLE_TOP);
 
         //Inyectar al inventario del creativo ordenado por categoría
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(entries -> {
@@ -737,6 +786,9 @@ public class ModBlocks {
         });
 
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.FUNCTIONAL).register(entries -> {
+            entries.add(PRIME_MINISTER_CARTOGRAPHY_TABLE);
+            entries.add(VILLAGE_LIGHT_POLE);
+            entries.add(VILLAGE_LIGHT_POLE_TOP);
             entries.add(JEFRI_MAILBOX);
             entries.add(WHITE_HOUSE_MAILBOX);
             entries.add(PODCAST_CASSETTE);
@@ -773,6 +825,7 @@ public class ModBlocks {
             entries.add(ANTI_GLITCH_BLOCK);
             entries.add(ANTI_ERROR_CORE);
             entries.add(ANTI_CORRUPTED_VOID);
+            entries.add(ANTI_FORCE_FIELD);
         });
     }
 }

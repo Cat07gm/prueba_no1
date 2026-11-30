@@ -16,25 +16,60 @@ import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.entity.CharlieKirkEntity;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
+import software.bernie.geckolib.object.Color;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 /**
- * Renderizador de GeckoLib para Charlie Kirk (jefe de La Casa Blanca).
- * - Oculta el modelo y la sombra mientras espera en el podio o antes del segundo 47.8 de la cinemática.
- * - Dibuja el círculo giratorio de 8 armas 3D (rifles/escopetas y 4 bazookas en Fase 2) durante el Ataque Especial 1.
+ * Renderizador de GeckoLib para Charlie Kirk (jefe de La Casa Blanca y su clon Anti).
  */
 public class CharlieKirkRenderer extends GeoEntityRenderer<CharlieKirkEntity> {
 
+    private static final Identifier NORMAL_TEXTURE = Identifier.of(Prueba_no1.MOD_ID, "textures/entity/charlie_kirk.png");
+    private static final Identifier ANTI_TEXTURE = Identifier.of(Prueba_no1.MOD_ID, "textures/entity/charlie_kirk_anti.png");
     private static final Identifier WHITE_TEXTURE = Identifier.of(
             Prueba_no1.MOD_ID,
             "textures/entity/guard_projectile_white.png"
     );
     private static final RenderLayer WHITE_CUTOUT_LAYER = RenderLayer.getEntityCutoutNoCull(WHITE_TEXTURE);
     private static final int[] RIFLE_BURST_TICKS = {22, 32, 42, 52};
+    private boolean renderingAntiOverlay = false;
 
     public CharlieKirkRenderer(EntityRendererFactory.Context renderManager) {
         super(renderManager, new DefaultedEntityGeoModel<>(Identifier.of(Prueba_no1.MOD_ID, "charlie_kirk")));
         this.shadowRadius = 0.6F;
+    }
+
+    @Override
+    public Identifier getTextureLocation(CharlieKirkEntity animatable) {
+        if (this.renderingAntiOverlay) {
+            return AntiCloneGlitchRenderHelper.GLITCH_OVERLAY_TEXTURE;
+        }
+        return animatable.isAntiClone() ? ANTI_TEXTURE : NORMAL_TEXTURE;
+    }
+
+    @Override
+    public Color getRenderColor(CharlieKirkEntity animatable, float partialTick, int packedLight) {
+        Color base = super.getRenderColor(animatable, partialTick, packedLight);
+        return animatable.isAntiClone() ? AntiCloneGlitchRenderHelper.applyAntiCloneTint(animatable, partialTick, base) : base;
+    }
+
+    @Override
+    public void preRender(
+            MatrixStack poseStack,
+            CharlieKirkEntity animatable,
+            BakedGeoModel model,
+            @Nullable VertexConsumerProvider bufferSource,
+            @Nullable VertexConsumer buffer,
+            boolean isReRender,
+            float partialTick,
+            int packedLight,
+            int packedOverlay,
+            int renderColor
+    ) {
+        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, renderColor);
+        if (animatable.isAntiClone()) {
+            AntiCloneGlitchRenderHelper.applyPreRenderJitter(poseStack, animatable, partialTick);
+        }
     }
 
     @Override
@@ -62,6 +97,24 @@ public class CharlieKirkRenderer extends GeoEntityRenderer<CharlieKirkEntity> {
             int renderColor
     ) {
         super.renderFinal(poseStack, animatable, model, bufferSource, buffer, partialTick, packedLight, packedOverlay, renderColor);
+
+        if (!this.renderingAntiOverlay && animatable.isAntiClone() && animatable.isAlive() && animatable.deathTime == 0) {
+            this.renderingAntiOverlay = true;
+            try {
+                this.reRender(
+                        model, poseStack, bufferSource, animatable,
+                        AntiCloneGlitchRenderHelper.OVERLAY_LAYER,
+                        bufferSource.getBuffer(AntiCloneGlitchRenderHelper.OVERLAY_LAYER),
+                        partialTick, LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV,
+                        AntiCloneGlitchRenderHelper.computeOverlayColor(animatable, partialTick)
+                );
+            } finally {
+                this.renderingAntiOverlay = false;
+            }
+        }
+        if (this.renderingAntiOverlay) {
+            return;
+        }
 
         if (!animatable.isWeaponCircleActive()) {
             return;

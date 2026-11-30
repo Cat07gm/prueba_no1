@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "prueba_no1:anti_lon_terry_dungeon",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 220,
+    "separation": 90,
+    "salt": 847291635
+  }
+}

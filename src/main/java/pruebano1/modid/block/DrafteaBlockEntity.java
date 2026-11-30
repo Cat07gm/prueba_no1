@@ -4,6 +4,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
@@ -25,6 +26,8 @@ public class DrafteaBlockEntity extends BlockEntity {
     public static final int REELS = 3;
 
     private final Item[] reels = {Items.AIR, Items.AIR, Items.AIR};
+    private final ItemStack[] reelStacks = {ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY};
+    private boolean hasAnyReel = false;
     /** Índice en DrafteaRewards.REWARDS del premio que va a salir, o -1 si no está girando. */
     private int pendingReward = -1;
 
@@ -36,8 +39,26 @@ public class DrafteaBlockEntity extends BlockEntity {
         return reels[index];
     }
 
+    public ItemStack getReelStack(int index) {
+        return reelStacks[index];
+    }
+
     public void setReel(int index, Item item) {
         reels[index] = item;
+        reelStacks[index] = (item == null || item == Items.AIR) ? ItemStack.EMPTY : new ItemStack(item);
+        updateHasAnyReel();
+    }
+
+    public boolean hasAnyReelItem() {
+        return hasAnyReel;
+    }
+
+    public boolean isSpinning() {
+        return pendingReward != -1;
+    }
+
+    private void updateHasAnyReel() {
+        hasAnyReel = !reelStacks[0].isEmpty() || !reelStacks[1].isEmpty() || !reelStacks[2].isEmpty();
     }
 
     public int getPendingReward() {
@@ -71,8 +92,11 @@ public class DrafteaBlockEntity extends BlockEntity {
         super.readNbt(nbt, registries);
         for (int i = 0; i < REELS; i++) {
             Identifier id = Identifier.tryParse(nbt.getString("Reel" + i));
-            reels[i] = id != null ? Registries.ITEM.get(id) : Items.AIR;
+            Item item = id != null ? Registries.ITEM.get(id) : Items.AIR;
+            reels[i] = item;
+            reelStacks[i] = (item == null || item == Items.AIR) ? ItemStack.EMPTY : new ItemStack(item);
         }
+        updateHasAnyReel();
         pendingReward = nbt.contains("PendingReward") ? nbt.getInt("PendingReward") : -1;
     }
 

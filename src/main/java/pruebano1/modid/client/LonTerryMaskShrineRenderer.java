@@ -1,6 +1,7 @@
 package pruebano1.modid.client;
 
 import net.minecraft.client.model.ModelPart;
+import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
@@ -26,6 +27,8 @@ public class LonTerryMaskShrineRenderer extends EntityRenderer<LonTerryMaskShrin
             "textures/entity/equipment/humanoid/lon_terry_mask.png"
     );
 
+    private static final double MAX_RENDER_DIST_SQ = 42.0D * 42.0D;
+
     private final ModelPart maskHead;
 
     public LonTerryMaskShrineRenderer(EntityRendererFactory.Context context) {
@@ -34,6 +37,14 @@ public class LonTerryMaskShrineRenderer extends EntityRenderer<LonTerryMaskShrin
         this.maskHead = JoseTorresCosmeticArmorModel.getLonTerryMaskTexturedModelData(false)
                 .createModel()
                 .getChild("head");
+    }
+
+    @Override
+    public boolean shouldRender(LonTerryMaskShrineEntity entity, Frustum frustum, double x, double y, double z) {
+        if (entity.squaredDistanceTo(x, y, z) > MAX_RENDER_DIST_SQ) {
+            return false;
+        }
+        return super.shouldRender(entity, frustum, x, y, z);
     }
 
     @Override
@@ -55,9 +66,9 @@ public class LonTerryMaskShrineRenderer extends EntityRenderer<LonTerryMaskShrin
         float sway = MathHelper.sin(state.animTime * 0.035F) * 10.0F;
 
         matrices.push();
-        matrices.translate(0.0F, 0.12F + bob, 0.0F);
+        matrices.translate(0.0F, 0.16F + bob, 0.0F);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - state.baseYaw + sway));
-        // En los modelos bípedos la parte superior de head tiene Y negativo (-10.1..-3.1),
+        // En los modelos bípedos la parte superior de head tiene Y negativo (-8.0..0.0),
         // así que invertir Y y Z posiciona la máscara erguida a la altura de la hitbox.
         matrices.scale(-1.45F, -1.45F, 1.45F);
 

@@ -246,6 +246,20 @@ public class ModSounds {
             SoundEvent.of(ANTI_GLITCH_IMPACT_ID)
     );
 
+    public static final Identifier ANTI_LON_TERRY_GLITCH_ID = Identifier.of(Prueba_no1.MOD_ID, "anti_lon_terry_glitch");
+    public static final SoundEvent ANTI_LON_TERRY_GLITCH = Registry.register(
+            Registries.SOUND_EVENT,
+            ANTI_LON_TERRY_GLITCH_ID,
+            SoundEvent.of(ANTI_LON_TERRY_GLITCH_ID)
+    );
+
+    public static final Identifier ANTI_HAND_CRUNCH_ID = Identifier.of(Prueba_no1.MOD_ID, "anti_hand_crunch");
+    public static final SoundEvent ANTI_HAND_CRUNCH = Registry.register(
+            Registries.SOUND_EVENT,
+            ANTI_HAND_CRUNCH_ID,
+            SoundEvent.of(ANTI_HAND_CRUNCH_ID)
+    );
+
     public static final Identifier AMLO_AY_MIS_CACAHUATES_ID = Identifier.of(Prueba_no1.MOD_ID, "amlo_ay_mis_cacahuates");
     public static final SoundEvent AMLO_AY_MIS_CACAHUATES = Registry.register(
             Registries.SOUND_EVENT,

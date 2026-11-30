@@ -138,6 +138,9 @@ public abstract class TotemUseMixin extends Entity {
         // Ajustar corazones exactos de absorción según el tótem personalizado
         if (totemStack.isOf(ModItem.ISRATOTEM)) {
             this.setAbsorptionAmount(10.0F);
+        } else if (totemStack.isOf(ModItem.CUACKTOTEM)) {
+            this.setHealth(Math.max(6.0F, ((LivingEntity) (Object) this).getHealth()));
+            this.setAbsorptionAmount(16.0F);
         } else if (totemStack.isOf(ModItem.LONTOTEM)) {
             this.setHealth(Math.max(10.0F, ((LivingEntity) (Object) this).getMaxHealth() * 0.5F));
             this.setAbsorptionAmount(24.0F);
@@ -157,6 +160,9 @@ public abstract class TotemUseMixin extends Entity {
             } else if (totemStack.isOf(ModItem.ISRATOTEM)) {
                 description = playerName + " valió cola y consumió " + totemName + " hermano...";
                 color = Formatting.AQUA;
+            } else if (totemStack.isOf(ModItem.CUACKTOTEM)) {
+                description = playerName + " hizo cuack y consumió " + totemName + " pa...";
+                color = Formatting.YELLOW;
             } else if (totemStack.isOf(ModItem.LONTOTEM)) {
                 description = playerName + " valió cagad* y consumió " + totemName + " realmente...";
                 color = Formatting.LIGHT_PURPLE;

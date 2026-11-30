@@ -27,7 +27,12 @@
 		"ShapedRecipeBackpackUpgradeMixin",
 		"LightningFulguriteMixin",
 		"ProgressionArmorLivingMixin",
-		"DimensionalCreeperSpawnMixin"
+		"DimensionalCreeperSpawnMixin",
+		"VillagerIsraelitaMixin",
+		"SinglePoolElementMixin",
+		"VillageWaystoneGuaranteeMixin",
+		"EvokerNazitotemMixin",
+		"WoodlandMansionPieceMixin"
 	],
 	"client": [
 		"ScartyElytraRendererMixin",
@@ -55,7 +60,10 @@
 		"PlayerConsumeHeldItemMixin",
 		"HeldItemConsumeAnimationMixin",
 		"SoundManagerProceduralMixin",
-		"SoundLoaderProceduralMixin"
+		"SoundLoaderProceduralMixin",
+		"BossBarHudMixin",
+		"Top1TooltipBackgroundMixin",
+		"Top1HeadRenderSuppressMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -1,0 +1,34 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "wood": "prueba_no1:block/village_light_pole",
+    "metal": "prueba_no1:block/village_light_pole_metal",
+    "particle": "prueba_no1:block/village_light_pole"
+  },
+  "elements": [
+    {
+      "from": [6, 0, 6],
+      "to": [10, 16, 10],
+      "faces": {
+        "down":  { "texture": "#wood", "cullface": "down" },
+        "up":    { "texture": "#wood", "cullface": "up" },
+        "north": { "uv": [0, 0, 4, 16], "texture": "#wood" },
+        "south": { "uv": [4, 0, 8, 16], "texture": "#wood" },
+        "west":  { "uv": [8, 0, 12, 16], "texture": "#wood" },
+        "east":  { "uv": [12, 0, 16, 16], "texture": "#wood" }
+      }
+    },
+    {
+      "from": [5.5, 2, 5.5],
+      "to": [10.5, 3.5, 10.5],
+      "faces": {
+        "down":  { "uv": [0, 0, 6, 6], "texture": "#metal" },
+        "up":    { "uv": [0, 0, 6, 6], "texture": "#metal" },
+        "north": { "uv": [0, 6, 6, 8], "texture": "#metal" },
+        "south": { "uv": [0, 6, 6, 8], "texture": "#metal" },
+        "west":  { "uv": [0, 6, 6, 8], "texture": "#metal" },
+        "east":  { "uv": [0, 6, 6, 8], "texture": "#metal" }
+      }
+    }
+  ]
+}

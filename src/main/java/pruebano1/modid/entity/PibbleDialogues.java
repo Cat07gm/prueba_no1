@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * Catálogo central de conversaciones de Pibble.
- * Estructura modular para reemplazar o ampliar las líneas manteniendo el desbloqueo de misiones.
+ * Mantiene el tono natural del grupo, sin spoilers de etapas bloqueadas.
  */
 public final class PibbleDialogues {
 
@@ -17,7 +17,7 @@ public final class PibbleDialogues {
     public static final String ID_GUIDE = "guide";
     public static final String ID_ALLY = "ally";
 
-    public static final int DEFAULT_TICKS_PER_LINE = 75;
+    public static final int DEFAULT_TICKS_PER_LINE = 140;
 
     public record DialogueOption(String id, String buttonLabel) {
     }
@@ -61,10 +61,10 @@ public final class PibbleDialogues {
                 ID_INTRO,
                 "",
                 List.of(
-                        "Que onda, al fin caen por aquí, Los MoMos. Soy Pibble, y por el momento el único aliado que no les quiere meter un plomazo.",
-                        "Aquí en la azotea del Lobby están a salvo. Si arman una Lupa pueden analizar bloques, objetos o enemigos raros antes de que aparezcan en el libro.",
-                        "Ya les abrí el expediente de la Etapa I en su Enciclopedia: el primer frente está en Isla Penstein tras Jefri Penstein.",
-                        "Cuando quieran compañía me hacen clic derecho y le dan a Sígueme, que flotando les aguanto el paso adonde vayan."
+                        "Que onda chavales, al fin llegaron. Soy Pibble y por ahora soy de los pocos de este lado que no les van a soltar un tiro en cuanto los vean.",
+                        "Últimamente el mundo anda bien raro con eso que llaman Efecto Terry. Se está glitcheando todo por partes y aparecen estructuras donde antes no había nada. Alchile yo no le sé mucho a por qué pasa, nomás se nota que cada vez está peor.",
+                        "Por lo pronto ya les marqué el primer expediente en su Enciclopedia. Si arman una Lupa pueden escanear cosas con la tecla G, y con la tecla J ven qué toca hacer en la historia.",
+                        "Antes de lanzarse a lo loco, platiquen primero con Valii Uwu aquí al lado para que les eche la mano cuando salgan a explorar."
                 ),
                 DEFAULT_TICKS_PER_LINE,
                 firstStage
@@ -78,9 +78,9 @@ public final class PibbleDialogues {
                     ID_GUIDE,
                     "",
                     List.of(
-                            "Tu primera misión es bajar a Jefri Penstein en Isla Penstein. Consigue su mapa con un Israelita y arma buen equipo de Escarlata.",
-                            "En la isla también te esperan Pi Didi dentro de la mansión y los escoltas Yostin Biber, Vitor Jugo, Fer Ovilla y Valentina Prieta.",
-                            "Llévate una Orden de arresto para dejarla en el buzón frente a la mansión y échate una vuelta por el casino Draftea Tony Diaz si quieres cambiar Tony Coins."
+                            "Primero hablen con los de la azotea y luego pasen con Guardia Tony en Draftea antes de lanzarse.",
+                            "Cuando vayan por Isla Penstein, consigan el mapa con Netanyahu en una aldea israelita y ármense equipo de Escarlata.",
+                            "En esa isla anda Pi Didi adentro de la mansión y varios Niños cuidando el patio. Junten la Orden de arresto para sacar a Jefri Penstein."
                     ),
                     DEFAULT_TICKS_PER_LINE,
                     DungeonStage.ISLA_PENSTEIN
@@ -91,9 +91,9 @@ public final class PibbleDialogues {
                     ID_GUIDE,
                     "",
                     List.of(
-                            "Ya tumbaste Isla Penstein. Tu siguiente objetivo es José Torres, que se transforma en Jhoseph towers en su mansión de tierra firme.",
-                            "No sueltes el Acordeon de José Torres; úsalo sobre el Cassete de Podcast junto a la piscina del patio trasero.",
-                            "Cuidado con sus ráfagas congelantes y la bola de hielo gigante cuando entre a la segunda mitad de la pelea."
+                            "Ya tumbaste Isla Penstein. El que sigue es José Torres en su mansión; el mapa lo vende Netanyahu en las aldeas israelitas.",
+                            "Lleven el Acordeon de José Torres al Cassete de Podcast junto a la alberca del patio.",
+                            "Pónganse trucha con el frío de su segunda forma y arménse equipo de calor."
                     ),
                     DEFAULT_TICKS_PER_LINE,
                     DungeonStage.CASA_JOSE_TORRES
@@ -104,9 +104,9 @@ public final class PibbleDialogues {
                     ID_GUIDE,
                     "",
                     List.of(
-                            "El siguiente blanco está en La Casa Blanca: tienes que derrotar a Charlie Kirk en el Salón Principal de Conferencias.",
-                            "Sus jardines están llenos de guardias del Servicio Secreto armados con pistola, rifle y bazooka; lleva el Permiso para portar armas al buzón Sur.",
-                            "Y no te confíes a mitad del combate, porque al entrar en Fase 2 Charlie Kirk invoca a Donald Trump para atacarte en pareja."
+                            "Ahora toca La Casa Blanca contra Charlie Kirk. Netanyahu tiene el mapa en las aldeas israelitas.",
+                            "Afuera hay guardias con rifle y bazooka; metan el Permiso para portar armas en el buzón Sur para entrar al salón.",
+                            "Y trucha porque a mitad de pelea Charlie mete a Donald Trump también."
                     ),
                     DEFAULT_TICKS_PER_LINE,
                     DungeonStage.CASA_BLANCA
@@ -117,8 +117,8 @@ public final class PibbleDialogues {
                     ID_GUIDE,
                     "",
                     List.of(
-                            "El siguiente frente pesado es El Palacio Nacional en la Plaza de la Constitución.",
-                            "Coloca la Cabecita de algodón que suelta Charlie Kirk en la Estatua de AMLO del Zócalo para conseguir la INE, y regístrala en la Casilla Electoral interior para enfrentar a Claudia Sheinbaum."
+                            "El siguiente tiro pesado es El Palacio Nacional. El mapa lo tiene Netanyahu en las aldeas israelitas.",
+                            "Pongan la Cabecita de algodón en la Estatua de AMLO del Zócalo para sacar la INE, y úsenla en la Casilla Electoral contra Claudia Sheinbaum."
                     ),
                     DEFAULT_TICKS_PER_LINE,
                     DungeonStage.PALACIO_NACIONAL
@@ -129,8 +129,8 @@ public final class PibbleDialogues {
                     ID_GUIDE,
                     "",
                     List.of(
-                            "Después de El Palacio Nacional toca La Cisterna, escondida en un bosque con niebla.",
-                            "Coloca en la cancha el balón que soltó Claudia para enfrentar a La Niña Futbolista, abre la compuerta azul, baja entre las Buscadoras y despierta a Debani con la Ubicación de Debani."
+                            "Ya nomás falta La Cisterna en el Overworld; compren el mapa con Netanyahu en una aldea israelita.",
+                            "Pongan el balón que soltó Claudia en la cancha, abran la compuerta azul y bajen con respiración acuática tras Debani."
                     ),
                     DEFAULT_TICKS_PER_LINE,
                     DungeonStage.CISTERNA
@@ -141,9 +141,9 @@ public final class PibbleDialogues {
                     ID_GUIDE,
                     "",
                     List.of(
-                            "Las cinco dungeons anteriores ya quedaron superadas, pero la realidad empezó a glichearse cada múltiplo de 10 días.",
-                            "Cuando llegue el Día 10, 20, 30... verás avanzar desde el Spawn una onda expansiva de Anti-Lon Terry que corrompe todo brevemente sin destruir nada.",
-                            "La última etapa de tu Enciclopedia ya muestra los tres bloques decorativos de Anti-Lon Terry mientras preparamos el cierre definitivo."
+                            "Las cinco zonas del Overworld ya cayeron. Lo último está en las islas del End: Zona Anti.",
+                            "Netanyahu vende el mapa en las aldeas israelitas, y si ocupan cruzar bien los cubos ármense las Alas Scarty antes de ir.",
+                            "Allá arriba Anti Lon Terry los encierra con campo de fuerza y manda clones Anti con descansos de 8 minutos. Presionen J para seguir el orden exacto."
                     ),
                     DEFAULT_TICKS_PER_LINE,
                     DungeonStage.ANTI_LON_TERRY
@@ -153,8 +153,8 @@ public final class PibbleDialogues {
                 ID_GUIDE,
                 "",
                 List.of(
-                        "Ya tumbaron todas las dungeons disponibles por ahora. Por fin se respira algo de paz por aquí.",
-                        "Si quieres repasar fichas o estadísticas desbloqueadas, abre el libro con la tecla G o pásate al casino un rato."
+                        "Ya limpiaron todas las zonas y quedaron como TOP 1 de Reynosa Tamaulipas. Ya tocaba un descanso we.",
+                        "Con la tecla G abren la Enciclopedia y con J pueden revisar el resumen de la historia cuando quieran."
                 ),
                 DEFAULT_TICKS_PER_LINE,
                 null
@@ -166,9 +166,9 @@ public final class PibbleDialogues {
                 ID_ALLY,
                 "",
                 List.of(
-                        "Si me pides que te siga voy flotando junto a tu hombro; aunque uses un Waystone o te alejes mucho, alcanzo tu paso sin problema.",
-                        "También puedes dejarme esperando donde quieras o mandarme de vuelta a la azotea del Lobby cuando prefieras andar solo.",
-                        "Y no olvides que con la tecla G abres la Enciclopedia para revisar siluetas, pistas y progresión."
+                        "Si me piden que los siga voy flotando junto a su hombro; aunque usen un Waystone alcanzo el paso sin problema.",
+                        "También me pueden dejar esperando donde sea o regresarme a la azotea del Lobby.",
+                        "Acuérdense de revisar la Enciclopedia con la tecla G y el objetivo principal con la tecla J."
                 ),
                 DEFAULT_TICKS_PER_LINE,
                 null

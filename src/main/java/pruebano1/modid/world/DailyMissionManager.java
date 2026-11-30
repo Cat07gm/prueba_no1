@@ -819,6 +819,9 @@ public final class DailyMissionManager {
         if (random.nextFloat() < 0.05F) {
             rewards.add(new ItemStack(ModItem.LONTOTEM));
         }
+        if (random.nextFloat() < 0.055F) {
+            rewards.add(new ItemStack(ModItem.CUACKTOTEM));
+        }
         if (random.nextFloat() < 0.06F) {
             rewards.add(new ItemStack(ModItem.ISRATOTEM));
         }

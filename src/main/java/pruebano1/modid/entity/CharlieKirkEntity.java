@@ -51,7 +51,12 @@ import pruebano1.modid.ModItem;
 import pruebano1.modid.ModParticles;
 import pruebano1.modid.ModSounds;
 import pruebano1.modid.network.CharlieEpsteinPopupPayload;
+import pruebano1.modid.item.Top1SpecialItemHelper;
+import pruebano1.modid.world.AntiLonTerryDungeonManager;
 import pruebano1.modid.world.CasaBlancaStructure;
+import pruebano1.modid.world.StoryNpcManager;
+import pruebano1.modid.world.StoryProgressionState;
+import pruebano1.modid.world.StoryProgressionState.StoryStep;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -97,8 +102,9 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
     private static final int[] WEAPON_CIRCLE_BURST_TICKS = {22, 32, 42, 52};
 
     public static final int TELEKINESIS_DURATION_TICKS = 60;       // 3.0 segundos
-    private static final int PHASE1_ATTACK_COOLDOWN_TICKS = 75;    // 3.75 segundos entre ataques en Fase 1
-    private static final int PHASE2_ATTACK_COOLDOWN_TICKS = PHASE1_ATTACK_COOLDOWN_TICKS * 2; // Doble cooldown junto a Donald Trump
+    private static final int PHASE1_ATTACK_COOLDOWN_TICKS = 135;   // 6.75 segundos entre ataques en Fase 1
+    private static final int PHASE2_ATTACK_COOLDOWN_TICKS = 220;   // 11.0 segundos junto a Donald Trump
+    private static final int EPSTEIN_COOLDOWN_TICKS = 480;         // Cooldown largo para permitir ventana clara de daño
     private static final float CIRCLE_BULLET_DAMAGE = 8.0F;        // 4 corazones por bala
     private static final float CIRCLE_ROCKET_DIRECT_DAMAGE = 16.0F;// 8 corazones por impacto de bazooka
     private static final float CIRCLE_ROCKET_SPLASH_DAMAGE = 14.0F;// 7 corazones máx. en área (sin romper bloques)
@@ -115,6 +121,8 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
 
     private static final DustParticleEffect PRESIDENTIAL_BLUE_DUST = new DustParticleEffect(0x2563EB, 1.35F);
     private static final DustParticleEffect TELEKINESIS_PURPLE_DUST = new DustParticleEffect(0xA855F7, 1.25F);
+    private static final DustParticleEffect ANTI_CYAN_DUST = new DustParticleEffect(0x00F5FF, 1.35F);
+    private static final DustParticleEffect ANTI_PURPLE_DUST = new DustParticleEffect(0x9D1EFF, 1.35F);
     private static final String CINEMATIC_FROZEN_TAG = "charlie_kirk_cinematic_frozen";
 
     private static final TrackedData<Boolean> WAITING_FOR_PLAYER = DataTracker.registerData(
@@ -150,6 +158,9 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
     private static final TrackedData<Integer> TELEKINESIS_TARGET_ID = DataTracker.registerData(
             CharlieKirkEntity.class, TrackedDataHandlerRegistry.INTEGER
     );
+    private static final TrackedData<Boolean> ANTI_CLONE = DataTracker.registerData(
+            CharlieKirkEntity.class, TrackedDataHandlerRegistry.BOOLEAN
+    );
 
     private record SavedPlayerPose(double x, double y, double z, float yaw, float pitch) {}
 
@@ -166,7 +177,8 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
     private double waitingAnchorX = 0.0D;
     private double waitingAnchorZ = 0.0D;
     private int deathCinematicTicks = 0;
-    private int specialAttackCooldown = 35;
+    private int specialAttackCooldown = 65;
+    private int epsteinAttackCooldown = 220;
     private int lastSpecialAttackType = SPECIAL_TELEKINESIS_EPSTEIN;
     @Nullable
     private UUID telekinesisTargetUuid = null;
@@ -196,6 +208,27 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
         builder.add(SPECIAL_ATTACK_TICKS, 0);
         builder.add(WEAPON_CIRCLE_ANGLE, 0.0F);
         builder.add(TELEKINESIS_TARGET_ID, -1);
+        builder.add(ANTI_CLONE, false);
+    }
+
+    public boolean isAntiClone() {
+        return this.dataTracker.get(ANTI_CLONE);
+    }
+
+    public void setAntiClone(boolean antiClone) {
+        this.dataTracker.set(ANTI_CLONE, antiClone);
+        if (antiClone) {
+            this.spawnInitialized = true;
+            this.waitingAnchorX = this.getX();
+            this.anchorGroundY = this.getY();
+            this.waitingAnchorZ = this.getZ();
+            this.dataTracker.set(WAITING_FOR_PLAYER, false);
+            this.dataTracker.set(IN_COMBAT, true);
+            this.bossBar.setVisible(true);
+            this.bossBar.setColor(BossBar.Color.PURPLE);
+            this.bossBar.setName(Text.literal("Anti Charlie Kirk").formatted(Formatting.DARK_PURPLE));
+            this.experiencePoints = 0;
+        }
     }
 
     public int getActiveSpecialAttack() {
@@ -267,7 +300,8 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
      * Se mantiene apagada mientras espera en el podio y se detiene al morir.
      */
     public boolean shouldPlayBossMusic() {
-        return this.isAlive()
+        return !this.isAntiClone()
+                && this.isAlive()
                 && !this.isWaitingForPlayer()
                 && !this.isDyingCinematic()
                 && (this.isInSpawnCinematic() || this.dataTracker.get(IN_COMBAT));
@@ -394,7 +428,21 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
 
         if (!this.spawnInitialized) {
             double groundY = findInteriorFloorY(world, this.getBlockPos());
-            startSpawnCinematic(world, this.getX(), groundY, this.getZ());
+            if (this.isAntiClone()) {
+                this.spawnInitialized = true;
+                this.waitingAnchorX = this.getX();
+                this.anchorGroundY = groundY;
+                this.waitingAnchorZ = this.getZ();
+                this.dataTracker.set(WAITING_FOR_PLAYER, false);
+                this.dataTracker.set(IN_COMBAT, true);
+                this.setNoGravity(true);
+            } else {
+                startSpawnCinematic(world, this.getX(), groundY, this.getZ());
+            }
+        }
+        if (this.isAntiClone() && this.age % 8 == 0) {
+            world.spawnParticles(ANTI_CYAN_DUST, this.getX(), this.getBodyY(0.6D), this.getZ(), 2, 0.4D, 0.55D, 0.4D, 0.01D);
+            world.spawnParticles(ANTI_PURPLE_DUST, this.getX(), this.getBodyY(0.6D), this.getZ(), 2, 0.4D, 0.55D, 0.4D, 0.01D);
         }
 
         // 1. MODO ESPERA DENTRO DE LA CASA BLANCA HASTA QUE CUALQUIER JUGADOR ENTRE AL EDIFICIO
@@ -543,16 +591,6 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
                     SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.HOSTILE, 1.6F, 1.05F
             );
 
-            for (ServerPlayerEntity player : collectParticipatingPlayers(world)) {
-                player.networkHandler.sendPacket(new TitleFadeS2CPacket(8, 55, 12));
-                player.networkHandler.sendPacket(new TitleS2CPacket(
-                        Text.literal("Charlie Kirk").formatted(Formatting.BLUE)
-                ));
-                player.networkHandler.sendPacket(new SubtitleS2CPacket(
-                        Text.literal("Salón Principal de Conferencias").formatted(Formatting.WHITE)
-                ));
-            }
-
             PlayerEntity nearest = world.getClosestPlayer(this, 64.0D);
             if (nearest != null && !nearest.isCreative() && !nearest.isSpectator()) {
                 this.setTarget(nearest);
@@ -576,6 +614,9 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
     private void tickCombatSpecialAttacks(ServerWorld world, LivingEntity target) {
         int active = this.getActiveSpecialAttack();
         if (active == SPECIAL_NONE) {
+            if (this.epsteinAttackCooldown > 0) {
+                this.epsteinAttackCooldown--;
+            }
             if (this.specialAttackCooldown > 0) {
                 this.specialAttackCooldown--;
                 return;
@@ -597,14 +638,15 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
     }
 
     private int getCurrentAttackCooldownTicks() {
-        return this.isPhase2() ? PHASE2_ATTACK_COOLDOWN_TICKS : PHASE1_ATTACK_COOLDOWN_TICKS;
+        int base = this.isPhase2() ? PHASE2_ATTACK_COOLDOWN_TICKS : PHASE1_ATTACK_COOLDOWN_TICKS;
+        return this.isAntiClone() ? base + 25 : base;
     }
 
     private int chooseNextSpecialAttack(ServerWorld world) {
         List<ServerPlayerEntity> candidates = collectTelekinesisCandidates(world);
         boolean hasTelekinesisTarget = !candidates.isEmpty();
 
-        if (this.lastSpecialAttackType == SPECIAL_WEAPON_CIRCLE && hasTelekinesisTarget) {
+        if (this.lastSpecialAttackType == SPECIAL_WEAPON_CIRCLE && hasTelekinesisTarget && this.epsteinAttackCooldown <= 0) {
             return SPECIAL_TELEKINESIS_EPSTEIN;
         }
         return SPECIAL_WEAPON_CIRCLE;
@@ -813,6 +855,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
         completeTelekinesisEpsteinEffect(world, victim);
         endSpecialAttack();
         this.specialAttackCooldown = getCurrentAttackCooldownTicks();
+        this.epsteinAttackCooldown = this.isAntiClone() ? 560 : EPSTEIN_COOLDOWN_TICKS;
     }
 
     private void spawnTelekinesisParticles(ServerWorld world, ServerPlayerEntity victim) {
@@ -936,8 +979,10 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
         this.setNoGravity(true);
         this.specialAttackCooldown = Math.max(this.specialAttackCooldown, 95);
         this.triggerAnim("actionController", "phase2_transform");
-        this.bossBar.setName(Text.translatable("entity.prueba_no1.charlie_kirk")
-                .append(Text.literal(" - Modo Trump").formatted(Formatting.AQUA)));
+        this.bossBar.setName(this.isAntiClone()
+                ? Text.literal("Anti Charlie Kirk").formatted(Formatting.DARK_PURPLE)
+                : Text.translatable("entity.prueba_no1.charlie_kirk")
+                        .append(Text.literal(" - Modo Trump").formatted(Formatting.AQUA)));
 
         summonDonaldTrumpSubBoss(world);
 
@@ -950,17 +995,6 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
                 this.getX(), this.getBodyY(0.6D), this.getZ(),
                 24, 0.9D, 1.0D, 0.9D, 0.08D
         );
-
-        List<ServerPlayerEntity> nearbyPlayers = world.getPlayers(p -> p.squaredDistanceTo(this) <= 4096.0D);
-        for (ServerPlayerEntity player : nearbyPlayers) {
-            player.networkHandler.sendPacket(new TitleFadeS2CPacket(5, 45, 10));
-            player.networkHandler.sendPacket(new TitleS2CPacket(
-                    Text.literal("Modo Trump").formatted(Formatting.BLUE)
-            ));
-            player.networkHandler.sendPacket(new SubtitleS2CPacket(
-                    Text.literal("Charlie Kirk invoca a Donald Trump").formatted(Formatting.RED)
-            ));
-        }
     }
 
     private void summonDonaldTrumpSubBoss(ServerWorld world) {
@@ -971,9 +1005,12 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
         if (trump == null) {
             return;
         }
-        double spawnX = this.waitingAnchorX + 3.5D;
-        double spawnZ = this.waitingAnchorZ + 2.5D;
+        double spawnX = this.isAntiClone() ? (this.getX() + 3.5D) : (this.waitingAnchorX + 3.5D);
+        double spawnZ = this.isAntiClone() ? (this.getZ() + 2.5D) : (this.waitingAnchorZ + 2.5D);
         double spawnY = findInteriorFloorY(world, BlockPos.ofFloored(spawnX, this.anchorGroundY + 2.0D, spawnZ));
+        if (this.isAntiClone()) {
+            trump.setAntiClone(true);
+        }
         trump.refreshPositionAndAngles(spawnX, spawnY, spawnZ, this.getYaw(), 0.0F);
         world.spawnEntity(trump);
         trump.playSpawnIntro(this.getUuid());
@@ -998,7 +1035,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
         return !world.getEntitiesByClass(
                 DonaldTrumpEntity.class,
                 this.getBoundingBox().expand(120.0D),
-                DonaldTrumpEntity::isAlive
+                t -> t.isAlive() && t.isAntiClone() == this.isAntiClone()
         ).isEmpty();
     }
 
@@ -1013,6 +1050,19 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
     }
 
     @Override
+    public boolean canTarget(LivingEntity target) {
+        if (this.isAntiClone() && AntiLonTerryDungeonManager.isAntiTeam(target)) {
+            return false;
+        }
+        if (target instanceof DonaldTrumpEntity
+                || target instanceof WhiteHouseGuardEntity
+                || target instanceof PibbleEntity) {
+            return false;
+        }
+        return super.canTarget(target);
+    }
+
+    @Override
     public boolean damage(ServerWorld world, DamageSource source, float amount) {
         if (source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return super.damage(world, source, amount);
@@ -1024,6 +1074,9 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
         Entity attacker = source.getAttacker();
         if (attacker == null && source.getSource() instanceof ProjectileEntity projectile) {
             attacker = projectile.getOwner();
+        }
+        if (this.isAntiClone() && AntiLonTerryDungeonManager.isAntiTeam(attacker)) {
+            return false;
         }
         if (attacker instanceof WhiteHouseGuardEntity
                 || attacker instanceof DonaldTrumpEntity
@@ -1060,13 +1113,28 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
             return false;
         }
 
-        if (this.getHealth() - amount <= 0.0F) {
+        if (!this.isAntiClone() && this.getHealth() - amount <= 0.0F) {
             this.setHealth(1.0F);
             startDeathCinematic(world);
             return true;
         }
 
         return super.damage(world, source, amount);
+    }
+
+    @Override
+    public void onDeath(DamageSource damageSource) {
+        if (this.isAntiClone() && this.getWorld() instanceof ServerWorld serverWorld) {
+            this.endSpecialAttack();
+            CharlieEpsteinSummonHelper.discardAllEpsteinSummonsNear(serverWorld, this.getPos(), 140.0D);
+            serverWorld.spawnParticles(ANTI_CYAN_DUST, this.getX(), this.getBodyY(0.5D), this.getZ(), 28, 0.7D, 0.9D, 0.7D, 0.06D);
+            serverWorld.spawnParticles(ANTI_PURPLE_DUST, this.getX(), this.getBodyY(0.5D), this.getZ(), 28, 0.7D, 0.9D, 0.7D, 0.06D);
+            serverWorld.playSound(null, this.getX(), this.getY(), this.getZ(),
+                    ModSounds.ANTI_LON_TERRY_GLITCH, SoundCategory.HOSTILE, 1.4F, 0.95F);
+            AntiLonTerryDungeonManager.onAntiCloneDefeated(serverWorld, this);
+        }
+        this.bossBar.clearPlayers();
+        super.onDeath(damageSource);
     }
 
     private void startDeathCinematic(ServerWorld world) {
@@ -1153,11 +1221,19 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
             this.dropStack(world, new ItemStack(ModItem.DOLAR_ESTADOUNIDENSE, 16 + this.random.nextInt(9) + 6 * extra));
             this.dropStack(world, new ItemStack(ModItem.BOLIVAR_VENEZOLANO, 16 + this.random.nextInt(9) + 6 * extra));
             this.dropStack(world, new ItemStack(ModItem.HAMBURGUESA, 4 + this.random.nextInt(3) + 2 * extra));
+            this.dropStack(world, new ItemStack(ModItem.PORMHUB, 1));
+            StoryProgressionState story = StoryProgressionState.get(world.getServer());
+            if (story != null) {
+                story.recordSpecialObject(Top1SpecialItemHelper.KEY_PORMHUB);
+                story.advancePast(StoryStep.DEFEAT_CHARLIE_KIRK);
+                StoryProgressionState.broadcastToAll(world.getServer());
+            }
             pruebano1.modid.world.WhiteHousePrisonManager.ensurePrisonsSpawned(world);
             pruebano1.modid.world.DungeonProgressionState.recordBossDefeated(
                     world,
                     pruebano1.modid.world.DungeonProgressionState.DungeonStage.CASA_BLANCA
             );
+            StoryNpcManager.spawnCharlieAllyAfterBoss(world, this.getPos());
 
             this.bossBar.clearPlayers();
             this.discard();
@@ -1251,6 +1327,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
         nbt.putDouble("WaitingAnchorX", this.waitingAnchorX);
         nbt.putDouble("WaitingAnchorZ", this.waitingAnchorZ);
         nbt.putBoolean("HasDungeonCenter", this.hasDungeonCenter());
+        nbt.putBoolean("AntiClone", this.isAntiClone());
         if (this.hasDungeonCenter()) {
             BlockPos dc = this.getDungeonCenterPos();
             nbt.putInt("DungeonCenterX", dc.getX());
@@ -1279,6 +1356,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
                     new BlockPos(nbt.getInt("DungeonCenterX"), nbt.getInt("DungeonCenterY"), nbt.getInt("DungeonCenterZ"))
             );
         }
+        this.setAntiClone(nbt.getBoolean("AntiClone"));
         if (nbt.contains("WaitingForPlayer")) {
             boolean waiting = nbt.getBoolean("WaitingForPlayer");
             this.dataTracker.set(WAITING_FOR_PLAYER, waiting);
@@ -1288,8 +1366,10 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
             boolean phase2 = nbt.getBoolean("Phase2");
             this.dataTracker.set(PHASE_2, phase2);
             if (phase2) {
-                this.bossBar.setName(Text.translatable("entity.prueba_no1.charlie_kirk")
-                        .append(Text.literal(" - Modo Trump").formatted(Formatting.AQUA)));
+                this.bossBar.setName(this.isAntiClone()
+                        ? Text.literal("Anti Charlie Kirk").formatted(Formatting.DARK_PURPLE)
+                        : Text.translatable("entity.prueba_no1.charlie_kirk")
+                                .append(Text.literal(" - Modo Trump").formatted(Formatting.AQUA)));
             }
         }
         if (!this.isWaitingForPlayer() && !this.isDyingCinematic()) {

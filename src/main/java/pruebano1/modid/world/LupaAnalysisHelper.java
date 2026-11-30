@@ -17,12 +17,16 @@ import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModBlocks;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.entity.AbyssalWaterBoltEntity;
+import pruebano1.modid.entity.AmloAllyEntity;
 import pruebano1.modid.entity.AnoritaTridentEntity;
+import pruebano1.modid.entity.AntiLonTerryEntity;
 import pruebano1.modid.entity.BetitoEntity;
 import pruebano1.modid.entity.BetitoVomitEntity;
 import pruebano1.modid.entity.CasaJoseTorresMobEntity;
 import pruebano1.modid.entity.ChapitoEntity;
+import pruebano1.modid.entity.CharlieKirkAllyEntity;
 import pruebano1.modid.entity.CharlieKirkEntity;
+import pruebano1.modid.entity.ChurrumaisEntity;
 import pruebano1.modid.entity.CisternaHoodedEntity;
 import pruebano1.modid.entity.DamaDelAbismoEntity;
 import pruebano1.modid.entity.DonaldTrumpEntity;
@@ -37,6 +41,7 @@ import pruebano1.modid.entity.NinaFutbolistaEntity;
 import pruebano1.modid.entity.PalacioNacionalMobEntity;
 import pruebano1.modid.entity.PiDidiEntity;
 import pruebano1.modid.entity.PibbleEntity;
+import pruebano1.modid.entity.RoqueEntity;
 import pruebano1.modid.entity.SoccerBallProjectileEntity;
 import pruebano1.modid.entity.TonyFase1Entity;
 import pruebano1.modid.entity.TonyFase2Entity;
@@ -47,6 +52,7 @@ import pruebano1.modid.entity.VitorJugoEntity;
 import pruebano1.modid.entity.WhiteHouseGuardEntity;
 import pruebano1.modid.entity.WhiteHousePrisonerEntity;
 import pruebano1.modid.entity.YostinBiberEntity;
+import pruebano1.modid.entity.ZioxEntity;
 import pruebano1.modid.world.CisternaStructure;
 
 import java.util.HashMap;
@@ -128,10 +134,12 @@ public final class LupaAnalysisHelper {
         register(map, ModItem.TERRY_BACKPACK_GOLD, "terry_backpack_gold", "Mochila Terry Dorada");
         register(map, ModItem.NAZITOTEM, "nazitotem", "Nazitotem");
         register(map, ModItem.ISRATOTEM, "isratotem", "Isratotem");
+        register(map, ModItem.CUACKTOTEM, "cuacktotem", "Cuacktotem");
         register(map, ModItem.LONTOTEM, "lontotem", "Lontotem");
 
         register(map, ModBlocks.JEFRI_MAILBOX.asItem(), "jefri_mailbox", "Buzón de Jefri");
         register(map, ModBlocks.WHITE_HOUSE_MAILBOX.asItem(), "white_house_mailbox", "Buzón de la Casa Blanca");
+        register(map, ModBlocks.PRIME_MINISTER_CARTOGRAPHY_TABLE.asItem(), "prime_minister_cartography_table", "Cartografía del Primer Ministro");
         register(map, ModBlocks.PODCAST_CASSETTE.asItem(), "podcast_cassette", "Cassete de Podcast");
         register(map, ModBlocks.DRAFTEA.asItem(), "draftea", "Máquina Draftea");
         register(map, ModBlocks.DRAFTEA_LIGHT.asItem(), "draftea_light", "Luz Morada Draftea");
@@ -215,13 +223,14 @@ public final class LupaAnalysisHelper {
         register(map, ModItem.CISTERNA_HOODED_SIGN_SPAWN_EGG, "entity_cisterna_hooded_sign", "Buscadora del Cartel");
         register(map, ModItem.CISTERNA_HOODED_GAS_SPAWN_EGG, "entity_cisterna_hooded_gas", "Buscadora de Gas");
         register(map, ModItem.CISTERNA_HOODED_BLOATED_SPAWN_EGG, "entity_cisterna_hooded_bloated", "La gran buscadora");
-        register(map, ModItem.CISTERNA_HOODED_PURPLE_SPAWN_EGG, "entity_cisterna_hooded_purple", "Buscadora Morada");
+        register(map, ModItem.FEMINISTA_SPAWN_EGG, "entity_feminista", "Feminista");
         register(map, ModItem.BETITO_SPAWN_EGG, "entity_betito", "Betito");
         register(map, ModItem.BETITO_VOMIT, "betito_vomit", "Vómito Tóxico de Betito");
 
         register(map, ModBlocks.ANTI_GLITCH_BLOCK.asItem(), "anti_glitch_block", "Bloque Glitch Anti");
         register(map, ModBlocks.ANTI_ERROR_CORE.asItem(), "anti_error_core", "Núcleo de Error Anti");
         register(map, ModBlocks.ANTI_CORRUPTED_VOID.asItem(), "anti_corrupted_void", "Vacío Corrupto Anti");
+        register(map, ModBlocks.ANTI_FORCE_FIELD.asItem(), "anti_force_field", "Campo de Fuerza Dimensional");
 
         register(map, ModItem.DOLAR_ESTADOUNIDENSE, "dolar_estadounidense", "Dólar Estadounidense");
         register(map, ModItem.BOLIVAR_VENEZOLANO, "bolivar_venezolano", "Bolívar Venezolano");
@@ -297,7 +306,21 @@ public final class LupaAnalysisHelper {
         register(map, ModItem.PI_DIDI_PRISIONERO_SPAWN_EGG, "entity_pi_didi_prisionero", "Pi Didi Prisionero");
         register(map, ModItem.RAW_SCARLET, "raw_scarlet", "Escarlata en Bruto");
         register(map, ModItem.VALII_UWU_SPAWN_EGG, "entity_valii_uwu", "Valii_UwU");
+        register(map, ModItem.ROQUE_SPAWN_EGG, "entity_roque", "Roque");
+        register(map, ModItem.ZIOX_SPAWN_EGG, "entity_ziox", "Ziox");
+        register(map, ModItem.CHURRUMAIS_SPAWN_EGG, "entity_churrumais", "Churrumais");
+        register(map, ModItem.CHARLIE_KIRK_ALLY_SPAWN_EGG, "entity_charlie_kirk_ally", "Charlie Kirk (Aliado)");
+        register(map, ModItem.AMLO_ALLY_SPAWN_EGG, "entity_amlo_ally", "AMLO (Aliado)");
         register(map, ModItem.LON_TERRY_MASK, "lon_terry_mask", "Máscara de Lon Terry");
+        register(map, ModItem.ANTI_LON_TERRY_SPAWN_EGG, "entity_anti_lon_terry", "Anti Lon Terry");
+
+        register(map, ModItem.MILOFANS, "milofans", "Milofans");
+        register(map, ModItem.GTA6_FISICO, "gta6_fisico", "GTA6 en físico");
+        register(map, ModItem.PORMHUB, "pormhub", "Pormhub");
+        register(map, ModItem.MOTO_DE_ROQUE, "moto_de_roque", "Moto de Roque");
+        register(map, ModItem.SIXSEVEN, "sixseven", "Sixseven");
+        register(map, ModItem.TOKEN_PIRATA, "token_pirata", "Token Pirata");
+        register(map, ModItem.TITULO_TOP1_REYNOSA, "titulo_top1_reynosa", "Título TOP 1 de Reynosa Tamaulipas");
 
         itemTargets = map;
         return itemTargets;
@@ -386,6 +409,21 @@ public final class LupaAnalysisHelper {
         }
         if (entity instanceof ValiiUwuEntity) {
             return new AnalysisEntryMeta("entity_valii_uwu", "Valii Uwu");
+        }
+        if (entity instanceof RoqueEntity) {
+            return new AnalysisEntryMeta("entity_roque", "Roque");
+        }
+        if (entity instanceof ZioxEntity) {
+            return new AnalysisEntryMeta("entity_ziox", "Ziox");
+        }
+        if (entity instanceof ChurrumaisEntity) {
+            return new AnalysisEntryMeta("entity_churrumais", "Churrumais");
+        }
+        if (entity instanceof CharlieKirkAllyEntity) {
+            return new AnalysisEntryMeta("entity_charlie_kirk_ally", "Charlie Kirk (Aliado)");
+        }
+        if (entity instanceof AmloAllyEntity) {
+            return new AnalysisEntryMeta("entity_amlo_ally", "AMLO (Aliado)");
         }
         if (entity instanceof pruebano1.modid.entity.LonTerryMaskShrineEntity) {
             return new AnalysisEntryMeta("lon_terry_mask", "Máscara de Lon Terry");
@@ -476,6 +514,9 @@ public final class LupaAnalysisHelper {
         if (entity instanceof DamaDelAbismoEntity) {
             return new AnalysisEntryMeta("entity_dama_del_abismo", "Debani");
         }
+        if (entity instanceof AntiLonTerryEntity) {
+            return new AnalysisEntryMeta("entity_anti_lon_terry", "Anti Lon Terry");
+        }
         if (entity instanceof AbyssalWaterBoltEntity) {
             return new AnalysisEntryMeta("abyssal_water_bolt", "Esfera de Presión Subacuática");
         }
@@ -506,7 +547,7 @@ public final class LupaAnalysisHelper {
                 case SIGN -> new AnalysisEntryMeta("entity_cisterna_hooded_sign", "Buscadora del Cartel");
                 case PEPPER_GAS -> new AnalysisEntryMeta("entity_cisterna_hooded_gas", "Buscadora de Gas");
                 case BLOATED_BOMBER -> new AnalysisEntryMeta("entity_cisterna_hooded_bloated", "La gran buscadora");
-                case PURPLE -> new AnalysisEntryMeta("entity_cisterna_hooded_purple", "Buscadora Morada");
+                case FEMINISTA -> new AnalysisEntryMeta("entity_feminista", "Feminista");
             };
         }
         if (entity instanceof ItemEntity itemEntity) {
@@ -525,6 +566,9 @@ public final class LupaAnalysisHelper {
         }
         if (block == ModBlocks.WHITE_HOUSE_MAILBOX) {
             return new AnalysisEntryMeta("white_house_mailbox", "Buzón de la Casa Blanca");
+        }
+        if (block == ModBlocks.PRIME_MINISTER_CARTOGRAPHY_TABLE) {
+            return new AnalysisEntryMeta("prime_minister_cartography_table", "Cartografía del Primer Ministro");
         }
         if (block == ModBlocks.AMLO_STATUE) {
             return new AnalysisEntryMeta("amlo_statue", "Estatua de AMLO");
@@ -565,6 +609,9 @@ public final class LupaAnalysisHelper {
         if (block == ModBlocks.ANTI_CORRUPTED_VOID) {
             return new AnalysisEntryMeta("anti_corrupted_void", "Vacío Corrupto Anti");
         }
+        if (block == ModBlocks.ANTI_FORCE_FIELD) {
+            return new AnalysisEntryMeta("anti_force_field", "Campo de Fuerza Dimensional");
+        }
         return getItemTargets().get(block.asItem());
     }
 
@@ -595,6 +642,9 @@ public final class LupaAnalysisHelper {
         }
         if (CisternaStructure.isPosInCisterna(world, pos)) {
             return new AnalysisEntryMeta("cisterna", "La Cisterna");
+        }
+        if (AntiLonTerryDungeonStructure.isPosInDungeonBounds(world, pos)) {
+            return new AnalysisEntryMeta("anti_lon_terry_dungeon", "Zona Anti");
         }
         return null;
     }

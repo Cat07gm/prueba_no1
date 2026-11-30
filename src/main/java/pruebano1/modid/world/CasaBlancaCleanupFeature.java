@@ -96,6 +96,7 @@ public class CasaBlancaCleanupFeature extends Feature<DefaultFeatureConfig> {
                     joseAnchor.baseY(),
                     joseAnchor.centerZ()
             );
+            CasaJoseTorresWorldState.markChunkUpgradedSafe(serverWorld, chunkX, chunkZ);
             cleanedAny = true;
         }
 

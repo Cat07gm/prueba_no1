@@ -33,7 +33,8 @@ public final class ActiveBossTracker {
                 || entity instanceof DamaDelAbismoEntity
                 || entity instanceof NinaFubolitaEntity
                 || entity instanceof AmloEntity
-                || entity instanceof ClaudiaSheinbaumEntity;
+                || entity instanceof ClaudiaSheinbaumEntity
+                || entity instanceof AntiLonTerryEntity;
     }
 
     public static void onServerLoad(Entity entity) {

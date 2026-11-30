@@ -1,6 +1,9 @@
 package pruebano1.modid.compat;
 
 import net.blay09.mods.balm.api.Balm;
+import net.blay09.mods.balm.api.event.ConfigLoadedEvent;
+import net.blay09.mods.balm.api.event.EventPriority;
+import net.blay09.mods.balm.api.event.server.ServerStartingEvent;
 import net.blay09.mods.waystones.api.MutableWaystone;
 import net.blay09.mods.waystones.api.Waystone;
 import net.blay09.mods.waystones.api.WaystoneOrigin;
@@ -49,6 +52,12 @@ final class WaystonesCompat {
 
     static void register() {
         applyLonTerryConfig();
+        try {
+            Balm.getEvents().onEvent(ConfigLoadedEvent.class, event -> applyLonTerryConfig(), EventPriority.High);
+            Balm.getEvents().onEvent(ServerStartingEvent.class, event -> applyLonTerryConfig(), EventPriority.High);
+        } catch (Throwable t) {
+            Prueba_no1.LOGGER.warn("No se pudieron registrar los eventos Balm de prioridad alta para Waystones.", t);
+        }
         ServerLifecycleEvents.SERVER_STARTING.register(server -> applyLonTerryConfig());
         ServerLifecycleEvents.SERVER_STARTED.register(server -> applyLonTerryConfig());
     }
@@ -61,7 +70,7 @@ final class WaystonesCompat {
             WaystonesConfigData current = WaystonesConfig.getActive();
             boolean needsUpdate = current == null
                     || current.worldGen.chunksBetweenWildWaystones != 0
-                    || current.worldGen.spawnInVillages != WaystonesConfigData.VillageWaystoneGeneration.DISABLED
+                    || current.worldGen.spawnInVillages != WaystonesConfigData.VillageWaystoneGeneration.FREQUENT
                     || current.teleports.enableCosts
                     || hasXpRequirements(current.teleports.warpRequirements)
                     || !current.general.restrictedWaystones.containsAll(RESTRICTED_ORIGINS);
@@ -71,21 +80,21 @@ final class WaystonesCompat {
             }
 
             Balm.getConfig().updateLocalConfig(WaystonesConfigData.class, cfg -> {
-                // Desactivar waystones salvajes y de aldeas: solo aparecerán en estructuras de zona segura
+                // Desactivar waystones salvajes pero habilitarlos frecuentemente en aldeas con su estructura clásica
                 cfg.worldGen.chunksBetweenWildWaystones = 0;
-                cfg.worldGen.spawnInVillages = WaystonesConfigData.VillageWaystoneGeneration.DISABLED;
+                cfg.worldGen.spawnInVillages = WaystonesConfigData.VillageWaystoneGeneration.FREQUENT;
 
                 // Sin costo de experiencia al teletransportarse entre waystones
                 cfg.teleports.enableCosts = false;
                 cfg.teleports.warpRequirements = stripXpRequirements(cfg.teleports.warpRequirements);
 
-                // Evitar edición/renombrado de waystones generadas por jugadores en supervivencia
+                // Evitar edición/renombrado de waystones generadas en supervivencia
                 Set<WaystoneOrigin> restricted = new LinkedHashSet<>(cfg.general.restrictedWaystones);
                 restricted.addAll(RESTRICTED_ORIGINS);
                 cfg.general.restrictedWaystones = restricted;
             });
 
-            Prueba_no1.LOGGER.info("Ajustes de Waystones aplicados para Lon Terry: sin generacion natural/aldeas y sin costo de XP.");
+            Prueba_no1.LOGGER.info("Ajustes de Waystones aplicados para Lon Terry: waystones habilitados en aldeas, sin generación salvaje y sin costo de XP.");
         } catch (Throwable t) {
             Prueba_no1.LOGGER.warn("No se pudieron aplicar los ajustes automáticos de Waystones.", t);
         }

@@ -24,9 +24,6 @@
                                     16
                                 ],
                          "faces":  {
-                                       "north":  {
-                                                     "texture":  "#leather"
-                                                 },
                                        "south":  {
                                                      "texture":  "#leather"
                                                  },
@@ -102,10 +99,7 @@
                                                 },
                                        "up":  {
                                                   "texture":  "#chips"
-                                              },
-                                       "down":  {
-                                                    "texture":  "#metal"
-                                                }
+                                              }
                                    }
                      }
                  ]

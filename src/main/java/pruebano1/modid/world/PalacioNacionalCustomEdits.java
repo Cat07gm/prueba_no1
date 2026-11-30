@@ -3,6 +3,7 @@ package pruebano1.modid.world;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.nbt.*;
 import net.minecraft.registry.Registries;
@@ -110,6 +111,9 @@ public class PalacioNacionalCustomEdits {
                         NbtList beNbtList = cTag.getList("BlockEntities", NbtElement.COMPOUND_TYPE);
                         for (int i = 0; i < beNbtList.size(); i++) {
                             NbtCompound beCompound = beNbtList.getCompound(i);
+                            if (IslaPensteinCustomEdits.stripVanillaLootBeIfPresent(beCompound, palette, indices, "ry", MIN_REL_Y, Y_COUNT)) {
+                                continue;
+                            }
                             beList.add(new SavedBlockEntity(
                                     beCompound.getInt("x"),
                                     beCompound.getInt("ry"),
@@ -266,6 +270,11 @@ public class PalacioNacionalCustomEdits {
                                 indices[idx++] = -1;
                                 continue;
                             }
+                            BlockEntity be = world.getBlockEntity(pos);
+                            boolean skipVanillaLoot = IslaPensteinCustomEdits.isVanillaLootContainer(be);
+                            if (skipVanillaLoot) {
+                                state = Blocks.AIR.getDefaultState();
+                            }
                             Integer palIdx = stateToIndex.get(state);
                             if (palIdx == null) {
                                 palIdx = palette.size();
@@ -275,8 +284,7 @@ public class PalacioNacionalCustomEdits {
                             }
                             indices[idx++] = palIdx;
 
-                            BlockEntity be = world.getBlockEntity(pos);
-                            if (be != null) {
+                            if (be != null && !skipVanillaLoot) {
                                 NbtCompound beNbt = be.createNbtWithIdentifyingData(world.getRegistryManager());
                                 blockEntities.add(new SavedBlockEntity(lx, ry, lz, beNbt));
                             }

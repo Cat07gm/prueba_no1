@@ -17,6 +17,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
@@ -124,7 +125,9 @@ public abstract class TonyCasinoNpcEntity extends PathAwareEntity implements Geo
         if (this.homePos == null) {
             return;
         }
-        this.getNavigation().stop();
+        if (!this.getNavigation().isIdle()) {
+            this.getNavigation().stop();
+        }
         Vec3d vel = this.getVelocity();
         if (vel.x != 0.0 || vel.z != 0.0 || vel.y > 0.0) {
             this.setVelocity(0.0, Math.min(0.0, vel.y), 0.0);
@@ -135,13 +138,21 @@ public abstract class TonyCasinoNpcEntity extends PathAwareEntity implements Geo
         if ((dx * dx + dz * dz) > 0.0025 || dy > 1.25) {
             this.setPosition(this.homePos.x, this.homePos.y, this.homePos.z);
         }
-        this.setYaw(this.homeYaw);
+        if (Math.abs(MathHelper.wrapDegrees(this.getYaw() - this.homeYaw)) > 0.01F) {
+            this.setYaw(this.homeYaw);
+        }
         this.prevYaw = this.homeYaw;
-        this.setBodyYaw(this.homeYaw);
+        if (Math.abs(MathHelper.wrapDegrees(this.bodyYaw - this.homeYaw)) > 0.01F) {
+            this.setBodyYaw(this.homeYaw);
+        }
         this.prevBodyYaw = this.homeYaw;
-        this.setHeadYaw(this.homeYaw);
+        if (Math.abs(MathHelper.wrapDegrees(this.headYaw - this.homeYaw)) > 0.01F) {
+            this.setHeadYaw(this.homeYaw);
+        }
         this.prevHeadYaw = this.homeYaw;
-        this.setPitch(0.0F);
+        if (Math.abs(this.getPitch()) > 0.01F) {
+            this.setPitch(0.0F);
+        }
         this.prevPitch = 0.0F;
     }
 

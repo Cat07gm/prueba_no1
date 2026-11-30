@@ -49,6 +49,11 @@ import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.ModParticles;
 import pruebano1.modid.ModSounds;
+import pruebano1.modid.item.Top1SpecialItemHelper;
+import pruebano1.modid.world.AntiLonTerryDungeonManager;
+import pruebano1.modid.world.StoryNpcManager;
+import pruebano1.modid.world.StoryProgressionState;
+import pruebano1.modid.world.StoryProgressionState.StoryStep;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -88,6 +93,8 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
     private static final RawAnimation DEATH_CAGE_ANIM = RawAnimation.begin().thenPlay("death_cage");
 
     private static final DustParticleEffect RED_AURA_DUST = new DustParticleEffect(0xFF1111, 1.45F);
+    private static final DustParticleEffect ANTI_CYAN_DUST = new DustParticleEffect(0x00F5FF, 1.35F);
+    private static final DustParticleEffect ANTI_PURPLE_DUST = new DustParticleEffect(0x9D1EFF, 1.35F);
 
     private static final TrackedData<Boolean> IN_COMBAT = DataTracker.registerData(
             JefriPensteinEntity.class, TrackedDataHandlerRegistry.BOOLEAN
@@ -99,6 +106,9 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
             JefriPensteinEntity.class, TrackedDataHandlerRegistry.INTEGER
     );
     private static final TrackedData<Boolean> DYING_CINEMATIC = DataTracker.registerData(
+            JefriPensteinEntity.class, TrackedDataHandlerRegistry.BOOLEAN
+    );
+    private static final TrackedData<Boolean> ANTI_CLONE = DataTracker.registerData(
             JefriPensteinEntity.class, TrackedDataHandlerRegistry.BOOLEAN
     );
 
@@ -142,6 +152,21 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         builder.add(DEVIL_MODE, false);
         builder.add(SPAWN_CINEMATIC_TICKS, 0);
         builder.add(DYING_CINEMATIC, false);
+        builder.add(ANTI_CLONE, false);
+    }
+
+    public boolean isAntiClone() {
+        return this.dataTracker.get(ANTI_CLONE);
+    }
+
+    public void setAntiClone(boolean antiClone) {
+        this.dataTracker.set(ANTI_CLONE, antiClone);
+        if (antiClone) {
+            this.spawnInitialized = true;
+            this.experiencePoints = 0;
+            this.bossBar.setColor(BossBar.Color.PURPLE);
+            this.bossBar.setName(Text.literal("Anti Jefri Penstein").formatted(Formatting.DARK_PURPLE));
+        }
     }
 
     public boolean isDevilMode() {
@@ -173,7 +198,7 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
     }
 
     public boolean shouldPlayBossMusic() {
-        return !this.isDyingCinematic() && (this.isInSpawnCinematic() || this.dataTracker.get(IN_COMBAT));
+        return !this.isAntiClone() && !this.isDyingCinematic() && (this.isInSpawnCinematic() || this.dataTracker.get(IN_COMBAT));
     }
 
     private int scaledExtraPlayers = 0;
@@ -236,7 +261,17 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         // Si acaba de aparecer por primera vez (Huevo Generador o Buzón), iniciar cinemática de entrada en el cielo
         if (!this.spawnInitialized) {
             double groundY = findGroundY(world, this.getBlockPos());
-            startSpawnCinematic(world, this.getX(), groundY, this.getZ());
+            if (this.isAntiClone()) {
+                this.spawnInitialized = true;
+                this.anchorGroundY = groundY;
+                this.dataTracker.set(IN_COMBAT, true);
+            } else {
+                startSpawnCinematic(world, this.getX(), groundY, this.getZ());
+            }
+        }
+        if (this.isAntiClone() && this.age % 8 == 0) {
+            world.spawnParticles(ANTI_CYAN_DUST, this.getX(), this.getBodyY(0.55D), this.getZ(), 2, 0.4D, 0.55D, 0.4D, 0.01D);
+            world.spawnParticles(ANTI_PURPLE_DUST, this.getX(), this.getBodyY(0.55D), this.getZ(), 2, 0.4D, 0.55D, 0.4D, 0.01D);
         }
 
         // 1. CINEMÁTICA FINAL DE MUERTE (JAULA Y SIN MÚSICA)
@@ -505,7 +540,7 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
     private void activateDevilMode(ServerWorld world) {
         this.dataTracker.set(DEVIL_MODE, true);
         this.bossBar.setColor(BossBar.Color.PURPLE);
-        this.bossBar.setName(Text.literal("Jefri penstein - Modo Diablo").formatted(Formatting.DARK_RED));
+        this.bossBar.setName(Text.literal(this.isAntiClone() ? "Anti Jefri penstein - Modo Diablo" : "Jefri penstein - Modo Diablo").formatted(Formatting.DARK_RED));
         this.triggerAnim("actionController", "devil_transform");
 
         world.playSound(
@@ -517,18 +552,6 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
                 this.getX(), this.getY() + 1.1D, this.getZ(),
                 35, 1.0D, 1.2D, 1.0D, 0.08D
         );
-
-        // Mostrar título "epstein modo diablo" en la pantalla de todos los jugadores cercanos
-        List<ServerPlayerEntity> players = world.getPlayers(p -> p.squaredDistanceTo(this) <= 6400.0D);
-        for (ServerPlayerEntity player : players) {
-            player.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 50, 15));
-            player.networkHandler.sendPacket(new TitleS2CPacket(
-                    Text.literal("epstein modo diablo").formatted(Formatting.DARK_RED)
-            ));
-            player.networkHandler.sendPacket(new SubtitleS2CPacket(
-                    Text.literal("+20% de daño, levitación activa").formatted(Formatting.RED)
-            ));
-        }
     }
 
     private void startNextSpecialAttack(ServerWorld world, LivingEntity target) {
@@ -765,6 +788,14 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
     }
 
     @Override
+    public boolean canTarget(LivingEntity target) {
+        if (this.isAntiClone() && AntiLonTerryDungeonManager.isAntiTeam(target)) {
+            return false;
+        }
+        return super.canTarget(target);
+    }
+
+    @Override
     public boolean damage(ServerWorld world, DamageSource source, float amount) {
         if (source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return super.damage(world, source, amount);
@@ -772,9 +803,16 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         if (this.isInSpawnCinematic() || this.isDyingCinematic()) {
             return false;
         }
+        Entity attacker = source.getAttacker();
+        if (attacker == null && source.getSource() instanceof net.minecraft.entity.projectile.ProjectileEntity proj) {
+            attacker = proj.getOwner();
+        }
+        if (this.isAntiClone() && AntiLonTerryDungeonManager.isAntiTeam(attacker)) {
+            return false;
+        }
 
-        // Si el golpe va a matar a Jefri, iniciar la Cinemática Final de Muerte en Jaula (sin música)
-        if (this.getHealth() - amount <= 0.0F) {
+        // Si el golpe va a matar a Jefri, iniciar la Cinemática Final de Muerte en Jaula (salvo clon Anti)
+        if (!this.isAntiClone() && this.getHealth() - amount <= 0.0F) {
             this.setHealth(1.0F);
             startDeathCageCinematic(world);
             return true;
@@ -786,6 +824,19 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
             this.recentDamageWindowTicks = 100;
         }
         return damaged;
+    }
+
+    @Override
+    public void onDeath(DamageSource damageSource) {
+        if (this.isAntiClone() && this.getWorld() instanceof ServerWorld serverWorld) {
+            serverWorld.spawnParticles(ANTI_CYAN_DUST, this.getX(), this.getBodyY(0.5D), this.getZ(), 26, 0.7D, 0.9D, 0.7D, 0.06D);
+            serverWorld.spawnParticles(ANTI_PURPLE_DUST, this.getX(), this.getBodyY(0.5D), this.getZ(), 26, 0.7D, 0.9D, 0.7D, 0.06D);
+            serverWorld.playSound(null, this.getX(), this.getY(), this.getZ(),
+                    ModSounds.ANTI_LON_TERRY_GLITCH, SoundCategory.HOSTILE, 1.4F, 0.95F);
+            AntiLonTerryDungeonManager.onAntiCloneDefeated(serverWorld, this);
+        }
+        this.bossBar.clearPlayers();
+        super.onDeath(damageSource);
     }
 
     private void startDeathCageCinematic(ServerWorld world) {
@@ -858,10 +909,18 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
             }
             this.dropStack(world, new ItemStack(ModItem.JOSE_TORRES_ACCORDION, 1));
             this.dropStack(world, new ItemStack(ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE, 1));
+            this.dropStack(world, new ItemStack(ModItem.MILOFANS, 1));
+            StoryProgressionState story = StoryProgressionState.get(world.getServer());
+            if (story != null) {
+                story.recordSpecialObject(Top1SpecialItemHelper.KEY_MILOFANS);
+                story.advancePast(StoryStep.DEFEAT_JEFRI_PENSTEIN);
+                StoryProgressionState.broadcastToAll(world.getServer());
+            }
             pruebano1.modid.world.DungeonProgressionState.recordBossDefeated(
                     world,
                     pruebano1.modid.world.DungeonProgressionState.DungeonStage.ISLA_PENSTEIN
             );
+            StoryNpcManager.spawnZioxAtIslaPenstein(world, this.getPos());
 
             // Reproducir el sonido de pedo justo en el instante en que despawnea
             world.playSound(
@@ -940,6 +999,7 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         super.writeCustomDataToNbt(nbt);
         nbt.putBoolean("DevilMode", this.isDevilMode());
         nbt.putDouble("AnchorGroundY", this.anchorGroundY);
+        nbt.putBoolean("AntiClone", this.isAntiClone());
     }
 
     @Override
@@ -949,13 +1009,14 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         if (nbt.contains("AnchorGroundY")) {
             this.anchorGroundY = nbt.getDouble("AnchorGroundY");
         }
+        this.setAntiClone(nbt.getBoolean("AntiClone"));
         if (nbt.contains("DevilMode")) {
             boolean devilMode = nbt.getBoolean("DevilMode");
             this.dataTracker.set(DEVIL_MODE, devilMode);
             if (devilMode) {
                 this.setNoGravity(true);
                 this.bossBar.setColor(BossBar.Color.PURPLE);
-                this.bossBar.setName(Text.literal("Jefri penstein - Modo Diablo").formatted(Formatting.DARK_RED));
+                this.bossBar.setName(Text.literal(this.isAntiClone() ? "Anti Jefri penstein - Modo Diablo" : "Jefri penstein - Modo Diablo").formatted(Formatting.DARK_RED));
             }
         }
         if (this.hasCustomName()) {

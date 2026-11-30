@@ -245,7 +245,7 @@ public class CasaJoseTorresStructure extends Structure {
             }
 
             ChunkPos chosenChunk = chosenCandidate.chunk();
-            int baseY = Math.min(Math.max(chosenCandidate.medianY(), Math.max(64, seaLevel + 2)), 92);
+            int baseY = Math.min(Math.max(chosenCandidate.medianY(), Math.max(66, seaLevel + 3)), 108);
 
             HouseAnchor resolved = new HouseAnchor(chosenChunk.x, baseY, chosenChunk.z);
             SEED_ANCHOR_CACHE.put(seed, resolved);
@@ -275,29 +275,21 @@ public class CasaJoseTorresStructure extends Structure {
     ) {
         int centerX = chunk.getCenterX();
         int centerZ = chunk.getCenterZ();
-        int[] heights = new int[9];
+        int[] heights = new int[25];
         int idx = 0;
-        int minH = Integer.MAX_VALUE;
-        int maxH = Integer.MIN_VALUE;
         int underwaterCount = 0;
 
-        for (int ox = -120; ox <= 120; ox += 120) {
-            for (int oz = -120; oz <= 120; oz += 120) {
+        for (int ox = -160; ox <= 160; ox += 80) {
+            for (int oz = -160; oz <= 160; oz += 80) {
                 int h = chunkGenerator.getHeightInGround(
                         centerX + ox,
                         centerZ + oz,
-                        Heightmap.Type.OCEAN_FLOOR_WG,
+                        Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
                         heightLimit,
                         noiseConfig
                 );
                 heights[idx++] = h;
-                if (h < minH) {
-                    minH = h;
-                }
-                if (h > maxH) {
-                    maxH = h;
-                }
-                if (h < seaLevel) {
+                if (h <= seaLevel) {
                     underwaterCount++;
                 }
             }
@@ -305,9 +297,11 @@ public class CasaJoseTorresStructure extends Structure {
 
         Arrays.sort(heights);
         int medianY = heights[heights.length / 2];
-        int relief = maxH - minH;
-        int score = relief + underwaterCount * 14;
-        return new SiteCandidate(chunk, medianY, relief, underwaterCount, score);
+        int iqrSpread = heights[20] - heights[4];
+        int fullSpread = heights[24] - heights[0];
+        int highPenalty = Math.max(0, medianY - 96) * 3;
+        int score = iqrSpread * 4 + fullSpread + underwaterCount * 25 + highPenalty;
+        return new SiteCandidate(chunk, medianY, fullSpread, underwaterCount, score);
     }
 
     /**

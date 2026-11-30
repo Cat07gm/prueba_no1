@@ -188,12 +188,6 @@ public class NinaFubolitaEntity extends HostileEntity implements GeoEntity {
                     overworld.playSound(null, cx, cy, cz, SoundEvents.BLOCK_IRON_DOOR_OPEN, SoundCategory.BLOCKS, 1.5F, 0.65F);
                     overworld.playSound(null, cx, cy, cz, SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.BLOCKS, 1.3F, 1.1F);
                     overworld.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, cx, cy + 0.2D, cz, 45, 1.4D, 0.4D, 1.4D, 0.04D);
-
-                    Text revealMsg = Text.literal("[La Cisterna] ").formatted(Formatting.DARK_AQUA)
-                            .append(Text.literal("La Niña Futbolista ha sido derrotada. Soltó la Ubicación de Debani y reveló la tapa azul en el centro de la cancha.")
-                                    .formatted(Formatting.AQUA));
-                    overworld.getPlayers(p -> p.squaredDistanceTo(cx, cy, cz) <= 180.0D * 180.0D)
-                            .forEach(p -> p.sendMessage(revealMsg, false));
                 }
             }
         }

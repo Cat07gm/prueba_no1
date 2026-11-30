@@ -48,11 +48,14 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.block.BossSummonHelper;
+import pruebano1.modid.item.Top1SpecialItemHelper;
 import pruebano1.modid.network.CisternaBoundsPayload;
 import pruebano1.modid.world.CisternaPiece;
 import pruebano1.modid.world.CisternaStructure;
 import pruebano1.modid.world.CisternaWorldState;
 import pruebano1.modid.world.DungeonProgressionState;
+import pruebano1.modid.world.StoryProgressionState;
+import pruebano1.modid.world.StoryProgressionState.StoryStep;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
@@ -261,9 +264,8 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
             serverWorld.playSound(null, this.getX(), this.getY(), this.getZ(),
                     SoundEvents.BLOCK_BELL_RESONATE, SoundCategory.HOSTILE, 0.8F, 0.55F);
             player.sendMessage(
-                    Text.literal("Debani: ").formatted(Formatting.AQUA)
-                            .append(Text.literal("Necesitas la 'Ubicación de Debani' (drop de La Niña Futbolista) para despertarla.")
-                                    .formatted(Formatting.YELLOW)),
+                    Text.literal("Ocupas la Ubicación de Debani que suelta La Niña Futbolista para bajarla.")
+                            .formatted(Formatting.YELLOW),
                     true
             );
             return ActionResult.SUCCESS;
@@ -335,7 +337,7 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
         this.getNavigation().stop();
         this.setVelocity(Vec3d.ZERO);
 
-        Text broadcast = Text.literal("Debani ha despertado en las profundidades de La Cisterna.")
+        Text broadcast = Text.literal("Ya se levantó Debani allá abajo en La Cisterna.")
                 .formatted(Formatting.DARK_AQUA);
         world.getServer().getPlayerManager().broadcast(broadcast, false);
     }
@@ -584,7 +586,7 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
             for (ServerPlayerEntity p : collectParticipatingPlayers(world)) {
                 p.networkHandler.sendPacket(new TitleFadeS2CPacket(8, 55, 12));
                 p.networkHandler.sendPacket(new TitleS2CPacket(Text.literal("Debani").formatted(Formatting.AQUA)));
-                p.networkHandler.sendPacket(new SubtitleS2CPacket(Text.literal("Fondo de La Cisterna").formatted(Formatting.DARK_AQUA)));
+                p.networkHandler.sendPacket(new SubtitleS2CPacket(Text.literal("Hasta acá abajo andaba").formatted(Formatting.DARK_AQUA)));
             }
             return;
         }
@@ -851,7 +853,7 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
         this.dataTracker.set(PHASE_2, true);
         this.darknessPulseTimer = 80;
         this.bossBar.setColor(BossBar.Color.PURPLE);
-        this.bossBar.setName(Text.literal("Debani casi Encontrada").formatted(Formatting.LIGHT_PURPLE));
+        this.bossBar.setName(Text.translatable("entity.prueba_no1.dama_del_abismo").formatted(Formatting.LIGHT_PURPLE));
 
         if (this.hasDungeonCenter()) {
             BlockPos c = this.getDungeonCenterPos();
@@ -867,9 +869,6 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
 
         for (ServerPlayerEntity p : BossScalingHelper.collectArenaPlayers(world, this, 65.0D)) {
             p.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 120, 0, true, false, true));
-            p.networkHandler.sendPacket(new TitleFadeS2CPacket(5, 45, 10));
-            p.networkHandler.sendPacket(new TitleS2CPacket(Text.literal("Debani casi Encontrada").formatted(Formatting.LIGHT_PURPLE)));
-            p.networkHandler.sendPacket(new SubtitleS2CPacket(Text.literal("Las luces se apagan bajo el agua").formatted(Formatting.LIGHT_PURPLE)));
         }
     }
 
@@ -886,7 +885,7 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
             } else if (i % 3 == 0) {
                 type = ModEntities.CISTERNA_HOODED_GAS;
             } else if (i % 3 == 1) {
-                type = ModEntities.CISTERNA_HOODED_PURPLE;
+                type = ModEntities.FEMINISTA;
             } else {
                 type = ModEntities.CISTERNA_HOODED_MOLOTOV;
             }
@@ -952,7 +951,14 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
             this.dropStack(world, new ItemStack(ModItem.NUCLEO_HIDROSTATICO, 2 + this.random.nextInt(2) + extra));
             this.dropStack(world, new ItemStack(ModItem.KILO_DE_TORTILLAS, 4 + this.random.nextInt(3) + 2 * extra));
             this.dropStack(world, new ItemStack(ModItem.COCA_COLA_3L, 2 + this.random.nextInt(2) + extra));
+            this.dropStack(world, new ItemStack(ModItem.SIXSEVEN, 1));
 
+            StoryProgressionState story = StoryProgressionState.get(world.getServer());
+            if (story != null) {
+                story.recordSpecialObject(Top1SpecialItemHelper.KEY_SIXSEVEN);
+                story.advancePast(StoryStep.DEFEAT_DEBANI);
+                StoryProgressionState.broadcastToAll(world.getServer());
+            }
             DungeonProgressionState.recordBossDefeated(world, DungeonProgressionState.DungeonStage.CISTERNA);
 
             world.playSound(null, this.getX(), this.getY(), this.getZ(),
@@ -961,8 +967,8 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
 
             for (ServerPlayerEntity p : BossScalingHelper.collectArenaPlayers(world, this, 90.0D)) {
                 p.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 70, 20));
-                p.networkHandler.sendPacket(new TitleS2CPacket(Text.literal("Debani Derrotada").formatted(Formatting.AQUA)));
-                p.networkHandler.sendPacket(new SubtitleS2CPacket(Text.literal("Has conquistado La Cisterna").formatted(Formatting.GOLD)));
+                p.networkHandler.sendPacket(new TitleS2CPacket(Text.literal("Debani abajo").formatted(Formatting.AQUA)));
+                p.networkHandler.sendPacket(new SubtitleS2CPacket(Text.literal("Sixseven asegurado, vámonos de La Cisterna").formatted(Formatting.GOLD)));
             }
         }
         this.bossBar.clearPlayers();
@@ -1074,7 +1080,7 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
         this.dataTracker.set(PHASE_2, phase2);
         if (phase2) {
             this.bossBar.setColor(BossBar.Color.PURPLE);
-            this.bossBar.setName(Text.literal("Debani casi Encontrada").formatted(Formatting.LIGHT_PURPLE));
+            this.bossBar.setName(Text.translatable("entity.prueba_no1.dama_del_abismo").formatted(Formatting.LIGHT_PURPLE));
         }
         if (!dormant) {
             this.setNoGravity(true);

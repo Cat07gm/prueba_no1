@@ -183,7 +183,7 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
                 stack.decrement(1);
             }
             world.playSound(null, lowerPos, ModSounds.DRAFTEA_COIN, SoundCategory.BLOCKS, 1.0F, 1.0F);
-            world.setBlockState(lowerPos, lower.with(SPIN, 1), Block.NOTIFY_ALL);
+            world.setBlockState(lowerPos, lower.with(SPIN, 1), Block.NO_REDRAW);
             world.scheduleBlockTick(lowerPos, this, SPIN_DELAYS[0]);
 
             // El premio se decide al meter la moneda; los rodillos se van deteniendo en él
@@ -260,12 +260,12 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
         }
 
         if (!finished) {
-            world.setBlockState(pos, state.with(SPIN, step + 1), Block.NOTIFY_LISTENERS);
+            world.setBlockState(pos, state.with(SPIN, step + 1), Block.NO_REDRAW);
             world.scheduleBlockTick(pos, this, SPIN_DELAYS[step]);
             return;
         }
 
-        world.setBlockState(pos, state.with(SPIN, 0), Block.NOTIFY_ALL);
+        world.setBlockState(pos, state.with(SPIN, 0), Block.NO_REDRAW);
         Direction front = state.get(FACING);
 
         if (lose) {
@@ -300,7 +300,7 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
 
     @Override
     public @Nullable BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-        return new DrafteaBlockEntity(pos, state);
+        return state.get(HALF) == DoubleBlockHalf.UPPER ? new DrafteaBlockEntity(pos, state) : null;
     }
 
     /** Ítem de la tabla distinto a los de los rodillos ya detenidos (0..reel-1). */

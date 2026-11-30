@@ -100,10 +100,12 @@ public abstract class CisternaFogMixin {
             CallbackInfoReturnable<Fog> cir
     ) {
         CisternaBoundsPayload bounds = CisternaClientState.getBounds();
+        if (bounds == null || !bounds.hasBounds() || camera == null) {
+            return;
+        }
         net.minecraft.client.MinecraftClient client = net.minecraft.client.MinecraftClient.getInstance();
         net.minecraft.client.world.ClientWorld clientWorld = client != null ? client.world : null;
-        if (bounds == null || !bounds.hasBounds() || camera == null
-                || clientWorld == null || clientWorld.getRegistryKey() != net.minecraft.world.World.OVERWORLD) {
+        if (clientWorld == null || clientWorld.getRegistryKey() != net.minecraft.world.World.OVERWORLD) {
             return;
         }
 

@@ -1,10 +1,8 @@
 package pruebano1.modid.world;
 
 import net.minecraft.block.*;
-import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.SignText;
-import net.minecraft.loot.LootTables;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.tag.BlockTags;
@@ -801,10 +799,6 @@ public class CisternaPiece extends StructurePiece {
                 "CAMPO CLAUSURADO", "TAPADERA CENTRAL", "BAJO VIGILANCIA", "NO SE ACERQUE");
         placeWarningSign(world, chunkBox, centerX + 4, baseY + 1, centerZ - 32, 8,
                 "SECTOR NORTE", "CISTERNA PROFUNDA", "EQUIPO ACUATICO", "OBLIGATORIO");
-
-        // Un par de cofres de suministros ocultos en la caseta de bombeo
-        placeLootChest(world, chunkBox, new BlockPos(centerX - 56, baseY + 1, centerZ - 2), Direction.EAST,
-                LootTables.SIMPLE_DUNGEON_CHEST, random);
     }
 
     private static void placeWarningSign(
@@ -1396,22 +1390,6 @@ public class CisternaPiece extends StructurePiece {
                 || st.isOf(Blocks.SNOW_BLOCK)
                 || isVineBlock(st)
                 || isWildVegetationBlock(st);
-    }
-
-    private static void placeLootChest(
-            StructureWorldAccess world,
-            BlockBox chunkBox,
-            BlockPos pos,
-            Direction facing,
-            net.minecraft.registry.RegistryKey<net.minecraft.loot.LootTable> lootTable,
-            Random random
-    ) {
-        if (chunkBox.contains(pos)) {
-            world.setBlockState(pos, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, facing), Block.NOTIFY_LISTENERS);
-            if (world.getBlockEntity(pos) instanceof LootableContainerBlockEntity chest) {
-                chest.setLootTable(lootTable, random.nextLong());
-            }
-        }
     }
 
     private static void setBlock(

@@ -344,7 +344,7 @@ public class DeathMuralState extends PersistentState {
                 case SIGN -> "Golpeado por Buscadora del Cartel";
                 case PEPPER_GAS -> "Cegado por Buscadora de Gas";
                 case BLOATED_BOMBER -> "Desintegrado por La gran buscadora";
-                case PURPLE -> "Eliminado por Buscadora Morada";
+                case FEMINISTA -> "Eliminado por Feminista";
             };
             return new DeathAttribution(BOSS_WORLD, msg);
         }

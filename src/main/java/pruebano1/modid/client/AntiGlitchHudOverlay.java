@@ -123,7 +123,7 @@ public final class AntiGlitchHudOverlay {
         }
 
         // 2. Bloques y franjas de desfase horizontal (scanlines) en orillas izquierda y derecha
-        int sideBars = 8 + Math.round(strength * 14.0F);
+        int sideBars = 6 + Math.round(strength * 9.0F);
         for (int i = 0; i < sideBars; i++) {
             boolean leftSide = (i % 2 == 0);
             int maxBarW = Math.min(edgeBandX + 18, safeLeft - 4);
@@ -159,7 +159,7 @@ public final class AntiGlitchHudOverlay {
         }
 
         // 3. Artefactos de borde inferior (sin tocar el centro superior ni el área de mira)
-        int bottomBars = 4 + Math.round(strength * 8.0F);
+        int bottomBars = 3 + Math.round(strength * 5.0F);
         for (int i = 0; i < bottomBars; i++) {
             int bw = 12 + rng.nextInt(36);
             int bh = 2 + rng.nextInt(4);
@@ -179,7 +179,7 @@ public final class AntiGlitchHudOverlay {
         }
 
         // 4. Micro-agujas horizontales finas entrando por los márgenes en las esquinas superiores
-        int topCornerStrips = Math.round(strength * 6.0F);
+        int topCornerStrips = Math.round(strength * 4.0F);
         for (int i = 0; i < topCornerStrips; i++) {
             boolean left = rng.nextBoolean();
             int bw = 8 + rng.nextInt(Math.max(4, Math.min(28, safeLeft - 6)));

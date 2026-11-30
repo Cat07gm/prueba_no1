@@ -6,8 +6,14 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.PathAwareEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.world.World;
+import pruebano1.modid.world.DungeonProgressionState;
+import pruebano1.modid.world.StoryDialogueManager;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.PlayState;
@@ -53,6 +59,21 @@ public class TonyFase3Entity extends TonyCasinoNpcEntity {
     @Override
     protected void initGoals() {
         // Guardias decorativos fijos en entrada e interior del casino
+    }
+
+    @Override
+    protected ActionResult interactMob(PlayerEntity player, Hand hand) {
+        if (hand != Hand.MAIN_HAND || !this.isAlive()) {
+            return ActionResult.PASS;
+        }
+        if (this.getWorld().isClient()) {
+            return ActionResult.SUCCESS;
+        }
+        if (player instanceof ServerPlayerEntity serverPlayer) {
+            DungeonProgressionState.recordEntityDiscoveredForPlayer(serverPlayer, "entity_tony_fase3");
+            StoryDialogueManager.tryHandleNpcDialogue(serverPlayer, this, "guardia_tony", "Guardia Tony");
+        }
+        return ActionResult.SUCCESS;
     }
 
     public int getGuardPose() {

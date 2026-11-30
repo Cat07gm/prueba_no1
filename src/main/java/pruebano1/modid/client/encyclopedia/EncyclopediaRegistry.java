@@ -95,6 +95,7 @@ public final class EncyclopediaRegistry {
         registerMisc(list);
         registerStructures(list);
         ProgressionEncyclopediaEntries.registerAll(list);
+        StoryEncyclopediaEntries.registerAll(list);
 
         // Ordenar manteniendo el orden interno por etapas (Base -> Etapa I -> II -> III -> IV)
         list.sort((a, b) -> Integer.compare(stageSortRank(a.getStage()), stageSortRank(b.getStage())));
@@ -140,14 +141,14 @@ public final class EncyclopediaRegistry {
                 .category(EncyclopediaCategory.RESOURCES)
                 .stage(DungeonStage.ISLA_PENSTEIN)
                 .icon(ModItem.SCARLET_INGOT)
-                .description("Lingote de escarlata. Es el material principal para fabricar armas, herramientas, armaduras, brazaletes y las alas Scarty rumbo a Isla Penstein.")
+                .description("Lingote base del mod. Con esto se arman las armas, herramientas, armadura y brazaletes para lanzarse rumbo a Isla Penstein.")
                 .mystery(
-                        "Aleación carmesí necesaria para equiparte antes de cruzar hacia Isla Penstein.",
-                        "Pídele el primer encargo a Pibble en el Lobby o analiza un Lingote de Escarlata con la Lupa."
+                        "Aleación carmesí necesaria para equiparse antes de cruzar hacia Isla Penstein.",
+                        "Habla con Pibble en la azotea del Lobby o revisa un Lingote de Escarlata con la Lupa."
                 )
                 .stats(
                         new StatInfo("Calidad", "Superior al Diamante", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new StatInfo("Usos principales", "Armas, armadura, alas y accesorios")
+                        new StatInfo("Usos principales", "Armas, armadura y accesorios")
                 )
                 .obtaining(
                         ObtainingMethod.smelting(
@@ -794,14 +795,14 @@ public final class EncyclopediaRegistry {
                 .build());
 
         list.add(EncyclopediaEntry.builder("scarty", "Scarty")
-                .type("Armadura / Élitros Blindados")
+                .type("Armadura / Élitros Blindados · Etapa VI")
                 .category(EncyclopediaCategory.ARMOR, EncyclopediaCategory.ACCESSORIES)
-                .stage(DungeonStage.ISLA_PENSTEIN)
+                .stage(DungeonStage.ANTI_LON_TERRY)
                 .icon(ModItem.SCARTY)
-                .description("Élytras evolucionados con Escarlata, diamante y membranas de fantasma. Te permiten volar por el cielo mientras conservas armadura, fuerza extra y amortiguación contra caídas.")
+                .description("Élytras reforzados con Escarlata, diamante y membranas de fantasma. Te tiran paro para cruzar el puente y el parkour de Zona Anti sin perder armadura, fuerza extra ni aguante en caídas.")
                 .mystery(
-                        "Alas blindadas que combinan planeo y defensa pectoral en una sola pieza.",
-                        "Se revelan al recibir la misión de Etapa I o al pasar la Lupa sobre ellas."
+                        "Alas blindadas que juntan planeo y defensa pectoral en una sola pieza para la etapa final.",
+                        "Se desbloquean al llegar a Etapa VI (Zona Anti) o pasándoles la Lupa encima."
                 )
                 .statsSupplier(() -> buildGearStats(ModItem.SCARTY, List.of(
                         new StatInfo("Daño por caída", "-75%", EncyclopediaEntry.GREEN_STAT_COLOR),
@@ -1337,7 +1338,7 @@ public final class EncyclopediaRegistry {
                 .obtaining(ObtainingMethod.info(
                         "Botín de Grupo Firme",
                         SlotRef.link(ModItem.GRUPO_FIRME_SPAWN_EGG, "entity_grupo_firme"),
-                        "Puede caer al derrotar a Grupo Firme (20%) en La Casa de José Torres."
+                        "Puede caer al derrotar a Grupo Firme (8%) o encontrarse en cofres de La Casa de José Torres."
                 ))
                 .related("entity_grupo_firme", "Ver Grupo Firme")
                 .keywords("sombrero grupo firme tejana gorro decorativo casa jose torres")
@@ -1362,7 +1363,7 @@ public final class EncyclopediaRegistry {
                 .obtaining(ObtainingMethod.info(
                         "Botín de Gusgri",
                         SlotRef.link(ModItem.GUSGRI_SPAWN_EGG, "entity_gusgri"),
-                        "Puede caer al derrotar a Gusgri (18%) en La Casa de José Torres."
+                        "Puede caer al derrotar a Gusgri (7%) o encontrarse en cofres de La Casa de José Torres."
                 ))
                 .related("entity_gusgri", "Ver Gusgri")
                 .keywords("audifonos podcast gusgri diadema estudio decorativo casa jose torres")
@@ -1387,7 +1388,7 @@ public final class EncyclopediaRegistry {
                 .obtaining(ObtainingMethod.info(
                         "Botín de Tía Kari",
                         SlotRef.link(ModItem.TIA_KARI_SPAWN_EGG, "entity_tia_kari"),
-                        "Puede caer al derrotar a Tía Kari (20%) en La Casa de José Torres."
+                        "Puede caer al derrotar a Tía Kari (8%) o encontrarse en cofres de La Casa de José Torres."
                 ))
                 .related("entity_tia_kari", "Ver Tía Kari")
                 .keywords("playera verde mexico camiseta seleccion tia kari decorativo")
@@ -1412,7 +1413,7 @@ public final class EncyclopediaRegistry {
                 .obtaining(ObtainingMethod.info(
                         "Botín de Carlita",
                         SlotRef.link(ModItem.CARLITA_SPAWN_EGG, "entity_carlita"),
-                        "Puede caer al derrotar a Carlita (20%) en La Casa de José Torres."
+                        "Puede caer al derrotar a Carlita (8%) o encontrarse en cofres de La Casa de José Torres."
                 ))
                 .related("entity_carlita", "Ver Carlita")
                 .keywords("playera blanca mexico camiseta tricolor carlita decorativo")
@@ -1440,9 +1441,9 @@ public final class EncyclopediaRegistry {
                 .obtaining(ObtainingMethod.info(
                         "Cómo conseguirlo",
                         SlotRef.link(ModItem.NAZITOTEM, "isla_penstein"),
-                        "Se consigue explorando Isla Penstein y enfrentando a los Nazillagers."
+                        "Lo sueltan los Mazis Inmortales en Bases Militares Mazi y Mansiones del Bosque, o explorando Isla Penstein."
                 ))
-                .keywords("totem nazitotem inmortal muerte inicio")
+                .keywords("totem nazitotem mazi inmortal base militar mansion muerte inicio")
                 .build());
 
         list.add(EncyclopediaEntry.builder("isratotem", "Isratotem")
@@ -1468,6 +1469,33 @@ public final class EncyclopediaRegistry {
                         "Recompensa especial ligada a Isla Penstein al aliarte con los Israelitas."
                 ))
                 .keywords("totem isratotem absorcion inicio")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("cuacktotem", "Cuacktotem")
+                .type("Tótem Dorado de Pato · Etapa III")
+                .category(EncyclopediaCategory.TOTEMS)
+                .stage(DungeonStage.CASA_BLANCA)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.CUACKTOTEM)
+                .description("Tótem dorado con forma de pato situado entre el Isratotem y el Lontotem. Al salvarte de un golpe letal restaura tres corazones de vida, otorga ocho corazones dorados de absorción y activa Regeneración II, Resistencia I, Velocidad I, Resistencia al Fuego, Caída Lenta y Gracia del Delfín.")
+                .mystery(
+                        "Tótem dorado de etapa intermedia oculto en la segunda gran mansión.",
+                        "Encuentra los dos ejemplares en cofres de La Casa de José Torres, vence al jefe o escanéalo con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Curación al activar", "Tres corazones", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Escudo extra", "Ocho corazones dorados", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Uso", "Manos o ranura de bolsillo")
+                )
+                .effectsSupplier(() -> buildDeathProtectionEffects(ModItem.CUACKTOTEM, List.of(
+                        new EffectInfo("Bendición del Pato", "Restaura tres corazones, otorga ocho corazones de Absorción y agiliza el combate y el nado.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )))
+                .obtaining(ObtainingMethod.info(
+                        "Casa de José Torres",
+                        SlotRef.link(ModItem.CUACKTOTEM, "casa_jose_torres"),
+                        "Aparecen dos ejemplares garantizados en cofres de La Casa de José Torres y un tercero al derrotar a José Torres."
+                ))
+                .keywords("totem cuacktotem pato casa jose torres etapa 3 absorcion")
                 .build());
 
         list.add(EncyclopediaEntry.builder("lontotem", "Lontotem")
@@ -1604,6 +1632,34 @@ public final class EncyclopediaRegistry {
                 .keywords("buzon casa blanca white house mailbox invocar charlie kirk permiso armas")
                 .build());
 
+        list.add(EncyclopediaEntry.builder("prime_minister_cartography_table", "Cartografía del Primer Ministro")
+                .type("Mesa de Trabajo · Israelitas")
+                .category(EncyclopediaCategory.BLOCKS, EncyclopediaCategory.MISC)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModBlocks.PRIME_MINISTER_CARTOGRAPHY_TABLE)
+                .description("Mesa oficial generada en las plazas de las aldeas Israelitas y fabricable en crafteo. El Israelita que la tome se convertirá en Primer Ministro (Netanyahu), ofreciendo Isratotems y mapas secuenciales clasificados hacia todas las dungeons.")
+                .stats(
+                        new StatInfo("Profesión", "Primer Ministro (Netanyahu)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Ofrece", "Isratotems y Cartas de Etapa", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Primer Mapa", "8 Lingotes de Escarlata", EncyclopediaEntry.RED_STAT_COLOR)
+                )
+                .effects(
+                        new EffectInfo("Desbloqueo Secuencial", "Los mapas de etapas futuras permanecen bloqueados y clasificados hasta canjear el mapa de la etapa anterior.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.shaped(
+                        "Mesa de Crafteo y Aldeas",
+                        List.of(
+                                SlotRef.of(Items.PAPER), SlotRef.of(Items.LAPIS_LAZULI), SlotRef.empty(),
+                                SlotRef.of(Items.OAK_PLANKS), SlotRef.of(Items.OAK_PLANKS), SlotRef.empty(),
+                                SlotRef.of(Items.OAK_PLANKS), SlotRef.of(Items.OAK_PLANKS), SlotRef.empty()
+                        ),
+                        SlotRef.of(ModBlocks.PRIME_MINISTER_CARTOGRAPHY_TABLE),
+                        "Encuéntrala en el centro de las aldeas Israelitas o fabrícala con Papel, Lapislázuli y Tablones."
+                ))
+                .related("isratotem", "Ver Isratotem")
+                .keywords("cartografia primer ministro netanyahu israelitas aldea mapa isla penstein escarlata")
+                .build());
+
         list.add(EncyclopediaEntry.builder("cisterna_hatch", "Tapa de La Cisterna")
                 .type("Compuerta de Acceso")
                 .category(EncyclopediaCategory.BLOCKS, EncyclopediaCategory.MISC)
@@ -1680,7 +1736,7 @@ public final class EncyclopediaRegistry {
                 .obtaining(ObtainingMethod.info(
                         "Estudio y Botín",
                         SlotRef.link(ModItem.GUSGRI_SPAWN_EGG, "entity_gusgri"),
-                        "Se genera sobre la mesa del Estudio de Podcast en La Casa de José Torres y también lo sueltan Gusgri (18%) y Grupo Firme (12%)."
+                        "Se genera sobre la mesa del Estudio de Podcast y en cofres de La Casa de José Torres; también lo sueltan Gusgri (7%) y Grupo Firme (5%)."
                 ))
                 .related("casa_jose_torres", "Ver Casa de José Torres")
                 .keywords("microfono podcast bloque estudio decorativo gusgri grupo firme")
@@ -1972,6 +2028,38 @@ public final class EncyclopediaRegistry {
                 .related("anti_glitch_block", "Ver Bloque Glitch Anti")
                 .keywords("anti lon terry vacio corrupto void negro morado cian error decorativo picable")
                 .build());
+
+        list.add(EncyclopediaEntry.builder("anti_force_field", "Campo de Fuerza Dimensional")
+                .type("Barrera Unidireccional · Zona Anti")
+                .category(EncyclopediaCategory.BLOCKS)
+                .stage(DungeonStage.ANTI_LON_TERRY)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModBlocks.ANTI_FORCE_FIELD)
+                .description("Domo de energía dorada hexagonal que sella el perímetro y el techo de la Explanada Principal durante las rondas en Zona Anti. De lejos ni se ve y nomás brilla el tramo cercano cuando te arrimas al borde (<= 8.5 bloques). Se apaga durante los descansos de 8 minutos entre rondas y deja pasar flechas y proyectiles.")
+                .mystery(
+                        "Barrera invisible de contención que rodea los límites de la última arena en El End.",
+                        "Supera La Cisterna y entra a la Explanada Principal de Zona Anti o analízala con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Visibilidad", "Solo al acercarse (<8.5 bloques)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Acceso", "Unidireccional (Entrar sí, salir en ronda no)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Proyectiles", "Flechas y tiros atraviesan libre", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Antiteleport", "Bloquea Perlas y Fruta Coral", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Glitch", "Inmune a las ondas de Anti Lon Terry", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                )
+                .effects(
+                        new EffectInfo("Contención Unidireccional", "Impide salir o caer al vacío durante combate activo, pero deja entrar a rezagados y se deshabilita en los descansos de 8 minutos.", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new EffectInfo("Paso de Proyectiles", "Las flechas, tridentes y demás proyectiles atraviesan la barrera sin trabarse, clave para pegarle a Distancia en Fase 3.", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new EffectInfo("Inmunidad Glitch", "Las ondas expansivas corruptas de Anti Lon Terry nunca sobrescriben este campo de fuerza.", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Zona Anti y Creativo",
+                        SlotRef.link(ModBlocks.ANTI_FORCE_FIELD, "anti_lon_terry_dungeon"),
+                        "Se activa automáticamente alrededor de la Explanada Principal en Zona Anti (El End) mientras dura cada fase. Disponible también en Creativo."
+                ))
+                .related("anti_lon_terry_dungeon", "Ver Dungeon Zona Anti")
+                .keywords("campo fuerza dimensional barrera invisible anti lon terry zona anti explanada hexagono proyectiles")
+                .build());
     }
 
     private static void registerEntities(List<EncyclopediaEntry> list) {
@@ -1984,10 +2072,10 @@ public final class EncyclopediaRegistry {
                         () -> ModEntities.PIBBLE,
                         94.0F, 25.0F, 0.36F, 0.0F, 6.0F, false
                 ))
-                .description("Compañero ligero que flota en la cima de la Torre del Lobby apenas Los MoMos ponen un pie en el mundo. Te ubica cuando no sabes qué rumbo tomar y te sigue junto al hombro si se lo pides.")
+                .description("Compa chiquito que flota en la cima de la Torre del Lobby apenas Los MoMos entran al mundo. Es el primero con quien hay que platicar para agarrar el hilo de la historia, sabe lo básico de los glitches raros del mundo y te sigue si se lo pides.")
                 .mystery(
-                        "Alguien pequeño aguarda flotando en silencio sobre el punto más alto del refugio inicial.",
-                        "Lo encuentras apenas apareces en la azotea de la Torre del Lobby, frente al Waystone central."
+                        "Alguien pequeño anda flotando tranquilo arriba en la Torre del Lobby.",
+                        "Lo ves nada más aparecer en la azotea del Lobby, frente al Waystone central."
                 )
                 .statsSupplier(() -> buildEntityStats(ModEntities.PIBBLE, List.of(
                         new StatInfo("Actitud", "Aliado Inmortal", EncyclopediaEntry.GREEN_STAT_COLOR),
@@ -2016,10 +2104,10 @@ public final class EncyclopediaRegistry {
                         () -> ModEntities.VALII_UWU,
                         94.0F, 25.0F, 0.36F, 0.0F, 6.0F, false
                 ))
-                .description("Pequeña hada guardiana que aparece junto a Pibble en la azotea de la Torre del Lobby. Solo existe una en todo el mundo, te sigue, pasea por el área y combate monstruos cuerpo a cuerpo o lanzando magia a distancia; si llega a morir, reaparece sola en la Torre del Lobby.")
+                .description("Hada única del Lobby que se presenta justo después de platicar con Pibble. Te tira paro peleando de cerca o aventando magia a distancia, puedes pedirle que te siga, espere, pasee o se regrese al Lobby, y si llega a caer en pelea vuelve allá arriba.")
                 .mystery(
-                        "Un hada miniatura aguarda levitando junto al refugio inicial del Lobby.",
-                        "Se encuentra desde el inicio frente al Waystone en la cima de la Torre del Lobby."
+                        "Un hada miniatura aguarda flotando junto al refugio inicial del Lobby.",
+                        "Se presenta contigo después de hablar primero con Pibble en la azotea."
                 )
                 .statsSupplier(() -> buildEntityStats(ModEntities.VALII_UWU, List.of(
                         new StatInfo("Actitud", "Aliada única y defensiva", EncyclopediaEntry.PURPLE_STAT_COLOR),
@@ -2050,10 +2138,10 @@ public final class EncyclopediaRegistry {
                         () -> ModEntities.JEFRI_PENSTEIN,
                         50.0F, 13.0F, 1.05F, 22.0F, 8.0F, true
                 ))
-                .description("El gran jefe de Isla Penstein. Llega con una entrada y música god; cuando pierde suficiente vida entra en su temible Modo Diablo de MrStiven.")
+                .description("El dueño de Isla Penstein y el primer jefe pesado que se topan Los MoMos. No habla mucho, nada más llega a soltar vergazos y si baja vida entra en su Modo Diablo. Trae consigo el primer objeto especial con sello TOP 1: Milofans.")
                 .mystery(
-                        "El dueño absoluto de la isla privada en medio del océano profundo. Su expediente permanece bloqueado hasta que un NPC aliado te encomiende la misión.",
-                        "Habla con Pibble (Objetivo actual) o con algún Tony del casino para recibir la misión de Isla Penstein, luego usa una Orden de arresto en el Buzón de Jefri."
+                        "El patrón de la isla en medio del océano profundo.",
+                        "Sigue la historia con Pibble/Valii/Roque en el Lobby, consigue el mapa con Netanyahu en una aldea israelita y mete una Orden de arresto al Buzón de Jefri."
                 )
                 .statsSupplier(() -> buildEntityStats(ModEntities.JEFRI_PENSTEIN, List.of(
                         new StatInfo("Peligro", "Jefe Final", EncyclopediaEntry.RED_STAT_COLOR),
@@ -2064,7 +2152,8 @@ public final class EncyclopediaRegistry {
                         new EffectInfo("Cómo invocarlo", "Usa una Orden de Arresto en el Buzón de Jefri de la isla.", EncyclopediaEntry.CYAN_STAT_COLOR)
                 )
                 .drops(
-                        DropInfo.link(ModItem.JOSE_TORRES_ACCORDION, "Acordeón de José Torres", "100% (x1) — Desbloquea la Etapa II.", "jose_torres_accordion"),
+                        DropInfo.link(ModItem.MILOFANS, "Milofans", "100% (x1) — Objeto Especial con sello TOP 1.", "milofans"),
+                        DropInfo.link(ModItem.JOSE_TORRES_ACCORDION, "Acordeón de José Torres", "100% (x1) — Llave para la Etapa II.", "jose_torres_accordion"),
                         DropInfo.link(ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE, "Plantilla Jotwils", "100% (x1) — Molde de herrería para forjar el set Escarlata Jotwils.", "jotwils_upgrade_smithing_template")
                 )
                 .obtaining(ObtainingMethod.info(
@@ -2107,8 +2196,10 @@ public final class EncyclopediaRegistry {
                         new EffectInfo("Desventaja: Escarlata Normal 4/4", "Llevar el set completo de Escarlata normal conduce el frío subcero, acelera el congelamiento e inflige Lentitud, Fatiga al picar y daño gélido mortal. Usa Escarlata Jotwils 4/4 para inmunidad total.", EncyclopediaEntry.RED_STAT_COLOR)
                 )
                 .drops(
+                        DropInfo.link(ModItem.GTA6_FISICO, "GTA6 en físico", "100% (x1) — Objeto Especial con sello TOP 1.", "gta6_fisico"),
                         DropInfo.link(ModItem.ICE_BALL, "Bola de Hielo", "x16–24 (100%)", "ice_ball"),
                         DropInfo.link(ModItem.LONTOTEM, "Lontotem", "x1 (100%)", "lontotem"),
+                        DropInfo.link(ModItem.CUACKTOTEM, "Cuacktotem", "x1 (100%)", "cuacktotem"),
                         DropInfo.link(ModItem.SCARLET_INGOT, "Lingote de Escarlata", "x6–10 (100%)", "scarlet_ingot"),
                         DropInfo.link(ModItem.REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE, "Plantilla de Escarlata Refinada", "x1 (100%)", "refined_scarlet_upgrade_smithing_template")
                 )
@@ -2145,8 +2236,8 @@ public final class EncyclopediaRegistry {
                         new EffectInfo("Onda Acústica", "Cada 3.3 s dispara una ráfaga sónica visible con notas musicales que aplica Lentitud I (2.5 s).", EncyclopediaEntry.CYAN_STAT_COLOR)
                 )
                 .drops(
-                        DropInfo.link(ModItem.PODCAST_HEADPHONES, "Audífonos de Podcast", "x1 (18%)", "podcast_headphones"),
-                        DropInfo.link(ModBlocks.PODCAST_MICROPHONE, "Micrófono de Podcast", "x1 (18%)", "podcast_microphone"),
+                        DropInfo.link(ModItem.PODCAST_HEADPHONES, "Audífonos de Podcast", "x1 (7%)", "podcast_headphones"),
+                        DropInfo.link(ModBlocks.PODCAST_MICROPHONE, "Micrófono de Podcast", "x1 (7%)", "podcast_microphone"),
                         DropInfo.link(ModItem.MANGO, "Mango", "x1–2 (32%)", "mango")
                 )
                 .obtaining(ObtainingMethod.info(
@@ -2182,7 +2273,7 @@ public final class EncyclopediaRegistry {
                         new EffectInfo("Regaño de Tía", "Cada 9 s aplica Debilidad I (4 s) a jugadores cercanos y Velocidad I (4 s) a aliados en 10 bloques.", EncyclopediaEntry.RED_STAT_COLOR)
                 )
                 .drops(
-                        DropInfo.link(ModItem.MEXICO_GREEN_SHIRT, "Playera Verde de México", "x1 (20%)", "mexico_green_shirt"),
+                        DropInfo.link(ModItem.MEXICO_GREEN_SHIRT, "Playera Verde de México", "x1 (8%)", "mexico_green_shirt"),
                         DropInfo.link(ModItem.MANGO, "Mango", "x1–2 (35%)", "mango")
                 )
                 .obtaining(ObtainingMethod.info(
@@ -2218,7 +2309,7 @@ public final class EncyclopediaRegistry {
                         new EffectInfo("Lanzamiento de Mango", "Si estás entre 6 y 16 bloques dispara un Mango cada 3.5 s antes de entrar cuerpo a cuerpo.", EncyclopediaEntry.GOLD_STAT_COLOR)
                 )
                 .drops(
-                        DropInfo.link(ModItem.MEXICO_WHITE_SHIRT, "Playera Blanca de México", "x1 (20%)", "mexico_white_shirt"),
+                        DropInfo.link(ModItem.MEXICO_WHITE_SHIRT, "Playera Blanca de México", "x1 (8%)", "mexico_white_shirt"),
                         DropInfo.link(ModItem.MANGO, "Mango", "x1–2 (55%)", "mango")
                 )
                 .obtaining(ObtainingMethod.info(
@@ -2254,8 +2345,9 @@ public final class EncyclopediaRegistry {
                         new EffectInfo("Grito de Concierto", "Cada 10 s emite una onda sonora en radio de 5.2 bloques con daño y fuerte empuje sin dañar la mansión.", EncyclopediaEntry.GOLD_STAT_COLOR)
                 )
                 .drops(
-                        DropInfo.link(ModItem.GRUPO_FIRME_HAT, "Sombrero de Grupo Firme", "x1 (20%)", "grupo_firme_hat"),
-                        DropInfo.link(ModBlocks.PODCAST_MICROPHONE, "Micrófono de Podcast", "x1 (12%)", "podcast_microphone"),
+                        DropInfo.link(ModItem.GRUPO_FIRME_HAT, "Sombrero de Grupo Firme", "x1 (8%)", "grupo_firme_hat"),
+                        DropInfo.link(ModBlocks.PODCAST_MICROPHONE, "Micrófono de Podcast", "x1 (5%)", "podcast_microphone"),
+                        DropInfo.link(ModItem.KILO_DE_TORTILLAS, "Kilo de Tortillas", "x1 (8%)", "kilo_de_tortillas"),
                         DropInfo.link(ModItem.MANGO, "Mango", "x1–2 (32%)", "mango")
                 )
                 .obtaining(ObtainingMethod.info(
@@ -2277,23 +2369,24 @@ public final class EncyclopediaRegistry {
                         () -> ModEntities.CHARLIE_KIRK,
                         50.0F, 13.0F, 1.05F, 22.0F, 8.0F, false
                 ))
-                .description("Jefe de La Casa Blanca. Ataca rápido durante la Fase 1 y, al bajar al 50% de vida, activa el Modo Trump y duplica su enfriamiento entre ataques para pelear junto a Donald Trump.")
+                .description("Jefe de La Casa Blanca. En Fase 1 suelta rondas cada 6.75 s y en Fase 2 sube a 11 s junto a Donald Trump, mientras el Efecto Epstein tiene su propio enfriamiento largo (24 s) para que sí dé chance pegarle. Suelta el objeto especial Pormhub.")
                 .mystery(
-                        "Orador fuertemente escoltado tras las rejas de La Casa Blanca. Su ficha y la de sus escoltas permanecen ocultas hasta alcanzar la Etapa III.",
-                        "Derrota a José Torres para desbloquear la Etapa III y lleva el Permiso para portar armas al buzón Sur."
+                        "Orador bien protegido tras las rejas de La Casa Blanca.",
+                        "Vence a José Torres para destrabar Etapa III, consigue el mapa con Netanyahu en la aldea y mete el Permiso para portar armas en el buzón Sur."
                 )
                 .statsSupplier(() -> buildEntityStats(ModEntities.CHARLIE_KIRK, List.of(
-                        new StatInfo("Cadencia Fase 1 / 2", "3.75 s / 7.5 s", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new StatInfo("Barra de Jefe", "Azul Presidencial", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Cadencia Fase 1 / 2", "6.75 s / 11.0 s", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Cooldown Efecto Epstein", "24.0 s entre usos", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Fase 2", "Modo Trump (50% HP)", EncyclopediaEntry.PURPLE_STAT_COLOR),
-                        new StatInfo("Refuerzo Modo Trump", "Invoca a Donald Trump", EncyclopediaEntry.RED_STAT_COLOR)
+                        new StatInfo("Refuerzo Fase 2", "Invoca a Donald Trump", EncyclopediaEntry.RED_STAT_COLOR)
                 )))
                 .effects(
-                        new EffectInfo("Círculo de Armas y Telequinesis", "Alterna ráfagas de rifles/bazookas en 360° y telequinesis con Efecto Epstein a ritmo veloz en Fase 1.", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new EffectInfo("Segunda Fase: Modo Trump", "Al 50% de vida activa el Modo Trump, duplica el enfriamiento de sus ataques y llama al subjefe Donald Trump; Charlie no muere hasta vencer primero a Trump.", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new EffectInfo("Círculo de Armas y Telequinesis", "Alterna ráfagas de rifles/bazookas en 360° y el Efecto Epstein, con pausas más claras entre ataques para poder acercarse a pegarle.", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new EffectInfo("Segunda Fase con Donald Trump", "Al 50% de vida entra a pelear con Donald Trump y sube su cooldown a 11 segundos; Charlie no cae hasta bajar primero a Trump.", EncyclopediaEntry.PURPLE_STAT_COLOR),
                         new EffectInfo("Cómo invocarlo", "Usa el Permiso para portar armas en el Buzón de la Casa Blanca de la entrada Sur.", EncyclopediaEntry.GOLD_STAT_COLOR)
                 )
                 .drops(
+                        DropInfo.link(ModItem.PORMHUB, "Pormhub", "100% (x1) — Objeto Especial con sello TOP 1.", "pormhub"),
                         DropInfo.link(ModItem.SALARIO_IMPERIAL_UPGRADE_SMITHING_TEMPLATE, "Plantilla de Salario Imperial", "Botín garantizado para avanzar de etapa", "salario_imperial_upgrade_smithing_template"),
                         DropInfo.link(ModItem.SCARLET_INGOT, "Lingote de Escarlata", "Ocho a doce lingotes garantizados", "scarlet_ingot"),
                         DropInfo.link(ModItem.DOLAR_ESTADOUNIDENSE, "Dólar Estadounidense", "Divisa verde para comerciar con Maduro", "dolar_estadounidense"),
@@ -2634,22 +2727,23 @@ public final class EncyclopediaRegistry {
                         () -> ModEntities.CLAUDIA_SHEINBAUM,
                         50.0F, 13.0F, 1.05F, -18.0F, 8.0F, false
                 ))
-                .description("Jefa final de El Palacio Nacional, vestida con vestido blanco bordado y banda presidencial tricolor. Combate a media distancia en el Patio Central alternando tres ataques de control total de la sala.")
+                .description("Jefa final de El Palacio Nacional en el Patio Central. Controla la sala con tres ataques especiales cada ~5.25 segundos, lo bastante espaciados para meterle daño entre cada técnica. Guardaba la Moto de Roque con sello TOP 1.")
                 .mystery(
                         "Mandataria que aguarda en el Patio Central interior detrás de las puertas del palacio.",
                         "Obtén la INE derrotando a AMLO en el Zócalo y úsala en la Casilla Electoral interior."
                 )
                 .statsSupplier(() -> buildEntityStats(ModEntities.CLAUDIA_SHEINBAUM, List.of(
                         new StatInfo("Estilo", "Tres ataques especiales", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new StatInfo("Ritmo", "Dos segundos entre técnicas", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Ritmo", "5.25 segundos entre técnicas", EncyclopediaEntry.RED_STAT_COLOR),
                         new StatInfo("Barra de jefe", "Verde presidencial", EncyclopediaEntry.GREEN_STAT_COLOR)
                 )))
                 .effects(
-                        new EffectInfo("No voy a responder eso", "Señala al jugador más cercano y lo proyecta con fuerza contra los muros del patio causando gran daño de impacto.", EncyclopediaEntry.RED_STAT_COLOR),
-                        new EffectInfo("Estamos hablando de Fútbol", "Lanza una lluvia de balones y despliega una enorme carpeta detrás de sí para castigar toda la arena con daño y cuatro efectos negativos breves.", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new EffectInfo("Carpeta de investigación", "Eleva a todos los jugadores antes de dejarlos caer desde lo alto mientras invoca escoltas reforzados.", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                        new EffectInfo("No voy a responder eso", "Señala al jugador más cercano y lo avienta contra las paredes del patio.", EncyclopediaEntry.RED_STAT_COLOR),
+                        new EffectInfo("Estamos hablando de Fútbol", "Lanza una lluvia de balones y saca una carpeta enorme que pega en toda la arena con efectos negativos breves.", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new EffectInfo("Carpeta de investigación", "Levanta a todos antes de soltarlos desde arriba mientras saca refuerzos en el patio.", EncyclopediaEntry.PURPLE_STAT_COLOR)
                 )
                 .drops(
+                        DropInfo.link(ModItem.MOTO_DE_ROQUE, "Moto de Roque", "100% (x1) — Objeto Especial con sello TOP 1.", "moto_de_roque"),
                         DropInfo.link(ModItem.ANORITA_UPGRADE_SMITHING_TEMPLATE, "Plantilla de Anorita", "Botín garantizado para avanzar a La Cisterna", "anorita_upgrade_smithing_template"),
                         DropInfo.link(ModItem.LONTOTEM, "Lontotem", "Tótem garantizado", "lontotem"),
                         DropInfo.link(ModItem.SOCCER_BALL, "Balón de Fútbol", "Llave garantizada para La Cisterna", "soccer_ball"),
@@ -2743,25 +2837,25 @@ public final class EncyclopediaRegistry {
                 .icon(ModItem.ABYSS_SCROLL)
                 .entityPreview(new EntityPreviewConfig(
                         () -> ModEntities.DAMA_DEL_ABISMO,
-                        50.0F, 13.0F, 1.05F, 22.0F, 8.0F, true, "Debani casi Encontrada"
+                        50.0F, 13.0F, 1.05F, 22.0F, 8.0F, false
                 ))
-                .description("Jefa final de vestido azul que yace dormida en el fondo inundado de La Cisterna. Al usar la Ubicación de Debani sobre ella se activa una escena por el bosque y la espiral submarina antes de comenzar el combate bajo el agua.")
+                .description("Jefa final de vestido azul tirada en el fondo inundado de La Cisterna. Al usar la Ubicación de Debani con todo el grupo abajo arranca la pelea submarina; suelta Sixseven, el quinto objeto especial antes de pasar a Zona Anti.")
                 .mystery(
-                        "Entidad subacuática dormida bajo toneladas de agua en las profundidades de La Cisterna.",
+                        "Alguien de vestido azul yace bajo el agua hasta el fondo de La Cisterna.",
                         "Completa El Palacio Nacional para abrir Etapa V o analízala en el fondo con la Lupa."
                 )
                 .statsSupplier(() -> buildEntityStats(ModEntities.DAMA_DEL_ABISMO, List.of(
                         new StatInfo("Peligro", "Jefe Final (Subacuático)", EncyclopediaEntry.RED_STAT_COLOR),
-                        new StatInfo("Fase 2", "Debani casi Encontrada (50% HP)", EncyclopediaEntry.PURPLE_STAT_COLOR),
                         new StatInfo("Invocación", "Ubicación de Debani", EncyclopediaEntry.CYAN_STAT_COLOR)
                 )))
                 .effects(
-                        new EffectInfo("1. Torbellino Submarino", "Atrae a los jugadores cercanos hacia un vórtice acuático con daño continuo y presión.", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new EffectInfo("2. Embestida Veloz", "Encadena 2 o 3 embestidas submarinas a gran velocidad con fuerte empuje.", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new EffectInfo("3. Esferas de Presión Acuática", "Dispara proyectiles acuáticos teledirigidos que drenan oxígeno al impactar.", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new EffectInfo("Fase 2: Debani casi Encontrada", "Al 50% de vida apaga las linternas del fondo, oscurece la arena, acelera sus ataques e invoca buscadoras de refuerzo.", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                        new EffectInfo("1. Torbellino Submarino", "Jala a todos hacia un vórtice en el agua haciendo daño continuo por presión.", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new EffectInfo("2. Embestida Veloz", "Mete 2 o 3 embestidas rápidas bajo el agua con empujón pesado.", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new EffectInfo("3. Esferas de Presión Acuática", "Dispara tiros teledirigidos que quitan oxígeno al pegar.", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new EffectInfo("Presión de Fondo", "Cuando baja de la mitad de vida apaga luces del fondo, acelera ataques y saca buscadoras de refuerzo.", EncyclopediaEntry.PURPLE_STAT_COLOR)
                 )
                 .drops(
+                        DropInfo.link(ModItem.SIXSEVEN, "Sixseven", "100% (x1) — Objeto Especial con sello TOP 1.", "sixseven"),
                         DropInfo.link(ModItem.ASTRALITA_CROMICA_UPGRADE_SMITHING_TEMPLATE, "Plantilla de Astralita Crómica", "Botín garantizado para forjar el equipo final", "astralita_cromica_upgrade_smithing_template"),
                         DropInfo.link(ModItem.NUCLEO_HIDROSTATICO, "Núcleo Hidrostático", "Catalizador hidrostático garantizado", "nucleo_hidrostatico"),
                         DropInfo.link(ModItem.KILO_DE_TORTILLAS, "Kilo de Tortillas", "Provisión resistente garantizada", "kilo_de_tortillas"),
@@ -2778,7 +2872,7 @@ public final class EncyclopediaRegistry {
                         "Con todos los jugadores dentro de La Cisterna, haz clic derecho sobre ella con la Ubicación de Debani."
                 ))
                 .related("cisterna", "Ver La Cisterna")
-                .keywords("debani boss jefa final cisterna etapa 5 subacuatico torbellino ubicacion debani casi encontrada")
+                .keywords("debani boss jefa final cisterna etapa 5 subacuatico torbellino ubicacion sixseven")
                 .build());
 
         list.add(EncyclopediaEntry.builder("entity_cisterna_hooded_molotov", "Buscadora Incendiaria")
@@ -2891,10 +2985,10 @@ public final class EncyclopediaRegistry {
                 .obtaining(ObtainingMethod.info(
                         "Dónde aparece",
                         SlotRef.link(ModBlocks.CISTERNA_HATCH, "cisterna"),
-                        "Aparece en niveles profundos de La Cisterna y raramente durante el combate final."
+                        "Aparece con muy baja probabilidad en el bosque de la superficie, en niveles profundos de La Cisterna y raramente durante el combate final."
                 ))
                 .related("cisterna", "Ver La Cisterna")
-                .keywords("la gran buscadora buscadoras hinchado gorda flotante volador campana explosion totem escudo armadura cisterna")
+                .keywords("la gran buscadora buscadoras hinchado gorda flotante volador campana explosion totem escudo armadura cisterna bosque")
                 .build());
 
         list.add(EncyclopediaEntry.builder("entity_betito", "Betito")
@@ -2913,7 +3007,7 @@ public final class EncyclopediaRegistry {
                         "Alcanza la quinta etapa o analízalo con la Lupa."
                 )
                 .statsSupplier(() -> buildEntityStats(ModEntities.BETITO, List.of(
-                        new StatInfo("Aparición", "Fijo en últimos niveles profundos", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new StatInfo("Aparición", "Muy raro en bosque; fijo al fondo", EncyclopediaEntry.PURPLE_STAT_COLOR),
                         new StatInfo("Agua", "Permanece hundido en el suelo", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Contacto", "Activa tótems cercanos", EncyclopediaEntry.RED_STAT_COLOR)
                 )))
@@ -2929,28 +3023,28 @@ public final class EncyclopediaRegistry {
                 .obtaining(ObtainingMethod.info(
                         "Dónde aparece",
                         SlotRef.link(ModBlocks.CISTERNA_HATCH, "cisterna"),
-                        "Muy raro en niveles intermedios de la espiral; aparición asegurada en los últimos niveles profundos."
+                        "Con muy baja probabilidad en el bosque de la superficie, raro en niveles intermedios de la espiral y garantizado en los últimos niveles profundos."
                 ))
                 .related("cisterna", "Ver La Cisterna")
-                .keywords("betito hinchado gigante coloso vomito hundido totem area cisterna residuo")
+                .keywords("betito hinchado gigante coloso vomito hundido totem area cisterna residuo bosque")
                 .build());
 
-        list.add(EncyclopediaEntry.builder("entity_cisterna_hooded_purple", "Buscadora Morada")
+        list.add(EncyclopediaEntry.builder("entity_feminista", "Feminista")
                 .type("Hostigadora veloz de La Cisterna")
                 .category(EncyclopediaCategory.ENTITIES)
                 .stage(DungeonStage.CISTERNA)
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(Items.PURPLE_DYE)
                 .entityPreview(new EntityPreviewConfig(
-                        () -> ModEntities.CISTERNA_HOODED_PURPLE,
+                        () -> ModEntities.FEMINISTA,
                         50.0F, 13.0F, 1.05F, 22.0F, 8.0F, false
                 ))
-                .description("Buscadora ágil con playera morada y cabello largo que corre entre los árboles con niebla y nada rápido bajo el agua. Al golpearte rocía pintura en aerosol morada sobre los bordes de tu pantalla.")
+                .description("Feminista ágil con playera morada y cabello largo que corre entre los árboles con niebla y nada rápido bajo el agua. Al golpearte rocía pintura en aerosol morada sobre los bordes de tu pantalla.")
                 .mystery(
-                        "Buscadora rápida con prenda morada que presiona sin descanso con pintura en aerosol.",
+                        "Feminista rápida con prenda morada que presiona sin descanso con pintura en aerosol.",
                         "Llega a La Cisterna o analízala con la Lupa."
                 )
-                .statsSupplier(() -> buildEntityStats(ModEntities.CISTERNA_HOODED_PURPLE, List.of(
+                .statsSupplier(() -> buildEntityStats(ModEntities.FEMINISTA, List.of(
                         new StatInfo("Ataque", "Aerosol morado en bordes de pantalla", EncyclopediaEntry.PURPLE_STAT_COLOR),
                         new StatInfo("Ubicación", "Bosque y La Cisterna", EncyclopediaEntry.CYAN_STAT_COLOR)
                 )))
@@ -2964,7 +3058,7 @@ public final class EncyclopediaRegistry {
                         "Aparece en las oleadas de La Cisterna y en patrullas dispersas del bosque."
                 ))
                 .related("cisterna", "Ver La Cisterna")
-                .keywords("buscadora buscadoras morada campana rapido nadador cisterna bosque esencia")
+                .keywords("feminista feministas buscadora buscadoras morada aerosol campana rapido nadador cisterna bosque esencia")
                 .build());
 
         list.add(EncyclopediaEntry.builder("entity_pi_didi", "Pi Didi")
@@ -2977,10 +3071,10 @@ public final class EncyclopediaRegistry {
                         () -> ModEntities.PI_DIDI,
                         50.0F, 13.0F, 1.05F, -20.0F, 8.0F, false
                 ))
-                .description("Subjefe que custodia el salón del trono dentro de la Gran Residencia Principal en Isla Penstein. Golpea muy duro cuerpo a cuerpo, así que no vayas sin buena armadura.")
+                .description("Subjefe que cuida el salón del trono dentro de la residencia principal en Isla Penstein. Pega duro cuerpo a cuerpo, así que mejor caer bien armado.")
                 .mystery(
-                        "Guardián de confianza dentro de la residencia principal de Isla Penstein; se revela cuando un NPC te da los detalles del primer encargo.",
-                        "Habla con Pibble (Objetivo actual) o algún Tony del casino y cruza los arcos principales de la mansión en Isla Penstein."
+                        "El guardia principal dentro de la mansión de Isla Penstein.",
+                        "Conoce primero el plan con Pibble y busca el mapa con Netanyahu en alguna aldea israelita."
                 )
                 .statsSupplier(() -> buildEntityStats(ModEntities.PI_DIDI, List.of(
                         new StatInfo("Peligro", "Subjefe", EncyclopediaEntry.RED_STAT_COLOR),
@@ -3064,9 +3158,9 @@ public final class EncyclopediaRegistry {
                         () -> ModEntities.FER_OVILLA,
                         82.0F, 22.0F, 0.52F, -18.0F, 8.0F, false
                 ))
-                .description("victima en la Isla Penstein que acompaña a los demas niños para impedir que alcances la mansión.")
+                .description("Otro de los Niños que andan en Isla Penstein cerrando el paso hacia la mansión.")
                 .mystery(
-                        "Otro integrante de la escolta que vigila el acceso hacia la mansión principal de la isla.",
+                        "Uno más de los Niños que vigilan la entrada rumbo a la mansión principal de la isla.",
                         "Recorre la explanada exterior de Isla Penstein."
                 )
                 .statsSupplier(() -> buildEntityStats(ModEntities.FER_OVILLA, List.of(
@@ -3192,6 +3286,57 @@ public final class EncyclopediaRegistry {
                 ))
                 .related("draftea_tony_diaz", "Ver Casino Draftea Tony Diaz")
                 .keywords("tony fase 3 guardia seguridad sudadera negra pasivo casino")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("entity_anti_lon_terry", "Anti Lon Terry")
+                .type("Jefe Final · Entidad")
+                .category(EncyclopediaCategory.ENTITIES)
+                .stage(DungeonStage.ANTI_LON_TERRY)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModItem.ANTI_LON_TERRY_SPAWN_EGG)
+                .entityPreview(new EntityPreviewConfig(
+                        () -> ModEntities.ANTI_LON_TERRY,
+                        50.0F, 13.0F, 1.05F, 22.0F, 8.0F, true, "Fase 3 · #1 Reynosa"
+                ))
+                .description("Jefe final de la sexta dungeon (Zona Anti) en las islas exteriores del End. Trae el Token Pirata, les quita los otros 5 objetos especiales a Los MoMos apenas entran a la arena y entre rondas los manda contra clones glitcheados de jefes anteriores. Al final fusiona los 6 objetos para ponerse el título '#1 Reynosa Tamaulipas' antes de desintegrarse en puro glitch.")
+                .mystery(
+                        "Anomalía digital suprema que espera en la Explanada Principal de Zona Anti en El End.",
+                        "Supera La Cisterna, cruza el puente con Waystone y el parkour de cubos en El End hasta pisar la Explanada Principal o analízalo con la Lupa."
+                )
+                .statsSupplier(() -> buildEntityStats(ModEntities.ANTI_LON_TERRY, List.of(
+                        new StatInfo("Vida Base", "2400 HP (1200 corazones)", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Fase 1 + Rondas", "Clones Anti (Jefri y José Torres)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Fase 2 + Rondas", "Colosal x2.4 + Anti Charlie/Trump/Claudia", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new StatInfo("Descansos", "8 minutos sin campo entre rondas", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Fase 3", "#1 Reynosa Tamaulipas (<=800 HP, a distancia)", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )))
+                .effects(
+                        new EffectInfo("Confiscación y Fusión TOP 1", "Apenas inicia la pelea en Zona Anti quita los 5 objetos especiales reunidos y los junta con su Token Pirata para formar el título de Reynosa Tamaulipas.", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new EffectInfo("Ronda 1 y 2 de Clones Anti", "Tras bajar la Fase 1 invoca juntos a Anti Jefri y Anti José Torres; tras Fase 2 suelta a Anti Charlie Kirk (con Anti Trump) y Anti Claudia con sus mismos ataques, colores invertidos y glitches. Al vencer cada ronda se abre un descanso de 8 minutos con el campo apagado.", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new EffectInfo("Onda Expansiva Glitch", "Varios de sus ataques expanden una onda corrupta por la explanada y cubos vecinos sin afectar al Campo de Fuerza Dimensional.", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new EffectInfo("Rostro Colosal y Agarre", "Desaparece para aplastar zonas al azar con manos gigantes o levantar a un jugador 8 segundos glitcheando la pantalla hasta que toque [ESPACIO] rápido.", EncyclopediaEntry.RED_STAT_COLOR),
+                        new EffectInfo("Fase 3 · #1 Reynosa Tamaulipas", "Fija su Tamaño Colosal fuera del borde de la arena con el emblema en la cabeza; solo recibe daño a distancia (flechas y proyectiles atraviesan el campo) y al morir se desintegra glitcheándose.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
+                .drops(
+                        DropInfo.link(ModItem.TITULO_TOP1_REYNOSA, "Título TOP 1 de Reynosa Tamaulipas", "x1 (100% — Equipable en cabeza)", "titulo_top1_reynosa"),
+                        DropInfo.link(ModItem.MILOFANS, "Milofans", "x1 (100%)", "milofans"),
+                        DropInfo.link(ModItem.GTA6_FISICO, "GTA6 en físico", "x1 (100%)", "gta6_fisico"),
+                        DropInfo.link(ModItem.PORMHUB, "Pormhub", "x1 (100%)", "pormhub"),
+                        DropInfo.link(ModItem.MOTO_DE_ROQUE, "Moto de Roque", "x1 (100%)", "moto_de_roque"),
+                        DropInfo.link(ModItem.SIXSEVEN, "Sixseven", "x1 (100%)", "sixseven"),
+                        DropInfo.link(ModItem.TOKEN_PIRATA, "Token Pirata", "x1 (100%)", "token_pirata"),
+                        DropInfo.link(ModItem.LONTOTEM, "Lontotem", "x1 (100%)", "lontotem"),
+                        DropInfo.link(ModItem.ASTRALITA_CROMICA_INGOT, "Lingote de Astralita Crómica", "x4–8 (100%)", "astralita_cromica_ingot"),
+                        DropInfo.link(ModBlocks.ANTI_ERROR_CORE, "Núcleo de Error Anti", "x2–4 (100%)", "anti_error_core"),
+                        DropInfo.link(ModItem.TONY_COIN, "Tony Coin", "x20–32 (100%)", "tony_coin")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Zona Anti (El End) y Creativo",
+                        SlotRef.link(ModItem.ANTI_LON_TERRY_SPAWN_EGG, "anti_lon_terry_dungeon"),
+                        "Despierta automáticamente al pisar la Explanada Principal tras el parkour de Zona Anti en El End, o con su huevo en Creativo."
+                ))
+                .related("anti_lon_terry_dungeon", "Ver Zona Anti")
+                .keywords("anti lon terry jefe final reynosa tamaulipas 1 1200 corazones 2400 vida fases end zona anti clones onda glitch")
                 .build());
     }
 
@@ -3723,7 +3868,7 @@ public final class EncyclopediaRegistry {
                 .obtaining(ObtainingMethod.info(
                         "Dónde conseguirla",
                         SlotRef.link(ModBlocks.DRAFTEA, "draftea"),
-                        "Consíguela explorando Isla Penstein y derrotando enemigos del mod."
+                        "Aparece en cofres de botín por todo el mundo (poco común en aldeas y más frecuente en bastiones y estructuras peligrosas), además de soltarla jefes y enemigos del mod."
                 ))
                 .related("draftea", "Ver Máquina Draftea")
                 .keywords("tony coin moneda ficha casino draftea")
@@ -3929,10 +4074,10 @@ public final class EncyclopediaRegistry {
                 .stage(DungeonStage.ISLA_PENSTEIN)
                 .rarity(EncyclopediaRarity.EPIC)
                 .icon(Items.FILLED_MAP)
-                .description("Una enorme isla privada en medio del océano profundo llena de lujos y niños. Alberga sus casitas pa los niños, una alberca olímpica, un yate atracado y la mansión principal donde te esperan los gods.")
+                .description("Una isla privada enorme en medio del océano profundo llena de lujos y los Niños rondando por todos lados. Tiene casitas, una alberca olímpica, un yate atracado y la mansión principal donde esperan los jefes.")
                 .mystery(
-                        "Primera etapa del recorrido en medio del océano profundo. Sus jefes y escoltas se revelan en tu libro al hablar con un NPC aliado.",
-                        "Habla con Pibble en la azotea del Lobby (Objetivo actual) o con algún Tony del casino para encargar el asalto, luego consigue el mapa con un Israelita."
+                        "Primera etapa del recorrido en medio del océano profundo. Sus jefes y los Niños que la rondan se destapan conforme avanza la historia.",
+                        "Habla primero con Pibble/Valii/Roque en el Lobby, luego consigue el mapa con Netanyahu en una aldea israelita."
                 )
                 .stats(
                         new StatInfo("Tamaño", "Isla Gigante", EncyclopediaEntry.GOLD_STAT_COLOR),
@@ -4104,9 +4249,9 @@ public final class EncyclopediaRegistry {
                         ),
                         StructureFeatureInfo.link(
                                 "Mansión de 2 Pisos y Pórtico Monumental",
-                                "Llena de habitaciones decoradas, estudio de podcast con micrófonos, barriles con Mangos y botín temático.",
-                                ModItem.MANGO,
-                                "mango"
+                                "Custodiada por 4 hordas crecientes al entrar y repleta de cofres con botín propio, barriles de Mangos y dos Cuacktotems ocultos.",
+                                ModItem.CUACKTOTEM,
+                                "cuacktotem"
                         ),
                         StructureFeatureInfo.link(
                                 "Gusgri, Tía Kari, Carlita y Grupo Firme",
@@ -4197,16 +4342,23 @@ public final class EncyclopediaRegistry {
                         StructureStepInfo.link(
                                 2,
                                 "Deposita el permiso en el Buzón de la Casa Blanca",
-                                "Acércate a la reja Sur exterior e interactúa con el Buzón de la Casa Blanca.",
+                                "Acércate a la reja exterior e interactúa con el Buzón de la Casa Blanca.",
                                 ModBlocks.WHITE_HOUSE_MAILBOX,
                                 "white_house_mailbox"
                         ),
                         StructureStepInfo.link(
                                 3,
                                 "Entra al Salón Principal de Conferencias",
-                                "Cruza el Pórtico Sur y el gran vestíbulo hasta el Salón Principal de Conferencias para iniciar el combate contra Charlie Kirk.",
+                                "Cruza el Pórtico y el gran vestíbulo hasta el Salón Principal de Conferencias para iniciar el combate contra Charlie Kirk.",
                                 ModBlocks.WHITE_HOUSE_MAILBOX,
                                 "entity_charlie_kirk"
+                        ),
+                        StructureStepInfo.link(
+                                4,
+                                "Ultimo tiro",
+                                "Al quedar a poca vida sube a la segunda planta y con francotirador pre instalado acaba con charlie kirk dandole en el cuello.",
+                                ModBlocks.WHITE_HOUSE_MAILBOX,
+                                "white_house_mailbox"
                         )
                 )
                 .related("entity_charlie_kirk", "Ver Jefe Charlie Kirk")
@@ -4219,27 +4371,27 @@ public final class EncyclopediaRegistry {
                 .stage(DungeonStage.PALACIO_NACIONAL)
                 .rarity(EncyclopediaRarity.EPIC)
                 .icon(Items.BELL)
-                .description("Cuarta y casi última gran dungeon del mod. Recreación colosal de 480x480 bloques del Palacio Nacional de México y la Plaza de la Constitución (El Zócalo) con su Asta Bandera Monumental, toldos rojos, Campana de Dolores, salones históricos de 3 plantas y dos grandes arenas de jefe. Las explosiones no rompen bloques y ningún mob normal de Minecraft puede aparecer dentro.")
+                .description("Cuarta gran dungeon del mod. Recreación colosal de 480x480 bloques del Palacio Nacional de México y la Plaza de la Constitución (El Zócalo). Las explosiones no rompen bloques y ningún mob normal de Minecraft puede aparecer dentro.")
                 .mystery(
                         "Cuarta sede monumental frente a la Plaza de la Constitución, dividida entre el combate previo en el Zócalo y el gran patio interior.",
                         "Avanza primero por La Casa Blanca y prepárate con tu mejor equipo antes de cruzar la explanada hacia la puerta principal."
                 )
                 .stats(
                         new StatInfo("Tamaño", "480 x 480 bloques", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new StatInfo("Protección", "Anti-explosiones y sin mobs vanilla", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Protección", "Anti explosiones y sin mobs vanilla", EncyclopediaEntry.GREEN_STAT_COLOR),
                         new StatInfo("Patrullas", "4 unidades políticas únicas", EncyclopediaEntry.PURPLE_STAT_COLOR),
                         new StatInfo("Frente (Zócalo)", "Mini-Jefe: AMLO", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Interior", "Jefa Final: Claudia Sheinbaum", EncyclopediaEntry.RED_STAT_COLOR)
                 )
                 .structureContents(
                         StructureFeatureInfo.of(
-                                "Plaza de la Constitución (El Zócalo) y Arena del Mini-Jefe",
+                                "Plaza de la Constitución (El Zócalo)",
                                 "Explanada monumental con la Bandera de México, anillo ceremonial de la Piedra del Sol, patrullas de Militantes, Servidores, Voceros y Granaderos, y la Estatua de AMLO frente al palacio para invocar y derrotar a AMLO.",
                                 Items.GREEN_BANNER
                         ),
                         StructureFeatureInfo.of(
-                                "Gran Patio Central / Salón Magno de Claudia Sheinbaum",
-                                "Colosal arena interior libre de obstáculos rodeada por 3 pisos de arcadas virreinales y domo de cristal y oro, con el Estrado Presidencial y la Casilla Electoral al Norte.",
+                                "Gran Patio Central de Claudia Sheinbaum",
+                                "Colosal arena interior con el Estrado Presidencial y la Casilla Electoral.",
                                 Items.GOLD_BLOCK
                         ),
                         StructureFeatureInfo.of(
@@ -4266,7 +4418,7 @@ public final class EncyclopediaRegistry {
                         StructureStepInfo.link(
                                 3,
                                 "Usa la INE en la Casilla Electoral",
-                                "Cruza hasta el Patio Central abovedado y presenta la INE en la Casilla Electoral del estrado Norte para enfrentar a Claudia Sheinbaum (todo el equipo debe estar en la dungeon).",
+                                "Cruza hasta el Patio Central y presenta la INE en la Casilla Electoral para enfrentar a Claudia Sheinbaum (todo el equipo debe estar en la dungeon).",
                                 ModBlocks.CASILLA_ELECTORAL,
                                 "entity_claudia_sheinbaum"
                         )
@@ -4276,36 +4428,36 @@ public final class EncyclopediaRegistry {
                 .build());
 
         list.add(EncyclopediaEntry.builder("cisterna", "La Cisterna")
-                .type("Dungeon Subterránea de Quinta Etapa")
+                .type("Dungeon Subterránea Acuatica de Quinta Etapa")
                 .category(EncyclopediaCategory.STRUCTURES)
                 .stage(DungeonStage.CISTERNA)
                 .rarity(EncyclopediaRarity.EPIC)
                 .icon(ModBlocks.CISTERNA_HATCH)
-                .description("Penúltima dungeon antes de ir al End por Anti-Lon Terry. En medio de un bosque con niebla continua tapizado con avisos de zona clausurada se esconde una cancha de fútbol de medio tamaño. Al colocar el Balón de Fútbol sobre el pasto de la cancha aparece por primera vez La Niña Futbolista, y tras vencerla abres la compuerta azul hacia una espiral profunda inundada en su mitad inferior, llena de nueve oleadas crecientes hasta el fondo donde espera Debani.")
+                .description("Penúltima dungeon antes de ir al End por Anti-Lon Terry. En medio de un bosque con niebla y con avisos de zona clausurada se esconde una cancha de fútbol. Al colocar el Balón de Fútbol sobre el pasto de la cancha aparece por primera vez La Niña Futbolista, y al vencerla abres la tapa hacia la cisterna inundada en su mitad inferior, llena de nueve oleadas crecientes hasta el fondo donde está Debani.")
                 .mystery(
                         "Bosque cubierto de niebla perpetua de día y de noche alrededor de una cancha solitaria.",
-                        "Conquista El Palacio Nacional o explora la superficie y la espiral submarina usando la Lupa."
+                        "Termina El Palacio Nacional o explora la superficie y la espiral submarina usando la Lupa."
                 )
                 .stats(
-                        new StatInfo("Superficie", "Doscientos cuarenta por doscientos cuarenta bloques", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new StatInfo("Profundidad", "Espiral inundada hasta altura menos 58", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Superficie", "240 por 240 bloques", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Interior", "Espiral casi inundada", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Mini Jefe", "La Niña Futbolista", EncyclopediaEntry.GREEN_STAT_COLOR),
                         new StatInfo("Jefa Final", "Debani", EncyclopediaEntry.RED_STAT_COLOR)
                 )
                 .structureContents(
                         StructureFeatureInfo.of(
-                                "Bosque de Niebla y Cancha Central",
-                                "Bosque verde cubierto por niebla densa día y noche, marcado con avisos de peligro en árboles y suelo, y patrullado por buscadoras.",
+                                "Bosque de desaparecidos y Cancha de futbol",
+                                "Bosque cubierto por niebla densa día y noche, marcado con avisos de peligro en árboles y suelo, y patrullado por las madres buscadoras y unas cuantas feministas.",
                                 Items.OAK_LOG
                         ),
                         StructureFeatureInfo.of(
-                                "Espiral Submarina de La Cisterna",
+                                "La Cisterna",
                                 "Camino descendente azul con múltiples vueltas, barrera central infranqueable para evitar saltos directos, bolsas de aire en muros y ventilas de burbujas en el fondo.",
                                 Items.LIGHT_BLUE_CONCRETE
                         ),
                         StructureFeatureInfo.of(
-                                "Cámara Profunda de Debani",
-                                "Arena sumergida a altura menos 58 iluminada por linternas marinas que se apagan al iniciar la segunda fase del jefe final.",
+                                "Debani",
+                                "Arena sumergida hasta el fondo iluminada por linternas marinas que se apagan cuando Debani baja de la mitad de vida.",
                                 Items.SEA_LANTERN
                         )
                 )
@@ -4313,27 +4465,88 @@ public final class EncyclopediaRegistry {
                         StructureStepInfo.link(
                                 1,
                                 "Invoca y Derrota a La Niña Futbolista",
-                                "Coloca el Balón de Fútbol que suelta Claudia Sheinbaum sobre la cancha para invocarla por única vez y conseguir la Ubicación de Debani y la Tapa Azul.",
+                                "Coloca el Balón de Fútbol que suelta Claudia Sheinbaum sobre la cancha para invocarla y conseguir la Ubicación de Debani.",
                                 ModItem.SOCCER_BALL,
                                 "entity_nina_fubolita"
                         ),
                         StructureStepInfo.link(
                                 2,
-                                "Abre la Tapa Azul y Desciende la Espiral",
-                                "Haz clic derecho sobre la compuerta para abrir el tiro, cruza el puente cerrado y despeja las nueve oleadas crecientes hasta el fondo inundado.",
+                                "Abre la Tapa de la Cisterna y Desciende la Espiral de bajada",
+                                "Haz clic derecho sobre la tapa de la Cisterna para abrir, cruza el puente cerrado y despeja las nueve oleadas crecientes hasta el fondo inundado.",
                                 ModBlocks.CISTERNA_HATCH,
                                 "cisterna_hatch"
                         ),
                         StructureStepInfo.link(
                                 3,
                                 "Despierta a Debani",
-                                "Con todo el grupo dentro de La Cisterna, usa la Ubicación de Debani sobre el jefe dormido en el centro del fondo.",
+                                "Con todo el grupo dentro de La Cisterna, usa la Ubicación de Debani sobre debani tirada en el centro del fondo.",
                                 ModItem.ABYSS_SCROLL,
                                 "entity_dama_del_abismo"
                         )
                 )
                 .related("entity_dama_del_abismo", "Ver Jefa Debani")
                 .keywords("cisterna etapa 5 dungeon bosque niebla cancha la nina futbolista debani ubicacion espiral submarina")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("anti_lon_terry_dungeon", "Zona Anti")
+                .type("Sexta Gran Dungeon · Islas Exteriores del End")
+                .category(EncyclopediaCategory.STRUCTURES)
+                .stage(DungeonStage.ANTI_LON_TERRY)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModBlocks.ANTI_FORCE_FIELD)
+                .description("La última dungeon del mod, colgada sobre el vacío en las islas exteriores del End. Una explanada gigante rodeada de cubos de arte moderno y conectada por un puente largo con Waystone al inicio ('Zona Anti - Puente') y un parkour aéreo hasta la arena donde espera Anti Lon Terry con sus clones glitcheados.")
+                .mystery(
+                        "Zona geométrica suspendida sobre el abismo del End, enlazada desde una isla exterior con un puente y un cubo colosal.",
+                        "Supera La Cisterna para revelar la etapa final o inspecciona su arquitectura en El End con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Dimensión", "Islas Exteriores del End", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new StatInfo("Explanada", "57 x 57 (Ladrillo del End)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Descansos", "8 min libres tras cada ronda de clones", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Contención", "Campo de Fuerza (deja pasar tiros)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Jefe Final", "Anti Lon Terry + 4 Clones Anti", EncyclopediaEntry.RED_STAT_COLOR)
+                )
+                .structureContents(
+                        StructureFeatureInfo.of(
+                                "Gran Puente del End y Waystone 'Zona Anti - Puente'",
+                                "Calzada elevada que une la isla exterior con el Cubo Colosal de Entrada y trae un Waystone al arranque del puente para volver fácil cuando caigan o en los descansos.",
+                                Blocks.PURPUR_BLOCK
+                        ),
+                        StructureFeatureInfo.of(
+                                "Constelación de Cubos de Arte Moderno y Parkour",
+                                "Cerca de 80 cubos flotantes sólidos, huecos e inclinados en 3D —cada uno de un material distinto al piso— que arman el parkour de 10 saltos hasta la explanada.",
+                                Blocks.SMOOTH_QUARTZ
+                        ),
+                        StructureFeatureInfo.link(
+                                "Explanada Principal y Campo de Fuerza Dimensional",
+                                "Arena sellada durante combate por una cúpula dorada que deja pasar flechas/proyectiles y se desactiva 8 minutos después de cada ronda de clones Anti para que se preparen.",
+                                ModBlocks.ANTI_FORCE_FIELD,
+                                "anti_force_field"
+                        )
+                )
+                .structureSteps(
+                        StructureStepInfo.of(
+                                1,
+                                "Cruza el puente con Waystone en El End",
+                                "Ubica Zona Anti con el mapa de Netanyahu, activa el Waystone 'Zona Anti - Puente' al principio, sube al cubo grande y entra con equipo de Astralita Crómica y Scarty.",
+                                Items.ENDER_EYE
+                        ),
+                        StructureStepInfo.of(
+                                2,
+                                "Completa el Parkour de Cubos y la Primera Pelea",
+                                "Salta entre los cubos hasta la Explanada Principal. Al bajar Fase 1 de Anti Lon Terry salen juntos Anti Jefri y Anti José Torres; al tumbarlos se abre un descanso de 8 minutos.",
+                                Blocks.PEARLESCENT_FROGLIGHT
+                        ),
+                        StructureStepInfo.link(
+                                3,
+                                "Segunda Ronda de Clones y Fase Final TOP 1",
+                                "Después de Fase 2 toca bajar juntos a Anti Charlie (con Anti Trump) y Anti Claudia; tras otro descanso de 8 minutos viene la Fase 3 a pura distancia porque los tiros sí atraviesan el campo.",
+                                ModBlocks.ANTI_FORCE_FIELD,
+                                "entity_anti_lon_terry"
+                        )
+                )
+                .related("entity_anti_lon_terry", "Ver Jefe Final Anti Lon Terry")
+                .keywords("zona anti lon terry dungeon 6 end puente waystone cubos arte moderno parkour explanada campo fuerza clones")
                 .build());
     }
 

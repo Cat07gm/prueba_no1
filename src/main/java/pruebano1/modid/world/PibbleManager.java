@@ -237,10 +237,21 @@ public final class PibbleManager {
     public static void openMenuFor(ServerPlayerEntity player, PibbleEntity pibble) {
         DungeonProgressionState.recordEntityDiscoveredForPlayer(player, "entity_pibble");
         MinecraftServer server = player.getServer();
+        StoryProgressionState story = StoryProgressionState.get(server);
+        if (story != null && (!story.hasNpcBeenTalkedTo("pibble")
+                || story.getCurrentStep() == StoryProgressionState.StoryStep.TALK_PIBBLE_INTRO)) {
+            if (StoryDialogueManager.tryHandleNpcDialogue(player, pibble, "pibble", "Pibble")) {
+                if (story.hasNpcBeenTalkedTo("pibble") && server != null && server.getOverworld() != null) {
+                    LobbyTowerWorldState.get(server.getOverworld()).markIntroRead(player.getUuid());
+                }
+                return;
+            }
+        }
         boolean lobbyAvailable = LobbyTowerManager.getAnchor(server) != null;
         boolean introCompleted = false;
         if (server != null && server.getOverworld() != null) {
-            introCompleted = LobbyTowerWorldState.get(server.getOverworld()).hasReadIntro(player.getUuid());
+            introCompleted = LobbyTowerWorldState.get(server.getOverworld()).hasReadIntro(player.getUuid())
+                    || (story != null && story.hasNpcBeenTalkedTo("pibble"));
         }
         boolean followingViewer = pibble.getMode() == PibbleEntity.MODE_FOLLOW
                 && player.getUuid().equals(pibble.getFollowedUuid());
@@ -299,10 +310,17 @@ public final class PibbleManager {
                 }
             }
             case PibbleActionPayload.ACTION_START_DIALOGUE -> {
-                PibbleDialogues.DialogueScript script = PibbleDialogues.resolveScript(server, payload.dialogueId());
-                if (PibbleDialogues.ID_INTRO.equals(script.id()) && server != null && server.getOverworld() != null) {
-                    LobbyTowerWorldState.get(server.getOverworld()).markIntroRead(player.getUuid());
+                if (PibbleDialogues.ID_INTRO.equals(payload.dialogueId())) {
+                    StoryDialogueManager.tryHandleNpcDialogue(player, pibble, "pibble", "Pibble");
+                    if (server != null && server.getOverworld() != null) {
+                        StoryProgressionState story = StoryProgressionState.get(server);
+                        if (story != null && story.hasNpcBeenTalkedTo("pibble")) {
+                            LobbyTowerWorldState.get(server.getOverworld()).markIntroRead(player.getUuid());
+                        }
+                    }
+                    return;
                 }
+                PibbleDialogues.DialogueScript script = PibbleDialogues.resolveScript(server, payload.dialogueId());
                 if (script.assignedStage() != null) {
                     DungeonProgressionState.assignCurrentOrStageMission(server, script.assignedStage());
                 }

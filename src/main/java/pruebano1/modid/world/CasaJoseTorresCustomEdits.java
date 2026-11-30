@@ -6,17 +6,24 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.LootableContainerBlockEntity;
+import net.minecraft.loot.LootTable;
 import net.minecraft.nbt.*;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryEntryLookup;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.chunk.WorldChunk;
+import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.Prueba_no1;
 
 import java.io.InputStream;
@@ -24,8 +31,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -39,7 +48,33 @@ public class CasaJoseTorresCustomEdits {
     public static final int MAX_REL_Y = 38;
     private static final int Y_COUNT = MAX_REL_Y - MIN_REL_Y + 1;
 
+    public static final RegistryKey<LootTable> CHEST_LOOT_TABLE = RegistryKey.of(
+            RegistryKeys.LOOT_TABLE,
+            Identifier.of(Prueba_no1.MOD_ID, "chests/casa_jose_torres")
+    );
+    public static final RegistryKey<LootTable> CUACKTOTEM_CHEST_LOOT_TABLE = RegistryKey.of(
+            RegistryKeys.LOOT_TABLE,
+            Identifier.of(Prueba_no1.MOD_ID, "chests/casa_jose_torres_cuacktotem")
+    );
+
+    public record HouseChestKey(int offsetX, int relY, int offsetZ) implements Comparable<HouseChestKey> {
+        @Override
+        public int compareTo(HouseChestKey other) {
+            int cmp = Integer.compare(this.offsetX, other.offsetX);
+            if (cmp != 0) {
+                return cmp;
+            }
+            cmp = Integer.compare(this.relY, other.relY);
+            if (cmp != 0) {
+                return cmp;
+            }
+            return Integer.compare(this.offsetZ, other.offsetZ);
+        }
+    }
+
     private static final Map<String, SavedChunkData> SAVED_CHUNKS = new ConcurrentHashMap<>();
+    private static volatile List<HouseChestKey> sortedHouseChests = List.of();
+    private static volatile Set<HouseChestKey> houseChestKeys = Set.of();
     private static volatile boolean initialized = false;
 
     public record SavedBlockEntity(int relX, int relY, int relZ, NbtCompound nbt) {}
@@ -79,6 +114,10 @@ public class CasaJoseTorresCustomEdits {
 
     public static synchronized int reloadFromDisk() {
         SAVED_CHUNKS.clear();
+        sortedHouseChests = List.of();
+        houseChestKeys = Set.of();
+        List<HouseChestKey> collectedChests = new ArrayList<>();
+        Set<HouseChestKey> collectedKeySet = new java.util.HashSet<>();
         try {
             Path devResourcePath = Paths.get("..", "src", "main", "resources", "assets", Prueba_no1.MOD_ID, "casa_jose_torres_custom.nbt");
             Path configPath = FabricLoader.getInstance().getConfigDir().resolve("casa_jose_torres_custom.nbt");
@@ -107,17 +146,46 @@ public class CasaJoseTorresCustomEdits {
                     }
                     int[] indices = cTag.getIntArray("Blocks");
 
+                    int relChunkX = 0;
+                    int relChunkZ = 0;
+                    boolean validChunkKey = false;
+                    String[] parts = key.split("_");
+                    if (parts.length == 2) {
+                        try {
+                            relChunkX = Integer.parseInt(parts[0]);
+                            relChunkZ = Integer.parseInt(parts[1]);
+                            validChunkKey = true;
+                        } catch (NumberFormatException ignored) {
+                        }
+                    }
+
                     List<SavedBlockEntity> beList = new ArrayList<>();
                     if (cTag.contains("BlockEntities", NbtElement.LIST_TYPE)) {
                         NbtList beNbtList = cTag.getList("BlockEntities", NbtElement.COMPOUND_TYPE);
                         for (int i = 0; i < beNbtList.size(); i++) {
                             NbtCompound beCompound = beNbtList.getCompound(i);
-                            beList.add(new SavedBlockEntity(
+                            if (IslaPensteinCustomEdits.stripVanillaLootBeIfPresent(beCompound, palette, indices, "ry", MIN_REL_Y, Y_COUNT)) {
+                                continue;
+                            }
+                            NbtCompound dataTag = beCompound.getCompound("data");
+                            SavedBlockEntity savedBe = new SavedBlockEntity(
                                     beCompound.getInt("x"),
                                     beCompound.getInt("ry"),
                                     beCompound.getInt("z"),
-                                    beCompound.getCompound("data")
-                            ));
+                                    dataTag
+                            );
+                            beList.add(savedBe);
+                            if (validChunkKey && "minecraft:chest".equals(dataTag.getString("id"))) {
+                                int offsetX = (relChunkX << 4) + savedBe.relX();
+                                int offsetZ = (relChunkZ << 4) + savedBe.relZ();
+                                if (Math.abs(offsetX - 8) <= CasaJoseTorresPiece.FLAT_BOX_HALF
+                                        && Math.abs(offsetZ - 8) <= CasaJoseTorresPiece.FLAT_BOX_HALF) {
+                                    HouseChestKey chestKey = new HouseChestKey(offsetX, savedBe.relY(), offsetZ);
+                                    if (collectedKeySet.add(chestKey)) {
+                                        collectedChests.add(chestKey);
+                                    }
+                                }
+                            }
                         }
                     }
 
@@ -125,7 +193,10 @@ public class CasaJoseTorresCustomEdits {
                         SAVED_CHUNKS.put(key, new SavedChunkData(palette, decodePalette(palette), indices, beList));
                     }
                 }
-                Prueba_no1.LOGGER.info("Cargados " + SAVED_CHUNKS.size() + " chunks personalizados de La Casa de José Torres.");
+                Collections.sort(collectedChests);
+                sortedHouseChests = List.copyOf(collectedChests);
+                houseChestKeys = Set.copyOf(collectedKeySet);
+                Prueba_no1.LOGGER.info("Cargados " + SAVED_CHUNKS.size() + " chunks personalizados de La Casa de José Torres (" + sortedHouseChests.size() + " cofres).");
             }
         } catch (Exception e) {
             Prueba_no1.LOGGER.error("Error al cargar casa_jose_torres_custom.nbt", e);
@@ -172,7 +243,13 @@ public class CasaJoseTorresCustomEdits {
             for (int lz = 0; lz < 16; lz++) {
                 int wz = baseZ + lz;
                 int dz = wz - centerZ;
-                if (Math.abs(dx) > CasaJoseTorresPiece.FLAT_BOX_HALF || Math.abs(dz) > CasaJoseTorresPiece.FLAT_BOX_HALF) {
+                if (!isInsideCustomEstateFootprint(dx, dz)) {
+                    idx += Y_COUNT;
+                    continue;
+                }
+                if (Math.max(Math.abs(dx), Math.abs(dz)) >= 134
+                        && !isOuterBorderProtectedFeature(dx, dz)
+                        && hasBakedOuterTerrainDefect(data.blockIndices(), idx, decodedPalette)) {
                     idx += Y_COUNT;
                     continue;
                 }
@@ -190,6 +267,8 @@ public class CasaJoseTorresCustomEdits {
                             state = airState;
                         } else if (ry == 0 && hadWildLogAtBase && (state.isOf(Blocks.DIRT) || state.isOf(Blocks.PODZOL))) {
                             state = grassState;
+                        } else if (ry < 0 && (state.isOf(Blocks.CAVE_AIR) || state.isOf(Blocks.LAVA))) {
+                            state = (ry >= -3 ? Blocks.DIRT : Blocks.STONE).getDefaultState();
                         }
                         pos.set(wx, wy, wz);
                         if (world.getBlockState(pos) != state) {
@@ -201,11 +280,16 @@ public class CasaJoseTorresCustomEdits {
         }
 
         if (data.blockEntities() != null) {
+            long worldSeed = world.toServerWorld().getSeed();
+            boolean isMainServerThread = world instanceof ServerWorld sw && sw.getServer().isOnThread();
+            CasaJoseTorresWorldState worldState = isMainServerThread
+                    ? CasaJoseTorresWorldState.get(((ServerWorld) world).getServer().getOverworld())
+                    : null;
+
             for (SavedBlockEntity savedBe : data.blockEntities()) {
                 int beWx = baseX + savedBe.relX();
                 int beWz = baseZ + savedBe.relZ();
-                if (Math.abs(beWx - centerX) > CasaJoseTorresPiece.FLAT_BOX_HALF
-                        || Math.abs(beWz - centerZ) > CasaJoseTorresPiece.FLAT_BOX_HALF) {
+                if (!isInsideCustomEstateFootprint(beWx - centerX, beWz - centerZ)) {
                     continue;
                 }
                 BlockPos bePos = new BlockPos(beWx, baseY + savedBe.relY(), beWz);
@@ -215,18 +299,196 @@ public class CasaJoseTorresCustomEdits {
                 nbtCopy.putInt("y", bePos.getY());
                 nbtCopy.putInt("z", bePos.getZ());
 
-                BlockEntity existingBe = world.getBlockEntity(bePos);
+                RegistryKey<LootTable> chestLootTable = null;
+                if (stateAtPos.isOf(Blocks.CHEST)
+                        && !nbtCopy.contains("LootTable", NbtElement.STRING_TYPE)
+                        && (!nbtCopy.contains("Items", NbtElement.LIST_TYPE)
+                            || nbtCopy.getList("Items", NbtElement.COMPOUND_TYPE).isEmpty())) {
+                    chestLootTable = resolveLootTableForChest(worldSeed, toHouseChestKey(startChunkX, baseY, startChunkZ, bePos));
+                }
+
+                BlockEntity existingBe = (world instanceof ServerWorld)
+                        ? world.getBlockEntity(bePos)
+                        : world.getChunk(bePos).getBlockEntity(bePos);
                 if (existingBe != null) {
                     existingBe.read(nbtCopy, world.getRegistryManager());
+                    if (chestLootTable != null
+                            && existingBe instanceof LootableContainerBlockEntity lootable
+                            && (worldState == null || !worldState.isChestStocked(bePos))) {
+                        lootable.setLootTable(chestLootTable, worldSeed ^ bePos.asLong());
+                        if (worldState != null) {
+                            worldState.markChestStocked(bePos);
+                        }
+                    }
                     existingBe.markDirty();
                 } else {
                     BlockEntity createdBe = BlockEntity.createFromNbt(bePos, stateAtPos, nbtCopy, world.getRegistryManager());
                     if (createdBe != null) {
+                        if (chestLootTable != null && createdBe instanceof LootableContainerBlockEntity lootable) {
+                            lootable.setLootTable(chestLootTable, worldSeed ^ bePos.asLong());
+                            if (worldState != null) {
+                                worldState.markChestStocked(bePos);
+                            }
+                        }
                         world.getChunk(bePos).setBlockEntity(createdBe);
+                        createdBe.markDirty();
                     }
                 }
             }
         }
+    }
+
+    private static HouseChestKey toHouseChestKey(int startChunkX, int baseY, int startChunkZ, BlockPos pos) {
+        return new HouseChestKey(
+                pos.getX() - (startChunkX << 4),
+                pos.getY() - baseY,
+                pos.getZ() - (startChunkZ << 4)
+        );
+    }
+
+    @Nullable
+    public static RegistryKey<LootTable> resolveLootTableForChest(long worldSeed, HouseChestKey key) {
+        ensureLoaded();
+        List<HouseChestKey> chests = sortedHouseChests;
+        Set<HouseChestKey> keySet = houseChestKeys;
+        if (chests.isEmpty() || !keySet.contains(key)) {
+            return null;
+        }
+        if (chests.size() == 1) {
+            return chests.get(0).equals(key) ? CUACKTOTEM_CHEST_LOOT_TABLE : CHEST_LOOT_TABLE;
+        }
+        java.util.Random rng = new java.util.Random(worldSeed ^ 0x435541434B544F54L);
+        int firstIdx = rng.nextInt(chests.size());
+        HouseChestKey firstKey = chests.get(firstIdx);
+
+        List<HouseChestKey> candidates = new ArrayList<>(chests.size());
+        for (int i = 0; i < chests.size(); i++) {
+            if (i == firstIdx) {
+                continue;
+            }
+            HouseChestKey candidate = chests.get(i);
+            int manhattan = Math.abs(candidate.offsetX() - firstKey.offsetX())
+                    + Math.abs(candidate.relY() - firstKey.relY())
+                    + Math.abs(candidate.offsetZ() - firstKey.offsetZ());
+            if (manhattan >= 6) {
+                candidates.add(candidate);
+            }
+        }
+        HouseChestKey secondKey = !candidates.isEmpty()
+                ? candidates.get(rng.nextInt(candidates.size()))
+                : chests.get((firstIdx + 1) % chests.size());
+
+        return (key.equals(firstKey) || key.equals(secondKey))
+                ? CUACKTOTEM_CHEST_LOOT_TABLE
+                : CHEST_LOOT_TABLE;
+    }
+
+    public static void stockExistingWorldChestIfNeeded(
+            ServerWorld world,
+            CasaJoseTorresStructure.HouseAnchor anchor,
+            CasaJoseTorresWorldState state,
+            BlockPos pos,
+            LootableContainerBlockEntity chest
+    ) {
+        WorldChunk loadedChunk = world.getChunkManager().getWorldChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        stockChestInLoadedChunkIfNeeded(world, loadedChunk, anchor, state, pos, chest);
+    }
+
+    public static void stockChestInLoadedChunkIfNeeded(
+            ServerWorld world,
+            @Nullable WorldChunk loadedChunk,
+            CasaJoseTorresStructure.HouseAnchor anchor,
+            CasaJoseTorresWorldState state,
+            BlockPos pos,
+            LootableContainerBlockEntity chest
+    ) {
+        if (loadedChunk == null
+                || state.isChestStocked(pos)
+                || !loadedChunk.getBlockState(pos).isOf(Blocks.CHEST)) {
+            return;
+        }
+        if (chest.getLootTable() != null || !chest.isEmpty()) {
+            state.markChestStocked(pos);
+            return;
+        }
+        HouseChestKey key = toHouseChestKey(anchor.startChunkX(), anchor.baseY(), anchor.startChunkZ(), pos);
+        RegistryKey<LootTable> lootTable = resolveLootTableForChest(world.getSeed(), key);
+        if (lootTable == null) {
+            return;
+        }
+        chest.setLootTable(lootTable, world.getSeed() ^ pos.asLong());
+        chest.markDirty();
+        state.markChestStocked(pos);
+    }
+
+    private static boolean isInsideCustomEstateFootprint(int dx, int dz) {
+        return (Math.abs(dx) <= 156 && Math.abs(dz) <= 156)
+                || (Math.abs(dx) <= 17 && dz >= 154 && dz <= 162);
+    }
+
+    private static boolean isOuterBorderProtectedFeature(int dx, int dz) {
+        return (Math.abs(dx) <= 64 && dz >= -148 && dz <= -48)
+                || (Math.abs(dx) <= 18 && dz >= 146 && dz <= 162);
+    }
+
+    private static boolean hasBakedOuterTerrainDefect(
+            int[] blockIndices,
+            int colBaseIdx,
+            List<BlockState> decodedPalette
+    ) {
+        int palSize = decodedPalette.size();
+        int palIdx0 = blockIndices[colBaseIdx + (0 - MIN_REL_Y)];
+        if (palIdx0 >= 0 && palIdx0 < palSize) {
+            BlockState state0 = decodedPalette.get(palIdx0);
+            if (state0.isOf(Blocks.AIR)
+                    || state0.isOf(Blocks.CAVE_AIR)
+                    || state0.isOf(Blocks.WATER)
+                    || state0.isOf(Blocks.SEAGRASS)
+                    || state0.isOf(Blocks.TALL_SEAGRASS)
+                    || state0.isOf(Blocks.STONE)
+                    || state0.isOf(Blocks.GRANITE)
+                    || state0.isOf(Blocks.DIORITE)
+                    || state0.isOf(Blocks.ANDESITE)
+                    || state0.isOf(Blocks.SAND)
+                    || state0.isOf(Blocks.SANDSTONE)
+                    || state0.isOf(Blocks.GRAVEL)
+                    || state0.isOf(Blocks.COAL_ORE)
+                    || state0.isOf(Blocks.IRON_ORE)
+                    || state0.isOf(Blocks.COPPER_ORE)
+                    || state0.isOf(Blocks.LAPIS_ORE)) {
+                return true;
+            }
+        }
+        for (int ry = 1; ry <= MAX_REL_Y; ry++) {
+            int palIdx = blockIndices[colBaseIdx + (ry - MIN_REL_Y)];
+            if (palIdx < 0 || palIdx >= palSize) {
+                continue;
+            }
+            BlockState st = decodedPalette.get(palIdx);
+            if (st.isOf(Blocks.GRASS_BLOCK)
+                    || st.isOf(Blocks.DIRT)
+                    || st.isOf(Blocks.COARSE_DIRT)
+                    || st.isOf(Blocks.PODZOL)
+                    || st.isOf(Blocks.STONE)
+                    || st.isOf(Blocks.GRANITE)
+                    || st.isOf(Blocks.DIORITE)
+                    || st.isOf(Blocks.ANDESITE)
+                    || st.isOf(Blocks.SAND)
+                    || st.isOf(Blocks.SANDSTONE)
+                    || st.isOf(Blocks.GRAVEL)
+                    || st.isOf(Blocks.CLAY)
+                    || st.isOf(Blocks.SUGAR_CANE)
+                    || st.isOf(Blocks.WATER)
+                    || st.isOf(Blocks.SEAGRASS)
+                    || st.isOf(Blocks.TALL_SEAGRASS)
+                    || st.isOf(Blocks.COAL_ORE)
+                    || st.isOf(Blocks.IRON_ORE)
+                    || st.isOf(Blocks.COPPER_ORE)
+                    || st.isOf(Blocks.LAPIS_ORE)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean isBakedWildLog(BlockState st, int dx, int dz) {
@@ -269,7 +531,15 @@ public class CasaJoseTorresCustomEdits {
                 || st.isOf(Blocks.PUMPKIN)
                 || st.isOf(Blocks.BEE_NEST)
                 || st.isOf(Blocks.POPPY)
-                || st.isOf(Blocks.DANDELION);
+                || st.isOf(Blocks.DANDELION)
+                || st.isOf(Blocks.OXEYE_DAISY)
+                || st.isOf(Blocks.CORNFLOWER)
+                || st.isOf(Blocks.AZURE_BLUET)
+                || st.isOf(Blocks.ALLIUM)
+                || st.isOf(Blocks.LILY_OF_THE_VALLEY)
+                || st.isOf(Blocks.SUGAR_CANE)
+                || st.isOf(Blocks.SEAGRASS)
+                || st.isOf(Blocks.TALL_SEAGRASS);
     }
 
     public static synchronized int saveHouseFromPlayer(ServerPlayerEntity player, int chunkRadius) {
@@ -335,6 +605,11 @@ public class CasaJoseTorresCustomEdits {
                                 indices[idx++] = -1;
                                 continue;
                             }
+                            BlockEntity be = world.getBlockEntity(pos);
+                            boolean skipVanillaLoot = IslaPensteinCustomEdits.isVanillaLootContainer(be);
+                            if (skipVanillaLoot) {
+                                state = Blocks.AIR.getDefaultState();
+                            }
                             Integer palIdx = stateToIndex.get(state);
                             if (palIdx == null) {
                                 palIdx = palette.size();
@@ -344,8 +619,7 @@ public class CasaJoseTorresCustomEdits {
                             }
                             indices[idx++] = palIdx;
 
-                            BlockEntity be = world.getBlockEntity(pos);
-                            if (be != null) {
+                            if (be != null && !skipVanillaLoot) {
                                 NbtCompound beNbt = be.createNbtWithIdentifyingData(world.getRegistryManager());
                                 blockEntities.add(new SavedBlockEntity(lx, ry, lz, beNbt));
                             }
@@ -364,6 +638,8 @@ public class CasaJoseTorresCustomEdits {
 
     public static synchronized void clearAllSavedEdits() {
         SAVED_CHUNKS.clear();
+        sortedHouseChests = List.of();
+        houseChestKeys = Set.of();
         try {
             Path configPath = FabricLoader.getInstance().getConfigDir().resolve("casa_jose_torres_custom.nbt");
             Path devResourcePath = Paths.get("..", "src", "main", "resources", "assets", Prueba_no1.MOD_ID, "casa_jose_torres_custom.nbt");

@@ -95,6 +95,13 @@ public class ModWorldGeneration {
                 ModStructures.ASTRAL_CORAL_PLANT_PLACED_KEY
         );
 
+        // Sexta Gran Dungeon única en El End: "Zona Anti · Anti Lon Terry"
+        BiomeModifications.addFeature(
+                BiomeSelectors.foundInTheEnd(),
+                GenerationStep.Feature.SURFACE_STRUCTURES,
+                ModStructures.ANTI_LON_TERRY_DUNGEON_PLACED_KEY
+        );
+
         // Generador completo de los 520x520 bloques de la Isla Penstein
         BiomeModifications.addFeature(
                 BiomeSelectors.foundInOverworld(),
@@ -149,6 +156,13 @@ public class ModWorldGeneration {
                 BiomeSelectors.foundInOverworld(),
                 GenerationStep.Feature.TOP_LAYER_MODIFICATION,
                 ModStructures.CASA_BLANCA_CLEANUP_PLACED_KEY
+        );
+
+        // Mejora visual de aldeas Israelitas (bordillos de calles, mesa del Primer Ministro y postes con cables)
+        BiomeModifications.addFeature(
+                BiomeSelectors.foundInOverworld(),
+                GenerationStep.Feature.TOP_LAYER_MODIFICATION,
+                ModStructures.VILLAGE_ENHANCEMENT_PLACED_KEY
         );
 
         // Permitir que los 4 niños spawneen en toda el área de 520x520 de la Isla Penstein

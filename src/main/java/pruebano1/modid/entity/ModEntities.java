@@ -37,7 +37,7 @@ public class ModEntities {
             PI_DIDI_KEY,
             EntityType.Builder.create(PiDidiEntity::new, SpawnGroup.MONSTER)
                     .dimensions(0.8F, 2.2F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(8)
                     .build(PI_DIDI_KEY)
     );
 
@@ -51,7 +51,7 @@ public class ModEntities {
             YOSTIN_BIBER_KEY,
             EntityType.Builder.create(YostinBiberEntity::new, SpawnGroup.MONSTER)
                     .dimensions(0.45F, 0.95F) // Mitad del tamaño del jugador
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(8)
                     .build(YOSTIN_BIBER_KEY)
     );
 
@@ -65,7 +65,7 @@ public class ModEntities {
             VITOR_JUGO_KEY,
             EntityType.Builder.create(VitorJugoEntity::new, SpawnGroup.MONSTER)
                     .dimensions(0.7F, 0.5F) // Acostado: más largo que alto
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(8)
                     .build(VITOR_JUGO_KEY)
     );
 
@@ -79,7 +79,7 @@ public class ModEntities {
             FER_OVILLA_KEY,
             EntityType.Builder.create(FerOvillaEntity::new, SpawnGroup.MONSTER)
                     .dimensions(0.45F, 0.95F) // Mitad del tamaño del jugador
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(8)
                     .build(FER_OVILLA_KEY)
     );
 
@@ -93,7 +93,7 @@ public class ModEntities {
             BANANA_PROJECTILE_KEY,
             EntityType.Builder.<BananaProjectileEntity>create(BananaProjectileEntity::new, SpawnGroup.MISC)
                     .dimensions(0.4F, 0.25F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(5)
                     .trackingTickInterval(10)
                     .build(BANANA_PROJECTILE_KEY)
     );
@@ -108,7 +108,7 @@ public class ModEntities {
             VALENTINA_PRIETA_KEY,
             EntityType.Builder.create(ValentinaPrietaEntity::new, SpawnGroup.MONSTER)
                     .dimensions(0.45F, 0.95F) // Mitad del tamaño del jugador
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(8)
                     .build(VALENTINA_PRIETA_KEY)
     );
 
@@ -122,7 +122,7 @@ public class ModEntities {
             JEFRI_PENSTEIN_KEY,
             EntityType.Builder.create(JefriPensteinEntity::new, SpawnGroup.MONSTER)
                     .dimensions(0.8F, 2.2F) // Tamaño normal de jefe igual a Pi Didi
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(10)
                     .build(JEFRI_PENSTEIN_KEY)
     );
 
@@ -136,7 +136,7 @@ public class ModEntities {
             JOSE_TORRES_KEY,
             EntityType.Builder.create(JoseTorresEntity::new, SpawnGroup.MONSTER)
                     .dimensions(0.8F, 2.2F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(10)
                     .build(JOSE_TORRES_KEY)
     );
 
@@ -150,7 +150,7 @@ public class ModEntities {
             KOTEX_PROJECTILE_KEY,
             EntityType.Builder.<KotexProjectileEntity>create(KotexProjectileEntity::new, SpawnGroup.MISC)
                     .dimensions(0.45F, 0.25F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(5)
                     .trackingTickInterval(10)
                     .build(KOTEX_PROJECTILE_KEY)
     );
@@ -165,7 +165,7 @@ public class ModEntities {
             ICE_BALL_PROJECTILE_KEY,
             EntityType.Builder.<IceBallProjectileEntity>create(IceBallProjectileEntity::new, SpawnGroup.MISC)
                     .dimensions(0.35F, 0.35F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(5)
                     .trackingTickInterval(10)
                     .build(ICE_BALL_PROJECTILE_KEY)
     );
@@ -180,7 +180,7 @@ public class ModEntities {
             GIANT_ICE_BALL_PROJECTILE_KEY,
             EntityType.Builder.<IceBallProjectileEntity>create(IceBallProjectileEntity::new, SpawnGroup.MISC)
                     .dimensions(1.15F, 1.15F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(6)
                     .trackingTickInterval(10)
                     .build(GIANT_ICE_BALL_PROJECTILE_KEY)
     );
@@ -195,7 +195,7 @@ public class ModEntities {
             FIRE_BALL_PROJECTILE_KEY,
             EntityType.Builder.<FireBallProjectileEntity>create(FireBallProjectileEntity::new, SpawnGroup.MISC)
                     .dimensions(0.35F, 0.35F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(5)
                     .trackingTickInterval(10)
                     .build(FIRE_BALL_PROJECTILE_KEY)
     );
@@ -210,7 +210,7 @@ public class ModEntities {
             SEAT_KEY,
             EntityType.Builder.<SeatEntity>create(SeatEntity::new, SpawnGroup.MISC)
                     .dimensions(0.0F, 0.0F)
-                    .maxTrackingRange(32)
+                    .maxTrackingRange(3)
                     .trackingTickInterval(10)
                     .build(SEAT_KEY)
     );
@@ -225,7 +225,8 @@ public class ModEntities {
             TONY_FASE1_KEY,
             EntityType.Builder.<TonyFase1Entity>create(TonyFase1Entity::new, SpawnGroup.CREATURE)
                     .dimensions(0.6F, 1.9F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(5)
+                    .trackingTickInterval(3)
                     .build(TONY_FASE1_KEY)
     );
 
@@ -239,7 +240,8 @@ public class ModEntities {
             TONY_FASE2_KEY,
             EntityType.Builder.<TonyFase2Entity>create(TonyFase2Entity::new, SpawnGroup.CREATURE)
                     .dimensions(0.6F, 1.9F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(5)
+                    .trackingTickInterval(3)
                     .build(TONY_FASE2_KEY)
     );
 
@@ -253,7 +255,8 @@ public class ModEntities {
             TONY_FASE3_KEY,
             EntityType.Builder.<TonyFase3Entity>create(TonyFase3Entity::new, SpawnGroup.CREATURE)
                     .dimensions(0.6F, 1.9F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(5)
+                    .trackingTickInterval(3)
                     .build(TONY_FASE3_KEY)
     );
 
@@ -267,7 +270,7 @@ public class ModEntities {
             CHARLIE_KIRK_KEY,
             EntityType.Builder.create(CharlieKirkEntity::new, SpawnGroup.MONSTER)
                     .dimensions(0.8F, 2.2F)
-                    .maxTrackingRange(200)
+                    .maxTrackingRange(18)
                     .build(CHARLIE_KIRK_KEY)
     );
 
@@ -281,7 +284,7 @@ public class ModEntities {
             WHITE_HOUSE_GUARD_PISTOL_KEY,
             EntityType.Builder.create(WhiteHouseGuardEntity::createPistolGuard, SpawnGroup.MONSTER)
                     .dimensions(0.6F, 1.95F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(8)
                     .build(WHITE_HOUSE_GUARD_PISTOL_KEY)
     );
 
@@ -295,7 +298,7 @@ public class ModEntities {
             WHITE_HOUSE_GUARD_RIFLE_KEY,
             EntityType.Builder.create(WhiteHouseGuardEntity::createRifleGuard, SpawnGroup.MONSTER)
                     .dimensions(0.6F, 1.95F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(8)
                     .build(WHITE_HOUSE_GUARD_RIFLE_KEY)
     );
 
@@ -309,7 +312,7 @@ public class ModEntities {
             WHITE_HOUSE_GUARD_BAZOOKA_KEY,
             EntityType.Builder.create(WhiteHouseGuardEntity::createBazookaGuard, SpawnGroup.MONSTER)
                     .dimensions(0.6F, 1.95F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(8)
                     .build(WHITE_HOUSE_GUARD_BAZOOKA_KEY)
     );
 
@@ -323,7 +326,7 @@ public class ModEntities {
             GUARD_BULLET_PROJECTILE_KEY,
             EntityType.Builder.<GuardBulletProjectileEntity>create(GuardBulletProjectileEntity::new, SpawnGroup.MISC)
                     .dimensions(0.25F, 0.25F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(5)
                     .trackingTickInterval(5)
                     .build(GUARD_BULLET_PROJECTILE_KEY)
     );
@@ -338,7 +341,7 @@ public class ModEntities {
             GUARD_ROCKET_PROJECTILE_KEY,
             EntityType.Builder.<GuardRocketProjectileEntity>create(GuardRocketProjectileEntity::new, SpawnGroup.MISC)
                     .dimensions(0.45F, 0.45F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(5)
                     .trackingTickInterval(5)
                     .build(GUARD_ROCKET_PROJECTILE_KEY)
     );
@@ -353,7 +356,7 @@ public class ModEntities {
             PIBBLE_KEY,
             EntityType.Builder.create(PibbleEntity::new, SpawnGroup.CREATURE)
                     .dimensions(0.55F, 0.68F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(6)
                     .build(PIBBLE_KEY)
     );
 
@@ -367,8 +370,78 @@ public class ModEntities {
             VALII_UWU_KEY,
             EntityType.Builder.create(ValiiUwuEntity::new, SpawnGroup.CREATURE)
                     .dimensions(0.55F, 0.70F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(6)
                     .build(VALII_UWU_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> ROQUE_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "roque")
+    );
+
+    public static final EntityType<RoqueEntity> ROQUE = Registry.register(
+            Registries.ENTITY_TYPE,
+            ROQUE_KEY,
+            EntityType.Builder.create(RoqueEntity::new, SpawnGroup.CREATURE)
+                    .dimensions(0.6F, 1.8F)
+                    .maxTrackingRange(8)
+                    .build(ROQUE_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> ZIOX_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "ziox")
+    );
+
+    public static final EntityType<ZioxEntity> ZIOX = Registry.register(
+            Registries.ENTITY_TYPE,
+            ZIOX_KEY,
+            EntityType.Builder.create(ZioxEntity::new, SpawnGroup.CREATURE)
+                    .dimensions(0.6F, 1.8F)
+                    .maxTrackingRange(8)
+                    .build(ZIOX_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> CHURRUMAIS_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "churrumais")
+    );
+
+    public static final EntityType<ChurrumaisEntity> CHURRUMAIS = Registry.register(
+            Registries.ENTITY_TYPE,
+            CHURRUMAIS_KEY,
+            EntityType.Builder.create(ChurrumaisEntity::new, SpawnGroup.CREATURE)
+                    .dimensions(0.65F, 0.65F)
+                    .maxTrackingRange(8)
+                    .build(CHURRUMAIS_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> CHARLIE_KIRK_ALLY_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "charlie_kirk_ally")
+    );
+
+    public static final EntityType<CharlieKirkAllyEntity> CHARLIE_KIRK_ALLY = Registry.register(
+            Registries.ENTITY_TYPE,
+            CHARLIE_KIRK_ALLY_KEY,
+            EntityType.Builder.create(CharlieKirkAllyEntity::new, SpawnGroup.CREATURE)
+                    .dimensions(0.65F, 1.9F)
+                    .maxTrackingRange(10)
+                    .build(CHARLIE_KIRK_ALLY_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> AMLO_ALLY_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "amlo_ally")
+    );
+
+    public static final EntityType<AmloAllyEntity> AMLO_ALLY = Registry.register(
+            Registries.ENTITY_TYPE,
+            AMLO_ALLY_KEY,
+            EntityType.Builder.create(AmloAllyEntity::new, SpawnGroup.CREATURE)
+                    .dimensions(0.65F, 1.9F)
+                    .maxTrackingRange(10)
+                    .build(AMLO_ALLY_KEY)
     );
 
     public static final RegistryKey<EntityType<?>> VALII_MAGIC_PROJECTILE_KEY = RegistryKey.of(
@@ -381,7 +454,7 @@ public class ModEntities {
             VALII_MAGIC_PROJECTILE_KEY,
             EntityType.Builder.<ValiiMagicProjectileEntity>create(ValiiMagicProjectileEntity::new, SpawnGroup.MISC)
                     .dimensions(0.30F, 0.30F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(5)
                     .trackingTickInterval(4)
                     .build(VALII_MAGIC_PROJECTILE_KEY)
     );
@@ -396,7 +469,7 @@ public class ModEntities {
             DONALD_TRUMP_KEY,
             EntityType.Builder.create(DonaldTrumpEntity::new, SpawnGroup.MONSTER)
                     .dimensions(0.75F, 2.05F)
-                    .maxTrackingRange(160)
+                    .maxTrackingRange(10)
                     .build(DONALD_TRUMP_KEY)
     );
 
@@ -412,7 +485,7 @@ public class ModEntities {
             DAMA_DEL_ABISMO_KEY,
             EntityType.Builder.create(DamaDelAbismoEntity::new, SpawnGroup.MONSTER)
                     .dimensions(0.75F, 1.95F)
-                    .maxTrackingRange(200)
+                    .maxTrackingRange(17)
                     .build(DAMA_DEL_ABISMO_KEY)
     );
 
@@ -426,7 +499,7 @@ public class ModEntities {
             NINA_FUBOLITA_KEY,
             EntityType.Builder.create(NinaFubolitaEntity::new, SpawnGroup.MONSTER)
                     .dimensions(0.55F, 1.45F)
-                    .maxTrackingRange(96)
+                    .maxTrackingRange(8)
                     .build(NINA_FUBOLITA_KEY)
     );
 
@@ -440,7 +513,7 @@ public class ModEntities {
             NINA_FUTBOLISTA_KEY,
             EntityType.Builder.create(NinaFutbolistaEntity::new, SpawnGroup.MONSTER)
                     .dimensions(0.58F, 1.75F)
-                    .maxTrackingRange(80)
+                    .maxTrackingRange(8)
                     .build(NINA_FUTBOLISTA_KEY)
     );
 
@@ -454,7 +527,7 @@ public class ModEntities {
             CISTERNA_HOODED_MOLOTOV_KEY,
             EntityType.Builder.create(CisternaHoodedEntity::createMolotov, SpawnGroup.MONSTER)
                     .dimensions(0.6F, 1.95F)
-                    .maxTrackingRange(96)
+                    .maxTrackingRange(8)
                     .build(CISTERNA_HOODED_MOLOTOV_KEY)
     );
 
@@ -468,7 +541,7 @@ public class ModEntities {
             CISTERNA_HOODED_SIGN_KEY,
             EntityType.Builder.create(CisternaHoodedEntity::createSign, SpawnGroup.MONSTER)
                     .dimensions(0.6F, 1.95F)
-                    .maxTrackingRange(96)
+                    .maxTrackingRange(8)
                     .build(CISTERNA_HOODED_SIGN_KEY)
     );
 
@@ -482,7 +555,7 @@ public class ModEntities {
             CISTERNA_HOODED_GAS_KEY,
             EntityType.Builder.create(CisternaHoodedEntity::createPepperGas, SpawnGroup.MONSTER)
                     .dimensions(0.6F, 1.95F)
-                    .maxTrackingRange(96)
+                    .maxTrackingRange(8)
                     .build(CISTERNA_HOODED_GAS_KEY)
     );
 
@@ -496,22 +569,22 @@ public class ModEntities {
             CISTERNA_HOODED_BLOATED_KEY,
             EntityType.Builder.create(CisternaHoodedEntity::createBloated, SpawnGroup.MONSTER)
                     .dimensions(0.95F, 2.05F)
-                    .maxTrackingRange(96)
+                    .maxTrackingRange(8)
                     .build(CISTERNA_HOODED_BLOATED_KEY)
     );
 
-    public static final RegistryKey<EntityType<?>> CISTERNA_HOODED_PURPLE_KEY = RegistryKey.of(
+    public static final RegistryKey<EntityType<?>> FEMINISTA_KEY = RegistryKey.of(
             RegistryKeys.ENTITY_TYPE,
-            Identifier.of(Prueba_no1.MOD_ID, "cisterna_hooded_purple")
+            Identifier.of(Prueba_no1.MOD_ID, "feminista")
     );
 
-    public static final EntityType<CisternaHoodedEntity> CISTERNA_HOODED_PURPLE = Registry.register(
+    public static final EntityType<CisternaHoodedEntity> FEMINISTA = Registry.register(
             Registries.ENTITY_TYPE,
-            CISTERNA_HOODED_PURPLE_KEY,
-            EntityType.Builder.create(CisternaHoodedEntity::createPurple, SpawnGroup.MONSTER)
+            FEMINISTA_KEY,
+            EntityType.Builder.create(CisternaHoodedEntity::createFeminista, SpawnGroup.MONSTER)
                     .dimensions(0.6F, 1.95F)
-                    .maxTrackingRange(96)
-                    .build(CISTERNA_HOODED_PURPLE_KEY)
+                    .maxTrackingRange(8)
+                    .build(FEMINISTA_KEY)
     );
 
     public static final RegistryKey<EntityType<?>> SOCCER_BALL_PROJECTILE_KEY = RegistryKey.of(
@@ -524,7 +597,7 @@ public class ModEntities {
             SOCCER_BALL_PROJECTILE_KEY,
             EntityType.Builder.<SoccerBallProjectileEntity>create(SoccerBallProjectileEntity::new, SpawnGroup.MISC)
                     .dimensions(0.35F, 0.35F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(5)
                     .trackingTickInterval(4)
                     .build(SOCCER_BALL_PROJECTILE_KEY)
     );
@@ -539,7 +612,7 @@ public class ModEntities {
             MOLOTOV_PROJECTILE_KEY,
             EntityType.Builder.<MolotovProjectileEntity>create(MolotovProjectileEntity::new, SpawnGroup.MISC)
                     .dimensions(0.30F, 0.30F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(5)
                     .trackingTickInterval(4)
                     .build(MOLOTOV_PROJECTILE_KEY)
     );
@@ -554,7 +627,7 @@ public class ModEntities {
             ABYSSAL_WATER_BOLT_PROJECTILE_KEY,
             EntityType.Builder.<AbyssalWaterBoltEntity>create(AbyssalWaterBoltEntity::new, SpawnGroup.MISC)
                     .dimensions(0.40F, 0.40F)
-                    .maxTrackingRange(80)
+                    .maxTrackingRange(6)
                     .trackingTickInterval(4)
                     .build(ABYSSAL_WATER_BOLT_PROJECTILE_KEY)
     );
@@ -568,7 +641,7 @@ public class ModEntities {
             ANORITA_TRIDENT_KEY,
             EntityType.Builder.<AnoritaTridentEntity>create(AnoritaTridentEntity::new, SpawnGroup.MISC)
                     .dimensions(0.5F, 0.5F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(5)
                     .trackingTickInterval(4)
                     .build(ANORITA_TRIDENT_KEY)
     );
@@ -583,7 +656,7 @@ public class ModEntities {
             BETITO_KEY,
             EntityType.Builder.create(BetitoEntity::new, SpawnGroup.MONSTER)
                     .dimensions(1.45F, 2.2F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(8)
                     .build(BETITO_KEY)
     );
 
@@ -597,7 +670,7 @@ public class ModEntities {
             BETITO_VOMIT_PROJECTILE_KEY,
             EntityType.Builder.<BetitoVomitEntity>create(BetitoVomitEntity::new, SpawnGroup.MISC)
                     .dimensions(0.38F, 0.38F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(5)
                     .trackingTickInterval(4)
                     .build(BETITO_VOMIT_PROJECTILE_KEY)
     );
@@ -614,7 +687,7 @@ public class ModEntities {
             GUSGRI_KEY,
             EntityType.Builder.create(CasaJoseTorresMobEntity::createGusgri, SpawnGroup.MONSTER)
                     .dimensions(0.6F, 1.95F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(8)
                     .build(GUSGRI_KEY)
     );
 
@@ -628,7 +701,7 @@ public class ModEntities {
             TIA_KARI_KEY,
             EntityType.Builder.create(CasaJoseTorresMobEntity::createTiaKari, SpawnGroup.MONSTER)
                     .dimensions(0.6F, 1.95F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(8)
                     .build(TIA_KARI_KEY)
     );
 
@@ -642,7 +715,7 @@ public class ModEntities {
             CARLITA_KEY,
             EntityType.Builder.create(CasaJoseTorresMobEntity::createCarlita, SpawnGroup.MONSTER)
                     .dimensions(0.6F, 1.95F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(8)
                     .build(CARLITA_KEY)
     );
 
@@ -656,7 +729,7 @@ public class ModEntities {
             GRUPO_FIRME_KEY,
             EntityType.Builder.create(CasaJoseTorresMobEntity::createGrupoFirme, SpawnGroup.MONSTER)
                     .dimensions(0.6F, 1.95F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(8)
                     .build(GRUPO_FIRME_KEY)
     );
 
@@ -670,7 +743,7 @@ public class ModEntities {
             MANGO_PROJECTILE_KEY,
             EntityType.Builder.<MangoProjectileEntity>create(MangoProjectileEntity::new, SpawnGroup.MISC)
                     .dimensions(0.30F, 0.30F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(5)
                     .trackingTickInterval(10)
                     .build(MANGO_PROJECTILE_KEY)
     );
@@ -687,7 +760,7 @@ public class ModEntities {
             AMLO_KEY,
             EntityType.Builder.create(AmloEntity::new, SpawnGroup.MONSTER)
                     .dimensions(0.8F, 2.2F)
-                    .maxTrackingRange(160)
+                    .maxTrackingRange(10)
                     .build(AMLO_KEY)
     );
 
@@ -701,7 +774,7 @@ public class ModEntities {
             CLAUDIA_SHEINBAUM_KEY,
             EntityType.Builder.create(ClaudiaSheinbaumEntity::new, SpawnGroup.MONSTER)
                     .dimensions(0.8F, 2.2F)
-                    .maxTrackingRange(180)
+                    .maxTrackingRange(12)
                     .build(CLAUDIA_SHEINBAUM_KEY)
     );
 
@@ -715,7 +788,7 @@ public class ModEntities {
             BIENESTAR_CARD_PROJECTILE_KEY,
             EntityType.Builder.<BienestarCardProjectileEntity>create(BienestarCardProjectileEntity::new, SpawnGroup.MISC)
                     .dimensions(0.38F, 0.25F)
-                    .maxTrackingRange(80)
+                    .maxTrackingRange(6)
                     .trackingTickInterval(4)
                     .build(BIENESTAR_CARD_PROJECTILE_KEY)
     );
@@ -730,7 +803,7 @@ public class ModEntities {
             DESPENSA_DIF_PROJECTILE_KEY,
             EntityType.Builder.<DespensaDifProjectileEntity>create(DespensaDifProjectileEntity::new, SpawnGroup.MISC)
                     .dimensions(1.65F, 1.45F)
-                    .maxTrackingRange(120)
+                    .maxTrackingRange(6)
                     .trackingTickInterval(3)
                     .build(DESPENSA_DIF_PROJECTILE_KEY)
     );
@@ -744,7 +817,7 @@ public class ModEntities {
             PALACIO_ABANDERADO_KEY,
             EntityType.Builder.create(PalacioNacionalMobEntity::createAbanderado, SpawnGroup.MONSTER)
                     .dimensions(0.6F, 1.95F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(8)
                     .build(PALACIO_ABANDERADO_KEY)
     );
 
@@ -757,7 +830,7 @@ public class ModEntities {
             PALACIO_SERVIDOR_NACION_KEY,
             EntityType.Builder.create(PalacioNacionalMobEntity::createServidorNacion, SpawnGroup.MONSTER)
                     .dimensions(0.6F, 1.95F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(8)
                     .build(PALACIO_SERVIDOR_NACION_KEY)
     );
 
@@ -770,7 +843,7 @@ public class ModEntities {
             PALACIO_VOCERO_MANANERA_KEY,
             EntityType.Builder.create(PalacioNacionalMobEntity::createVoceroMananera, SpawnGroup.MONSTER)
                     .dimensions(0.6F, 1.95F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(8)
                     .build(PALACIO_VOCERO_MANANERA_KEY)
     );
 
@@ -783,7 +856,7 @@ public class ModEntities {
             PALACIO_GRANADERO_KEY,
             EntityType.Builder.create(PalacioNacionalMobEntity::createGranadero, SpawnGroup.MONSTER)
                     .dimensions(0.7F, 2.0F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(8)
                     .build(PALACIO_GRANADERO_KEY)
     );
 
@@ -796,7 +869,7 @@ public class ModEntities {
             CHAPITO_KEY,
             EntityType.Builder.create(ChapitoEntity::new, SpawnGroup.MISC)
                     .dimensions(0.6F, 1.8F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(6)
                     .build(CHAPITO_KEY)
     );
 
@@ -809,7 +882,7 @@ public class ModEntities {
             MADURO_KEY,
             EntityType.Builder.create(MaduroEntity::new, SpawnGroup.MISC)
                     .dimensions(0.65F, 1.9F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(6)
                     .build(MADURO_KEY)
     );
 
@@ -822,7 +895,7 @@ public class ModEntities {
             PI_DIDI_PRISIONERO_KEY,
             EntityType.Builder.create(WhiteHousePrisonerEntity::createPiDidiPrisoner, SpawnGroup.MISC)
                     .dimensions(0.7F, 2.05F)
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(6)
                     .build(PI_DIDI_PRISIONERO_KEY)
     );
 
@@ -836,13 +909,28 @@ public class ModEntities {
             EntityType.Builder.<LonTerryMaskShrineEntity>create(LonTerryMaskShrineEntity::new, SpawnGroup.MISC)
                     .dimensions(0.85F, 1.05F)
                     .makeFireImmune()
-                    .maxTrackingRange(64)
+                    .maxTrackingRange(4)
                     .trackingTickInterval(10)
                     .build(LON_TERRY_MASK_SHRINE_KEY)
     );
 
+    public static final RegistryKey<EntityType<?>> ANTI_LON_TERRY_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "anti_lon_terry")
+    );
+    public static final EntityType<AntiLonTerryEntity> ANTI_LON_TERRY = Registry.register(
+            Registries.ENTITY_TYPE,
+            ANTI_LON_TERRY_KEY,
+            EntityType.Builder.create(AntiLonTerryEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.6F, 1.8F)
+                    .makeFireImmune()
+                    .maxTrackingRange(16)
+                    .build(ANTI_LON_TERRY_KEY)
+    );
+
     public static void registerModEntities() {
         Prueba_no1.LOGGER.info("Registrando entidades para " + Prueba_no1.MOD_ID);
+        FabricDefaultAttributeRegistry.register(ANTI_LON_TERRY, AntiLonTerryEntity.createAntiLonTerryAttributes());
         FabricDefaultAttributeRegistry.register(CHAPITO, ChapitoEntity.createChapitoAttributes());
         FabricDefaultAttributeRegistry.register(MADURO, MaduroEntity.createMaduroAttributes());
         FabricDefaultAttributeRegistry.register(PI_DIDI_PRISIONERO, WhiteHousePrisonerEntity.createPrisonerAttributes());
@@ -854,6 +942,11 @@ public class ModEntities {
         FabricDefaultAttributeRegistry.register(PALACIO_GRANADERO, PalacioNacionalMobEntity.createAttributes(PalacioNacionalMobEntity.Variant.GRANADERO));
         FabricDefaultAttributeRegistry.register(PIBBLE, PibbleEntity.createPibbleAttributes());
         FabricDefaultAttributeRegistry.register(VALII_UWU, ValiiUwuEntity.createValiiUwuAttributes());
+        FabricDefaultAttributeRegistry.register(ROQUE, RoqueEntity.createRoqueAttributes());
+        FabricDefaultAttributeRegistry.register(ZIOX, ZioxEntity.createZioxAttributes());
+        FabricDefaultAttributeRegistry.register(CHURRUMAIS, ChurrumaisEntity.createChurrumaisAttributes());
+        FabricDefaultAttributeRegistry.register(CHARLIE_KIRK_ALLY, CharlieKirkAllyEntity.createCharlieAllyAttributes());
+        FabricDefaultAttributeRegistry.register(AMLO_ALLY, AmloAllyEntity.createAmloAllyAttributes());
         FabricDefaultAttributeRegistry.register(DONALD_TRUMP, DonaldTrumpEntity.createDonaldTrumpAttributes());
         FabricDefaultAttributeRegistry.register(PI_DIDI, PiDidiEntity.createPiDidiAttributes());
         FabricDefaultAttributeRegistry.register(YOSTIN_BIBER, YostinBiberEntity.createYostinBiberAttributes());
@@ -876,7 +969,7 @@ public class ModEntities {
         FabricDefaultAttributeRegistry.register(CISTERNA_HOODED_SIGN, CisternaHoodedEntity.createAttributes(CisternaHoodedEntity.Variant.SIGN));
         FabricDefaultAttributeRegistry.register(CISTERNA_HOODED_GAS, CisternaHoodedEntity.createAttributes(CisternaHoodedEntity.Variant.PEPPER_GAS));
         FabricDefaultAttributeRegistry.register(CISTERNA_HOODED_BLOATED, CisternaHoodedEntity.createAttributes(CisternaHoodedEntity.Variant.BLOATED_BOMBER));
-        FabricDefaultAttributeRegistry.register(CISTERNA_HOODED_PURPLE, CisternaHoodedEntity.createAttributes(CisternaHoodedEntity.Variant.PURPLE));
+        FabricDefaultAttributeRegistry.register(FEMINISTA, CisternaHoodedEntity.createAttributes(CisternaHoodedEntity.Variant.FEMINISTA));
         FabricDefaultAttributeRegistry.register(BETITO, BetitoEntity.createBetitoAttributes());
         FabricDefaultAttributeRegistry.register(GUSGRI, CasaJoseTorresMobEntity.createAttributes(CasaJoseTorresMobEntity.Member.GUSGRI));
         FabricDefaultAttributeRegistry.register(TIA_KARI, CasaJoseTorresMobEntity.createAttributes(CasaJoseTorresMobEntity.Member.TIA_KARI));

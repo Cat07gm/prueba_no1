@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "dungeon_barrier=false": { "model": "prueba_no1:block/anti_force_field" },
+    "dungeon_barrier=true": { "model": "prueba_no1:block/anti_force_field" }
+  }
+}

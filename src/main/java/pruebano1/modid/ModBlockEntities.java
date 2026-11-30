@@ -8,6 +8,7 @@ import net.minecraft.util.Identifier;
 import pruebano1.modid.block.DeathMuralBlockEntity;
 import pruebano1.modid.block.DrafteaBlockEntity;
 import pruebano1.modid.block.RuletaTodoONadaBlockEntity;
+import pruebano1.modid.block.VillagePoleTopBlockEntity;
 
 public class ModBlockEntities {
 
@@ -28,6 +29,12 @@ public class ModBlockEntities {
             Registries.BLOCK_ENTITY_TYPE,
             Identifier.of(Prueba_no1.MOD_ID, "death_mural"),
             FabricBlockEntityTypeBuilder.create(DeathMuralBlockEntity::new, ModBlocks.DEATH_MURAL).build()
+    );
+
+    public static final BlockEntityType<VillagePoleTopBlockEntity> VILLAGE_LIGHT_POLE_TOP = Registry.register(
+            Registries.BLOCK_ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "village_light_pole_top"),
+            FabricBlockEntityTypeBuilder.create(VillagePoleTopBlockEntity::new, ModBlocks.VILLAGE_LIGHT_POLE_TOP).build()
     );
 
     public static void registerModBlockEntities() {

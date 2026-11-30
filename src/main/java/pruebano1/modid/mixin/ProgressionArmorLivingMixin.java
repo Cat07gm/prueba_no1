@@ -6,6 +6,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.effect.StatusEffectCategory;
 import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.mob.IllagerEntity;
 import net.minecraft.entity.mob.ShulkerEntity;
 import net.minecraft.entity.projectile.ShulkerBulletEntity;
 import net.minecraft.registry.tag.DamageTypeTags;
@@ -46,6 +47,13 @@ public abstract class ProgressionArmorLivingMixin {
                 && (source.getAttacker() instanceof ShulkerEntity || source.getSource() instanceof ShulkerBulletEntity)
                 && WorldDayDifficultyManager.isShulkerTripleDamageActive(world)) {
             multiplier *= WorldDayDifficultyManager.SHULKER_DAMAGE_MULTIPLIER;
+        }
+
+        if (!(self instanceof IllagerEntity)
+                && source.getAttacker() instanceof IllagerEntity
+                && !source.isOf(DamageTypes.MOB_ATTACK)
+                && !source.isOf(DamageTypes.MOB_ATTACK_NO_AGGRO)) {
+            multiplier *= WorldDayDifficultyManager.getMaziNonMeleeDamageMultiplier(world);
         }
 
         if (AstralitaCromicaArmorItem.hasFullSet(self) && source.isIn(DamageTypeTags.IS_FALL)) {

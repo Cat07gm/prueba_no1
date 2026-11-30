@@ -2,6 +2,7 @@ package pruebano1.modid.world;
 
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
@@ -31,7 +32,8 @@ import java.util.Set;
  * 1. Spawneo único del mini-jefe "La Niña Fubolita" en la cancha si la tapa aún no se revela.
  * 2. Spawneo único en estado dormido del jefe final "Dama del Abismo" en el fondo inundado.
  * 3. Recuperación anti-softlock si el Pergamino del Abismo se perdió antes de despertar a Dama del Abismo.
- * 4. Patrullas escasas de encapuchados en el bosque exterior (escaladas según jugadores conectados).
+ * 4. Patrullas escasas de encapuchados en el bosque exterior (escaladas según jugadores conectados),
+ *    con aparición muy poco probable de Betito y La gran buscadora.
  * 5. Hordas progresivas por nivel vertical al descender por la espiral, escaladas por jugadores conectados,
  *    con aparición rara de Betito en niveles medios y garantizada en los últimos niveles profundos.
  */
@@ -258,7 +260,7 @@ public final class CisternaHordeManager {
             return ModEntities.CISTERNA_HOODED_BLOATED;
         }
         if (roll < 36) {
-            return ModEntities.CISTERNA_HOODED_PURPLE;
+            return ModEntities.FEMINISTA;
         }
         if (roll < 58) {
             return ModEntities.CISTERNA_HOODED_SIGN;
@@ -284,31 +286,113 @@ public final class CisternaHordeManager {
                 anchor.baseY() + 18,
                 anchor.centerZ() + CisternaPiece.ESTATE_RADIUS
         );
-        int current = world.getEntitiesByClass(CisternaHoodedEntity.class, forestBox, CisternaHoodedEntity::isAlive).size();
+        List<CisternaHoodedEntity> hoodedInForest = world.getEntitiesByClass(
+                CisternaHoodedEntity.class, forestBox, CisternaHoodedEntity::isAlive
+        );
+        List<BetitoEntity> betitosInForest = world.getEntitiesByClass(
+                BetitoEntity.class, forestBox, BetitoEntity::isAlive
+        );
+        int surfaceBetitos = betitosInForest.size();
+        int surfaceBloated = 0;
+        for (CisternaHoodedEntity h : hoodedInForest) {
+            if (h.getVariant() == CisternaHoodedEntity.Variant.BLOATED_BOMBER) {
+                surfaceBloated++;
+            }
+        }
+        int current = hoodedInForest.size() + surfaceBetitos;
         if (current >= maxSurface) {
             return;
         }
 
         Random rand = world.getRandom();
-        for (int attempt = 0; attempt < maxSurface + 4 && current < maxSurface; attempt++) {
+        for (int attempt = 0; attempt < maxSurface + 8 && current < maxSurface; attempt++) {
             double a = rand.nextDouble() * (Math.PI * 2.0D);
-            double r = 56.0D + rand.nextDouble() * 40.0D;
+            double r = 42.0D + rand.nextDouble() * 54.0D;
             int sx = (int) Math.floor(anchor.centerX() + Math.cos(a) * r);
             int sz = (int) Math.floor(anchor.centerZ() + Math.sin(a) * r);
-            if (Math.abs(sx - anchor.centerX()) <= 50 && Math.abs(sz - anchor.centerZ()) <= 36) {
-                continue; // No en la cancha
-            }
-            BlockPos pos = new BlockPos(sx, anchor.baseY() + 1, sz);
-            if (!world.isChunkLoaded(pos) || !world.getBlockState(pos.down()).isSolidBlock(world, pos.down())) {
+            if (!isValidForestPatrolColumn(anchor, sx, sz)) {
                 continue;
             }
-            if (!world.getBlockState(pos).getCollisionShape(world, pos).isEmpty()
-                    || !world.getBlockState(pos.up()).getCollisionShape(world, pos.up()).isEmpty()) {
+
+            int roll = rand.nextInt(100);
+            if (surfaceBetitos < 1 && roll < 4) {
+                BetitoEntity betito = ModEntities.BETITO.create(world, SpawnReason.NATURAL);
+                if (betito != null && tryPlaceForestEntity(world, betito, anchor, sx, sz, players, 18.0D * 18.0D, rand)) {
+                    betito.setDepthTier(0);
+                    world.spawnEntity(betito);
+                    surfaceBetitos++;
+                    current++;
+                    continue;
+                }
+            } else if (surfaceBloated < 1 && roll >= 4 && roll < 8) {
+                CisternaHoodedEntity bloated = ModEntities.CISTERNA_HOODED_BLOATED.create(world, SpawnReason.NATURAL);
+                if (bloated != null && tryPlaceForestEntity(world, bloated, anchor, sx, sz, players, 18.0D * 18.0D, rand)) {
+                    bloated.setDepthTier(0);
+                    world.spawnEntity(bloated);
+                    surfaceBloated++;
+                    current++;
+                    continue;
+                }
+            }
+
+            int pick = rand.nextInt(4);
+            EntityType<CisternaHoodedEntity> type = switch (pick) {
+                case 0 -> ModEntities.FEMINISTA;
+                case 1 -> ModEntities.CISTERNA_HOODED_SIGN;
+                case 2 -> ModEntities.CISTERNA_HOODED_GAS;
+                default -> ModEntities.CISTERNA_HOODED_MOLOTOV;
+            };
+            CisternaHoodedEntity mob = type.create(world, SpawnReason.NATURAL);
+            if (mob != null && tryPlaceForestEntity(world, mob, anchor, sx, sz, players, 15.0D * 15.0D, rand)) {
+                mob.setDepthTier(0);
+                world.spawnEntity(mob);
+                current++;
+            }
+        }
+    }
+
+    private static boolean isValidForestPatrolColumn(CisternaStructure.CisternaAnchor anchor, int sx, int sz) {
+        int dx = sx - anchor.centerX();
+        int dz = sz - anchor.centerZ();
+        if (Math.abs(dx) > CisternaPiece.FLAT_BOX_HALF || Math.abs(dz) > CisternaPiece.FLAT_BOX_HALF) {
+            return false;
+        }
+        if (Math.abs(dx) <= 50 && Math.abs(dz) <= 36) {
+            return false; // No en la cancha ni gradas
+        }
+        if (dx >= -58 && dx <= -50 && Math.abs(dz) <= 5) {
+            return false; // No dentro de la caseta de bombeo
+        }
+        if (Math.abs(dx + 5) <= 3 && Math.abs(dz - 38) <= 3) {
+            return false; // No sobre el plinto del Waystone de entrada
+        }
+        return true;
+    }
+
+    private static boolean tryPlaceForestEntity(
+            ServerWorld world,
+            MobEntity entity,
+            CisternaStructure.CisternaAnchor anchor,
+            int baseSx,
+            int baseSz,
+            List<ServerPlayerEntity> players,
+            double minPlayerDistSq,
+            Random rand
+    ) {
+        int[][] offsets = {{0, 0}, {2, 0}, {-2, 0}, {0, 2}, {0, -2}, {3, 2}, {-3, -2}};
+        for (int[] off : offsets) {
+            int cx = baseSx + off[0];
+            int cz = baseSz + off[1];
+            if (!isValidForestPatrolColumn(anchor, cx, cz)) {
+                continue;
+            }
+            BlockPos pos = new BlockPos(cx, anchor.baseY() + 1, cz);
+            if (!world.isChunkLoaded(pos) || !world.getBlockState(pos.down()).isSolidBlock(world, pos.down())) {
                 continue;
             }
             boolean tooClose = false;
             for (PlayerEntity p : players) {
-                if (p.squaredDistanceTo(sx + 0.5D, pos.getY(), sz + 0.5D) < 15.0D * 15.0D) {
+                if (p.squaredDistanceTo(cx + 0.5D, pos.getY(), cz + 0.5D) < minPlayerDistSq) {
                     tooClose = true;
                     break;
                 }
@@ -316,22 +400,12 @@ public final class CisternaHordeManager {
             if (tooClose) {
                 continue;
             }
-
-            int pick = rand.nextInt(4);
-            EntityType<CisternaHoodedEntity> type = switch (pick) {
-                case 0 -> ModEntities.CISTERNA_HOODED_PURPLE;
-                case 1 -> ModEntities.CISTERNA_HOODED_SIGN;
-                case 2 -> ModEntities.CISTERNA_HOODED_GAS;
-                default -> ModEntities.CISTERNA_HOODED_MOLOTOV;
-            };
-            CisternaHoodedEntity mob = type.create(world, SpawnReason.NATURAL);
-            if (mob != null) {
-                mob.refreshPositionAndAngles(sx + 0.5D, pos.getY(), sz + 0.5D, rand.nextFloat() * 360.0F, 0.0F);
-                mob.setDepthTier(0);
-                world.spawnEntity(mob);
-                current++;
+            entity.refreshPositionAndAngles(cx + 0.5D, pos.getY(), cz + 0.5D, rand.nextFloat() * 360.0F, 0.0F);
+            if (world.isSpaceEmpty(entity)) {
+                return true;
             }
         }
+        return false;
     }
 
     private static void maintainSoccerPitchPlayers(

@@ -335,6 +335,7 @@ public final class DrafteaCasinoProtection {
             return false;
         }
         return DrafteaCasinoManager.isProtectedBlock(world, pos)
+                || AntiLonTerryDungeonManager.isProtectedBlock(world, pos)
                 || pruebano1.modid.compat.WaystonesIntegration.isUnbreakableWaystone(world, pos);
     }
 
@@ -348,6 +349,18 @@ public final class DrafteaCasinoProtection {
         }
         BlockPos pos = hitResult.getBlockPos();
         BlockPos placePos = pos.offset(hitResult.getSide());
+        boolean inEndDungeon = AntiLonTerryDungeonManager.isProtectedBlock(world, pos)
+                || AntiLonTerryDungeonManager.isProtectedBlock(world, placePos);
+        if (inEndDungeon) {
+            Block block = world.getBlockState(pos).getBlock();
+            if (pruebano1.modid.compat.WaystonesIntegration.isWaystoneBlock(block)) {
+                return player.shouldCancelInteraction();
+            }
+            return stack.getItem() instanceof BlockItem
+                    || isBlockedPlacementOrGriefItem(stack)
+                    || stack.isOf(net.minecraft.item.Items.ENDER_PEARL)
+                    || stack.isOf(net.minecraft.item.Items.CHORUS_FRUIT);
+        }
         if (!DrafteaCasinoManager.isProtectedBlock(world, pos)
                 && !DrafteaCasinoManager.isProtectedBlock(world, placePos)) {
             return false;
@@ -607,14 +620,17 @@ public final class DrafteaCasinoProtection {
                 if (player.isOnFire()) {
                     player.extinguish();
                 }
-                player.addStatusEffect(new StatusEffectInstance(
-                        StatusEffects.RESISTANCE,
-                        45,
-                        4,
-                        true,
-                        false,
-                        true
-                ));
+                StatusEffectInstance curRes = player.getStatusEffect(StatusEffects.RESISTANCE);
+                if (curRes == null || curRes.getAmplifier() < 4 || curRes.getDuration() <= 15) {
+                    player.addStatusEffect(new StatusEffectInstance(
+                            StatusEffects.RESISTANCE,
+                            45,
+                            4,
+                            true,
+                            false,
+                            true
+                    ));
+                }
             } else {
                 PLAYERS_IN_CASINO.remove(player.getUuid());
             }

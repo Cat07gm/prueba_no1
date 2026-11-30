@@ -33,9 +33,6 @@
                                        "west":  {
                                                     "texture":  "#chrome"
                                                 },
-                                       "up":  {
-                                                  "texture":  "#chrome"
-                                              },
                                        "down":  {
                                                     "texture":  "#chrome",
                                                     "cullface":  "down"
@@ -66,9 +63,6 @@
                                        "west":  {
                                                     "texture":  "#chrome"
                                                 },
-                                       "up":  {
-                                                  "texture":  "#chrome"
-                                              },
                                        "down":  {
                                                     "texture":  "#chrome",
                                                     "cullface":  "down"
@@ -123,7 +117,8 @@
                                                      "texture":  "#velvet"
                                                  },
                                        "south":  {
-                                                     "texture":  "#leather"
+                                                     "texture":  "#leather",
+                                                     "cullface":  "south"
                                                  },
                                        "east":  {
                                                     "texture":  "#leather"
@@ -133,10 +128,7 @@
                                                 },
                                        "up":  {
                                                   "texture":  "#leather"
-                                              },
-                                       "down":  {
-                                                    "texture":  "#leather"
-                                                }
+                                              }
                                    }
                      },
                      {
@@ -154,9 +146,6 @@
                                        "north":  {
                                                      "texture":  "#leather"
                                                  },
-                                       "south":  {
-                                                     "texture":  "#leather"
-                                                 },
                                        "east":  {
                                                     "texture":  "#leather"
                                                 },
@@ -165,10 +154,7 @@
                                                 },
                                        "up":  {
                                                   "texture":  "#leather"
-                                              },
-                                       "down":  {
-                                                    "texture":  "#leather"
-                                                }
+                                              }
                                    }
                      },
                      {
@@ -186,21 +172,12 @@
                                        "north":  {
                                                      "texture":  "#velvet"
                                                  },
-                                       "south":  {
-                                                     "texture":  "#velvet"
-                                                 },
                                        "east":  {
-                                                    "texture":  "#velvet"
-                                                },
-                                       "west":  {
                                                     "texture":  "#velvet"
                                                 },
                                        "up":  {
                                                   "texture":  "#velvet"
-                                              },
-                                       "down":  {
-                                                    "texture":  "#velvet"
-                                                }
+                                              }
                                    }
                      }
                  ]

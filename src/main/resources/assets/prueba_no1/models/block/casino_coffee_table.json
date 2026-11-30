@@ -33,9 +33,6 @@
                                        "west":  {
                                                     "texture":  "#leather"
                                                 },
-                                       "up":  {
-                                                  "texture":  "#leather"
-                                              },
                                        "down":  {
                                                     "texture":  "#leather",
                                                     "cullface":  "down"
@@ -66,9 +63,6 @@
                                        "west":  {
                                                     "texture":  "#velvet"
                                                 },
-                                       "up":  {
-                                                  "texture":  "#velvet"
-                                              },
                                        "down":  {
                                                     "texture":  "#velvet"
                                                 }

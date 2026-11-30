@@ -18,7 +18,9 @@ import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.entity.mob.EndermanEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.Monster;
+import net.minecraft.entity.mob.PillagerEntity;
 import net.minecraft.entity.mob.SpiderEntity;
+import net.minecraft.entity.mob.VindicatorEntity;
 import net.minecraft.entity.mob.WitchEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
@@ -40,6 +42,7 @@ import net.minecraft.util.math.random.Random;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.entity.AmloEntity;
+import pruebano1.modid.entity.AntiLonTerryEntity;
 import pruebano1.modid.entity.BossScalingHelper;
 import pruebano1.modid.entity.CharlieKirkEntity;
 import pruebano1.modid.entity.ClaudiaSheinbaumEntity;
@@ -54,6 +57,9 @@ import pruebano1.modid.mixin.CreeperEntityAccessor;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.WeakHashMap;
 
 /**
  * Escalado progresivo por día (0..100 días) y por jugadores conectados para mobs hostiles comunes,
@@ -112,6 +118,8 @@ public final class WorldDayDifficultyManager {
             EquipmentSlot.HEAD
     };
 
+    private static final Map<MobEntity, Long> APPLIED_SIGNATURES = Collections.synchronizedMap(new WeakHashMap<>());
+
     private static int tickCounter = 0;
 
     private WorldDayDifficultyManager() {
@@ -119,6 +127,11 @@ public final class WorldDayDifficultyManager {
 
     public static void clearServerCaches() {
         tickCounter = 0;
+        APPLIED_SIGNATURES.clear();
+    }
+
+    private static long scaleSignature(long day, int connectedPlayers) {
+        return (day << 10) | Math.min(1023, Math.max(1, connectedPlayers));
     }
 
     public static long getServerDay(@Nullable ServerWorld world) {
@@ -145,6 +158,18 @@ public final class WorldDayDifficultyManager {
 
     public static boolean areDimensionalCreepersActive(@Nullable ServerWorld world) {
         return world != null && getServerDay(world) >= DIMENSIONAL_BREACH_DAY;
+    }
+
+    public static float getMaziNonMeleeDamageMultiplier(@Nullable ServerWorld world) {
+        if (world == null) {
+            return 1.0F;
+        }
+        long day = getServerDay(world);
+        int connected = world.getServer() != null
+                ? Math.max(1, world.getServer().getCurrentPlayerCount())
+                : Math.max(1, world.getPlayers().size());
+        int extraPlayers = Math.max(0, connected - 1);
+        return (float) (1.0D + getDailyDamageBonus(day) * 0.15D + extraPlayers * PLAYER_DAMAGE_MULT_PER_EXTRA);
     }
 
     public static double getDailyHpBonus(long day) {
@@ -192,7 +217,8 @@ public final class WorldDayDifficultyManager {
                 || entity instanceof CharlieKirkEntity
                 || entity instanceof AmloEntity
                 || entity instanceof ClaudiaSheinbaumEntity
-                || entity instanceof DamaDelAbismoEntity);
+                || entity instanceof DamaDelAbismoEntity
+                || entity instanceof AntiLonTerryEntity);
     }
 
     public static void onEntityLoad(Entity entity, ServerWorld world) {
@@ -204,8 +230,11 @@ public final class WorldDayDifficultyManager {
                 ? Math.max(1, world.getServer().getCurrentPlayerCount())
                 : Math.max(1, world.getPlayers().size());
         boolean isFirstInit = !mob.getCommandTags().contains(INIT_TAG);
-
-        applyOrUpdateAttributes(mob, day, connected, isFirstInit);
+        long sig = scaleSignature(day, connected);
+        if (isFirstInit || !Objects.equals(APPLIED_SIGNATURES.get(mob), sig)) {
+            applyOrUpdateAttributes(mob, day, connected, isFirstInit);
+            APPLIED_SIGNATURES.put(mob, sig);
+        }
 
         if (isFirstInit) {
             mob.addCommandTag(INIT_TAG);
@@ -229,6 +258,7 @@ public final class WorldDayDifficultyManager {
         }
         long day = getServerDay(overworld);
         int connected = Math.max(1, server.getCurrentPlayerCount());
+        long sig = scaleSignature(day, connected);
 
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             if (!(player.getWorld() instanceof ServerWorld world)) {
@@ -241,7 +271,10 @@ public final class WorldDayDifficultyManager {
             );
             for (MobEntity mob : nearby) {
                 boolean isFirstInit = !mob.getCommandTags().contains(INIT_TAG);
-                applyOrUpdateAttributes(mob, day, connected, isFirstInit);
+                if (isFirstInit || !Objects.equals(APPLIED_SIGNATURES.get(mob), sig)) {
+                    applyOrUpdateAttributes(mob, day, connected, isFirstInit);
+                    APPLIED_SIGNATURES.put(mob, sig);
+                }
                 if (isFirstInit) {
                     mob.addCommandTag(INIT_TAG);
                     applyMilestoneSpawnEvents(mob, world, day);
@@ -383,6 +416,34 @@ public final class WorldDayDifficultyManager {
 
         if ((mob instanceof WitchEntity || mob instanceof RaiderEntity) && day >= 50L) {
             mob.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, LONG_EFFECT_TICKS, 0, true, false, false));
+        }
+
+        if (mob instanceof PillagerEntity && mob.getMainHandStack().isOf(Items.CROSSBOW)) {
+            ItemStack crossbow = mob.getMainHandStack();
+            if (day >= 70L) {
+                applyEnchantment(world, crossbow, Enchantments.QUICK_CHARGE, 2);
+                applyEnchantment(world, crossbow, Enchantments.PIERCING, 4);
+                applyEnchantment(world, crossbow, Enchantments.MULTISHOT, 1);
+                mob.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
+            } else if (day >= 40L) {
+                applyEnchantment(world, crossbow, Enchantments.QUICK_CHARGE, 2);
+                applyEnchantment(world, crossbow, Enchantments.PIERCING, 2);
+                mob.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
+            } else if (day >= 20L) {
+                applyEnchantment(world, crossbow, Enchantments.QUICK_CHARGE, 1);
+                mob.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
+            }
+        }
+
+        if (mob instanceof VindicatorEntity && !mob.getMainHandStack().isEmpty()) {
+            ItemStack weapon = mob.getMainHandStack();
+            if (day >= 70L) {
+                applyEnchantment(world, weapon, Enchantments.SHARPNESS, 4);
+                mob.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
+            } else if (day >= 30L) {
+                applyEnchantment(world, weapon, Enchantments.SHARPNESS, 2);
+                mob.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
+            }
         }
 
         if (mob instanceof EndermanEntity && day >= 80L && random.nextFloat() < 0.35F) {

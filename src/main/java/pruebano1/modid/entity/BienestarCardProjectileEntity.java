@@ -94,14 +94,24 @@ public class BienestarCardProjectileEntity extends ThrownItemEntity implements F
         if (hit == owner) {
             return;
         }
-        boolean palacioOwner = owner instanceof AmloEntity
-                || owner instanceof ClaudiaSheinbaumEntity
-                || owner instanceof PalacioNacionalMobEntity;
-        if (palacioOwner && (hit instanceof AmloEntity
-                || hit instanceof ClaudiaSheinbaumEntity
-                || hit instanceof PalacioNacionalMobEntity
-                || hit.getCommandTags().contains(ClaudiaSheinbaumEntity.CLAUDIA_SUMMON_TAG))) {
+        if (owner instanceof AmloAllyEntity) {
+            if (AmloAllyEntity.isFriendlyTarget(hit)) {
+                return;
+            }
+        } else if (pruebano1.modid.world.AntiLonTerryDungeonManager.isAntiTeam(owner)
+                && pruebano1.modid.world.AntiLonTerryDungeonManager.isAntiTeam(hit)) {
             return;
+        } else {
+            boolean palacioOwner = owner instanceof AmloEntity
+                    || owner instanceof ClaudiaSheinbaumEntity
+                    || owner instanceof PalacioNacionalMobEntity;
+            if (palacioOwner && (hit instanceof AmloEntity
+                    || hit instanceof ClaudiaSheinbaumEntity
+                    || hit instanceof PalacioNacionalMobEntity
+                    || hit instanceof AntiLonTerryEntity
+                    || hit.getCommandTags().contains(ClaudiaSheinbaumEntity.CLAUDIA_SUMMON_TAG))) {
+                return;
+            }
         }
 
         if (this.getWorld() instanceof ServerWorld serverWorld) {
@@ -112,7 +122,7 @@ public class BienestarCardProjectileEntity extends ThrownItemEntity implements F
             );
 
             if (hit instanceof LivingEntity living && living.isAlive()) {
-                boolean isBossCard = !(owner instanceof PalacioNacionalMobEntity);
+                boolean isBossCard = !(owner instanceof PalacioNacionalMobEntity) && !(owner instanceof AmloAllyEntity);
                 if (isBossCard) {
                     // Frenar al enemigo por unos instantes
                     living.setVelocity(0.0D, Math.min(0.0D, living.getVelocity().y), 0.0D);

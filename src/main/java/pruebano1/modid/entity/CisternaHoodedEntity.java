@@ -52,7 +52,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * - SIGN: Golpe cuerpo a cuerpo pesado con letrero; bajo el agua hunde y ralentiza por arrastre hidrodinámico.
  * - PEPPER_GAS: Ataque cercano con gas irritante (o tinta tóxica asfixiante bajo el agua).
  * - BLOATED_BOMBER: Vuela muy lentamente en 3D; al contacto detona poppeando Tótem sin destruir armadura.
- * - PURPLE: Variante cuerpo a cuerpo de túnica morada que acosa constantemente y genera torbellinos bajo el agua.
+ * - FEMINISTA: Variante cuerpo a cuerpo de prenda morada que acosa constantemente y genera torbellinos bajo el agua.
  */
 public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
 
@@ -61,7 +61,7 @@ public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
         SIGN(38.0D, 5.0D, 0.24D, 8.5D, 0.075D),
         PEPPER_GAS(30.0D, 2.0D, 0.25D, 6.0D, 0.078D),
         BLOATED_BOMBER(32.0D, 2.0D, 0.08D, 2.0D, 0.038D),
-        PURPLE(34.0D, 3.0D, 0.29D, 7.0D, 0.092D);
+        FEMINISTA(34.0D, 3.0D, 0.29D, 7.0D, 0.092D);
 
         final double baseHealth;
         final double baseArmor;
@@ -97,7 +97,7 @@ public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
 
     private int depthTier = 0;
     private int specialCooldown = 40;
-    private int purpleWhirlpoolCooldown = 30;
+    private int feministaWhirlpoolCooldown = 30;
     private boolean detonated = false;
 
     public CisternaHoodedEntity(EntityType<? extends HostileEntity> entityType, World world, Variant variant) {
@@ -125,8 +125,8 @@ public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
         return new CisternaHoodedEntity(type, world, Variant.BLOATED_BOMBER);
     }
 
-    public static CisternaHoodedEntity createPurple(EntityType<? extends HostileEntity> type, World world) {
-        return new CisternaHoodedEntity(type, world, Variant.PURPLE);
+    public static CisternaHoodedEntity createFeminista(EntityType<? extends HostileEntity> type, World world) {
+        return new CisternaHoodedEntity(type, world, Variant.FEMINISTA);
     }
 
     public static boolean isBypassingDownedState(PlayerEntity player) {
@@ -171,6 +171,36 @@ public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
         }
 
         if (player.isAlive()) {
+            applyOutwardKnockback(attacker, player, knockbackHoriz, 0.38D);
+        }
+    }
+
+    /**
+     * Versión inbloqueable (ignora escudo y armadura, sin dañar durabilidad de la armadura)
+     * para ataques de aplastamiento y agarre mortal de Anti Lon Terry:
+     * consume Tótem (mano, bolsillo o milagro Astralita) o mata al instante sin entrar en estado caído.
+     */
+    public static void popTotemOrInstakillUnblockable(
+            ServerWorld world,
+            LivingEntity attacker,
+            PlayerEntity player,
+            double knockbackHoriz
+    ) {
+        if (player == null || !player.isAlive() || player.isCreative() || player.isSpectator()) {
+            return;
+        }
+        player.timeUntilRegen = 0;
+        DamageSource bypassSrc = world.getDamageSources().sonicBoom(attacker);
+        float lethalAmount = Math.max(2000.0F, (player.getHealth() + player.getAbsorptionAmount() + player.getMaxHealth()) * 20.0F + 500.0F);
+        UUID uuid = player.getUuid();
+        INSTAKILL_BYPASS_DOWNED.add(uuid);
+        try {
+            player.damage(world, bypassSrc, lethalAmount);
+        } finally {
+            INSTAKILL_BYPASS_DOWNED.remove(uuid);
+        }
+
+        if (player.isAlive() && knockbackHoriz > 0.0D && attacker != null) {
             applyOutwardKnockback(attacker, player, knockbackHoriz, 0.38D);
         }
     }
@@ -280,8 +310,8 @@ public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
         if (this.specialCooldown > 0) {
             this.specialCooldown--;
         }
-        if (this.purpleWhirlpoolCooldown > 0) {
-            this.purpleWhirlpoolCooldown--;
+        if (this.feministaWhirlpoolCooldown > 0) {
+            this.feministaWhirlpoolCooldown--;
         }
 
         LivingEntity target = this.getTarget();
@@ -333,7 +363,7 @@ public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
                 }
             }
             Vec3d nextVel = this.getVelocity().multiply(0.52D).add(desiredImpulse);
-            double maxWaterSpeed = (this.variant == Variant.PURPLE) ? 0.20D : 0.17D;
+            double maxWaterSpeed = (this.variant == Variant.FEMINISTA) ? 0.20D : 0.17D;
             if (nextVel.lengthSquared() > maxWaterSpeed * maxWaterSpeed) {
                 nextVel = nextVel.normalize().multiply(maxWaterSpeed);
             }
@@ -345,18 +375,18 @@ public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
             case BLOATED_BOMBER -> tickBloatedBomber(world, target, distSq);
             case MOLOTOV -> tickMolotov(world, target, distSq, los, (float) scaledDmg);
             case PEPPER_GAS -> tickPepperGas(world, target, distSq, los, (float) scaledDmg);
-            case SIGN, PURPLE -> tickMeleeUnderwater(world, target, distSq);
+            case SIGN, FEMINISTA -> tickMeleeUnderwater(world, target, distSq);
         }
     }
 
     private void tickMeleeUnderwater(ServerWorld world, LivingEntity target, double distSq) {
         if (this.isTouchingWater() && distSq <= 6.25D && this.specialCooldown <= 0) {
             if (this.tryAttack(world, target)) {
-                this.specialCooldown = (this.variant == Variant.PURPLE) ? 18 : 26;
+                this.specialCooldown = (this.variant == Variant.FEMINISTA) ? 18 : 26;
             }
         }
-        if (this.variant == Variant.PURPLE && this.isTouchingWater() && distSq <= 6.8D && this.purpleWhirlpoolCooldown <= 0) {
-            this.purpleWhirlpoolCooldown = 40;
+        if (this.variant == Variant.FEMINISTA && this.isTouchingWater() && distSq <= 6.8D && this.feministaWhirlpoolCooldown <= 0) {
+            this.feministaWhirlpoolCooldown = 40;
             world.spawnParticles(ParticleTypes.BUBBLE_COLUMN_UP, target.getX(), target.getY() + 0.5D, target.getZ(),
                     14, 0.45D, 0.4D, 0.45D, 0.04D);
             world.spawnParticles(ParticleTypes.CRIT, target.getX(), target.getBodyY(0.5D), target.getZ(),
@@ -482,7 +512,12 @@ public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
 
         boolean groundDirectlyBelow = !world.getBlockState(this.getBlockPos().down())
                 .getCollisionShape(world, this.getBlockPos().down()).isEmpty();
-        double hoverOffset = groundDirectlyBelow ? 1.15D : 0.75D;
+        boolean lowCanopyOverhead = !this.isTouchingWater() && (
+                !world.isSpaceEmpty(this, this.getBoundingBox().offset(0.0D, 0.75D, 0.0D))
+                || !world.getBlockState(target.getBlockPos().up(2)).getCollisionShape(world, target.getBlockPos().up(2)).isEmpty()
+                || !world.getBlockState(target.getBlockPos().up(3)).getCollisionShape(world, target.getBlockPos().up(3)).isEmpty()
+        );
+        double hoverOffset = lowCanopyOverhead ? 0.12D : (groundDirectlyBelow ? 1.15D : 0.75D);
         Vec3d desired = target.getPos().add(0.0D, hoverOffset, 0.0D);
         Vec3d toTarget = desired.subtract(this.getPos());
 
@@ -583,7 +618,7 @@ public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
                 if (living instanceof ServerPlayerEntity sp) {
                     sp.networkHandler.sendPacket(new EntityVelocityUpdateS2CPacket(sp));
                 }
-            } else if (this.variant == Variant.PURPLE && target instanceof LivingEntity living) {
+            } else if (this.variant == Variant.FEMINISTA && target instanceof LivingEntity living) {
                 float pitchShift = world.random.nextFloat();
                 world.playSound(
                         null,

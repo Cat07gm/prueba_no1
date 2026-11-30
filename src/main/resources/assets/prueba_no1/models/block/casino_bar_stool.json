@@ -65,12 +65,6 @@
                                                 },
                                        "west":  {
                                                     "texture":  "#chrome"
-                                                },
-                                       "up":  {
-                                                  "texture":  "#chrome"
-                                              },
-                                       "down":  {
-                                                    "texture":  "#chrome"
                                                 }
                                    }
                      },
@@ -162,9 +156,6 @@
                                        "west":  {
                                                     "texture":  "#leather"
                                                 },
-                                       "up":  {
-                                                  "texture":  "#leather"
-                                              },
                                        "down":  {
                                                     "texture":  "#leather"
                                                 }
@@ -196,10 +187,7 @@
                                                 },
                                        "up":  {
                                                   "texture":  "#velvet"
-                                              },
-                                       "down":  {
-                                                    "texture":  "#velvet"
-                                                }
+                                              }
                                    }
                      },
                      {
@@ -228,10 +216,7 @@
                                                 },
                                        "up":  {
                                                   "texture":  "#leather"
-                                              },
-                                       "down":  {
-                                                    "texture":  "#leather"
-                                                }
+                                              }
                                    }
                      }
                  ]

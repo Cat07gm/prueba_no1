@@ -94,14 +94,15 @@ public class LonTerryMaskShrineEntity extends Entity {
     @Override
     public void tick() {
         super.baseTick();
-        if (this.getWorld().isClient()) {
+        World world = this.getWorld();
+        if (world.isClient() && world.isPlayerInRange(this.getX(), this.getY(), this.getZ(), 32.0D)) {
             boolean ready = clientReadyChecker != null && clientReadyChecker.getAsBoolean();
-            Random random = this.getWorld().getRandom();
+            Random random = world.getRandom();
             if (this.age % (ready ? 3 : 9) == 0) {
                 double ox = (random.nextDouble() - 0.5D) * 0.7D;
                 double oy = 0.25D + random.nextDouble() * 0.55D;
                 double oz = (random.nextDouble() - 0.5D) * 0.7D;
-                this.getWorld().addParticle(
+                world.addParticle(
                         ready ? ModParticles.ASTRALITA_STAR : ParticleTypes.END_ROD,
                         this.getX() + ox,
                         this.getY() + oy,

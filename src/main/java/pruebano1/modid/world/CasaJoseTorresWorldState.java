@@ -3,6 +3,7 @@ package pruebano1.modid.world;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateManager;
 import org.jetbrains.annotations.Nullable;
@@ -17,7 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class CasaJoseTorresWorldState extends PersistentState {
 
-    public static final int CURRENT_LAYOUT_VERSION = 5;
+    public static final int CURRENT_LAYOUT_VERSION = 6;
     private static final String STATE_KEY = Prueba_no1.MOD_ID + "_casa_jose_torres";
     private static volatile CasaJoseTorresWorldState cachedOverworldState = null;
 
@@ -26,8 +27,10 @@ public class CasaJoseTorresWorldState extends PersistentState {
     private volatile int baseY = 72;
     private volatile int startChunkZ = 0;
     private volatile int layoutVersion = 0;
+    private volatile boolean hordesCompleted = false;
     private volatile boolean allRadiusChunksUpgraded = false;
     private final Set<Long> upgradedChunks = ConcurrentHashMap.newKeySet();
+    private final Set<Long> stockedChests = ConcurrentHashMap.newKeySet();
 
     public static final Type<CasaJoseTorresWorldState> TYPE = new Type<>(
             CasaJoseTorresWorldState::new,
@@ -53,6 +56,12 @@ public class CasaJoseTorresWorldState extends PersistentState {
         state.startChunkX = nbt.getInt("StartChunkX");
         state.baseY = nbt.getInt("BaseY");
         state.startChunkZ = nbt.getInt("StartChunkZ");
+        state.hordesCompleted = nbt.getBoolean("HordesCompleted");
+        if (nbt.contains("StockedChests")) {
+            for (long packedPos : nbt.getLongArray("StockedChests")) {
+                state.stockedChests.add(packedPos);
+            }
+        }
         int loadedVersion = nbt.getInt("LayoutVersion");
         if (loadedVersion >= CURRENT_LAYOUT_VERSION && nbt.contains("UpgradedChunks")) {
             state.layoutVersion = loadedVersion;
@@ -72,6 +81,8 @@ public class CasaJoseTorresWorldState extends PersistentState {
         nbt.putInt("StartChunkX", this.startChunkX);
         nbt.putInt("BaseY", this.baseY);
         nbt.putInt("StartChunkZ", this.startChunkZ);
+        nbt.putBoolean("HordesCompleted", this.hordesCompleted);
+        nbt.putLongArray("StockedChests", this.stockedChests.stream().mapToLong(Long::longValue).toArray());
         nbt.putInt("LayoutVersion", this.layoutVersion);
         long[] arr = this.upgradedChunks.stream().mapToLong(Long::longValue).toArray();
         nbt.putLongArray("UpgradedChunks", arr);
@@ -156,6 +167,27 @@ public class CasaJoseTorresWorldState extends PersistentState {
         }
         this.allRadiusChunksUpgraded = true;
         return true;
+    }
+
+    public boolean areHordesCompleted() {
+        return this.hordesCompleted;
+    }
+
+    public void setHordesCompleted(boolean completed) {
+        if (this.hordesCompleted != completed) {
+            this.hordesCompleted = completed;
+            this.markDirty();
+        }
+    }
+
+    public boolean isChestStocked(BlockPos pos) {
+        return this.stockedChests.contains(pos.asLong());
+    }
+
+    public void markChestStocked(BlockPos pos) {
+        if (this.stockedChests.add(pos.asLong())) {
+            this.markDirty();
+        }
     }
 
     public boolean isChunkUpgraded(int chunkX, int chunkZ) {

@@ -46,7 +46,13 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModItem;
+import pruebano1.modid.ModSounds;
+import pruebano1.modid.item.Top1SpecialItemHelper;
+import pruebano1.modid.world.AntiLonTerryDungeonManager;
 import pruebano1.modid.world.DungeonProgressionState;
+import pruebano1.modid.world.StoryNpcManager;
+import pruebano1.modid.world.StoryProgressionState;
+import pruebano1.modid.world.StoryProgressionState.StoryStep;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -82,7 +88,7 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
     public static final int SPECIAL_FUTBOL_CARPETA = 2;
     public static final int SPECIAL_ABRIR_CARPETA = 3;
 
-    private static final int ATTACK_GAP_TICKS = 42; // 2.1 s entre especiales
+    private static final int ATTACK_GAP_TICKS = 105; // 5.25 s entre especiales
 
     private static final int NO_RESPONDER_LAUNCH_TICK = 18;
     private static final int NO_RESPONDER_DURATION_TICKS = 42;
@@ -105,6 +111,8 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
     private static final DustParticleEffect GUINDA_DUST = new DustParticleEffect(0x881337, 1.45F);
     private static final DustParticleEffect GOLD_DUST = new DustParticleEffect(0xFACC15, 1.40F);
     private static final DustParticleEffect CARPETA_AMBER_DUST = new DustParticleEffect(0xD97706, 1.60F);
+    private static final DustParticleEffect ANTI_CYAN_DUST = new DustParticleEffect(0x00F5FF, 1.35F);
+    private static final DustParticleEffect ANTI_PURPLE_DUST = new DustParticleEffect(0x9D1EFF, 1.35F);
 
     private static final TrackedData<Boolean> MOVING = DataTracker.registerData(
             ClaudiaSheinbaumEntity.class, TrackedDataHandlerRegistry.BOOLEAN
@@ -119,6 +127,9 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
             ClaudiaSheinbaumEntity.class, TrackedDataHandlerRegistry.BOOLEAN
     );
     private static final TrackedData<Boolean> SHOWING_HAND_CARPETA = DataTracker.registerData(
+            ClaudiaSheinbaumEntity.class, TrackedDataHandlerRegistry.BOOLEAN
+    );
+    private static final TrackedData<Boolean> ANTI_CLONE = DataTracker.registerData(
             ClaudiaSheinbaumEntity.class, TrackedDataHandlerRegistry.BOOLEAN
     );
 
@@ -167,6 +178,24 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
         builder.add(SPECIAL_TICKS, 0);
         builder.add(SHOWING_GIANT_CARPETA, false);
         builder.add(SHOWING_HAND_CARPETA, false);
+        builder.add(ANTI_CLONE, false);
+    }
+
+    public boolean isAntiClone() {
+        return this.dataTracker.get(ANTI_CLONE);
+    }
+
+    public void setAntiClone(boolean antiClone) {
+        this.dataTracker.set(ANTI_CLONE, antiClone);
+        if (antiClone) {
+            this.experiencePoints = 0;
+            this.bossBar.setColor(BossBar.Color.PURPLE);
+            this.bossBar.setName(Text.literal("Anti Claudia Sheinbaum").formatted(Formatting.DARK_PURPLE));
+        }
+    }
+
+    private int getAttackGapTicks() {
+        return this.isAntiClone() ? 130 : ATTACK_GAP_TICKS;
     }
 
     public static DefaultAttributeContainer.Builder createClaudiaAttributes() {
@@ -221,6 +250,11 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
     @Override
     protected void mobTick(ServerWorld world) {
         super.mobTick(world);
+
+        if (this.isAntiClone() && this.age % 8 == 0) {
+            world.spawnParticles(ANTI_CYAN_DUST, this.getX(), this.getBodyY(0.55D), this.getZ(), 2, 0.4D, 0.55D, 0.4D, 0.01D);
+            world.spawnParticles(ANTI_PURPLE_DUST, this.getX(), this.getBodyY(0.55D), this.getZ(), 2, 0.4D, 0.55D, 0.4D, 0.01D);
+        }
 
         if (this.age % 20 == 0) {
             this.scaledExtraPlayers = BossScalingHelper.updateBossScaling(world, this, 76.0D);
@@ -390,7 +424,7 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
 
         if (ticks >= NO_RESPONDER_DURATION_TICKS) {
             endSpecialAttack();
-            this.specialCooldown = ATTACK_GAP_TICKS;
+            this.specialCooldown = getAttackGapTicks();
         } else {
             this.dataTracker.set(SPECIAL_TICKS, ticks + 1);
         }
@@ -490,7 +524,7 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
         if (ticks >= FUTBOL_CARPETA_DURATION_TICKS) {
             this.dataTracker.set(SHOWING_GIANT_CARPETA, false);
             endSpecialAttack();
-            this.specialCooldown = ATTACK_GAP_TICKS;
+            this.specialCooldown = getAttackGapTicks();
         } else {
             this.dataTracker.set(SPECIAL_TICKS, ticks + 1);
         }
@@ -601,7 +635,7 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
         if (ticks >= ABRIR_CARPETA_DURATION_TICKS) {
             this.dataTracker.set(SHOWING_HAND_CARPETA, false);
             endSpecialAttack();
-            this.specialCooldown = ATTACK_GAP_TICKS;
+            this.specialCooldown = getAttackGapTicks();
         } else {
             this.dataTracker.set(SPECIAL_TICKS, ticks + 1);
         }
@@ -697,6 +731,9 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
     // -------------------------------------------------------------------------
     @Override
     public boolean canTarget(LivingEntity target) {
+        if (this.isAntiClone() && AntiLonTerryDungeonManager.isAntiTeam(target)) {
+            return false;
+        }
         if (target instanceof ClaudiaSheinbaumEntity
                 || target instanceof AmloEntity
                 || target instanceof PibbleEntity
@@ -714,6 +751,9 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
         Entity attacker = source.getAttacker();
         if (attacker == null && source.getSource() instanceof ProjectileEntity projectile) {
             attacker = projectile.getOwner();
+        }
+        if (this.isAntiClone() && AntiLonTerryDungeonManager.isAntiTeam(attacker)) {
+            return false;
         }
         if (attacker instanceof ClaudiaSheinbaumEntity
                 || attacker instanceof AmloEntity
@@ -734,32 +774,38 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
             this.activeWallSlams.clear();
             discardSummonedInvestigationMobs(serverWorld);
 
-            serverWorld.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, this.getX(), this.getBodyY(0.5D), this.getZ(), 2, 0.3D, 0.3D, 0.3D, 0.0D);
-            serverWorld.spawnParticles(ParticleTypes.FIREWORK, this.getX(), this.getBodyY(0.8D), this.getZ(), 90, 1.5D, 1.2D, 1.5D, 0.22D);
-            serverWorld.playSound(null, this.getX(), this.getY(), this.getZ(),
-                    SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 1.6F, 1.0F);
+            if (this.isAntiClone()) {
+                serverWorld.spawnParticles(ANTI_CYAN_DUST, this.getX(), this.getBodyY(0.55D), this.getZ(), 28, 0.7D, 0.9D, 0.7D, 0.06D);
+                serverWorld.spawnParticles(ANTI_PURPLE_DUST, this.getX(), this.getBodyY(0.55D), this.getZ(), 28, 0.7D, 0.9D, 0.7D, 0.06D);
+                serverWorld.playSound(null, this.getX(), this.getY(), this.getZ(),
+                        ModSounds.ANTI_LON_TERRY_GLITCH, SoundCategory.HOSTILE, 1.4F, 0.95F);
+                AntiLonTerryDungeonManager.onAntiCloneDefeated(serverWorld, this);
+            } else {
+                serverWorld.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, this.getX(), this.getBodyY(0.5D), this.getZ(), 2, 0.3D, 0.3D, 0.3D, 0.0D);
+                serverWorld.spawnParticles(ParticleTypes.FIREWORK, this.getX(), this.getBodyY(0.8D), this.getZ(), 90, 1.5D, 1.2D, 1.5D, 0.22D);
+                serverWorld.playSound(null, this.getX(), this.getY(), this.getZ(),
+                        SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 1.6F, 1.0F);
 
-            for (ServerPlayerEntity player : serverWorld.getPlayers(p -> p.squaredDistanceTo(this) <= 10000.0D)) {
-                player.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 70, 20));
-                player.networkHandler.sendPacket(new TitleS2CPacket(
-                        Text.literal("Claudia Sheinbaum Derrotada").formatted(Formatting.GOLD)
-                ));
-                player.networkHandler.sendPacket(new SubtitleS2CPacket(
-                        Text.literal("Has conquistado El Palacio Nacional").formatted(Formatting.GREEN)
-                ));
+                int extra = this.scaledExtraPlayers;
+                this.dropStack(serverWorld, new ItemStack(ModItem.LONTOTEM, 1));
+                this.dropStack(serverWorld, new ItemStack(ModItem.SOCCER_BALL, 1));
+                this.dropStack(serverWorld, new ItemStack(ModItem.ANORITA_UPGRADE_SMITHING_TEMPLATE, 1 + extra));
+                this.dropStack(serverWorld, new ItemStack(ModItem.REFINED_SCARLET_INGOT, 8 + this.random.nextInt(5) + 4 * extra));
+                this.dropStack(serverWorld, new ItemStack(ModItem.SCARLET_INGOT, 10 + this.random.nextInt(5) + 4 * extra));
+                this.dropStack(serverWorld, new ItemStack(ModItem.TONY_COIN, 16 + this.random.nextInt(9) + 8 * extra));
+                this.dropStack(serverWorld, new ItemStack(ModItem.BIENESTAR_CARD, 12 + this.random.nextInt(7) + 4 * extra));
+                this.dropStack(serverWorld, new ItemStack(ModItem.CHOCOLATE_DEL_BIENESTAR, 6 + this.random.nextInt(5) + 3 * extra));
+                this.dropStack(serverWorld, new ItemStack(ModItem.MOTO_DE_ROQUE, 1));
+
+                StoryProgressionState story = StoryProgressionState.get(serverWorld.getServer());
+                if (story != null) {
+                    story.recordSpecialObject(Top1SpecialItemHelper.KEY_MOTO_DE_ROQUE);
+                    story.advancePast(StoryStep.DEFEAT_PALACIO_NACIONAL);
+                    StoryProgressionState.broadcastToAll(serverWorld.getServer());
+                }
+                DungeonProgressionState.recordBossDefeated(serverWorld, DungeonProgressionState.DungeonStage.PALACIO_NACIONAL);
+                StoryNpcManager.spawnAmloAllyAfterClaudia(serverWorld, this.getPos());
             }
-
-            int extra = this.scaledExtraPlayers;
-            this.dropStack(serverWorld, new ItemStack(ModItem.LONTOTEM, 1));
-            this.dropStack(serverWorld, new ItemStack(ModItem.SOCCER_BALL, 1));
-            this.dropStack(serverWorld, new ItemStack(ModItem.ANORITA_UPGRADE_SMITHING_TEMPLATE, 1 + extra));
-            this.dropStack(serverWorld, new ItemStack(ModItem.REFINED_SCARLET_INGOT, 8 + this.random.nextInt(5) + 4 * extra));
-            this.dropStack(serverWorld, new ItemStack(ModItem.SCARLET_INGOT, 10 + this.random.nextInt(5) + 4 * extra));
-            this.dropStack(serverWorld, new ItemStack(ModItem.TONY_COIN, 16 + this.random.nextInt(9) + 8 * extra));
-            this.dropStack(serverWorld, new ItemStack(ModItem.BIENESTAR_CARD, 12 + this.random.nextInt(7) + 4 * extra));
-            this.dropStack(serverWorld, new ItemStack(ModItem.CHOCOLATE_DEL_BIENESTAR, 6 + this.random.nextInt(5) + 3 * extra));
-
-            DungeonProgressionState.recordBossDefeated(serverWorld, DungeonProgressionState.DungeonStage.PALACIO_NACIONAL);
         }
         this.bossBar.clearPlayers();
         super.onDeath(damageSource);
@@ -789,11 +835,13 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
+        nbt.putBoolean("AntiClone", this.isAntiClone());
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
+        this.setAntiClone(nbt.getBoolean("AntiClone"));
     }
 
     @Override

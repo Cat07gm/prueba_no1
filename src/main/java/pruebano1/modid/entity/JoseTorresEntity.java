@@ -51,7 +51,12 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.ModParticles;
+import pruebano1.modid.ModSounds;
 import pruebano1.modid.item.JotwilsScarletArmorItem;
+import pruebano1.modid.item.Top1SpecialItemHelper;
+import pruebano1.modid.world.AntiLonTerryDungeonManager;
+import pruebano1.modid.world.StoryProgressionState;
+import pruebano1.modid.world.StoryProgressionState.StoryStep;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -119,6 +124,8 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
 
     private static final DustParticleEffect VIRUS_BLUE_DUST = new DustParticleEffect(0x1E90FF, 1.35F);
     private static final DustParticleEffect DIALECTO_CYAN_DUST = new DustParticleEffect(0x00E5FF, 1.45F);
+    private static final DustParticleEffect ANTI_CYAN_DUST = new DustParticleEffect(0x00F5FF, 1.35F);
+    private static final DustParticleEffect ANTI_PURPLE_DUST = new DustParticleEffect(0x9D1EFF, 1.35F);
     private static final BlockStateParticleEffect BLUE_ICE_PARTICLE =
             new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.BLUE_ICE.getDefaultState());
     private static final BlockStateParticleEffect PACKED_ICE_PARTICLE =
@@ -144,6 +151,9 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
     );
     private static final TrackedData<Integer> SPECIAL_VOICE_SEQ = DataTracker.registerData(
             JoseTorresEntity.class, TrackedDataHandlerRegistry.INTEGER
+    );
+    private static final TrackedData<Boolean> ANTI_CLONE = DataTracker.registerData(
+            JoseTorresEntity.class, TrackedDataHandlerRegistry.BOOLEAN
     );
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
@@ -189,6 +199,22 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         builder.add(DYING_CINEMATIC, false);
         builder.add(ACTIVE_SPECIAL_TYPE, SPECIAL_NONE);
         builder.add(SPECIAL_VOICE_SEQ, 0);
+        builder.add(ANTI_CLONE, false);
+    }
+
+    public boolean isAntiClone() {
+        return this.dataTracker.get(ANTI_CLONE);
+    }
+
+    public void setAntiClone(boolean antiClone) {
+        this.dataTracker.set(ANTI_CLONE, antiClone);
+        if (antiClone) {
+            this.spawnInitialized = true;
+            this.experiencePoints = 0;
+            this.bossBar.setColor(BossBar.Color.PURPLE);
+            this.bossBar.setName(Text.literal(this.isPhase2() ? "Anti Jhoseph towers" : "Anti José Torres")
+                    .formatted(Formatting.DARK_PURPLE));
+        }
     }
 
     public boolean isPhase2() {
@@ -232,7 +258,8 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
      * y dura todo el combate de la primera fase de José Torres.
      */
     public boolean shouldPlayPhase1Music() {
-        return this.isAlive()
+        return !this.isAntiClone()
+                && this.isAlive()
                 && !this.isDyingCinematic()
                 && !this.isPhase2()
                 && (this.isInSpawnCinematic() || this.dataTracker.get(IN_COMBAT));
@@ -243,7 +270,8 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
      * y se detiene inmediatamente al iniciar la cinemática final de muerte.
      */
     public boolean shouldPlayPhase2Music() {
-        return this.isAlive()
+        return !this.isAntiClone()
+                && this.isAlive()
                 && !this.isDyingCinematic()
                 && this.isPhase2()
                 && this.dataTracker.get(IN_COMBAT);
@@ -306,7 +334,17 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
 
         if (!this.spawnInitialized) {
             double groundY = findGroundY(world, this.getBlockPos());
-            startSpawnCinematic(world, this.getX(), groundY, this.getZ());
+            if (this.isAntiClone()) {
+                this.spawnInitialized = true;
+                this.anchorGroundY = groundY;
+                this.dataTracker.set(IN_COMBAT, true);
+            } else {
+                startSpawnCinematic(world, this.getX(), groundY, this.getZ());
+            }
+        }
+        if (this.isAntiClone() && this.age % 8 == 0) {
+            world.spawnParticles(ANTI_CYAN_DUST, this.getX(), this.getBodyY(0.55D), this.getZ(), 2, 0.4D, 0.55D, 0.4D, 0.01D);
+            world.spawnParticles(ANTI_PURPLE_DUST, this.getX(), this.getBodyY(0.55D), this.getZ(), 2, 0.4D, 0.55D, 0.4D, 0.01D);
         }
 
         // 1. CINEMÁTICA DE ENTRADA DE 5 SEGUNDOS (100 TICKS) TOCANDO EL ACORDEÓN
@@ -667,8 +705,10 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         this.giantIceBallCooldown = Math.min(this.giantIceBallCooldown, 200);
         this.dialectoAttackCooldown = Math.min(this.dialectoAttackCooldown, 360);
 
-        this.bossBar.setColor(BossBar.Color.WHITE);
-        this.bossBar.setName(Text.translatable("entity.prueba_no1.jhoseph_towers").formatted(Formatting.WHITE));
+        this.bossBar.setColor(this.isAntiClone() ? BossBar.Color.PURPLE : BossBar.Color.WHITE);
+        this.bossBar.setName(this.isAntiClone()
+                ? Text.literal("Anti Jhoseph towers").formatted(Formatting.DARK_PURPLE)
+                : Text.translatable("entity.prueba_no1.jhoseph_towers").formatted(Formatting.WHITE));
         this.triggerAnim("actionController", "phase2_transform");
 
         world.playSound(
@@ -680,15 +720,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
                 this.getX(), this.getY() + 1.1D, this.getZ(),
                 45, 0.8D, 1.0D, 0.8D, 0.12D
         );
-
-        List<ServerPlayerEntity> players = world.getPlayers(p -> p.squaredDistanceTo(this) <= 6400.0D);
-        for (ServerPlayerEntity player : players) {
-            player.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 50, 15));
-            player.networkHandler.sendPacket(new TitleS2CPacket(
-                    Text.literal("Modo Jhosep Towers").formatted(Formatting.WHITE)
-            ));
-            player.networkHandler.sendPacket(new SubtitleS2CPacket(Text.empty()));
-        }
     }
 
     /**
@@ -1274,6 +1305,14 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
     }
 
     @Override
+    public boolean canTarget(LivingEntity target) {
+        if (this.isAntiClone() && AntiLonTerryDungeonManager.isAntiTeam(target)) {
+            return false;
+        }
+        return super.canTarget(target);
+    }
+
+    @Override
     public boolean damage(ServerWorld world, DamageSource source, float amount) {
         if (source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return super.damage(world, source, amount);
@@ -1281,15 +1320,40 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         if (this.isInAnyCinematic()) {
             return false;
         }
+        net.minecraft.entity.Entity attacker = source.getAttacker();
+        if (attacker == null && source.getSource() instanceof net.minecraft.entity.projectile.ProjectileEntity proj) {
+            attacker = proj.getOwner();
+        }
+        if (this.isAntiClone() && AntiLonTerryDungeonManager.isAntiTeam(attacker)) {
+            return false;
+        }
 
-        // Si el golpe va a derrotar a José Torres / Jhoseph towers, iniciar su Cinemática Final de Muerte con Explosión de Hielo
-        if (this.getHealth() - amount <= 0.0F) {
+        // Si el golpe va a derrotar a José Torres / Jhoseph towers, iniciar su Cinemática Final (salvo clon Anti)
+        if (!this.isAntiClone() && this.getHealth() - amount <= 0.0F) {
             this.setHealth(1.0F);
             startDeathCinematic(world);
             return true;
         }
 
         return super.damage(world, source, amount);
+    }
+
+    @Override
+    public void onDeath(DamageSource damageSource) {
+        if (this.isAntiClone() && this.getWorld() instanceof ServerWorld serverWorld) {
+            for (ZombieEntity z : serverWorld.getEntitiesByClass(ZombieEntity.class, this.getBoundingBox().expand(48.0D), ZombieEntity::isAlive)) {
+                if (z.getCommandTags().contains(SUMMONED_ZOMBIE_TAG)) {
+                    z.discard();
+                }
+            }
+            serverWorld.spawnParticles(ANTI_CYAN_DUST, this.getX(), this.getBodyY(0.5D), this.getZ(), 28, 0.7D, 0.9D, 0.7D, 0.06D);
+            serverWorld.spawnParticles(ANTI_PURPLE_DUST, this.getX(), this.getBodyY(0.5D), this.getZ(), 28, 0.7D, 0.9D, 0.7D, 0.06D);
+            serverWorld.playSound(null, this.getX(), this.getY(), this.getZ(),
+                    ModSounds.ANTI_LON_TERRY_GLITCH, SoundCategory.HOSTILE, 1.4F, 0.95F);
+            AntiLonTerryDungeonManager.onAntiCloneDefeated(serverWorld, this);
+        }
+        this.bossBar.clearPlayers();
+        super.onDeath(damageSource);
     }
 
     private void startDeathCinematic(ServerWorld world) {
@@ -1417,8 +1481,16 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
             int extra = this.scaledExtraPlayers;
             this.dropStack(world, new ItemStack(ModItem.ICE_BALL, 16 + this.random.nextInt(9) + 6 * extra));
             this.dropStack(world, new ItemStack(ModItem.LONTOTEM, 1));
+            this.dropStack(world, new ItemStack(ModItem.CUACKTOTEM, 1));
             this.dropStack(world, new ItemStack(ModItem.SCARLET_INGOT, 6 + this.random.nextInt(5) + 3 * extra));
             this.dropStack(world, new ItemStack(ModItem.REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE, 1));
+            this.dropStack(world, new ItemStack(ModItem.GTA6_FISICO, 1));
+            StoryProgressionState story = StoryProgressionState.get(world.getServer());
+            if (story != null) {
+                story.recordSpecialObject(Top1SpecialItemHelper.KEY_GTA6_FISICO);
+                story.advancePast(StoryStep.DEFEAT_JOSE_TORRES);
+                StoryProgressionState.broadcastToAll(world.getServer());
+            }
             pruebano1.modid.world.DungeonProgressionState.recordBossDefeated(
                     world,
                     pruebano1.modid.world.DungeonProgressionState.DungeonStage.CASA_JOSE_TORRES
@@ -1468,6 +1540,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         super.writeCustomDataToNbt(nbt);
         nbt.putBoolean("Phase2", this.isPhase2());
         nbt.putDouble("AnchorGroundY", this.anchorGroundY);
+        nbt.putBoolean("AntiClone", this.isAntiClone());
     }
 
     @Override
@@ -1477,12 +1550,15 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         if (nbt.contains("AnchorGroundY")) {
             this.anchorGroundY = nbt.getDouble("AnchorGroundY");
         }
+        this.setAntiClone(nbt.getBoolean("AntiClone"));
         if (nbt.contains("Phase2")) {
             boolean phase2 = nbt.getBoolean("Phase2");
             this.dataTracker.set(PHASE_2, phase2);
             if (phase2) {
-                this.bossBar.setColor(BossBar.Color.WHITE);
-                this.bossBar.setName(Text.translatable("entity.prueba_no1.jhoseph_towers").formatted(Formatting.WHITE));
+                this.bossBar.setColor(this.isAntiClone() ? BossBar.Color.PURPLE : BossBar.Color.WHITE);
+                this.bossBar.setName(this.isAntiClone()
+                        ? Text.literal("Anti Jhoseph towers").formatted(Formatting.DARK_PURPLE)
+                        : Text.translatable("entity.prueba_no1.jhoseph_towers").formatted(Formatting.WHITE));
             }
         }
         if (this.hasCustomName()) {

@@ -88,6 +88,10 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
         return this.currencyIndex;
     }
 
+    public boolean isSpinningOrMoving() {
+        return this.spinning || this.spinVelocity > 0.2F;
+    }
+
     public static String getCurrencyLabel(int idx) {
         return switch (idx) {
             case 1 -> "Lingotes de Escarlata";
@@ -107,12 +111,15 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
     }
 
     public void clientTick() {
-        this.prevWheelAngle = this.wheelAngle;
-        if (this.spinning || this.spinVelocity > 0.2F) {
-            float step = this.spinning ? Math.max(8.0F, this.spinVelocity) : this.spinVelocity;
-            this.wheelAngle = (this.wheelAngle + step) % 360.0F;
-            this.spinVelocity *= 0.94F;
+        if (!this.spinning && this.spinVelocity <= 0.2F) {
+            this.spinVelocity = 0.0F;
+            this.prevWheelAngle = this.wheelAngle;
+            return;
         }
+        this.prevWheelAngle = this.wheelAngle;
+        float step = this.spinning ? Math.max(8.0F, this.spinVelocity) : this.spinVelocity;
+        this.wheelAngle = (this.wheelAngle + step) % 360.0F;
+        this.spinVelocity *= 0.94F;
     }
 
     public void serverTick(ServerWorld world) {

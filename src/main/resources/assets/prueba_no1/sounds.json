@@ -441,6 +441,36 @@
       }
     ]
   },
+  "anti_lon_terry_glitch": {
+    "subtitle": "subtitles.prueba_no1.anti_lon_terry_glitch",
+    "sounds": [
+      {
+        "name": "prueba_no1:anti_lon_terry_glitch_1",
+        "stream": false
+      },
+      {
+        "name": "prueba_no1:anti_lon_terry_glitch_2",
+        "stream": false
+      },
+      {
+        "name": "prueba_no1:anti_lon_terry_glitch_3",
+        "stream": false
+      },
+      {
+        "name": "prueba_no1:anti_lon_terry_glitch_4",
+        "stream": false
+      }
+    ]
+  },
+  "anti_hand_crunch": {
+    "subtitle": "subtitles.prueba_no1.anti_hand_crunch",
+    "sounds": [
+      {
+        "name": "prueba_no1:anti_hand_crunch",
+        "stream": false
+      }
+    ]
+  },
   "amlo_ay_mis_cacahuates": {
     "sounds": [
       {

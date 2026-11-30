@@ -105,6 +105,22 @@ public final class LobbyTowerManager {
             return new Vec3d(centerX() - 1.65D, baseY + LobbyTowerPiece.ROOF_Y + 2.05D, centerZ() + 1.45D);
         }
 
+        public Vec3d roqueHomePos() {
+            return new Vec3d(centerX() + 3.25D, baseY + LobbyTowerPiece.ROOF_Y + 1.0D, centerZ() + 2.5D);
+        }
+
+        public Vec3d zioxHomePos() {
+            return new Vec3d(centerX() - 3.25D, baseY + LobbyTowerPiece.ROOF_Y + 1.0D, centerZ() + 2.5D);
+        }
+
+        public Vec3d charlieHomePos() {
+            return new Vec3d(centerX() + 3.5D, baseY + LobbyTowerPiece.ROOF_Y + 1.0D, centerZ() - 2.2D);
+        }
+
+        public Vec3d amloHomePos() {
+            return new Vec3d(centerX() - 3.5D, baseY + LobbyTowerPiece.ROOF_Y + 1.0D, centerZ() - 2.2D);
+        }
+
         /** Máscara flotante de Misiones Diarias afuera de la entrada sur de la Torre ADN del Lobby. */
         public Vec3d dailyMaskShrinePos() {
             return new Vec3d(centerX() + 2.35D, baseY + 1.55D, centerZ() + 13.65D);
@@ -226,6 +242,7 @@ public final class LobbyTowerManager {
         ensureCenterpiece(overworld, anchor);
         PibbleManager.ensureLobbyPibble(overworld);
         ValiiUwuManager.ensureLobbyValii(overworld);
+        StoryNpcManager.ensureLobbyNpcsOnPlace(overworld);
         DailyMissionManager.ensureLobbyMaskShrine(overworld, true);
     }
 

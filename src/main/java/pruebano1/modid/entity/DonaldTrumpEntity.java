@@ -42,6 +42,8 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModItem;
+import pruebano1.modid.ModSounds;
+import pruebano1.modid.world.AntiLonTerryDungeonManager;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -91,6 +93,8 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
     private static final DustParticleEffect STRIKE_RED_DUST = new DustParticleEffect(0xEF4444, 1.45F);
     private static final DustParticleEffect TARIFF_GOLD_DUST = new DustParticleEffect(0xFACC15, 1.30F);
     private static final DustParticleEffect TARIFF_CRIMSON_DUST = new DustParticleEffect(0xDC2626, 1.25F);
+    private static final DustParticleEffect ANTI_CYAN_DUST = new DustParticleEffect(0x00F5FF, 1.35F);
+    private static final DustParticleEffect ANTI_PURPLE_DUST = new DustParticleEffect(0x9D1EFF, 1.35F);
 
     private static final TrackedData<Boolean> MOVING = DataTracker.registerData(
             DonaldTrumpEntity.class, TrackedDataHandlerRegistry.BOOLEAN
@@ -100,6 +104,9 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
     );
     private static final TrackedData<Integer> SPECIAL_TICKS = DataTracker.registerData(
             DonaldTrumpEntity.class, TrackedDataHandlerRegistry.INTEGER
+    );
+    private static final TrackedData<Boolean> ANTI_CLONE = DataTracker.registerData(
+            DonaldTrumpEntity.class, TrackedDataHandlerRegistry.BOOLEAN
     );
 
     private static final class WallSpec {
@@ -171,6 +178,20 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
         builder.add(MOVING, false);
         builder.add(ACTIVE_SPECIAL, SPECIAL_NONE);
         builder.add(SPECIAL_TICKS, 0);
+        builder.add(ANTI_CLONE, false);
+    }
+
+    public boolean isAntiClone() {
+        return this.dataTracker.get(ANTI_CLONE);
+    }
+
+    public void setAntiClone(boolean antiClone) {
+        this.dataTracker.set(ANTI_CLONE, antiClone);
+        if (antiClone) {
+            this.experiencePoints = 0;
+            this.bossBar.setColor(BossBar.Color.PURPLE);
+            this.bossBar.setName(Text.literal("Anti Donald Trump").formatted(Formatting.DARK_PURPLE));
+        }
     }
 
     public static DefaultAttributeContainer.Builder createDonaldTrumpAttributes() {
@@ -233,6 +254,11 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
     @Override
     protected void mobTick(ServerWorld world) {
         super.mobTick(world);
+
+        if (this.isAntiClone() && this.age % 8 == 0) {
+            world.spawnParticles(ANTI_CYAN_DUST, this.getX(), this.getBodyY(0.55D), this.getZ(), 2, 0.4D, 0.55D, 0.4D, 0.01D);
+            world.spawnParticles(ANTI_PURPLE_DUST, this.getX(), this.getBodyY(0.55D), this.getZ(), 2, 0.4D, 0.55D, 0.4D, 0.01D);
+        }
 
         if (this.age % 20 == 0) {
             this.scaledExtraPlayers = BossScalingHelper.updateBossScaling(world, this, 64.0D);
@@ -792,6 +818,9 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
     // -------------------------------------------------------------------------
     @Override
     public boolean canTarget(LivingEntity target) {
+        if (this.isAntiClone() && AntiLonTerryDungeonManager.isAntiTeam(target)) {
+            return false;
+        }
         if (target instanceof CharlieKirkEntity
                 || target instanceof WhiteHouseGuardEntity
                 || target instanceof PibbleEntity
@@ -809,6 +838,9 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
         Entity attacker = source.getAttacker();
         if (attacker == null && source.getSource() instanceof ProjectileEntity projectile) {
             attacker = projectile.getOwner();
+        }
+        if (this.isAntiClone() && AntiLonTerryDungeonManager.isAntiTeam(attacker)) {
+            return false;
         }
         if (attacker instanceof CharlieKirkEntity
                 || attacker instanceof WhiteHouseGuardEntity
@@ -829,21 +861,29 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
             clearTemporaryWallBlocks(serverWorld);
             this.activeTariffBolts.clear();
 
-            serverWorld.spawnParticles(
-                    ParticleTypes.FIREWORK,
-                    this.getX(), this.getBodyY(0.6D), this.getZ(),
-                    45, 0.9D, 0.8D, 0.9D, 0.16D
-            );
-            serverWorld.playSound(
-                    null, this.getX(), this.getY(), this.getZ(),
-                    SoundEvents.ENTITY_WITHER_HURT, SoundCategory.HOSTILE, 1.3F, 0.85F
-            );
+            if (this.isAntiClone()) {
+                serverWorld.spawnParticles(ANTI_CYAN_DUST, this.getX(), this.getBodyY(0.55D), this.getZ(), 26, 0.7D, 0.8D, 0.7D, 0.06D);
+                serverWorld.spawnParticles(ANTI_PURPLE_DUST, this.getX(), this.getBodyY(0.55D), this.getZ(), 26, 0.7D, 0.8D, 0.7D, 0.06D);
+                serverWorld.playSound(null, this.getX(), this.getY(), this.getZ(),
+                        ModSounds.ANTI_LON_TERRY_GLITCH, SoundCategory.HOSTILE, 1.4F, 0.95F);
+                AntiLonTerryDungeonManager.onAntiCloneDefeated(serverWorld, this);
+            } else {
+                serverWorld.spawnParticles(
+                        ParticleTypes.FIREWORK,
+                        this.getX(), this.getBodyY(0.6D), this.getZ(),
+                        45, 0.9D, 0.8D, 0.9D, 0.16D
+                );
+                serverWorld.playSound(
+                        null, this.getX(), this.getY(), this.getZ(),
+                        SoundEvents.ENTITY_WITHER_HURT, SoundCategory.HOSTILE, 1.3F, 0.85F
+                );
 
-            this.dropStack(serverWorld, new ItemStack(ModItem.SCARLET_INGOT, 4 + this.random.nextInt(4) + 2 * this.scaledExtraPlayers));
-            this.dropStack(serverWorld, new ItemStack(ModItem.TONY_COIN, 6 + this.random.nextInt(5) + 4 * this.scaledExtraPlayers));
-            this.dropStack(serverWorld, new ItemStack(ModItem.DOLAR_ESTADOUNIDENSE, 12 + this.random.nextInt(7) + 4 * this.scaledExtraPlayers));
-            this.dropStack(serverWorld, new ItemStack(ModItem.BOLIVAR_VENEZOLANO, 10 + this.random.nextInt(7) + 3 * this.scaledExtraPlayers));
-            this.dropStack(serverWorld, new ItemStack(ModItem.HAMBURGUESA, 3 + this.random.nextInt(3) + this.scaledExtraPlayers));
+                this.dropStack(serverWorld, new ItemStack(ModItem.SCARLET_INGOT, 4 + this.random.nextInt(4) + 2 * this.scaledExtraPlayers));
+                this.dropStack(serverWorld, new ItemStack(ModItem.TONY_COIN, 6 + this.random.nextInt(5) + 4 * this.scaledExtraPlayers));
+                this.dropStack(serverWorld, new ItemStack(ModItem.DOLAR_ESTADOUNIDENSE, 12 + this.random.nextInt(7) + 4 * this.scaledExtraPlayers));
+                this.dropStack(serverWorld, new ItemStack(ModItem.BOLIVAR_VENEZOLANO, 10 + this.random.nextInt(7) + 3 * this.scaledExtraPlayers));
+                this.dropStack(serverWorld, new ItemStack(ModItem.HAMBURGUESA, 3 + this.random.nextInt(3) + this.scaledExtraPlayers));
+            }
         }
         this.bossBar.clearPlayers();
         super.onDeath(damageSource);
@@ -873,6 +913,7 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
+        nbt.putBoolean("AntiClone", this.isAntiClone());
         if (this.ownerCharlieUuid != null) {
             nbt.putUuid("OwnerCharlieUuid", this.ownerCharlieUuid);
         }
@@ -892,6 +933,7 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
+        this.setAntiClone(nbt.getBoolean("AntiClone"));
         if (nbt.containsUuid("OwnerCharlieUuid")) {
             this.ownerCharlieUuid = nbt.getUuid("OwnerCharlieUuid");
         }

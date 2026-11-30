@@ -53,6 +53,9 @@ import pruebano1.modid.item.ShotDeYakultItem;
 import pruebano1.modid.item.TerryBackpackItem;
 import pruebano1.modid.item.TerryBackpackTier;
 import pruebano1.modid.item.TokenFornaitItem;
+import pruebano1.modid.item.Top1SpecialItemHelper;
+import pruebano1.modid.item.Top1SpecialObjectItem;
+import pruebano1.modid.item.Top1TitleItem;
 
 import java.util.List;
 
@@ -500,6 +503,7 @@ public class ModItem {
     //TÓTEMS PERSONALIZADOS Solo en Creativo
     public static final RegistryKey<Item> NAZITOTEM_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "nazitotem"));
     public static final RegistryKey<Item> ISRATOTEM_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "isratotem"));
+    public static final RegistryKey<Item> CUACKTOTEM_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "cuacktotem"));
     public static final RegistryKey<Item> LONTOTEM_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "lontotem"));
 
     //                                                   NAZITOTEM
@@ -544,6 +548,31 @@ public class ModItem {
                                             new StatusEffectInstance(StatusEffects.ABSORPTION, 5 * 20, 2),
                                             new StatusEffectInstance(StatusEffects.SLOW_FALLING, 8 * 20, 0),
                                             new StatusEffectInstance(StatusEffects.LEVITATION, 5 * 20, 0)
+                                    ))
+                            ))
+                    )
+    );
+
+    //                                      CUACKTOTEM (Etapa III)
+    //Entre Isratotem y Lontotem: 3 corazones de vida al activar + 8 corazones de Absorción (25s) +
+    //Regen II (60s), Resistencia I (15s), Velocidad I (20s), Res. Fuego (60s), Caída Lenta (12s) y Gracia del Delfín (20s).
+    public static final Item CUACKTOTEM = new Item(
+            new Item.Settings()
+                    .registryKey(CUACKTOTEM_KEY)
+                    .maxCount(1)
+                    .rarity(Rarity.RARE)
+                    .component(
+                            DataComponentTypes.DEATH_PROTECTION,
+                            new DeathProtectionComponent(List.of(
+                                    ClearAllEffectsConsumeEffect.INSTANCE,
+                                    new ApplyEffectsConsumeEffect(List.of(
+                                            new StatusEffectInstance(StatusEffects.REGENERATION, 60 * 20, 1),
+                                            new StatusEffectInstance(StatusEffects.RESISTANCE, 15 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.SPEED, 20 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 60 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.ABSORPTION, 25 * 20, 3),
+                                            new StatusEffectInstance(StatusEffects.SLOW_FALLING, 12 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.DOLPHINS_GRACE, 20 * 20, 0)
                                     ))
                             ))
                     )
@@ -826,6 +855,51 @@ public class ModItem {
             new Item.Settings().registryKey(VALII_UWU_SPAWN_EGG_KEY)
     );
 
+    public static final RegistryKey<Item> ROQUE_SPAWN_EGG_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "roque_spawn_egg")
+    );
+    public static final Item ROQUE_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.ROQUE,
+            new Item.Settings().registryKey(ROQUE_SPAWN_EGG_KEY)
+    );
+
+    public static final RegistryKey<Item> ZIOX_SPAWN_EGG_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "ziox_spawn_egg")
+    );
+    public static final Item ZIOX_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.ZIOX,
+            new Item.Settings().registryKey(ZIOX_SPAWN_EGG_KEY)
+    );
+
+    public static final RegistryKey<Item> CHURRUMAIS_SPAWN_EGG_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "churrumais_spawn_egg")
+    );
+    public static final Item CHURRUMAIS_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.CHURRUMAIS,
+            new Item.Settings().registryKey(CHURRUMAIS_SPAWN_EGG_KEY)
+    );
+
+    public static final RegistryKey<Item> CHARLIE_KIRK_ALLY_SPAWN_EGG_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "charlie_kirk_ally_spawn_egg")
+    );
+    public static final Item CHARLIE_KIRK_ALLY_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.CHARLIE_KIRK_ALLY,
+            new Item.Settings().registryKey(CHARLIE_KIRK_ALLY_SPAWN_EGG_KEY)
+    );
+
+    public static final RegistryKey<Item> AMLO_ALLY_SPAWN_EGG_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "amlo_ally_spawn_egg")
+    );
+    public static final Item AMLO_ALLY_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.AMLO_ALLY,
+            new Item.Settings().registryKey(AMLO_ALLY_SPAWN_EGG_KEY)
+    );
+
     // HUEVO GENERADOR DE DONALD TRUMP (Subjefe de La Casa Blanca)
     public static final RegistryKey<Item> DONALD_TRUMP_SPAWN_EGG_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
@@ -996,13 +1070,13 @@ public class ModItem {
             new Item.Settings().registryKey(CISTERNA_HOODED_BLOATED_SPAWN_EGG_KEY)
     );
 
-    public static final RegistryKey<Item> CISTERNA_HOODED_PURPLE_SPAWN_EGG_KEY = RegistryKey.of(
+    public static final RegistryKey<Item> FEMINISTA_SPAWN_EGG_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
-            Identifier.of(Prueba_no1.MOD_ID, "cisterna_hooded_purple_spawn_egg")
+            Identifier.of(Prueba_no1.MOD_ID, "feminista_spawn_egg")
     );
-    public static final Item CISTERNA_HOODED_PURPLE_SPAWN_EGG = new SpawnEggItem(
-            ModEntities.CISTERNA_HOODED_PURPLE,
-            new Item.Settings().registryKey(CISTERNA_HOODED_PURPLE_SPAWN_EGG_KEY)
+    public static final Item FEMINISTA_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.FEMINISTA,
+            new Item.Settings().registryKey(FEMINISTA_SPAWN_EGG_KEY)
     );
 
     public static final RegistryKey<Item> BETITO_VOMIT_KEY = RegistryKey.of(
@@ -1674,6 +1748,12 @@ public class ModItem {
             ModEntities.PI_DIDI_PRISIONERO, new Item.Settings().registryKey(PI_DIDI_PRISIONERO_SPAWN_EGG_KEY)
     );
 
+    public static final RegistryKey<Item> ANTI_LON_TERRY_SPAWN_EGG_KEY = itemKey("anti_lon_terry_spawn_egg");
+    public static final Item ANTI_LON_TERRY_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.ANTI_LON_TERRY,
+            new Item.Settings().registryKey(ANTI_LON_TERRY_SPAWN_EGG_KEY).rarity(Rarity.EPIC).fireproof()
+    );
+
     // MÁSCARA DECORATIVA DE LON TERRY (Etapa VI — Fin del End / Misión Diaria rara)
     public static final RegistryKey<Item> LON_TERRY_MASK_KEY = itemKey("lon_terry_mask");
     public static final Item LON_TERRY_MASK = new CosmeticWearableItem(
@@ -1697,6 +1777,91 @@ public class ModItem {
             super.appendTooltip(stack, context, tooltip, type);
         }
     };
+
+    // LOS 6 OBJETOS ESPECIALES (Sello TOP 1 de Reynosa Tamaulipas) Y EL TÍTULO TOP 1 EQUIPABLE
+    private static Item.Settings top1ObjectSettings(RegistryKey<Item> key) {
+        return new Item.Settings()
+                .registryKey(key)
+                .maxCount(1)
+                .rarity(Rarity.EPIC)
+                .fireproof()
+                .component(DataComponentTypes.TOOLTIP_STYLE, Top1SpecialItemHelper.TOOLTIP_STYLE_ID);
+    }
+
+    public static final RegistryKey<Item> MILOFANS_KEY = itemKey("milofans");
+    public static final Item MILOFANS = new Top1SpecialObjectItem(
+            "tooltip.prueba_no1.milofans.lore",
+            top1ObjectSettings(MILOFANS_KEY)
+    );
+
+    public static final RegistryKey<Item> GTA6_FISICO_KEY = itemKey("gta6_fisico");
+    public static final Item GTA6_FISICO = new Top1SpecialObjectItem(
+            "tooltip.prueba_no1.gta6_fisico.lore",
+            top1ObjectSettings(GTA6_FISICO_KEY)
+    );
+
+    public static final RegistryKey<Item> PORMHUB_KEY = itemKey("pormhub");
+    public static final Item PORMHUB = new Top1SpecialObjectItem(
+            "tooltip.prueba_no1.pormhub.lore",
+            top1ObjectSettings(PORMHUB_KEY)
+    );
+
+    public static final RegistryKey<Item> MOTO_DE_ROQUE_KEY = itemKey("moto_de_roque");
+    public static final Item MOTO_DE_ROQUE = new Top1SpecialObjectItem(
+            "tooltip.prueba_no1.moto_de_roque.lore",
+            top1ObjectSettings(MOTO_DE_ROQUE_KEY)
+    );
+
+    public static final RegistryKey<Item> SIXSEVEN_KEY = itemKey("sixseven");
+    public static final Item SIXSEVEN = new Top1SpecialObjectItem(
+            "tooltip.prueba_no1.sixseven.lore",
+            top1ObjectSettings(SIXSEVEN_KEY)
+    );
+
+    public static final RegistryKey<Item> TOKEN_PIRATA_KEY = itemKey("token_pirata");
+    public static final Item TOKEN_PIRATA = new Top1SpecialObjectItem(
+            "tooltip.prueba_no1.token_pirata.lore",
+            top1ObjectSettings(TOKEN_PIRATA_KEY)
+    );
+
+    public static final RegistryKey<Item> TITULO_TOP1_REYNOSA_KEY = itemKey("titulo_top1_reynosa");
+    public static final Item TITULO_TOP1_REYNOSA = new Top1TitleItem(
+            new Item.Settings()
+                    .registryKey(TITULO_TOP1_REYNOSA_KEY)
+                    .maxCount(1)
+                    .rarity(Rarity.EPIC)
+                    .fireproof()
+                    .component(DataComponentTypes.TOOLTIP_STYLE, Top1SpecialItemHelper.TOOLTIP_STYLE_ID)
+                    .component(
+                            DataComponentTypes.EQUIPPABLE,
+                            EquippableComponent.builder(EquipmentSlot.HEAD)
+                                    .equipSound(SoundEvents.ITEM_ARMOR_EQUIP_GOLD)
+                                    .damageOnHurt(false)
+                                    .build()
+                    )
+                    .attributeModifiers(
+                            AttributeModifiersComponent.builder()
+                                    .add(
+                                            EntityAttributes.ARMOR,
+                                            new EntityAttributeModifier(
+                                                    Identifier.of(Prueba_no1.MOD_ID, "top1_reynosa_armor"),
+                                                    20.0,
+                                                    EntityAttributeModifier.Operation.ADD_VALUE
+                                            ),
+                                            AttributeModifierSlot.HEAD
+                                    )
+                                    .add(
+                                            EntityAttributes.ARMOR_TOUGHNESS,
+                                            new EntityAttributeModifier(
+                                                    Identifier.of(Prueba_no1.MOD_ID, "top1_reynosa_toughness"),
+                                                    10.0,
+                                                    EntityAttributeModifier.Operation.ADD_VALUE
+                                            ),
+                                            AttributeModifierSlot.HEAD
+                                    )
+                                    .build()
+                    )
+    );
 
     //Método ayudante de registro
     private static Item registerItem(RegistryKey<Item> key, Item item) {
@@ -1763,9 +1928,10 @@ public class ModItem {
         registerItem(TERRY_BACKPACK_PURPLE_KEY, TERRY_BACKPACK_PURPLE);
         registerItem(TERRY_BACKPACK_GOLD_KEY, TERRY_BACKPACK_GOLD);
 
-        //Registrar los 3 Tótems personalizados
+        //Registrar los 4 Tótems personalizados
         registerItem(NAZITOTEM_KEY, NAZITOTEM);
         registerItem(ISRATOTEM_KEY, ISRATOTEM);
+        registerItem(CUACKTOTEM_KEY, CUACKTOTEM);
         registerItem(LONTOTEM_KEY, LONTOTEM);
 
         //Registrar Orden de Arresto y Huevos Generadores
@@ -1797,6 +1963,11 @@ public class ModItem {
         registerItem(LUPA_KEY, LUPA);
         registerItem(PIBBLE_SPAWN_EGG_KEY, PIBBLE_SPAWN_EGG);
         registerItem(VALII_UWU_SPAWN_EGG_KEY, VALII_UWU_SPAWN_EGG);
+        registerItem(ROQUE_SPAWN_EGG_KEY, ROQUE_SPAWN_EGG);
+        registerItem(ZIOX_SPAWN_EGG_KEY, ZIOX_SPAWN_EGG);
+        registerItem(CHURRUMAIS_SPAWN_EGG_KEY, CHURRUMAIS_SPAWN_EGG);
+        registerItem(CHARLIE_KIRK_ALLY_SPAWN_EGG_KEY, CHARLIE_KIRK_ALLY_SPAWN_EGG);
+        registerItem(AMLO_ALLY_SPAWN_EGG_KEY, AMLO_ALLY_SPAWN_EGG);
         registerItem(SHOT_DE_YAKULT_KEY, SHOT_DE_YAKULT);
         registerItem(ANEXADOR_KEY, ANEXADOR);
         registerItem(TOKEN_FORNAIT_KEY, TOKEN_FORNAIT);
@@ -1815,7 +1986,7 @@ public class ModItem {
         registerItem(CISTERNA_HOODED_SIGN_SPAWN_EGG_KEY, CISTERNA_HOODED_SIGN_SPAWN_EGG);
         registerItem(CISTERNA_HOODED_GAS_SPAWN_EGG_KEY, CISTERNA_HOODED_GAS_SPAWN_EGG);
         registerItem(CISTERNA_HOODED_BLOATED_SPAWN_EGG_KEY, CISTERNA_HOODED_BLOATED_SPAWN_EGG);
-        registerItem(CISTERNA_HOODED_PURPLE_SPAWN_EGG_KEY, CISTERNA_HOODED_PURPLE_SPAWN_EGG);
+        registerItem(FEMINISTA_SPAWN_EGG_KEY, FEMINISTA_SPAWN_EGG);
         registerItem(BETITO_VOMIT_KEY, BETITO_VOMIT);
         registerItem(BETITO_SPAWN_EGG_KEY, BETITO_SPAWN_EGG);
         registerItem(MANGO_KEY, MANGO);
@@ -1900,7 +2071,15 @@ public class ModItem {
         registerItem(CHAPITO_SPAWN_EGG_KEY, CHAPITO_SPAWN_EGG);
         registerItem(MADURO_SPAWN_EGG_KEY, MADURO_SPAWN_EGG);
         registerItem(PI_DIDI_PRISIONERO_SPAWN_EGG_KEY, PI_DIDI_PRISIONERO_SPAWN_EGG);
+        registerItem(ANTI_LON_TERRY_SPAWN_EGG_KEY, ANTI_LON_TERRY_SPAWN_EGG);
         registerItem(LON_TERRY_MASK_KEY, LON_TERRY_MASK);
+        registerItem(MILOFANS_KEY, MILOFANS);
+        registerItem(GTA6_FISICO_KEY, GTA6_FISICO);
+        registerItem(PORMHUB_KEY, PORMHUB);
+        registerItem(MOTO_DE_ROQUE_KEY, MOTO_DE_ROQUE);
+        registerItem(SIXSEVEN_KEY, SIXSEVEN);
+        registerItem(TOKEN_PIRATA_KEY, TOKEN_PIRATA);
+        registerItem(TITULO_TOP1_REYNOSA_KEY, TITULO_TOP1_REYNOSA);
 
         //PestaÃ±a Ingredientes
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> {
@@ -1959,6 +2138,11 @@ public class ModItem {
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.SPAWN_EGGS).register(entries -> {
             entries.add(PIBBLE_SPAWN_EGG);
             entries.add(VALII_UWU_SPAWN_EGG);
+            entries.add(ROQUE_SPAWN_EGG);
+            entries.add(ZIOX_SPAWN_EGG);
+            entries.add(CHURRUMAIS_SPAWN_EGG);
+            entries.add(CHARLIE_KIRK_ALLY_SPAWN_EGG);
+            entries.add(AMLO_ALLY_SPAWN_EGG);
             entries.add(JEFRI_PENSTEIN_SPAWN_EGG);
             entries.add(PI_DIDI_SPAWN_EGG);
             entries.add(YOSTIN_BIBER_SPAWN_EGG);
@@ -1992,10 +2176,11 @@ public class ModItem {
             entries.add(CISTERNA_HOODED_SIGN_SPAWN_EGG);
             entries.add(CISTERNA_HOODED_GAS_SPAWN_EGG);
             entries.add(CISTERNA_HOODED_BLOATED_SPAWN_EGG);
-            entries.add(CISTERNA_HOODED_PURPLE_SPAWN_EGG);
+            entries.add(FEMINISTA_SPAWN_EGG);
             entries.add(TONY_FASE1_SPAWN_EGG);
             entries.add(TONY_FASE2_SPAWN_EGG);
             entries.add(TONY_FASE3_SPAWN_EGG);
+            entries.add(ANTI_LON_TERRY_SPAWN_EGG);
         });
 
         //PestaÃ±a Combate
@@ -2039,6 +2224,7 @@ public class ModItem {
             entries.add(LON_TERRY_MASK);
             entries.add(NAZITOTEM);
             entries.add(ISRATOTEM);
+            entries.add(CUACKTOTEM);
             entries.add(LONTOTEM);
             entries.add(TOALLA_KOTEX);
             entries.add(ICE_BALL);

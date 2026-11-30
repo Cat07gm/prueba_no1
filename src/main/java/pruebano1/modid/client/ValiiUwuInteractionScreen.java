@@ -56,6 +56,10 @@ public class ValiiUwuInteractionScreen extends Screen {
     @Override
     protected void init() {
         List<MenuButtonSpec> actionButtons = new ArrayList<>();
+        actionButtons.add(new MenuButtonSpec(
+                Text.literal("Platicar").formatted(Formatting.GOLD),
+                ValiiUwuActionPayload.ACTION_TALK
+        ));
         if (!this.data.followingViewer()) {
             actionButtons.add(new MenuButtonSpec(
                     Text.literal("Sígueme").formatted(Formatting.AQUA),

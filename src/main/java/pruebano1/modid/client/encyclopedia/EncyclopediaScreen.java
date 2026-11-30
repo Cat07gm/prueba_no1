@@ -32,6 +32,7 @@ import pruebano1.modid.client.encyclopedia.EncyclopediaEntry.StatInfo;
 import pruebano1.modid.client.encyclopedia.EncyclopediaEntry.StructureFeatureInfo;
 import pruebano1.modid.client.encyclopedia.EncyclopediaEntry.StructureStepInfo;
 import pruebano1.modid.client.encyclopedia.EncyclopediaTheme.ButtonStyle;
+import pruebano1.modid.entity.AntiLonTerryEntity;
 import pruebano1.modid.entity.DamaDelAbismoEntity;
 import pruebano1.modid.entity.JefriPensteinEntity;
 import pruebano1.modid.entity.JoseTorresEntity;
@@ -994,6 +995,8 @@ public class EncyclopediaScreen extends Screen {
                     jose.setClientPreviewPhase2(false);
                 } else if (entity instanceof DamaDelAbismoEntity dama) {
                     dama.setClientPreviewPhase2(false);
+                } else if (entity instanceof AntiLonTerryEntity anti) {
+                    anti.setClientPreviewPhase(1);
                 }
                 float miniScale = preview.gridScale() * (slot.size() / 34.0F) * zoom;
                 EncyclopediaTheme.renderEntityViewport(
@@ -1521,6 +1524,8 @@ public class EncyclopediaScreen extends Screen {
                     jose.setClientPreviewPhase2(devilMode);
                 } else if (entity instanceof DamaDelAbismoEntity dama) {
                     dama.setClientPreviewPhase2(devilMode);
+                } else if (entity instanceof AntiLonTerryEntity anti) {
+                    anti.setClientPreviewPhase(devilMode ? 3 : 1);
                 }
                 float dynamicScale = preview.showcaseScale() * (stageH / 128.0F);
                 EncyclopediaTheme.renderEntityViewport(

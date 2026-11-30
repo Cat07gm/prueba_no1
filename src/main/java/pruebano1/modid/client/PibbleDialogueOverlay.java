@@ -10,12 +10,14 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.math.MathHelper;
 import pruebano1.modid.ModSounds;
 import pruebano1.modid.network.PibbleDialoguePayload;
+import pruebano1.modid.network.StoryDialoguePayload;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Muestra primero los diálogos de Pibble en subtítulos pequeños sobre la barra de objetos
- * y, en cuanto termina la última línea, imprime el diálogo completo en el chat.
+ * Muestra primero los diálogos en subtítulos sobre la barra de objetos con tiempo amplio de lectura
+ * (enfocando suavemente la cámara al hablante en escenas multi-NPC) y al terminar los publica en el chat.
  */
 public final class PibbleDialogueOverlay {
 
@@ -24,10 +26,8 @@ public final class PibbleDialogueOverlay {
     private static final float FADE_OUT_TICKS = 6.0F;
 
     private static boolean active = false;
-    private static String activeSpeaker = "Pibble";
-    private static String activeTitle = "";
-    private static List<String> activeLines = List.of();
-    private static int ticksPerLine = 75;
+    private static List<StoryDialoguePayload.DialogueLine> activeEntries = List.of();
+    private static boolean focusCamera = false;
     private static int currentLineIndex = 0;
     private static int ticksInLine = 0;
 
@@ -38,67 +38,90 @@ public final class PibbleDialogueOverlay {
         if (payload == null || payload.lines() == null || payload.lines().isEmpty()) {
             return;
         }
-        activeSpeaker = (payload.speakerName() != null && !payload.speakerName().isEmpty())
+        String speaker = (payload.speakerName() != null && !payload.speakerName().isEmpty())
                 ? payload.speakerName()
                 : "Pibble";
-        activeTitle = payload.title() != null ? payload.title() : "";
-        activeLines = List.copyOf(payload.lines());
-        ticksPerLine = Math.max(30, payload.ticksPerLine());
+        List<StoryDialoguePayload.DialogueLine> converted = new ArrayList<>(payload.lines().size());
+        for (String text : payload.lines()) {
+            int duration = Math.max(StoryDialoguePayload.computeReadTicks(text), payload.ticksPerLine());
+            converted.add(new StoryDialoguePayload.DialogueLine(speaker, text, -1, duration));
+        }
+        startStoryDialogue(new StoryDialoguePayload(converted, false));
+    }
+
+    public static void startStoryDialogue(StoryDialoguePayload payload) {
+        if (payload == null || payload.lines() == null || payload.lines().isEmpty()) {
+            return;
+        }
+        activeEntries = List.copyOf(payload.lines());
+        focusCamera = payload.focusCamera();
         currentLineIndex = 0;
         ticksInLine = 0;
         active = true;
-        playLineTalkSound(0);
+        applyCurrentLineFocusAndSound();
     }
 
     public static void reset() {
         active = false;
-        activeSpeaker = "Pibble";
-        activeTitle = "";
-        activeLines = List.of();
+        activeEntries = List.of();
+        focusCamera = false;
         currentLineIndex = 0;
         ticksInLine = 0;
+        StoryDialogueCameraController.clear();
     }
 
     public static void tick() {
-        if (!active) {
+        if (!active || currentLineIndex < 0 || currentLineIndex >= activeEntries.size()) {
             return;
         }
         MinecraftClient client = MinecraftClient.getInstance();
         if (client != null && client.isPaused()) {
             return;
         }
+        int currentDuration = Math.max(115, activeEntries.get(currentLineIndex).durationTicks());
         ticksInLine++;
-        if (ticksInLine >= ticksPerLine) {
+        if (ticksInLine >= currentDuration) {
             ticksInLine = 0;
             currentLineIndex++;
-            if (currentLineIndex >= activeLines.size()) {
+            if (currentLineIndex >= activeEntries.size()) {
                 finishAndPrintToChat();
             } else {
-                playLineTalkSound(currentLineIndex);
+                applyCurrentLineFocusAndSound();
             }
         }
+    }
+
+    private static void applyCurrentLineFocusAndSound() {
+        if (currentLineIndex < 0 || currentLineIndex >= activeEntries.size()) {
+            return;
+        }
+        StoryDialoguePayload.DialogueLine line = activeEntries.get(currentLineIndex);
+        StoryDialogueCameraController.focusOn(line.speakerEntityId(), focusCamera);
+        playLineTalkSound(currentLineIndex);
     }
 
     private static void playLineTalkSound(int lineIdx) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client != null) {
             float pitch = 0.96F + (lineIdx % 3) * 0.05F;
-            client.getSoundManager().play(PositionedSoundInstance.master(ModSounds.PIBBLE_TALK, pitch, 0.75F));
+            client.getSoundManager().play(PositionedSoundInstance.master(ModSounds.PIBBLE_TALK, pitch, 0.72F));
         }
     }
 
     private static void finishAndPrintToChat() {
-        String speaker = activeSpeaker;
-        List<String> lines = activeLines;
+        List<StoryDialoguePayload.DialogueLine> entries = activeEntries;
         reset();
 
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client == null || client.inGameHud == null || lines.isEmpty()) {
+        if (client == null || client.inGameHud == null || entries.isEmpty()) {
             return;
         }
-        for (String line : lines) {
+        for (StoryDialoguePayload.DialogueLine line : entries) {
+            String speaker = (line.speakerName() != null && !line.speakerName().isEmpty())
+                    ? line.speakerName()
+                    : "NPC";
             MutableText msg = Text.literal(speaker + ": ").formatted(Formatting.GOLD)
-                    .append(Text.literal(line).formatted(Formatting.WHITE));
+                    .append(Text.literal(line.text()).formatted(Formatting.WHITE));
             client.inGameHud.getChatHud().addMessage(msg);
         }
     }
@@ -108,7 +131,7 @@ public final class PibbleDialogueOverlay {
     }
 
     public static void render(DrawContext context, float tickDelta) {
-        if (!active || currentLineIndex < 0 || currentLineIndex >= activeLines.size()) {
+        if (!active || currentLineIndex < 0 || currentLineIndex >= activeEntries.size()) {
             return;
         }
         MinecraftClient client = MinecraftClient.getInstance();
@@ -116,12 +139,15 @@ public final class PibbleDialogueOverlay {
             return;
         }
 
+        StoryDialoguePayload.DialogueLine entry = activeEntries.get(currentLineIndex);
+        int lineDuration = Math.max(115, entry.durationTicks());
+
         float elapsed = ticksInLine + tickDelta;
         float alpha = 1.0F;
         if (elapsed < FADE_IN_TICKS) {
             alpha = MathHelper.clamp(elapsed / FADE_IN_TICKS, 0.0F, 1.0F);
-        } else if (ticksPerLine - elapsed < FADE_OUT_TICKS) {
-            alpha = MathHelper.clamp((ticksPerLine - elapsed) / FADE_OUT_TICKS, 0.0F, 1.0F);
+        } else if (lineDuration - elapsed < FADE_OUT_TICKS) {
+            alpha = MathHelper.clamp((lineDuration - elapsed) / FADE_OUT_TICKS, 0.0F, 1.0F);
         }
         int alphaByte = MathHelper.clamp((int) (alpha * 255.0F), 0, 255);
         if (alphaByte <= 4) {
@@ -131,11 +157,13 @@ public final class PibbleDialogueOverlay {
         int screenW = context.getScaledWindowWidth();
         int screenH = context.getScaledWindowHeight();
         int scaledW = Math.round(screenW / SUBTITLE_SCALE);
-        int maxTextWidth = Math.min(320, Math.max(160, Math.round(scaledW * 0.70F)));
+        int maxTextWidth = Math.min(340, Math.max(180, Math.round(scaledW * 0.74F)));
 
-        String rawLine = activeLines.get(currentLineIndex);
-        Text styledLine = Text.literal(activeSpeaker + ": ").formatted(Formatting.GOLD)
-                .append(Text.literal(rawLine).formatted(Formatting.WHITE));
+        String speaker = (entry.speakerName() != null && !entry.speakerName().isEmpty())
+                ? entry.speakerName()
+                : "NPC";
+        Text styledLine = Text.literal(speaker + ": ").formatted(Formatting.GOLD)
+                .append(Text.literal(entry.text()).formatted(Formatting.WHITE));
 
         List<OrderedText> wrapped = client.textRenderer.wrapLines(styledLine, maxTextWidth);
         int textW = 0;

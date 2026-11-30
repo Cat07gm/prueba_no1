@@ -7,10 +7,7 @@ import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.block.enums.SlabType;
 import net.minecraft.item.ItemStack;
-import net.minecraft.loot.LootTable;
-import net.minecraft.loot.LootTables;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
@@ -870,7 +867,6 @@ public class PalacioNacionalPiece extends StructurePiece {
         // Pequeña maqueta de pirámide de Tenochtitlan en vitrina
         fillBox(world, chunkBox, mx - 1, baseY - 4, mz + 2, mx + 1, baseY - 4, mz + 4, Blocks.SMOOTH_SANDSTONE.getDefaultState());
         setBlock(world, chunkBox, mx, baseY - 3, mz + 3, Blocks.CHISELED_SANDSTONE.getDefaultState());
-        placeLootChest(world, chunkBox, new BlockPos(mx + 4, baseY - 4, mz + 6), Direction.NORTH, LootTables.SIMPLE_DUNGEON_CHEST, random);
 
         // Barandal de piedra en superficie y escalinata descendente
         fillBox(world, chunkBox, mx - 3, baseY + 1, mz - 6, mx + 3, baseY + 1, mz - 2, polAndesite);
@@ -1870,15 +1866,13 @@ public class PalacioNacionalPiece extends StructurePiece {
         // 1. PLANTA BAJA SUR: TESORERÍA NACIONAL Y BÓVEDA REAL (dx = -114..-52, dz = -63..-18)
         fillBox(world, chunkBox, centerX - 102, baseY + 1, centerZ - 42, centerX - 68, baseY + 1, centerZ - 42, darkOak);
         fillBox(world, chunkBox, centerX - 102, baseY + 2, centerZ - 42, centerX - 68, baseY + 3, centerZ - 42, Blocks.IRON_BARS.getDefaultState());
-        // Bóveda blindada con reservas de oro y cofres de tesoro
+        // Bóveda blindada con reservas de oro
         fillBox(world, chunkBox, centerX - 112, baseY + 1, centerZ - 62, centerX - 94, baseY + 6, centerZ - 48, Blocks.DEEPSLATE_BRICKS.getDefaultState());
         fillBox(world, chunkBox, centerX - 111, baseY + 1, centerZ - 61, centerX - 95, baseY + 5, centerZ - 49, Blocks.AIR.getDefaultState());
         fillBox(world, chunkBox, centerX - 94, baseY + 1, centerZ - 56, centerX - 94, baseY + 4, centerZ - 54, Blocks.AIR.getDefaultState());
         fillBox(world, chunkBox, centerX - 109, baseY + 1, centerZ - 59, centerX - 106, baseY + 3, centerZ - 57, gold);
         fillBox(world, chunkBox, centerX - 102, baseY + 1, centerZ - 59, centerX - 100, baseY + 2, centerZ - 57, Blocks.EMERALD_BLOCK.getDefaultState());
         setBlock(world, chunkBox, centerX - 103, baseY + 5, centerZ - 55, Blocks.SEA_LANTERN.getDefaultState());
-        placeLootChest(world, chunkBox, new BlockPos(centerX - 110, baseY + 1, centerZ - 51), Direction.EAST, LootTables.ANCIENT_CITY_CHEST, random);
-        placeLootChest(world, chunkBox, new BlockPos(centerX - 98, baseY + 1, centerZ - 60), Direction.SOUTH, LootTables.BASTION_TREASURE_CHEST, random);
 
         // 2. PLANTA BAJA CENTRO: PATIO DE LA EMPERATRIZ / JARDÍN BOTÁNICO (dx = -100..-66, dz = -98..-72)
         buildInteriorCourtyardGarden(world, chunkBox, centerX - 83, baseY, centerZ - 85, true);
@@ -1893,7 +1887,6 @@ public class PalacioNacionalPiece extends StructurePiece {
                 setBlock(world, chunkBox, centerX + vx, baseY + 3, centerZ + vz, Blocks.GLASS.getDefaultState());
             }
         }
-        placeLootChest(world, chunkBox, new BlockPos(centerX - 110, baseY + 1, centerZ - 148), Direction.EAST, LootTables.WOODLAND_MANSION_CHEST, random);
 
         // 4. SEGUNDO PISO SUR: DESPACHO PRESIDENCIAL Y SALÓN DE GABINETE (ry = 11..18, dz = -63..-18)
         fillBox(world, chunkBox, centerX - 84, baseY + 11, centerZ - 63, centerX - 84, baseY + 18, centerZ - 18, wallStone);
@@ -1913,7 +1906,6 @@ public class PalacioNacionalPiece extends StructurePiece {
         }
         setBlock(world, chunkBox, centerX - 95, baseY + 11, centerZ - 45, ModBlocks.CASINO_COFFEE_TABLE.getDefaultState());
         setBlock(world, chunkBox, centerX - 112, baseY + 11, centerZ - 22, ModBlocks.CASINO_PALM_POT.getDefaultState());
-        placeLootChest(world, chunkBox, new BlockPos(centerX - 112, baseY + 11, centerZ - 60), Direction.SOUTH, LootTables.ANCIENT_CITY_CHEST, random);
 
         // Salón de Acuerdos del Gabinete (dx = -83..-52): Gran mesa para 18 ministros
         fillBox(world, chunkBox, centerX - 70, baseY + 11, centerZ - 54, centerX - 66, baseY + 11, centerZ - 26, darkOak);
@@ -1946,7 +1938,6 @@ public class PalacioNacionalPiece extends StructurePiece {
         }
         setBlock(world, chunkBox, centerX - 84, baseY + 21, centerZ - 130, Blocks.ENCHANTING_TABLE.getDefaultState());
         fillBox(world, chunkBox, centerX - 86, baseY + 21, centerZ - 132, centerX - 82, baseY + 22, centerZ - 132, bookshelf);
-        placeLootChest(world, chunkBox, new BlockPos(centerX - 110, baseY + 21, centerZ - 148), Direction.EAST, LootTables.STRONGHOLD_LIBRARY_CHEST, random);
     }
 
     // =========================================================================
@@ -1988,7 +1979,6 @@ public class PalacioNacionalPiece extends StructurePiece {
         fillBox(world, chunkBox, centerX + 80, baseY + 1, centerZ - 42, centerX + 84, baseY + 2, centerZ - 38, Blocks.POLISHED_BLACKSTONE.getDefaultState());
         fillBox(world, chunkBox, centerX + 81, baseY + 3, centerZ - 41, centerX + 83, baseY + 5, centerZ - 39, Blocks.CHISELED_POLISHED_BLACKSTONE.getDefaultState());
         setBlock(world, chunkBox, centerX + 82, baseY + 6, centerZ - 40, gold);
-        placeLootChest(world, chunkBox, new BlockPos(centerX + 110, baseY + 1, centerZ - 58), Direction.WEST, LootTables.WOODLAND_MANSION_CHEST, random);
 
         // 2. PLANTA BAJA CENTRO: PATIO MARIANO (dx = +66..+100, dz = -98..-72)
         buildInteriorCourtyardGarden(world, chunkBox, centerX + 83, baseY, centerZ - 85, false);
@@ -2009,7 +1999,6 @@ public class PalacioNacionalPiece extends StructurePiece {
                 }
             }
         }
-        placeLootChest(world, chunkBox, new BlockPos(centerX + 110, baseY + 1, centerZ - 140), Direction.WEST, LootTables.VILLAGE_BUTCHER_CHEST, random);
 
         // 4. SEGUNDO PISO SUR: SALÓN DE EMBAJADORES Y RECEPCIONES (ry = 11..18, dz = -63..-18)
         placeRug(world, chunkBox, centerX + 60, baseY + 11, centerZ - 56, centerX + 104, centerZ - 24,
@@ -2041,7 +2030,6 @@ public class PalacioNacionalPiece extends StructurePiece {
                 }
             }
         }
-        placeLootChest(world, chunkBox, new BlockPos(centerX + 110, baseY + 11, centerZ - 148), Direction.WEST, LootTables.ANCIENT_CITY_CHEST, random);
 
         // 6. TERCER PISO: PINACOTECA VIRREINAL Y GRAN COMEDOR DE GALA (ry = 21..26)
         // Gran mesa de banquete de Estado para 28 invitados en el ala Norte del 3.er piso
@@ -2056,7 +2044,6 @@ public class PalacioNacionalPiece extends StructurePiece {
                 setBlock(world, chunkBox, centerX + 81, baseY + 22, centerZ + bz, Blocks.LANTERN.getDefaultState());
             }
         }
-        placeLootChest(world, chunkBox, new BlockPos(centerX + 110, baseY + 21, centerZ - 40), Direction.WEST, LootTables.BASTION_TREASURE_CHEST, random);
     }
 
     private static void buildNorthGuardWing(
@@ -2071,7 +2058,7 @@ public class PalacioNacionalPiece extends StructurePiece {
             return;
         }
 
-        // Pasillo real Norte, Cuartel de la Guardia Presidencial y Armería con botín de alto nivel
+        // Pasillo real Norte y Cuartel de la Guardia Presidencial
         placeRug(world, chunkBox, centerX - 3, baseY + 1, centerZ - 154, centerX + 3, centerZ - 127,
                 Blocks.RED_CARPET.getDefaultState(), Blocks.YELLOW_CARPET.getDefaultState());
 
@@ -2079,11 +2066,9 @@ public class PalacioNacionalPiece extends StructurePiece {
         for (int bx = -38; bx <= -18; bx += 5) {
             placeDoubleBed(world, chunkBox, centerX + bx, baseY + 1, centerZ - 148, Direction.NORTH, Blocks.RED_BED);
         }
-        // Armería y mesa táctica al Este (dx = +16..+40)
+        // Mesa táctica al Este (dx = +16..+40)
         fillBox(world, chunkBox, centerX + 22, baseY + 1, centerZ - 144, centerX + 32, baseY + 1, centerZ - 138, Blocks.DARK_OAK_PLANKS.getDefaultState());
         setBlock(world, chunkBox, centerX + 27, baseY + 2, centerZ - 141, Blocks.CARTOGRAPHY_TABLE.getDefaultState());
-        placeLootChest(world, chunkBox, new BlockPos(centerX + 42, baseY + 1, centerZ - 150), Direction.WEST, LootTables.ANCIENT_CITY_CHEST, random);
-        placeLootChest(world, chunkBox, new BlockPos(centerX - 42, baseY + 1, centerZ - 150), Direction.EAST, LootTables.STRONGHOLD_CORRIDOR_CHEST, random);
     }
 
     private static void buildInteriorCourtyardGarden(
@@ -2748,22 +2733,6 @@ public class PalacioNacionalPiece extends StructurePiece {
                 if (random.nextBoolean()) {
                     container.setStack(11, new ItemStack(ModItem.CHOCOLATE_DEL_BIENESTAR, 1 + random.nextInt(3)));
                 }
-            }
-        }
-    }
-
-    private static void placeLootChest(
-            StructureWorldAccess world,
-            BlockBox chunkBox,
-            BlockPos pos,
-            Direction facing,
-            RegistryKey<LootTable> lootTable,
-            Random random
-    ) {
-        if (chunkBox.contains(pos)) {
-            world.setBlockState(pos, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, facing), Block.NOTIFY_LISTENERS);
-            if (world.getBlockEntity(pos) instanceof LootableContainerBlockEntity chest) {
-                chest.setLootTable(lootTable, random.nextLong());
             }
         }
     }

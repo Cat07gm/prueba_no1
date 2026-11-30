@@ -254,7 +254,7 @@ final class ProgressionEncyclopediaEntries {
                 )
                 .obtaining(ObtainingMethod.info(
                         "Buscadoras profundas",
-                        SlotRef.link(ModItem.CISTERNA_HOODED_PURPLE_SPAWN_EGG, "entity_cisterna_hooded_purple"),
+                        SlotRef.link(ModItem.FEMINISTA_SPAWN_EGG, "entity_feminista"),
                         "Lo sueltan las Buscadoras que aparecen en el quinto nivel de La Cisterna."
                 ))
                 .related("nucleo_hidrostatico", "Ver Núcleo Hidrostático")

@@ -1,6 +1,7 @@
 package pruebano1.modid.world;
 
 import net.minecraft.block.*;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.block.enums.BedPart;
 import net.minecraft.block.enums.DoorHinge;
@@ -10,6 +11,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
@@ -21,18 +23,20 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
-import net.minecraft.world.gen.noise.NoiseConfig;
 import pruebano1.modid.ModBlocks;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.block.PodcastCassetteBlock;
 import pruebano1.modid.block.PodcastMicrophoneBlock;
 import pruebano1.modid.entity.CasaJoseTorresMobEntity;
 import pruebano1.modid.entity.ModEntities;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Generador colosal (420x420 bloques, casi del tamaño de Isla Penstein) de la segunda gran Dungeon:
@@ -194,6 +198,10 @@ public class CasaJoseTorresPiece extends StructurePiece {
             int chunkZ,
             CasaJoseTorresStructure.HouseAnchor anchor
     ) {
+        WorldChunk existingChunk = world.getChunkManager().getWorldChunk(chunkX, chunkZ);
+        if (existingChunk == null) {
+            return;
+        }
         int minX = chunkX << 4;
         int minZ = chunkZ << 4;
         BlockBox chunkBox = new BlockBox(
@@ -204,6 +212,26 @@ public class CasaJoseTorresPiece extends StructurePiece {
                 world.getTopYInclusive(),
                 minZ + 15
         );
+
+        Map<BlockPos, NbtCompound> preservedContainers = new HashMap<>();
+        for (Map.Entry<BlockPos, BlockEntity> entry : existingChunk.getBlockEntities().entrySet()) {
+            BlockPos bePos = entry.getKey();
+            BlockEntity be = entry.getValue();
+            if (!chunkBox.contains(bePos) || !(be instanceof LootableContainerBlockEntity)) {
+                continue;
+            }
+            if (IslaPensteinCustomEdits.isVanillaLootContainer(be)) {
+                continue;
+            }
+            NbtCompound savedNbt = be.createNbtWithIdentifyingData(world.getRegistryManager());
+            boolean hasCustomLootTable = savedNbt.contains("LootTable", NbtElement.STRING_TYPE);
+            boolean hasItems = savedNbt.contains("Items", NbtElement.LIST_TYPE)
+                    && !savedNbt.getList("Items", NbtElement.COMPOUND_TYPE).isEmpty();
+            if (hasCustomLootTable || hasItems) {
+                preservedContainers.put(bePos.toImmutable(), savedNbt);
+            }
+        }
+
         generateChunkForHouse(
                 world,
                 chunkBox,
@@ -215,6 +243,18 @@ public class CasaJoseTorresPiece extends StructurePiece {
                 false
         );
         postCleanJoseTorresChunk(world, chunkBox, anchor.centerX(), anchor.baseY(), anchor.centerZ());
+
+        for (Map.Entry<BlockPos, NbtCompound> entry : preservedContainers.entrySet()) {
+            BlockPos savedPos = entry.getKey();
+            BlockEntity restoredBe = existingChunk.getBlockEntity(savedPos);
+            if (restoredBe == null) {
+                restoredBe = world.getBlockEntity(savedPos);
+            }
+            if (restoredBe instanceof LootableContainerBlockEntity) {
+                restoredBe.read(entry.getValue(), world.getRegistryManager());
+                restoredBe.markDirty();
+            }
+        }
     }
 
     // =========================================================================
@@ -246,16 +286,10 @@ public class CasaJoseTorresPiece extends StructurePiece {
 
         int worldBottomY = world.getBottomY() + 1;
         int worldTopY = world.getTopYInclusive();
-        int seaLevel = world.getSeaLevel();
-        int waterTopY = seaLevel - 1;
+        int bottomY = Math.max(worldBottomY, Math.min(baseY - 48, 32));
         BlockPos.Mutable pos = new BlockPos.Mutable();
 
-        ServerWorld serverWorld = world.toServerWorld();
-        ChunkGenerator chunkGenerator = serverWorld != null ? serverWorld.getChunkManager().getChunkGenerator() : null;
-        NoiseConfig noiseConfig = serverWorld != null ? serverWorld.getChunkManager().getNoiseConfig() : null;
-
         BlockState air = Blocks.AIR.getDefaultState();
-        BlockState water = Blocks.WATER.getDefaultState();
         BlockState stoneFoundation = Blocks.STONE.getDefaultState();
         BlockState dirt = Blocks.DIRT.getDefaultState();
         BlockState grass = Blocks.GRASS_BLOCK.getDefaultState();
@@ -264,7 +298,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
         int cachedChunkX = Integer.MIN_VALUE;
         int cachedChunkZ = Integer.MIN_VALUE;
         int cachedTopClearY = Math.min(worldTopY, baseY + 56);
-        int[][] chunkHeights = new int[5][5];
 
         for (int wx = minX; wx <= maxX; wx++) {
             int dx = wx - centerX;
@@ -277,7 +310,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
                     cachedChunkX = chunkX;
                     cachedChunkZ = chunkZ;
                     cachedTopClearY = getChunkMaxClearY(world, world.getChunk(chunkX, chunkZ), baseY);
-                    sampleChunkHeightGrid(world, chunkGenerator, noiseConfig, chunkX, chunkZ, baseY, chunkHeights);
                 }
 
                 double distOut = getEstateEdgeDistance(dx, dz);
@@ -297,62 +329,100 @@ public class CasaJoseTorresPiece extends StructurePiece {
                     continue;
                 }
 
-                double t = distOut / GRADE_RANGE;
-                double noiseGroundY = sampleBilinearHeight(chunkHeights, wx & 15, wz & 15);
-                double naturalY = noiseGroundY;
-                if (t >= 0.75D) {
-                    int actualGroundY = findActualGroundY(world, pos, wx, wz, worldBottomY, cachedTopClearY, noiseGroundY);
-                    double edgeBlend = (t - 0.75D) / 0.25D;
-                    naturalY = noiseGroundY + edgeBlend * (actualGroundY - noiseGroundY);
+                int capY = Math.min(worldTopY, baseY + (int) Math.floor((distOut * distOut) / 15.0D + distOut * 0.55D));
+                int solidTopY = findSolidGroundTopY(world, pos, wx, wz, bottomY, cachedTopClearY, baseY - 10);
+                int surfaceY = solidTopY;
+
+                if (solidTopY > capY) {
+                    clearColumnRange(world, pos, wx, wz, capY + 1, cachedTopClearY, air);
+                    if (capY >= bottomY) {
+                        BlockState surfaceBlock = (useTreeBlockerPlaceholder && distOut <= TREE_BLOCKER_DIST) ? treeBlocker : grass;
+                        world.setBlockState(pos.set(wx, capY, wz), surfaceBlock, Block.NOTIFY_LISTENERS);
+                        int dirtMin = Math.max(bottomY, capY - 3);
+                        for (int y = dirtMin; y < capY; y++) {
+                            world.setBlockState(pos.set(wx, y, wz), dirt, Block.NOTIFY_LISTENERS);
+                        }
+                    }
+                    surfaceY = capY;
+                } else {
+                    // Eliminar únicamente fragmentos de terreno sólido flotando sobre la superficie natural
+                    for (int y = cachedTopClearY; y > solidTopY; y--) {
+                        pos.set(wx, y, wz);
+                        BlockState st = world.getBlockState(pos);
+                        if (!st.isAir()
+                                && !st.isLiquid()
+                                && st.getFluidState().isEmpty()
+                                && !st.isIn(BlockTags.LEAVES)
+                                && !st.isIn(BlockTags.LOGS)
+                                && !isWildVegetationBlock(st)
+                                && !isVineBlock(st)
+                                && !st.isOf(Blocks.SNOW)
+                                && !st.isOf(Blocks.SNOW_BLOCK)) {
+                            world.setBlockState(pos, air, CLEAR_FLAGS);
+                        }
+                    }
                 }
 
-                double s = t * t * (3.0D - 2.0D * t);
-                int targetY = (int) Math.round(baseY + s * (naturalY - baseY));
-                targetY = Math.max(worldBottomY + 4, Math.min(worldTopY - 1, targetY));
-
-                boolean hasNaturalWater = waterTopY >= worldBottomY
-                        && world.getFluidState(pos.set(wx, waterTopY, wz)).isIn(FluidTags.WATER);
-                boolean isRiverOrLake = (naturalY < seaLevel - 1 || hasNaturalWater) && targetY < waterTopY;
-
-                if (isRiverOrLake) {
-                    // Conservar ríos/lagos abiertos hasta el nivel natural del agua sin puentes flotantes
-                    clearColumnRange(world, pos, wx, wz, waterTopY + 1, cachedTopClearY, air);
-                    for (int y = targetY + 1; y <= waterTopY; y++) {
-                        world.setBlockState(pos.set(wx, y, wz), water, CLEAR_FLAGS);
+                int slopeTargetY = baseY - (int) Math.ceil(distOut * 0.62D);
+                pos.set(wx, slopeTargetY, wz);
+                BlockState atSlope = world.getBlockState(pos);
+                if (atSlope.isAir() || atSlope.isLiquid() || atSlope.isReplaceable()) {
+                    boolean waterAboveSlope = slopeTargetY + 1 <= worldTopY
+                            && world.getFluidState(pos.set(wx, slopeTargetY + 1, wz)).isIn(FluidTags.WATER);
+                    for (int y = slopeTargetY; y >= Math.max(bottomY, slopeTargetY - 24); y--) {
+                        pos.set(wx, y, wz);
+                        BlockState cur = world.getBlockState(pos);
+                        if (!cur.isAir() && !cur.isLiquid() && !cur.isReplaceable()) {
+                            break;
+                        }
+                        if (y == slopeTargetY) {
+                            BlockState surfaceBlock = waterAboveSlope
+                                    ? dirt
+                                    : ((useTreeBlockerPlaceholder && distOut <= TREE_BLOCKER_DIST) ? treeBlocker : grass);
+                            world.setBlockState(pos, surfaceBlock, Block.NOTIFY_LISTENERS);
+                        } else if (y >= slopeTargetY - 3) {
+                            world.setBlockState(pos, dirt, Block.NOTIFY_LISTENERS);
+                        } else {
+                            world.setBlockState(pos, stoneFoundation, Block.NOTIFY_LISTENERS);
+                        }
                     }
-                    int bedDirtMin = Math.max(worldBottomY, targetY - 2);
-                    for (int y = bedDirtMin; y <= targetY; y++) {
-                        world.setBlockState(pos.set(wx, y, wz), dirt, Block.NOTIFY_LISTENERS);
+                    if (slopeTargetY > surfaceY) {
+                        surfaceY = slopeTargetY;
                     }
-                    fillFoundationColumn(
-                            world,
-                            pos,
-                            wx,
-                            wz,
-                            targetY - 3,
-                            Math.min((int) Math.floor(naturalY), targetY) - 6,
-                            worldBottomY,
-                            stoneFoundation
-                    );
+                }
+
+                if (distOut <= TREE_BLOCKER_DIST) {
+                    for (int y = Math.max(bottomY, surfaceY + 1); y <= cachedTopClearY; y++) {
+                        pos.set(wx, y, wz);
+                        BlockState st = world.getBlockState(pos);
+                        if (isVineBlock(st)
+                                || st.isOf(Blocks.SNOW)
+                                || st.isOf(Blocks.SNOW_BLOCK)
+                                || (distOut <= TREE_CLEAR_DIST && isWildVegetationBlock(st))) {
+                            world.setBlockState(pos, air, CLEAR_FLAGS);
+                        }
+                    }
+                    if (useTreeBlockerPlaceholder && surfaceY >= bottomY) {
+                        pos.set(wx, surfaceY, wz);
+                        BlockState surfSt = world.getBlockState(pos);
+                        boolean waterAbove = surfaceY + 1 <= worldTopY
+                                && world.getFluidState(pos.set(wx, surfaceY + 1, wz)).isIn(FluidTags.WATER);
+                        if (!waterAbove
+                                && !surfSt.isAir()
+                                && !surfSt.isLiquid()
+                                && surfSt.getFluidState().isEmpty()
+                                && !surfSt.isReplaceable()) {
+                            world.setBlockState(pos.set(wx, surfaceY, wz), treeBlocker, Block.NOTIFY_LISTENERS);
+                        }
+                    }
                 } else {
-                    boolean preserveOuterTrees = distOut > TREE_CLEAR_DIST;
-                    clearColumnAboveBlend(world, pos, wx, wz, targetY + 1, cachedTopClearY, air, preserveOuterTrees);
-                    BlockState surfaceBlock = (useTreeBlockerPlaceholder && distOut <= TREE_BLOCKER_DIST) ? treeBlocker : grass;
-                    world.setBlockState(pos.set(wx, targetY, wz), surfaceBlock, Block.NOTIFY_LISTENERS);
-                    int dirtMin = Math.max(worldBottomY, targetY - 4);
-                    for (int y = dirtMin; y <= targetY - 1; y++) {
-                        world.setBlockState(pos.set(wx, y, wz), dirt, Block.NOTIFY_LISTENERS);
+                    for (int y = Math.max(bottomY, surfaceY + 1); y <= cachedTopClearY; y++) {
+                        pos.set(wx, y, wz);
+                        BlockState st = world.getBlockState(pos);
+                        if (isVineBlock(st)) {
+                            world.setBlockState(pos, air, CLEAR_FLAGS);
+                        }
                     }
-                    fillFoundationColumn(
-                            world,
-                            pos,
-                            wx,
-                            wz,
-                            targetY - 5,
-                            Math.min((int) Math.floor(naturalY), baseY) - 6,
-                            worldBottomY,
-                            stoneFoundation
-                    );
                 }
             }
         }
@@ -362,85 +432,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
         int highestIdx = chunk.getHighestNonEmptySection();
         int sectionTop = highestIdx >= 0 ? (chunk.sectionIndexToCoord(highestIdx) << 4) + 15 : baseY;
         return Math.min(world.getTopYInclusive(), Math.max(baseY + 56, sectionTop));
-    }
-
-    private static void sampleChunkHeightGrid(
-            StructureWorldAccess world,
-            ChunkGenerator chunkGenerator,
-            NoiseConfig noiseConfig,
-            int chunkX,
-            int chunkZ,
-            int fallbackY,
-            int[][] outGrid
-    ) {
-        int originX = chunkX << 4;
-        int originZ = chunkZ << 4;
-        for (int ix = 0; ix <= 4; ix++) {
-            for (int iz = 0; iz <= 4; iz++) {
-                outGrid[ix][iz] = (chunkGenerator != null && noiseConfig != null)
-                        ? chunkGenerator.getHeightInGround(
-                                originX + (ix << 2),
-                                originZ + (iz << 2),
-                                Heightmap.Type.OCEAN_FLOOR_WG,
-                                world,
-                                noiseConfig
-                        )
-                        : fallbackY;
-            }
-        }
-    }
-
-    private static double sampleBilinearHeight(int[][] grid, int lx, int lz) {
-        int cx = lx >> 2;
-        int cz = lz >> 2;
-        double fx = (lx & 3) * 0.25D;
-        double fz = (lz & 3) * 0.25D;
-        double h00 = grid[cx][cz];
-        double h10 = grid[cx + 1][cz];
-        double h01 = grid[cx][cz + 1];
-        double h11 = grid[cx + 1][cz + 1];
-        double h0 = h00 + (h10 - h00) * fx;
-        double h1 = h01 + (h11 - h01) * fx;
-        return h0 + (h1 - h0) * fz;
-    }
-
-    private static int findActualGroundY(
-            StructureWorldAccess world,
-            BlockPos.Mutable pos,
-            int wx,
-            int wz,
-            int worldBottomY,
-            int topClearY,
-            double noiseGroundY
-    ) {
-        int scanTop = Math.min(topClearY, (int) Math.ceil(noiseGroundY) + 36);
-        int scanBottom = Math.max(worldBottomY, Math.min((int) Math.floor(noiseGroundY) - 24, 52));
-        for (int y = scanTop; y >= scanBottom; y--) {
-            BlockState st = world.getBlockState(pos.set(wx, y, wz));
-            if (isGroundScanIgnored(st)) {
-                continue;
-            }
-            // Verificar que no sea un fragmento o cornisa flotante con >= 4 bloques de aire debajo
-            int airBelow = 0;
-            boolean floating = false;
-            int checkFloor = Math.max(worldBottomY, y - 14);
-            for (int cy = y - 1; cy >= checkFloor; cy--) {
-                BlockState sub = world.getBlockState(pos.set(wx, cy, wz));
-                if (sub.isAir() || sub.isIn(BlockTags.LEAVES) || isVineBlock(sub) || sub.isOf(Blocks.SNOW)) {
-                    airBelow++;
-                    if (airBelow >= 4) {
-                        floating = true;
-                        break;
-                    }
-                } else if (!isGroundScanIgnored(sub)) {
-                    airBelow = 0;
-                }
-            }
-            if (!floating) {
-                return y;
-            }
-        }
-        return (int) Math.round(noiseGroundY);
     }
 
     private static void clearColumnRange(
@@ -455,35 +446,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
         for (int y = minY; y <= maxY; y++) {
             pos.set(wx, y, wz);
             if (!world.getBlockState(pos).isAir()) {
-                world.setBlockState(pos, air, CLEAR_FLAGS);
-            }
-        }
-    }
-
-    private static void clearColumnAboveBlend(
-            StructureWorldAccess world,
-            BlockPos.Mutable pos,
-            int wx,
-            int wz,
-            int minY,
-            int maxY,
-            BlockState air,
-            boolean preserveOuterTrees
-    ) {
-        if (!preserveOuterTrees) {
-            clearColumnRange(world, pos, wx, wz, minY, maxY, air);
-            return;
-        }
-        for (int y = minY; y <= maxY; y++) {
-            pos.set(wx, y, wz);
-            BlockState st = world.getBlockState(pos);
-            if (st.isAir()) {
-                continue;
-            }
-            if (st.isOf(Blocks.SNOW)
-                    || st.isOf(Blocks.SNOW_BLOCK)
-                    || isVineBlock(st)
-                    || !(st.isIn(BlockTags.LOGS) || st.isIn(BlockTags.LEAVES) || isSimpleFoliage(st))) {
                 world.setBlockState(pos, air, CLEAR_FLAGS);
             }
         }
@@ -2699,6 +2661,26 @@ public class CasaJoseTorresPiece extends StructurePiece {
     // 8. LIMPIEZA POST-VEGETACIÓN (RESTAURAR CÉSPED, LIMPIAR HOJAS FLOTANTES)
     // =========================================================================
 
+    private static boolean isChunkReadyForAccess(StructureWorldAccess world, int chunkX, int chunkZ) {
+        if (world instanceof ServerWorld sw) {
+            return sw.getChunkManager().getWorldChunk(chunkX, chunkZ) != null;
+        }
+        return world.isChunkLoaded(chunkX, chunkZ);
+    }
+
+    private static boolean canAccessNeighborColumn(
+            StructureWorldAccess world,
+            BlockPos.Mutable pos,
+            int wx,
+            int baseY,
+            int wz,
+            int chunkX,
+            int chunkZ
+    ) {
+        return world.isValidForSetBlock(pos.set(wx, baseY, wz))
+                && isChunkReadyForAccess(world, chunkX, chunkZ);
+    }
+
     public static void postCleanJoseTorresChunk(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -2714,7 +2696,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
             return;
         }
 
-        int bottomY = Math.max(world.getBottomY() + 1, Math.min(baseY - 32, 56));
+        int bottomY = Math.max(world.getBottomY() + 1, Math.min(baseY - 48, 32));
         int worldTopY = world.getTopYInclusive();
         BlockPos.Mutable pos = new BlockPos.Mutable();
         BlockState air = Blocks.AIR.getDefaultState();
@@ -2733,11 +2715,14 @@ public class CasaJoseTorresPiece extends StructurePiece {
                 int dz = wz - centerZ;
                 boolean insideCoreChunk = insideCoreX && wz >= chunkBox.getMinZ() && wz <= chunkBox.getMaxZ();
                 int chunkZ = wz >> 4;
-                if (!insideCoreChunk && !world.isValidForSetBlock(pos.set(wx, baseY, wz))) {
-                    continue;
-                }
                 double distOut = getEstateEdgeDistance(dx, dz);
                 if (distOut > GRADE_RANGE) {
+                    continue;
+                }
+                if (distOut <= 0.0D && !insideCoreChunk) {
+                    continue;
+                }
+                if (!insideCoreChunk && !canAccessNeighborColumn(world, pos, wx, baseY, wz, chunkX, chunkZ)) {
                     continue;
                 }
                 if (chunkX != cachedChunkX || chunkZ != cachedChunkZ) {
@@ -2779,7 +2764,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
                                 if (isWildVegetationBlock(st)) {
                                     world.setBlockState(pos, air, CLEAR_FLAGS);
                                 }
-                            } else if (st.isIn(BlockTags.LOGS)) {
+                            } else if (st.isIn(BlockTags.LOGS) && !isStrippedLogBlock(st)) {
                                 world.setBlockState(pos, air, CLEAR_FLAGS);
                                 clearAdjacent2x2LogColumns(world, wx, wz, centerX, centerZ, bottomY, topClearY, chunkBox);
                             } else if (isSimpleFoliage(st)) {
@@ -2803,11 +2788,11 @@ public class CasaJoseTorresPiece extends StructurePiece {
                 int dz = wz - centerZ;
                 boolean insideCoreChunk = insideCoreX && wz >= chunkBox.getMinZ() && wz <= chunkBox.getMaxZ();
                 int chunkZ = wz >> 4;
-                if (!insideCoreChunk && !world.isValidForSetBlock(pos.set(wx, baseY, wz))) {
-                    continue;
-                }
                 double distOut = getEstateEdgeDistance(dx, dz);
                 if (distOut <= TREE_CLEAR_DIST - 7.0D || distOut > GRADE_RANGE) {
+                    continue;
+                }
+                if (!insideCoreChunk && !canAccessNeighborColumn(world, pos, wx, baseY, wz, chunkX, chunkZ)) {
                     continue;
                 }
                 if (chunkX != cachedChunkX || chunkZ != cachedChunkZ) {
@@ -2825,7 +2810,8 @@ public class CasaJoseTorresPiece extends StructurePiece {
                         continue;
                     }
                     boolean isNonPersistentLeaf = st.isIn(BlockTags.LEAVES) && !isPersistentLeaf(st);
-                    if ((st.isIn(BlockTags.LOGS) || isNonPersistentLeaf)
+                    boolean isWildLog = st.isIn(BlockTags.LOGS) && !isStrippedLogBlock(st);
+                    if ((isWildLog || isNonPersistentLeaf)
                             && !hasValidOuterTreeSupport(world, wx, y, wz, centerX, baseY, centerZ, outerTrunkCache)) {
                         world.setBlockState(pos, air, CLEAR_FLAGS);
                     }
@@ -2863,13 +2849,13 @@ public class CasaJoseTorresPiece extends StructurePiece {
                     continue;
                 }
                 boolean insideChunk = chunkBox.contains(nx, checkY, nz);
-                if (!insideChunk && !world.isValidForSetBlock(scan.set(nx, checkY, nz))) {
+                if (!insideChunk && !canAccessNeighborColumn(world, scan, nx, checkY, nz, nx >> 4, nz >> 4)) {
                     continue;
                 }
                 for (int cy = bottomY; cy <= topClearY; cy++) {
                     scan.set(nx, cy, nz);
                     BlockState nst = world.getBlockState(scan);
-                    if (nst.isIn(BlockTags.LOGS) || isVineBlock(nst)) {
+                    if ((nst.isIn(BlockTags.LOGS) && !isStrippedLogBlock(nst)) || isVineBlock(nst)) {
                         world.setBlockState(scan, air, CLEAR_FLAGS);
                     }
                 }
@@ -2891,7 +2877,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
             int centerZ,
             it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<OuterTrunkInfo> outerTrunkCache
     ) {
-        int bottomY = Math.max(world.getBottomY() + 1, Math.min(baseY - 32, 56));
+        int bottomY = Math.max(world.getBottomY() + 1, Math.min(baseY - 48, 32));
         int topLimit = Math.min(world.getTopYInclusive(), Math.max(baseY + 72, y + 32));
         BlockPos.Mutable scan = new BlockPos.Mutable();
         boolean cacheableHeight = y <= baseY + 40 && outerTrunkCache != null;
@@ -2905,7 +2891,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
                 if (getEstateEdgeDistance(tdx, tdz) <= TREE_CLEAR_DIST) {
                     continue;
                 }
-                if (!world.isChunkLoaded(tx >> 4, tz >> 4)) {
+                if (!isChunkReadyForAccess(world, tx >> 4, tz >> 4)) {
                     continue;
                 }
 
@@ -2913,7 +2899,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
                     long colKey = (((long) tx) << 32) | (tz & 0xFFFFFFFFL);
                     OuterTrunkInfo cached = outerTrunkCache.get(colKey);
                     if (cached == null) {
-                        cached = resolveOuterTrunkInfo(world, scan, tx, tz, bottomY, baseY, topLimit);
+                        cached = resolveOuterTrunkInfo(world, scan, tx, tz, bottomY, topLimit);
                         outerTrunkCache.put(colKey, cached);
                     }
                     if (cached != OuterTrunkInfo.INVALID && cached.rootY <= y + 2 && cached.topTrunkY >= y - 4) {
@@ -2930,7 +2916,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
                     continue;
                 }
 
-                int tGroundY = findSolidGroundTopY(world, scan, tx, tz, bottomY, Math.min(topLimit, Math.max(baseY + 48, y + 2)));
+                int tGroundY = findSolidGroundTopY(world, scan, tx, tz, bottomY, topLimit, Integer.MIN_VALUE);
                 if (tGroundY == Integer.MIN_VALUE) {
                     continue;
                 }
@@ -2969,7 +2955,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
                                 int nx = curX + bx;
                                 int nz = curZ + bz;
                                 if (Math.abs(nx - tx) <= 3 && Math.abs(nz - tz) <= 3
-                                        && world.isChunkLoaded(nx >> 4, nz >> 4)
+                                        && isChunkReadyForAccess(world, nx >> 4, nz >> 4)
                                         && world.getBlockState(scan.set(nx, cy, nz)).isIn(BlockTags.LOGS)) {
                                     foundX = nx;
                                     foundZ = nz;
@@ -3010,10 +2996,9 @@ public class CasaJoseTorresPiece extends StructurePiece {
             int tx,
             int tz,
             int bottomY,
-            int baseY,
             int topLimit
     ) {
-        int tGroundY = findSolidGroundTopY(world, scan, tx, tz, bottomY, Math.min(topLimit, baseY + 48));
+        int tGroundY = findSolidGroundTopY(world, scan, tx, tz, bottomY, topLimit, Integer.MIN_VALUE);
         if (tGroundY == Integer.MIN_VALUE) {
             return OuterTrunkInfo.INVALID;
         }
@@ -3054,7 +3039,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
                         int nx = curX + bx;
                         int nz = curZ + bz;
                         if (Math.abs(nx - tx) <= 3 && Math.abs(nz - tz) <= 3
-                                && world.isChunkLoaded(nx >> 4, nz >> 4)
+                                && isChunkReadyForAccess(world, nx >> 4, nz >> 4)
                                 && world.getBlockState(scan.set(nx, cy, nz)).isIn(BlockTags.LOGS)) {
                             foundX = nx;
                             foundZ = nz;
@@ -3090,7 +3075,8 @@ public class CasaJoseTorresPiece extends StructurePiece {
             int wx,
             int wz,
             int bottomY,
-            int topY
+            int topY,
+            int fallbackY
     ) {
         for (int y = topY; y >= bottomY; y--) {
             BlockState st = world.getBlockState(pos.set(wx, y, wz));
@@ -3098,25 +3084,31 @@ public class CasaJoseTorresPiece extends StructurePiece {
                 continue;
             }
             int airBelow = 0;
+            int solidRun = 0;
             boolean floating = false;
             int checkFloor = Math.max(bottomY, y - 14);
             for (int cy = y - 1; cy >= checkFloor; cy--) {
                 BlockState sub = world.getBlockState(pos.set(wx, cy, wz));
                 if (sub.isAir() || sub.isIn(BlockTags.LEAVES) || isVineBlock(sub) || sub.isOf(Blocks.SNOW)) {
                     airBelow++;
+                    solidRun = 0;
                     if (airBelow >= 4) {
                         floating = true;
                         break;
                     }
                 } else if (!isGroundScanIgnored(sub)) {
                     airBelow = 0;
+                    solidRun++;
+                    if (solidRun >= 4) {
+                        break;
+                    }
                 }
             }
             if (!floating) {
                 return y;
             }
         }
-        return Integer.MIN_VALUE;
+        return fallbackY;
     }
 
     private static boolean hasCrownLeaves(
@@ -3135,7 +3127,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
                 for (int oz = -3; oz <= 3; oz++) {
                     int lx = cx + ox;
                     int lz = cz + oz;
-                    if (!world.isChunkLoaded(lx >> 4, lz >> 4)) {
+                    if (!isChunkReadyForAccess(world, lx >> 4, lz >> 4)) {
                         continue;
                     }
                     if (world.getBlockState(scan.set(lx, ly, lz)).isIn(BlockTags.LEAVES)) {
@@ -3156,6 +3148,18 @@ public class CasaJoseTorresPiece extends StructurePiece {
                 && st.get(LeavesBlock.PERSISTENT);
     }
 
+    private static boolean isStrippedLogBlock(BlockState st) {
+        return st.isOf(Blocks.STRIPPED_SPRUCE_LOG)
+                || st.isOf(Blocks.STRIPPED_DARK_OAK_LOG)
+                || st.isOf(Blocks.STRIPPED_OAK_LOG)
+                || st.isOf(Blocks.STRIPPED_BIRCH_LOG)
+                || st.isOf(Blocks.STRIPPED_JUNGLE_LOG)
+                || st.isOf(Blocks.STRIPPED_ACACIA_LOG)
+                || st.isOf(Blocks.STRIPPED_MANGROVE_LOG)
+                || st.isOf(Blocks.STRIPPED_CHERRY_LOG)
+                || st.isOf(Blocks.STRIPPED_PALE_OAK_LOG);
+    }
+
     private static boolean isClutterGroundPlant(BlockState st) {
         return st.isOf(Blocks.BAMBOO)
                 || st.isOf(Blocks.BAMBOO_SAPLING)
@@ -3172,7 +3176,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
     }
 
     private static boolean isWildVegetationBlock(BlockState st) {
-        if (isPersistentLeaf(st)) {
+        if (isPersistentLeaf(st) || isStrippedLogBlock(st)) {
             return false;
         }
         return st.isIn(BlockTags.LOGS)

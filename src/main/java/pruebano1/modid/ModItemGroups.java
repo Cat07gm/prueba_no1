@@ -139,6 +139,13 @@ public class ModItemGroups {
                 entries.add(ModItem.MEXICO_GREEN_SHIRT);
                 entries.add(ModItem.MEXICO_WHITE_SHIRT);
                 entries.add(ModItem.LON_TERRY_MASK);
+                entries.add(ModItem.TITULO_TOP1_REYNOSA);
+                entries.add(ModItem.MILOFANS);
+                entries.add(ModItem.GTA6_FISICO);
+                entries.add(ModItem.PORMHUB);
+                entries.add(ModItem.MOTO_DE_ROQUE);
+                entries.add(ModItem.SIXSEVEN);
+                entries.add(ModItem.TOKEN_PIRATA);
 
                 // 5. Utilidades, Brazaletes, Mochilas y Tótems
                 entries.add(ModItem.LUPA);
@@ -155,6 +162,7 @@ public class ModItemGroups {
                 entries.add(ModItem.TERRY_BACKPACK_GOLD);
                 entries.add(ModItem.NAZITOTEM);
                 entries.add(ModItem.ISRATOTEM);
+                entries.add(ModItem.CUACKTOTEM);
                 entries.add(ModItem.LONTOTEM);
 
                 // 6. Comidas y Bebidas (Etapas I - VI y Casino)
@@ -174,7 +182,10 @@ public class ModItemGroups {
                 entries.add(ModItem.SHOT_DE_YAKULT);
                 entries.add(ModItem.PIZZA_CROMICA);
 
-                // 7. Objetos, Llaves y Bloques de Dungeons y Casino
+                // 7. Objetos, Llaves y Bloques de Dungeons, Aldeas y Casino
+                entries.add(ModBlocks.PRIME_MINISTER_CARTOGRAPHY_TABLE);
+                entries.add(ModBlocks.VILLAGE_LIGHT_POLE);
+                entries.add(ModBlocks.VILLAGE_LIGHT_POLE_TOP);
                 entries.add(ModBlocks.JEFRI_MAILBOX);
                 entries.add(ModItem.ARREST_WARRANT);
                 entries.add(ModBlocks.PODCAST_CASSETTE);
@@ -200,6 +211,7 @@ public class ModItemGroups {
                 entries.add(ModBlocks.ANTI_GLITCH_BLOCK);
                 entries.add(ModBlocks.ANTI_ERROR_CORE);
                 entries.add(ModBlocks.ANTI_CORRUPTED_VOID);
+                entries.add(ModBlocks.ANTI_FORCE_FIELD);
                 entries.add(ModBlocks.DRAFTEA);
                 entries.add(ModBlocks.RULETA_TODO_O_NADA);
                 entries.add(ModBlocks.MESA_DRAFTEA_DIAZ);
@@ -218,6 +230,11 @@ public class ModItemGroups {
                 // 8. Huevos Generadores (Ordenados por Etapa)
                 entries.add(ModItem.PIBBLE_SPAWN_EGG);
                 entries.add(ModItem.VALII_UWU_SPAWN_EGG);
+                entries.add(ModItem.ROQUE_SPAWN_EGG);
+                entries.add(ModItem.CHURRUMAIS_SPAWN_EGG);
+                entries.add(ModItem.ZIOX_SPAWN_EGG);
+                entries.add(ModItem.CHARLIE_KIRK_ALLY_SPAWN_EGG);
+                entries.add(ModItem.AMLO_ALLY_SPAWN_EGG);
 
                 entries.add(ModItem.JEFRI_PENSTEIN_SPAWN_EGG);
                 entries.add(ModItem.PI_DIDI_SPAWN_EGG);
@@ -256,11 +273,12 @@ public class ModItemGroups {
                 entries.add(ModItem.CISTERNA_HOODED_SIGN_SPAWN_EGG);
                 entries.add(ModItem.CISTERNA_HOODED_GAS_SPAWN_EGG);
                 entries.add(ModItem.CISTERNA_HOODED_BLOATED_SPAWN_EGG);
-                entries.add(ModItem.CISTERNA_HOODED_PURPLE_SPAWN_EGG);
+                entries.add(ModItem.FEMINISTA_SPAWN_EGG);
 
                 entries.add(ModItem.TONY_FASE1_SPAWN_EGG);
                 entries.add(ModItem.TONY_FASE2_SPAWN_EGG);
                 entries.add(ModItem.TONY_FASE3_SPAWN_EGG);
+                entries.add(ModItem.ANTI_LON_TERRY_SPAWN_EGG);
             })
             .build();
 
