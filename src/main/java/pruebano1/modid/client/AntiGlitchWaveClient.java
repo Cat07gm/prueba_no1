@@ -64,18 +64,12 @@ import pruebano1.modid.network.AntiGlitchWavePayload;
 import java.util.Arrays;
 import java.util.function.Function;
 
-/**
- * Ejecuta en el cliente la onda expansiva glitch de Anti-Lon Terry cada múltiplo de 10 días y en combates:
- * - Renderizado GPU Zero-Remesh: en lugar de mutar bloques en {@link ClientWorld} (lo cual reconstruye
- *   docenas de secciones de chunks y satura el motor de iluminación cada tick), extrae únicamente las caras
- *   expuestas de la superficie mediante un escaneo radial por cubetas O(N) sin asignaciones en heap y dibuja
- *   las texturas animadas del atlas directamente sobre el mundo en un único lote {@link RenderLayer}.
- */
+/** Controlador de efectos de onda en cliente. */
 public final class AntiGlitchWaveClient {
 
     private static final float BAND_WIDTH = 8.0F;
-    private static final float BAND_HALF_WIDTH = BAND_WIDTH * 0.5F; // 4.0 bloques
-    private static final float SPEED_BLOCKS_PER_TICK = 2.0F;       // 40 bloques/segundo
+    private static final float BAND_HALF_WIDTH = BAND_WIDTH * 0.5F;
+    private static final float SPEED_BLOCKS_PER_TICK = 2.0F;
 
     private static final int SCAN_HORIZONTAL_RADIUS = 56;
     private static final int SCAN_MIN_Y_OFFSET = -12;
@@ -99,7 +93,7 @@ public final class AntiGlitchWaveClient {
 
     private static final int MAX_GRID_DIAMETER = ARENA_HORIZONTAL_RADIUS * 2 + 1; // 149
     private static final int MAX_GRID_COLUMNS = MAX_GRID_DIAMETER * MAX_GRID_DIAMETER; // 22,201
-    private static final int MAX_BUCKETS = 384; // 0.5 bloques por cubeta -> 192 bloques de rango radial
+    private static final int MAX_BUCKETS = 384;
 
     private static final Identifier TEX_GLITCH = Identifier.of(Prueba_no1.MOD_ID, "block/anti_glitch_block");
     private static final Identifier TEX_VOID = Identifier.of(Prueba_no1.MOD_ID, "block/anti_corrupted_void");
@@ -108,7 +102,7 @@ public final class AntiGlitchWaveClient {
     private static final DustParticleEffect CYAN_GLITCH_DUST = new DustParticleEffect(0x00F5FF, 1.15F);
     private static final DustParticleEffect PURPLE_GLITCH_DUST = new DustParticleEffect(0x9D00FF, 1.25F);
 
-    // Buffers reutilizables sin asignaciones para ordenar columnas por cubetas radiales y guardar celdas activas
+    // Sección auxiliar
     private static final int[] COL_WX = new int[MAX_GRID_COLUMNS];
     private static final int[] COL_WZ = new int[MAX_GRID_COLUMNS];
     private static final float[] COL_DIST = new float[MAX_GRID_COLUMNS];
@@ -303,7 +297,7 @@ public final class AntiGlitchWaveClient {
         float scanOuter = wave.currentRadius + BAND_HALF_WIDTH + PREFETCH_PAD;
         float cullInner = wave.currentRadius - BAND_HALF_WIDTH - PREFETCH_PAD;
 
-        // 1. Compactar celdas que ya salieron por detrás de la franja de 8 bloques en O(activeCount)
+        // Definición de bloques
         int writeIdx = 0;
         for (int i = 0; i < activeCount; i++) {
             if (activeDist[i] >= cullInner) {
@@ -317,7 +311,7 @@ public final class AntiGlitchWaveClient {
         }
         activeCount = writeIdx;
 
-        // 2. Extraer superficies visibles de las nuevas cubetas radiales mediante acceso directo a ChunkSection
+        // Sección auxiliar
         int targetBucket = Math.min(wave.maxBucketUsed,
                 Math.max(0, (int) Math.ceil((scanOuter - wave.minBucketDist) * 2.0F)));
 
@@ -399,7 +393,7 @@ public final class AntiGlitchWaveClient {
             }
         }
 
-        // 3. Efecto visual de borde HUD y sonido de impacto al cruzar al jugador
+        // Efecto visual de borde HUD y sonido de impacto al cruzar al jugador
         double playerDist = Math.hypot(player.getX() - wave.spawnX, player.getZ() - wave.spawnZ);
         double distFromBandCenter = Math.abs(playerDist - wave.currentRadius);
         if (distFromBandCenter <= 14.0D) {
@@ -414,7 +408,7 @@ public final class AntiGlitchWaveClient {
             }
         }
 
-        // 4. Finalizar cuando ya rebasó el borde exterior del entorno y se vació la lista
+        // Sección auxiliar
         if (wave.currentRadius > wave.endRadius && activeCount == 0) {
             clearActiveWave();
         }

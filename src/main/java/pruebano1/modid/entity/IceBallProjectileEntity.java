@@ -39,16 +39,7 @@ import pruebano1.modid.world.PalacioNacionalStructure;
 
 import java.util.List;
 
-/**
- * Nuevo proyectil "Bola de Hielo" (usado en "La Bola de Hielo Ráfaga", en "Una Bola de Hielo" gigante
- * y también arrojadizo por el jugador):
- * - Parecido a una bola de nieve pero con textura de hielo cristalino y sonidos de hielo al impactar.
- * - Modo Ráfaga: causa un daño un poco más fuerte que la Toalla Kotex (11.0F = 5.5 corazones en Fase 1,
- *   13.0F = 6.5 corazones en Fase 2; la Toalla Kotex hace 8.0F / 9.6F) y aplica Lentitud/Congelación.
- * - Modo Gigante ("Una Bola de Hielo"): proyectil masivo cargado durante el audio del Sol/Bola de Hielo
- *   que al impactar desata una gran explosión de hielo, causando muchísimo daño (28.0F / 32.0F) y empujando
- *   fuertemente al jugador y a todo lo que esté alrededor.
- */
+/** Entidad personalizada del mod. */
 public class IceBallProjectileEntity extends ThrownItemEntity implements FlyingItemEntity {
 
     private static final TrackedData<Boolean> GIANT = DataTracker.registerData(
@@ -62,7 +53,7 @@ public class IceBallProjectileEntity extends ThrownItemEntity implements FlyingI
             new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.BLUE_ICE.getDefaultState());
     private static final DustParticleEffect ICE_GLOW_DUST = new DustParticleEffect(0x66D9FF, 1.5F);
 
-    private float hitDamage = 11.0F; // Un poco más fuerte que la Toalla Kotex (8.0F)
+    private float hitDamage = 11.0F;
     private boolean phase2Enhanced = false;
 
     public IceBallProjectileEntity(EntityType<? extends ThrownItemEntity> entityType, World world) {
@@ -205,11 +196,7 @@ public class IceBallProjectileEntity extends ThrownItemEntity implements FlyingI
         }
     }
 
-    /**
-     * Impacto de una bola de hielo normal (de "La Bola de Hielo Ráfaga" o lanzada por el jugador):
-     * - Daño un poco más fuerte que la Toalla Kotex (11.0F / 13.0F frente a 8.0F / 9.6F).
-     * - Sonidos de hielo rompiéndose y congelación + Lentitud.
-     */
+    /** Procesa el evento o acción solicitada. */
     private void applyNormalIceBallImpact(ServerWorld serverWorld, Entity hitEntity) {
         Entity owner = this.getOwner();
         hitEntity.damage(
@@ -272,11 +259,7 @@ public class IceBallProjectileEntity extends ThrownItemEntity implements FlyingI
         );
     }
 
-    /**
-     * Explosión masiva del 4.º ataque especial "Una Bola de Hielo":
-     * - Causa muchísimo daño al jugador más cercano y a las entidades alrededor (radio de 7.5 bloques).
-     * - Empuja muchísimo a todo lo que está alrededor y aplica congelación intensa + efectos especiales de hielo.
-     */
+    /** Procesa el evento o acción solicitada. */
     private void detonateGiantIceBall(ServerWorld serverWorld, Vec3d center) {
         Entity owner = this.getOwner();
 
@@ -335,7 +318,7 @@ public class IceBallProjectileEntity extends ThrownItemEntity implements FlyingI
                 0.06D
         );
 
-        // Convertir el terreno alrededor del impacto en hielo y nieve (radio 5 en Fase 1, expandido a radio 11 en Fase 2 Jhoseph towers)
+        // Fase 1
         int conversionRadius = this.phase2Enhanced ? 11 : 5;
         freezeGroundAroundImpact(serverWorld, BlockPos.ofFloored(center.x, center.y, center.z), conversionRadius);
 
@@ -355,7 +338,7 @@ public class IceBallProjectileEntity extends ThrownItemEntity implements FlyingI
             if (dist > radius) {
                 continue;
             }
-            // Daño masivo directo y por proximidad (hasta 28-32 puntos = 14-16 corazones)
+            // Lógica de combate y habilidades
             float falloff = (float) Math.max(0.55D, 1.0D - (dist / (radius * 1.4D)));
             float finalDamage = this.hitDamage * falloff;
 
@@ -395,11 +378,7 @@ public class IceBallProjectileEntity extends ThrownItemEntity implements FlyingI
         }
     }
 
-    /**
-     * Convierte todo alrededor del punto de impacto de "Una Bola de Hielo" en hielo (Hielo Azul, Hielo Compacto,
-     * Hielo normal, Bloques de Nieve) y capas de nieve según el radio indicado (5 en Fase 1, 11 en Fase 2 Jhoseph towers),
-     * respetando bloques indestructibles como el Cassete de Podcast, Buzón de Jefri, Bedrock o zonas protegidas del Casino/Lobby.
-     */
+    /** Método auxiliar del módulo. */
     private void freezeGroundAroundImpact(ServerWorld world, BlockPos centerPos, int r) {
         int maxDy = Math.max(3, r / 2);
         double coreRadiusSq = (r * 0.42D) * (r * 0.42D);
@@ -463,7 +442,7 @@ public class IceBallProjectileEntity extends ThrownItemEntity implements FlyingI
 
                         world.setBlockState(mpos, frozenBlock);
 
-                        // Colocar capa de nieve encima si el bloque superior está libre o es reemplazable
+                        // Renderizado e interfaz
                         if (canReplaceWithIceOrSnow(world, abovePos)
                                 && (aboveState.isAir() || aboveState.isReplaceable() || aboveState.isOf(Blocks.FIRE))
                                 && this.random.nextFloat() < 0.75F) {
@@ -497,7 +476,7 @@ public class IceBallProjectileEntity extends ThrownItemEntity implements FlyingI
         if (world.getBlockEntity(pos) != null) {
             return false;
         }
-        // No reemplazar bloques indestructibles (bedrock, barreras, portales, etc.)
+        // Definición de bloques
         return state.getHardness(world, pos) >= 0.0F;
     }
 }

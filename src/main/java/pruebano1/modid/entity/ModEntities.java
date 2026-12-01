@@ -121,7 +121,7 @@ public class ModEntities {
             Registries.ENTITY_TYPE,
             JEFRI_PENSTEIN_KEY,
             EntityType.Builder.create(JefriPensteinEntity::new, SpawnGroup.MONSTER)
-                    .dimensions(0.8F, 2.2F) // Tamaño normal de jefe igual a Pi Didi
+                    .dimensions(0.8F, 2.2F)
                     .maxTrackingRange(10)
                     .build(JEFRI_PENSTEIN_KEY)
     );
@@ -464,6 +464,34 @@ public class ModEntities {
             Identifier.of(Prueba_no1.MOD_ID, "donald_trump")
     );
 
+    public static final RegistryKey<EntityType<?>> HIPLER_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "hipler")
+    );
+
+    public static final EntityType<HiplerEntity> HIPLER = Registry.register(
+            Registries.ENTITY_TYPE,
+            HIPLER_KEY,
+            EntityType.Builder.create(HiplerEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.6F, 1.95F)
+                    .maxTrackingRange(10)
+                    .build(HIPLER_KEY)
+    );
+
+    public static final RegistryKey<EntityType<?>> CAJERO_OXXO_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "cajero_oxxo")
+    );
+
+    public static final EntityType<CajeroOxxoEntity> CAJERO_OXXO = Registry.register(
+            Registries.ENTITY_TYPE,
+            CAJERO_OXXO_KEY,
+            EntityType.Builder.create(CajeroOxxoEntity::new, SpawnGroup.CREATURE)
+                    .dimensions(0.6F, 1.95F)
+                    .maxTrackingRange(10)
+                    .build(CAJERO_OXXO_KEY)
+    );
+
     public static final EntityType<DonaldTrumpEntity> DONALD_TRUMP = Registry.register(
             Registries.ENTITY_TYPE,
             DONALD_TRUMP_KEY,
@@ -472,8 +500,6 @@ public class ModEntities {
                     .maxTrackingRange(10)
                     .build(DONALD_TRUMP_KEY)
     );
-
-    // ==================== LA CISTERNA (ETAPA V) ====================
 
     public static final RegistryKey<EntityType<?>> DAMA_DEL_ABISMO_KEY = RegistryKey.of(
             RegistryKeys.ENTITY_TYPE,
@@ -675,8 +701,6 @@ public class ModEntities {
                     .build(BETITO_VOMIT_PROJECTILE_KEY)
     );
 
-    // ==================== LA CASA DE JOSÉ TORRES (ETAPA II) ====================
-
     public static final RegistryKey<EntityType<?>> GUSGRI_KEY = RegistryKey.of(
             RegistryKeys.ENTITY_TYPE,
             Identifier.of(Prueba_no1.MOD_ID, "gusgri")
@@ -747,8 +771,6 @@ public class ModEntities {
                     .trackingTickInterval(10)
                     .build(MANGO_PROJECTILE_KEY)
     );
-
-    // ==================== PALACIO NACIONAL (ETAPA IV) ====================
 
     public static final RegistryKey<EntityType<?>> AMLO_KEY = RegistryKey.of(
             RegistryKeys.ENTITY_TYPE,
@@ -948,6 +970,8 @@ public class ModEntities {
         FabricDefaultAttributeRegistry.register(CHARLIE_KIRK_ALLY, CharlieKirkAllyEntity.createCharlieAllyAttributes());
         FabricDefaultAttributeRegistry.register(AMLO_ALLY, AmloAllyEntity.createAmloAllyAttributes());
         FabricDefaultAttributeRegistry.register(DONALD_TRUMP, DonaldTrumpEntity.createDonaldTrumpAttributes());
+        FabricDefaultAttributeRegistry.register(HIPLER, HiplerEntity.createHiplerAttributes());
+        FabricDefaultAttributeRegistry.register(CAJERO_OXXO, CajeroOxxoEntity.createCajeroAttributes());
         FabricDefaultAttributeRegistry.register(PI_DIDI, PiDidiEntity.createPiDidiAttributes());
         FabricDefaultAttributeRegistry.register(YOSTIN_BIBER, YostinBiberEntity.createYostinBiberAttributes());
         FabricDefaultAttributeRegistry.register(VITOR_JUGO, VitorJugoEntity.createVitorJugoAttributes());
@@ -976,25 +1000,22 @@ public class ModEntities {
         FabricDefaultAttributeRegistry.register(CARLITA, CasaJoseTorresMobEntity.createAttributes(CasaJoseTorresMobEntity.Member.CARLITA));
         FabricDefaultAttributeRegistry.register(GRUPO_FIRME, CasaJoseTorresMobEntity.createAttributes(CasaJoseTorresMobEntity.Member.GRUPO_FIRME));
 
-        // Permitir spawneo natural de los 4 niños en la Isla Penstein tanto de día como de noche,
-        // manteniendo un límite local (máximo 12 niños en un radio de 28 bloques) para que sea abundante pero controlable para 2 jugadores full diamante.
+        // Sección auxiliar
+        // Definición de bloques
         SpawnRestriction.register(YOSTIN_BIBER, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canIslandChildSpawn);
         SpawnRestriction.register(VITOR_JUGO, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canIslandChildSpawn);
         SpawnRestriction.register(FER_OVILLA, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canIslandChildSpawn);
         SpawnRestriction.register(VALENTINA_PRIETA, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canIslandChildSpawn);
 
-        // Solo permitir agentes de Seguridad de la Casa Blanca dentro de La Casa Blanca, bien espaciados y sin grupos grandes
         SpawnRestriction.register(WHITE_HOUSE_GUARD_PISTOL, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canWhiteHouseGuardSpawn);
         SpawnRestriction.register(WHITE_HOUSE_GUARD_RIFLE, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canWhiteHouseGuardSpawn);
         SpawnRestriction.register(WHITE_HOUSE_GUARD_BAZOOKA, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canWhiteHouseGuardSpawn);
 
-        // Solo permitir mobs de La Casa de José Torres dentro de los terrenos de la mansión
         SpawnRestriction.register(GUSGRI, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canJoseTorresMobSpawn);
         SpawnRestriction.register(TIA_KARI, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canJoseTorresMobSpawn);
         SpawnRestriction.register(CARLITA, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canJoseTorresMobSpawn);
         SpawnRestriction.register(GRUPO_FIRME, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canJoseTorresMobSpawn);
 
-        // Solo permitir mobs del Palacio Nacional dentro del Zócalo y Palacio Nacional
         SpawnRestriction.register(PALACIO_ABANDERADO, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canPalacioMobSpawn);
         SpawnRestriction.register(PALACIO_SERVIDOR_NACION, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canPalacioMobSpawn);
         SpawnRestriction.register(PALACIO_VOCERO_MANANERA, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canPalacioMobSpawn);
@@ -1071,7 +1092,7 @@ public class ModEntities {
         if (!CasaBlancaStructure.isPosInCasaBlanca(world, pos)) {
             return false;
         }
-        // Lógica equivalente a Isla Penstein (< 12 en radio 28) aumentada un +10% (< 13 en radio 28), evitando amontonamientos
+        // Sección auxiliar
         if (world.getEntitiesByClass(WhiteHouseGuardEntity.class, new Box(pos).expand(7.0D), LivingEntity::isAlive).size() >= 2) {
             return false;
         }
@@ -1103,11 +1124,11 @@ public class ModEntities {
         if (pos.getY() < 62 || !world.getBlockState(pos.down()).isSolidBlock(world, pos.down())) {
             return false;
         }
-        // Asegurar que el spawneo natural ocurra únicamente dentro de los 520x520 bloques de la Isla Penstein
+        // Definición de bloques
         if (!IslaPensteinStructure.isPosOnIsland(world, pos)) {
             return false;
         }
-        // Controlar cantidad local y total para evitar acumulación excesiva de entidades en la isla
+        // Sección auxiliar
         if (world.getEntitiesByClass(HostileEntity.class, new Box(pos).expand(7.0D),
                 m -> m.isAlive() && isIslandChildMob(m)).size() >= 3) {
             return false;

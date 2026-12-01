@@ -36,11 +36,7 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/**
- * Mini-Jefe de la superficie de "La Cisterna" (en la cancha de fútbol): "La Niña Fubolita".
- * - Jefe cómico muy débil (40 HP, 0 armadura) que patea pelotas de fútbol de daño mínimo (1.5F).
- * - Al ser derrotada suelta el "Pergamino del Abismo" y revela la tapa azul en el centro de la cancha.
- */
+/** Entidad personalizada del mod. */
 public class NinaFubolitaEntity extends HostileEntity implements GeoEntity {
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
@@ -170,6 +166,7 @@ public class NinaFubolitaEntity extends HostileEntity implements GeoEntity {
         super.onDeath(damageSource);
         if (this.getWorld() instanceof ServerWorld serverWorld) {
             this.dropStack(serverWorld, new ItemStack(ModItem.ABYSS_SCROLL, 1));
+            this.dropStack(serverWorld, new ItemStack(ModItem.SIXTOTEM, 1));
             DungeonProgressionState.recordMiniBossDefeated(serverWorld, "entity_nina_fubolita");
 
             ServerWorld overworld = serverWorld.getServer() != null ? serverWorld.getServer().getOverworld() : serverWorld;

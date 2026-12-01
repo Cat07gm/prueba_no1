@@ -20,10 +20,7 @@ import pruebano1.modid.ModSounds;
 
 import java.util.List;
 
-/**
- * Megáfono portátil del casino con máximo 3 usos: lanza un bocinazo en el área
- * acompañado de un anuncio comunitario para Los MoMos.
- */
+/** Objeto personalizado del mod. */
 public class MegafonoItem extends Item {
 
     private static final String[] ANNOUNCEMENTS = {

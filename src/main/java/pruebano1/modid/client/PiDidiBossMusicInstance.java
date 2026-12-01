@@ -7,12 +7,7 @@ import net.minecraft.sound.SoundCategory;
 import pruebano1.modid.ModSounds;
 import pruebano1.modid.entity.PiDidiEntity;
 
-/**
- * Soundtrack de fondo para la batalla contra el mini-jefe Pi Didi.
- * - Se reproduce en estéreo como música de fondo (AttenuationType.NONE) mientras Pi Didi esté en combate.
- * - Se repite en bucle si la pelea dura más que la canción.
- * - Se detiene automáticamente en cuanto Pi Didi muere, deja de estar en combate o el jugador se aleja.
- */
+/** Módulo principal e implementación del sistema. */
 public class PiDidiBossMusicInstance extends MovingSoundInstance {
 
     private final PiDidiEntity boss;
@@ -42,7 +37,7 @@ public class PiDidiBossMusicInstance extends MovingSoundInstance {
             return;
         }
 
-        // Silenciar la música ambiental normal de Minecraft mientras suene el tema de Pi Didi
+        // Gestión de audio
         client.getMusicTracker().stop();
     }
 

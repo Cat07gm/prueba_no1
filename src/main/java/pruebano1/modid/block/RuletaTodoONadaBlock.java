@@ -25,10 +25,7 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModBlockEntities;
 
-/**
- * Mesa interactiva de "Ruleta de Todo o Nada" en el Casino Draftea.
- * Al hacer clic derecho abre la pantalla de Doble o Nada individual o Bote PvP entre MoMos.
- */
+/** Bloque o entidad de bloque personalizada. */
 public class RuletaTodoONadaBlock extends HorizontalFacingBlock implements BlockEntityProvider {
 
     public static final MapCodec<RuletaTodoONadaBlock> CODEC = createCodec(RuletaTodoONadaBlock::new);

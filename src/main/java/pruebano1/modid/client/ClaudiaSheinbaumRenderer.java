@@ -15,9 +15,7 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.object.Color;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/**
- * Renderizador GeckoLib de Claudia Sheinbaum y su clon Anti con glitch.
- */
+/** Componente de renderizado en cliente. */
 public class ClaudiaSheinbaumRenderer extends GeoEntityRenderer<ClaudiaSheinbaumEntity> {
 
     private static final Identifier NORMAL_TEXTURE = Identifier.of(Prueba_no1.MOD_ID, "textures/entity/claudia_sheinbaum.png");

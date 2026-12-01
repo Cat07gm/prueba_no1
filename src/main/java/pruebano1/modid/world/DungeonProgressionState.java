@@ -29,11 +29,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Estado persistente global del mundo que registra qué dungeons han sido conquistadas,
- * qué etapas fueron desbloqueadas por misión de NPC, qué subjefes cayeron y qué entradas
- * específicas de la Enciclopedia han sido analizadas con la Lupa.
- */
+/** Gestión de estado y lógica del sistema. */
 public class DungeonProgressionState extends PersistentState {
 
     private static final String STATE_KEY = Prueba_no1.MOD_ID + "_dungeon_progression";
@@ -78,7 +74,13 @@ public class DungeonProgressionState extends PersistentState {
             "entity_chapito",
             "entity_maduro",
             "entity_pi_didi_prisionero",
-            "entity_anti_lon_terry"
+            "entity_anti_lon_terry",
+            "entity_roque",
+            "entity_churrumais",
+            "entity_ziox",
+            "entity_charlie_kirk_ally",
+            "entity_amlo_ally",
+            "entity_hipler"
     );
 
     public static final List<String> ALL_DISCOVERABLE_ENTRY_IDS = List.of(
@@ -132,6 +134,7 @@ public class DungeonProgressionState extends PersistentState {
             "nazitotem",
             "isratotem",
             "cuacktotem",
+            "sixtotem",
             "lontotem",
             "jefri_mailbox",
             "white_house_mailbox",
@@ -297,10 +300,105 @@ public class DungeonProgressionState extends PersistentState {
             "moto_de_roque",
             "sixseven",
             "token_pirata",
-            "titulo_top1_reynosa"
+            "titulo_top1_reynosa",
+            "mercancia",
+            "marijuana_infused_food",
+            "disco_de_platino",
+            "entity_hipler",
+            "mazi_military_bases",
+            "teclatotem",
+            "baliza_terry",
+            "brecha_glitch",
+            "altar_ecos_anti",
+            "expediente_cifrado_mazi",
+            "credencial_diplomatica",
+            "kit_tuneo_moto",
+            "palm_log",
+            "palm_planks",
+            "palm_leaves",
+            "palm_sapling",
+            "coconut_block",
+            "mango_leaves",
+            "mango_sapling",
+            "banana_leaves",
+            "banana_sapling",
+            "aguacate_leaves",
+            "aguacate_sapling",
+            "agua_de_coco",
+            "aguacate",
+            "limon",
+            "hotdog_vikingo",
+            "papas_fritas",
+            "rebanada_pizza",
+            "galleta_rellena",
+            "dona_glaseada",
+            "sopa_maruchan",
+            "cafe_andatti",
+            "refresco_lata",
+            "brocheta_asada",
+            "taco_carne_asada",
+            "manzana_esmeralda",
+            "botiquin_tactico",
+            "capsula_retorno",
+            "gancho_impulso",
+            "radar_estructuras",
+            "caja_misteriosa_draftea",
+            "entity_cajero_oxxo",
+            "entity_israelita",
+            "entity_netanyahu",
+            "entity_mazi_pillager",
+            "entity_mazi_vindicator",
+            "entity_armando_shadow",
+            "oxxo_store",
+            "taqueria_urbana"
     );
 
     public static final Set<String> ALL_DISCOVERABLE_ENTRY_SET = Set.copyOf(ALL_DISCOVERABLE_ENTRY_IDS);
+
+    public static final List<String> EXPLORATION_ENTRY_IDS = List.of(
+            "palm_log",
+            "palm_planks",
+            "palm_leaves",
+            "palm_sapling",
+            "coconut_block",
+            "mango_leaves",
+            "mango_sapling",
+            "banana_leaves",
+            "banana_sapling",
+            "aguacate_leaves",
+            "aguacate_sapling",
+            "agua_de_coco",
+            "aguacate",
+            "limon",
+            "hotdog_vikingo",
+            "papas_fritas",
+            "rebanada_pizza",
+            "galleta_rellena",
+            "dona_glaseada",
+            "sopa_maruchan",
+            "cafe_andatti",
+            "refresco_lata",
+            "brocheta_asada",
+            "taco_carne_asada",
+            "manzana_esmeralda",
+            "botiquin_tactico",
+            "capsula_retorno",
+            "gancho_impulso",
+            "radar_estructuras",
+            "caja_misteriosa_draftea",
+            "entity_cajero_oxxo",
+            "entity_israelita",
+            "entity_netanyahu",
+            "entity_mazi_pillager",
+            "entity_mazi_vindicator",
+            "entity_hipler",
+            "entity_armando_shadow",
+            "oxxo_store",
+            "taqueria_urbana",
+            "mazi_military_bases"
+    );
+
+    public static final Set<String> EXPLORATION_ENTRY_SET = Set.copyOf(EXPLORATION_ENTRY_IDS);
 
     public enum DungeonStage {
         ISLA_PENSTEIN("isla_penstein", "Isla Penstein", "Jefri Penstein"),
@@ -881,9 +979,49 @@ public class DungeonProgressionState extends PersistentState {
                     .append(Text.literal(" en tu Enciclopedia.").formatted(Formatting.GRAY));
             player.sendMessage(msg, false);
             player.playSoundToPlayer(SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundCategory.MASTER, 0.75F, 1.15F);
+
+            StoryProgressionState story = StoryProgressionState.get(server);
+            if (story != null && story.getCurrentStep() == StoryProgressionState.StoryStep.INVESTIGATE_WORLD_LUPA) {
+                int scans = story.incrementLupaInvestigatedCount(3);
+                if (scans >= 3) {
+                    story.advancePast(StoryProgressionState.StoryStep.INVESTIGATE_WORLD_LUPA);
+                    Text doneMsg = Text.literal("[Acto 1] ").formatted(Formatting.GOLD)
+                            .append(Text.literal("Calibración de Lupa completada (3/3). ").formatted(Formatting.GREEN))
+                            .append(Text.literal("Ahora asalten una Base Militar Mazi por el Expediente Cifrado Mazi y llévenselo a Guardia Tony.")
+                                    .formatted(Formatting.GRAY));
+                    for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
+                        sp.sendMessage(doneMsg, false);
+                        sp.playSoundToPlayer(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 0.85F, 1.1F);
+                    }
+                } else {
+                    Text stepMsg = Text.literal("[Acto 1 · Lupa " + scans + "/3] ").formatted(Formatting.AQUA)
+                            .append(Text.literal(player.getName().getString() + " registró " + displayName + ".").formatted(Formatting.GRAY));
+                    for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
+                        sp.sendMessage(stepMsg, false);
+                    }
+                }
+                StoryProgressionState.broadcastToAll(server);
+            }
             return true;
         }
         return false;
+    }
+
+    public synchronized int countPersonalExplorationDiscovered(@Nullable UUID playerUuid) {
+        if (playerUuid == null) {
+            return 0;
+        }
+        Set<String> personal = this.playerDiscoveredEntries.get(playerUuid);
+        if (personal == null || personal.isEmpty()) {
+            return 0;
+        }
+        int count = 0;
+        for (String id : EXPLORATION_ENTRY_IDS) {
+            if (personal.contains(id)) {
+                count++;
+            }
+        }
+        return count;
     }
 
     public static void recordEntityDiscoveredForPlayer(@Nullable ServerPlayerEntity player, String entryId) {
@@ -893,6 +1031,26 @@ public class DungeonProgressionState extends PersistentState {
         DungeonProgressionState state = get(player.getServer());
         if (state != null && state.markEntityDiscoveredForPlayer(player.getUuid(), entryId)) {
             syncToPlayer(player);
+        }
+    }
+
+    public static void recordNpcDiscoveredForPlayer(@Nullable ServerPlayerEntity player, String entryId) {
+        if (player == null || player.getServer() == null || entryId == null || entryId.isEmpty()) {
+            return;
+        }
+        DungeonProgressionState state = get(player.getServer());
+        if (state != null && state.markEntryDiscoveredForPlayer(player.getUuid(), entryId)) {
+            syncToPlayer(player);
+        }
+    }
+
+    public static void recordNpcDiscoveredForTeam(@Nullable MinecraftServer server, String entryId) {
+        if (server == null || entryId == null || entryId.isEmpty()) {
+            return;
+        }
+        DungeonProgressionState state = get(server);
+        if (state != null && state.forceMarkEntryDiscovered(entryId)) {
+            broadcastToAll(server);
         }
     }
 
@@ -928,10 +1086,7 @@ public class DungeonProgressionState extends PersistentState {
         }
     }
 
-    /**
-     * Registra globalmente que el jefe principal de una dungeon ha sido derrotado y
-     * desbloquea automáticamente la siguiente etapa en la Enciclopedia para todos los jugadores.
-     */
+    /** Método auxiliar del módulo. */
     public static void recordBossDefeated(ServerWorld world, DungeonStage stage) {
         MinecraftServer server = world.getServer();
         if (server == null) {
@@ -959,10 +1114,7 @@ public class DungeonProgressionState extends PersistentState {
         }
     }
 
-    /**
-     * Comprueba si la dungeon anterior en el orden oficial ya fue superada por al menos un jugador.
-     * Si aún no ha sido derrotada, envía un aviso claro al jugador que acaba de entrar.
-     */
+    /** Procesa el evento o acción solicitada. */
     public static void checkAndWarnOnDungeonEntry(ServerPlayerEntity player, DungeonStage enteringStage) {
         DungeonStage previous = enteringStage.previous();
         if (previous == null) {

@@ -23,12 +23,7 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-/**
- * Animador cliente de estilo "Vanilla-Plus" para las posturas de agacharse, saltar,
- * comer y beber del jugador. Conserva los cuboides rígidos, proporciones y estética
- * de Minecraft, manteniendo sincronizados la segunda capa de skin, las armaduras,
- * las capas, las alas 3D de Scarty y los ítems en mano.
- */
+/** Módulo principal e implementación del sistema. */
 public final class PlayerPoseAnimator {
 
     private static final float SNEAK_BLEND_RATE = 0.58F;
@@ -81,9 +76,7 @@ public final class PlayerPoseAnimator {
     private PlayerPoseAnimator() {
     }
 
-    /**
-     * Actualiza los pesos suavizados por jugador antes de copiar el estado al modelo.
-     */
+    /** Ejecuta la actualización periódica. */
     public static void updateState(AbstractClientPlayerEntity player, PlayerEntityRenderState state, float tickDelta) {
         if (!(state instanceof PlayerPoseRenderStateAccess access) || player == null) {
             return;
@@ -242,7 +235,7 @@ public final class PlayerPoseAnimator {
         access.pruebaNo1$setConsumeTicks(tracker.consumeTicks);
         access.pruebaNo1$setConsumeProgress(tracker.consumeProgress);
 
-        // Rastreo progresivo sincronizado desde servidor para el crecimiento por golpe de los pinchos dorsales
+        // Lógica de combate y habilidades
         if (player.isSpectator() || !player.isAlive() || player.deathTime > 0 || DownedStateManager.isDowned(player)) {
             tracker.combatBlend = 0.0F;
         } else {
@@ -258,10 +251,7 @@ public final class PlayerPoseAnimator {
         access.pruebaNo1$setCombatBlend(tracker.combatBlend);
     }
 
-    /**
-     * Suaviza la bajada vertical del modelo al agacharse para que el cambio entre
-     * estar de pie y agachado no dé un salto brusco en un solo frame.
-     */
+    /** Procesa el evento o acción solicitada. */
     public static Vec3d adjustSneakPositionOffset(PlayerEntityRenderState state, Vec3d vanillaOffset) {
         if (!(state instanceof PlayerPoseRenderStateAccess access)) {
             return vanillaOffset;
@@ -276,9 +266,7 @@ public final class PlayerPoseAnimator {
         return vanillaOffset;
     }
 
-    /**
-     * Aplica las posturas estilizadas sobre el modelo bípedo del jugador.
-     */
+    /** Procesa el evento o acción solicitada. */
     public static void applyPoses(BipedEntityModel<?> model, PlayerEntityRenderState state) {
         if (!(state instanceof PlayerPoseRenderStateAccess access)) {
             return;
@@ -300,7 +288,7 @@ public final class PlayerPoseAnimator {
             return;
         }
 
-        // Revertir el ajuste booleano de agachado vanilla para aplicar la transición suavizada.
+        // Sección auxiliar
         if (state.isInSneakingPose) {
             model.body.pitch -= 0.5F;
             model.rightArm.pitch -= 0.4F;
@@ -400,7 +388,7 @@ public final class PlayerPoseAnimator {
             float stillJumpFactor = 1.0F - moveFactor;
             float airFlutter = MathHelper.sin(state.age * 0.42F) * 0.035F * descent;
 
-            // Conservamos el ritmo vanilla al correr y saltar, aplicando solo una inclinación sutil del torso.
+            // Sección auxiliar
             float airBodyPitch = (-0.03F * ascent + 0.06F * descent) + 0.05F * moveFactor;
             float airLiftY = -0.35F * ascent + 0.20F * descent;
 
@@ -424,7 +412,6 @@ public final class PlayerPoseAnimator {
             model.leftLeg.pitch += j * (-leadSign * stillLegStagger);
             model.rightLeg.pitch += j * (leadSign * stillLegStagger);
 
-            // Al saltar los brazos se abren suavemente hacia los lados (roll) sin levantarse al frente.
             float armSideRoll = 0.24F * ascent + 0.29F * midAir + 0.34F * descent + airFlutter;
             float subtleArmDragPitch = (0.06F * ascent - 0.04F * descent) * stillJumpFactor;
 
@@ -515,10 +502,7 @@ public final class PlayerPoseAnimator {
         }
     }
 
-    /**
-     * Ajusta en tercera persona la orientación del alimento o botella en la mano del jugador
-     * para acercarlo a la boca e inclinar la botella progresivamente al beber.
-     */
+    /** Procesa el evento o acción solicitada. */
     public static void applyThirdPersonHeldConsumeTransform(
             PlayerEntityRenderState state,
             Arm arm,
@@ -560,10 +544,7 @@ public final class PlayerPoseAnimator {
         }
     }
 
-    /**
-     * Aplica en primera persona animaciones diferenciadas para comer y beber
-     * con estilo Vanilla-Plus.
-     */
+    /** Procesa el evento o acción solicitada. */
     public static boolean applyFirstPersonConsumeTransform(
             MatrixStack matrices,
             float tickDelta,
@@ -617,7 +598,7 @@ public final class PlayerPoseAnimator {
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(raise * 8.0F));
         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(armSign * raise * 28.0F));
 
-        // Pivotamos alrededor del agarre de la mano para inclinar la botella suavemente hacia los labios.
+        // Sección auxiliar
         matrices.translate(armSign * 0.56F, -0.52F, -0.72F);
         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(armSign * (pourCurve * 26.0F + actionEnv * gulpWave * 5.5F)));
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-(pourCurve * 12.0F + actionEnv * gulpWave * 2.5F)));

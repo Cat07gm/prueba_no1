@@ -16,24 +16,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/**
- * Modelos 3D únicos estilo Vanilla+ para las etapas IV–VI:
- * - SALARIO_IMPERIAL (Etapa IV): Emperador Águila Mesoamericano — corona escalonada, penacho
- *   abanicado de 5 plumas de Quetzal, orejeras circulares aztecas, emblemas solares de jade
- *   luminoso al frente y espalda y hombreras limpias sin aros en muñecas.
- * - ANORITA (Etapa V): Armadura base 100% vanilla imponente con 8 tentáculos grandes articulados
- *   de pulpo en partes estratégicas (2 antenas curvas en casco, 2 largos en brazos, 2 extra-largos
- *   en espalda de pechera y 2 en botas) que descansan encorvados en espiral y se alinean en
- *   ondas natatorias suaves detrás del jugador al nadar.
- * - ASTRALITA_CROMICA (Etapa VI): Armadura Vanilla+ con cuernos curvos estáticos en cabeza,
- *   aurora craneal flotante con vaivén vertical lento, sigilo pectoral luminoso "MoMo", llamas
- *   curvas apuntando hacia arriba alrededor de cada hombro y 4 llamas curvas en la espalda
- *   (2 grandes superiores en arco y 2 pequeñas debajo), con brazos, grebas y botas limpios.
- *
- * Salario Imperial conserva sus 17 islas UV en y=32..58; Astralita Crómica usa islas UV
- * simplificadas de 3 zonas cromáticas en ambas hojas (humanoid y humanoid_leggings);
- * Anorita usa textura vanilla y=0..31 más las islas UV de tentáculos en y=34..40.
- */
+/** Componente de renderizado en cliente. */
 public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEntityModel<S> {
 
     public enum Tier {
@@ -42,7 +25,7 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
         ASTRALITA_CROMICA
     }
 
-    // Curvas en reposo (+Y local): los ángulos positivos de roll multiplicados por -sign abren hacia afuera
+    // Sección auxiliar
     private static final float[] HEAD_TENT_PITCH = {0.10F, 0.04F, -0.04F, -0.06F, -0.04F};
     private static final float[] HEAD_TENT_ROLL  = {2.48F, 0.54F, -0.50F, -0.88F, -0.92F};
 
@@ -55,7 +38,6 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
     private static final float[] BOOT_TENT_PITCH = {0.62F, 0.72F, 0.80F, 0.82F, 0.78F, 0.72F};
     private static final float[] BOOT_TENT_ROLL  = {0.20F, -0.28F, -0.40F, -0.46F, -0.44F, -0.38F};
 
-    // Pesos de respiración para las 14 flamas de hombro (arriba, adelante, atrás y costados) de Astralita Crómica
     private static final float[] ASTRALITA_SHOULDER_PULSE_SCALES = {
             0.95F, 0.95F, // ast_sh_flame r/l
             1.05F, 1.05F, // ast_sh_front_0 r/l
@@ -66,7 +48,7 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
             1.12F, 1.12F  // ast_sh_side_1 r/l
     };
 
-    // Cinemática de los 2 pinchos grandes dorsales de Astralita: chicos pero visibles por defecto -> largos al frente por cada golpe
+    // Lógica de combate y habilidades
     private static final float[] AST_BACK_IDLE_PITCH   = {-0.38F, -0.18F,  0.02F,  0.12F,  0.10F};
     private static final float[] AST_BACK_IDLE_YAW     = { 0.00F,  0.00F,  0.00F,  0.00F,  0.00F};
     private static final float[] AST_BACK_IDLE_ROLL    = { 0.96F, -0.26F, -0.22F, -0.16F, -0.12F};
@@ -85,14 +67,14 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
     @Nullable
     private final ModelPart[][] anoritaBootTentacles;
 
-    // Buffers reutilizables sin asignaciones por cuadro para alinear raíces de tentáculos al nadar
+    // Sección auxiliar
     private final Quaternionf tmpParentQ = new Quaternionf();
     private final Quaternionf tmpIdleQ = new Quaternionf();
     private final Quaternionf tmpSwimRootQ = new Quaternionf();
     private final Quaternionf tmpWorkQ = new Quaternionf();
     private final Vector3f tmpEuler = new Vector3f();
 
-    // Partes en caché sin asignaciones por cuadro para la animación de Astralita Crómica
+    // Persistencia y estado
     @Nullable
     private final ModelPart astralitaHaloRing;
     private final float astralitaHaloBaseY;
@@ -207,12 +189,7 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
         return new Tier3DArmorModel<>(getTexturedModelData(tier, 0.5F, true, baby).createModel(), tier, true);
     }
 
-    /**
-     * Anima las partes extras por nivel sin asignaciones por cuadro:
-     * - ANORITA: 8 tentáculos curvos de pulpo con compensación exacta al nadar.
-     * - ASTRALITA_CROMICA: vaivén vertical lento de la aurora flotante y pulsación sutil de
-     *   tamaño en las llamas curvas (cuernos de cabeza 100% estáticos).
-     */
+    /** Método auxiliar del módulo. */
     public void animateExtraParts(S state) {
         animateExtraParts(state, null);
     }
@@ -245,7 +222,7 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
                 }
                 float c = MathHelper.clamp(rawCombat, 0.0F, 1.0F);
 
-                // 2 pinchos grandes en espalda: pequeños pero visibles por defecto -> crecen progresivamente hasta pasar al lado del rostro
+                // Sección auxiliar
                 for (int i = 0; i < 2; i++) {
                     float sign = (i == 0) ? -1.0F : 1.0F;
                     ModelPart[] chain = this.astralitaBigBackChains[i];
@@ -268,7 +245,6 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
                     }
                 }
 
-                // 2 pinchos chicos debajo de los grandes: pequeños pero visibles por defecto -> desplegados gradualmente
                 for (int i = 0; i < 2; i++) {
                     ModelPart part = this.astralitaLowBackFlames[i];
                     float sign = (i == 0) ? -1.0F : 1.0F;
@@ -308,14 +284,13 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
             return;
         }
 
-        // Usar leaningPitch continuo evita el salto instantáneo 0->1 antes de que el cuerpo se incline
+        // Sección auxiliar
         float swim = MathHelper.clamp(state.usingRiptide ? 1.0F : state.leaningPitch, 0.0F, 1.0F);
         boolean wet = state.touchingWater || swim > 0.02F;
         float idleFreq = wet ? 0.065F : 0.038F;
         float swimFreq = 0.175F;
         float moveDrag = MathHelper.clamp(state.limbAmplitudeMultiplier, 0.0F, 0.85F) * (1.0F - swim);
 
-        // 1. Casco: 2 antenas/tentáculos curvos superiores en signo de interrogación en reposo
         if (slot == null || slot == EquipmentSlot.HEAD) {
             for (int i = 0; i < 2; i++) {
                 float sign = i == 0 ? -1.0F : 1.0F;
@@ -344,7 +319,7 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
             }
         }
 
-        // 2. Brazos + 3. Espalda (pechera): 4 tentáculos largos alineados contra el sentido de nado
+        // Sección auxiliar
         if (slot == null || slot == EquipmentSlot.CHEST) {
             ModelPart[] arms = {this.rightArm, this.leftArm};
             for (int i = 0; i < 2; i++) {
@@ -405,7 +380,7 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
             }
         }
 
-        // 4. Botas (piernas): 2 tentáculos en pantorrillas que se estiran atrás al nadar
+        // Sección auxiliar
         if (slot == null || slot == EquipmentSlot.FEET) {
             ModelPart[] legs = {this.rightLeg, this.leftLeg};
             for (int i = 0; i < 2; i++) {
@@ -468,7 +443,7 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
         ModelData modelData = ArmorEntityModel.getModelData(new Dilation(dilation));
         ModelPartData root = modelData.getRoot();
 
-        // Pecheras externas más ceñidas al cuerpo y brazos para evitar la silueta cuadrada/gorda
+        // Sección auxiliar
         if (!inner) {
             root.addChild("body",
                     ModelPartBuilder.create().uv(16, 16).cuboid(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F,
@@ -514,9 +489,7 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
         return TexturedModelData.of(modelData, 64, 64);
     }
 
-    // =========================================================================
-    // ETAPA IV — SALARIO IMPERIAL (Emperador Águila: Corona, Plumas, Sol de Jade)
-    // =========================================================================
+    // Sección auxiliar
     private static void buildSalarioOuter(ModelPartData root) {
         ModelPartData head = root.getChild("head");
 
@@ -624,25 +597,22 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
         }
     }
 
-    // =========================================================================
-    // ETAPA V — ANORITA (Base Vanilla Pura + 8 Tentáculos Largos Articulados de Pulpo)
-    // =========================================================================
+    // Sección auxiliar
     private static void buildAnoritaOuter(ModelPartData root) {
-        // 1. Casco: 2 antenas/tentáculos grandes S-curvos (5 segmentos en +Y rotados en arco)
         ModelPartData head = root.getChild("head");
         addAnoritaHeadTentacle(head, "ano_tent_head_r", -1.0F);
         addAnoritaHeadTentacle(head, "ano_tent_head_l",  1.0F);
 
-        // 2. Pechera (brazos): 2 tentáculos grandes encorvados en bíceps exteriores
+        // Pechera (brazos): 2 tentáculos grandes encorvados en bíceps exteriores
         addAnoritaArmTentacle(root.getChild("right_arm"), "ano_tent_arm_r", -1.0F);
         addAnoritaArmTentacle(root.getChild("left_arm"),  "ano_tent_arm_l",  1.0F);
 
-        // 3. Pechera (espalda): 2 tentáculos dorsales extra-largos (7 segmentos)
+        // Pechera (espalda): 2 tentáculos dorsales extra-largos (7 segmentos)
         ModelPartData body = root.getChild("body");
         addAnoritaBackTentacle(body, "ano_tent_back_r", -1.0F, -2.15F, 3.40F, 1.92F);
         addAnoritaBackTentacle(body, "ano_tent_back_l",  1.0F,  2.15F, 2.90F, 1.92F);
 
-        // 4. Botas: 2 tentáculos curvos tras pantorrillas (6 segmentos)
+        // Botas: 2 tentáculos curvos tras pantorrillas (6 segmentos)
         addAnoritaBootTentacle(root.getChild("right_leg"), "ano_tent_boot_r", -1.0F);
         addAnoritaBootTentacle(root.getChild("left_leg"),  "ano_tent_boot_l",  1.0F);
     }
@@ -651,9 +621,6 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
         // Grebas: silueta 100% vanilla sin partes 3D extra
     }
 
-    // =========================================================================
-    // ETAPA VI — ASTRALITA CRÓMICA (Cuernos + Aurora Flotante + MoMo + Llamas Curvas)
-    // =========================================================================
     private static void buildAstralitaOuter(ModelPartData root) {
         ModelPartData head = root.getChild("head");
 
@@ -671,7 +638,7 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
         addAstralitaStaticHeadHorn(head, "ast_head_horn_r", -1.0F);
         addAstralitaStaticHeadHorn(head, "ast_head_horn_l",  1.0F);
 
-        // Aurora cósmica flotante directa y nivelada sobre cabeza (octágono regular horizontal con vaivén vertical)
+        // Sección auxiliar
         ModelPartData haloRing = head.addChild("ast_halo_ring",
                 ModelPartBuilder.create(),
                 ModelTransform.of(0.0F, -12.05F, 0.0F, -MathHelper.HALF_PI, 0.0F, 0.0F));
@@ -713,7 +680,7 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
             }
         }
 
-        // Pecho: sigilo rúnico luminoso al ras con las letras "MoMo" (dentro del peto vanilla) y estrella dorsal
+        // Sección auxiliar
         ModelPartData body = root.getChild("body");
         ModelPartData momo = body.addChild("ast_momo_sigil",
                 ModelPartBuilder.create(),
@@ -744,13 +711,12 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
                         new Dilation(-0.12F, -0.12F, -0.38F)),
                 ModelTransform.of(0.0F, 5.85F, 2.38F, -0.04F, 0.0F, 0.785F));
 
-        // Espalda: 2 pinchos grandes (chicos en reposo, largos hacia el frente al pelear) y 2 chicos debajo
         addAstralitaBigBackFlame(body, "ast_back_flame_big_r", -1.0F);
         addAstralitaBigBackFlame(body, "ast_back_flame_big_l",  1.0F);
         addAstralitaLowerBackFlame(body, "ast_back_flame_low_r", -1.0F);
         addAstralitaLowerBackFlame(body, "ast_back_flame_low_l",  1.0F);
 
-        // Hombros (brazos limpios): hombreras estilizadas, llama principal + 4 flamas pequeñas arriba (adelante/atrás)
+        // Sección auxiliar
         for (float sign : new float[]{-1.0F, 1.0F}) {
             ModelPartData arm = root.getChild(sign < 0 ? "right_arm" : "left_arm");
             String tag = sign < 0 ? "r" : "l";
@@ -769,7 +735,6 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
     }
 
     private static void buildAstralitaInner(ModelPartData root) {
-        // Grebas: silueta vanilla limpia (sin picos ni llamas laterales en piernas)
     }
 
     private static void addAstralitaStaticHeadHorn(ModelPartData head, String name, float sign) {
@@ -884,9 +849,6 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
                 ModelTransform.of(0.0F, -2.05F, 0.0F, 0.04F, 0.0F, sign * -0.54F));
     }
 
-    // =========================================================================
-    // CONSTRUCTORES REUTILIZABLES DE PARTES ARTICULADAS
-    // =========================================================================
     private static void addImperialSweptHorn(ModelPartData head, String name, float sign) {
         ModelPartData base = head.addChild(name + "_base",
                 ModelPartBuilder.create()
@@ -903,7 +865,7 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
                 ModelTransform.of(0.0F, -3.10F, 0.0F, 0.28F, 0.0F, sign * -0.66F));
     }
 
-    /** Antena tentacular grande S-curva en 5 segmentos sobre +Y sobre el casco de Anorita. */
+    /** Método auxiliar del módulo. */
     private static void addAnoritaHeadTentacle(ModelPartData head, String name, float sign) {
         ModelPartData seg0 = head.addChild(name,
                 ModelPartBuilder.create().uv(10, 34).cuboid(-1.0F, 0.0F, -1.0F, 2, 3, 2,
@@ -939,10 +901,7 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
         buildLongTaperedTentacle(leg, name, sign * 2.10F, 5.60F, 2.15F, sign, BOOT_TENT_PITCH, BOOT_TENT_ROLL, false, 0.00F, 0.90F);
     }
 
-    /**
-     * Construye un tentáculo largo y robusto de pulpo en 6 segmentos (brazos/botas) o 7 segmentos
-     * (espalda) sobre +Y local, con pivotes superpuestos para curvarse sin grietas ni huecos.
-     */
+    /** Inicializa o genera los componentes del módulo. */
     private static void buildLongTaperedTentacle(
             ModelPartData parent,
             String name,

@@ -14,10 +14,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 
-/**
- * Avisos de papel/metal ("ZONA CLAUSURADA / PELIGRO") pegados en troncos del bosque
- * o tirados en el suelo alrededor de La Cisterna.
- */
+/** Bloque o entidad de bloque personalizada. */
 public class ForestNoticeBlock extends HorizontalFacingBlock {
 
     public static final MapCodec<ForestNoticeBlock> CODEC = RecordCodecBuilder.mapCodec(instance ->

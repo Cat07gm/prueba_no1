@@ -11,9 +11,7 @@ import pruebano1.modid.entity.PibbleEntity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/**
- * Renderizador 3D GeckoLib para Pibble (escala pequeña tipo hada ~0.65 bloques).
- */
+/** Componente de renderizado en cliente. */
 public class PibbleRenderer extends GeoEntityRenderer<PibbleEntity> {
 
     private static final double MAX_RENDER_DIST_SQ = 42.0D * 42.0D;

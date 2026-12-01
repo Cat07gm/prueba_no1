@@ -19,12 +19,7 @@ import pruebano1.modid.world.DownedStateManager;
 
 import java.util.List;
 
-/**
- * Utilidad compartida para:
- * 1. Filtrar jugadores válidos en combate (ignorando jugadores caídos esperando reanimación).
- * 2. Escalar dinámicamente vida máxima, daño, defensa y recompensas de jefes/subjefes según cuántos MoMos
- *    haya en el área de pelea (+32% vida, +10% daño y +1 armadura hasta +4 por cada MoMo adicional al primero).
- */
+/** Gestión de estado y lógica del sistema. */
 public final class BossScalingHelper {
 
     private static final Identifier HEALTH_SCALE_ID = Identifier.of(Prueba_no1.MOD_ID, "momos_health_scale");
@@ -38,10 +33,7 @@ public final class BossScalingHelper {
     private BossScalingHelper() {
     }
 
-    /**
-     * Jugador apto para ser fijado como objetivo directo de jefes/mobs:
-     * vivo, no espectador, no creativo y no caído en estado de arrastre.
-     */
+    /** Evalúa o resuelve información del estado actual. */
     public static boolean isValidCombatPlayer(@Nullable LivingEntity entity) {
         return entity instanceof PlayerEntity player
                 && player.isAlive()
@@ -73,10 +65,7 @@ public final class BossScalingHelper {
         return best;
     }
 
-    /**
-     * Cuenta participantes dentro de la arena (incluyendo recién caídos que aún están luchando por revivir
-     * para evitar saltos bruscos de vida del jefe durante un rescate).
-     */
+    /** Método auxiliar del módulo. */
     public static List<ServerPlayerEntity> collectArenaPlayers(ServerWorld world, Entity boss, double range) {
         double maxDistSq = range * range;
         return world.getPlayers(p ->
@@ -87,10 +76,7 @@ public final class BossScalingHelper {
         );
     }
 
-    /**
-     * Ajusta la vida máxima y daño base del jefe en función del número de jugadores activos en su arena.
-     * Devuelve el número de jugadores adicionales (0 si hay 1 solo jugador, 1 si son 2, etc.).
-     */
+    /** Ejecuta la actualización periódica. */
     public static int updateBossScaling(ServerWorld world, HostileEntity boss, double arenaRadius) {
         int participants = Math.max(1, collectArenaPlayers(world, boss, arenaRadius).size());
         int extraPlayers = participants - 1;
@@ -160,10 +146,7 @@ public final class BossScalingHelper {
         return 1.0F + DAMAGE_BONUS_PER_EXTRA_PLAYER * Math.max(0, extraPlayers);
     }
 
-    /**
-     * Multiplicador total de daño para ataques especiales codificados manualmente:
-     * incluye el escalado por jugadores conectados en arena y el bono de Fuerza si el jefe recibió un buff (ej. efecto "Je je").
-     */
+    /** Método auxiliar del módulo. */
     public static float totalSpecialDamageMultiplier(LivingEntity boss, int extraPlayers) {
         float base = damageMultiplierForExtraPlayers(extraPlayers);
         if (boss != null && boss.hasStatusEffect(StatusEffects.STRENGTH)) {

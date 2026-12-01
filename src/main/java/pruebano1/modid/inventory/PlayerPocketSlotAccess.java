@@ -2,10 +2,7 @@ package pruebano1.modid.inventory;
 
 import net.minecraft.item.ItemStack;
 
-/**
- * Acceso interno en {@link net.minecraft.entity.player.PlayerEntity} para leer,
- * modificar y persistir la ranura adicional de bolsillo (encima del escudo).
- */
+/** Módulo principal e implementación del sistema. */
 public interface PlayerPocketSlotAccess {
 
     PocketSlotInventory pruebaNo1$getPocketInventory();

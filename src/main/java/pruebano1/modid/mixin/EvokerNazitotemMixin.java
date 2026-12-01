@@ -9,9 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import pruebano1.modid.ModItem;
 
-/**
- * Garantiza que cualquier Mazi Inmortal (Evoker) suelte Nazitotem en lugar de Tótem de la inmortalidad.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(Entity.class)
 public abstract class EvokerNazitotemMixin {
 

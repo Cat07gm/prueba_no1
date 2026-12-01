@@ -14,10 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Menú compacto en el lateral derecho al interactuar con Valii Uwu.
- * Mantiene el centro de la pantalla libre y sin desenfoque para verla flotando en el mundo.
- */
+/** Interfaz gráfica y superposición en cliente. */
 public class ValiiUwuInteractionScreen extends Screen {
 
     private record MenuButtonSpec(Text label, int action) {
@@ -50,7 +47,7 @@ public class ValiiUwuInteractionScreen extends Screen {
 
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-        // Sin desenfoque ni velo oscuro para ver claramente a Valii Uwu flotando.
+        // Sección auxiliar
     }
 
     @Override
@@ -82,6 +79,14 @@ public class ValiiUwuInteractionScreen extends Screen {
                 Text.literal("Volver al Lobby").formatted(Formatting.LIGHT_PURPLE),
                 ValiiUwuActionPayload.ACTION_RETURN_LOBBY
         ));
+
+        int lv = Math.max(1, this.data.allyLevel());
+        if (lv < 5) {
+            actionButtons.add(new MenuButtonSpec(
+                    Text.literal("Subir Nivel (" + (4 * lv) + " Coins)").formatted(Formatting.GREEN),
+                    ValiiUwuActionPayload.ACTION_UPGRADE_LEVEL
+            ));
+        }
 
         int buttonCount = actionButtons.size() + 1;
         int headerH = 34;
@@ -124,7 +129,7 @@ public class ValiiUwuInteractionScreen extends Screen {
 
         context.drawCenteredTextWithShadow(
                 this.textRenderer,
-                Text.literal("Valii Uwu").formatted(Formatting.WHITE),
+                Text.literal("Valii Uwu · Nv." + Math.max(1, this.data.allyLevel()) + "/5").formatted(Formatting.WHITE),
                 x0 + PANEL_WIDTH / 2,
                 y0 + 7,
                 0xFFFFE6F0
@@ -148,15 +153,23 @@ public class ValiiUwuInteractionScreen extends Screen {
     }
 
     private String resolveStatusText() {
+        String rescueTag;
+        if (this.data.allyLevel() < 2) {
+            rescueTag = "Resc:Nv2";
+        } else if (this.data.rescueCooldownSeconds() > 0L) {
+            rescueTag = ((this.data.rescueCooldownSeconds() + 59L) / 60L) + "m";
+        } else {
+            rescueTag = "Rescate✔";
+        }
         if (this.data.followingViewer()) {
-            return "Siguiéndote";
+            return "Siguiendo · " + rescueTag;
         }
         if (this.data.mode() == ValiiUwuEntity.MODE_FOLLOW && !this.data.followedPlayerName().isEmpty()) {
-            return "Siguiendo a " + this.data.followedPlayerName();
+            return this.data.followedPlayerName() + " · " + rescueTag;
         }
         if (this.data.mode() == ValiiUwuEntity.MODE_WANDER) {
-            return "Paseando";
+            return "Paseando · " + rescueTag;
         }
-        return "Esperando";
+        return "Esperando · " + rescueTag;
     }
 }

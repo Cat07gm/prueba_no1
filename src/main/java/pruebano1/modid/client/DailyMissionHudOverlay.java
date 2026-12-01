@@ -14,11 +14,7 @@ import pruebano1.modid.client.encyclopedia.EncyclopediaTheme;
 
 import java.util.List;
 
-/**
- * Aviso emergente en la esquina superior derecha de la pantalla cuando el jugador completa
- * su misión diaria en tiempo real, indicándole reclamar su recompensa en la Máscara de Lon Terry
- * ubicada afuera de la Torre ADN del Lobby.
- */
+/** Interfaz gráfica y superposición en cliente. */
 public final class DailyMissionHudOverlay {
 
     private static final int TOTAL_TICKS = 150;
@@ -27,12 +23,17 @@ public final class DailyMissionHudOverlay {
 
     private static int ticksRemaining = 0;
     private static ItemStack maskIcon = null;
+    private static final Text CACHED_TITLE = Text.translatable("hud.prueba_no1.daily_mission.toast_title");
+    private static final Text CACHED_SUBTITLE = Text.translatable("hud.prueba_no1.daily_mission.toast_sub");
+    private static int cachedSubTextWidth = -1;
+    private static List<OrderedText> cachedWrappedSub = List.of();
 
     private DailyMissionHudOverlay() {
     }
 
     public static void triggerToast() {
         ticksRemaining = TOTAL_TICKS;
+        cachedSubTextWidth = -1;
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc != null && mc.player != null) {
             mc.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F));
@@ -41,6 +42,7 @@ public final class DailyMissionHudOverlay {
 
     public static void reset() {
         ticksRemaining = 0;
+        cachedSubTextWidth = -1;
     }
 
     public static void tick() {
@@ -64,11 +66,14 @@ public final class DailyMissionHudOverlay {
         TextRenderer tr = mc.textRenderer;
         int screenW = context.getScaledWindowWidth();
         int boxW = Math.min(238, Math.max(180, screenW - 20));
-        Text title = Text.translatable("hud.prueba_no1.daily_mission.toast_title");
-        Text subtitle = Text.translatable("hud.prueba_no1.daily_mission.toast_sub");
+        Text title = CACHED_TITLE;
 
-        int textW = boxW - 44;
-        List<OrderedText> wrappedSub = tr.wrapLines(subtitle, Math.max(80, textW));
+        int textW = Math.max(80, boxW - 44);
+        if (cachedSubTextWidth != textW || cachedWrappedSub.isEmpty()) {
+            cachedWrappedSub = tr.wrapLines(CACHED_SUBTITLE, textW);
+            cachedSubTextWidth = textW;
+        }
+        List<OrderedText> wrappedSub = cachedWrappedSub;
         int boxH = 26 + wrappedSub.size() * 10;
 
         float elapsed = (TOTAL_TICKS - ticksRemaining) + tickDelta;
@@ -87,14 +92,14 @@ public final class DailyMissionHudOverlay {
         int x = Math.round(MathHelper.lerp(progress, screenW + 10.0F, (float) finalX));
         int y = 10;
 
-        // Marco cálido oscuro estilo libro/pergamino con remaches dorados y borde esmeralda/dorado
+        // Renderizado e interfaz
         context.fill(x + 2, y + 2, x + boxW + 2, y + boxH + 2, 0x66000000);
         context.fill(x, y, x + boxW, y + boxH, EncyclopediaTheme.WOOD_OUTER_BORDER);
         context.fillGradient(x + 1, y + 1, x + boxW - 1, y + boxH - 1, 0xF2281910, 0xF2190F09);
         context.drawBorder(x + 1, y + 1, boxW - 2, boxH - 2, EncyclopediaTheme.GOLD_MAIN);
         context.fill(x + 3, y + 3, x + 5, y + boxH - 3, EncyclopediaTheme.EMERALD_MAIN);
 
-        // Ranura izquierda con la Máscara de Lon Terry
+        // Sección auxiliar
         int slotX = x + 10;
         int slotY = y + (boxH - 22) / 2;
         context.fill(slotX, slotY, slotX + 22, slotY + 22, 0xFF140D08);

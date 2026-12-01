@@ -8,10 +8,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import pruebano1.modid.Prueba_no1;
 
-/**
- * Cliente -> Servidor: el jugador usó la interfaz del DJ Controller.
- * action: PLAY (reproduce songIndex), STOP (silencio) o VOLUME (cambia volume 0-100).
- */
+/** Paquete de datos para sincronización de red. */
 public record CasinoMusicControlPayload(BlockPos controllerPos, int action, int songIndex, int volume)
         implements CustomPayload {
 

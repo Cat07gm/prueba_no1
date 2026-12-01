@@ -28,10 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Permite personalizar construcciones dentro de "La Cisterna" y guardar los cambios
- * con "/cisterna guardar", usando alturas relativas a baseY (incluyendo el fondo profundo).
- */
+/** Módulo principal e implementación del sistema. */
 public class CisternaCustomEdits {
 
     public static final int MIN_REL_Y = -132;

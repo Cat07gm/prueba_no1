@@ -9,14 +9,7 @@ import pruebano1.modid.Prueba_no1;
 
 import java.util.UUID;
 
-/**
- * Sincroniza hacia los clientes los estados visuales e interactivos de los ataques colosales
- * y la presencia colosal permanente en Fase 3 de Anti Lon Terry:
- * - mode 0: inactivo / limpiar
- * - mode 1: Rostro Colosal + dos Manos Laterales aplastando puntos aleatorios de la explanada
- * - mode 2: Mano Gigante sosteniendo a un jugador aleatorio en el aire durante 8 segundos (escape con Espacio)
- * - mode 3: Presencia Colosal permanente en un costado de la explanada (Fase 3) + teletransportes glitch entre lados
- */
+/** Paquete de datos para sincronización de red. */
 public record AntiColossalAttackPayload(
         int bossEntityId,
         int mode,

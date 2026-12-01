@@ -10,11 +10,7 @@ import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
-/**
- * Feature ejecutada en TOP_LAYER_MODIFICATION (después de toda la vegetación del bioma) para eliminar
- * lianas flotantes, árboles/vegetación invasiva dentro de caminos y vistas cinematográficas, y asegurar
- * el acabado limpio de La Casa Blanca.
- */
+/** Generación y estructura del mundo. */
 public class CasaBlancaCleanupFeature extends Feature<DefaultFeatureConfig> {
 
     public CasaBlancaCleanupFeature(Codec<DefaultFeatureConfig> configCodec) {

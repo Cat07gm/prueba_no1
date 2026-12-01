@@ -9,9 +9,7 @@ import pruebano1.modid.Prueba_no1;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Servidor -> Cliente: envía el historial completo del Mural de Muertes de la Torre ADN.
- */
+/** Paquete de datos para sincronización de red. */
 public record DeathMuralOpenPayload(
         int totalDeaths,
         List<PlayerDeathEntry> players,

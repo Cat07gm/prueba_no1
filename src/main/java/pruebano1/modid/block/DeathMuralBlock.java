@@ -27,11 +27,7 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.world.DeathMuralState;
 
-/**
- * Tótem publicitario vertical del Mural de Muertes en la Torre ADN.
- * Ocupa 1 bloque en el pedestal (y = base) y 3x3 bloques de pantalla arriba (y = base + 1..3).
- * Clic derecho en cualquier parte del tótem abre el registro completo de bajas.
- */
+/** Bloque o entidad de bloque personalizada. */
 public class DeathMuralBlock extends HorizontalFacingBlock implements BlockEntityProvider {
 
     public static final MapCodec<DeathMuralBlock> CODEC = createCodec(DeathMuralBlock::new);

@@ -9,9 +9,7 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.util.math.MathHelper;
 
-/**
- * Partícula floral suave (pétalos rosas o flores blancas) que flota alrededor de Valii Uwu.
- */
+/** Partícula visual personalizada. */
 public class ValiiFloralParticle extends SpriteBillboardParticle {
 
     private final float spinSpeed;

@@ -10,10 +10,7 @@ import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
-/**
- * Feature encargada de generar los 31x31 chunks completos (496x496 bloques) de la dungeon única
- * "La Casa de José Torres" en biomas terrestres sin nieve, sin cortes de bordes ni límite de altura.
- */
+/** Generación y estructura del mundo. */
 public class CasaJoseTorresFeature extends Feature<DefaultFeatureConfig> {
 
     public CasaJoseTorresFeature(Codec<DefaultFeatureConfig> configCodec) {

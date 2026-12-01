@@ -8,11 +8,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import pruebano1.modid.world.DrafteaCasinoManager;
 
-/**
- * Puente seguro y opcional hacia el mod Waystones.
- * No importa ninguna clase de Waystones/Balm aquí para que Lon Terry funcione igual
- * aunque Waystones no esté instalado.
- */
+/** Módulo principal e implementación del sistema. */
 public final class WaystonesIntegration {
 
     public static final String MOD_ID = "waystones";
@@ -35,7 +31,7 @@ public final class WaystonesIntegration {
         if (!isLoaded() || world == null || anchor == null) {
             return false;
         }
-        // Centro de la alfombra de acceso, justo frente a la entrada principal del casino "Draftea Tony Diaz"
+        // Sección auxiliar
         BlockPos waystonePos = new BlockPos(anchor.centerX(), anchor.baseY() + 1, anchor.centerZ() + 32);
         return WaystonesCompat.ensureSafeZoneEntranceWaystone(
                 world,

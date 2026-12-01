@@ -19,11 +19,7 @@ import pruebano1.modid.item.AstralitaCromicaArmorItem;
 import pruebano1.modid.item.SalarioImperialArmorItem;
 import pruebano1.modid.world.WorldDayDifficultyManager;
 
-/**
- * Aplica pasivas de daño y estados para los sets avanzados de progresión:
- * - Salario Imperial: -35% daño explosivo y mágico.
- * - Astralita Crómica: -67% daño por caída y reduce a la mitad la duración de efectos negativos.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(LivingEntity.class)
 public abstract class ProgressionArmorLivingMixin {
 
@@ -44,9 +40,11 @@ public abstract class ProgressionArmorLivingMixin {
         float multiplier = 1.0F;
 
         if (!(self instanceof ShulkerEntity)
-                && (source.getAttacker() instanceof ShulkerEntity || source.getSource() instanceof ShulkerBulletEntity)
-                && WorldDayDifficultyManager.isShulkerTripleDamageActive(world)) {
-            multiplier *= WorldDayDifficultyManager.SHULKER_DAMAGE_MULTIPLIER;
+                && (source.getAttacker() instanceof ShulkerEntity || source.getSource() instanceof ShulkerBulletEntity)) {
+            float shulkerMult = WorldDayDifficultyManager.getShulkerDamageMultiplier(world);
+            if (shulkerMult > 1.0F) {
+                multiplier *= shulkerMult;
+            }
         }
 
         if (!(self instanceof IllagerEntity)

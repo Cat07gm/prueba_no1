@@ -13,10 +13,7 @@ import pruebano1.modid.Prueba_no1;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Aplica emisión de luz máxima (lightEmission = 15, shade = false) exclusivamente a la capa *_glow
- * de los ítems de Escarlata Jotwils para que las zonas más calientes brillen en la oscuridad.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(GeneratedItemModel.class)
 public abstract class EmissiveItemLayerMixin {
 

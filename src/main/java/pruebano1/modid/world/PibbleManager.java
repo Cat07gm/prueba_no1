@@ -30,11 +30,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Coordina al único Pibble guía del mundo: aparición inicial en la azotea del Lobby,
- * apertura del menú lateral, ejecución de órdenes, recuperación automática tras teletransportes
- * (Waystones / cambios de dimensión) y prevención de duplicados.
- */
+/** Gestión de estado y lógica del sistema. */
 public final class PibbleManager {
 
     private static final Set<PibbleEntity> LOADED_PIBBLES = ConcurrentHashMap.newKeySet();
@@ -135,7 +131,7 @@ public final class PibbleManager {
 
         if (activeGuide != null) {
             releasePendingForcedChunk();
-            // Eliminar duplicados accidentales marcados como guía si alguno coexistiera
+            // Limpieza de entidades
             for (PibbleEntity other : LOADED_PIBBLES) {
                 if (!other.isRemoved()
                         && other.getWorld() instanceof ServerWorld otherWorld
@@ -148,8 +144,7 @@ public final class PibbleManager {
             return;
         }
 
-        // Si Pibble está siguiendo a un jugador conectado pero su chunk previo quedó descargado (p. ej. tras Waystone / /tp),
-        // cargamos temporalmente su último chunk conocido para recuperarlo y teletransportarlo junto al jugador.
+        // Mantenimiento periódico de chunks
         UUID followingUuid = state.getPibbleFollowingUuid();
         if (followingUuid == null) {
             releasePendingForcedChunk();
@@ -185,7 +180,7 @@ public final class PibbleManager {
             }
         }
 
-        // Si tras 4 intentos (~2s) la entidad fue eliminada externamente, re-invocamos al aliado único junto al jugador.
+        // Progresión y eventos
         if (pendingRecoveryTicks >= 4) {
             releasePendingForcedChunk();
             ServerWorld targetWorld = followedPlayer.getServerWorld();
@@ -255,13 +250,17 @@ public final class PibbleManager {
         }
         boolean followingViewer = pibble.getMode() == PibbleEntity.MODE_FOLLOW
                 && player.getUuid().equals(pibble.getFollowedUuid());
+        int allyLevel = AllyProgressionManager.getAllyLevel(server, "pibble");
+        long cooldownSec = AllyProgressionManager.getRescueCooldownTicksRemaining(server, "pibble") / 20L;
         ServerPlayNetworking.send(player, new PibbleOpenMenuPayload(
                 pibble.getId(),
                 pibble.getMode(),
                 followingViewer,
                 pibble.getFollowedName(),
                 lobbyAvailable,
-                introCompleted
+                introCompleted,
+                allyLevel,
+                cooldownSec
         ));
     }
 
@@ -330,6 +329,9 @@ public final class PibbleManager {
                         script.lines(),
                         script.ticksPerLine()
                 ));
+            }
+            case PibbleActionPayload.ACTION_UPGRADE_LEVEL -> {
+                AllyProgressionManager.tryUpgradeAllyByMenu(player, pibble, "pibble", "Pibble");
             }
             default -> {
             }

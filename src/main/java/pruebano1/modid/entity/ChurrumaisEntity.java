@@ -9,9 +9,12 @@ import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -41,11 +44,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Churrumais: el perro chihuahua café único de Guardia Tony.
- * No flota, siempre camina lento por el suelo arrastrando sus dos patas traseras
- * e impulsándose únicamente con las dos de enfrente.
- */
+/** Entidad personalizada del mod. */
 public class ChurrumaisEntity extends PathAwareEntity implements GeoEntity {
 
     public static final int MODE_VILLAGE_WAIT = 0;
@@ -153,6 +152,21 @@ public class ChurrumaisEntity extends PathAwareEntity implements GeoEntity {
         this.setNoGravity(false);
 
         int mode = this.getMode();
+        if (mode == MODE_VILLAGE_WAIT) {
+            if (!this.hasCustomName()) {
+                this.setCustomName(Text.literal("Churrumais").formatted(Formatting.GOLD));
+            }
+            this.setCustomNameVisible(true);
+            if (this.age % 20 == 0 && world.getClosestPlayer(this, 64.0D) != null) {
+                this.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 40, 0, false, false, false));
+            }
+            if (this.age % 60 == 0 && world.getClosestPlayer(this, 36.0D) != null) {
+                world.spawnParticles(ParticleTypes.NOTE, this.getX(), this.getY() + 0.75D, this.getZ(), 2, 0.2D, 0.15D, 0.2D, 0.02D);
+            }
+        } else if (this.hasStatusEffect(StatusEffects.GLOWING)) {
+            this.removeStatusEffect(StatusEffects.GLOWING);
+        }
+
         if (mode == MODE_ESCORT_FOLLOW) {
             tickEscortFollow(world);
         } else {
@@ -163,9 +177,14 @@ public class ChurrumaisEntity extends PathAwareEntity implements GeoEntity {
             double distSq = this.squaredDistanceTo(this.homePos);
             double maxRadiusSq = mode == MODE_VILLAGE_WAIT ? 25.0D : 4.0D;
             if (distSq > 144.0D) {
-                this.getNavigation().stop();
-                this.refreshPositionAfterTeleport(this.homePos.x, this.homePos.y, this.homePos.z);
-                this.setVelocity(Vec3d.ZERO);
+                if (mode == MODE_DRAFTEA_HOME) {
+                    this.getNavigation().stop();
+                    this.refreshPositionAfterTeleport(this.homePos.x, this.homePos.y, this.homePos.z);
+                    this.setVelocity(Vec3d.ZERO);
+                } else {
+                    // Actualización periódica
+                    this.homePos = this.getPos();
+                }
             } else if (distSq > maxRadiusSq) {
                 this.getNavigation().startMovingTo(this.homePos.x, this.homePos.y, this.homePos.z, 0.90D);
             } else if (distSq < 1.2D) {
@@ -212,7 +231,7 @@ public class ChurrumaisEntity extends PathAwareEntity implements GeoEntity {
                 this.setVelocity(Vec3d.ZERO);
             }
         } else if (distSq > 3.2D * 3.2D) {
-            // Se arrastra despacito detrás del jugador usando solo las patas delanteras
+            // Sección auxiliar
             this.getNavigation().startMovingTo(leader, 0.92D);
         } else {
             this.getNavigation().stop();
@@ -244,6 +263,9 @@ public class ChurrumaisEntity extends PathAwareEntity implements GeoEntity {
         if (hand != Hand.MAIN_HAND || !this.isAlive()) {
             return ActionResult.PASS;
         }
+        if (player.isSneaking() && player.getMainHandStack().isEmpty() && player.getOffHandStack().isEmpty()) {
+            return ActionResult.PASS;
+        }
         if (this.getWorld().isClient()) {
             return ActionResult.SUCCESS;
         }
@@ -251,14 +273,19 @@ public class ChurrumaisEntity extends PathAwareEntity implements GeoEntity {
             DungeonProgressionState.recordEntityDiscoveredForPlayer(serverPlayer, "entity_churrumais");
             MinecraftServer server = serverPlayer.getServer();
             StoryProgressionState story = StoryProgressionState.get(server);
-            if (story != null && story.getCurrentStep() == StoryStep.RETURN_CHURRUMAIS_TONY
-                    && this.getMode() != MODE_DRAFTEA_HOME) {
+            boolean alreadyTalkedVillage = story != null
+                    && (story.getCurrentStep() == StoryStep.RETURN_CHURRUMAIS_TONY
+                    || (story.hasNpcBeenTalkedTo("churrumais") && this.getMode() != MODE_DRAFTEA_HOME))
+                    && story.getCurrentStep() != StoryStep.FIND_CHURRUMAIS;
+            if (alreadyTalkedVillage && this.getMode() != MODE_DRAFTEA_HOME) {
                 this.startEscortFollow(serverPlayer);
                 serverPlayer.getServerWorld().playSound(null, this.getX(), this.getY(), this.getZ(),
                         SoundEvents.ENTITY_WOLF_AMBIENT, SoundCategory.NEUTRAL, 0.85F, 1.35F);
-                serverPlayer.sendMessage(
-                        Text.literal("Churrumais te va siguiendo despacito. Llévalo con Guardia Tony al casino Draftea.")
-                                .formatted(Formatting.GOLD),
+                StoryDialogueManager.sendSinglePlayerSkippableLine(
+                        serverPlayer,
+                        "Churrumais",
+                        this.getId(),
+                        "Mejor cárgame we, así arrastrando las patas de atrás no vamos a llegar nunca a Draftea. Agáchate con las manos vacías y llévame cargado con Tony.",
                         true
                 );
                 return ActionResult.SUCCESS;

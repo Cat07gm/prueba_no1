@@ -33,10 +33,7 @@ import pruebano1.modid.world.PalacioNacionalStructure;
 
 import java.util.List;
 
-/**
- * Altar indestructible "Casilla Electoral" dentro del Patio Central del Palacio Nacional.
- * Al usar la credencial "INE" (obtenida de AMLO), invoca al Jefe Final Claudia Sheinbaum.
- */
+/** Bloque o entidad de bloque personalizada. */
 public class CasillaElectoralBlock extends HorizontalFacingBlock {
 
     public static final MapCodec<CasillaElectoralBlock> CODEC = createCodec(CasillaElectoralBlock::new);

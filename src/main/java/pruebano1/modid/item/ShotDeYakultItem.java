@@ -12,10 +12,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.world.World;
 import pruebano1.modid.world.CasinoPrankManager;
 
-/**
- * Shot de Yakult vendido en el bar del Casino Draftea: al beberlo aplica un efecto temporal aleatorio
- * entre tamaño bolsillo, tamaño rotoplas o mareo visual.
- */
+/** Objeto personalizado del mod. */
 public class ShotDeYakultItem extends Item {
 
     public ShotDeYakultItem(Settings settings) {

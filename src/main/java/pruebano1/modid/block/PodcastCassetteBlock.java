@@ -30,11 +30,7 @@ import pruebano1.modid.world.CasaJoseTorresStructure;
 
 import java.util.List;
 
-/**
- * Bloque indestructible en supervivencia: "Cassete de Podcast".
- * Al hacer clic derecho con el "Acordeon de José Torres", invoca al boss José Torres
- * iniciando su cinemática de entrada de 5 segundos tocando el acordeón al ritmo de su música.
- */
+/** Bloque o entidad de bloque personalizada. */
 public class PodcastCassetteBlock extends HorizontalFacingBlock {
 
     public static final MapCodec<PodcastCassetteBlock> CODEC = createCodec(PodcastCassetteBlock::new);

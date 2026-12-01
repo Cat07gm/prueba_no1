@@ -17,9 +17,7 @@ import net.minecraft.world.World;
 import pruebano1.modid.block.CasinoSeat;
 import pruebano1.modid.block.CasinoChairBlock;
 
-/**
- * Entidad invisible de asiento para sentarse en los asientos del casino (silla negra, sofá, silla de bar).
- */
+/** Entidad personalizada del mod. */
 public class SeatEntity extends Entity {
 
     private int emptyTicks = 0;
@@ -80,7 +78,7 @@ public class SeatEntity extends Entity {
 
     @Override
     protected Vec3d getPassengerAttachmentPos(Entity passenger, EntityDimensions dimensions, float scaleFactor) {
-        // Cada asiento (silla, sofá, silla de bar alta) dice a qué altura está su cojín
+        // Sección auxiliar
         BlockState state = this.getWorld().getBlockState(this.getBlockPos());
         double height = state.getBlock() instanceof CasinoSeat seat ? seat.getSeatHeight() : 0.59;
         return new Vec3d(0.0, height, 0.0);
@@ -94,7 +92,6 @@ public class SeatEntity extends Entity {
                 ? state.get(CasinoChairBlock.FACING)
                 : Direction.NORTH;
 
-        // Priorizar salir hacia los costados o detrás antes que encima para no atravesar máquinas/barras
         Direction[] candidates = {
                 facing.rotateYClockwise(),
                 facing.rotateYCounterclockwise(),

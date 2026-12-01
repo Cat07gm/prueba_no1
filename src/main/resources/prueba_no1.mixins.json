@@ -32,7 +32,12 @@
 		"SinglePoolElementMixin",
 		"VillageWaystoneGuaranteeMixin",
 		"EvokerNazitotemMixin",
-		"WoodlandMansionPieceMixin"
+		"WoodlandMansionPieceMixin",
+		"RaidHiplerMixin",
+		"ConsumableComponentMarijuanaMixin",
+		"ItemStackInfusedFoodMixin",
+		"PlayerDeathGraceAndRescueMixin",
+		"LivingEntityGraceXpMixin"
 	],
 	"client": [
 		"ScartyElytraRendererMixin",
@@ -63,7 +68,11 @@
 		"SoundLoaderProceduralMixin",
 		"BossBarHudMixin",
 		"Top1TooltipBackgroundMixin",
-		"Top1HeadRenderSuppressMixin"
+		"Top1HeadRenderSuppressMixin",
+		"DialogueSkipKeyMixin",
+		"LivingEntityRenderStateShadowMixin",
+		"LivingEntityShadowRendererMixin",
+		"SkyRenderingMoonMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

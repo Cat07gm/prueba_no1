@@ -22,10 +22,7 @@ import pruebano1.modid.Prueba_no1;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-/**
- * Generador de Recetas (Mesa de crafteo, Horno y Alto Horno).
- * Crea las recetas en data/prueba_no1/recipe/ y sus avances de desbloqueo para el libro de recetas.
- */
+/** Módulo principal e implementación del sistema. */
 public class ModRecipeProvider extends FabricRecipeProvider {
 
     public ModRecipeProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registriesFuture) {
@@ -42,7 +39,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 offerSmelting(scarletOres, RecipeCategory.MISC, ModItem.SCARLET_INGOT, 1.0f, 200, "scarlet_ingot");
                 offerBlasting(scarletOres, RecipeCategory.MISC, ModItem.SCARLET_INGOT, 1.0f, 100, "scarlet_ingot");
 
-                // Compactación reversible: 9 Lingotes <-> 1 Bloque de Scarlet (crea ambas recetas de golpe)
+                // Lógica de combate y habilidades
                 offerReversibleCompactingRecipes(
                         RecipeCategory.MISC,
                         ModItem.SCARLET_INGOT,
@@ -50,7 +47,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                         ModBlocks.SCARLET_BLOCK
                 );
 
-                //Herramientas Scarlet (usando cobbled_deepslate como mango como en tus recetas actuales)
+                // Sección auxiliar
                 createShaped(RecipeCategory.COMBAT, ModItem.SCARLET_SWORD)
                         .pattern("#")
                         .pattern("#")
@@ -96,7 +93,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                         .criterion(hasItem(ModItem.SCARLET_INGOT), conditionsFromItem(ModItem.SCARLET_INGOT))
                         .offerTo(exporter);
 
-                // Armadura Scarlet
+                // Definición de objetos
                 createShaped(RecipeCategory.COMBAT, ModItem.SCARLET_HELMET)
                         .pattern("###")
                         .pattern("# #")
@@ -127,7 +124,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                         .criterion(hasItem(ModItem.SCARLET_INGOT), conditionsFromItem(ModItem.SCARLET_INGOT))
                         .offerTo(exporter);
 
-                // Scarty (Elytra de Escarlata: Elytra + Lingotes de Escarlata + Diamante + Membranas de Phantom)
+                // Sección auxiliar
                 createShaped(RecipeCategory.COMBAT, ModItem.SCARTY)
                         .pattern("#D#")
                         .pattern("#E#")
@@ -139,7 +136,6 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                         .criterion(hasItem(ModItem.SCARLET_INGOT), conditionsFromItem(ModItem.SCARLET_INGOT))
                         .offerTo(exporter);
 
-                // Brazalete de Escarlata (Versión 1: Lingote de Escarlata + Diamante)
                 createShaped(RecipeCategory.TOOLS, ModItem.SCARLET_BRACELET)
                         .pattern("###")
                         .pattern("# #")
@@ -149,7 +145,6 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                         .criterion(hasItem(ModItem.SCARLET_INGOT), conditionsFromItem(ModItem.SCARLET_INGOT))
                         .offerTo(exporter);
 
-                // Brazalete de Escarlata Dorado (Versión 2: Brazalete V1 rodeado de Lingotes de Oro)
                 createShaped(RecipeCategory.TOOLS, ModItem.GOLDEN_SCARLET_BRACELET)
                         .pattern("GGG")
                         .pattern("GBG")
@@ -159,7 +154,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                         .criterion(hasItem(ModItem.SCARLET_BRACELET), conditionsFromItem(ModItem.SCARLET_BRACELET))
                         .offerTo(exporter);
 
-                // Brazalete de calor (Etapa 2: 6 FireBalls en herradura + 1 Diamante de calor)
+                // Fase 2
                 createShaped(RecipeCategory.TOOLS, ModItem.HEAT_BRACELET)
                         .pattern("FFF")
                         .pattern("F F")
@@ -169,13 +164,10 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                         .criterion(hasItem(ModItem.HEAT_DIAMOND), conditionsFromItem(ModItem.HEAT_DIAMOND))
                         .offerTo(exporter, RegistryKey.of(RegistryKeys.RECIPE, Identifier.of(Prueba_no1.MOD_ID, "heat_bracelet")));
 
-                // Brazalete Refinado (Etapa 3: Herrería con Brazalete común + Escarlata Refinada)
+                // Fase 3
                 offerRefinedScarletUpgrade(exporter, ModItem.SCARLET_BRACELET, RecipeCategory.TOOLS, ModItem.REFINED_SCARLET_BRACELET, "refined_scarlet_bracelet_smithing");
 
-                // =============================================================
-                // ESCARLATA REFINADA (Fusión, Compactación, Duplicado y Herrería)
-                // =============================================================
-                // Fusión sin forma: 1 Lingote de Netherita + 4 Lingotes de Escarlata -> 1 Escarlata Refinada
+                // Sección auxiliar
                 createShapeless(RecipeCategory.MISC, ModItem.REFINED_SCARLET_INGOT)
                         .input(Items.NETHERITE_INGOT)
                         .input(ModItem.SCARLET_INGOT, 4)
@@ -183,7 +175,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                         .criterion(hasItem(ModItem.SCARLET_INGOT), conditionsFromItem(ModItem.SCARLET_INGOT))
                         .offerTo(exporter, RegistryKey.of(RegistryKeys.RECIPE, Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet_ingot")));
 
-                // Compactación reversible con IDs explícitos para evitar colisión con la fusión
+                // Reglas de protección
                 createShaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.REFINED_SCARLET_BLOCK)
                         .pattern("###")
                         .pattern("###")
@@ -197,7 +189,6 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                         .criterion(hasItem(ModBlocks.REFINED_SCARLET_BLOCK), conditionsFromItem(ModBlocks.REFINED_SCARLET_BLOCK))
                         .offerTo(exporter, RegistryKey.of(RegistryKeys.RECIPE, Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet_ingot_from_refined_scarlet_block")));
 
-                // Duplicado de la Plantilla de Herrería (7 Lingotes de Escarlata + 1 Netherrack + 1 Plantilla -> 2 Plantillas)
                 createShaped(RecipeCategory.MISC, ModItem.REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE, 2)
                         .pattern("#T#")
                         .pattern("#N#")
@@ -209,7 +200,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                                 conditionsFromItem(ModItem.REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE))
                         .offerTo(exporter, RegistryKey.of(RegistryKeys.RECIPE, Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet_upgrade_smithing_template")));
 
-                // Mejoras en Mesa de Herrería: Plantilla + Equipo de Escarlata + Lingote de Escarlata Refinada
+                // Sección auxiliar
                 offerRefinedScarletUpgrade(exporter, ModItem.SCARLET_SWORD, RecipeCategory.COMBAT, ModItem.REFINED_SCARLET_SWORD, "refined_scarlet_sword_smithing");
                 offerRefinedScarletUpgrade(exporter, ModItem.SCARLET_PICKAXE, RecipeCategory.TOOLS, ModItem.REFINED_SCARLET_PICKAXE, "refined_scarlet_pickaxe_smithing");
                 offerRefinedScarletUpgrade(exporter, ModItem.SCARLET_AXE, RecipeCategory.TOOLS, ModItem.REFINED_SCARLET_AXE, "refined_scarlet_axe_smithing");
@@ -221,9 +212,6 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 offerRefinedScarletUpgrade(exporter, ModItem.SCARLET_LEGGINGS, RecipeCategory.COMBAT, ModItem.REFINED_SCARLET_LEGGINGS, "refined_scarlet_leggings_smithing");
                 offerRefinedScarletUpgrade(exporter, ModItem.SCARLET_BOOTS, RecipeCategory.COMBAT, ModItem.REFINED_SCARLET_BOOTS, "refined_scarlet_boots_smithing");
 
-                // =============================================================
-                // ESCARLATA JOTWILS (Diamante de calor, Duplicado Plantilla y Herrería)
-                // =============================================================
                 // Diamante de calor: 1 Diamante + 4 FireBall -> 1 Diamante de calor
                 createShapeless(RecipeCategory.MISC, ModItem.HEAT_DIAMOND)
                         .input(Items.DIAMOND)
@@ -232,7 +220,6 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                         .criterion(hasItem(ModItem.FIRE_BALL), conditionsFromItem(ModItem.FIRE_BALL))
                         .offerTo(exporter, RegistryKey.of(RegistryKeys.RECIPE, Identifier.of(Prueba_no1.MOD_ID, "heat_diamond")));
 
-                // Duplicado de la Plantilla Jotwils (7 Lingotes de Escarlata + 1 Netherrack/Magma + 1 Plantilla -> 2 Plantillas)
                 createShaped(RecipeCategory.MISC, ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE, 2)
                         .pattern("#T#")
                         .pattern("#N#")
@@ -244,7 +231,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                                 conditionsFromItem(ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE))
                         .offerTo(exporter, RegistryKey.of(RegistryKeys.RECIPE, Identifier.of(Prueba_no1.MOD_ID, "jotwils_upgrade_smithing_template")));
 
-                // Mejoras en Mesa de Herrería: Plantilla Jotwils + Equipo de Escarlata + Diamante de calor
+                // Sección auxiliar
                 offerJotwilsScarletUpgrade(exporter, ModItem.SCARLET_SWORD, RecipeCategory.COMBAT, ModItem.JOTWILS_SCARLET_SWORD, "jotwils_scarlet_sword_smithing");
                 offerJotwilsScarletUpgrade(exporter, ModItem.SCARLET_PICKAXE, RecipeCategory.TOOLS, ModItem.JOTWILS_SCARLET_PICKAXE, "jotwils_scarlet_pickaxe_smithing");
                 offerJotwilsScarletUpgrade(exporter, ModItem.SCARLET_AXE, RecipeCategory.TOOLS, ModItem.JOTWILS_SCARLET_AXE, "jotwils_scarlet_axe_smithing");
@@ -256,7 +243,6 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 offerJotwilsScarletUpgrade(exporter, ModItem.SCARLET_LEGGINGS, RecipeCategory.COMBAT, ModItem.JOTWILS_SCARLET_LEGGINGS, "jotwils_scarlet_leggings_smithing");
                 offerJotwilsScarletUpgrade(exporter, ModItem.SCARLET_BOOTS, RecipeCategory.COMBAT, ModItem.JOTWILS_SCARLET_BOOTS, "jotwils_scarlet_boots_smithing");
 
-                // Progresión a Escarlata Refinada también desde Escarlata Jotwils en Etapa III
                 offerRefinedScarletUpgrade(exporter, ModItem.JOTWILS_SCARLET_SWORD, RecipeCategory.COMBAT, ModItem.REFINED_SCARLET_SWORD, "refined_scarlet_sword_from_jotwils_smithing");
                 offerRefinedScarletUpgrade(exporter, ModItem.JOTWILS_SCARLET_PICKAXE, RecipeCategory.TOOLS, ModItem.REFINED_SCARLET_PICKAXE, "refined_scarlet_pickaxe_from_jotwils_smithing");
                 offerRefinedScarletUpgrade(exporter, ModItem.JOTWILS_SCARLET_AXE, RecipeCategory.TOOLS, ModItem.REFINED_SCARLET_AXE, "refined_scarlet_axe_from_jotwils_smithing");

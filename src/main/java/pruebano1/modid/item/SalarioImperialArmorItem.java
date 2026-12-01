@@ -13,13 +13,7 @@ import pruebano1.modid.ModItem;
 
 import java.util.List;
 
-/**
- * Pieza de armadura de Salario Imperial (Etapa IV — Palacio Nacional).
- * Al llevar las 4 piezas equipadas:
- * - Inmunidad Ígnea (fuego y lava).
- * - Resguardo Presidencial: reduce un 35% el daño mágico y explosivo.
- * - Aguinaldo de Emergencia: al bajar de 35% HP libera pulso dorado con Absorción II + Resistencia (25 s cooldown).
- */
+/** Objeto personalizado del mod. */
 public class SalarioImperialArmorItem extends ArmorItem {
 
     public SalarioImperialArmorItem(ArmorMaterial material, EquipmentType type, Settings settings) {

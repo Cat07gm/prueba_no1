@@ -19,10 +19,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
-
-/**
- * Silla negra / banquito de casino con asiento giratorio en el que los jugadores pueden sentarse con clic derecho.
- */
+/** Bloque o entidad de bloque personalizada. */
 public class CasinoChairBlock extends HorizontalFacingBlock implements CasinoSeat {
 
     public static final MapCodec<CasinoChairBlock> CODEC = createCodec(CasinoChairBlock::new);
@@ -75,7 +72,7 @@ public class CasinoChairBlock extends HorizontalFacingBlock implements CasinoSea
 
     @Override
     public double getSeatHeight() {
-        return 0.59; // Superficie superior del cojín de cuero negro (9.5 px / 16)
+        return 0.59;
     }
 
     @Override

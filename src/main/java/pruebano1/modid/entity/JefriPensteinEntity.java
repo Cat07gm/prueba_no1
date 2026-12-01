@@ -64,21 +64,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Jefe Final de la Dungeon Isla Penstein: Jefri penstein.
- * - Cinemática de invocación ("spawn_cinematic"): aparece mágicamente en el cielo con efectos,
- *   desciende lentamente y farmea aura al tocar el suelo con edición de cámara estilo TikTok al ritmo de la música.
- * - Ataque Especial 1 ("special_summon"): levita 5 bloques, extiende sus manos liberando partículas de hoja verde
- *   e invoca entre 4 y 6 niños aleatorios a su alrededor.
- * - Ataque Especial 2 ("special_kotex"): invoca una ráfaga de proyectiles "toallas kotex" simultáneamente en el cielo
- *   y los deja caer cubriendo un área de 15x15 bloques.
- * - Ataque Especial 3 ("special_telekinesis"): levita 8 bloques mientras levita a todos los jugadores cercanos a su misma altura,
- *   reproduce "sonido_ataqueespecial1" y los lanza a 40 bloques de altura con telequinesis.
- * - Empuje defensivo ("push_wave"): mientras está en el suelo, cada 12 segundos de estar recibiendo daño empuja a todos a su alrededor.
- * - Modo Diablo ("devil_transform" / "devil_idle"): a los 100 de vida o menos, avisa en pantalla "epstein modo diablo",
- *   activa un aura roja, se mantiene a 10 bloques de altura en el aire y aumenta el daño de sus ataques en +20%.
- * - Cinemática de Muerte ("death_cage"): se detiene la música, cae bruscamente al suelo y queda encerrado tras rejas como una jaula antes de desaparecer.
- */
+/** Entidad personalizada del mod. */
 public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
@@ -123,14 +109,14 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
     private boolean spawnInitialized = false;
     private double anchorGroundY = 64.0D;
 
-    // Estado de ataques especiales (0 = ninguno, 1 = invocar niños, 2 = toallas kotex, 3 = telequinesis)
+    // Control de aparición y oleadas
     private int activeSpecialType = 0;
     private int activeSpecialTicks = 0;
     private int specialCooldown = 70;
     private int lastSpecialUsed = 0;
     private int childrenToSummonCount = 5;
 
-    // Contador de 12 segundos (240 ticks) recibiendo daño mientras está en el suelo
+    // Lógica de combate y habilidades
     private int recentDamageWindowTicks = 0;
     private int groundDamageAccumTicks = 0;
 
@@ -230,9 +216,7 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true, BossScalingHelper::isValidCombatTarget));
     }
 
-    /**
-     * Inicia la cinemática de invocación en el cielo con música y efectos mágicos.
-     */
+    /** Procesa el evento o acción solicitada. */
     public void startSpawnCinematic(ServerWorld world, double groundX, double groundY, double groundZ) {
         this.spawnInitialized = true;
         this.anchorGroundY = groundY;
@@ -258,7 +242,7 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
 
         this.bossBar.setPercent(Math.max(0.0F, this.getHealth() / this.getMaxHealth()));
 
-        // Si acaba de aparecer por primera vez (Huevo Generador o Buzón), iniciar cinemática de entrada en el cielo
+        // Control de cámara y cinemática
         if (!this.spawnInitialized) {
             double groundY = findGroundY(world, this.getBlockPos());
             if (this.isAntiClone()) {
@@ -274,13 +258,12 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
             world.spawnParticles(ANTI_PURPLE_DUST, this.getX(), this.getBodyY(0.55D), this.getZ(), 2, 0.4D, 0.55D, 0.4D, 0.01D);
         }
 
-        // 1. CINEMÁTICA FINAL DE MUERTE (JAULA Y SIN MÚSICA)
+        // Gestión de audio
         if (this.isDyingCinematic()) {
             tickDeathCageCinematic(world);
             return;
         }
 
-        // 2. CINEMÁTICA DE ENTRADA / INVOCACIÓN (DESCENSO DEL CIELO + FARMEO DE AURA)
         if (this.isInSpawnCinematic()) {
             tickSpawnCinematic(world);
             return;
@@ -290,12 +273,11 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
             this.scaledExtraPlayers = BossScalingHelper.updateBossScaling(world, this, 60.0D);
         }
 
-        // 3. ACTIVAR "EPSTEIN MODO DIABLO" AL BAJAR AL 25% DE VIDA
         if (!this.isDevilMode() && this.getHealth() <= this.getMaxHealth() * 0.25F) {
             activateDevilMode(world);
         }
 
-        // 4. PARTÍCULAS DE AURA ROJA EN MODO DIABLO (optimizadas para no afectar el rendimiento)
+        // Efectos de partículas
         if (this.isDevilMode() && this.age % 2 == 0) {
             world.spawnParticles(
                     RED_AURA_DUST,
@@ -309,12 +291,12 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
             );
         }
 
-        // 5. EMPUJE DEFENSIVO CADA 12 SEGUNDOS DE ESTAR RECIBIENDO DAÑO EN EL SUELO
+        // Lógica de combate y habilidades
         if (!this.isDevilMode() && this.activeSpecialType == 0) {
             if (this.recentDamageWindowTicks > 0) {
                 this.recentDamageWindowTicks--;
                 this.groundDamageAccumTicks++;
-                if (this.groundDamageAccumTicks >= 240) { // 12 segundos = 240 ticks
+                if (this.groundDamageAccumTicks >= 240) {
                     this.groundDamageAccumTicks = 0;
                     triggerGroundPushWave(world);
                 }
@@ -346,13 +328,13 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         this.dataTracker.set(IN_COMBAT, true);
         this.getLookControl().lookAt(target, 30.0F, 30.0F);
 
-        // 6. PROCESAR ATAQUE ESPECIAL ACTIVO
+        // Lógica de combate y habilidades
         if (this.activeSpecialType != 0) {
             tickActiveSpecialAttack(world, target);
             return;
         }
 
-        // 7. POSICIONAMIENTO EN COMBATE (A 10 bloques de altura en Modo Diablo, o en suelo en Fase 1)
+        // Fase 1
         if (this.isDevilMode()) {
             maintainHoverHeight(world, 10.0D, target);
         } else {
@@ -365,7 +347,6 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
             }
         }
 
-        // 8. ELEGIR SIGUIENTE ATAQUE ESPECIAL
         if (this.specialCooldown > 0) {
             this.specialCooldown--;
         } else {
@@ -375,14 +356,11 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
 
     private static final String CINEMATIC_FROZEN_TAG = "jefri_cinematic_frozen";
 
-    /**
-     * Otorga inmunidad total a todos los jugadores cercanos y congela a todos los demás mobs
-     * para que no se muevan ni ataquen mientras dura una cinemática de Jefri penstein.
-     */
+    /** Procesa el evento o acción solicitada. */
     private void applyCinematicPlayerImmunityAndFreezeMobs(ServerWorld world) {
         Box area = this.getBoundingBox().expand(80.0D);
 
-        // 1. Inmunidad a los jugadores cercanos (sin daño por caída, fuego o ataques)
+        // Inmunidad a los jugadores cercanos (sin daño por caída, fuego o ataques)
         List<PlayerEntity> players = world.getEntitiesByClass(PlayerEntity.class, area, PlayerEntity::isAlive);
         for (PlayerEntity player : players) {
             player.fallDistance = 0.0F;
@@ -390,7 +368,7 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
             player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 10, 4, true, false, false));
         }
 
-        // 2. Congelar a todos los mobs alrededor (niños, monstruos, proyectiles hostiles) para que no ataquen durante la cinemática
+        // Control de cámara y cinemática
         List<MobEntity> mobs = world.getEntitiesByClass(
                 MobEntity.class,
                 area,
@@ -408,9 +386,7 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    /**
-     * Descongela a todos los mobs que fueron congelados durante la cinemática.
-     */
+    /** Método auxiliar del módulo. */
     private void releaseCinematicFrozenMobs(ServerWorld world) {
         Box area = this.getBoundingBox().expand(100.0D);
         List<MobEntity> frozenMobs = world.getEntitiesByClass(
@@ -424,11 +400,7 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    /**
-     * Cinemática de invocación (120 ticks = 6.0 segundos):
-     * - Ticks 1 a 70 (0.0s - 3.5s): Desciende lentamente desde el cielo (groundY + 14 -> groundY) con efectos mágicos.
-     * - Ticks 71 a 120 (3.5s - 6.0s): Toca el suelo y farmea aura al ritmo de la música antes de comenzar la pelea.
-     */
+    /** Ejecuta la actualización periódica. */
     private void tickSpawnCinematic(ServerWorld world) {
         int ticks = this.getSpawnCinematicTicks();
         this.getNavigation().stop();
@@ -461,7 +433,7 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
             }
 
             if (ticks == 70) {
-                // Impacto al tocar el suelo para empezar a farmear aura
+                // Sección auxiliar
                 this.setPosition(this.getX(), this.anchorGroundY, this.getZ());
                 world.spawnParticles(
                         ParticleTypes.EXPLOSION,
@@ -474,7 +446,6 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
                 );
             }
         } else {
-            // Ticks 71 a 120: en el suelo farmeando aura con brazos cruzados
             this.setPosition(this.getX(), this.anchorGroundY, this.getZ());
             this.setVelocity(0.0D, 0.0D, 0.0D);
             if (ticks % 4 == 0) {
@@ -496,9 +467,7 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    /**
-     * Empuje defensivo en el suelo cada 12 segundos de estar recibiendo daño.
-     */
+    /** Procesa el evento o acción solicitada. */
     private void triggerGroundPushWave(ServerWorld world) {
         this.triggerAnim("actionController", "push_wave");
         world.playSound(
@@ -532,11 +501,7 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    /**
-     * Activa "epstein modo diablo" al llegar a <= 100 de vida:
-     * - Muestra el mensaje en pantalla "epstein modo diablo"
-     * - Activa el aura roja, sube a 10 bloques de altura y aumenta el daño un +20%.
-     */
+    /** Método auxiliar del módulo. */
     private void activateDevilMode(ServerWorld world) {
         this.dataTracker.set(DEVIL_MODE, true);
         this.bossBar.setColor(BossBar.Color.PURPLE);
@@ -555,7 +520,7 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
     }
 
     private void startNextSpecialAttack(ServerWorld world, LivingEntity target) {
-        // Rotar entre los 3 ataques especiales sin repetir el mismo dos veces seguidas
+        // Sección auxiliar
         int nextAttack = 1 + this.random.nextInt(3);
         if (nextAttack == this.lastSpecialUsed) {
             nextAttack = (nextAttack % 3) + 1;
@@ -566,7 +531,7 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         this.anchorGroundY = findGroundY(world, this.getBlockPos());
 
         if (nextAttack == 1) {
-            // Ataque Especial 1: Levita 5 bloques e invoca entre 2 y 4 niños (+1 por MoMo adicional)
+            // Lógica de combate y habilidades
             this.childrenToSummonCount = 2 + this.random.nextInt(3) + Math.min(4, this.scaledExtraPlayers);
             this.triggerAnim("actionController", "special_summon");
             world.playSound(
@@ -574,11 +539,9 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
                     SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.HOSTILE, 1.6F, 1.1F
             );
         } else if (nextAttack == 2) {
-            // Ataque Especial 2: Ráfaga de "toallas kotex" en el cielo cubriendo un área de 15x15
             this.triggerAnim("actionController", "special_kotex");
             spawnKotexBarrageInSky(world, target);
         } else {
-            // Ataque Especial 3: Telequinesis (levita 8 bloques, levanta jugadores y los lanza a 40 bloques de altura)
             this.triggerAnim("actionController", "special_telekinesis");
             world.playSound(
                     null, this.getX(), this.getY(), this.getZ(),
@@ -592,11 +555,10 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         this.getNavigation().stop();
 
         if (this.activeSpecialType == 1) {
-            // ATAQUE ESPECIAL 1: INVOCAR 4 A 6 NIÑOS (70 ticks = 3.5s)
             double targetHeight = this.isDevilMode() ? 10.0D : 5.0D;
             maintainHoverHeight(world, targetHeight, target);
 
-            // Liberar partículas personalizadas de hoja verde desde sus manos extendidas
+            // Efectos de partículas
             if (this.activeSpecialTicks % 2 == 0) {
                 world.spawnParticles(
                         ModParticles.WEED_LEAF,
@@ -617,7 +579,7 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
                 finishSpecialAttack();
             }
         } else if (this.activeSpecialType == 2) {
-            // ATAQUE ESPECIAL 2: RÁFAGA DE TOALLAS KOTEX 15x15 (50 ticks = 2.5s)
+            // Lógica de combate y habilidades
             if (this.isDevilMode()) {
                 maintainHoverHeight(world, 10.0D, target);
             } else {
@@ -628,7 +590,6 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
                 finishSpecialAttack();
             }
         } else if (this.activeSpecialType == 3) {
-            // ATAQUE ESPECIAL 3: TELEQUINESIS A 40 BLOQUES DE ALTURA (64 ticks = 3.2s)
             double hoverOffset = this.isDevilMode() ? 10.0D : 8.0D;
             maintainHoverHeight(world, hoverOffset, target);
 
@@ -658,7 +619,7 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
                     }
                 }
             } else if (this.activeSpecialTicks == 36) {
-                // Tick 36 (1.8s): Reproduce "sonido_ataqueespecial1" y lanza a los jugadores a ~40 bloques de altura
+                // Definición de bloques
                 world.playSound(
                         null, this.getX(), this.getY(), this.getZ(),
                         ModSounds.SONIDO_ATAQUE_ESPECIAL_1, SoundCategory.HOSTILE, 2.5F, 1.0F
@@ -669,7 +630,6 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
                         1, 0.0D, 0.0D, 0.0D, 0.0D
                 );
 
-                // Velocidad vertical ~2.85D impulsa al jugador unos 40 bloques de altura en Minecraft
                 double launchVy = 2.85D * this.getDamageMultiplier();
                 for (PlayerEntity player : nearbyPlayers) {
                     player.setVelocity(player.getVelocity().x * 0.2D, launchVy, player.getVelocity().z * 0.2D);
@@ -732,27 +692,24 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    /**
-     * Genera la ráfaga del nuevo ítem proyectil "Toalla Kotex" simultáneamente en el cielo
-     * cubriendo un alcance de 15 bloques hacia cada lado alrededor del objetivo (-15 a +15 = 30x30 bloques).
-     */
+    /** Método auxiliar del módulo. */
     private void spawnKotexBarrageInSky(ServerWorld world, LivingEntity target) {
         double centerX = target.getX();
         double centerZ = target.getZ();
         double skyY = findGroundY(world, target.getBlockPos()) + 12.0D;
-        float dmg = 8.0F * this.getDamageMultiplier(); // 4 corazones base (8.0F) o +20% en Modo Diablo
+        float dmg = 8.0F * this.getDamageMultiplier();
 
         world.playSound(
                 null, centerX, skyY, centerZ,
                 SoundEvents.ENTITY_ILLUSIONER_PREPARE_MIRROR, SoundCategory.HOSTILE, 1.8F, 1.1F
         );
 
-        // Cuadrícula 9x9 distribuida a 15 bloques por cada lado (-15.0 a +15.0 en X y Z)
+        // Definición de bloques
         for (int gx = -4; gx <= 4; gx++) {
             for (int gz = -4; gz <= 4; gz++) {
                 double px = centerX + (gx * 3.75D) + ((this.random.nextDouble() - 0.5D) * 1.4D);
                 double pz = centerZ + (gz * 3.75D) + ((this.random.nextDouble() - 0.5D) * 1.4D);
-                // Algunas Toallas Kotex que quedan clavadas en el suelo se pueden recoger (~15%)
+                // Sección auxiliar
                 boolean allowPickup = this.random.nextInt(7) == 0;
                 KotexProjectileEntity kotex = new KotexProjectileEntity(world, this, px, skyY, pz, 22, dmg, allowPickup);
                 world.spawnEntity(kotex);
@@ -811,7 +768,7 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
             return false;
         }
 
-        // Si el golpe va a matar a Jefri, iniciar la Cinemática Final de Muerte en Jaula (salvo clon Anti)
+        // Lógica de combate y habilidades
         if (!this.isAntiClone() && this.getHealth() - amount <= 0.0F) {
             this.setHealth(1.0F);
             startDeathCageCinematic(world);
@@ -820,7 +777,6 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
 
         boolean damaged = super.damage(world, source, amount);
         if (damaged && !this.isDevilMode()) {
-            // Activar ventana de 5 segundos (100 ticks) de "recibiendo daño en suelo" para el contador de 12 segundos
             this.recentDamageWindowTicks = 100;
         }
         return damaged;
@@ -885,9 +841,9 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
             );
         }
 
-        // Al terminar los 5 segundos (100 ticks): limpiar rejas temporales, descongelar mobs, reproducir sonido de pedo y desaparecer
+        // Gestión de audio
         if (this.deathCageTicks >= 100) {
-            // Otorgar unos ticks adicionales de inmunidad al terminar la animación por seguridad
+            // Reglas de protección
             Box area = this.getBoundingBox().expand(80.0D);
             for (PlayerEntity player : world.getEntitiesByClass(PlayerEntity.class, area, PlayerEntity::isAlive)) {
                 player.fallDistance = 0.0F;
@@ -901,7 +857,7 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
                     this.getX(), this.getY() + 1.0D, this.getZ(),
                     35, 0.6D, 0.8D, 0.6D, 0.05D
             );
-            // Soltar entre 16 y 24 Toallas Kotex (+6 por MoMo extra) y el Acordeon de José Torres como recompensa al derrotar a Jefri
+            // Configuración de botín
             int extraKotex = 6 * this.scaledExtraPlayers;
             this.dropStack(world, new ItemStack(ModItem.TOALLA_KOTEX, 16 + this.random.nextInt(9) + extraKotex));
             if (this.scaledExtraPlayers > 0) {

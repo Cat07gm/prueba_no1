@@ -72,23 +72,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Jefe de la 3.ª Dungeon "La Casa Blanca": Charlie Kirk.
- * - 850 HP (425 corazones), 14 de armadura, 0.30 de velocidad y 12.0 de daño base.
- * - Barra de Jefe Azul.
- * - Al invocarlo en el Buzón de la Casa Blanca con el 100% de jugadores presentes, espera en el interior
- *   hasta que cualquier jugador entre al edificio de La Casa Blanca, disparando la cinemática de 48 segundos
- *   (960 ticks) para todos los jugadores.
- * - Al terminar la pantalla en negro en el segundo 48 aparece flotando en el Salón Principal de Conferencias
- *   con partículas de las 19 armas de fuego, y permanece flotando en el aire durante toda la Fase 1 hasta la Fase 2.
- */
+/** Entidad personalizada del mod. */
 public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
 
-    public static final int SPAWN_CINEMATIC_DURATION_TICKS = 960; // 48.0 segundos (960 ticks)
-    public static final int BLACKOUT_START_TICK = 860;            // 43.0 segundos
-    public static final int TELEPORT_PLAYERS_TICK = 900;          // 45.0 segundos (en medio de la pantalla negra)
-    public static final int REVEAL_MODEL_TICK = 956;              // 47.8 segundos (aparece justo al abrirse la imagen en el 48)
-    public static final int DEATH_CINEMATIC_DURATION_TICKS = 100; // 5.0 segundos
+    public static final int SPAWN_CINEMATIC_DURATION_TICKS = 960;
+    public static final int BLACKOUT_START_TICK = 860;
+    public static final int TELEPORT_PLAYERS_TICK = 900;
+    public static final int REVEAL_MODEL_TICK = 956;
+    public static final int DEATH_CINEMATIC_DURATION_TICKS = 100;
 
     public static final int SPECIAL_NONE = 0;
     public static final int SPECIAL_WEAPON_CIRCLE = 1;
@@ -97,17 +88,17 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
     public static final int WEAPON_CIRCLE_COUNT = 8;
     public static final float WEAPON_CIRCLE_RADIUS = 2.65F;
     public static final float WEAPON_CIRCLE_ROT_SPEED = 0.052F;
-    public static final int WEAPON_CIRCLE_DURATION_TICKS = 76;     // 3.8 segundos
+    public static final int WEAPON_CIRCLE_DURATION_TICKS = 76;
     public static final int WEAPON_CIRCLE_BAZOOKA_FIRE_TICK = 36;
     private static final int[] WEAPON_CIRCLE_BURST_TICKS = {22, 32, 42, 52};
 
-    public static final int TELEKINESIS_DURATION_TICKS = 60;       // 3.0 segundos
-    private static final int PHASE1_ATTACK_COOLDOWN_TICKS = 135;   // 6.75 segundos entre ataques en Fase 1
-    private static final int PHASE2_ATTACK_COOLDOWN_TICKS = 220;   // 11.0 segundos junto a Donald Trump
-    private static final int EPSTEIN_COOLDOWN_TICKS = 480;         // Cooldown largo para permitir ventana clara de daño
+    public static final int TELEKINESIS_DURATION_TICKS = 60;
+    private static final int PHASE1_ATTACK_COOLDOWN_TICKS = 135;
+    private static final int PHASE2_ATTACK_COOLDOWN_TICKS = 220;
+    private static final int EPSTEIN_COOLDOWN_TICKS = 480;
     private static final float CIRCLE_BULLET_DAMAGE = 8.0F;        // 4 corazones por bala
-    private static final float CIRCLE_ROCKET_DIRECT_DAMAGE = 16.0F;// 8 corazones por impacto de bazooka
-    private static final float CIRCLE_ROCKET_SPLASH_DAMAGE = 14.0F;// 7 corazones máx. en área (sin romper bloques)
+    private static final float CIRCLE_ROCKET_DIRECT_DAMAGE = 16.0F;
+    private static final float CIRCLE_ROCKET_SPLASH_DAMAGE = 14.0F;
 
     private static final double WAKE_OUTSIDE_DUNGEON_RANGE = 26.0D;
 
@@ -295,10 +286,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
         return this.dataTracker.get(DUNGEON_CENTER_POS);
     }
 
-    /**
-     * Música de toda la pelea (cinemática de entrada, Fase 1 y Fase 2).
-     * Se mantiene apagada mientras espera en el podio y se detiene al morir.
-     */
+    /** Evalúa o resuelve información del estado actual. */
     public boolean shouldPlayBossMusic() {
         return !this.isAntiClone()
                 && this.isAlive()
@@ -322,7 +310,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
 
     @Override
     protected void initGoals() {
-        // Jefe estacionario flotando en el aire: sin persecución ni ataques cuerpo a cuerpo
+        // Lógica de combate y habilidades
         this.goalSelector.add(0, new SwimGoal(this));
         this.goalSelector.add(1, new LookAtEntityGoal(this, PlayerEntity.class, 48.0F));
 
@@ -330,10 +318,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
         this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true, BossScalingHelper::isValidCombatTarget));
     }
 
-    /**
-     * Coloca a Charlie Kirk en espera sobre el podio de la Gran Zona Principal de Conferencias
-     * después de usar el Buzón de la Casa Blanca en la entrada exterior.
-     */
+    /** Procesa el evento o acción solicitada. */
     public void prepareWaitingInConferenceHall(
             ServerWorld world,
             double stageX,
@@ -358,9 +343,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
         this.refreshPositionAndAngles(stageX, stageY, stageZ, 0.0F, 0.0F);
     }
 
-    /**
-     * Inicia la cinemática de entrada de 48 segundos para todos los jugadores presentes.
-     */
+    /** Procesa el evento o acción solicitada. */
     public void startSpawnCinematic(ServerWorld world, double spawnX, double spawnY, double spawnZ) {
         this.spawnInitialized = true;
         this.waitingAnchorX = spawnX;
@@ -417,7 +400,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
     protected void mobTick(ServerWorld world) {
         super.mobTick(world);
 
-        // 0. CINEMÁTICA FINAL DE MUERTE
+        // Control de cámara y cinemática
         if (this.isDyingCinematic()) {
             tickDeathCinematic(world);
             return;
@@ -445,7 +428,6 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
             world.spawnParticles(ANTI_PURPLE_DUST, this.getX(), this.getBodyY(0.6D), this.getZ(), 2, 0.4D, 0.55D, 0.4D, 0.01D);
         }
 
-        // 1. MODO ESPERA DENTRO DE LA CASA BLANCA HASTA QUE CUALQUIER JUGADOR ENTRE AL EDIFICIO
         if (this.isWaitingForPlayer()) {
             this.getNavigation().stop();
             this.setTarget(null);
@@ -476,7 +458,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
             return;
         }
 
-        // 2. CINEMÁTICA DE ENTRADA DE 48 SEGUNDOS
+        // Control de cámara y cinemática
         if (this.isInSpawnCinematic()) {
             tickSpawnCinematic(world);
             return;
@@ -486,12 +468,11 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
             this.scaledExtraPlayers = BossScalingHelper.updateBossScaling(world, this, 80.0D);
         }
 
-        // 3. TRANSICIÓN A SEGUNDA FASE AL BAJAR AL 50% DE VIDA
         if (!this.isPhase2() && this.getHealth() <= this.getMaxHealth() * 0.5F) {
             activatePhase2(world);
         }
 
-        // Mantener a Charlie Kirk quieto flotando en el aire durante toda la pelea (Fase 1 y Fase 2), sin partículas pasivas
+        // Fase 1
         maintainAirborneAnchor();
 
         LivingEntity target = this.getTarget();
@@ -526,7 +507,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
         this.setVelocity(Vec3d.ZERO);
         applyCinematicPlayerImmunityAndFreezeMobs(world, 240.0D);
 
-        // Durante 0s..43s (ticks 1..859), mantener quietos a los jugadores en su posición para los planos de cámara
+        // Control de cámara y cinemática
         if (ticks < BLACKOUT_START_TICK) {
             this.setPosition(this.waitingAnchorX, this.anchorGroundY, this.waitingAnchorZ);
             for (ServerPlayerEntity p : world.getPlayers(pl -> pl.isAlive() && !pl.isSpectator())) {
@@ -542,7 +523,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
             }
         }
 
-        // Segundo 45 (tick 900, en mitad de la pantalla en negro): mover jugadores al Salón de Conferencias y elevar a Charlie
+        // Renderizado e interfaz
         if (ticks == TELEPORT_PLAYERS_TICK) {
             List<ServerPlayerEntity> players = collectParticipatingPlayers(world);
             int count = Math.max(1, players.size());
@@ -568,7 +549,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
             this.setPosition(this.waitingAnchorX, floatY, this.waitingAnchorZ);
         }
 
-        // Al aparecer frente a los jugadores (ticks 954..960), liberar ráfagas de partículas de las 19 armas
+        // Efectos de partículas
         if (ticks >= REVEAL_MODEL_TICK - 2) {
             spawnWeaponParticlesBurst(world, 6, 1.1D);
         }
@@ -579,7 +560,6 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
             this.frozenPlayerPoses.clear();
             releaseCinematicFrozenMobs(world, 240.0D);
 
-            // Gran explosión visual de partículas de las 19 armas al entrar en batalla en el segundo 48
             spawnWeaponParticlesBurst(world, 40, 1.5D);
             world.spawnParticles(
                     ParticleTypes.END_ROD,
@@ -851,7 +831,7 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
             return;
         }
 
-        // Tick 60: soltar suavemente, activar aviso + sonido "Efecto jefri", aplicar Efecto Epstein y spawnear niños
+        // Gestión de audio
         completeTelekinesisEpsteinEffect(world, victim);
         endSpecialAttack();
         this.specialAttackCooldown = getCurrentAttackCooldownTicks();

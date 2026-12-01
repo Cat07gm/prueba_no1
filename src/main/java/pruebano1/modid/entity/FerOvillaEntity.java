@@ -24,25 +24,18 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/**
- * Secuaz Francotiradora de la Dungeon "Isla Epstein": Fer Ovilla
- * - Mitad del tamaño del jugador (escala 0.5), 10 corazones de vida (20.0D) y 2 de armadura (2.0D).
- * - Velocidad de movimiento lenta (0.18D) y ataque lento (cada 3.5s = 70 ticks).
- * - Se mantiene a larga distancia (hasta 22 bloques) e intenta alejarse si el jugador se acerca a menos de 8 bloques.
- * - Lanza un Plátano Bumerán 3D que gira en el aire, hace 5 corazones de daño (10.0F) y reproduce su sonido personalizado al impactar.
- * - Al morir: da 5 XP y probabilidad de soltar el ítem comestible "Plátano" y pepitas/lingote de oro.
- */
+/** Entidad personalizada del mod. */
 public class FerOvillaEntity extends HostileEntity implements GeoEntity {
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("walk");
     private static final RawAnimation ATTACK_ANIM = RawAnimation.begin().thenPlay("attack");
 
-    private static final double RETREAT_DISTANCE_SQ = 8.0D * 8.0D;   // Si estás a menos de 8 bloques, retrocede para tomar distancia
-    private static final double IDEAL_MIN_DIST_SQ = 12.0D * 12.0D;   // Distancia cómoda mínima (12 bloques)
-    private static final double MAX_ATTACK_RANGE_SQ = 22.0D * 22.0D; // Alcance máximo de francotiradora (22 bloques)
+    private static final double RETREAT_DISTANCE_SQ = 8.0D * 8.0D;
+    private static final double IDEAL_MIN_DIST_SQ = 12.0D * 12.0D;
+    private static final double MAX_ATTACK_RANGE_SQ = 22.0D * 22.0D;
 
-    private int attackCooldown = 50; // 3.5s (70 ticks) entre disparos
+    private int attackCooldown = 50;
     private int attackWindup = -1;
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
@@ -58,7 +51,7 @@ public class FerOvillaEntity extends HostileEntity implements GeoEntity {
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.18D)  // Movimiento lento
                 .add(EntityAttributes.ATTACK_DAMAGE, 6.5D)    // 3.25 corazones
                 .add(EntityAttributes.ARMOR, 2.0D)            // 2 puntos de armadura
-                .add(EntityAttributes.FOLLOW_RANGE, 35.0D);   // Visión de 35 bloques
+                .add(EntityAttributes.FOLLOW_RANGE, 35.0D);
     }
 
     @Override
@@ -99,9 +92,8 @@ public class FerOvillaEntity extends HostileEntity implements GeoEntity {
         double distSq = this.squaredDistanceTo(target);
 
         // Movimiento de Francotiradora:
-        // 1. Si el jugador se acerca a menos de 8 bloques, intenta alejarse caminando en dirección contraria.
-        // 2. Si el jugador está a más de 18 bloques, se acerca un poco hasta tener tiro limpio.
-        // 3. Entre 8 y 18 bloques, mantiene su posición para apuntar y disparar.
+        // Definición de bloques
+        // Entre 8 y 18 bloques, mantiene su posición para apuntar y disparar.
         if (this.attackWindup < 0) {
             if (distSq < RETREAT_DISTANCE_SQ) {
                 Vec3d awayDir = this.getPos().subtract(target.getPos()).normalize();
@@ -124,7 +116,7 @@ public class FerOvillaEntity extends HostileEntity implements GeoEntity {
         if (this.attackWindup >= 0) {
             this.attackWindup++;
 
-            // En el segundo 0.5 de la animación "attack" (tick 10), lanza el proyectil 3D de plátano bumerán
+            // Lógica de combate y habilidades
             if (this.attackWindup == 10) {
                 throwBananaBoomerang(world, target);
             }
@@ -132,7 +124,7 @@ public class FerOvillaEntity extends HostileEntity implements GeoEntity {
             // Fin de la animación "attack" (1.0s = 20 ticks)
             if (this.attackWindup >= 20) {
                 this.attackWindup = -1;
-                this.attackCooldown = 70; // 3.5 segundos (70 ticks) de recarga lenta
+                this.attackCooldown = 70;
             }
         } else if (this.attackCooldown <= 0 && distSq <= MAX_ATTACK_RANGE_SQ && this.canSee(target)) {
             this.attackWindup = 0;
@@ -167,7 +159,7 @@ public class FerOvillaEntity extends HostileEntity implements GeoEntity {
             this.dropStack(world, new ItemStack(ModItem.BANANA, 1 + this.random.nextInt(2)));
         }
 
-        // 30% de probabilidad de soltar pepitas de oro (1-3) y 8% de soltar 1 lingote de oro
+        // Sección auxiliar
         int roll = this.random.nextInt(100);
         if (roll < 8) {
             this.dropStack(world, new ItemStack(Items.GOLD_INGOT, 1));

@@ -32,11 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Sistema que permite al jugador modificar cualquier construcción de la Isla Penstein dentro del juego
- * y guardar sus cambios con el comando "/islapenstein guardar", incluyendo el contenido de cofres,
- * barriles, carteles y tablas de botín, para que aparezcan automáticamente en cada nuevo spawneo de la dungeon.
- */
+/** Módulo principal e implementación del sistema. */
 public class IslaPensteinCustomEdits {
 
     public static final int MIN_SAVE_Y = 60;
@@ -44,7 +40,7 @@ public class IslaPensteinCustomEdits {
     private static final int Y_COUNT = MAX_SAVE_Y - MIN_SAVE_Y + 1;
     private static final int PLACE_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS;
 
-    // Mapa en memoria: clave "(relChunkX)_(relChunkZ)" -> datos comprimidos del chunk con bloques y BlockEntities (cofres, etc.)
+    // Configuración de botín
     private static final Map<String, SavedChunkData> SAVED_CHUNKS = new ConcurrentHashMap<>();
     private static volatile boolean initialized = false;
 
@@ -223,9 +219,7 @@ public class IslaPensteinCustomEdits {
         return state;
     }
 
-    /**
-     * Aplica los bloques y el contenido de cofres personalizados guardados por el usuario.
-     */
+    /** Procesa el evento o acción solicitada. */
     public static void applyCustomChunkIfPresent(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -256,7 +250,7 @@ public class IslaPensteinCustomEdits {
         BlockPos.Mutable belowPos = new BlockPos.Mutable();
         int idx = 0;
 
-        // 1. Colocar los bloques saneando arena flotante y algas/hierba marina huérfanas
+        // Definición de bloques
         for (int lx = 0; lx < 16; lx++) {
             int wx = baseX + lx;
             int dx = wx - centerX;
@@ -284,7 +278,7 @@ public class IslaPensteinCustomEdits {
             }
         }
 
-        // 2. Restaurar contenido de cofres, barriles, carteles, etc. (BlockEntities)
+        // Restaurar contenido de cofres, barriles, carteles, etc. (BlockEntities)
         if (data.blockEntities() != null) {
             for (SavedBlockEntity sbe : data.blockEntities()) {
                 BlockPos targetPos = new BlockPos(baseX + sbe.relX(), sbe.y(), baseZ + sbe.relZ());
@@ -318,9 +312,7 @@ public class IslaPensteinCustomEdits {
         }
     }
 
-    /**
-     * Escanea el complejo de la Isla Penstein donde está parado el jugador y guarda bloques e inventarios de cofres.
-     */
+    /** Serializa o carga datos persistentes. */
     public static int saveIslandFromPlayer(ServerPlayerEntity player, int chunkRadius) {
         ServerWorld world = player.getServerWorld();
         BlockPos playerPos = player.getBlockPos();
@@ -410,7 +402,7 @@ public class IslaPensteinCustomEdits {
                             }
                             indices[idx++] = palIdx;
 
-                            // Si tiene inventario o datos (cofre, barril, dispensador, etc.), guardar su NBT completo
+                            // Configuración de botín
                             if (be != null && !skipVanillaLoot) {
                                 NbtCompound beTag = be.createNbtWithId(world.getRegistryManager());
                                 chunkBlockEntities.add(new SavedBlockEntity(lx, y, lz, beTag));

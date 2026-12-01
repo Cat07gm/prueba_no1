@@ -12,9 +12,7 @@ import pruebano1.modid.item.CisternaProjectileAmmoItem;
 
 import java.util.function.Predicate;
 
-/**
- * Permite que las ballestas también carguen y disparen los proyectiles arrojables de La Cisterna y la Tarjeta del Bienestar.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(CrossbowItem.class)
 public abstract class CrossbowCisternaAmmoMixin {
 

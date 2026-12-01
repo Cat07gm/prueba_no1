@@ -10,11 +10,7 @@ import pruebano1.modid.Prueba_no1;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Sincroniza del servidor a los clientes el progreso global de dungeons completadas,
- * etapas desbloqueadas por los NPCs, subjefes derrotados y entradas analizadas con la Lupa,
- * actualizando dinámicamente el Mapa de Progresión y la Enciclopedia.
- */
+/** Paquete de datos para sincronización de red. */
 public record DungeonProgressionPayload(
         List<String> completedDungeonIds,
         List<String> briefedDungeonIds,

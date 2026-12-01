@@ -8,10 +8,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pruebano1.modid.client.PlayerDeathKoOverlay;
 
-/**
- * Fuerza la pantalla de muerte incluso con doImmediateRespawn activo y evita
- * solicitudes anticipadas de reaparición mientras siga el GIF de Terry Papeado.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(ClientPlayerEntity.class)
 public abstract class ClientDeathRespawnMixin {
 

@@ -8,10 +8,7 @@ import net.minecraft.client.particle.SpriteProvider;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
 
-/**
- * Partícula personalizada con la hoja verde pixel-art que libera Jefri penstein
- * mientras levita e invoca niños a su alrededor.
- */
+/** Partícula visual personalizada. */
 public class WeedLeafParticle extends SpriteBillboardParticle {
 
     protected WeedLeafParticle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, SpriteProvider spriteProvider) {

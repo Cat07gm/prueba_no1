@@ -7,10 +7,7 @@ import pruebano1.modid.entity.YostinBiberEntity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/**
- * Renderizador 3D de GeckoLib para el secuaz Yostin Biber.
- * Usa withScale(0.5F) para que tenga exactamente la mitad del tamaño de un jugador.
- */
+/** Componente de renderizado en cliente. */
 public class YostinBiberRenderer extends GeoEntityRenderer<YostinBiberEntity> {
 
     public YostinBiberRenderer(EntityRendererFactory.Context renderManager) {

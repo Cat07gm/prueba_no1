@@ -7,9 +7,7 @@ import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 import pruebano1.modid.Prueba_no1;
 
-/**
- * Cliente -> Servidor: orden básica enviada desde el menú lateral compacto de Valii Uwu.
- */
+/** Paquete de datos para sincronización de red. */
 public record ValiiUwuActionPayload(int entityId, int action) implements CustomPayload {
 
     public static final int ACTION_FOLLOW = 0;
@@ -17,6 +15,7 @@ public record ValiiUwuActionPayload(int entityId, int action) implements CustomP
     public static final int ACTION_WANDER = 2;
     public static final int ACTION_RETURN_LOBBY = 3;
     public static final int ACTION_TALK = 4;
+    public static final int ACTION_UPGRADE_LEVEL = 5;
 
     public static final CustomPayload.Id<ValiiUwuActionPayload> ID = new CustomPayload.Id<>(
             Identifier.of(Prueba_no1.MOD_ID, "valii_uwu_action")

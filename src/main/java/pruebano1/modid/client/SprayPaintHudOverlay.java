@@ -9,11 +9,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 
-/**
- * Renderiza manchas y escurrimientos de pintura en aerosol morada/magenta únicamente
- * alrededor de las orillas y esquinas de la pantalla cuando un Encapuchado Morado
- * rocía al jugador, dejando libre la vista central.
- */
+/** Interfaz gráfica y superposición en cliente. */
 public final class SprayPaintHudOverlay {
 
     private static final int MAX_SPLATTERS = 4;
@@ -104,7 +100,7 @@ public final class SprayPaintHudOverlay {
         int edgeXMargin = Math.max(18, Math.round(w * 0.14F));
         int edgeYMargin = Math.max(16, Math.round(h * 0.14F));
 
-        // 5 manchas repartidas estrictamente en los bordes/esquinas (nunca en el centro)
+        // Sección auxiliar
         for (int i = 0; i < 5; i++) {
             int zone = (Math.abs(seed) + i) % 4;
             int cx;

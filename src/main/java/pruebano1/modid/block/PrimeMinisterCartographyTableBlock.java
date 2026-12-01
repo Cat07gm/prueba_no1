@@ -16,10 +16,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import pruebano1.modid.ModBlocks;
 
-/**
- * Mesa de trabajo "Cartografía del Primer Ministro".
- * Convierte a un Israelita en Primer Ministro (Netanyahu) y permite al jugador abrir la mesa de cartografía.
- */
+/** Bloque o entidad de bloque personalizada. */
 public class PrimeMinisterCartographyTableBlock extends Block {
 
     public static final MapCodec<PrimeMinisterCartographyTableBlock> CODEC = createCodec(PrimeMinisterCartographyTableBlock::new);

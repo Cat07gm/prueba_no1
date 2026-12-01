@@ -31,13 +31,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Sistema equivalente a IslaPensteinCustomEdits para que puedas decorar o ajustar cualquier detalle
- * dentro o fuera del casino "Draftea Tony Diaz" en el juego y guardarlo permanentemente con
- * "/drafteacasino guardar".
- * Guarda alturas relativas (relY = worldY - baseY) y entidades de bloque (Drafteas, cofres, carteles, tocadiscos)
- * para que encajen exactamente sobre la altura del terreno de cualquier mundo nuevo.
- */
+/** Módulo principal e implementación del sistema. */
 public final class DrafteaCasinoCustomEdits {
 
     public static final int MIN_REL_Y = -8;
@@ -193,7 +187,7 @@ public final class DrafteaCasinoCustomEdits {
             int wx = baseX + lx;
             for (int lz = 0; lz < 16; lz++) {
                 int wz = baseZ + lz;
-                // Fuera de la plaza el archivo solo contiene terreno del mundo donde se guardó:
+                // Sección auxiliar
                 // pegarlo en otro mundo provoca cortes, así que se ignora.
                 boolean insideBuild = isInsideBuildFootprint(wx - centerX, wz - centerZ);
                 for (int relY = MIN_REL_Y; relY <= MAX_REL_Y; relY++) {
@@ -232,10 +226,7 @@ public final class DrafteaCasinoCustomEdits {
         }
     }
 
-    /**
-     * Escanea el casino "Draftea Tony Diaz" y guarda todos los bloques y BlockEntities (máquinas Draftea,
-     * carteles, cofres, estandartes, etc.) para futuros mundos.
-     */
+    /** Serializa o carga datos persistentes. */
     public static int saveCasinoFromPlayer(ServerPlayerEntity player, int chunkRadius) {
         ServerWorld world = player.getServerWorld();
         if (world.getRegistryKey() != World.OVERWORLD) {

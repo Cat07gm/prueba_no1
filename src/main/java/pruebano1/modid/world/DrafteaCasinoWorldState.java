@@ -9,10 +9,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.PersistentState;
 
-/**
- * Estado persistente del Overworld que garantiza que el casino único "Draftea Tony Diaz"
- * se genere una sola vez por mundo cerca del spawn inicial y conserve sus límites exactos.
- */
+/** Gestión de estado y lógica del sistema. */
 public class DrafteaCasinoWorldState extends PersistentState {
 
     public static final String STATE_ID = "prueba_no1_draftea_casino";

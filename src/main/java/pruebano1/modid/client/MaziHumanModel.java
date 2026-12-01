@@ -11,10 +11,7 @@ import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.entity.mob.IllagerEntity;
 import net.minecraft.util.math.MathHelper;
 
-/**
- * Modelo humano ligero (64x64 UVs de jugador) para la civilización Mazi,
- * conservando animaciones de ballesta, hacha en alto, conjuro y celebración.
- */
+/** Componente de renderizado en cliente. */
 public class MaziHumanModel extends BipedEntityModel<MaziRenderState> {
 
     public MaziHumanModel(ModelPart root) {

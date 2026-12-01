@@ -11,10 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.ModItem;
 
-/**
- * Evita que el ítem plano del Título TOP 1 se renderice dentro de la cabeza del jugador,
- * dejando visible únicamente el estandarte flotante encima de la cabeza.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(HeadFeatureRenderer.class)
 public abstract class Top1HeadRenderSuppressMixin<S extends LivingEntityRenderState> {
 

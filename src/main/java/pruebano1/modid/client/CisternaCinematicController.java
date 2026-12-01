@@ -8,15 +8,7 @@ import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.entity.DamaDelAbismoEntity;
 import pruebano1.modid.world.CisternaPiece;
 
-/**
- * Controla la cámara suave y la pantalla en negro durante la cinemática de 42 segundos (840 ticks)
- * de "Dama del Abismo" al usar el Pergamino del Abismo en el fondo de La Cisterna:
- * - 0s..9s: Travelling lento entre los árboles del bosque neblinoso con avisos y carteles.
- * - 9s..18s: Vista aérea tipo dron sobre el bosque con niebla y la cancha de fútbol.
- * - 18s..31s: Descenso desde la boca de la cisterna hasta el fondo inundado.
- * - 31s..35.5s: Pantalla a negro (teletransporte de jugadores abajo).
- * - 35.5s..42s: Primer plano cerrado al rostro de Dama del Abismo bajo el agua antes de combatir.
- */
+/** Controlador de cámara para secuencias cinematográficas. */
 public final class CisternaCinematicController {
 
     private static boolean inSpawnCinematic = false;
@@ -141,7 +133,7 @@ public final class CisternaCinematicController {
         double cz = surfaceCenterPos.getZ() + 0.5D;
 
         if (sec < 9.0D) {
-            // Escena 1 (0s..9s): Travelling lento entre los árboles del bosque neblinoso y sus avisos/carteles
+            // Control de cámara y cinemática
             double u = smoothstep(sec / 9.0D);
             Vec3d cam = lerpVec(
                     new Vec3d(cx + 2.8D, by + 2.35D, cz + 88.0D),
@@ -157,7 +149,6 @@ public final class CisternaCinematicController {
         }
 
         if (sec < 18.0D) {
-            // Escena 2 (9s..18s): Vista aérea dramática tipo dron sobrevolando el bosque y la cancha
             double u = smoothstep((sec - 9.0D) / 9.0D);
             Vec3d cam = lerpVec(
                     new Vec3d(cx + 42.0D, by + 29.0D, cz + 68.0D),
@@ -173,7 +164,6 @@ public final class CisternaCinematicController {
         }
 
         if (sec < 31.0D) {
-            // Escena 3 (18s..31s): La cámara aparece en la cima de la cisterna y desciende en espiral hasta Dama del Abismo
             double u = smoothstep((sec - 18.0D) / 13.0D);
             double topY = by - 10.5D;
             double endY = bossY + 5.5D;
@@ -194,13 +184,12 @@ public final class CisternaCinematicController {
         }
 
         if (sec < 35.5D) {
-            // Escena 4 (31s..35.5s): Pantalla en negro (los jugadores son teletransportados abajo)
+            // Control de cámara y cinemática
             Vec3d cam = new Vec3d(bossX, bossY + 1.9D, bossZ + 4.0D);
             Vec3d look = new Vec3d(bossX, bossY + 1.65D, bossZ);
             return buildPose(cam, look);
         }
 
-        // Escena 5 (35.5s..42s): Regresa la imagen enfocando el rostro de Dama del Abismo bajo el agua
         double u = smoothstep((sec - 35.5D) / 6.5D);
         Vec3d cam = lerpVec(
                 new Vec3d(bossX, bossY + 1.65D, bossZ + 3.6D),

@@ -14,10 +14,7 @@ import pruebano1.modid.ModItem;
 import pruebano1.modid.item.TokenFornaitItem;
 import pruebano1.modid.world.CasinoPrankManager;
 
-/**
- * Si un jugador recoge un "Token Fornait" lanzado como trampa, detona con confeti y lo avienta
- * de forma inofensiva en vez de darle monedas reales.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(ItemEntity.class)
 public abstract class TokenFornaitPickupMixin {
 

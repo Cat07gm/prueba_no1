@@ -17,11 +17,7 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/**
- * Proyectil 3D: Plátano Bumerán lanzado por Fer Ovilla.
- * - Vuela girando rápidamente en el aire hacia el jugador.
- * - Al impactar contra el jugador, quita 5 corazones (10.0F) y reproduce el efecto de sonido personalizado.
- */
+/** Entidad personalizada del mod. */
 public class BananaProjectileEntity extends ThrownEntity implements GeoEntity {
 
     private static final RawAnimation SPIN_ANIM = RawAnimation.begin().thenLoop("spin");

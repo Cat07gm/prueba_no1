@@ -18,10 +18,7 @@ import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.inventory.PlayerPocketSlotAccess;
 import pruebano1.modid.inventory.PocketSlotInventory;
 
-/**
- * Agrega la ranura adicional de Bolsillo directamente arriba de la ranura del escudo (x=77, y=44)
- * en {@link PlayerScreenHandler} con silueta guía de LonTotem.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(PlayerScreenHandler.class)
 public abstract class PlayerScreenHandlerPocketMixin extends AbstractCraftingScreenHandler {
 

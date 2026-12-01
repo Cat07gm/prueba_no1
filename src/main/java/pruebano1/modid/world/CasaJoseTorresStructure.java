@@ -29,12 +29,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Segunda gran Dungeon del mod: "La Casa de José Torres" (420x420 bloques, casi del tamaño de Isla Penstein).
- * - ÚNICA en el mundo (solo se genera 1 ejemplar en todo el Overworld).
- * - Súper y extremadamente difícil de encontrar (~4,500 a 9,500 bloques de distancia del origen).
- * - Aparece en cualquier bioma terrestre sin nieve, con nivelación y transición suave sin cortes bruscos de terreno.
- */
+/** Generación y estructura del mundo. */
 public class CasaJoseTorresStructure extends Structure {
 
     public static final MapCodec<CasaJoseTorresStructure> CODEC = createCodec(CasaJoseTorresStructure::new);
@@ -47,7 +42,7 @@ public class CasaJoseTorresStructure extends Structure {
             847291635
     );
 
-    /** Radio de chunks (15 chunks = ±240 bloques = 480x480 bloques) que abarca toda la propiedad y su talud suave. */
+    /** Método auxiliar del módulo. */
     public static final int CHUNK_RADIUS = 15;
 
     private static final Object ANCHOR_LOCK = new Object();
@@ -126,10 +121,7 @@ public class CasaJoseTorresStructure extends Structure {
         );
     }
 
-    /**
-     * Resuelve de forma determinista la ÚNICA ubicación de La Casa de José Torres para la semilla del mundo:
-     * busca lejos del spawn (~4,500 a 9,500 bloques) un bioma con tierra firme libre de nieve.
-     */
+    /** Evalúa o resuelve información del estado actual. */
     public static HouseAnchor resolveUniqueAnchor(
             long seed,
             @Nullable ServerWorld overworld,
@@ -173,8 +165,8 @@ public class CasaJoseTorresStructure extends Structure {
 
             SiteCandidate chosenCandidate = null;
 
-            // 1. Buscar en anillos lejanos de RandomSpreadStructurePlacement (entre ~4,200 y ~14,000 bloques del origen)
-            // eligiendo el candidato de menor relieve en el primer anillo con sitios válidos.
+            // Definición de bloques
+            // Sección auxiliar
             for (int ring = 1; ring <= 4; ring++) {
                 SiteCandidate ringBest = null;
                 for (int rx = -ring; rx <= ring; rx++) {
@@ -186,7 +178,7 @@ public class CasaJoseTorresStructure extends Structure {
                         long blockDistSq = (long) candidate.getCenterX() * candidate.getCenterX()
                                 + (long) candidate.getCenterZ() * candidate.getCenterZ();
                         if (blockDistSq < 4200L * 4200L) {
-                            continue; // Garantizar que esté muy lejos del spawn (>= 4,200 bloques)
+                            continue;
                         }
                         if (!isValidSnowyEstateSite(biomeSource, sampler, candidate.getCenterX(), candidate.getCenterZ())) {
                             continue;
@@ -203,7 +195,6 @@ public class CasaJoseTorresStructure extends Structure {
                 }
             }
 
-            // 2. Respaldo determinista dentro de la rejilla PLACEMENT (ring = 1..6) con filtro terrestre relajado
             if (chosenCandidate == null) {
                 for (int ring = 1; ring <= 6; ring++) {
                     SiteCandidate ringBest = null;
@@ -304,9 +295,7 @@ public class CasaJoseTorresStructure extends Structure {
         return new SiteCandidate(chunk, medianY, fullSpread, underwaterCount, score);
     }
 
-    /**
-     * Verifica en cuadrícula 5x5 (±160 bloques, Y=64) que el centro y el perímetro estén en tierra firme sin nieve ni océano.
-     */
+    /** Evalúa o resuelve información del estado actual. */
     public static boolean isValidSnowyEstateSite(
             BiomeSource biomeSource,
             MultiNoiseUtil.MultiNoiseSampler sampler,
@@ -383,9 +372,7 @@ public class CasaJoseTorresStructure extends Structure {
         return !GreenGrassBiomeHelper.isGreenGrassBiomeExcludingSavanna(biomeEntry, pos);
     }
 
-    /**
-     * Comprueba en O(1) si un jugador se encuentra dentro de los 420x420 bloques de "La Casa de José Torres".
-     */
+    /** Evalúa o resuelve información del estado actual. */
     public static boolean isPosInCasaJoseTorres(ServerWorldAccess worldAccess, BlockPos pos) {
         ServerWorld serverWorld = worldAccess.toServerWorld();
         if (serverWorld.getRegistryKey() != World.OVERWORLD) {

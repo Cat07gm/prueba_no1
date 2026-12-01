@@ -48,18 +48,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 
-/**
- * Unidades hostiles de la 4.ª Dungeon "El Palacio Nacional de México" (Etapa IV):
- * Escala superior a los guardias de La Casa Blanca (Etapa III), pensada para Escarlata Refinada.
- * - ABANDERADO (Militante de Morena): playera blanca "morena / La esperanza de México" y bandera blanca;
- *   embiste con el asta frenando objetivos y ondea la bandera para dar Velocidad y Fuerza a aliados.
- * - SERVIDOR_NACION (Servidor de la Nación): chaleco guinda y portapapeles; lanza abanicos de Tarjetas del
- *   Bienestar a distancia y aplica Censo/Auditoría (Fatiga Minera II + Debilidad + daño extra a marcados).
- * - VOCERO_MANANERA (Vocero de la Mañanera): traje oscuro, megáfono y pizarra de "Otros Datos";
- *   dispara ondas acústicas guinda-doradas y alza su pizarra reduciendo 60% del daño y curándose 6 HP.
- * - GRANADERO (Granadero del Zócalo): blindaje pesado antidisturbios; bloquea 55% de proyectiles frontales
- *   con su escudo y ejecuta Escudazo Rompe-Guardia que desactiva el escudo del jugador e inflige gran empuje.
- */
+/** Entidad personalizada del mod. */
 public class PalacioNacionalMobEntity extends HostileEntity implements GeoEntity {
 
     public enum Variant {
@@ -291,9 +280,7 @@ public class PalacioNacionalMobEntity extends HostileEntity implements GeoEntity
         }
     }
 
-    // -------------------------------------------------------------------------
-    // 1. ABANDERADO (Militante de Morena: Embestida con asta + Arenga de mitin)
-    // -------------------------------------------------------------------------
+    // ABANDERADO (Militante de Morena: Embestida con asta + Arenga de mitin)
     private void tickAbanderado(ServerWorld world, LivingEntity target, double distSq, boolean canSeeTarget) {
         if (this.lungeTicksRemaining > 0) {
             this.lungeTicksRemaining--;
@@ -336,7 +323,7 @@ public class PalacioNacionalMobEntity extends HostileEntity implements GeoEntity
             return;
         }
 
-        // Habilidad única: Arenga de Mitin (bufa velocidad y fuerza a aliados del Palacio Nacional)
+        // Lógica de combate y habilidades
         if (this.secondaryCooldown <= 0 && distSq <= 14.0D * 14.0D) {
             this.secondaryCooldown = 190; // 9.5 s
             this.triggerAnim("controller", "special");
@@ -361,9 +348,7 @@ public class PalacioNacionalMobEntity extends HostileEntity implements GeoEntity
         }
     }
 
-    // -------------------------------------------------------------------------
-    // 2. SERVIDOR DE LA NACIÓN (Abanico de Tarjetas del Bienestar + Censo/Auditoría)
-    // -------------------------------------------------------------------------
+    // Sección auxiliar
     private void tickServidorNacion(ServerWorld world, LivingEntity target, double distSq, boolean canSeeTarget) {
         if (this.windupTicks >= 0) {
             this.getNavigation().stop();
@@ -444,9 +429,7 @@ public class PalacioNacionalMobEntity extends HostileEntity implements GeoEntity
         world.spawnParticles(GOLD_DUST, target.getX(), target.getBodyY(0.6D), target.getZ(), 10, 0.35D, 0.45D, 0.35D, 0.03D);
     }
 
-    // -------------------------------------------------------------------------
-    // 3. VOCERO DE LA MAÑANERA (Onda acústica + "¡Yo tengo otros datos!")
-    // -------------------------------------------------------------------------
+    // VOCERO DE LA MAÑANERA (Onda acústica + "¡Yo tengo otros datos!")
     private void tickVoceroMananera(ServerWorld world, LivingEntity target, double distSq, boolean canSeeTarget) {
         if (this.windupTicks >= 0) {
             this.getNavigation().stop();
@@ -480,7 +463,7 @@ public class PalacioNacionalMobEntity extends HostileEntity implements GeoEntity
         }
         this.wavePos = origin;
         this.waveDir = aim.normalize();
-        this.waveTicksRemaining = 12; // 12 * 1.3 = 15.6 bloques
+        this.waveTicksRemaining = 12;
 
         world.playSound(null, origin.x, origin.y, origin.z,
                 SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), SoundCategory.HOSTILE, 1.4F, 0.85F);
@@ -542,9 +525,7 @@ public class PalacioNacionalMobEntity extends HostileEntity implements GeoEntity
         }
     }
 
-    // -------------------------------------------------------------------------
-    // 4. GRANADERO DEL ZÓCALO (Muro antidisturbios + Escudazo Rompe-Guardia)
-    // -------------------------------------------------------------------------
+    // GRANADERO DEL ZÓCALO (Muro antidisturbios + Escudazo Rompe-Guardia)
     private void tickGranadero(ServerWorld world, LivingEntity target, double distSq, boolean canSeeTarget) {
         if (this.windupTicks >= 0) {
             this.getNavigation().stop();
@@ -664,14 +645,14 @@ public class PalacioNacionalMobEntity extends HostileEntity implements GeoEntity
                 Vec3d look = new Vec3d(this.getRotationVec(1.0F).x, 0.0D, this.getRotationVec(1.0F).z).normalize();
                 Vec3d incoming = new Vec3d(proj.getX() - this.getX(), 0.0D, proj.getZ() - this.getZ());
                 if (incoming.lengthSquared() > 1.0E-4D && look.dotProduct(incoming.normalize()) > 0.15D) {
-                    amount *= 0.45F; // Bloqueo frontal del escudo antidisturbios (55% menos daño)
+                    amount *= 0.45F;
                     world.playSound(null, this.getX(), this.getBodyY(0.5D), this.getZ(),
                             SoundEvents.ITEM_SHIELD_BLOCK, SoundCategory.HOSTILE, 0.95F, 0.90F);
                     world.spawnParticles(ParticleTypes.CRIT, this.getX(), this.getBodyY(0.6D), this.getZ(),
                             5, 0.25D, 0.25D, 0.25D, 0.05D);
                 }
             } else if (this.variant == Variant.VOCERO_MANANERA && this.isShieldingDatos()) {
-                amount *= 0.40F; // Pizarra "Otros Datos" activa: 60% reducción de daño
+                amount *= 0.40F;
                 world.playSound(null, this.getX(), this.getBodyY(0.6D), this.getZ(),
                         SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.HOSTILE, 0.95F, 1.35F);
                 if (source.getAttacker() instanceof LivingEntity attacker && attacker != this && this.squaredDistanceTo(attacker) <= 20.0D) {

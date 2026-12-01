@@ -19,10 +19,7 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 
-/**
- * TonyFase3 (Sudadera Negra): Personal de seguridad / guardias fijos del casino "Draftea Tony Diaz".
- * Dos custodian la entrada principal y cuatro se distribuyen en el interior manteniendo posturas de guardia sin moverse.
- */
+/** Entidad personalizada del mod. */
 public class TonyFase3Entity extends TonyCasinoNpcEntity {
 
     public static final int POSE_CROSSED = 0;

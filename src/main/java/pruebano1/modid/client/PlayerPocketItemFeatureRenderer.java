@@ -13,10 +13,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.util.math.RotationAxis;
 
-/**
- * Renderiza el tótem guardado en el Slot de Bolsillo en el costado exterior de la pierna izquierda
- * del jugador (como si lo llevara en el bolsillo del pantalón), siguiendo todas las animaciones de la pierna.
- */
+/** Componente de renderizado en cliente. */
 public class PlayerPocketItemFeatureRenderer extends FeatureRenderer<PlayerEntityRenderState, PlayerEntityModel> {
 
     public PlayerPocketItemFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState, PlayerEntityModel> context) {

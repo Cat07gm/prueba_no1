@@ -12,11 +12,7 @@ import net.minecraft.client.render.item.model.special.SpecialModelRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ModelTransformationMode;
 
-/**
- * Renderizador especial de ítem en mano para el Tridente de Anorita usando
- * su modelo 3D propio Vanilla+ con las poses vanilla de agarre y lanzamiento,
- * además de sus cristales sónicos emisivos.
- */
+/** Componente de renderizado en cliente. */
 public class AnoritaTridentSpecialModelRenderer implements SimpleSpecialModelRenderer {
 
     private final AnoritaTridentModel model;

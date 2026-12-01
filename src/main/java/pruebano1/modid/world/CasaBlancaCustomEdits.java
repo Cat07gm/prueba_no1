@@ -28,10 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Permite personalizar construcciones dentro de "La Casa Blanca" y guardar los cambios
- * con "/casablanca guardar", usando alturas relativas a baseY.
- */
+/** Módulo principal e implementación del sistema. */
 public class CasaBlancaCustomEdits {
 
     public static final int MIN_REL_Y = -8;

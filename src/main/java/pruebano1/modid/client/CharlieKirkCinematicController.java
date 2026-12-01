@@ -20,10 +20,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Controla la coreografía cinematográfica suave de cámara y la pantalla en negro
- * durante la entrada de 48 segundos (960 ticks) de Charlie Kirk en La Casa Blanca.
- */
+/** Controlador de cámara para secuencias cinematográficas. */
 public final class CharlieKirkCinematicController {
 
     public record CameraPose(double x, double y, double z, float yaw, float pitch) {
@@ -149,9 +146,7 @@ public final class CharlieKirkCinematicController {
                 && (localElapsedTicks + 1) < CharlieKirkEntity.BLACKOUT_START_TICK;
     }
 
-    /**
-     * Calcula la opacidad de la pantalla en negro entre el segundo 43 (tick 860) y el segundo 48 (tick 960).
-     */
+    /** Evalúa o resuelve información del estado actual. */
     public static float getBlackoutAlpha(float tickDelta) {
         if (!inSpawnCinematic || activeTick <= 0) {
             return 0.0F;
@@ -186,7 +181,7 @@ public final class CharlieKirkCinematicController {
         double cz = centerPos.getZ() + 0.5D;
 
         if (sec < 5.5D) {
-            // 0.0s - 5.5s: Entrada Sur y Buzón de la Casa Blanca avanzando por el centro del portal sin tocar pilares
+            // Sección auxiliar
             double u = smoothstep(sec / 5.5D);
             Vec3d cam = lerpVec(
                     new Vec3d(cx + 10.0D, by + 3.2D, cz + 165.0D),
@@ -203,7 +198,6 @@ public final class CharlieKirkCinematicController {
         }
 
         if (sec < 9.5D) {
-            // 5.5s - 9.5s: Retrato cinematográfico lento sobre jugador #1 evitando obstáculos
             double u = (sec - 5.5D) / 4.0D;
             CameraPose playerShot = computeSafePlayerPortraitShot(0, u, clampedDelta, 3.3D, 2.35D, 1.45D, 1.7D, -0.18D, 0.14D);
             if (playerShot != null) {
@@ -212,7 +206,7 @@ public final class CharlieKirkCinematicController {
         }
 
         if (sec < 15.0D) {
-            // 9.5s - 15.0s: Plano grúa sobre la Gran Fuente Sur y el frente de los jardines
+            // Control de cámara y cinemática
             double u = smoothstep((sec - 9.5D) / 5.5D);
             Vec3d cam = lerpVec(
                     new Vec3d(cx - 20.0D, by + 6.0D, cz + 110.0D),
@@ -229,7 +223,7 @@ public final class CharlieKirkCinematicController {
         }
 
         if (sec < 19.5D) {
-            // 15.0s - 19.5s: Marine One, Limusinas Presidenciales y Rose Garden en aire totalmente libre
+            // Sección auxiliar
             double u = smoothstep((sec - 15.0D) / 4.5D);
             Vec3d cam = lerpVec(
                     new Vec3d(cx - 76.0D, by + 11.0D, cz + 96.0D),
@@ -246,7 +240,6 @@ public final class CharlieKirkCinematicController {
         }
 
         if (sec < 23.5D) {
-            // 19.5s - 23.5s: Retrato cinematográfico sobre jugador #2 (u otro ángulo en solitario)
             double u = (sec - 19.5D) / 4.0D;
             CameraPose playerShot = computeSafePlayerPortraitShot(1, u, clampedDelta, 3.2D, 2.25D, 1.8D, 1.45D, 0.20D, -0.14D);
             if (playerShot != null) {
@@ -255,7 +248,6 @@ public final class CharlieKirkCinematicController {
         }
 
         if (sec < 28.5D) {
-            // 23.5s - 28.5s: Estanque Jacqueline Kennedy, Glorieta Clásica, Ala Este y Bandera 3D
             double u = smoothstep((sec - 23.5D) / 5.0D);
             Vec3d cam = lerpVec(
                     new Vec3d(cx + 68.0D, by + 10.5D, cz + 94.0D),
@@ -272,7 +264,7 @@ public final class CharlieKirkCinematicController {
         }
 
         if (sec < 32.5D) {
-            // 28.5s - 32.5s: Retrato cinematográfico en ángulo heroico sobre jugador #3
+            // Sección auxiliar
             double u = (sec - 28.5D) / 4.0D;
             CameraPose playerShot = computeSafePlayerPortraitShot(2, u, clampedDelta, 3.25D, 2.3D, 1.2D, 1.65D, -0.15D, 0.16D);
             if (playerShot != null) {
@@ -281,7 +273,6 @@ public final class CharlieKirkCinematicController {
         }
 
         if (sec < 38.0D) {
-            // 32.5s - 38.0s: Aproximación majestuosa por el eje central hacia el Pórtico Sur y Bandera 3D
             double u = smoothstep((sec - 32.5D) / 5.5D);
             Vec3d cam = lerpVec(
                     new Vec3d(cx, by + 11.5D, cz + 78.0D),
@@ -297,7 +288,6 @@ public final class CharlieKirkCinematicController {
             return buildPose(cam, look);
         }
 
-        // 38.0s - 43.0s: Interior de la Casa Blanca -> pasillo central del Salón de Conferencias hacia el podio de Charlie
         double u = smoothstep((sec - 38.0D) / 5.0D);
         Vec3d cam = lerpVec(
                 new Vec3d(cx, by + 3.8D, cz + 17.0D),

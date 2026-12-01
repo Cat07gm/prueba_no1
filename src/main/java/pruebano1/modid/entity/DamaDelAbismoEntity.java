@@ -47,9 +47,11 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModItem;
+import pruebano1.modid.ModSounds;
 import pruebano1.modid.block.BossSummonHelper;
 import pruebano1.modid.item.Top1SpecialItemHelper;
 import pruebano1.modid.network.CisternaBoundsPayload;
+import pruebano1.modid.world.AntiLonTerryDungeonManager;
 import pruebano1.modid.world.CisternaPiece;
 import pruebano1.modid.world.CisternaStructure;
 import pruebano1.modid.world.CisternaWorldState;
@@ -69,19 +71,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Jefe Final de la 5.ª Dungeon "La Cisterna": Dama del Abismo.
- * - Yace dormida en el fondo inundado hasta que un jugador usa clic derecho con el "Pergamino del Abismo".
- * - Dispara cinemática de 42 segundos (bosque con niebla -> dron -> bajada por la cisterna -> blackout -> primer plano bajo el agua).
- * - Pelea completamente subacuática con Torbellinos Abisales, Embestidas Veloces, Proyectiles de Presión
- *   y Fase 2 al 50% de vida apagando las luces del fondo e invocando encapuchados.
- */
+/** Entidad personalizada del mod. */
 public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
 
-    public static final int SPAWN_CINEMATIC_DURATION_TICKS = 840; // 42.0 segundos
-    public static final int BLACKOUT_START_TICK = 620;            // 31.0 segundos
-    public static final int TELEPORT_PLAYERS_TICK = 650;          // 32.5 segundos
-    public static final int FADE_FROM_BLACK_TICK = 710;           // 35.5 segundos
+    public static final int SPAWN_CINEMATIC_DURATION_TICKS = 840;
+    public static final int BLACKOUT_START_TICK = 620;
+    public static final int TELEPORT_PLAYERS_TICK = 650;
+    public static final int FADE_FROM_BLACK_TICK = 710;
 
     public static final int SPECIAL_NONE = 0;
     public static final int SPECIAL_VORTEX = 1;
@@ -118,6 +114,9 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
     );
     private static final TrackedData<Integer> ACTIVE_SPECIAL = DataTracker.registerData(
             DamaDelAbismoEntity.class, TrackedDataHandlerRegistry.INTEGER
+    );
+    private static final TrackedData<Boolean> ANTI_CLONE = DataTracker.registerData(
+            DamaDelAbismoEntity.class, TrackedDataHandlerRegistry.BOOLEAN
     );
 
     private record SavedPlayerPose(double x, double y, double z, float yaw, float pitch) {}
@@ -163,6 +162,7 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
         builder.add(DUNGEON_CENTER_POS, BlockPos.ORIGIN);
         builder.add(HAS_DUNGEON_CENTER, false);
         builder.add(ACTIVE_SPECIAL, SPECIAL_NONE);
+        builder.add(ANTI_CLONE, false);
     }
 
     public static DefaultAttributeContainer.Builder createDamaDelAbismoAttributes() {
@@ -210,6 +210,29 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
 
     public int getActiveSpecial() {
         return this.dataTracker.get(ACTIVE_SPECIAL);
+    }
+
+    public boolean isAntiClone() {
+        return this.dataTracker.get(ANTI_CLONE);
+    }
+
+    public void setAntiClone(boolean antiClone) {
+        this.dataTracker.set(ANTI_CLONE, antiClone);
+        if (antiClone) {
+            this.dataTracker.set(DORMANT, false);
+            this.setNoGravity(true);
+            this.bossBar.setVisible(true);
+            this.bossBar.setColor(BossBar.Color.PURPLE);
+            this.bossBar.setName(Text.literal("Anti Debani").formatted(Formatting.DARK_PURPLE));
+        }
+    }
+
+    @Override
+    public boolean canTarget(LivingEntity target) {
+        if (this.isAntiClone() && AntiLonTerryDungeonManager.isAntiTeam(target)) {
+            return false;
+        }
+        return super.canTarget(target);
     }
 
     @Override
@@ -366,7 +389,7 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
         this.bossBar.setPercent(Math.max(0.0F, this.getHealth() / this.getMaxHealth()));
         this.bossBar.setVisible(!this.isDormant());
 
-        // 1. Estado dormido: acostada quieta en el centro del fondo
+        // Estado dormido: acostada quieta en el centro del fondo
         if (this.isDormant()) {
             this.getNavigation().stop();
             this.setTarget(null);
@@ -378,7 +401,7 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
             return;
         }
 
-        // 2. Cinemática de despertar (42s)
+        // Cinemática de despertar (42s)
         if (this.isInSpawnCinematic()) {
             tickSpawnCinematic(world);
             return;
@@ -388,7 +411,7 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
             this.scaledExtraPlayers = BossScalingHelper.updateBossScaling(world, this, 90.0D);
         }
 
-        // 3. Transición a Fase 2 al 50% de vida
+        // Transición a Fase 2 al 50% de vida
         if (!this.isPhase2() && this.getHealth() <= this.getMaxHealth() * 0.5F) {
             activatePhase2(world);
         }
@@ -417,7 +440,7 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
             }
         }
 
-        // 4. Selección de objetivo y combate 3D bajo el agua
+        // Selección de objetivo y combate 3D bajo el agua
         LivingEntity target = this.getTarget();
         if (target == null || !BossScalingHelper.isValidCombatPlayer(target)) {
             this.setTarget(null);
@@ -499,7 +522,7 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
         for (ServerPlayerEntity p : world.getPlayers(pl -> pl.isAlive() && freezeArea.contains(pl.getPos()))) {
             p.fallDistance = 0.0F;
             p.setFireTicks(0);
-            p.setAir(p.getMaxAir()); // Nadie se ahoga durante la cinemática
+            p.setAir(p.getMaxAir());
             p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 20, 4, true, false, false));
             p.addStatusEffect(new StatusEffectInstance(StatusEffects.WATER_BREATHING, 40, 0, true, false, false));
         }
@@ -853,9 +876,11 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
         this.dataTracker.set(PHASE_2, true);
         this.darknessPulseTimer = 80;
         this.bossBar.setColor(BossBar.Color.PURPLE);
-        this.bossBar.setName(Text.translatable("entity.prueba_no1.dama_del_abismo").formatted(Formatting.LIGHT_PURPLE));
+        this.bossBar.setName(this.isAntiClone()
+                ? Text.literal("Anti Debani").formatted(Formatting.DARK_PURPLE)
+                : Text.translatable("entity.prueba_no1.dama_del_abismo").formatted(Formatting.LIGHT_PURPLE));
 
-        if (this.hasDungeonCenter()) {
+        if (this.hasDungeonCenter() && !this.isAntiClone()) {
             BlockPos c = this.getDungeonCenterPos();
             CisternaPiece.setArenaLightsDarkened(world, c.getX(), c.getY(), c.getZ(), true);
             broadcastCisternaBounds(world);
@@ -875,9 +900,11 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
     private void summonHoodedReinforcements(ServerWorld world, int count) {
         for (int i = 0; i < count; i++) {
             double a = (i * Math.PI * 2.0D) / Math.max(1, count) + this.random.nextDouble() * 0.4D;
-            double sx = this.anchorX + Math.cos(a) * 20.0D;
-            double sz = this.anchorZ + Math.sin(a) * 20.0D;
-            double sy = CisternaPiece.BOTTOM_Y + 2.0D + this.random.nextInt(4);
+            double sx = this.anchorX + Math.cos(a) * (this.hasDungeonCenter() ? 20.0D : 10.0D);
+            double sz = this.anchorZ + Math.sin(a) * (this.hasDungeonCenter() ? 20.0D : 10.0D);
+            double sy = this.hasDungeonCenter()
+                    ? (CisternaPiece.BOTTOM_Y + 2.0D + this.random.nextInt(4))
+                    : (this.anchorY + 1.0D + this.random.nextInt(3));
 
             EntityType<CisternaHoodedEntity> type;
             if (i == 0) {
@@ -915,7 +942,8 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
         }
         if (attacker instanceof CisternaHoodedEntity
                 || attacker instanceof BetitoEntity
-                || attacker instanceof DamaDelAbismoEntity) {
+                || attacker instanceof DamaDelAbismoEntity
+                || (this.isAntiClone() && AntiLonTerryDungeonManager.isAntiTeam(attacker))) {
             return false;
         }
         return super.damage(world, source, amount);
@@ -926,12 +954,6 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
         this.dataTracker.set(PHASE_2, false);
         super.onDeath(damageSource);
         if (this.getWorld() instanceof ServerWorld world) {
-            if (this.hasDungeonCenter()) {
-                BlockPos c = this.getDungeonCenterPos();
-                CisternaPiece.setArenaLightsDarkened(world, c.getX(), c.getY(), c.getZ(), false);
-                broadcastCisternaBounds(world);
-            }
-
             for (CisternaHoodedEntity minion : world.getEntitiesByClass(
                     CisternaHoodedEntity.class,
                     this.getBoundingBox().expand(80.0D),
@@ -940,35 +962,52 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
                 minion.discard();
             }
 
-            int extra = this.scaledExtraPlayers;
-            this.experiencePoints = 4500 + extra * 1500;
-            this.dropStack(world, new ItemStack(Items.DIAMOND, 20 + 6 * extra));
-            this.dropStack(world, new ItemStack(Items.DIAMOND_BLOCK, 2 + extra));
-            this.dropStack(world, new ItemStack(ModItem.SCARLET_INGOT, 16 + 5 * extra));
-            this.dropStack(world, new ItemStack(pruebano1.modid.ModBlocks.SCARLET_BLOCK, 2 + extra));
-            this.dropStack(world, new ItemStack(ModItem.REFINED_SCARLET_INGOT, 5 + 2 * extra));
-            this.dropStack(world, new ItemStack(ModItem.ASTRALITA_CROMICA_UPGRADE_SMITHING_TEMPLATE, 1 + extra));
-            this.dropStack(world, new ItemStack(ModItem.NUCLEO_HIDROSTATICO, 2 + this.random.nextInt(2) + extra));
-            this.dropStack(world, new ItemStack(ModItem.KILO_DE_TORTILLAS, 4 + this.random.nextInt(3) + 2 * extra));
-            this.dropStack(world, new ItemStack(ModItem.COCA_COLA_3L, 2 + this.random.nextInt(2) + extra));
-            this.dropStack(world, new ItemStack(ModItem.SIXSEVEN, 1));
+            if (this.isAntiClone()) {
+                world.spawnParticles(ABYSS_CYAN_DUST, this.getX(), this.getBodyY(0.55D), this.getZ(), 28, 0.7D, 0.9D, 0.7D, 0.06D);
+                world.spawnParticles(ABYSS_PURPLE_DUST, this.getX(), this.getBodyY(0.55D), this.getZ(), 28, 0.7D, 0.9D, 0.7D, 0.06D);
+                world.playSound(null, this.getX(), this.getY(), this.getZ(),
+                        ModSounds.ANTI_LON_TERRY_GLITCH, SoundCategory.HOSTILE, 1.4F, 0.95F);
+                this.dropStack(world, new ItemStack(ModItem.TONY_COIN, 6 + this.random.nextInt(5)));
+                this.dropStack(world, new ItemStack(ModItem.RAW_ASTRALITA, 3 + this.random.nextInt(4)));
+                AntiLonTerryDungeonManager.onAntiCloneDefeated(world, this);
+            } else {
+                if (this.hasDungeonCenter()) {
+                    BlockPos c = this.getDungeonCenterPos();
+                    CisternaPiece.setArenaLightsDarkened(world, c.getX(), c.getY(), c.getZ(), false);
+                    broadcastCisternaBounds(world);
+                }
 
-            StoryProgressionState story = StoryProgressionState.get(world.getServer());
-            if (story != null) {
-                story.recordSpecialObject(Top1SpecialItemHelper.KEY_SIXSEVEN);
-                story.advancePast(StoryStep.DEFEAT_DEBANI);
-                StoryProgressionState.broadcastToAll(world.getServer());
-            }
-            DungeonProgressionState.recordBossDefeated(world, DungeonProgressionState.DungeonStage.CISTERNA);
+                int extra = this.scaledExtraPlayers;
+                this.experiencePoints = 4500 + extra * 1500;
+                this.dropStack(world, new ItemStack(Items.DIAMOND, 20 + 6 * extra));
+                this.dropStack(world, new ItemStack(Items.DIAMOND_BLOCK, 2 + extra));
+                this.dropStack(world, new ItemStack(ModItem.SCARLET_INGOT, 16 + 5 * extra));
+                this.dropStack(world, new ItemStack(pruebano1.modid.ModBlocks.SCARLET_BLOCK, 2 + extra));
+                this.dropStack(world, new ItemStack(ModItem.REFINED_SCARLET_INGOT, 5 + 2 * extra));
+                this.dropStack(world, new ItemStack(ModItem.ASTRALITA_CROMICA_UPGRADE_SMITHING_TEMPLATE, 1 + extra));
+                this.dropStack(world, new ItemStack(ModItem.NUCLEO_HIDROSTATICO, 2 + this.random.nextInt(2) + extra));
+                this.dropStack(world, new ItemStack(ModItem.KILO_DE_TORTILLAS, 4 + this.random.nextInt(3) + 2 * extra));
+                this.dropStack(world, new ItemStack(ModItem.COCA_COLA_3L, 2 + this.random.nextInt(2) + extra));
+                this.dropStack(world, new ItemStack(ModItem.SIXSEVEN, 1));
+                this.dropStack(world, new ItemStack(ModItem.SIXTOTEM, 1 + extra));
 
-            world.playSound(null, this.getX(), this.getY(), this.getZ(),
-                    SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 1.6F, 1.0F);
-            world.spawnParticles(ParticleTypes.FIREWORK, this.getX(), this.getY() + 1.0D, this.getZ(), 70, 1.4D, 1.2D, 1.4D, 0.2D);
+                StoryProgressionState story = StoryProgressionState.get(world.getServer());
+                if (story != null) {
+                    story.recordSpecialObject(Top1SpecialItemHelper.KEY_SIXSEVEN);
+                    story.advancePast(StoryStep.DEFEAT_DEBANI);
+                    StoryProgressionState.broadcastToAll(world.getServer());
+                }
+                DungeonProgressionState.recordBossDefeated(world, DungeonProgressionState.DungeonStage.CISTERNA);
 
-            for (ServerPlayerEntity p : BossScalingHelper.collectArenaPlayers(world, this, 90.0D)) {
-                p.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 70, 20));
-                p.networkHandler.sendPacket(new TitleS2CPacket(Text.literal("Debani abajo").formatted(Formatting.AQUA)));
-                p.networkHandler.sendPacket(new SubtitleS2CPacket(Text.literal("Sixseven asegurado, vámonos de La Cisterna").formatted(Formatting.GOLD)));
+                world.playSound(null, this.getX(), this.getY(), this.getZ(),
+                        SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 1.6F, 1.0F);
+                world.spawnParticles(ParticleTypes.FIREWORK, this.getX(), this.getY() + 1.0D, this.getZ(), 70, 1.4D, 1.2D, 1.4D, 0.2D);
+
+                for (ServerPlayerEntity p : BossScalingHelper.collectArenaPlayers(world, this, 90.0D)) {
+                    p.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 70, 20));
+                    p.networkHandler.sendPacket(new TitleS2CPacket(Text.literal("Debani abajo").formatted(Formatting.AQUA)));
+                    p.networkHandler.sendPacket(new SubtitleS2CPacket(Text.literal("Sixseven asegurado, vámonos de La Cisterna").formatted(Formatting.GOLD)));
+                }
             }
         }
         this.bossBar.clearPlayers();
@@ -1045,6 +1084,7 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
         super.writeCustomDataToNbt(nbt);
         nbt.putBoolean("Dormant", this.isDormant());
         nbt.putBoolean("Phase2", this.isPhase2());
+        nbt.putBoolean("AntiClone", this.isAntiClone());
         nbt.putBoolean("InitializedAnchor", this.initializedAnchor);
         nbt.putDouble("AnchorX", this.anchorX);
         nbt.putDouble("AnchorY", this.anchorY);
@@ -1078,7 +1118,8 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
 
         boolean phase2 = nbt.getBoolean("Phase2");
         this.dataTracker.set(PHASE_2, phase2);
-        if (phase2) {
+        this.setAntiClone(nbt.getBoolean("AntiClone"));
+        if (phase2 && !this.isAntiClone()) {
             this.bossBar.setColor(BossBar.Color.PURPLE);
             this.bossBar.setName(Text.translatable("entity.prueba_no1.dama_del_abismo").formatted(Formatting.LIGHT_PURPLE));
         }

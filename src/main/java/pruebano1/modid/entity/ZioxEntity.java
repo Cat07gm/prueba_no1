@@ -33,12 +33,7 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/**
- * Ziox, el hermano mayor de Lon Terry:
- * - Aparece por primera vez en Isla Penstein tras derrotar a Jefri Penstein (era una víctima encerrada).
- * - Se instala en la azotea del Lobby para investigar el Efecto Terry.
- * - Acompaña a Los MoMos a Zona Anti, donde es asesinado permanentemente por Anti Lon Terry.
- */
+/** Entidad personalizada del mod. */
 public class ZioxEntity extends PathAwareEntity implements GeoEntity {
 
     public static final int MODE_ISLA_CAPTIVE = 0;

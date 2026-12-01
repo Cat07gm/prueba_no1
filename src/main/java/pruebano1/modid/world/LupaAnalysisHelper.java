@@ -59,9 +59,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * Resuelve qué elemento del códice está apuntando o sosteniendo el jugador al usar la Lupa.
- */
+/** Gestión de estado y lógica del sistema. */
 public final class LupaAnalysisHelper {
 
     public record AnalysisTarget(String entryId, String displayName, Vec3d effectPos) {
@@ -135,6 +133,7 @@ public final class LupaAnalysisHelper {
         register(map, ModItem.NAZITOTEM, "nazitotem", "Nazitotem");
         register(map, ModItem.ISRATOTEM, "isratotem", "Isratotem");
         register(map, ModItem.CUACKTOTEM, "cuacktotem", "Cuacktotem");
+        register(map, ModItem.SIXTOTEM, "sixtotem", "Sixtotem");
         register(map, ModItem.LONTOTEM, "lontotem", "Lontotem");
 
         register(map, ModBlocks.JEFRI_MAILBOX.asItem(), "jefri_mailbox", "Buzón de Jefri");
@@ -321,6 +320,50 @@ public final class LupaAnalysisHelper {
         register(map, ModItem.SIXSEVEN, "sixseven", "Sixseven");
         register(map, ModItem.TOKEN_PIRATA, "token_pirata", "Token Pirata");
         register(map, ModItem.TITULO_TOP1_REYNOSA, "titulo_top1_reynosa", "Título TOP 1 de Reynosa Tamaulipas");
+        register(map, ModBlocks.MERCANCIA.asItem(), "mercancia", "Mercancía");
+        register(map, ModItem.DISCO_DE_PLATINO, "disco_de_platino", "Disco de Platino");
+        register(map, ModItem.HIPLER_SPAWN_EGG, "entity_hipler", "Hipler");
+        register(map, ModItem.TECLATOTEM, "teclatotem", "Teclatotem");
+        register(map, ModItem.EXPEDIENTE_CIFRADO_MAZI, "expediente_cifrado_mazi", "Expediente Cifrado Mazi");
+        register(map, ModItem.CREDENCIAL_DIPLOMATICA, "credencial_diplomatica", "Credencial Diplomática Mazi");
+        register(map, ModItem.KIT_TUNEO_MOTO, "kit_tuneo_moto", "Kit de Tuneo para Moto");
+        register(map, ModBlocks.BALIZA_TERRY.asItem(), "baliza_terry", "Baliza Rastreadora de Terry");
+        register(map, ModBlocks.BRECHA_GLITCH.asItem(), "brecha_glitch", "Brecha Glitch");
+        register(map, ModBlocks.ALTAR_ECOS_ANTI.asItem(), "altar_ecos_anti", "Altar de Ecos Anti");
+        register(map, ModItem.CAJERO_OXXO_SPAWN_EGG, "entity_cajero_oxxo", "Cajero del OXXO");
+
+        register(map, ModBlocks.PALM_LOG.asItem(), "palm_log", "Tronco de Palmera");
+        register(map, ModBlocks.PALM_PLANKS.asItem(), "palm_planks", "Tablones de Palmera");
+        register(map, ModBlocks.PALM_LEAVES.asItem(), "palm_leaves", "Hojas de Palmera");
+        register(map, ModBlocks.PALM_SAPLING.asItem(), "palm_sapling", "Brote de Palmera");
+        register(map, ModBlocks.COCONUT_BLOCK.asItem(), "coconut_block", "Coco Colgante");
+        register(map, ModBlocks.MANGO_LEAVES.asItem(), "mango_leaves", "Hojas de Árbol de Mango");
+        register(map, ModBlocks.MANGO_SAPLING.asItem(), "mango_sapling", "Brote de Mango");
+        register(map, ModBlocks.BANANA_LEAVES.asItem(), "banana_leaves", "Hojas de Platanero");
+        register(map, ModBlocks.BANANA_SAPLING.asItem(), "banana_sapling", "Brote de Platanero");
+        register(map, ModBlocks.AGUACATE_LEAVES.asItem(), "aguacate_leaves", "Hojas de Aguacate y Limón");
+        register(map, ModBlocks.AGUACATE_SAPLING.asItem(), "aguacate_sapling", "Brote de Aguacate");
+
+        register(map, ModItem.AGUA_DE_COCO, "agua_de_coco", "Agua de Coco");
+        register(map, ModItem.AGUACATE, "aguacate", "Aguacate");
+        register(map, ModItem.LIMON, "limon", "Limón");
+        register(map, ModItem.HOTDOG_VIKINGO, "hotdog_vikingo", "Hotdog Vikingo del OXXO");
+        register(map, ModItem.PAPAS_FRITAS, "papas_fritas", "Papas Fritas");
+        register(map, ModItem.REBANADA_PIZZA, "rebanada_pizza", "Rebanada de Pizza");
+        register(map, ModItem.GALLETA_RELLENA, "galleta_rellena", "Galleta Rellena");
+        register(map, ModItem.DONA_GLASEADA, "dona_glaseada", "Dona Glaseada");
+        register(map, ModItem.SOPA_MARUCHAN, "sopa_maruchan", "Sopa Maruchan Preparada");
+        register(map, ModItem.CAFE_ANDATTI, "cafe_andatti", "Café Andatti");
+        register(map, ModItem.REFRESCO_LATA, "refresco_lata", "Refresco en Lata");
+        register(map, ModItem.BROCHETA_ASADA, "brocheta_asada", "Brocheta Asada");
+        register(map, ModItem.TACO_CARNE_ASADA, "taco_carne_asada", "Taco de Carne Asada");
+        register(map, ModItem.MANZANA_ESMERALDA, "manzana_esmeralda", "Manzana Esmeralda");
+
+        register(map, ModItem.BOTIQUIN_TACTICO, "botiquin_tactico", "Botiquín Táctico");
+        register(map, ModItem.CAPSULA_RETORNO, "capsula_retorno", "Cápsula de Retorno");
+        register(map, ModItem.GANCHO_IMPULSO, "gancho_impulso", "Gancho de Impulso");
+        register(map, ModItem.RADAR_ESTRUCTURAS, "radar_estructuras", "Radar de Estructuras");
+        register(map, ModItem.CAJA_MISTERIOSA_DRAFTEA, "caja_misteriosa_draftea", "Caja Misteriosa Draftea");
 
         itemTargets = map;
         return itemTargets;
@@ -349,7 +392,7 @@ public final class LupaAnalysisHelper {
                 ? eyePos.squaredDistanceTo(blockHit.getPos())
                 : (reach * reach);
 
-        // 1. Buscar entidad viva, ítem en el suelo o cuadro en la línea de visión
+        // Buscar entidad viva, ítem en el suelo o cuadro en la línea de visión
         Box searchBox = player.getBoundingBox().stretch(look.multiply(reach)).expand(1.25D);
         Entity bestEntity = null;
         Vec3d bestHitPos = null;
@@ -375,7 +418,7 @@ public final class LupaAnalysisHelper {
             }
         }
 
-        // 2. Bloque apuntado (bloques del mod o terreno perteneciente a una estructura única)
+        // Definición de bloques
         if (blockHit.getType() == HitResult.Type.BLOCK) {
             BlockPos pos = blockHit.getBlockPos();
             Block block = world.getBlockState(pos).getBlock();
@@ -389,7 +432,7 @@ public final class LupaAnalysisHelper {
             }
         }
 
-        // 3. Ítem sostenido en la otra mano
+        // Ítem sostenido en la otra mano
         ItemStack otherHandStack = player.getMainHandStack().isOf(ModItem.LUPA)
                 ? player.getOffHandStack()
                 : player.getMainHandStack();
@@ -404,6 +447,24 @@ public final class LupaAnalysisHelper {
 
     @Nullable
     private static AnalysisEntryMeta resolveEntityMeta(Entity entity) {
+        if (ArmandoElOrdenManager.isShadowMob(entity)) {
+            return new AnalysisEntryMeta("entity_armando_shadow", "Sombra de Armando el Orden");
+        }
+        if (entity instanceof pruebano1.modid.entity.CajeroOxxoEntity) {
+            return new AnalysisEntryMeta("entity_cajero_oxxo", "Cajero del OXXO");
+        }
+        if (entity instanceof net.minecraft.entity.passive.VillagerEntity villager) {
+            if (villager.getVillagerData().getProfession() == pruebano1.modid.village.ModVillagers.PRIMER_MINISTRO) {
+                return new AnalysisEntryMeta("entity_netanyahu", "Netanyahu");
+            }
+            return new AnalysisEntryMeta("entity_israelita", "Israelita");
+        }
+        if (entity instanceof net.minecraft.entity.mob.PillagerEntity) {
+            return new AnalysisEntryMeta("entity_mazi_pillager", "Soldado Mazi");
+        }
+        if (entity instanceof net.minecraft.entity.mob.VindicatorEntity) {
+            return new AnalysisEntryMeta("entity_mazi_vindicator", "Oficial Mazi");
+        }
         if (entity instanceof PibbleEntity) {
             return new AnalysisEntryMeta("entity_pibble", "Pibble");
         }
@@ -474,6 +535,9 @@ public final class LupaAnalysisHelper {
         }
         if (entity instanceof WhiteHousePrisonerEntity prisoner && prisoner.getKind() == WhiteHousePrisonerEntity.Kind.PI_DIDI) {
             return new AnalysisEntryMeta("entity_pi_didi_prisionero", "Pi Didi Prisionero");
+        }
+        if (entity instanceof pruebano1.modid.entity.HiplerEntity) {
+            return new AnalysisEntryMeta("entity_hipler", "Hipler");
         }
         if (entity instanceof pruebano1.modid.entity.AmloEntity) {
             return new AnalysisEntryMeta("entity_amlo", "AMLO");
@@ -612,6 +676,9 @@ public final class LupaAnalysisHelper {
         if (block == ModBlocks.ANTI_FORCE_FIELD) {
             return new AnalysisEntryMeta("anti_force_field", "Campo de Fuerza Dimensional");
         }
+        if (block == ModBlocks.MARIJUANA_CROP) {
+            return new AnalysisEntryMeta("marijuana", "Marihuana");
+        }
         return getItemTargets().get(block.asItem());
     }
 
@@ -619,6 +686,9 @@ public final class LupaAnalysisHelper {
     private static AnalysisEntryMeta resolveItemStackMeta(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
             return null;
+        }
+        if (pruebano1.modid.item.MarijuanaFoodHelper.isMarijuanaInfused(stack)) {
+            return new AnalysisEntryMeta("marijuana_infused_food", "Comida Potenciada con Marihuana");
         }
         return getItemTargets().get(stack.getItem());
     }
@@ -645,6 +715,23 @@ public final class LupaAnalysisHelper {
         }
         if (AntiLonTerryDungeonStructure.isPosInDungeonBounds(world, pos)) {
             return new AnalysisEntryMeta("anti_lon_terry_dungeon", "Zona Anti");
+        }
+        net.minecraft.world.gen.StructureAccessor accessor = world.getStructureAccessor();
+        net.minecraft.structure.StructureStart modernStart = accessor.getStructureContaining(pos, ModTags.MODERN_ESTABLISHMENTS);
+        if (modernStart != null && modernStart.hasChildren()) {
+            if (modernStart.getStructure() instanceof ModernEstablishmentStructure mes && mes.getVariant() == 1) {
+                return new AnalysisEntryMeta("taqueria_urbana", "Taquería Urbana");
+            }
+            return new AnalysisEntryMeta("oxxo_store", "Tienda OXXO");
+        }
+        net.minecraft.structure.StructureStart maziStart = accessor.getStructureContaining(pos, ModTags.MAZI_MILITARY_BASES);
+        boolean isPillagerOutpost = world.getRegistryManager()
+                .getOrThrow(net.minecraft.registry.RegistryKeys.STRUCTURE)
+                .getOptional(net.minecraft.world.gen.structure.StructureKeys.PILLAGER_OUTPOST)
+                .map(entry -> accessor.getStructureContaining(pos, entry.value()).hasChildren())
+                .orElse(false);
+        if ((maziStart != null && maziStart.hasChildren()) || isPillagerOutpost) {
+            return new AnalysisEntryMeta("mazi_military_bases", "Bases Militares Mazis");
         }
         return null;
     }

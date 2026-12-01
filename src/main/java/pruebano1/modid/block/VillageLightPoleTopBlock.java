@@ -21,10 +21,7 @@ import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Cabezal decorativo de poste eléctrico de aldea: incluye cruceta con dos aisladores para cableado aéreo
- * y luminaria cálida hacia la calle. No tiene ticker para mantener FPS altos en equipos de bajos recursos.
- */
+/** Bloque o entidad de bloque personalizada. */
 public class VillageLightPoleTopBlock extends BlockWithEntity {
 
     public static final MapCodec<VillageLightPoleTopBlock> CODEC = createCodec(VillageLightPoleTopBlock::new);

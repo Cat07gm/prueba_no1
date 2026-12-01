@@ -27,15 +27,7 @@ import pruebano1.modid.network.PocketTotemPopPayload;
 
 import java.util.List;
 
-/**
- * Pieza de armadura de Astralita Crómica (Etapa VI — Pre-Anti-Lon Terry).
- * Bonus de Set Completo:
- * - Reduce a la mitad la duración de efectos negativos.
- * - Reduce un 67% el daño por caída.
- * - Corte penetrante que ignora 30% de mitigación por armadura.
- * - Inmunidad total al fuego y a la congelación.
- * - 20% de probabilidad ante golpe mortal (sin tótem) de sacrificar 1 pieza como un LonTotem extra.
- */
+/** Objeto personalizado del mod. */
 public class AstralitaCromicaArmorItem extends ArmorItem {
 
     private static final EquipmentSlot[] ARMOR_SLOTS = {
@@ -60,10 +52,7 @@ public class AstralitaCromicaArmorItem extends ArmorItem {
                 && entity.getEquippedStack(EquipmentSlot.FEET).isOf(ModItem.ASTRALITA_CROMICA_BOOTS);
     }
 
-    /**
-     * Si la entidad lleva el set completo de Astralita Crómica y recibe daño letal sin tótem,
-     * tiene 20% de probabilidad de destruir una pieza aleatoria de la armadura y activar un LonTotem.
-     */
+    /** Procesa el evento o acción solicitada. */
     public static boolean tryTriggerMiracleLonTotem(LivingEntity entity, DamageSource source) {
         if (!hasFullSet(entity) || !(entity.getWorld() instanceof ServerWorld serverWorld)) {
             return false;

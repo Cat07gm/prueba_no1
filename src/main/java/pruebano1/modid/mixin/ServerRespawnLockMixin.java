@@ -10,10 +10,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.world.DeathRespawnLockManager;
 
-/**
- * Bloquea en servidor los paquetes anticipados de reaparición mientras siga activo
- * el bloqueo del GIF de Terry Papeado para el jugador caído.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(ServerPlayNetworkHandler.class)
 public abstract class ServerRespawnLockMixin {
 

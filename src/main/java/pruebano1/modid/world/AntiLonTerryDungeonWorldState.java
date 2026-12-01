@@ -17,11 +17,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Estado persistente global de la 6.ª Gran Dungeon ("Zona Anti · Anti Lon Terry") en World.END.
- * Almacena la ubicación única, el punto de enlace del gran puente en la isla del End, los chunks
- * generados/actualizados y el estado del campo de fuerza (barrera activa, jugadores atrapados, jefe).
- */
+/** Gestión de estado y lógica del sistema. */
 public class AntiLonTerryDungeonWorldState extends PersistentState {
 
     public static final int CURRENT_LAYOUT_VERSION = 1;
@@ -39,7 +35,7 @@ public class AntiLonTerryDungeonWorldState extends PersistentState {
     public static final int STAGE_BOSS_PHASE3 = 8;
     public static final int STAGE_DEFEATED = 9;
 
-    public static final int REST_DURATION_TICKS = 20 * 60 * 8; // 8 minutos (9600 ticks)
+    public static final int REST_DURATION_TICKS = 20 * 60 * 8;
 
     private volatile boolean initialized = false;
     private volatile int startChunkX = 0;
@@ -58,7 +54,7 @@ public class AntiLonTerryDungeonWorldState extends PersistentState {
     private volatile int restTicksRemaining = 0;
     private volatile int introTicksRemaining = 0;
     private volatile boolean introPlayed = false;
-    private volatile int checkpointStage = 0; // 0 = Phase 1, 1 = Phase 2, 2 = Phase 3
+    private volatile int checkpointStage = 0;
 
     private final Set<Long> upgradedChunks = ConcurrentHashMap.newKeySet();
     private final Set<UUID> trappedPlayers = ConcurrentHashMap.newKeySet();

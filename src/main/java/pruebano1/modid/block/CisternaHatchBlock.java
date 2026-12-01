@@ -29,11 +29,7 @@ import pruebano1.modid.world.CisternaPiece;
 import pruebano1.modid.world.CisternaStructure;
 import pruebano1.modid.world.CisternaWorldState;
 
-/**
- * Tapa azul metálica 3×3 en el centro de la cancha de fútbol que da acceso a "La Cisterna".
- * Permanece cerrada como una única cubierta unificada hasta que el jugador hace clic derecho
- * sobre ella para abrir el pozo hacia la cámara de recepción y el camino en espiral subterráneo.
- */
+/** Bloque o entidad de bloque personalizada. */
 public class CisternaHatchBlock extends Block {
 
     public enum HatchPart implements StringIdentifiable {
@@ -219,7 +215,7 @@ public class CisternaHatchBlock extends Block {
             }
 
             if (matchesStructure || openedCount >= 4) {
-                // Construir/asegurar la escalera de mano continua desde la cámara de recepción hasta baseY-1
+                // Control de cámara y cinemática
                 int ladderBottomY = CisternaPiece.computeTopRampY(pos.getY()) + 1;
                 int ladderTopY = pos.getY() - 1;
                 BlockState backing = Blocks.BLUE_CONCRETE.getDefaultState();

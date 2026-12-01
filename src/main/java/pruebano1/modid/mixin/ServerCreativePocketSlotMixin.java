@@ -12,10 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.inventory.PocketSlotInventory;
 
-/**
- * Permite sincronizar en modo Creativo (pestaña Supervivencia) los ítems colocados en el
- * Slot de Bolsillo (índice 46+), ya que vanilla restringe {@code onCreativeInventoryAction} a 1..45.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(ServerPlayNetworkHandler.class)
 public abstract class ServerCreativePocketSlotMixin {
 

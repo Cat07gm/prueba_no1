@@ -7,10 +7,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import pruebano1.modid.Prueba_no1;
 
-/**
- * Sincroniza con el cliente los límites protegidos del casino único "Draftea Tony Diaz"
- * para evitar parpadeos al intentar romper o colocar bloques dentro del recinto.
- */
+/** Paquete de datos para sincronización de red. */
 public record CasinoBoundsPayload(
         boolean hasBounds,
         int minX,

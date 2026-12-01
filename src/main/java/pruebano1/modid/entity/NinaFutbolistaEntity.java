@@ -26,11 +26,7 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/**
- * Jugadoras de fútbol con camisa negra, shorts negros y cabello amarrado que patrullan
- * la cancha de La Cisterna acompañando al mini-jefe. Pueden patear balones de daño cómico
- * sin generar barra de jefe ni soltar el Pergamino del Abismo.
- */
+/** Entidad personalizada del mod. */
 public class NinaFutbolistaEntity extends HostileEntity implements GeoEntity {
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");

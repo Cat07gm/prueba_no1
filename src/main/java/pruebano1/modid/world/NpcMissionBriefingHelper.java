@@ -12,11 +12,7 @@ import pruebano1.modid.world.DungeonProgressionState.DungeonStage;
 
 import java.util.List;
 
-/**
- * Entrega instrucciones sin spoilers desde el personal del casino Draftea Tony Diaz:
- * - Guardia Tony (TonyFase3Entity) siempre está en Draftea y maneja los pasos secuenciales de Churrumais.
- * - Clientes (TonyFase2Entity) sueltan comentarios locales del casino o de la etapa ya desbloqueada.
- */
+/** Gestión de estado y lógica del sistema. */
 public final class NpcMissionBriefingHelper {
 
     private NpcMissionBriefingHelper() {
@@ -46,11 +42,13 @@ public final class NpcMissionBriefingHelper {
                     List.of("Qué onda we, yo nomás vengo a apostar unas Tony Coins. Si vienes por jale, platiquen con Guardia Tony acá en el casino."),
                     135
             ));
+            NpcAmbientTipsManager.markDialogueBusy(player, 200);
             return;
         }
 
         DungeonStage nextStage = prog != null ? prog.getNextActiveStage() : DungeonStage.ISLA_PENSTEIN;
-        List<String> lines = buildClientLines(nextStage);
+        List<String> lines = new java.util.ArrayList<>(buildClientLines(nextStage));
+        lines.add("Si quieres sacar Tony Coins y Cajas Misteriosas extras, haz Shift + clic derecho conmigo para agarrar encargos de Draftea.");
         if (nextStage != null) {
             DungeonProgressionState.assignCurrentOrStageMission(server, nextStage);
         }
@@ -60,6 +58,7 @@ public final class NpcMissionBriefingHelper {
                 ModSounds.PIBBLE_TALK, SoundCategory.NEUTRAL, 0.55F, 0.92F
         );
         ServerPlayNetworking.send(player, new PibbleDialoguePayload("Tony", "", lines, 140));
+        NpcAmbientTipsManager.markDialogueBusy(player, Math.max(200, lines.size() * 150));
     }
 
     private static List<String> buildClientLines(DungeonStage stage) {

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AEA",
+    "ECE",
+    "AEA"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "E": "minecraft:ender_pearl",
+    "C": "minecraft:crying_obsidian"
+  },
+  "result": {
+    "id": "prueba_no1:brecha_glitch",
+    "count": 1
+  }
+}

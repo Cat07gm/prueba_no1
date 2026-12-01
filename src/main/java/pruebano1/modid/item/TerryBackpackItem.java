@@ -24,10 +24,7 @@ import pruebano1.modid.screen.TerryBackpackScreenHandler;
 
 import java.util.List;
 
-/**
- * Mochila portátil del mod: almacena ítems dentro de {@link DataComponentTypes#CONTAINER}
- * y abre un inventario al usarse con clic derecho desde la mano principal o secundaria.
- */
+/** Objeto personalizado del mod. */
 public class TerryBackpackItem extends Item {
 
     private final TerryBackpackTier tier;

@@ -19,7 +19,7 @@
     "sounds": [
       {
         "name": "prueba_no1:player_death_ko",
-        "stream": false
+        "stream": true
       }
     ]
   },
@@ -194,6 +194,14 @@
       }
     ]
   },
+  "casino_music_demasiado_fanfarron": {
+    "sounds": [
+      {
+        "name": "prueba_no1:casino/demasiado_fanfarron",
+        "stream": true
+      }
+    ]
+  },
   "jose_torres_boss_music": {
     "sounds": [
       {
@@ -222,7 +230,7 @@
     "sounds": [
       {
         "name": "prueba_no1:jose_torres_dialecto",
-        "stream": false
+        "stream": true
       }
     ]
   },
@@ -230,7 +238,7 @@
     "sounds": [
       {
         "name": "prueba_no1:jose_torres_bola_hielo",
-        "stream": false
+        "stream": true
       }
     ]
   },
@@ -282,7 +290,7 @@
     "sounds": [
       {
         "name": "prueba_no1:efecto_jefri",
-        "stream": false
+        "stream": true
       }
     ]
   },
@@ -483,7 +491,39 @@
     "sounds": [
       {
         "name": "prueba_no1:amlo_ahi_estan_las_masacres",
-        "stream": false
+        "stream": true
+      }
+    ]
+  },
+  "anti_lon_terry_intro_cinematic": {
+    "sounds": [
+      {
+        "name": "prueba_no1:anti_lon_terry_intro_cinematic",
+        "stream": true
+      }
+    ]
+  },
+  "anti_lon_terry_boss_music": {
+    "sounds": [
+      {
+        "name": "prueba_no1:anti_lon_terry_boss_music",
+        "stream": true
+      }
+    ]
+  },
+  "anti_lon_terry_phase3_music": {
+    "sounds": [
+      {
+        "name": "prueba_no1:anti_lon_terry_phase3_music",
+        "stream": true
+      }
+    ]
+  },
+  "anti_lon_terry_defeat_cinematic": {
+    "sounds": [
+      {
+        "name": "prueba_no1:anti_lon_terry_defeat_cinematic",
+        "stream": true
       }
     ]
   }

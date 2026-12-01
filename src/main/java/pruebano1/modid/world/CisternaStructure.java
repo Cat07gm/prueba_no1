@@ -28,18 +28,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Quinta Gran Dungeon del mod: "La Cisterna" (240x240 bloques en superficie con bosque neblinoso y cancha de fútbol
- * a mitad de escala de las dungeons principales + cisterna subterránea cilíndrica en espiral hasta Y=-54).
- * - ÚNICA en el mundo (solo se genera 1 ejemplar en todo el Overworld).
- * - Prioriza biomas de bosque de pasto verde (excluyendo sabana y biomas fríos/áridos).
- * - Muy difícil de encontrar (>= 6,200 bloques del origen y >= 3,200 de Casa de José Torres, Casa Blanca y Palacio Nacional).
- */
+/** Generación y estructura del mundo. */
 public class CisternaStructure extends Structure {
 
     public static final MapCodec<CisternaStructure> CODEC = createCodec(CisternaStructure::new);
 
-    // Misma configuración que worldgen/structure_set/cisterna.json
+    // Sección auxiliar
     public static final RandomSpreadStructurePlacement PLACEMENT = new RandomSpreadStructurePlacement(
             380,
             150,
@@ -220,7 +214,7 @@ public class CisternaStructure extends Structure {
             int seaLevel = chunkGenerator.getSeaLevel();
             SiteEval chosenEval = null;
 
-            // 1. Buscar un bosque de pasto verde en anillos lejanos (>= 6,200 bloques del spawn y >= 3,200 de otras dungeons)
+            // Control de aparición y oleadas
             for (int ring = 1; ring <= 6; ring++) {
                 SiteEval bestInRing = null;
                 for (int rx = -ring; rx <= ring; rx++) {
@@ -253,7 +247,7 @@ public class CisternaStructure extends Structure {
                 }
             }
 
-            // 2. Respaldo en cualquier bioma de pasto verde (excluyendo sabana/nieve/océano)
+            // Sección auxiliar
             if (chosenEval == null) {
                 for (int ring = 1; ring <= 8; ring++) {
                     SiteEval bestInRing = null;
@@ -288,7 +282,7 @@ public class CisternaStructure extends Structure {
                 }
             }
 
-            // 3. Último respaldo determinista
+            // Último respaldo determinista
             if (chosenEval == null) {
                 int[][] fallbackCells = {{760, 760}, {-760, 760}, {760, -760}, {-760, -760}};
                 for (int[] cell : fallbackCells) {

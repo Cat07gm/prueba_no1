@@ -46,14 +46,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Enemigos encapuchados de "La Cisterna" (5 variantes con mecánicas únicas y nado activo 3D):
- * - MOLOTOV: Lanza cóctel incendiario (o frasco químico bajo el agua) manteniendo la distancia.
- * - SIGN: Golpe cuerpo a cuerpo pesado con letrero; bajo el agua hunde y ralentiza por arrastre hidrodinámico.
- * - PEPPER_GAS: Ataque cercano con gas irritante (o tinta tóxica asfixiante bajo el agua).
- * - BLOATED_BOMBER: Vuela muy lentamente en 3D; al contacto detona poppeando Tótem sin destruir armadura.
- * - FEMINISTA: Variante cuerpo a cuerpo de prenda morada que acosa constantemente y genera torbellinos bajo el agua.
- */
+/** Entidad personalizada del mod. */
 public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
 
     public enum Variant {
@@ -137,10 +130,7 @@ public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
         INSTAKILL_BYPASS_DOWNED.clear();
     }
 
-    /**
-     * Poppea Tótem de Inmortalidad o mata al jugador si no tiene Tótem/Escudo,
-     * utilizando daño tipo sonicBoom (BYPASSES_ARMOR) para NO destruir la durabilidad de la armadura.
-     */
+    /** Método auxiliar del módulo. */
     public static void popTotemOrInstakillWithoutArmorDamage(
             ServerWorld world,
             LivingEntity attacker,
@@ -175,11 +165,7 @@ public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    /**
-     * Versión inbloqueable (ignora escudo y armadura, sin dañar durabilidad de la armadura)
-     * para ataques de aplastamiento y agarre mortal de Anti Lon Terry:
-     * consume Tótem (mano, bolsillo o milagro Astralita) o mata al instante sin entrar en estado caído.
-     */
+    /** Método auxiliar del módulo. */
     public static void popTotemOrInstakillUnblockable(
             ServerWorld world,
             LivingEntity attacker,
@@ -344,7 +330,7 @@ public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
         double scaledDmg = this.variant.baseDamage * (1.0D + this.depthTier * 0.10D);
         boolean los = this.canSee(target);
 
-        // Nado controlado bajo el agua: los de rango mantienen distancia y los cuerpo a cuerpo se acercan
+        // Lógica de combate y habilidades
         if (this.isTouchingWater() && this.variant != Variant.BLOATED_BOMBER) {
             Vec3d toTarget = target.getPos().add(0.0D, 0.55D, 0.0D).subtract(this.getPos());
             Vec3d desiredImpulse = Vec3d.ZERO;

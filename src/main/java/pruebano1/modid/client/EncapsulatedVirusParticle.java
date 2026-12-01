@@ -8,10 +8,7 @@ import net.minecraft.client.particle.SpriteProvider;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
 
-/**
- * Partícula personalizada de "Virus Encapsulado" (cápsula cilíndrica con doble hélice azul)
- * que libera José Torres al invocar oleadas de entre 4 y 8 zombies.
- */
+/** Partícula visual personalizada. */
 public class EncapsulatedVirusParticle extends SpriteBillboardParticle {
 
     protected EncapsulatedVirusParticle(
@@ -22,7 +19,7 @@ public class EncapsulatedVirusParticle extends SpriteBillboardParticle {
     ) {
         super(world, x, y, z, velocityX, velocityY, velocityZ);
         this.velocityMultiplier = 0.93F;
-        this.gravityStrength = -0.015F; // Flota suavemente hacia arriba con brillo biológico
+        this.gravityStrength = -0.015F;
         this.velocityX = velocityX * 0.35D;
         this.velocityY = velocityY * 0.35D + 0.035D;
         this.velocityZ = velocityZ * 0.35D;
@@ -38,7 +35,7 @@ public class EncapsulatedVirusParticle extends SpriteBillboardParticle {
 
     @Override
     public int getBrightness(float tint) {
-        return 15728880; // Brillo máximo para que resalte la doble hélice azul
+        return 15728880;
     }
 
     public static class Factory implements ParticleFactory<SimpleParticleType> {

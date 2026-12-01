@@ -7,10 +7,7 @@ import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.Slice;
 
-/**
- * Amplia el limite maximo de vida en vanilla (1024.0) para que los jefes con mas de 1024 HP
- * y su escalado multijugador mantengan su vida real.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(EntityAttributes.class)
 public abstract class MaxHealthAttributeMixin {
 

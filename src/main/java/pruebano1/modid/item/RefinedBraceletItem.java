@@ -19,13 +19,7 @@ import net.minecraft.world.World;
 
 import java.util.List;
 
-/**
- * Brazalete Refinado (Etapa 3, forjado en Mesa de Herrería):
- * Al hacer clic derecho:
- * - Empuja hacia atrás e inflige 15 de daño instantáneo a todos los enemigos en un área 5x5,
- *   excluyendo jugadores y aliados, sin aplicar efectos adicionales.
- * - Comparte el cooldown de 25 segundos con el resto de brazaletes.
- */
+/** Objeto personalizado del mod. */
 public class RefinedBraceletItem extends Item {
 
     private static final float INSTANT_DAMAGE = 15.0F;

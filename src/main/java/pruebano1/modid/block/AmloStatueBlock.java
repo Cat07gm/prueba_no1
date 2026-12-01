@@ -34,10 +34,7 @@ import pruebano1.modid.world.DungeonProgressionState;
 import pruebano1.modid.world.PalacioNacionalStructure;
 import pruebano1.modid.world.PalacioNacionalWorldState;
 
-/**
- * Altar indestructible "Estatua de AMLO" ubicado en la explanada del Zócalo frente al Palacio Nacional.
- * Al colocar la peluca blanca "Cabecita de algodón" sobre la estatua, invoca al mini-jefe AMLO.
- */
+/** Bloque o entidad de bloque personalizada. */
 public class AmloStatueBlock extends HorizontalFacingBlock {
 
     public static final MapCodec<AmloStatueBlock> CODEC = createCodec(AmloStatueBlock::new);

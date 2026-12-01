@@ -21,18 +21,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Sexta Gran Dungeon del mod: "Zona Anti · Anti Lon Terry" en las Islas Exteriores del End.
- * - Explanada gigante flotante (57×57 de ladrillos de piedra del End) rodeada por ~80 cubos gigantes
- *   de arte moderno de colores vibrantes y claros del End (uno distinto a la explanada por cubo).
- * - Conectada desde la isla exterior del End más cercana mediante un gran puente hacia el Cubo de Entrada,
- *   seguido por un parkour escénico de cubos flotantes hasta la explanada central.
- */
+/** Generación y estructura del mundo. */
 public class AntiLonTerryDungeonStructure extends Structure {
 
     public static final MapCodec<AntiLonTerryDungeonStructure> CODEC = createCodec(AntiLonTerryDungeonStructure::new);
 
-    // Misma configuración que worldgen/structure_set/anti_lon_terry_dungeon.json
+    // Sección auxiliar
     public static final RandomSpreadStructurePlacement PLACEMENT = new RandomSpreadStructurePlacement(
             220,
             90,
@@ -190,7 +184,7 @@ public class AntiLonTerryDungeonStructure extends Structure {
             }
 
             SiteCandidate best = null;
-            // Buscar en las Islas Exteriores del End (radio 1,450..3,600 bloques): cuenca de vacío junto a una isla sólida
+            // Definición de bloques
             for (int ring = 1; ring <= 4 && best == null; ring++) {
                 SiteCandidate ringBest = null;
                 for (int rx = -ring; rx <= ring; rx++) {
@@ -234,7 +228,7 @@ public class AntiLonTerryDungeonStructure extends Structure {
                         false
                 );
             } else {
-                // Respaldo determinista sobre el anillo exterior del End con isla de piedra del End generada para el puente
+                // Sección auxiliar
                 ChunkPos fb = PLACEMENT.getStartChunk(seed, 220, 220);
                 if ((long) fb.getCenterX() * fb.getCenterX() + (long) fb.getCenterZ() * fb.getCenterZ() < 1450L * 1450L) {
                     fb = PLACEMENT.getStartChunk(seed, 440, 220);
@@ -325,7 +319,7 @@ public class AntiLonTerryDungeonStructure extends Structure {
                 if (h < 42 || h > 82) {
                     continue;
                 }
-                // Verificar que la isla tiene al menos 5 de 9 puntos sólidos alrededor del cabezal del puente
+                // Sección auxiliar
                 int support = 0;
                 int sumY = 0;
                 for (int ox = -8; ox <= 8; ox += 8) {

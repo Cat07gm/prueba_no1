@@ -20,13 +20,7 @@ import net.minecraft.world.World;
 
 import java.util.List;
 
-/**
- * Brazalete de Calor (Etapa 2):
- * Al hacer clic derecho:
- * - Prende fuego durante 6 segundos a todos los enemigos en un área 5x5 (sin afectar jugadores ni aliados).
- * - Otorga Resistencia al Fuego al portador durante 5 segundos.
- * - Comparte el cooldown de 25 segundos con el resto de brazaletes.
- */
+/** Objeto personalizado del mod. */
 public class HeatBraceletItem extends Item {
 
     private static final float ENEMY_BURN_SECONDS = 6.0F;

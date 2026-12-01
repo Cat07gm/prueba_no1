@@ -11,10 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.client.Top1TooltipRenderer;
 import pruebano1.modid.item.Top1SpecialItemHelper;
 
-/**
- * Reemplaza el fondo morado estándar del tooltip por la caja dorada café estilo estandarte pergamino
- * de Mod Lon Terry al pasar el cursor sobre los Objetos Especiales o el Título TOP 1.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(TooltipBackgroundRenderer.class)
 public abstract class Top1TooltipBackgroundMixin {
 

@@ -19,9 +19,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import pruebano1.modid.ModItem;
 
-/**
- * Proyectil de Mango lanzado por Carlita a media distancia en La Casa de José Torres.
- */
+/** Entidad personalizada del mod. */
 public class MangoProjectileEntity extends ThrownItemEntity implements FlyingItemEntity {
 
     public static final float DEFAULT_DAMAGE = 7.5F;

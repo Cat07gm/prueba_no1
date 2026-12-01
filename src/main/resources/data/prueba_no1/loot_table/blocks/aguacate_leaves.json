@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        { "condition": "minecraft:random_chance", "chance": 0.15 }
+      ],
+      "entries": [
+        { "type": "minecraft:item", "name": "prueba_no1:aguacate_sapling" }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        { "condition": "minecraft:random_chance", "chance": 0.35 }
+      ],
+      "entries": [
+        { "type": "minecraft:item", "name": "prueba_no1:aguacate" }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        { "condition": "minecraft:random_chance", "chance": 0.25 }
+      ],
+      "entries": [
+        { "type": "minecraft:item", "name": "prueba_no1:limon" }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

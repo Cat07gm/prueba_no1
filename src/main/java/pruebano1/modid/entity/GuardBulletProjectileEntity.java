@@ -17,9 +17,7 @@ import net.minecraft.world.World;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.ModSounds;
 
-/**
- * Proyectil de bala disparado por la Seguridad de la Casa Blanca (Pistola y Rifle de Asalto).
- */
+/** Entidad personalizada del mod. */
 public class GuardBulletProjectileEntity extends ThrownItemEntity implements FlyingItemEntity {
 
     /** Daño normal de pistola. */

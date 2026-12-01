@@ -11,10 +11,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import pruebano1.modid.ModBlocks;
 
-/**
- * Poste de madera tratada puramente decorativo para calles de aldea.
- * Al romperse, elimina automáticamente segmentos superiores del mismo poste para que no queden flotando.
- */
+/** Bloque o entidad de bloque personalizada. */
 public class VillageLightPoleBlock extends Block {
 
     public static final MapCodec<VillageLightPoleBlock> CODEC = createCodec(VillageLightPoleBlock::new);

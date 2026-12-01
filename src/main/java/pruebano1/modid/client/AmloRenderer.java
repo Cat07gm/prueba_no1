@@ -19,11 +19,7 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/**
- * Renderizador GeckoLib de AMLO con cabello blanco esponjado, traje oscuro, corbata guinda,
- * caja de Despensa del DIF para su cuarto ataque especial, y utilería 3D de su cinemática de entrada
- * (cacahuate en el suelo y limusina presidencial negra de la que desciende antes de acelerar).
- */
+/** Componente de renderizado en cliente. */
 public class AmloRenderer extends GeoEntityRenderer<AmloEntity> {
 
     private static final Identifier WHITE_TEXTURE = Identifier.of(
@@ -111,12 +107,12 @@ public class AmloRenderer extends GeoEntityRenderer<AmloEntity> {
         poseStack.push();
         poseStack.translate(anchor.x - entityX, anchor.y - entityY, anchor.z - entityZ);
 
-        // 1. Cacahuate 3D en el piso -> AMLO lo recoge en el tick 121
+        // Actualización periódica
         if (t < 135.0F) {
             renderIntroPeanut(poseStack, vc, packedLight, t, fx, fz);
         }
 
-        // 2. Limusina presidencial negra entrando por atrás, abriendo puerta y acelerando al iniciar la pelea
+        // Sección auxiliar
         if (t >= AmloEntity.LIMO_ARRIVE_START_TICK) {
             renderPresidentialLimo(poseStack, vc, packedLight, fullLight, t, fx, fz, dirX, dirZ);
         }
@@ -243,7 +239,7 @@ public class AmloRenderer extends GeoEntityRenderer<AmloEntity> {
         // Cajuela trasera (-Z)
         drawBox(entry, vc, light, -0.94F, 0.30F, -3.15F, 0.94F, 0.94F, -1.95F, 18, 20, 26);
 
-        // Cabina del chofer y sección media (+X intacto, -X abierto en puerta trasera z = -1.55..-0.35)
+        // Sección auxiliar
         drawBox(entry, vc, light, -0.94F, 0.30F, -0.35F, 0.94F, 0.94F, 1.45F, 18, 20, 26);   // laterales delanteros/medios
         drawBox(entry, vc, light, 0.72F, 0.30F, -1.95F, 0.94F, 1.46F, -0.35F, 18, 20, 26);   // muro trasero lado opuesto (+X)
         drawBox(entry, vc, light, -0.94F, 0.30F, -1.95F, -0.68F, 1.46F, -1.55F, 18, 20, 26); // pilar C izquierdo (-X)
@@ -264,7 +260,6 @@ public class AmloRenderer extends GeoEntityRenderer<AmloEntity> {
         drawBox(entry, vc, light, -0.96F, 0.52F, -0.35F, -0.94F, 0.56F, 3.12F, 182, 190, 202); // moldura lateral cromo -X
         drawBox(entry, vc, light, 0.94F, 0.52F, -3.12F, 0.96F, 0.56F, 3.12F, 182, 190, 202);   // moldura lateral cromo +X
 
-        // Puerta trasera lateral (-X, z = -1.55..-0.35) articulada en el pilar B (z = -0.35)
         poseStack.push();
         poseStack.translate(-0.94F, 0.30F, -0.35F);
         poseStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(doorOpenDeg));
@@ -286,7 +281,7 @@ public class AmloRenderer extends GeoEntityRenderer<AmloEntity> {
             drawBox(entry, vc, light, flagX - 0.015F, 1.12F, 2.47F, flagX + 0.015F, 1.28F, 2.55F, 18, 124, 56);
         }
 
-        // 6 llantas giratorias con rines metálicos (delanteras, centrales y traseras)
+        // Sección auxiliar
         for (float az : LIMO_AXLE_ZS) {
             for (float sideSign : SIDE_SIGNS) {
                 poseStack.push();

@@ -32,13 +32,7 @@ import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Renderizador 3D GPU de alto rendimiento + HUD de escape para Anti Lon Terry:
- * 1. Rostro Colosal (~46 bloques) + dos Brazos/Manos Cuadradas de Minecraft aplastando puntos aleatorios de la explanada,
- *    además de su presencia colosal permanente en Fase 3 con brazos/manos cuadradas flotando a los costados.
- * 2. Mano Gigante sosteniendo a un jugador aleatorio en el aire por 8 segundos, con pantalla glitcheada
- *    y detección de pulsación rápida (sin mantener) de [ESPACIO].
- */
+/** Componente de renderizado en cliente. */
 public final class AntiColossalAttackRenderer {
 
     private static final Identifier CLEAN_TEXTURE = Identifier.of(
@@ -269,9 +263,7 @@ public final class AntiColossalAttackRenderer {
         wasJumpKeyDown = down;
     }
 
-    // =========================================================================
-    //  HUD: GLITCH DE PANTALLA COMPLETA + AVISO DE [ESPACIO] RÁPIDO
-    // =========================================================================
+    // Renderizado e interfaz
 
     public static void renderHud(DrawContext context, float tickDelta) {
         MinecraftClient client = MinecraftClient.getInstance();
@@ -283,7 +275,7 @@ public final class AntiColossalAttackRenderer {
             return;
         }
 
-        // Captura por frame para que toques rápidos de espacio nunca se pierdan entre ticks
+        // Sección auxiliar
         pollSpaceTapEdge(client);
 
         int w = context.getScaledWindowWidth();
@@ -299,10 +291,8 @@ public final class AntiColossalAttackRenderer {
         int displayedTaps = Math.max(state.currentTaps, localOptimisticTaps);
         float escapeFrac = MathHelper.clamp(displayedTaps / (float) state.requiredTaps, 0.0F, 1.0F);
 
-        // 1. Interferencia glitch intensa alrededor de toda la pantalla (sin tapar lectura del aviso)
         renderGrabScreenGlitch(context, w, h, exactTicks, timeFrac, state.bossEntityId);
 
-        // 2. Cartel central de advertencia + barra de escape + tecla [ESPACIO] animada
         int boxW = Math.min(w - 24, 286);
         int boxH = 74;
         int boxX = (w - boxW) / 2;
@@ -395,10 +385,6 @@ public final class AntiColossalAttackRenderer {
             context.fill(ghostX, sy + 1, ghostX + sw, sy + 1 + Math.max(1, sh - 1), (0x44 << 24) | 0x09FEF6);
         }
     }
-
-    // =========================================================================
-    //  MUNDO 3D: ROSTRO COLOSAL + MANOS LATERALES + MANO GIGANTE DE AGARRE
-    // =========================================================================
 
     public static void renderWorld(WorldRenderContext context) {
         if (ACTIVE_STATES.isEmpty() || context.world() == null) {
@@ -501,7 +487,7 @@ public final class AntiColossalAttackRenderer {
 
         boolean renderRestingHands = (state.mode != AntiColossalAttackPayload.MODE_COLOSSAL_CRUSH);
 
-        // Pasadas sobre el cuerpo colosal, cabeza y manos en reposo a sus lados
+        // Sección auxiliar
         Identifier[] passTex = {PHASE3_CLEAN_TEXTURE, PHASE3_GLOW_TEXTURE, GLITCH_OVERLAY_TEXTURE};
         boolean[] passEmissive = {false, true, true};
         for (int p = 0; p < passTex.length; p++) {
@@ -545,7 +531,7 @@ public final class AntiColossalAttackRenderer {
         // Fragmentos digitales orbitando cabeza y hombros en Fase 3
         renderPhase3OrbitingShards(matrices, consumers, cam, cx, posY, cz, yawDeg, animClock, alphaScale);
 
-        // Emblema gigante "#1 Reynosa Tamaulipas" sobre su cabeza colosal
+        // Sección auxiliar
         RenderLayer badgeLayer = RenderLayer.getText(REYNOSA_BADGE_TEXTURE);
         VertexConsumer badgeVc = consumers.getBuffer(badgeLayer);
         matrices.push();
@@ -584,11 +570,10 @@ public final class AntiColossalAttackRenderer {
         matrices.translate(jitterX, 0.0F, 0.0F);
         matrices.scale(scaleXZ, scaleY, scaleXZ);
 
-        // Torso superior colosal (18 x 24 x 9 bloques, con la corbata y chaleco invertidos)
+        // Torso del coloso
         drawTexturedTorsoCube(vc, matrices.peek(), -9.0F, -8.0F, -4.5F, 18.0F, 24.0F, 9.0F, false, r, g, b, a);
         drawTexturedTorsoCube(vc, matrices.peek(), -9.6F, -8.6F, -5.1F, 19.2F, 25.2F, 10.2F, true, r, g, b, a);
 
-        // Cabeza Colosal encima del torso (20 x 20 x 20 bloques + sombrero 3D)
         matrices.push();
         matrices.translate(0.0F, 26.0F, 0.0F);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(MathHelper.sin(animClock * 0.045F) * 6.0F));
@@ -597,7 +582,7 @@ public final class AntiColossalAttackRenderer {
         drawTexturedHeadCube(vc, matrices.peek(), -10.8F, -10.8F, -10.8F, 21.6F, 21.6F, 21.6F, true, r, g, b, a);
         matrices.pop();
 
-        // Dos Brazos/Manos Cuadradas normales de Minecraft flotando a sus costados izquierdo y derecho
+        // Sección auxiliar
         if (renderRestingHands) {
             for (int sideSign = -1; sideSign <= 1; sideSign += 2) {
                 boolean isLeftArm = (sideSign > 0);
@@ -608,7 +593,7 @@ public final class AntiColossalAttackRenderer {
                 matrices.translate(sideSign * 16.3F, 20.5F + bobY, 0.6F);
                 matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(splayZ));
                 matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(swingX));
-                // Cubo base cuadrado de Minecraft (proporción 4x12x4) + capa exterior 3D de la manga
+                // Renderizado e interfaz
                 drawTexturedArmCube(vc, matrices.peek(), -4.5F, -21.0F, -4.5F, 9.0F, 24.0F, 9.0F, isLeftArm, false, r, g, b, a);
                 drawTexturedArmCube(vc, matrices.peek(), -4.9F, -21.5F, -4.9F, 9.8F, 25.0F, 9.8F, isLeftArm, true, r, g, b, a);
                 matrices.pop();
@@ -690,10 +675,10 @@ public final class AntiColossalAttackRenderer {
     ) {
         float t = Math.min(state.totalTicks, state.elapsedTicks + tickDelta);
 
-        // 1. Zonas de peligro en el suelo de la explanada + onda de choque al impacto
+        // Zonas de peligro en el suelo de la explanada + onda de choque al impacto
         renderCrushFloorTelegraphs(matrices, consumers, cam, state, t);
 
-        // 2. Curvas de emergencia / desaparición del Rostro Colosal y Manos Laterales
+        // Sección auxiliar
         float emerge = MathHelper.clamp(t / 13.0F, 0.0F, 1.0F);
         float emergeSmooth = emerge * emerge * (3.0F - 2.0F * emerge);
         float fadeOut = t <= 58.0F ? 1.0F : MathHelper.clamp(1.0F - ((t - 58.0F) / 17.0F), 0.0F, 1.0F);
@@ -740,7 +725,7 @@ public final class AntiColossalAttackRenderer {
                 : RenderLayer.getEntityCutoutNoCull(texture);
         VertexConsumer vc = consumers.getBuffer(layer);
 
-        // --- A. ROSTRO COLOSAL (~46 x 46 x 30 bloques, casi del ancho total de la explanada de 57x57) ---
+        // Cabeza y manos colosales
         matrices.push();
         matrices.translate(headX - cam.x, headY + 23.0D - cam.y, headZ - cam.z);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(yawOsc));
@@ -752,7 +737,6 @@ public final class AntiColossalAttackRenderer {
         drawTexturedHeadCube(vc, matrices.peek(), -24.4F, -24.4F, -16.4F, 48.8F, 48.8F, 32.8F, true, r, g, b, a);
         matrices.pop();
 
-        // --- B. DOS MANOS GIGANTES EMERGIENDO DE LOS LADOS OESTE (-X) Y ESTE (+X) ---
         drawSideCrushHand(matrices, vc, cam, state, t, true, emergeSmooth, fadeOut, r, g, b, a);
         drawSideCrushHand(matrices, vc, cam, state, t, false, emergeSmooth, fadeOut, r, g, b, a);
 
@@ -815,7 +799,7 @@ public final class AntiColossalAttackRenderer {
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(sideSign * -6.0F * (outwardLeanDeg / 18.0F)));
         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-sideSign * outwardLeanDeg));
 
-        // Brazo/mano cuadrada colosal de Minecraft (proporción 1:3:1; huella de ~11.4x11.4 acorde al radio de impacto 5.75)
+        // Sección auxiliar
         drawTexturedArmCube(vc, matrices.peek(), -5.3F, 0.0F, -5.3F, 10.6F, 31.8F, 10.6F, isLeftArm, false, r, g, b, a);
         drawTexturedArmCube(vc, matrices.peek(), -5.7F, -0.03F, -5.7F, 11.4F, 32.6F, 11.4F, isLeftArm, true, r, g, b, a);
 
@@ -855,12 +839,12 @@ public final class AntiColossalAttackRenderer {
             float cz = (float) spot[2];
 
             if (t < 49.5F) {
-                // Cuadro base morado/cian traslúcido del área completa (5.75 bloques de semiancho)
+                // Área exterior de advertencia
                 int baseAlpha = Math.round((55 + chargeFrac * 60) * pulse);
-                emitHorizontalQuad(vc, mat, entry, cx - radius, cz - radius, cx + radius, cz + radius, y,
+                emitHorizontalQuad(vc, mat, entry, cx - radius, cz - radius, cx + radius, cz - radius + 0.0F + radius * 2.0F, y,
                         180, 35, 255, baseAlpha);
 
-                // Cuadro interno creciente de advertencia inminente (rojo-rosa al acercarse el golpe)
+                // Núcleo interior de impacto
                 float inner = radius * Math.max(0.15F, chargeFrac);
                 int rCol = Math.round(MathHelper.lerp(chargeFrac, 9.0F, 255.0F));
                 int gCol = Math.round(MathHelper.lerp(chargeFrac, 254.0F, 28.0F));
@@ -965,7 +949,7 @@ public final class AntiColossalAttackRenderer {
             // Palma gigante debajo del jugador
             drawSingleColorUvBox(vc, matrices.peek(), -1.65F, -1.25F, -1.65F, 3.3F, 1.05F, 3.3F, 88, 56, 8, 8, tintR, tintG, tintB, tintA);
 
-            // 5 Dedos gigantes envolviendo al jugador (con separación para visibilidad en 1.ª persona)
+            // Sección auxiliar
             float[] anglesDeg = {32.0F, 92.0F, 152.0F, 212.0F, 290.0F};
             for (int f = 0; f < anglesDeg.length; f++) {
                 matrices.push();
@@ -988,10 +972,6 @@ public final class AntiColossalAttackRenderer {
             }
         }
     }
-
-    // =========================================================================
-    //  UTILIDADES DE CUBOIDES TEXTURIZADOS 128x128
-    // =========================================================================
 
     private static void drawTexturedTorsoCube(
             VertexConsumer vc,
@@ -1053,7 +1033,7 @@ public final class AntiColossalAttackRenderer {
         Matrix4f mat = entry.getPositionMatrix();
         float x1 = ox + sx, y1 = oy + sy, z1 = oz + sz;
 
-        // Frente (+Z hacia los jugadores en la explanada -> mapea cara front [16, 16, 16, 16])
+        // Sección auxiliar
         emitQuad(vc, mat, entry,
                 ox, oy, z1, x1, oy, z1, x1, y1, z1, ox, y1, z1,
                 16 + uOff, 16, 16, 16, 0, 0, 1, r, g, b, a);
@@ -1112,7 +1092,7 @@ public final class AntiColossalAttackRenderer {
         float vTop = vPx / TEX_SIZE;
         float vBot = (vPx + vH) / TEX_SIZE;
 
-        // Vértices en Y inferior usan vBot; en Y superior usan vTop para que la cara no salga invertida
+        // Sección auxiliar
         vc.vertex(mat, x0, y0, z0).color(r, g, b, a).texture(u0, vBot).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, nx, ny, nz);
         vc.vertex(mat, x1, y1, z1).color(r, g, b, a).texture(u1, vBot).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, nx, ny, nz);
         vc.vertex(mat, x2, y2, z2).color(r, g, b, a).texture(u1, vTop).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, nx, ny, nz);

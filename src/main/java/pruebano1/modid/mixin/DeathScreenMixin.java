@@ -10,10 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pruebano1.modid.client.PlayerDeathKoOverlay;
 
-/**
- * Mantiene desactivados los botones de la pantalla de muerte y bloquea los clics
- * hasta que termine el GIF de Terry Papeado.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(DeathScreen.class)
 public abstract class DeathScreenMixin {
 

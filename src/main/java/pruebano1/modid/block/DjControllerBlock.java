@@ -11,18 +11,12 @@ import net.minecraft.world.World;
 
 import java.util.function.Consumer;
 
-/**
- * Consola controladora principal de DJ con pantalla de ondas y pads RGB.
- * Clic derecho: abre la interfaz para elegir la música del casino y su volumen.
- */
+/** Bloque o entidad de bloque personalizada. */
 public class DjControllerBlock extends DjComponentBlock {
 
     public static final MapCodec<DjControllerBlock> CONTROLLER_CODEC = createCodec(DjControllerBlock::new);
 
-    /**
-     * Abre la pantalla del DJ en el cliente. Lo asigna Prueba_no1Client al iniciar,
-     * así este bloque no depende de clases que solo existen en el cliente (y no rompe un servidor dedicado).
-     */
+    /** Procesa el evento o acción solicitada. */
     public static Consumer<BlockPos> clientScreenOpener = pos -> {
     };
 

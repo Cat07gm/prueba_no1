@@ -18,9 +18,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.client.PauseMenuBannerRenderer;
 
-/**
- * Añade el título grande de Lon Terry con animación de estandarte desglosándose encima de las opciones del menú de pausa.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(GameMenuScreen.class)
 public abstract class GameMenuScreenMixin extends Screen {
 

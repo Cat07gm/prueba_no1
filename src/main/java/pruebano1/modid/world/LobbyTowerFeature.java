@@ -9,9 +9,7 @@ import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
-/**
- * Genera, chunk por chunk, la torre única del Lobby principal en el punto de aparición del mundo.
- */
+/** Generación y estructura del mundo. */
 public class LobbyTowerFeature extends Feature<DefaultFeatureConfig> {
 
     public LobbyTowerFeature(Codec<DefaultFeatureConfig> configCodec) {

@@ -17,10 +17,7 @@ import pruebano1.modid.world.SinglePoolElementIdAccess;
 
 import java.util.List;
 
-/**
- * Garantiza que cada aldea coloque exitosamente una estructura clásica de Waystone si el primer
- * conector {@code /houses} falló por colisión antes de confirmarse una pieza en {@code children}.
- */
+/** Método auxiliar del módulo. */
 @Mixin(targets = "net.minecraft.structure.pool.StructurePoolBasedGenerator$StructurePoolGenerator", priority = 1100)
 public abstract class VillageWaystoneGuaranteeMixin {
 

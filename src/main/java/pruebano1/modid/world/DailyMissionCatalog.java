@@ -11,11 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Catálogo oficial de misiones diarias en tiempo real (vida real).
- * Cada misión es independiente por jugador y se asigna al azar cuando el administrador
- * activa un nuevo día mediante /misiondiaria.
- */
+/** Módulo principal e implementación del sistema. */
 public final class DailyMissionCatalog {
 
     public enum Category {

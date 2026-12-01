@@ -8,9 +8,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.item.FreezeImmunityHelper;
 
-/**
- * Impide que cualquier entidad con el set completo de Escarlata Jotwils o Astralita Crómica acumule ticks de congelamiento.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(Entity.class)
 public abstract class FreezeImmunityEntityMixin {
 

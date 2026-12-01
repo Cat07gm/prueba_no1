@@ -8,18 +8,7 @@ import pruebano1.modid.ModItem;
 
 import java.util.List;
 
-/**
- * TABLA DE PREMIOS DE LA MÁQUINA "DRAFTEA".
- *
- * Cada premio tiene item, cantidad, peso
- * El peso es la probabilidad relativa: la probabilidad real de cada premio es
- * peso / (suma de todos los pesos)
- * Como los pesos de abajo suman 100, cada peso equivale directamente a su porcentaje.
- *
- * Para cambiar probabilidades solo modifica el último número de cada línea.
- * Para agregar un premio nuevo, añade otra línea: new Reward(Items.ALGO, cantidad, peso)
- * (para ítems del mod usa ModItem.ALGO, importando pruebano1.modid.ModItem).
- */
+/** Módulo principal e implementación del sistema. */
 public final class DrafteaRewards {
 
     public record Reward(Item item, int count, int weight) {
@@ -29,7 +18,7 @@ public final class DrafteaRewards {
     }
 
     public static final List<Reward> REWARDS = List.of(
-            //          ítem                       cantidad  peso (%)
+            // ítem                       cantidad  peso (%)
             new Reward(Items.EXPERIENCE_BOTTLE,    8,        20),
             new Reward(Items.IRON_INGOT,           8,        20),
             new Reward(Items.STRING,               8,        20),

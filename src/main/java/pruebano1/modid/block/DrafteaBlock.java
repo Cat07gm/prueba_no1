@@ -40,21 +40,14 @@ import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.ModSounds;
 
-/**
- * Máquina tragamonedas "Draftea" (2 bloques de alto).
- * Clic derecho con una Tony Coin: consume la moneda, gira la ruleta 4 segundos
- * y suelta un premio aleatorio de {@link DrafteaRewards} por el frente.
- */
+/** Bloque o entidad de bloque personalizada. */
 public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityProvider {
 
     public static final MapCodec<DrafteaBlock> CODEC = createCodec(DrafteaBlock::new);
 
     public static final EnumProperty<DoubleBlockHalf> HALF = Properties.DOUBLE_BLOCK_HALF;
 
-    /**
-     * Pausa (en ticks, 20 ticks = 1 segundo) entre cada "clic" de la ruleta.
-     * Empieza rápido y se va frenando. La suma (80 ticks) es la duración total del giro: 4 segundos.
-     */
+    /** Método auxiliar del módulo. */
     private static final int[] SPIN_DELAYS = {
             2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
             3, 3, 3, 3,
@@ -66,7 +59,7 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
     /** 0 = en reposo; 1..N = paso actual del giro (solo se usa en la mitad inferior). */
     public static final IntProperty SPIN = IntProperty.of("spin", 0, SPIN_DELAYS.length);
 
-    /** Paso del giro en el que se detiene cada rodillo (izquierdo, central, derecho). El último coincide con el final. */
+    /** Método auxiliar del módulo. */
     private static final int[] REEL_STOP_STEPS = {SPIN_DELAYS.length - 6, SPIN_DELAYS.length - 3, SPIN_DELAYS.length};
 
     private static final VoxelShape SHAPE = Block.createCuboidShape(1.0D, 0.0D, 1.0D, 15.0D, 16.0D, 15.0D);
@@ -94,9 +87,7 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
         return SHAPE;
     }
 
-    // ------------------------------------------------------------------
     // Colocación y ruptura de las dos mitades (mismo esquema que una puerta)
-    // ------------------------------------------------------------------
 
     @Override
     public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
@@ -107,7 +98,7 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
                     .with(FACING, ctx.getHorizontalPlayerFacing().getOpposite())
                     .with(HALF, DoubleBlockHalf.LOWER);
         }
-        return null; // No hay espacio para la mitad de arriba
+        return null;
     }
 
     @Override
@@ -146,7 +137,7 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
             BlockPos otherPos = upper ? pos.down() : pos.up();
             BlockState other = world.getBlockState(otherPos);
             if (other.isOf(this) && other.get(HALF) != state.get(HALF)) {
-                // Solo se puede romper en creativo: al quitar una mitad se quita también la otra (sin soltar nada)
+                // Sección auxiliar
                 world.setBlockState(otherPos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS);
                 world.syncWorldEvent(player, WorldEvents.BLOCK_BROKEN, otherPos, Block.getRawIdFromState(other));
             }
@@ -154,9 +145,7 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
         return super.onBreak(world, pos, state, player);
     }
 
-    // ------------------------------------------------------------------
     // Uso de la máquina
-    // ------------------------------------------------------------------
 
     @Override
     protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos,
@@ -186,7 +175,7 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
             world.setBlockState(lowerPos, lower.with(SPIN, 1), Block.NO_REDRAW);
             world.scheduleBlockTick(lowerPos, this, SPIN_DELAYS[0]);
 
-            // El premio se decide al meter la moneda; los rodillos se van deteniendo en él
+            // Sección auxiliar
             DrafteaBlockEntity screen = getScreen(world, lowerPos);
             if (screen != null) {
                 Random random = world.getRandom();
@@ -223,7 +212,7 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
         float pitch = 1.8F - 1.1F * step / SPIN_DELAYS.length;
         world.playSound(null, pos, ModSounds.DRAFTEA_SPIN, SoundCategory.BLOCKS, 0.8F, pitch);
 
-        // Premio decidido al meter la moneda (si falta o la tabla cambió, se elige otro)
+        // Sección auxiliar
         DrafteaBlockEntity screen = getScreen(world, pos);
         int rewardIndex = screen != null ? screen.getPendingReward() : -1;
         if (!DrafteaRewards.isValidResult(rewardIndex)) {
@@ -236,7 +225,7 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
         DrafteaRewards.Reward reward = lose ? null : DrafteaRewards.REWARDS.get(rewardIndex);
         boolean finished = step >= SPIN_DELAYS.length;
 
-        // Actualizar la pantalla: cada rodillo sigue cambiando hasta su paso de parada
+        // Renderizado e interfaz
         if (screen != null) {
             for (int i = 0; i < DrafteaBlockEntity.REELS; i++) {
                 if (step >= REEL_STOP_STEPS[i]) {
@@ -246,7 +235,7 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
                     if (!lose) {
                         screen.setReel(i, reward.item());
                     } else if (step == REEL_STOP_STEPS[i]) {
-                        // Perder: cada rodillo se detiene en un ítem distinto a los anteriores (sin combinación)
+                        // Definición de objetos
                         screen.setReel(i, differentFromStopped(screen, i, random));
                     }
                 } else {
@@ -254,7 +243,7 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
                 }
             }
             if (finished) {
-                screen.setPendingReward(-1); // Los rodillos se quedan mostrando el último premio
+                screen.setPendingReward(-1);
             }
             screen.sync();
         }
@@ -294,9 +283,7 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
                 20, 0.4D, 0.4D, 0.4D, 0.0D);
     }
 
-    // ------------------------------------------------------------------
     // Pantalla (entidad de bloque)
-    // ------------------------------------------------------------------
 
     @Override
     public @Nullable BlockEntity createBlockEntity(BlockPos pos, BlockState state) {

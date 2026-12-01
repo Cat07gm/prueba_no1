@@ -5,12 +5,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 
-/**
- * Bloque decorativo y picable de Anti-Lon Terry.
- * Cuando {@link #TRANSIENT_WAVE} está activo durante la onda expansiva temporal cada 10 días,
- * evita emitir luz de bloque para no saturar el motor de iluminación por chunk mientras conserva
- * su brillo emisivo visual propio en la oscuridad.
- */
+/** Bloque o entidad de bloque personalizada. */
 public class AntiGlitchBlock extends Block {
 
     public static final BooleanProperty TRANSIENT_WAVE = BooleanProperty.of("transient_wave");

@@ -37,11 +37,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Permite modificar cualquier construcción dentro de "La Casa de José Torres" y guardar los cambios
- * con el comando "/casajosetorres guardar", incluyendo cofres, barriles, carteles y decoración,
- * usando alturas relativas a baseY para que funcione en cualquier mundo nevado.
- */
+/** Módulo principal e implementación del sistema. */
 public class CasaJoseTorresCustomEdits {
 
     public static final int MIN_REL_Y = -8;

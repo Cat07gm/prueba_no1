@@ -10,16 +10,7 @@ import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.client.encyclopedia.EncyclopediaRarity;
 import pruebano1.modid.client.encyclopedia.EncyclopediaTheme;
 
-/**
- * Dibuja contornos de color sobre los 10 iconos vanilla de armadura en el HUD
- * cuando la protección total supera los 20 puntos base, siguiendo los colores de
- * rareza de la enciclopedia por bloques de 20 puntos (omitiendo el nivel verde):
- * - 1..20: barra vanilla estándar (Común / sin contorno extra)
- * - 21..40: contorno Raro (azul cian #28BEFF)
- * - 41..60: contorno Épico (magenta #E64DFF)
- * - 61..80: contorno Dorado pulsante (#F2B632 <-> #FFDF66)
- * - 81..100+: contorno Escarlata radiante (#D11F2A <-> #FF5959)
- */
+/** Componente de renderizado en cliente. */
 public final class ArmorOverflowHudRenderer {
 
     public static final int VANILLA_MAX_ARMOR = 20;
@@ -55,7 +46,7 @@ public final class ArmorOverflowHudRenderer {
             return;
         }
 
-        // Misma coordenada Y que calcula InGameHud.renderArmor sobre la barra de vida.
+        // Sección auxiliar
         int y = topY - (heartRows - 1) * heartRowHeight - 10;
 
         int overflow = armor - VANILLA_MAX_ARMOR;
@@ -75,8 +66,6 @@ public final class ArmorOverflowHudRenderer {
         int currentColor = getTierOutlineColor(currentTier, animTimeSeconds);
         int previousColor = getTierOutlineColor(previousTier, animTimeSeconds);
 
-        // Los iconos de 9x9 se dibujan cada 8 px (se solapan 1 px en el borde), así que
-        // pintamos primero el nivel anterior en los iconos restantes y luego el actual encima.
         if (previousTier >= 1) {
             for (int i = 0; i < ICONS_PER_BAR; i++) {
                 if (i * 2 + 1 >= pointsInTier) {

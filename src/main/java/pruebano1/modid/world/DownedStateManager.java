@@ -33,12 +33,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Gestiona el estado de jugador caído en combate ("Downed State") en todo el mundo:
- * - Solo se activa tras fallar tótems de resurrección y si hay al menos otro compañero vivo en 64 bloques.
- * - Da 15 segundos (300 ticks) arrastrándose lentamente antes de morir definitivamente.
- * - Cualquier compañero vivo puede mantener clic derecho durante 3 segundos (60 ticks) para levantarlo.
- */
+/** Gestión de estado y lógica del sistema. */
 public final class DownedStateManager {
 
     public static final int BLEED_OUT_TICKS = 300;
@@ -141,11 +136,7 @@ public final class DownedStateManager {
         return CLIENT_DOWNED;
     }
 
-    /**
-     * Se invoca solo después de que {@code tryUseDeathProtector} (tótems) devolviera {@code false}.
-     * Si hay al menos otro compañero vivo (no caído, no espectador) a <= 64 bloques, deja al jugador
-     * caído con 1 corazón de vida temporal en lugar de morir de inmediato.
-     */
+    /** Método auxiliar del módulo. */
     public static boolean tryEnterDownedState(ServerPlayerEntity player, DamageSource source) {
         if (player == null || player.isSpectator() || player.isCreative()) {
             return false;
@@ -256,7 +247,7 @@ public final class DownedStateManager {
             record.playerName = player.getName().getString();
             ServerWorld world = player.getServerWorld();
 
-            // Si ya no queda ningún compañero en pie para rescatarlo en 64 bloques, desangrar de inmediato (wipe de equipo)
+            // Definición de bloques
             if (!hasStandingTeammateNearby(world, player)) {
                 toBleedOut.add(record.playerUuid);
                 continue;
@@ -395,7 +386,7 @@ public final class DownedStateManager {
             player.damage(world, world.getDamageSources().genericKill(), Float.MAX_VALUE);
         } finally {
             EXECUTING_BLEED_OUT.remove(targetUuid);
-            // Por si algún factor impidió la muerte en este tick, limpiar origen residual
+            // Limpieza de entidades
             if (player.isAlive()) {
                 CONSUMABLE_BLEED_OUT_ORIGINS.remove(targetUuid);
             }

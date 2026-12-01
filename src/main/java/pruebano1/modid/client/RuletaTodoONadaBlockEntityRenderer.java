@@ -20,10 +20,7 @@ import org.joml.Quaternionf;
 import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.block.RuletaTodoONadaBlockEntity;
 
-/**
- * Dibuja la rueda giratoria de la Ruleta de Todo o Nada encima del tablero
- * junto con la ficha/moneda apostada flotando en el centro.
- */
+/** Componente de renderizado en cliente. */
 public class RuletaTodoONadaBlockEntityRenderer implements BlockEntityRenderer<RuletaTodoONadaBlockEntity> {
 
     private static final Identifier WHEEL_TEXTURE = Identifier.of(Prueba_no1.MOD_ID, "textures/block/ruleta_wheel.png");

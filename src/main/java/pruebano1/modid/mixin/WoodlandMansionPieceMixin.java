@@ -10,9 +10,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pruebano1.modid.world.MaziStructureProcessor;
 
-/**
- * Inyecta el procesador militar oscuro Mazi en todas las piezas de la Mansión del Bosque.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(WoodlandMansionGenerator.Piece.class)
 public abstract class WoodlandMansionPieceMixin {
 

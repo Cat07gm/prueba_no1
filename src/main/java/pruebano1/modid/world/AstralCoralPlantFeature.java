@@ -18,10 +18,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Genera plantas coralinas astrales (altura 5 a 7 bloques con ramas y bulbos luminosos)
- * sobre las islas exteriores del End.
- */
+/** Generación y estructura del mundo. */
 public class AstralCoralPlantFeature extends Feature<DefaultFeatureConfig> {
 
     public AstralCoralPlantFeature(Codec<DefaultFeatureConfig> configCodec) {
@@ -70,7 +67,7 @@ public class AstralCoralPlantFeature extends Feature<DefaultFeatureConfig> {
         if (!world.getBlockState(basePos.down()).isOf(Blocks.END_STONE)) {
             return false;
         }
-        int trunkH = 4 + random.nextInt(3); // 4..6 tallos -> 5..7 bloques con bulbo superior
+        int trunkH = 4 + random.nextInt(3);
         for (int y = 0; y <= trunkH; y++) {
             if (!isReplaceable(world.getBlockState(basePos.up(y)))) {
                 return false;
@@ -91,12 +88,12 @@ public class AstralCoralPlantFeature extends Feature<DefaultFeatureConfig> {
             Collections.swap(dirs, i, random.nextInt(i + 1));
         }
 
-        int branches = 2 + random.nextInt(2); // 2..3 ramas laterales con frutos
+        int branches = 2 + random.nextInt(2);
         for (int b = 0; b < branches && b < dirs.size(); b++) {
             Direction dir = dirs.get(b);
             int attachY = trunkH > 3 ? 2 + random.nextInt(trunkH - 2) : 2;
             BlockPos armBase = basePos.up(attachY).offset(dir);
-            int armRise = 1 + random.nextInt(2); // 1..2 bloques antes del bulbo
+            int armRise = 1 + random.nextInt(2);
             boolean clear = true;
             for (int r = 0; r <= armRise; r++) {
                 if (!isReplaceable(world.getBlockState(armBase.up(r)))) {

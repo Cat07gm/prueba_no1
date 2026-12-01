@@ -15,9 +15,7 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.object.Color;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/**
- * Renderizador de GeckoLib para Jefri penstein y su clon Anti con colores invertidos y glitch.
- */
+/** Componente de renderizado en cliente. */
 public class JefriPensteinRenderer extends GeoEntityRenderer<JefriPensteinEntity> {
 
     private static final Identifier NORMAL_TEXTURE = Identifier.of(Prueba_no1.MOD_ID, "textures/entity/jefri_penstein.png");

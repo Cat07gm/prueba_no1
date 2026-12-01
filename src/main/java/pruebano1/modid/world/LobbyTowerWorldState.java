@@ -14,10 +14,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Estado persistente del Overworld para la torre del Lobby principal: dónde quedó,
- * si ya se terminó de colocar, seguimiento del Pibble único y estado de mundos previos.
- */
+/** Gestión de estado y lógica del sistema. */
 public class LobbyTowerWorldState extends PersistentState {
 
     public static final String STATE_ID = "prueba_no1_lobby_tower";

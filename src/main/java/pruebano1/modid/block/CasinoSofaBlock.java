@@ -27,22 +27,18 @@ import org.jetbrains.annotations.Nullable;
 import java.util.EnumMap;
 import java.util.Map;
 
-/**
- * Sofá modular del casino: al poner varios juntos se unen solos (puntas con brazo, piezas
- * centrales sin brazos y esquinas en L). Clic derecho para sentarse.
- * FACING = hacia dónde mira quien se sienta (el respaldo queda del lado contrario).
- */
+/** Bloque o entidad de bloque personalizada. */
 public class CasinoSofaBlock extends HorizontalFacingBlock implements CasinoSeat {
 
     public static final MapCodec<CasinoSofaBlock> CODEC = createCodec(CasinoSofaBlock::new);
 
     public enum Shape implements StringIdentifiable {
         SINGLE("single"),       // Suelto: brazos en ambos lados
-        LEFT("left"),           // Punta izquierda: brazo a la izquierda
-        RIGHT("right"),         // Punta derecha: brazo a la derecha
+        LEFT("left"),
+        RIGHT("right"),
         MIDDLE("middle"),       // Pieza central: sin brazos
-        CORNER_LEFT("corner_left"),   // Esquina: respaldo extra a la izquierda
-        CORNER_RIGHT("corner_right"); // Esquina: respaldo extra a la derecha
+        CORNER_LEFT("corner_left"),
+        CORNER_RIGHT("corner_right");
 
         private final String name;
 
@@ -118,7 +114,7 @@ public class CasinoSofaBlock extends HorizontalFacingBlock implements CasinoSeat
         Direction left = facing.rotateYCounterclockwise();
         Direction right = facing.rotateYClockwise();
 
-        // Esquina en L: el sofá de enfrente está girado 90°, así que este bloque lleva un segundo respaldo
+        // Definición de bloques
         BlockState front = world.getBlockState(pos.offset(facing));
         if (front.isOf(this)) {
             Direction frontFacing = front.get(FACING);
@@ -136,7 +132,7 @@ public class CasinoSofaBlock extends HorizontalFacingBlock implements CasinoSeat
             return Shape.MIDDLE;
         }
         if (leftLinked) {
-            return Shape.RIGHT; // Unido por la izquierda: el brazo queda a la derecha
+            return Shape.RIGHT;
         }
         if (rightLinked) {
             return Shape.LEFT;
@@ -144,7 +140,7 @@ public class CasinoSofaBlock extends HorizontalFacingBlock implements CasinoSeat
         return Shape.SINGLE;
     }
 
-    /** ¿El sofá de al lado forma parte de la misma fila? (mismo sentido, o la esquina que nos mira de lado) */
+    /** Procesa el evento o acción solicitada. */
     private boolean connects(BlockView world, BlockPos pos, Direction side, Direction facing) {
         BlockState neighbor = world.getBlockState(pos.offset(side));
         if (!neighbor.isOf(this)) {

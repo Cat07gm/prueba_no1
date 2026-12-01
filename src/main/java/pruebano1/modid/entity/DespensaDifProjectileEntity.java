@@ -29,11 +29,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 
-/**
- * Proyectil gigante "Despensa del DIF" lanzado por AMLO en dos entregas seguidas:
- * - Caja 3D monumental más grande que la Bola de Hielo gigante de José Torres y el bloque de billetes de Pi Didi.
- * - Al impactar detona una gran explosión sin romper bloques, con alto daño en área y empuje radial.
- */
+/** Entidad personalizada del mod. */
 public class DespensaDifProjectileEntity extends ProjectileEntity implements GeoEntity {
 
     private static final DustParticleEffect DIF_MAGENTA_DUST = new DustParticleEffect(0xA21CAF, 1.8F);

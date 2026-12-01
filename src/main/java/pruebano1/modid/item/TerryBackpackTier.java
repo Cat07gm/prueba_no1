@@ -3,10 +3,7 @@ package pruebano1.modid.item;
 import net.minecraft.util.Rarity;
 import pruebano1.modid.client.encyclopedia.EncyclopediaTheme;
 
-/**
- * Define las 4 variantes de Mochila Terry, sus ranuras de almacenamiento,
- * disposición visual en pantalla y estilo de interfaz (Cofre clásico o Lon Terry).
- */
+/** Módulo principal e implementación del sistema. */
 public enum TerryBackpackTier {
     WHITE(
             "terry_backpack_white",

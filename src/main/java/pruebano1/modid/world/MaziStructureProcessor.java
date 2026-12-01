@@ -14,15 +14,16 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Convierte las estructuras de Mansión del Bosque (y piezas heredadas de Outpost)
- * a una estética militar oscura Mazi, eliminando cualquier bloque de mineral, metal
- * o ventaja para el jugador.
- */
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** Generación y estructura del mundo. */
 public class MaziStructureProcessor extends StructureProcessor {
 
     public static final MaziStructureProcessor INSTANCE = new MaziStructureProcessor();
     public static final MapCodec<MaziStructureProcessor> CODEC = MapCodec.unit(INSTANCE);
+    private static final Block NO_REPLACEMENT = Blocks.STRUCTURE_VOID;
+    private static final Map<Block, Block> REPLACEMENT_CACHE = new ConcurrentHashMap<>();
 
     private MaziStructureProcessor() {
     }
@@ -59,7 +60,17 @@ public class MaziStructureProcessor extends StructureProcessor {
     }
 
     private static @Nullable Block pickReplacement(Block block) {
-        // Sanitización obligatoria: eliminar cualquier bloque mineral, metal o de ventaja
+        Block cached = REPLACEMENT_CACHE.get(block);
+        if (cached != null) {
+            return cached == NO_REPLACEMENT ? null : cached;
+        }
+        Block computed = computeReplacement(block);
+        REPLACEMENT_CACHE.put(block, computed != null ? computed : NO_REPLACEMENT);
+        return computed;
+    }
+
+    private static @Nullable Block computeReplacement(Block block) {
+        // Limpieza de entidades
         if (block == Blocks.DIAMOND_BLOCK) {
             return Blocks.POLISHED_BLACKSTONE;
         }
@@ -86,24 +97,6 @@ public class MaziStructureProcessor extends StructureProcessor {
         }
         if (block == Blocks.REDSTONE_WIRE) {
             return Blocks.AIR;
-        }
-
-        // Red de seguridad contra cualquier bloque mineral o metálico adicional
-        String path = Registries.BLOCK.getId(block).getPath();
-        if (path.endsWith("_ore")
-                || path.startsWith("raw_")
-                || path.contains("copper")
-                || path.equals("iron_block")
-                || path.equals("gold_block")
-                || path.equals("emerald_block")
-                || path.equals("coal_block")
-                || path.equals("redstone_block")
-                || path.equals("quartz_block")
-                || path.equals("amethyst_block")
-                || path.equals("netherite_block")
-                || path.equals("ancient_debris")
-                || path.equals("gilded_blackstone")) {
-            return Blocks.POLISHED_DEEPSLATE;
         }
 
         // Conversión estética militar oscura de la Mansión / Outpost
@@ -182,10 +175,31 @@ public class MaziStructureProcessor extends StructureProcessor {
             return Blocks.GRAY_WOOL;
         }
 
+        // Red de seguridad contra cualquier bloque mineral o metálico adicional
+        String path = Registries.BLOCK.getId(block).getPath();
+        if (path.endsWith("_ore")
+                || path.startsWith("raw_")
+                || path.contains("copper")
+                || path.equals("iron_block")
+                || path.equals("gold_block")
+                || path.equals("emerald_block")
+                || path.equals("coal_block")
+                || path.equals("redstone_block")
+                || path.equals("quartz_block")
+                || path.equals("amethyst_block")
+                || path.equals("netherite_block")
+                || path.equals("ancient_debris")
+                || path.equals("gilded_blackstone")) {
+            return Blocks.POLISHED_DEEPSLATE;
+        }
+
         return null;
     }
 
     private static BlockState copySharedProperties(BlockState source, BlockState target) {
+        if (source.getProperties().isEmpty() || target.getProperties().isEmpty()) {
+            return target;
+        }
         BlockState result = target;
         for (Property<?> property : target.getProperties()) {
             if (source.contains(property)) {

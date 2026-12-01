@@ -22,13 +22,7 @@ import pruebano1.modid.world.AntiLonTerryDungeonManager;
 
 import java.util.function.Predicate;
 
-/**
- * Campo de Fuerza Dimensional que encapsula la explanada principal durante el combate contra Anti Lon Terry.
- * - Modo creativo/colocable ({@code DUNGEON_BARRIER = false}): bloque sólido visible y animado.
- * - Modo barrera de dungeon ({@code DUNGEON_BARRIER = true}): completamente invisible salvo para el renderizador
- *   de proximidad al acercarse a un borde; colisión unidireccional que permite entrar desde el parkour pero
- *   impide por completo salir o caer al vacío una vez dentro.
- */
+/** Bloque o entidad de bloque personalizada. */
 public class AntiForceFieldBlock extends Block {
 
     public static final MapCodec<AntiForceFieldBlock> CODEC = createCodec(AntiForceFieldBlock::new);

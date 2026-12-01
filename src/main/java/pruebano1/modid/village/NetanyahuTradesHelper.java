@@ -21,13 +21,7 @@ import pruebano1.modid.world.NetanyahuDungeonMapState;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Construye y sincroniza los intercambios secuenciales de Netanyahu:
- * - Dos intercambios exigentes para Isratotems (disponibles desde el inicio).
- * - Mapa inicial de Etapa I (Isla Penstein) por Lingotes de Escarlata.
- * - Mapas de Etapas II-VI bloqueados y clasificados al inicio (sin revelar nombre ni costo);
- *   se desbloquean secuencialmente al canjear el mapa de la etapa anterior.
- */
+/** Gestión de estado y lógica del sistema. */
 public final class NetanyahuTradesHelper {
 
     private static final String TAG_STAGE = "NetanyahuStage";

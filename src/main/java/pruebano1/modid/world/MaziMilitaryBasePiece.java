@@ -6,6 +6,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.LadderBlock;
 import net.minecraft.block.SlabBlock;
+import net.minecraft.block.StairsBlock;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.enums.SlabType;
 import net.minecraft.entity.EntityType;
@@ -25,12 +26,9 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
+import pruebano1.modid.ModBlocks;
 
-/**
- * Pieza 31x31 de la Base Militar Mazi (reemplaza las torres de saqueadores).
- * Construida exclusivamente con bloques arquitectónicos sin minerales ni ventaja para el jugador,
- * garantizando al menos un Mazi Inmortal (Evoker) en el búnker de mando junto con Mazisdores y Mazis.
- */
+/** Generación y estructura del mundo. */
 public class MaziMilitaryBasePiece extends StructurePiece {
 
     private static final int RADIUS = 15;
@@ -39,24 +37,30 @@ public class MaziMilitaryBasePiece extends StructurePiece {
     private final int centerX;
     private final int baseY;
     private final int centerZ;
+    private final int variant;
     private int spawnedMask = 0;
 
     public MaziMilitaryBasePiece(int centerX, int baseY, int centerZ) {
+        this(centerX, baseY, centerZ, 0);
+    }
+
+    public MaziMilitaryBasePiece(int centerX, int baseY, int centerZ, int variant) {
         super(
                 ModStructures.MAZI_MILITARY_BASE_PIECE,
                 0,
                 new BlockBox(
-                        centerX - 16,
-                        baseY - 6,
-                        centerZ - 16,
-                        centerX + 16,
-                        baseY + 11,
-                        centerZ + 16
+                        centerX - 17,
+                        baseY - 7,
+                        centerZ - 17,
+                        centerX + 17,
+                        baseY + 19,
+                        centerZ + 17
                 )
         );
         this.centerX = centerX;
         this.baseY = baseY;
         this.centerZ = centerZ;
+        this.variant = Math.max(0, Math.min(3, variant));
         this.setOrientation(Direction.SOUTH);
     }
 
@@ -65,6 +69,7 @@ public class MaziMilitaryBasePiece extends StructurePiece {
         this.centerX = nbt.getInt("CenterX");
         this.baseY = nbt.getInt("BaseY");
         this.centerZ = nbt.getInt("CenterZ");
+        this.variant = Math.max(0, Math.min(3, nbt.getInt("Variant")));
         this.spawnedMask = nbt.getInt("SpawnedMask");
     }
 
@@ -73,6 +78,7 @@ public class MaziMilitaryBasePiece extends StructurePiece {
         nbt.putInt("CenterX", this.centerX);
         nbt.putInt("BaseY", this.baseY);
         nbt.putInt("CenterZ", this.centerZ);
+        nbt.putInt("Variant", this.variant);
         nbt.putInt("SpawnedMask", this.spawnedMask);
     }
 
@@ -85,109 +91,21 @@ public class MaziMilitaryBasePiece extends StructurePiece {
             BlockBox chunkBox,
             ChunkPos chunkPos,
             BlockPos pivot) {
-        buildFoundationAndYard(world, chunkBox, random);
-        buildPerimeterWallsAndGate(world, chunkBox);
+        switch (this.variant) {
+            case 1 -> generateWatchtowerVariant(world, chunkBox, random);
+            case 2 -> generateBarracksVariant(world, chunkBox, random);
+            case 3 -> generateDepotVariant(world, chunkBox, random);
+            default -> generateClassicVariant(world, chunkBox, random);
+        }
+    }
+
+    private void generateClassicVariant(StructureWorldAccess world, BlockBox chunkBox, Random random) {
+        buildFoundationAndClear(world, chunkBox, RADIUS, RADIUS, 12);
+        buildPerimeterWallsAndGate(world, chunkBox, RADIUS, RADIUS, true);
         buildCornerBunkers(world, chunkBox);
-        buildCommandBunker(world, chunkBox, random);
+        buildCommandBunker(world, chunkBox);
         buildCourtyardInstallations(world, chunkBox);
-        spawnBaseGarrison(world, chunkBox, random);
-    }
-
-    private void buildFoundationAndYard(StructureWorldAccess world, BlockBox chunkBox, Random random) {
-        BlockPos.Mutable pos = new BlockPos.Mutable();
-        int minX = Math.max(chunkBox.getMinX(), this.centerX - RADIUS);
-        int maxX = Math.min(chunkBox.getMaxX(), this.centerX + RADIUS);
-        int minZ = Math.max(chunkBox.getMinZ(), this.centerZ - RADIUS);
-        int maxZ = Math.min(chunkBox.getMaxZ(), this.centerZ + RADIUS);
-
-        for (int x = minX; x <= maxX; x++) {
-            for (int z = minZ; z <= maxZ; z++) {
-                // Cimiento sólido hasta terreno firme
-                for (int dy = 1; dy <= 6; dy++) {
-                    int y = this.baseY - dy;
-                    if (y <= world.getBottomY()) {
-                        break;
-                    }
-                    pos.set(x, y, z);
-                    BlockState cur = world.getBlockState(pos);
-                    if (cur.isAir() || !cur.getFluidState().isEmpty() || cur.isReplaceable() || cur.isIn(BlockTags.LEAVES)) {
-                        world.setBlockState(pos, Blocks.COBBLED_DEEPSLATE.getDefaultState(), BUILD_FLAGS);
-                    } else {
-                        break;
-                    }
-                }
-
-                // Pavimento militar del patio
-                int dx = x - this.centerX;
-                int dz = z - this.centerZ;
-                BlockState yardBlock;
-                if (Math.abs(dx) <= 2 && dz >= -1 && dz <= 14) {
-                    yardBlock = ((dx + dz) & 1) == 0 ? Blocks.POLISHED_ANDESITE.getDefaultState() : Blocks.ANDESITE.getDefaultState();
-                } else {
-                    int h = Math.floorMod((x * 73856093) ^ (z * 19349663), 10);
-                    yardBlock = h < 5 ? Blocks.ANDESITE.getDefaultState()
-                            : (h < 8 ? Blocks.COBBLESTONE.getDefaultState() : Blocks.POLISHED_ANDESITE.getDefaultState());
-                }
-                setSafe(world, chunkBox, x, this.baseY, z, yardBlock);
-
-                // Despejar vegetación y espacio interior
-                for (int dy = 1; dy <= 10; dy++) {
-                    setSafe(world, chunkBox, x, this.baseY + dy, z, Blocks.AIR.getDefaultState());
-                }
-            }
-        }
-    }
-
-    private void buildPerimeterWallsAndGate(StructureWorldAccess world, BlockBox chunkBox) {
-        BlockState wallBrick = Blocks.DEEPSLATE_BRICKS.getDefaultState();
-        BlockState trimPolished = Blocks.POLISHED_DEEPSLATE.getDefaultState();
-        BlockState parapetSlab = Blocks.STONE_BRICK_SLAB.getDefaultState().with(SlabBlock.TYPE, SlabType.BOTTOM);
-        BlockState parapetWall = Blocks.COBBLED_DEEPSLATE_WALL.getDefaultState();
-        BlockState air = Blocks.AIR.getDefaultState();
-
-        for (int dx = -RADIUS; dx <= RADIUS; dx++) {
-            for (int dz = -RADIUS; dz <= RADIUS; dz++) {
-                boolean onWall = Math.abs(dx) == RADIUS || Math.abs(dz) == RADIUS;
-                if (!onWall) {
-                    continue;
-                }
-                // Portón de acceso Sur en dz == RADIUS, dx in -2..2
-                if (dz == RADIUS && Math.abs(dx) <= 2) {
-                    continue;
-                }
-                int x = this.centerX + dx;
-                int z = this.centerZ + dz;
-                boolean pillar = (Math.abs(dx) % 5 == 0) && (Math.abs(dz) % 5 == 0);
-                setSafe(world, chunkBox, x, this.baseY + 1, z, pillar ? trimPolished : wallBrick);
-                setSafe(world, chunkBox, x, this.baseY + 2, z, wallBrick);
-                setSafe(world, chunkBox, x, this.baseY + 3, z, pillar ? trimPolished : wallBrick);
-                boolean crenel = ((dx + dz) & 1) == 0 || pillar;
-                setSafe(world, chunkBox, x, this.baseY + 4, z, crenel ? parapetWall : parapetSlab);
-            }
-        }
-
-        // Pilares y arco de control del portón Sur (dz == 15)
-        for (int dy = 1; dy <= 4; dy++) {
-            BlockState stripe = (dy & 1) == 1 ? Blocks.BLACK_CONCRETE.getDefaultState() : Blocks.YELLOW_TERRACOTTA.getDefaultState();
-            setSafe(world, chunkBox, this.centerX - 3, this.baseY + dy, this.centerZ + RADIUS, stripe);
-            setSafe(world, chunkBox, this.centerX + 3, this.baseY + dy, this.centerZ + RADIUS, stripe);
-        }
-        for (int dx = -3; dx <= 3; dx++) {
-            setSafe(world, chunkBox, this.centerX + dx, this.baseY + 5, this.centerZ + RADIUS,
-                    Math.abs(dx) == 3 ? Blocks.POLISHED_DEEPSLATE.getDefaultState() : Blocks.DEEPSLATE_BRICKS.getDefaultState());
-            setSafe(world, chunkBox, this.centerX + dx, this.baseY + 6, this.centerZ + RADIUS, parapetSlab);
-        }
-        setSafe(world, chunkBox, this.centerX - 2, this.baseY + 4, this.centerZ + RADIUS, air);
-        setSafe(world, chunkBox, this.centerX + 2, this.baseY + 4, this.centerZ + RADIUS, air);
-
-        // Antorchas en pilares del portón
-        setSafe(world, chunkBox, this.centerX - 3, this.baseY + 4, this.centerZ + RADIUS - 1, Blocks.TORCH.getDefaultState());
-        setSafe(world, chunkBox, this.centerX + 3, this.baseY + 4, this.centerZ + RADIUS - 1, Blocks.TORCH.getDefaultState());
-
-        // Sacos de arena defensivos frente al acceso interior
-        for (int sx : new int[] { -5, -4, 4, 5 }) {
-            setSafe(world, chunkBox, this.centerX + sx, this.baseY + 1, this.centerZ + 12, Blocks.PACKED_MUD.getDefaultState());
-        }
+        spawnClassicGarrison(world, chunkBox, random);
     }
 
     private void buildCornerBunkers(StructureWorldAccess world, BlockBox chunkBox) {
@@ -229,7 +147,7 @@ public class MaziMilitaryBasePiece extends StructurePiece {
         }
     }
 
-    private void buildCommandBunker(StructureWorldAccess world, BlockBox chunkBox, Random random) {
+    private void buildCommandBunker(StructureWorldAccess world, BlockBox chunkBox) {
         int bx0 = this.centerX - 9;
         int bx1 = this.centerX + 9;
         int bz0 = this.centerZ - 13;
@@ -247,10 +165,7 @@ public class MaziMilitaryBasePiece extends StructurePiece {
                 boolean border = x == bx0 || x == bx1 || z == bz0 || z == bz1;
                 boolean doorOpening = z == bz1 && Math.abs(x - this.centerX) <= 1;
 
-                // Suelo interior de pizarra pulida
-                setSafe(world, chunkBox, x, this.baseY, z,
-                        border ? darkTrim : Blocks.POLISHED_DEEPSLATE.getDefaultState());
-
+                setSafe(world, chunkBox, x, this.baseY, z, darkTrim);
                 if (border) {
                     boolean corner = (x == bx0 || x == bx1) && (z == bz0 || z == bz1);
                     boolean window = !doorOpening && !corner
@@ -273,7 +188,6 @@ public class MaziMilitaryBasePiece extends StructurePiece {
                     }
                 }
 
-                // Techo del búnker en baseY + 5 y parapeto en baseY + 6
                 boolean ladderHole = (x == this.centerX + 7 && z == bz0 + 2);
                 setSafe(world, chunkBox, x, this.baseY + 5, z,
                         ladderHole ? Blocks.AIR.getDefaultState() : (border ? darkTrim : tiles));
@@ -285,19 +199,16 @@ public class MaziMilitaryBasePiece extends StructurePiece {
             }
         }
 
-        // Banderas/franjas rojas junto a la puerta del búnker
         setSafe(world, chunkBox, this.centerX - 2, this.baseY + 2, bz1, redAccent);
         setSafe(world, chunkBox, this.centerX - 2, this.baseY + 3, bz1, blackAccent);
         setSafe(world, chunkBox, this.centerX + 2, this.baseY + 2, bz1, redAccent);
         setSafe(world, chunkBox, this.centerX + 2, this.baseY + 3, bz1, blackAccent);
 
-        // Escalera de mano al techo en la esquina interior Este
         BlockState ladderState = Blocks.LADDER.getDefaultState().with(LadderBlock.FACING, Direction.WEST);
         for (int dy = 1; dy <= 5; dy++) {
             setSafe(world, chunkBox, this.centerX + 7, this.baseY + dy, bz0 + 2, ladderState);
         }
 
-        // Antena de comunicaciones en el techo del búnker
         for (int dy = 6; dy <= 9; dy++) {
             setSafe(world, chunkBox, this.centerX - 7, this.baseY + dy, bz0 + 2,
                     dy < 8 ? Blocks.COBBLED_DEEPSLATE_WALL.getDefaultState() : Blocks.DARK_OAK_FENCE.getDefaultState());
@@ -305,7 +216,6 @@ public class MaziMilitaryBasePiece extends StructurePiece {
         setSafe(world, chunkBox, this.centerX - 6, this.baseY + 8, bz0 + 2, Blocks.DARK_OAK_FENCE.getDefaultState());
         setSafe(world, chunkBox, this.centerX - 8, this.baseY + 8, bz0 + 2, Blocks.DARK_OAK_FENCE.getDefaultState());
 
-        // Sala de guerra interior: alfombra militar, mesa táctica, cajas y cofre de suministros
         for (int z = bz0 + 3; z <= bz1 - 1; z++) {
             setSafe(world, chunkBox, this.centerX, this.baseY + 1, z, Blocks.RED_CARPET.getDefaultState());
         }
@@ -315,21 +225,12 @@ public class MaziMilitaryBasePiece extends StructurePiece {
                 setSafe(world, chunkBox, this.centerX + dx, this.baseY + 2, this.centerZ + dz, Blocks.GREEN_CARPET.getDefaultState());
             }
         }
-        // Cajas militares de madera
         setSafe(world, chunkBox, this.centerX - 7, this.baseY + 1, bz0 + 1, Blocks.SPRUCE_PLANKS.getDefaultState());
-        setSafe(world, chunkBox, this.centerX - 6, this.baseY + 1, bz0 + 1, Blocks.SPRUCE_PLANKS.getDefaultState());
-        setSafe(world, chunkBox, this.centerX - 7, this.baseY + 2, bz0 + 1, Blocks.SPRUCE_PLANKS.getDefaultState());
+        setSafe(world, chunkBox, this.centerX - 6, this.baseY + 1, bz0 + 1, ModBlocks.MERCANCIA.getDefaultState());
+        setSafe(world, chunkBox, this.centerX - 7, this.baseY + 2, bz0 + 1, ModBlocks.MERCANCIA.getDefaultState());
 
-        // Cofre de suministros en el búnker (loot table del outpost vanilla)
-        BlockPos chestPos = new BlockPos(this.centerX + 5, this.baseY + 1, bz0 + 1);
-        if (chunkBox.contains(chestPos)) {
-            world.setBlockState(chestPos, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, Direction.SOUTH), BUILD_FLAGS);
-            if (world.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
-                chest.setLootTable(LootTables.PILLAGER_OUTPOST_CHEST, world.getSeed() ^ chestPos.asLong());
-            }
-        }
+        placeOutpostChest(world, chunkBox, this.centerX + 5, this.baseY + 1, bz0 + 1, Direction.SOUTH);
 
-        // Iluminación interior y de techo
         setSafe(world, chunkBox, this.centerX - 5, this.baseY + 1, bz0 + 5, Blocks.TORCH.getDefaultState());
         setSafe(world, chunkBox, this.centerX + 5, this.baseY + 1, bz0 + 5, Blocks.TORCH.getDefaultState());
         setSafe(world, chunkBox, this.centerX - 2, this.baseY + 6, bz1 - 2, Blocks.TORCH.getDefaultState());
@@ -337,7 +238,6 @@ public class MaziMilitaryBasePiece extends StructurePiece {
     }
 
     private void buildCourtyardInstallations(StructureWorldAccess world, BlockBox chunkBox) {
-        // Tienda de campaña militar oscura al Oeste del patio (dx in -11..-6, dz in 1..6)
         BlockState fence = Blocks.DARK_OAK_FENCE.getDefaultState();
         BlockState grayWool = Blocks.GRAY_WOOL.getDefaultState();
         BlockState blackWool = Blocks.BLACK_WOOL.getDefaultState();
@@ -355,8 +255,9 @@ public class MaziMilitaryBasePiece extends StructurePiece {
             }
         }
         setSafe(world, chunkBox, this.centerX - 9, this.baseY + 1, this.centerZ + 3, Blocks.TORCH.getDefaultState());
+        setSafe(world, chunkBox, this.centerX - 9, this.baseY + 1, this.centerZ + 4, ModBlocks.MERCANCIA.getDefaultState());
+        setSafe(world, chunkBox, this.centerX - 8, this.baseY + 1, this.centerZ + 4, ModBlocks.MERCANCIA.getDefaultState());
 
-        // Campo de tiro y celda de detención con muros de pizarra al Este (sin hierro)
         for (int zOff : new int[] { 2, 5 }) {
             setSafe(world, chunkBox, this.centerX + 9, this.baseY + 1, this.centerZ + zOff, Blocks.HAY_BLOCK.getDefaultState());
             setSafe(world, chunkBox, this.centerX + 9, this.baseY + 2, this.centerZ + zOff, Blocks.CARVED_PUMPKIN.getDefaultState());
@@ -374,23 +275,516 @@ public class MaziMilitaryBasePiece extends StructurePiece {
         }
     }
 
-    private void spawnBaseGarrison(StructureWorldAccess world, BlockBox chunkBox, Random random) {
-        // Bit 0: Mazi Inmortal garantizado en el búnker de mando
+    private void spawnClassicGarrison(StructureWorldAccess world, BlockBox chunkBox, Random random) {
         trySpawn(world, chunkBox, 0, EntityType.EVOKER, this.centerX, this.baseY + 1, this.centerZ - 9, false);
-        // Bit 1: 35% de probabilidad de segundo Mazi Inmortal
         if (random.nextFloat() < 0.35F) {
             trySpawn(world, chunkBox, 1, EntityType.EVOKER, this.centerX - 4, this.baseY + 1, this.centerZ - 9, false);
         } else {
             this.spawnedMask |= (1 << 1);
         }
-        // Bits 2-3: 2 Mazisdores custodiando el acceso y el salón de mando
         trySpawn(world, chunkBox, 2, EntityType.VINDICATOR, this.centerX - 3, this.baseY + 1, this.centerZ - 4, false);
         trySpawn(world, chunkBox, 3, EntityType.VINDICATOR, this.centerX + 3, this.baseY + 1, this.centerZ - 4, false);
-        // Bit 4: Capitán Mazi en la azotea del búnker
         trySpawn(world, chunkBox, 4, EntityType.PILLAGER, this.centerX, this.baseY + 6, this.centerZ - 6, true);
-        // Bits 5-6: 2 Mazis patrullando el patio militar
         trySpawn(world, chunkBox, 5, EntityType.PILLAGER, this.centerX - 5, this.baseY + 1, this.centerZ + 4, false);
         trySpawn(world, chunkBox, 6, EntityType.PILLAGER, this.centerX + 5, this.baseY + 1, this.centerZ + 4, false);
+    }
+
+    private void generateWatchtowerVariant(StructureWorldAccess world, BlockBox chunkBox, Random random) {
+        int rad = 13;
+        buildFoundationAndClear(world, chunkBox, rad, rad, 18);
+        buildPerimeterWallsAndGate(world, chunkBox, rad, rad, true);
+
+        // Camino de acceso central y barreras de control
+        for (int dz = -rad + 2; dz <= rad - 1; dz++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                setSafe(world, chunkBox, this.centerX + dx, this.baseY, this.centerZ + dz, Blocks.POLISHED_DEEPSLATE.getDefaultState());
+            }
+        }
+        for (int sx : new int[] { -4, -3, 3, 4 }) {
+            setSafe(world, chunkBox, this.centerX + sx, this.baseY + 1, this.centerZ + 9, Blocks.PACKED_MUD.getDefaultState());
+        }
+
+        // Torre central blindada (dx -3..3, dz -3..3, altura +15)
+        BlockState tiles = Blocks.DEEPSLATE_TILES.getDefaultState();
+        BlockState darkBrick = Blocks.DEEPSLATE_BRICKS.getDefaultState();
+        BlockState concrete = Blocks.GRAY_CONCRETE.getDefaultState();
+        BlockState pillar = Blocks.POLISHED_DEEPSLATE.getDefaultState();
+        BlockState redAcc = Blocks.RED_TERRACOTTA.getDefaultState();
+        BlockState blackAcc = Blocks.BLACK_TERRACOTTA.getDefaultState();
+
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                boolean border = Math.abs(dx) == 3 || Math.abs(dz) == 3;
+                boolean corner = Math.abs(dx) == 3 && Math.abs(dz) == 3;
+                boolean entrance = (dz == 3 || dz == -3) && dx == 0;
+                int x = this.centerX + dx;
+                int z = this.centerZ + dz;
+
+                setSafe(world, chunkBox, x, this.baseY, z, darkBrick);
+                for (int dy = 1; dy <= 14; dy++) {
+                    boolean floorSlab = (dy == 5 || dy == 10);
+                    boolean ladderHole = (dx == 2 && dz == -2 && dy >= 1 && dy <= 15);
+                    if (floorSlab && !ladderHole) {
+                        setSafe(world, chunkBox, x, this.baseY + dy, z, border ? pillar : tiles);
+                    } else if (border) {
+                        boolean slit = !corner && (dy == 3 || dy == 8 || dy == 12) && (dx == 0 || dz == 0);
+                        BlockState wallSt;
+                        if (dy <= 3 && entrance) {
+                            wallSt = Blocks.AIR.getDefaultState();
+                        } else if (corner) {
+                            wallSt = pillar;
+                        } else if (dy == 9 || dy == 13) {
+                            wallSt = ((dx + dz) & 1) == 0 ? redAcc : blackAcc;
+                        } else if (slit) {
+                            wallSt = Blocks.DEEPSLATE_BRICK_SLAB.getDefaultState().with(SlabBlock.TYPE, SlabType.TOP);
+                        } else {
+                            wallSt = dy > 9 ? darkBrick : concrete;
+                        }
+                        setSafe(world, chunkBox, x, this.baseY + dy, z, wallSt);
+                    }
+                }
+            }
+        }
+
+        // Plataforma superior en y+15 y parapetos almenados en y+16
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                int x = this.centerX + dx;
+                int z = this.centerZ + dz;
+                boolean ladderHole = (dx == 2 && dz == -2);
+                setSafe(world, chunkBox, x, this.baseY + 15, z, ladderHole ? Blocks.AIR.getDefaultState() : tiles);
+                if (Math.abs(dx) == 4 || Math.abs(dz) == 4) {
+                    boolean crenel = ((dx + dz) & 1) == 0;
+                    setSafe(world, chunkBox, x, this.baseY + 16, z,
+                            crenel ? Blocks.DEEPSLATE_BRICK_WALL.getDefaultState()
+                                    : Blocks.DEEPSLATE_BRICK_SLAB.getDefaultState().with(SlabBlock.TYPE, SlabType.BOTTOM));
+                }
+            }
+        }
+
+        // Escalera interior hasta la cima
+        BlockState ladder = Blocks.LADDER.getDefaultState().with(LadderBlock.FACING, Direction.SOUTH);
+        for (int dy = 1; dy <= 15; dy++) {
+            setSafe(world, chunkBox, this.centerX + 2, this.baseY + dy, this.centerZ - 2, ladder);
+        }
+        // Mástil/antena en esquina NO de la torre
+        for (int dy = 16; dy <= 18; dy++) {
+            setSafe(world, chunkBox, this.centerX - 3, this.baseY + dy, this.centerZ - 3, Blocks.DARK_OAK_FENCE.getDefaultState());
+        }
+        setSafe(world, chunkBox, this.centerX - 3, this.baseY + 18, this.centerZ - 2, Blocks.RED_WOOL.getDefaultState());
+        setSafe(world, chunkBox, this.centerX, this.baseY + 16, this.centerZ, Blocks.TORCH.getDefaultState());
+        setSafe(world, chunkBox, this.centerX, this.baseY + 6, this.centerZ, Blocks.TORCH.getDefaultState());
+        setSafe(world, chunkBox, this.centerX, this.baseY + 11, this.centerZ, Blocks.TORCH.getDefaultState());
+
+        // Caseta Este con alijo de Mercancía (dx 6..11, dz -5..3)
+        for (int dx = 6; dx <= 11; dx++) {
+            for (int dz = -5; dz <= 3; dz++) {
+                boolean border = dx == 6 || dx == 11 || dz == -5 || dz == 3;
+                boolean door = dx == 6 && dz == -1;
+                setSafe(world, chunkBox, this.centerX + dx, this.baseY, this.centerZ + dz, pillar);
+                if (border && !door) {
+                    for (int dy = 1; dy <= 3; dy++) {
+                        setSafe(world, chunkBox, this.centerX + dx, this.baseY + dy, this.centerZ + dz,
+                                dy == 2 && (dz == -3 || dz == 1) ? Blocks.IRON_BARS.getDefaultState() : darkBrick);
+                    }
+                } else if (door) {
+                    setSafe(world, chunkBox, this.centerX + dx, this.baseY + 3, this.centerZ + dz, darkBrick);
+                }
+                setSafe(world, chunkBox, this.centerX + dx, this.baseY + 4, this.centerZ + dz, tiles);
+            }
+        }
+        placeOutpostChest(world, chunkBox, this.centerX + 10, this.baseY + 1, this.centerZ - 4, Direction.WEST);
+        setSafe(world, chunkBox, this.centerX + 8, this.baseY + 1, this.centerZ - 4, Blocks.TORCH.getDefaultState());
+        // 6 bloques de Mercancía apilados en la caseta
+        setSafe(world, chunkBox, this.centerX + 9, this.baseY + 1, this.centerZ + 1, ModBlocks.MERCANCIA.getDefaultState());
+        setSafe(world, chunkBox, this.centerX + 10, this.baseY + 1, this.centerZ + 1, ModBlocks.MERCANCIA.getDefaultState());
+        setSafe(world, chunkBox, this.centerX + 10, this.baseY + 1, this.centerZ + 2, ModBlocks.MERCANCIA.getDefaultState());
+        setSafe(world, chunkBox, this.centerX + 9, this.baseY + 1, this.centerZ + 2, ModBlocks.MERCANCIA.getDefaultState());
+        setSafe(world, chunkBox, this.centerX + 10, this.baseY + 2, this.centerZ + 1, ModBlocks.MERCANCIA.getDefaultState());
+        setSafe(world, chunkBox, this.centerX + 10, this.baseY + 2, this.centerZ + 2, ModBlocks.MERCANCIA.getDefaultState());
+
+        // Puesto de guardia Oeste
+        for (int dx = -10; dx <= -7; dx++) {
+            for (int dz = 2; dz <= 6; dz++) {
+                boolean border = dx == -10 || dx == -7 || dz == 2 || dz == 6;
+                boolean open = dx == -7 && dz == 4;
+                if (border && !open) {
+                    setSafe(world, chunkBox, this.centerX + dx, this.baseY + 1, this.centerZ + dz, concrete);
+                    setSafe(world, chunkBox, this.centerX + dx, this.baseY + 2, this.centerZ + dz, darkBrick);
+                }
+                setSafe(world, chunkBox, this.centerX + dx, this.baseY + 3, this.centerZ + dz, tiles);
+            }
+        }
+        setSafe(world, chunkBox, this.centerX - 9, this.baseY + 1, this.centerZ + 4, Blocks.TORCH.getDefaultState());
+
+        // Guarnición de la Torre
+        trySpawn(world, chunkBox, 0, EntityType.EVOKER, this.centerX, this.baseY + 6, this.centerZ, false);
+        if (random.nextFloat() < 0.35F) {
+            trySpawn(world, chunkBox, 1, EntityType.EVOKER, this.centerX, this.baseY + 11, this.centerZ, false);
+        } else {
+            this.spawnedMask |= (1 << 1);
+        }
+        trySpawn(world, chunkBox, 2, EntityType.VINDICATOR, this.centerX + 8, this.baseY + 1, this.centerZ - 1, false);
+        trySpawn(world, chunkBox, 3, EntityType.VINDICATOR, this.centerX, this.baseY + 1, this.centerZ + 5, false);
+        trySpawn(world, chunkBox, 4, EntityType.PILLAGER, this.centerX - 1, this.baseY + 16, this.centerZ + 1, true);
+        trySpawn(world, chunkBox, 5, EntityType.PILLAGER, this.centerX - 5, this.baseY + 1, this.centerZ + 3, false);
+        trySpawn(world, chunkBox, 6, EntityType.PILLAGER, this.centerX + 4, this.baseY + 1, this.centerZ - 7, false);
+    }
+
+    private void generateBarracksVariant(StructureWorldAccess world, BlockBox chunkBox, Random random) {
+        int rx = 16;
+        int rz = 15;
+        buildFoundationAndClear(world, chunkBox, rx, rz, 12);
+        buildPerimeterWallsAndGate(world, chunkBox, rx, rz, true);
+
+        BlockState concrete = Blocks.GRAY_CONCRETE.getDefaultState();
+        BlockState darkBrick = Blocks.DEEPSLATE_BRICKS.getDefaultState();
+        BlockState trim = Blocks.POLISHED_DEEPSLATE.getDefaultState();
+        BlockState tiles = Blocks.DEEPSLATE_TILES.getDefaultState();
+        BlockState redAcc = Blocks.RED_TERRACOTTA.getDefaultState();
+        BlockState blackAcc = Blocks.BLACK_TERRACOTTA.getDefaultState();
+
+        // Ala Oeste: Dormitorio militar (dx -14..-5, dz -12..4)
+        for (int dx = -14; dx <= -5; dx++) {
+            for (int dz = -12; dz <= 4; dz++) {
+                boolean border = dx == -14 || dx == -5 || dz == -12 || dz == 4;
+                boolean door = dx == -5 && (dz == -2 || dz == -1);
+                setSafe(world, chunkBox, this.centerX + dx, this.baseY, this.centerZ + dz, trim);
+                if (border && !door) {
+                    boolean window = (dz == 4 || dz == -12) && (dx == -11 || dx == -8);
+                    for (int dy = 1; dy <= 4; dy++) {
+                        BlockState st = (dy == 2 && window)
+                                ? Blocks.DEEPSLATE_BRICK_SLAB.getDefaultState().with(SlabBlock.TYPE, SlabType.TOP)
+                                : (dy == 4 ? blackAcc : concrete);
+                        setSafe(world, chunkBox, this.centerX + dx, this.baseY + dy, this.centerZ + dz, st);
+                    }
+                } else if (door) {
+                    setSafe(world, chunkBox, this.centerX + dx, this.baseY + 4, this.centerZ + dz, darkBrick);
+                }
+                setSafe(world, chunkBox, this.centerX + dx, this.baseY + 5, this.centerZ + dz, border ? trim : tiles);
+            }
+        }
+        // Literas y cajas en dormitorio
+        for (int dz : new int[] { -10, -7, -4, 1 }) {
+            setSafe(world, chunkBox, this.centerX - 13, this.baseY + 1, this.centerZ + dz, Blocks.DARK_OAK_PLANKS.getDefaultState());
+            setSafe(world, chunkBox, this.centerX - 12, this.baseY + 1, this.centerZ + dz, Blocks.RED_WOOL.getDefaultState());
+            setSafe(world, chunkBox, this.centerX - 11, this.baseY + 1, this.centerZ + dz, Blocks.WHITE_WOOL.getDefaultState());
+        }
+        placeOutpostChest(world, chunkBox, this.centerX - 13, this.baseY + 1, this.centerZ + 3, Direction.EAST);
+        setSafe(world, chunkBox, this.centerX - 9, this.baseY + 1, this.centerZ - 4, Blocks.TORCH.getDefaultState());
+
+        // Ala Este: Sala de mando y bóveda de Mercancía (dx 5..14, dz -12..4)
+        for (int dx = 5; dx <= 14; dx++) {
+            for (int dz = -12; dz <= 4; dz++) {
+                boolean border = dx == 5 || dx == 14 || dz == -12 || dz == 4;
+                boolean innerVaultWall = (dz == -4 && dx >= 6 && dx <= 13);
+                boolean door = dx == 5 && (dz == 0 || dz == 1);
+                boolean vaultDoor = innerVaultWall && (dx == 8 || dx == 9);
+                setSafe(world, chunkBox, this.centerX + dx, this.baseY, this.centerZ + dz, trim);
+                if (border && !door) {
+                    for (int dy = 1; dy <= 4; dy++) {
+                        BlockState st = dy == 4 ? ((dx + dz) % 2 == 0 ? redAcc : blackAcc) : darkBrick;
+                        setSafe(world, chunkBox, this.centerX + dx, this.baseY + dy, this.centerZ + dz, st);
+                    }
+                } else if (door) {
+                    setSafe(world, chunkBox, this.centerX + dx, this.baseY + 4, this.centerZ + dz, darkBrick);
+                } else if (innerVaultWall && !vaultDoor) {
+                    setSafe(world, chunkBox, this.centerX + dx, this.baseY + 1, this.centerZ + dz, darkBrick);
+                    setSafe(world, chunkBox, this.centerX + dx, this.baseY + 2, this.centerZ + dz, Blocks.DEEPSLATE_BRICK_WALL.getDefaultState());
+                    setSafe(world, chunkBox, this.centerX + dx, this.baseY + 3, this.centerZ + dz, darkBrick);
+                    setSafe(world, chunkBox, this.centerX + dx, this.baseY + 4, this.centerZ + dz, darkBrick);
+                }
+                setSafe(world, chunkBox, this.centerX + dx, this.baseY + 5, this.centerZ + dz, border ? trim : tiles);
+            }
+        }
+        // Escalera al techo de East wing + parapet
+        for (int dx = 5; dx <= 14; dx++) {
+            for (int dz = -12; dz <= 4; dz++) {
+                if (dx == 5 || dx == 14 || dz == -12 || dz == 4) {
+                    setSafe(world, chunkBox, this.centerX + dx, this.baseY + 6, this.centerZ + dz,
+                            ((dx + dz) & 1) == 0 ? Blocks.DEEPSLATE_BRICK_WALL.getDefaultState()
+                                    : Blocks.DEEPSLATE_BRICK_SLAB.getDefaultState().with(SlabBlock.TYPE, SlabType.BOTTOM));
+                }
+            }
+        }
+        BlockState eastLadder = Blocks.LADDER.getDefaultState().with(LadderBlock.FACING, Direction.EAST);
+        for (int dy = 1; dy <= 5; dy++) {
+            setSafe(world, chunkBox, this.centerX + 6, this.baseY + dy, this.centerZ + 3, eastLadder);
+            if (dy == 5) {
+                setSafe(world, chunkBox, this.centerX + 6, this.baseY + dy, this.centerZ + 3, Blocks.AIR.getDefaultState());
+            }
+        }
+        setSafe(world, chunkBox, this.centerX + 6, this.baseY + 5, this.centerZ + 3, Blocks.AIR.getDefaultState());
+        for (int dy = 1; dy <= 4; dy++) {
+            setSafe(world, chunkBox, this.centerX + 6, this.baseY + dy, this.centerZ + 3, eastLadder);
+        }
+
+        // Configuración de botín
+        placeOutpostChest(world, chunkBox, this.centerX + 13, this.baseY + 1, this.centerZ - 11, Direction.WEST);
+        setSafe(world, chunkBox, this.centerX + 12, this.baseY + 1, this.centerZ - 11, ModBlocks.MERCANCIA.getDefaultState());
+        setSafe(world, chunkBox, this.centerX + 11, this.baseY + 1, this.centerZ - 11, ModBlocks.MERCANCIA.getDefaultState());
+        setSafe(world, chunkBox, this.centerX + 12, this.baseY + 2, this.centerZ - 11, ModBlocks.MERCANCIA.getDefaultState());
+        setSafe(world, chunkBox, this.centerX + 13, this.baseY + 1, this.centerZ - 9, ModBlocks.MERCANCIA.getDefaultState());
+        setSafe(world, chunkBox, this.centerX + 13, this.baseY + 1, this.centerZ - 8, ModBlocks.MERCANCIA.getDefaultState());
+        setSafe(world, chunkBox, this.centerX + 13, this.baseY + 2, this.centerZ - 9, ModBlocks.MERCANCIA.getDefaultState());
+        setSafe(world, chunkBox, this.centerX + 6, this.baseY + 1, this.centerZ - 11, ModBlocks.MERCANCIA.getDefaultState());
+        setSafe(world, chunkBox, this.centerX + 9, this.baseY + 1, this.centerZ - 8, Blocks.TORCH.getDefaultState());
+        setSafe(world, chunkBox, this.centerX + 9, this.baseY + 1, this.centerZ + 1, Blocks.TORCH.getDefaultState());
+
+        // Patio central: alfombra táctica / blancos
+        for (int dz = -6; dz <= 6; dz++) {
+            setSafe(world, chunkBox, this.centerX, this.baseY, this.centerZ + dz, redAcc);
+        }
+        setSafe(world, chunkBox, this.centerX, this.baseY + 1, this.centerZ - 10, Blocks.HAY_BLOCK.getDefaultState());
+        setSafe(world, chunkBox, this.centerX, this.baseY + 2, this.centerZ - 10, Blocks.CARVED_PUMPKIN.getDefaultState());
+
+        // Guarnición del Cuartel
+        trySpawn(world, chunkBox, 0, EntityType.EVOKER, this.centerX + 9, this.baseY + 1, this.centerZ - 1, false);
+        if (random.nextFloat() < 0.35F) {
+            trySpawn(world, chunkBox, 1, EntityType.EVOKER, this.centerX - 9, this.baseY + 1, this.centerZ - 3, false);
+        } else {
+            this.spawnedMask |= (1 << 1);
+        }
+        trySpawn(world, chunkBox, 2, EntityType.VINDICATOR, this.centerX + 9, this.baseY + 1, this.centerZ - 7, false);
+        trySpawn(world, chunkBox, 3, EntityType.VINDICATOR, this.centerX - 8, this.baseY + 1, this.centerZ + 1, false);
+        trySpawn(world, chunkBox, 4, EntityType.PILLAGER, this.centerX + 9, this.baseY + 6, this.centerZ - 4, true);
+        trySpawn(world, chunkBox, 5, EntityType.PILLAGER, this.centerX - 2, this.baseY + 1, this.centerZ + 8, false);
+        trySpawn(world, chunkBox, 6, EntityType.PILLAGER, this.centerX + 2, this.baseY + 1, this.centerZ + 8, false);
+    }
+
+    private void generateDepotVariant(StructureWorldAccess world, BlockBox chunkBox, Random random) {
+        buildFoundationAndClear(world, chunkBox, RADIUS, RADIUS, 12);
+        buildPerimeterWallsAndGate(world, chunkBox, RADIUS, RADIUS, true);
+
+        BlockState concrete = Blocks.GRAY_CONCRETE.getDefaultState();
+        BlockState darkBrick = Blocks.DEEPSLATE_BRICKS.getDefaultState();
+        BlockState trim = Blocks.POLISHED_DEEPSLATE.getDefaultState();
+        BlockState tiles = Blocks.DEEPSLATE_TILES.getDefaultState();
+        BlockState spruce = Blocks.SPRUCE_PLANKS.getDefaultState();
+
+        // Camión militar de transporte en el patio Oeste (dx -12..-5, dz 4..10)
+        // Llantas negras
+        for (int tx : new int[] { -11, -7 }) {
+            for (int tz : new int[] { 4, 8 }) {
+                setSafe(world, chunkBox, this.centerX + tx, this.baseY + 1, this.centerZ + tz, Blocks.BLACK_CONCRETE.getDefaultState());
+            }
+        }
+        // Chasis y plataforma trasera cargada con Mercancía
+        for (int tx = -12; tx <= -6; tx++) {
+            for (int tz = 5; tz <= 7; tz++) {
+                setSafe(world, chunkBox, this.centerX + tx, this.baseY + 2, this.centerZ + tz, Blocks.GREEN_TERRACOTTA.getDefaultState());
+                if (tx <= -10) {
+                    // Cabina delantera del camión
+                    setSafe(world, chunkBox, this.centerX + tx, this.baseY + 3, this.centerZ + tz,
+                            tz == 6 && tx == -12 ? Blocks.BLACK_STAINED_GLASS.getDefaultState() : Blocks.GREEN_TERRACOTTA.getDefaultState());
+                    setSafe(world, chunkBox, this.centerX + tx, this.baseY + 4, this.centerZ + tz, Blocks.GREEN_TERRACOTTA.getDefaultState());
+                } else if (tz == 5 || tz == 7) {
+                    setSafe(world, chunkBox, this.centerX + tx, this.baseY + 3, this.centerZ + tz, Blocks.DARK_OAK_FENCE.getDefaultState());
+                }
+            }
+        }
+        // 3 bloques de Mercancía cargados en la caja del camión
+        setSafe(world, chunkBox, this.centerX - 8, this.baseY + 3, this.centerZ + 6, ModBlocks.MERCANCIA.getDefaultState());
+        setSafe(world, chunkBox, this.centerX - 7, this.baseY + 3, this.centerZ + 6, ModBlocks.MERCANCIA.getDefaultState());
+        setSafe(world, chunkBox, this.centerX - 7, this.baseY + 4, this.centerZ + 6, ModBlocks.MERCANCIA.getDefaultState());
+
+        // Sección auxiliar
+        for (int dx = 3; dx <= 13; dx++) {
+            for (int dz = -12; dz <= 0; dz++) {
+                boolean border = dx == 3 || dx == 13 || dz == -12 || dz == 0;
+                boolean door = dz == 0 && (dx == 7 || dx == 8);
+                setSafe(world, chunkBox, this.centerX + dx, this.baseY, this.centerZ + dz, tiles);
+                if (border && !door) {
+                    for (int dy = 1; dy <= 4; dy++) {
+                        setSafe(world, chunkBox, this.centerX + dx, this.baseY + dy, this.centerZ + dz,
+                                dy == 4 ? trim : darkBrick);
+                    }
+                } else if (door) {
+                    setSafe(world, chunkBox, this.centerX + dx, this.baseY + 4, this.centerZ + dz, trim);
+                }
+                setSafe(world, chunkBox, this.centerX + dx, this.baseY + 5, this.centerZ + dz,
+                        border ? trim : Blocks.DEEPSLATE_BRICK_SLAB.getDefaultState().with(SlabBlock.TYPE, SlabType.BOTTOM));
+            }
+        }
+        setSafe(world, chunkBox, this.centerX + 11, this.baseY + 1, this.centerZ - 2, spruce);
+        setSafe(world, chunkBox, this.centerX + 12, this.baseY + 1, this.centerZ - 2, ModBlocks.MERCANCIA.getDefaultState());
+        placeOutpostChest(world, chunkBox, this.centerX + 12, this.baseY + 1, this.centerZ - 11, Direction.WEST);
+        setSafe(world, chunkBox, this.centerX + 5, this.baseY + 1, this.centerZ - 2, Blocks.TORCH.getDefaultState());
+
+        for (int dx = 4; dx <= 12; dx++) {
+            for (int dz = -11; dz <= -1; dz++) {
+                boolean wall = dx == 4 || dx == 12 || dz == -11 || dz == -1;
+                setSafe(world, chunkBox, this.centerX + dx, this.baseY - 4, this.centerZ + dz, trim);
+                for (int y = this.baseY - 3; y <= this.baseY - 1; y++) {
+                    setSafe(world, chunkBox, this.centerX + dx, y, this.centerZ + dz,
+                            wall ? concrete : Blocks.AIR.getDefaultState());
+                }
+            }
+        }
+        // Hueco de escalera (dx 5, dz -9..-6) bajando al búnker subterráneo
+        BlockState stairDown = Blocks.DEEPSLATE_BRICK_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.SOUTH);
+        for (int step = 0; step < 4; step++) {
+            int sz = this.centerZ - 9 + step;
+            int sy = this.baseY - step;
+            setSafe(world, chunkBox, this.centerX + 5, this.baseY, sz, Blocks.AIR.getDefaultState());
+            setSafe(world, chunkBox, this.centerX + 5, sy, sz, stairDown);
+            for (int cy = sy + 1; cy <= this.baseY + 1; cy++) {
+                setSafe(world, chunkBox, this.centerX + 5, cy, sz, Blocks.AIR.getDefaultState());
+            }
+        }
+        // Configuración de botín
+        setSafe(world, chunkBox, this.centerX + 10, this.baseY - 3, this.centerZ - 10, ModBlocks.MERCANCIA.getDefaultState());
+        setSafe(world, chunkBox, this.centerX + 11, this.baseY - 3, this.centerZ - 10, ModBlocks.MERCANCIA.getDefaultState());
+        setSafe(world, chunkBox, this.centerX + 11, this.baseY - 3, this.centerZ - 9, ModBlocks.MERCANCIA.getDefaultState());
+        setSafe(world, chunkBox, this.centerX + 11, this.baseY - 2, this.centerZ - 10, ModBlocks.MERCANCIA.getDefaultState());
+        setSafe(world, chunkBox, this.centerX + 10, this.baseY - 3, this.centerZ - 2, ModBlocks.MERCANCIA.getDefaultState());
+        setSafe(world, chunkBox, this.centerX + 11, this.baseY - 3, this.centerZ - 2, ModBlocks.MERCANCIA.getDefaultState());
+        placeOutpostChest(world, chunkBox, this.centerX + 11, this.baseY - 3, this.centerZ - 5, Direction.WEST);
+        setSafe(world, chunkBox, this.centerX + 8, this.baseY - 3, this.centerZ - 10, Blocks.TORCH.getDefaultState());
+        setSafe(world, chunkBox, this.centerX + 8, this.baseY - 3, this.centerZ - 2, Blocks.TORCH.getDefaultState());
+
+        // Puesto de vigilancia NO (dx -12..-6, dz -12..-6)
+        for (int dx = -12; dx <= -6; dx++) {
+            for (int dz = -12; dz <= -6; dz++) {
+                boolean border = dx == -12 || dx == -6 || dz == -12 || dz == -6;
+                boolean open = dz == -6 && dx == -9;
+                setSafe(world, chunkBox, this.centerX + dx, this.baseY, this.centerZ + dz, trim);
+                if (border && !open) {
+                    setSafe(world, chunkBox, this.centerX + dx, this.baseY + 1, this.centerZ + dz, concrete);
+                    setSafe(world, chunkBox, this.centerX + dx, this.baseY + 2, this.centerZ + dz,
+                            (dx == -9 || dz == -9) ? Blocks.IRON_BARS.getDefaultState() : darkBrick);
+                    setSafe(world, chunkBox, this.centerX + dx, this.baseY + 3, this.centerZ + dz, trim);
+                }
+                setSafe(world, chunkBox, this.centerX + dx, this.baseY + 4, this.centerZ + dz, tiles);
+            }
+        }
+        setSafe(world, chunkBox, this.centerX - 9, this.baseY + 1, this.centerZ - 9, Blocks.TORCH.getDefaultState());
+
+        // Guarnición del Depósito
+        trySpawn(world, chunkBox, 0, EntityType.EVOKER, this.centerX + 8, this.baseY - 3, this.centerZ - 6, false);
+        if (random.nextFloat() < 0.35F) {
+            trySpawn(world, chunkBox, 1, EntityType.EVOKER, this.centerX + 8, this.baseY + 1, this.centerZ - 3, false);
+        } else {
+            this.spawnedMask |= (1 << 1);
+        }
+        trySpawn(world, chunkBox, 2, EntityType.VINDICATOR, this.centerX - 9, this.baseY + 1, this.centerZ - 9, false);
+        trySpawn(world, chunkBox, 3, EntityType.VINDICATOR, this.centerX + 7, this.baseY + 1, this.centerZ + 2, false);
+        trySpawn(world, chunkBox, 4, EntityType.PILLAGER, this.centerX - 9, this.baseY + 5, this.centerZ - 9, true);
+        trySpawn(world, chunkBox, 5, EntityType.PILLAGER, this.centerX - 5, this.baseY + 1, this.centerZ + 5, false);
+        trySpawn(world, chunkBox, 6, EntityType.PILLAGER, this.centerX + 3, this.baseY + 1, this.centerZ + 7, false);
+    }
+
+    private void buildFoundationAndClear(
+            StructureWorldAccess world,
+            BlockBox chunkBox,
+            int rx,
+            int rz,
+            int clearHeight
+    ) {
+        BlockPos.Mutable pos = new BlockPos.Mutable();
+        int minX = Math.max(chunkBox.getMinX(), this.centerX - rx);
+        int maxX = Math.min(chunkBox.getMaxX(), this.centerX + rx);
+        int minZ = Math.max(chunkBox.getMinZ(), this.centerZ - rz);
+        int maxZ = Math.min(chunkBox.getMaxZ(), this.centerZ + rz);
+
+        for (int x = minX; x <= maxX; x++) {
+            for (int z = minZ; z <= maxZ; z++) {
+                for (int dy = 1; dy <= 6; dy++) {
+                    int y = this.baseY - dy;
+                    if (y <= world.getBottomY()) {
+                        break;
+                    }
+                    pos.set(x, y, z);
+                    BlockState cur = world.getBlockState(pos);
+                    if (cur.isAir() || !cur.getFluidState().isEmpty() || cur.isReplaceable() || cur.isIn(BlockTags.LEAVES)) {
+                        world.setBlockState(pos, Blocks.COBBLED_DEEPSLATE.getDefaultState(), BUILD_FLAGS);
+                    } else {
+                        break;
+                    }
+                }
+
+                int dx = x - this.centerX;
+                int dz = z - this.centerZ;
+                BlockState yardBlock;
+                if (Math.abs(dx) <= 2 && dz >= -1 && dz <= rz - 1) {
+                    yardBlock = ((dx + dz) & 1) == 0 ? Blocks.POLISHED_ANDESITE.getDefaultState() : Blocks.ANDESITE.getDefaultState();
+                } else {
+                    int h = Math.floorMod((x * 73856093) ^ (z * 19349663), 10);
+                    yardBlock = h < 5 ? Blocks.ANDESITE.getDefaultState()
+                            : (h < 8 ? Blocks.COBBLESTONE.getDefaultState() : Blocks.POLISHED_ANDESITE.getDefaultState());
+                }
+                setSafe(world, chunkBox, x, this.baseY, z, yardBlock);
+
+                for (int dy = 1; dy <= clearHeight; dy++) {
+                    setSafe(world, chunkBox, x, this.baseY + dy, z, Blocks.AIR.getDefaultState());
+                }
+            }
+        }
+    }
+
+    private void buildPerimeterWallsAndGate(
+            StructureWorldAccess world,
+            BlockBox chunkBox,
+            int rx,
+            int rz,
+            boolean withSandbags
+    ) {
+        BlockState wallBrick = Blocks.DEEPSLATE_BRICKS.getDefaultState();
+        BlockState trimPolished = Blocks.POLISHED_DEEPSLATE.getDefaultState();
+        BlockState parapetSlab = Blocks.STONE_BRICK_SLAB.getDefaultState().with(SlabBlock.TYPE, SlabType.BOTTOM);
+        BlockState parapetWall = Blocks.COBBLED_DEEPSLATE_WALL.getDefaultState();
+        BlockState air = Blocks.AIR.getDefaultState();
+
+        for (int dx = -rx; dx <= rx; dx++) {
+            for (int dz = -rz; dz <= rz; dz++) {
+                boolean onWall = Math.abs(dx) == rx || Math.abs(dz) == rz;
+                if (!onWall) {
+                    continue;
+                }
+                if (dz == rz && Math.abs(dx) <= 2) {
+                    continue;
+                }
+                int x = this.centerX + dx;
+                int z = this.centerZ + dz;
+                boolean pillar = (Math.abs(dx) % 5 == 0) && (Math.abs(dz) % 5 == 0);
+                setSafe(world, chunkBox, x, this.baseY + 1, z, pillar ? trimPolished : wallBrick);
+                setSafe(world, chunkBox, x, this.baseY + 2, z, wallBrick);
+                setSafe(world, chunkBox, x, this.baseY + 3, z, pillar ? trimPolished : wallBrick);
+                boolean crenel = ((dx + dz) & 1) == 0 || pillar;
+                setSafe(world, chunkBox, x, this.baseY + 4, z, crenel ? parapetWall : parapetSlab);
+            }
+        }
+
+        for (int dy = 1; dy <= 4; dy++) {
+            BlockState stripe = (dy & 1) == 1 ? Blocks.BLACK_CONCRETE.getDefaultState() : Blocks.YELLOW_TERRACOTTA.getDefaultState();
+            setSafe(world, chunkBox, this.centerX - 3, this.baseY + dy, this.centerZ + rz, stripe);
+            setSafe(world, chunkBox, this.centerX + 3, this.baseY + dy, this.centerZ + rz, stripe);
+        }
+        for (int dx = -3; dx <= 3; dx++) {
+            setSafe(world, chunkBox, this.centerX + dx, this.baseY + 5, this.centerZ + rz,
+                    Math.abs(dx) == 3 ? trimPolished : wallBrick);
+            setSafe(world, chunkBox, this.centerX + dx, this.baseY + 6, this.centerZ + rz, parapetSlab);
+        }
+        setSafe(world, chunkBox, this.centerX - 2, this.baseY + 4, this.centerZ + rz, air);
+        setSafe(world, chunkBox, this.centerX + 2, this.baseY + 4, this.centerZ + rz, air);
+        setSafe(world, chunkBox, this.centerX - 3, this.baseY + 4, this.centerZ + rz - 1, Blocks.TORCH.getDefaultState());
+        setSafe(world, chunkBox, this.centerX + 3, this.baseY + 4, this.centerZ + rz - 1, Blocks.TORCH.getDefaultState());
+
+        if (withSandbags) {
+            for (int sx : new int[] { -5, -4, 4, 5 }) {
+                setSafe(world, chunkBox, this.centerX + sx, this.baseY + 1, this.centerZ + rz - 3, Blocks.PACKED_MUD.getDefaultState());
+            }
+        }
+    }
+
+    private static void placeOutpostChest(StructureWorldAccess world, BlockBox chunkBox, int x, int y, int z, Direction facing) {
+        BlockPos chestPos = new BlockPos(x, y, z);
+        if (chunkBox.contains(chestPos)) {
+            world.setBlockState(chestPos, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, facing), BUILD_FLAGS);
+            if (world.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
+                chest.setLootTable(LootTables.PILLAGER_OUTPOST_CHEST, world.getSeed() ^ chestPos.asLong());
+            }
+        }
     }
 
     private void trySpawn(

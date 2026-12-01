@@ -14,10 +14,7 @@ import pruebano1.modid.client.PlayerPoseAnimator;
 import pruebano1.modid.client.PocketSlotRenderStateAccess;
 import pruebano1.modid.inventory.PlayerPocketSlotAccess;
 
-/**
- * Captura el estado suave de agachado y salto del jugador en {@link PlayerEntityRenderer}
- * y suaviza el descenso vertical del modelo al agacharse.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(PlayerEntityRenderer.class)
 public abstract class PlayerPoseRendererMixin {
 

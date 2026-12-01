@@ -25,10 +25,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Gestiona el crecimiento progresivo de los pinchos dorsales de la pechera de Astralita Crómica
- * y su bonificación gradual de daño base de ataque por cada golpe acertado.
- */
+/** Gestión de estado y lógica del sistema. */
 public final class AstralitaSpikeChargeManager {
 
     public static final int MAX_STACKS = 10;

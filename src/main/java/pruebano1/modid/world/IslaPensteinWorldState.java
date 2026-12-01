@@ -10,10 +10,7 @@ import pruebano1.modid.Prueba_no1;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Estado persistente por mundo para el saneamiento de chunks de la Isla Penstein
- * en mundos guardados (limpieza de arena flotante, algas huérfanas y entidades acumuladas).
- */
+/** Gestión de estado y lógica del sistema. */
 public class IslaPensteinWorldState extends PersistentState {
 
     public static final int CURRENT_LAYOUT_VERSION = 2;

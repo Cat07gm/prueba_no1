@@ -21,11 +21,7 @@ import pruebano1.modid.world.DungeonProgressionState;
 import pruebano1.modid.world.LupaAnalysisHelper;
 import pruebano1.modid.world.LupaAnalysisHelper.AnalysisTarget;
 
-/**
- * Herramienta de investigación "Lupa": al mantener presionado clic derecho sobre un bloque,
- * entidad, estructura o ítem del mod durante 28 ticks, lo descubre y registra individualmente
- * en la Enciclopedia del jugador que lo analizó, sin importar la etapa actual.
- */
+/** Objeto personalizado del mod. */
 public class LupaItem extends Item {
 
     public static final int ANALYZE_DURATION_TICKS = 28;

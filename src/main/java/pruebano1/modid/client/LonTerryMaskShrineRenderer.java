@@ -17,9 +17,7 @@ import net.minecraft.util.math.RotationAxis;
 import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.entity.LonTerryMaskShrineEntity;
 
-/**
- * Renderiza la Máscara 3D de Lon Terry flotando afuera de la entrada de la Torre ADN del Lobby.
- */
+/** Componente de renderizado en cliente. */
 public class LonTerryMaskShrineRenderer extends EntityRenderer<LonTerryMaskShrineEntity, LonTerryMaskShrineRenderer.MaskShrineRenderState> {
 
     private static final Identifier MASK_TEXTURE = Identifier.of(
@@ -68,8 +66,7 @@ public class LonTerryMaskShrineRenderer extends EntityRenderer<LonTerryMaskShrin
         matrices.push();
         matrices.translate(0.0F, 0.16F + bob, 0.0F);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - state.baseYaw + sway));
-        // En los modelos bípedos la parte superior de head tiene Y negativo (-8.0..0.0),
-        // así que invertir Y y Z posiciona la máscara erguida a la altura de la hitbox.
+        // Sección auxiliar
         matrices.scale(-1.45F, -1.45F, 1.45F);
 
         VertexConsumer consumer = vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(MASK_TEXTURE));

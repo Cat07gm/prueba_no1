@@ -16,7 +16,7 @@ Los seis objetos especiales y sus portadores:
 
 Reglas del mundo e historia:
 - Los mapas con la ubicación de cada dungeon los vende Netanyahu en las aldeas israelitas.
-- Para iniciar cualquier diálogo nuevo de historia principal, todos Los MoMos conectados deben estar cerca del NPC; el diálogo les sale a todos al mismo tiempo y cada caja dura bastante para que todos alcancen a leer. Si alguien repite un diálogo ya visto, le sale solo a quien picó.
+- Para iniciar cualquier diálogo nuevo de historia principal, todos Los MoMos conectados deben estar cerca del NPC; el diálogo les sale a todos al mismo tiempo y es obligatorio hasta que termine. Si alguien repite un diálogo ya visto, le sale solo a quien picó y puede cerrarlo en cualquier momento con `ESC` o `X`.
 - El orden es estricto. Si alguien intenta hablar con un NPC que todavía no toca, el NPC avisa con quién hay que hablar primero. Con la tecla J se abre la pantalla del objetivo principal actual.
 - En escenas con varios NPCs hablando seguido, la cámara enfoca suavemente al que está hablando.
 - Guardia Tony siempre está en el casino Draftea Tony Diaz, nunca en el Lobby.
@@ -70,13 +70,14 @@ Paso 3 - Roque (Azotea de la Torre del Lobby):
 
 Paso 4 - Guardia Tony (Entrada / interior del Casino Draftea Tony Diaz):
 - Qué rollo MoMos. Bienvenidos a Draftea Tony Diaz, nomás no hagan desmadre aquí adentro porque todo está protegido.
-- Oigan, aprovechando que van saliendo para el mundo, háganme un paro. Se me perdió mi perro Churrumais y se me hace que agarró camino hacia la primera aldea que encuentren por ahí.
-- Búsquenlo en esa aldea y tráiganmelo de vuelta. Mientras tanto también vayan checando con Netanyahu en las aldeas israelitas, porque ese compa es el que vende los mapas de las dungeons.
+- Oigan, aprovechando que van saliendo para el mundo, háganme un paro. Se me perdió mi perro Churrumais y se me hace que agarró camino hacia una aldea israelita.
+- Ahí les va un mapa a cada uno con la ubicación exacta de esa aldea para que no anden dando vueltas. Búsquenlo allá y tráiganmelo cargado o caminando, y de paso chequen los mapas de dungeons con Netanyahu.
 
-Paso 5 - Churrumais (Único perro en la primera aldea descubierta, caminando lento con las dos patas traseras arrastrando):
+Paso 5 - Churrumais (Único perro en la plaza de la aldea del mapa, visible y caminando lento con las dos patas traseras arrastrando):
 - Guau... que onda we. Ya sé que me veo todo jodido arrastrando las patas de atrás, ps ya que, así ando tirando barrio desde que me salí del casino.
 - Ya que andan aquí con los israelitas, pregúntenle a Netanyahu por el mapa de Isla Penstein, ese don guarda todos los mapas de las dungeons que van saliendo.
 - Dicen que en esa isla está Jefri Penstein encerrando gente y rodeado de un chingo de Niños armados hasta los dientes. A ver si me llevan de regreso con Tony al casino para que deje de chillar.
+- (Si un jugador le vuelve a picar en camino a Draftea): Mejor cárgame we, así arrastrando las patas de atrás no vamos a llegar nunca a Draftea. Agáchate con las manos vacías y llévame cargado con Tony. (Compatible con Carry On.)
 
 Paso 6 - Guardia Tony (al devolver a Churrumais al Casino Draftea):
 - Ah, sí lo trajeron... nombre, muchas gracias, la neta hubiera preferido que lo dejaran allá tirado en la aldea pero ps ya ni modo, aquí está su recompensa por el mandado.

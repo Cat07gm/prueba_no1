@@ -60,10 +60,7 @@ public abstract class TotemUseMixin extends Entity {
         }
     }
 
-    /**
-     * Antes de que Minecraft consuma el tótem de la mano, guardará una copia
-     * para saber exactamente qué tótem tenía el jugador.
-     */
+    /** Método auxiliar del módulo. */
     @Inject(method = "tryUseDeathProtector", at = @At("HEAD"))
     private void captureTotemBeforeUse(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
         this.pruebaNo1$consumedTotem = ItemStack.EMPTY;
@@ -76,12 +73,7 @@ public abstract class TotemUseMixin extends Entity {
         }
     }
 
-    /**
-     * Justo después de que el tótem salva al jugador:
-     * 1. Ajustamos los corazones exactos de absorción para Isratotem (5 corazones) y Lontotem (8 corazones + doble vida).
-     * 2. Mostramos en el chat para todos los jugadores quién consumió qué tótem.
-     * 3. Reproducimos para todos los jugadores el sonido de explosión real con altos fuertes y bajos profundos.
-     */
+    /** Método auxiliar del módulo. */
     @Inject(method = "tryUseDeathProtector", at = @At("RETURN"), cancellable = true)
     private void onTotemConsumed(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
         if (!cir.getReturnValue()) {
@@ -141,6 +133,12 @@ public abstract class TotemUseMixin extends Entity {
         } else if (totemStack.isOf(ModItem.CUACKTOTEM)) {
             this.setHealth(Math.max(6.0F, ((LivingEntity) (Object) this).getHealth()));
             this.setAbsorptionAmount(16.0F);
+        } else if (totemStack.isOf(ModItem.SIXTOTEM)) {
+            this.setHealth(Math.max(12.0F, ((LivingEntity) (Object) this).getHealth()));
+            this.setAbsorptionAmount(20.0F);
+        } else if (totemStack.isOf(ModItem.TECLATOTEM)) {
+            this.setHealth(Math.max(12.0F, ((LivingEntity) (Object) this).getMaxHealth() * 0.55F));
+            this.setAbsorptionAmount(22.0F);
         } else if (totemStack.isOf(ModItem.LONTOTEM)) {
             this.setHealth(Math.max(10.0F, ((LivingEntity) (Object) this).getMaxHealth() * 0.5F));
             this.setAbsorptionAmount(24.0F);
@@ -152,22 +150,21 @@ public abstract class TotemUseMixin extends Entity {
             String playerName = this.getDisplayName().getString();
             String totemName = totemStack.getName().getString();
 
-            String description;
+            String description = playerName + " consumió " + totemName;
             Formatting color;
             if (totemStack.isOf(ModItem.NAZITOTEM)) {
-                description = playerName + " valió ñionga y consumió " + totemName + " bro...";
                 color = Formatting.RED;
             } else if (totemStack.isOf(ModItem.ISRATOTEM)) {
-                description = playerName + " valió cola y consumió " + totemName + " hermano...";
                 color = Formatting.AQUA;
             } else if (totemStack.isOf(ModItem.CUACKTOTEM)) {
-                description = playerName + " hizo cuack y consumió " + totemName + " pa...";
                 color = Formatting.YELLOW;
+            } else if (totemStack.isOf(ModItem.SIXTOTEM)) {
+                color = Formatting.GREEN;
+            } else if (totemStack.isOf(ModItem.TECLATOTEM)) {
+                color = Formatting.DARK_GREEN;
             } else if (totemStack.isOf(ModItem.LONTOTEM)) {
-                description = playerName + " valió cagad* y consumió " + totemName + " realmente...";
                 color = Formatting.LIGHT_PURPLE;
             } else {
-                description = playerName + " casí muere y consumió " + totemName + " uwu";
                 color = Formatting.GOLD;
             }
 
@@ -177,14 +174,14 @@ public abstract class TotemUseMixin extends Entity {
             // Enviar mensaje a todos los jugadores en el chat
             server.getPlayerManager().broadcast(chatMessage, false);
 
-            // Reproducir sonido de impacto explosivo (altos fuertes y bajos al comenzar y al terminar) directo a cada jugador
+            // Gestión de audio
             for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-                // 1. Al comenzar: Impacto seco con agudos fuertes (chasquido explosivo) y golpe grave profundo
+                // Lógica de combate y habilidades
                 player.playSoundToPlayer(SoundEvents.ITEM_MACE_SMASH_GROUND_HEAVY, SoundCategory.PLAYERS, 1.5F, 0.85F);
                 player.playSoundToPlayer(SoundEvents.ENTITY_FIREWORK_ROCKET_LARGE_BLAST, SoundCategory.PLAYERS, 1.3F, 0.70F);
                 player.playSoundToPlayer(SoundEvents.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.PLAYERS, 1.2F, 0.75F);
 
-                // 2. Cuerpo y final: Explosión real con retumbo de bajos profundos y agudos al terminar
+                // Sección auxiliar
                 player.playSoundToPlayer(SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.PLAYERS, 1.4F, 0.60F);
                 player.playSoundToPlayer(SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, SoundCategory.PLAYERS, 1.4F, 0.65F);
                 player.playSoundToPlayer(SoundEvents.ENTITY_DRAGON_FIREBALL_EXPLODE, SoundCategory.PLAYERS, 1.2F, 0.75F);

@@ -6,9 +6,7 @@ import pruebano1.modid.world.StoryProgressionState.StoryStep;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-/**
- * Caché del cliente con el objetivo actual de historia, objetos TOP 1 obtenidos y aliados activos.
- */
+/** Módulo principal e implementación del sistema. */
 public final class ClientStoryProgression {
 
     private static StoryStep currentStep = StoryStep.TALK_PIBBLE_INTRO;
@@ -21,6 +19,19 @@ public final class ClientStoryProgression {
     private static boolean churrumaisFound = false;
     private static boolean churrumaisReturned = false;
     private static boolean objectsTakenByAnti = false;
+    private static boolean chapitoQuestAccepted = false;
+    private static int chapitoMercanciaDelivered = 0;
+    private static boolean chapitoQuestCompleted = false;
+    private static boolean piDidiQuestAccepted = false;
+    private static boolean piDidiQuestCompleted = false;
+    private static int lupaInvestigatedCount = 0;
+    private static int sealedGlitchBreaches = 0;
+    private static boolean roqueQuestAccepted = false;
+    private static int roqueKitsDelivered = 0;
+    private static boolean roqueQuestCompleted = false;
+    private static boolean prepQuestAccepted = false;
+    private static int prepProgressCount = 0;
+    private static boolean prepQuestCompleted = false;
 
     private ClientStoryProgression() {
     }
@@ -42,6 +53,19 @@ public final class ClientStoryProgression {
         churrumaisFound = payload.churrumaisFound();
         churrumaisReturned = payload.churrumaisReturned();
         objectsTakenByAnti = payload.objectsTakenByAnti();
+        chapitoQuestAccepted = payload.chapitoQuestAccepted();
+        chapitoMercanciaDelivered = payload.chapitoMercanciaDelivered();
+        chapitoQuestCompleted = payload.chapitoQuestCompleted();
+        piDidiQuestAccepted = payload.piDidiQuestAccepted();
+        piDidiQuestCompleted = payload.piDidiQuestCompleted();
+        lupaInvestigatedCount = payload.lupaInvestigatedCount();
+        sealedGlitchBreaches = payload.sealedGlitchBreaches();
+        roqueQuestAccepted = payload.roqueQuestAccepted();
+        roqueKitsDelivered = payload.roqueKitsDelivered();
+        roqueQuestCompleted = payload.roqueQuestCompleted();
+        prepQuestAccepted = payload.prepQuestAccepted();
+        prepProgressCount = payload.prepProgressCount();
+        prepQuestCompleted = payload.prepQuestCompleted();
     }
 
     public static void reset() {
@@ -55,6 +79,48 @@ public final class ClientStoryProgression {
         churrumaisFound = false;
         churrumaisReturned = false;
         objectsTakenByAnti = false;
+        chapitoQuestAccepted = false;
+        chapitoMercanciaDelivered = 0;
+        chapitoQuestCompleted = false;
+        piDidiQuestAccepted = false;
+        piDidiQuestCompleted = false;
+        lupaInvestigatedCount = 0;
+        sealedGlitchBreaches = 0;
+        roqueQuestAccepted = false;
+        roqueKitsDelivered = 0;
+        roqueQuestCompleted = false;
+        prepQuestAccepted = false;
+        prepProgressCount = 0;
+        prepQuestCompleted = false;
+    }
+
+    public static int getLupaInvestigatedCount() { return lupaInvestigatedCount; }
+    public static int getSealedGlitchBreaches() { return sealedGlitchBreaches; }
+    public static boolean isRoqueQuestAccepted() { return roqueQuestAccepted; }
+    public static int getRoqueKitsDelivered() { return roqueKitsDelivered; }
+    public static boolean isRoqueQuestCompleted() { return roqueQuestCompleted; }
+    public static boolean isPrepQuestAccepted() { return prepQuestAccepted; }
+    public static int getPrepProgressCount() { return prepProgressCount; }
+    public static boolean isPrepQuestCompleted() { return prepQuestCompleted; }
+
+    public static boolean isChapitoQuestAccepted() {
+        return chapitoQuestAccepted;
+    }
+
+    public static int getChapitoMercanciaDelivered() {
+        return chapitoMercanciaDelivered;
+    }
+
+    public static boolean isChapitoQuestCompleted() {
+        return chapitoQuestCompleted;
+    }
+
+    public static boolean isPiDidiQuestAccepted() {
+        return piDidiQuestAccepted;
+    }
+
+    public static boolean isPiDidiQuestCompleted() {
+        return piDidiQuestCompleted;
     }
 
     public static StoryStep getCurrentStep() {

@@ -5,10 +5,7 @@ import net.minecraft.client.render.entity.model.ElytraEntityModel;
 import net.minecraft.client.render.entity.state.BipedEntityRenderState;
 import net.minecraft.util.math.MathHelper;
 
-/**
- * Modelo 3D personalizado de Scarty para la espalda del jugador.
- * Reproduce en 3D
- */
+/** Componente de renderizado en cliente. */
 public class ScartyEntityModel extends ElytraEntityModel {
 
     private final ModelPart harness;
@@ -30,20 +27,16 @@ public class ScartyEntityModel extends ElytraEntityModel {
         // ARNÉS CENTRAL EN FORMA DE "H" (Fijo en el centro de la espalda)
 
         ModelPartBuilder harnessBuilder = ModelPartBuilder.create()
-                // Columna vertical izquierda de la "H" (Escarlata)
+                // Sección auxiliar
                 .uv(16, 12).cuboid(1.5F, 1.5F, 0.4F, 2.0F, 8.5F, 2.0F)
-                // Columna vertical derecha de la "H" (Escarlata)
                 .uv(16, 12).cuboid(-3.5F, 1.5F, 0.4F, 2.0F, 8.5F, 2.0F)
                 // Barra horizontal superior (Núcleo de Diamante en relieve 3D)
                 .uv(0, 0).cuboid(-1.5F, 2.5F, 0.7F, 3.0F, 1.8F, 2.2F)
-                // Barra horizontal intermedia (Escarlata)
                 .uv(16, 14).cuboid(-1.5F, 4.6F, 0.5F, 3.0F, 1.5F, 2.0F)
                 // Barra horizontal inferior (Diamante oscuro en relieve 3D)
                 .uv(0, 6).cuboid(-1.5F, 6.4F, 0.7F, 3.0F, 1.6F, 2.2F);
 
         root.addChild("harness", harnessBuilder, ModelTransform.pivot(0.0F, 0.0F, 0.0F));
-
-        //ALA IZQUIERDA (+X) Y ALA DERECHA (-X) CON LAS 5 PUNTAS EN 3D
 
         addWingSide(root, "left_wing", 1.0F);
         addWingSide(root, "right_wing", -1.0F);
@@ -55,10 +48,7 @@ public class ScartyEntityModel extends ElytraEntityModel {
         return texturedModelData;
     }
 
-    /**
-     * Construye las 5 puntas/alas en 3D para un lado (sign = +1.0F izquierdo, -1.0F derecho).
-     * ajustar aquí el largo, grosor o ángulo de cualquiera de las 5 piezas.
-     */
+    /** Método auxiliar del módulo. */
     private static void addWingSide(ModelPartData root, String name, float sign) {
         // Nodo raíz del ala (pivote junto al pilar de la "H" en la espalda)
         ModelPartData wing = root.addChild(
@@ -67,7 +57,7 @@ public class ScartyEntityModel extends ElytraEntityModel {
                 ModelTransform.pivot(sign * 3.0F, 5.0F, 1.4F)
         );
 
-        // PUNTA 1: Cuerno superior interno (sube junto al borde superior de la "H") ---
+        // Sección auxiliar
         float hornX = sign > 0 ? -0.5F : -1.5F;
         float hornTipX = sign > 0 ? 0.0F : -1.5F;
         wing.addChild(
@@ -78,7 +68,6 @@ public class ScartyEntityModel extends ElytraEntityModel {
                 ModelTransform.of(0.0F, -1.5F, 0.0F, 0.0F, 0.0F, sign * -0.15F)
         );
 
-        //PUNTA 2: Ala diagonal superior con rejilla (Escarlata + Membrana de Phantom) ---
         float upperX = sign > 0 ? 0.0F : -3.0F;
         float upperTipX = sign > 0 ? 0.5F : -2.5F;
         wing.addChild(
@@ -92,7 +81,7 @@ public class ScartyEntityModel extends ElytraEntityModel {
                 ModelTransform.of(sign * 1.0F, -1.5F, 0.0F, 0.0F, 0.0F, sign * 0.78F)
         );
 
-        // PUNTA 3: Cuchilla central larga (sale horizontalmente hacia afuera) ---
+        // PUNTA 3: Cuchilla central larga (sale horizontalmente hacia afuera)
         float midMainX = sign > 0 ? 0.0F : -10.5F;
         float midTipX = sign > 0 ? 10.5F : -12.5F;
         float midStepX = sign > 0 ? 0.0F : -6.5F;
@@ -108,7 +97,7 @@ public class ScartyEntityModel extends ElytraEntityModel {
                 ModelTransform.of(sign * 0.5F, -0.5F, 0.1F, 0.0F, 0.0F, sign * 0.04F)
         );
 
-        // PUNTA 4: Cuchilla media-baja (sale debajo de la central hacia afuera) ---
+        // PUNTA 4: Cuchilla media-baja (sale debajo de la central hacia afuera)
         float lowMidX = sign > 0 ? 0.0F : -7.5F;
         float lowMidTipX = sign > 0 ? 7.5F : -9.0F;
         wing.addChild(
@@ -120,7 +109,7 @@ public class ScartyEntityModel extends ElytraEntityModel {
                 ModelTransform.of(sign * 0.5F, 1.8F, 0.0F, 0.0F, 0.0F, sign * -0.32F)
         );
 
-        // PUNTA 5: Aleta inferior en zigzag (baja en diagonal con 3 escalones 3D) ---
+        // PUNTA 5: Aleta inferior en zigzag (baja en diagonal con 3 escalones 3D)
         float tail1X = sign > 0 ? -0.5F : -2.0F;
         float tail2X = sign > 0 ? 0.3F : -2.8F;
         float tail3X = sign > 0 ? 1.1F : -3.1F;
@@ -153,7 +142,7 @@ public class ScartyEntityModel extends ElytraEntityModel {
         this.harness.pivotY = sneakOffset;
         this.harness.pitch = 0.50F * sneakProgress + 0.08F * jumpProgress;
 
-        // Calculamos cuánto están abiertas las alas (0.0 quieto en el suelo -> 1.0 planeando en el aire)
+        // Sección auxiliar
         float openFactor = MathHelper.clamp((Math.abs(state.leftWingRoll) - 0.2618F) / (1.5708F - 0.2618F), 0.0F, 1.0F);
 
         // Posición del pivote de cada ala para que encaje con el arnés central "H"
@@ -165,7 +154,6 @@ public class ScartyEntityModel extends ElytraEntityModel {
         this.rightWingPart.pivotY = 5.0F + sneakOffset;
         this.rightWingPart.pivotZ = 1.4F;
 
-        // Mantener el diseño del boceto erguido en la espalda y desplegar las alas en 3D al volar
         float wingPitch = (sneakProgress > 0.01F)
                 ? MathHelper.lerp(sneakProgress, openFactor * 0.25F, 0.48F)
                 : openFactor * 0.25F + 0.10F * jumpProgress;

@@ -4,9 +4,7 @@ import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
 import pruebano1.modid.entity.IceBallProjectileEntity;
 
-/**
- * Renderizador del proyectil "Bola de Hielo" (en su versión normal de ráfaga y su versión gigante de "Una Bola de Hielo").
- */
+/** Componente de renderizado en cliente. */
 public class IceBallProjectileRenderer extends FlyingItemEntityRenderer<IceBallProjectileEntity> {
 
     public IceBallProjectileRenderer(EntityRendererFactory.Context context) {

@@ -31,10 +31,7 @@ import pruebano1.modid.world.CisternaStructure;
 import pruebano1.modid.world.CisternaWorldState;
 import pruebano1.modid.world.DungeonProgressionState;
 
-/**
- * Balon de futbol colocable y recogible.
- * Al colocarse por primera vez en la cancha de La Cisterna, invoca a La Nina Futbolista.
- */
+/** Bloque o entidad de bloque personalizada. */
 public class SoccerBallBlock extends Block {
 
     public static final MapCodec<SoccerBallBlock> CODEC = createCodec(SoccerBallBlock::new);

@@ -10,10 +10,7 @@ import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
-/**
- * Feature encargada de generar los 29x29 chunks completos (448x448 bloques) de la 3.ª gran dungeon
- * única "La Casa Blanca", sin cortes en bordes de chunk.
- */
+/** Generación y estructura del mundo. */
 public class CasaBlancaFeature extends Feature<DefaultFeatureConfig> {
 
     public CasaBlancaFeature(Codec<DefaultFeatureConfig> configCodec) {

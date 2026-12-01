@@ -6,10 +6,7 @@ import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 import pruebano1.modid.Prueba_no1;
 
-/**
- * Ordena al cliente reproducir la onda expansiva glitch de Anti-Lon Terry
- * desde la dirección exacta del Spawn hacia la posición actual del jugador.
- */
+/** Paquete de datos para sincronización de red. */
 public record AntiGlitchWavePayload(
         long day,
         double spawnX,

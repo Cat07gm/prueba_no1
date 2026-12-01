@@ -22,10 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.inventory.PlayerPocketSlotAccess;
 import pruebano1.modid.inventory.PocketSlotInventory;
 
-/**
- * Añade almacenamiento persistente, sincronización de red (DataTracker) y caída al morir
- * para el Slot de Bolsillo del jugador.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(PlayerEntity.class)
 public abstract class PlayerPocketMixin extends LivingEntity implements PlayerPocketSlotAccess {
 
@@ -112,6 +109,10 @@ public abstract class PlayerPocketMixin extends LivingEntity implements PlayerPo
     @Inject(method = "dropInventory", at = @At("TAIL"))
     private void pruebaNo1$dropPocketInventory(ServerWorld world, CallbackInfo ci) {
         if (world.getGameRules().getBoolean(GameRules.KEEP_INVENTORY)) {
+            return;
+        }
+        if ((Object) this instanceof net.minecraft.server.network.ServerPlayerEntity sp
+                && pruebano1.modid.world.AllyProgressionManager.isSuppressingDropInventory(sp)) {
             return;
         }
         PocketSlotInventory inv = this.pruebaNo1$getPocketInventory();

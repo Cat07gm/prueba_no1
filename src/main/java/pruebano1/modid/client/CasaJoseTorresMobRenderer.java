@@ -7,9 +7,7 @@ import pruebano1.modid.entity.CasaJoseTorresMobEntity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/**
- * Renderizador GeckoLib para los 4 integrantes hostiles de La Casa de José Torres.
- */
+/** Componente de renderizado en cliente. */
 public class CasaJoseTorresMobRenderer extends GeoEntityRenderer<CasaJoseTorresMobEntity> {
 
     private CasaJoseTorresMobRenderer(EntityRendererFactory.Context context, String modelName) {

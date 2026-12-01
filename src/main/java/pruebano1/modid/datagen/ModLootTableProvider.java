@@ -8,10 +8,7 @@ import pruebano1.modid.ModItem;
 
 import java.util.concurrent.CompletableFuture;
 
-/**
- * Generador de Tablas de Botín (Loot Tables) para bloques.
- * Crea automáticamente los JSON en data/prueba_no1/loot_table/blocks/.
- */
+/** Módulo principal e implementación del sistema. */
 public class ModLootTableProvider extends FabricBlockLootTableProvider {
 
     public ModLootTableProvider(FabricDataOutput dataOutput, CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup) {
@@ -28,8 +25,7 @@ public class ModLootTableProvider extends FabricBlockLootTableProvider {
         addDrop(ModBlocks.ANTI_ERROR_CORE);
         addDrop(ModBlocks.ANTI_CORRUPTED_VOID);
 
-        // NOTA: Si en el futuro creas un mineral en bruto (ej. RAW_SCARLET) que funcione con Fortuna y Toque Sedoso,
+        // Sección auxiliar
         // simplemente usarías:
-        // addDrop(ModBlocks.SCARLET_ORE, oreDrops(ModBlocks.SCARLET_ORE, ModItem.RAW_SCARLET));
     }
 }

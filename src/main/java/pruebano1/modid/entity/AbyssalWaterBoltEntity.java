@@ -21,10 +21,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import pruebano1.modid.ModItem;
 
-/**
- * Proyectil de presión abisal disparado por "Dama del Abismo".
- * Conserva su velocidad al viajar bajo el agua, causa alto daño y drena oxígeno al impactar.
- */
+/** Entidad personalizada del mod. */
 public class AbyssalWaterBoltEntity extends ThrownItemEntity implements FlyingItemEntity {
 
     private float damage = 13.0F;

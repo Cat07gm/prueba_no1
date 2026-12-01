@@ -30,20 +30,17 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Coordina la ubicación única, generación sin cortes, sincronización de límites al cliente,
- * protección anti-destrucción y zona segura del casino "Draftea Tony Diaz".
- */
+/** Gestión de estado y lógica del sistema. */
 public final class DrafteaCasinoManager {
 
-    /** Radio de chunks (4 = 9x9 chunks = 144x144 bloques) para cubrir estructura, escalinatas y ediciones guardadas. */
+    /** Método auxiliar del módulo. */
     public static final int CHUNK_RADIUS = 4;
 
     private static final Object ANCHOR_LOCK = new Object();
     private static final Map<MinecraftServer, CasinoAnchor> SERVER_ANCHORS = new ConcurrentHashMap<>();
     private static final Map<MinecraftServer, Set<Long>> GENERATED_CHUNKS_IN_SESSION = new ConcurrentHashMap<>();
 
-    // Caché en cliente (actualizada por CasinoBoundsPayload) para evitar parpadeos en multijugador
+    // Persistencia y estado
     private static volatile BlockBox clientProtectedBox = null;
 
     public static final class CasinoAnchor {
@@ -97,7 +94,7 @@ public final class DrafteaCasinoManager {
     private DrafteaCasinoManager() {
     }
 
-    /** Llamado desde ServerWorldEvents.LOAD para restaurar la ubicación ya guardada al abrir un mundo existente. */
+    /** Procesa el evento o acción solicitada. */
     public static void onOverworldLoaded(ServerWorld overworld) {
         if (overworld.getRegistryKey() != World.OVERWORLD) {
             return;
@@ -113,11 +110,7 @@ public final class DrafteaCasinoManager {
         }
     }
 
-    /**
-     * Se ejecuta cuando el servidor termina de arrancar. Si el casino aún no fue colocado en este mundo
-     * (por ejemplo, en mundos creados previamente o si algún chunk del borde quedó fuera del radio inicial),
-     * completa los chunks faltantes exactamente una vez y persiste su ubicación.
-     */
+    /** Inicializa o genera los componentes del módulo. */
     public static void ensurePlacedOnServerStart(MinecraftServer server) {
         ServerWorld overworld = server.getOverworld();
         if (overworld == null) {
@@ -156,7 +149,7 @@ public final class DrafteaCasinoManager {
                         continue;
                     }
 
-                    // Forzar carga del chunk y generar su porción del casino en mundos ya existentes o bordes pendientes
+                    // Mantenimiento periódico de chunks
                     overworld.getChunk(cx, cz);
                     int minX = cx << 4;
                     int minZ = cz << 4;
@@ -241,10 +234,7 @@ public final class DrafteaCasinoManager {
         clientProtectedBox = null;
     }
 
-    /**
-     * Cliente: ¿está esta posición dentro del edificio del casino (zona segura)?
-     * Usa los límites recibidos por CasinoBoundsPayload para reconstruir el centro del casino.
-     */
+    /** Evalúa o resuelve información del estado actual. */
     public static boolean hasClientBounds() {
         return clientProtectedBox != null;
     }
@@ -277,10 +267,7 @@ public final class DrafteaCasinoManager {
                 .add(ChunkPos.toLong(chunkX, chunkZ));
     }
 
-    /**
-     * Resuelve de forma determinista y segura entre hilos el punto exacto donde nace el casino único
-     * cerca del punto de aparición inicial del mundo.
-     */
+    /** Procesa el evento o acción solicitada. */
     public static CasinoAnchor resolveAnchorForGeneration(
             ServerWorld overworld,
             ChunkGenerator chunkGenerator,
@@ -311,8 +298,8 @@ public final class DrafteaCasinoManager {
                 baseChunkZ = lobbyAnchor.chunkZ();
             }
 
-            // Posición fija directamente al Norte de la Torre del Lobby (mismo X, -11 chunks Z),
-            // para que la entrada principal del casino mire siempre de frente a la Torre del Lobby.
+            // Mantenimiento periódico de chunks
+            // Sección auxiliar
             int cx = baseChunkX;
             int cz = baseChunkZ - 11;
             int centerX = (cx << 4) + 8;
@@ -373,7 +360,7 @@ public final class DrafteaCasinoManager {
         if (world == null || world.getRegistryKey() != World.OVERWORLD) {
             return false;
         }
-        // La torre del Lobby principal comparte toda la protección de bloques del casino
+        // Definición de bloques
         if (LobbyTowerManager.isProtected(world, x, y, z)) {
             return true;
         }
@@ -393,7 +380,7 @@ public final class DrafteaCasinoManager {
         return anchor != null && anchor.isInsideSafeZone(pos);
     }
 
-    /** Reaparece desde cero al personal y clientes Tony dentro del casino "Draftea Tony Diaz". */
+    /** Procesa el evento o acción solicitada. */
     public static int respawnCasinoNpcs(ServerWorld overworld) {
         CasinoAnchor anchor = getAnchor(overworld.getServer());
         if (anchor == null) {
@@ -425,24 +412,21 @@ public final class DrafteaCasinoManager {
 
         int spawned = 0;
 
-        // 1. TonyFase1 (Sudadera Verde): Personal fijo detrás del mostrador del Lounge Bar Norte y Caja Central Oeste
+        // Sección auxiliar
         BlockPos barCounterSpot = BlockPos.ofFloored(anchor.centerX() + 0.5, anchor.baseY() + 1.0, anchor.centerZ() - 22.5);
         overworld.getChunk(barCounterSpot.getX() >> 4, barCounterSpot.getZ() >> 4);
         double barDz = overworld.getBlockState(barCounterSpot).isSolidBlock(overworld, barCounterSpot) ? -24.5 : -22.5;
         spawned += spawnBartender(overworld, anchor, 0.5, 1.0, barDz, 0.0F) ? 1 : 0;
         spawned += spawnBartender(overworld, anchor, -23.5, 1.0, 17.5, 180.0F) ? 1 : 0;
 
-        // 2. TonyFase3 (Sudadera Negra): 2 Guardias en la entrada principal bajo la marquesina
         spawned += spawnGuard(overworld, anchor, -2.5, 1.0, 25.5, 0.0F, TonyFase3Entity.POSE_CROSSED) ? 1 : 0;
         spawned += spawnGuard(overworld, anchor, 3.5, 1.0, 25.5, 0.0F, TonyFase3Entity.POSE_ALERT) ? 1 : 0;
 
-        // 3. TonyFase3 (Sudadera Negra): 4 Guardias internos distribuidos estratégicamente
         spawned += spawnGuard(overworld, anchor, -17.5, 1.0, 18.5, -90.0F, TonyFase3Entity.POSE_ALERT) ? 1 : 0;
         spawned += spawnGuard(overworld, anchor, 18.5, 1.0, 14.5, 70.0F, TonyFase3Entity.POSE_HANDS_CLASPED) ? 1 : 0;
         spawned += spawnGuard(overworld, anchor, -15.5, 1.0, -18.5, 0.0F, TonyFase3Entity.POSE_CROSSED) ? 1 : 0;
         spawned += spawnGuard(overworld, anchor, 0.5, 10.0, -17.5, 0.0F, TonyFase3Entity.POSE_HANDS_CLASPED) ? 1 : 0;
 
-        // 4. TonyFase2 (Sudadera Blanca): 10 Clientes (5 inicialmente frente a máquinas Draftea + 5 paseando)
         spawned += spawnSlotClient(overworld, anchor, -10, 1, 5, -10, 1, 3, Direction.SOUTH) ? 1 : 0;
         spawned += spawnSlotClient(overworld, anchor, 13, 1, 2, 11, 1, 2, Direction.EAST) ? 1 : 0;
         spawned += spawnSlotClient(overworld, anchor, -28, 1, 4, -28, 1, 2, Direction.SOUTH) ? 1 : 0;

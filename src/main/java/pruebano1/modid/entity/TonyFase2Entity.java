@@ -33,10 +33,7 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 
-/**
- * TonyFase2 (Sudadera Blanca): Clientes pasivos del casino "Draftea Tony Diaz".
- * Recorren el interior del casino y se detienen frente a máquinas Draftea con animación de juego.
- */
+/** Entidad personalizada del mod. */
 public class TonyFase2Entity extends TonyCasinoNpcEntity {
 
     private static final TrackedData<Boolean> AT_MACHINE = DataTracker.registerData(
@@ -79,7 +76,7 @@ public class TonyFase2Entity extends TonyCasinoNpcEntity {
         this.dataTracker.set(AT_MACHINE, atMachine);
     }
 
-    /** Configura un cliente inicial ubicado directamente frente a una máquina Draftea. */
+    /** Inicializa o genera los componentes del módulo. */
     public void assignInitialSlotSpot(BlockPos standPos, BlockPos machinePos, Direction machineFacing) {
         float lookYaw = machineFacing.getOpposite().getPositiveHorizontalDegrees();
         this.anchorAt(new Vec3d(standPos.getX() + 0.5, standPos.getY(), standPos.getZ() + 0.5), lookYaw, true);
@@ -174,7 +171,7 @@ public class TonyFase2Entity extends TonyCasinoNpcEntity {
         }));
     }
 
-    /** Mantiene a los clientes del casino dentro de las salas del edificio si se acercan demasiado a las puertas. */
+    /** Entidad personalizada del mod. */
     private static final class StayInsideCasinoGoal extends Goal {
         private final TonyFase2Entity entity;
 
@@ -205,7 +202,7 @@ public class TonyFase2Entity extends TonyCasinoNpcEntity {
         }
     }
 
-    /** Busca una máquina Draftea cercana, se coloca frente a ella y reproduce la animación de jugar/apostar. */
+    /** Entidad personalizada del mod. */
     private static final class UseDrafteaMachineGoal extends Goal {
         private final TonyFase2Entity entity;
         private int searchCooldown;

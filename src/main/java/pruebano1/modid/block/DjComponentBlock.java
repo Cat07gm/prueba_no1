@@ -16,9 +16,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Componente modular de consola de audio para cabina de DJ (orientable en 4 direcciones).
- */
+/** Bloque o entidad de bloque personalizada. */
 public class DjComponentBlock extends HorizontalFacingBlock {
 
     public static final MapCodec<DjComponentBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(

@@ -38,13 +38,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Mejora visual ligera en TOP_LAYER_MODIFICATION para aldeas Israelitas:
- * - Bordillos limpios de piedra junto a las calles empedradas.
- * - Una mesa "Cartografía del Primer Ministro" junto al centro del pueblo.
- * - Postes de luz decorativos a lo largo de las calles conectados por cableado aéreo.
- * Solo escribe dentro del chunk actual para mantener la generación rápida y segura.
- */
+/** Generación y estructura del mundo. */
 public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
 
     private static final int MAX_CACHED_PLANS = 256;
@@ -167,7 +161,7 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
 
         BlockBox effectiveTownCenter = townCenterBox != null ? townCenterBox : streetBoxes.get(0);
 
-        // Colocar postes de luz de forma coherente sobre la misma acera de cada calle (Norte u Oeste primero)
+        // Sección auxiliar
         List<PoleNode> poles = new ArrayList<>();
         for (int sIdx = 0; sIdx < streetBoxes.size() && poles.size() < 34; sIdx++) {
             BlockBox sb = streetBoxes.get(sIdx);
@@ -194,10 +188,8 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
             }
         }
 
-        // Conectar postes formando un bosque de expansión sin cruces siguiendo corredores de calles
         connectPoles(poles, streetBoxes, houseBoxes, townCenterBox);
 
-        // Ancla determinista de la mesa del Primer Ministro en la plaza del centro del pueblo
         int tableX = (effectiveTownCenter.getMinX() + effectiveTownCenter.getMaxX()) >> 1;
         int tableZ = effectiveTownCenter.getMinZ() + 2;
         int tableHintY = effectiveTownCenter.getMinY();
@@ -405,7 +397,7 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
         int chunkMaxZ = chunkPos.getEndZ();
         boolean changed = false;
 
-        // 1. Bordillos limpios en las orillas de calles dentro de este chunk
+        // Bordillos limpios en las orillas de calles dentro de este chunk
         for (BlockBox streetBox : plan.streetBoxes) {
             if (streetBox.getMaxX() + 1 < chunkMinX || streetBox.getMinX() - 1 > chunkMaxX
                     || streetBox.getMaxZ() + 1 < chunkMinZ || streetBox.getMinZ() - 1 > chunkMaxZ) {
@@ -416,14 +408,14 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
             }
         }
 
-        // 2. Mesa Cartografía del Primer Ministro en la plaza (solo en el chunk designado)
+        // Mantenimiento periódico de chunks
         if ((plan.tableX >> 4) == chunkPos.x && (plan.tableZ >> 4) == chunkPos.z) {
             if (placePrimeMinisterTable(world, chunkPos, plan)) {
                 changed = true;
             }
         }
 
-        // 3. Postes de luz y registro de cables hacia vecinos
+        // Postes de luz y registro de cables hacia vecinos
         for (PoleNode pole : plan.poles) {
             if (pole.x >= chunkMinX && pole.x <= chunkMaxX && pole.z >= chunkMinZ && pole.z <= chunkMaxZ) {
                 if (placeLightPole(world, chunkPos, pole, plan)) {
@@ -468,7 +460,7 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
                         break;
                     }
 
-                    // Revisar los 4 vecinos cardinales dentro del chunk para poner guarnición a ras
+                    // Mantenimiento periódico de chunks
                     for (Direction dir : Direction.Type.HORIZONTAL) {
                         int nx = x + dir.getOffsetX();
                         int nz = z + dir.getOffsetZ();

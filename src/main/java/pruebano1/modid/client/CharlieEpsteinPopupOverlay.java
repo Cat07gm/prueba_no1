@@ -9,10 +9,7 @@ import net.minecraft.util.math.MathHelper;
 import pruebano1.modid.ModSounds;
 import pruebano1.modid.Prueba_no1;
 
-/**
- * Destello rápido en pantalla que avisa al jugador afectado por la telequinesis de Charlie Kirk
- * junto al sonido "Efecto jefri".
- */
+/** Interfaz gráfica y superposición en cliente. */
 public final class CharlieEpsteinPopupOverlay {
 
     private static final Identifier POPUP_TEXTURE = Identifier.of(
@@ -21,7 +18,7 @@ public final class CharlieEpsteinPopupOverlay {
     );
     private static final float ASPECT_RATIO = 414.0F / 512.0F;
 
-    private static final int TOTAL_DURATION_TICKS = 34; // ~1.7 segundos en pantalla
+    private static final int TOTAL_DURATION_TICKS = 34;
     private static final float FADE_IN_TICKS = 3.0F;
     private static final float FADE_OUT_TICKS = 10.0F;
 

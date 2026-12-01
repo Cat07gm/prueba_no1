@@ -10,10 +10,7 @@ import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
-/**
- * Feature encargada de generar los 37x37 chunks completos (520x520 bloques + margen oceánico suave)
- * de la Isla Penstein sin estar limitada al radio de 8 chunks de StructureReferences.
- */
+/** Generación y estructura del mundo. */
 public class IslaPensteinFeature extends Feature<DefaultFeatureConfig> {
 
     public IslaPensteinFeature(Codec<DefaultFeatureConfig> configCodec) {

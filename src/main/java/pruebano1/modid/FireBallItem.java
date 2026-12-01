@@ -20,12 +20,7 @@ import pruebano1.modid.entity.FireBallProjectileEntity;
 
 import java.util.List;
 
-/**
- * Ítem "FireBall":
- * - Drop de Ghasts y Blazes, usado también para fabricar el Diamante de calor.
- * - Arrojadizo con clic derecho: inflige muy poco daño, produce una explosión mínima no destructiva
- *   y prende fuego al objetivo.
- */
+/** Objeto personalizado del mod. */
 public class FireBallItem extends Item implements ProjectileItem {
 
     public FireBallItem(Item.Settings settings) {

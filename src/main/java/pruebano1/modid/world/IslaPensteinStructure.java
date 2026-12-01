@@ -24,11 +24,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Estructura de mundo: "La Isla de Albert Penstein" (Isla Penstein) a escala 5x (520x520 bloques).
- * Se genera únicamente en medio del océano profundo, verificando una zona de 720x720 bloques sin tierra firme
- * para que nunca choque con continentes ni islas normales de Minecraft.
- */
+/** Generación y estructura del mundo. */
 public class IslaPensteinStructure extends Structure {
 
     public static final MapCodec<IslaPensteinStructure> CODEC = createCodec(IslaPensteinStructure::new);
@@ -41,7 +37,7 @@ public class IslaPensteinStructure extends Structure {
             194827364
     );
 
-    // Radio de chunks (18 chunks = ±288 bloques) que abarca la isla + su foso oceánico de seguridad
+    // Mantenimiento periódico de chunks
     public static final int CHUNK_RADIUS = 18;
 
     private static final Map<Long, Boolean> VALID_CENTER_CACHE = new ConcurrentHashMap<>();
@@ -55,11 +51,7 @@ public class IslaPensteinStructure extends Structure {
         super(config);
     }
 
-    /**
-     * Busca el startChunk de la Isla Penstein dentro de un radio de ±CHUNK_RADIUS chunks,
-     * comprobando también las regiones vecinas de 180x180 chunks para que la isla JAMÁS se corte
-     * en línea recta cuando cruza el borde de una región de RandomSpreadStructurePlacement.
-     */
+    /** Procesa el evento o acción solicitada. */
     public static ChunkPos findIslandStartChunk(long seed, int chunkX, int chunkZ) {
         return findIslandStartChunkWithin(seed, chunkX, chunkZ, CHUNK_RADIUS);
     }
@@ -90,14 +82,14 @@ public class IslaPensteinStructure extends Structure {
             int centerZ = startChunk.getCenterZ();
             MultiNoiseUtil.MultiNoiseSampler sampler = noiseConfig.getMultiNoiseSampler();
 
-            // 1. Verificar que el centro sea estrictamente océano profundo
+            // Verificar que el centro sea estrictamente océano profundo
             RegistryEntry<Biome> centerBiome = biomeSource.getBiome(centerX >> 2, 62 >> 2, centerZ >> 2, sampler);
             if (!centerBiome.isIn(BiomeTags.IS_DEEP_OCEAN)) {
                 return false;
             }
 
-            // 2. Verificar una cuadrícula completa de 720x720 bloques (-360 a +360 cada 90 bloques)
-            // para garantizar que TODOS los alrededores sean bioma oceánico y estén bajo el nivel del mar (sin islas ni costas cerca)
+            // Definición de bloques
+            // Sección auxiliar
             for (int ox = -360; ox <= 360; ox += 90) {
                 for (int oz = -360; oz <= 360; oz += 90) {
                     int sampleX = centerX + ox;
@@ -108,7 +100,6 @@ public class IslaPensteinStructure extends Structure {
                         return false;
                     }
 
-                    // Dentro de los 300 bloques de radio donde se asienta la isla, exigir que el suelo natural esté sumergido
                     if (Math.abs(ox) <= 270 && Math.abs(oz) <= 270) {
                         int floorY = chunkGenerator.getHeightInGround(
                                 sampleX,
@@ -162,9 +153,7 @@ public class IslaPensteinStructure extends Structure {
         return IslaPensteinPiece.getIslandShapeFactor(dx, dz) <= 0.04D;
     }
 
-    /**
-     * Comprueba en O(1) si una posición del mundo se encuentra dentro de los 520x520 bloques de una Isla Penstein válida.
-     */
+    /** Procesa el evento o acción solicitada. */
     public static boolean isPosOnIsland(ServerWorldAccess worldAccess, BlockPos pos) {
         ServerWorld serverWorld = worldAccess.toServerWorld();
         if (serverWorld.getRegistryKey() != World.OVERWORLD) {

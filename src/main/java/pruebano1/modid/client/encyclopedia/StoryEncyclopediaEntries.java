@@ -1,24 +1,32 @@
 package pruebano1.modid.client.encyclopedia;
 
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
+import pruebano1.modid.ModBlocks;
 import pruebano1.modid.ModItem;
+import pruebano1.modid.client.encyclopedia.EncyclopediaEntry.DropInfo;
 import pruebano1.modid.client.encyclopedia.EncyclopediaEntry.EffectInfo;
 import pruebano1.modid.client.encyclopedia.EncyclopediaEntry.EntityPreviewConfig;
 import pruebano1.modid.client.encyclopedia.EncyclopediaEntry.ObtainingMethod;
 import pruebano1.modid.client.encyclopedia.EncyclopediaEntry.SlotRef;
 import pruebano1.modid.client.encyclopedia.EncyclopediaEntry.StatInfo;
+import pruebano1.modid.client.encyclopedia.EncyclopediaEntry.StructureFeatureInfo;
 import pruebano1.modid.entity.ModEntities;
+import pruebano1.modid.item.MarijuanaFoodHelper;
 import pruebano1.modid.world.DungeonProgressionState.DungeonStage;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 import static pruebano1.modid.client.encyclopedia.EncyclopediaRegistry.buildEntityStats;
 import static pruebano1.modid.client.encyclopedia.EncyclopediaRegistry.buildGearStats;
 
-/**
- * Entradas de enciclopedia para los NPCs nuevos de historia, los 6 Objetos Especiales TOP 1
- * y el Título TOP 1 de Reynosa Tamaulipas.
- */
+/** Módulo principal e implementación del sistema. */
 final class StoryEncyclopediaEntries {
 
     private StoryEncyclopediaEntries() {
@@ -27,6 +35,7 @@ final class StoryEncyclopediaEntries {
     static void registerAll(List<EncyclopediaEntry> list) {
         registerStoryNpcs(list);
         registerTop1ObjectsAndTitle(list);
+        registerSideQuestAndMaziContent(list);
     }
 
     private static void registerStoryNpcs(List<EncyclopediaEntry> list) {
@@ -34,6 +43,7 @@ final class StoryEncyclopediaEntries {
                 .type("Compañero de la Uni · Lobby")
                 .category(EncyclopediaCategory.ENTITIES)
                 .stage(null)
+                .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModItem.ROQUE_SPAWN_EGG)
                 .entityPreview(new EntityPreviewConfig(
@@ -67,6 +77,7 @@ final class StoryEncyclopediaEntries {
                 .type("Perro Único · Casino Draftea")
                 .category(EncyclopediaCategory.ENTITIES)
                 .stage(null)
+                .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModItem.CHURRUMAIS_SPAWN_EGG)
                 .entityPreview(new EntityPreviewConfig(
@@ -100,6 +111,7 @@ final class StoryEncyclopediaEntries {
                 .type("Hermano Mayor de Lon Terry · Aliado")
                 .category(EncyclopediaCategory.ENTITIES)
                 .stage(null)
+                .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.EPIC)
                 .icon(ModItem.ZIOX_SPAWN_EGG)
                 .entityPreview(new EntityPreviewConfig(
@@ -133,6 +145,7 @@ final class StoryEncyclopediaEntries {
                 .type("Aliado de Combate · Ex La Casa Blanca")
                 .category(EncyclopediaCategory.ENTITIES)
                 .stage(null)
+                .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.EPIC)
                 .icon(ModItem.CHARLIE_KIRK_ALLY_SPAWN_EGG)
                 .entityPreview(new EntityPreviewConfig(
@@ -166,6 +179,7 @@ final class StoryEncyclopediaEntries {
                 .type("Aliado de Apoyo · Ex Palacio Nacional")
                 .category(EncyclopediaCategory.ENTITIES)
                 .stage(null)
+                .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.EPIC)
                 .icon(ModItem.AMLO_ALLY_SPAWN_EGG)
                 .entityPreview(new EntityPreviewConfig(
@@ -363,5 +377,246 @@ final class StoryEncyclopediaEntries {
                 .related(sourceEntryId, "Ver " + sourceLabel)
                 .keywords(keywords)
                 .build());
+    }
+
+    private static void registerSideQuestAndMaziContent(List<EncyclopediaEntry> list) {
+        list.add(EncyclopediaEntry.builder("mercancia", "Mercancía")
+                .type("Bloque de Carga · Misión Secundaria")
+                .category(EncyclopediaCategory.BLOCKS, EncyclopediaCategory.MISC)
+                .stage(null)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModBlocks.MERCANCIA)
+                .description("Paca prensada de marihuana amarrada para transportar en volumen. Los mazis la guardan en sus bases militares y El Chapito anda buscando 16 bloques para mover negocio.")
+                .mystery(
+                        "Bloque prensado que mueven los mazis en sus bases militares.",
+                        "Craftea con 9 de Marihuana, sácalo de una Base Militar Mazi o analízalo con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Equivalencia", "9 de Marihuana por bloque", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Uso", "Entrega en equipo a El Chapito (16)", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
+                .obtaining(
+                        ObtainingMethod.shaped(
+                                "Mesa de Crafteo (3x3)",
+                                Collections.nCopies(9, SlotRef.link(ModItem.MARIJUANA, "marijuana")),
+                                SlotRef.of(ModBlocks.MERCANCIA),
+                                "Se craftea con 9 unidades de Marihuana y se puede descraftear de vuelta a 9."
+                        ),
+                        ObtainingMethod.info(
+                                "Botín de Bases Militares Mazis",
+                                SlotRef.link(ModBlocks.MERCANCIA, "mazi_military_bases"),
+                                "Aparece en las 4 variantes de Bases Militares Mazis por el Overworld y también lo suelta Hipler."
+                        )
+                )
+                .related("mazi_military_bases", "Ver Bases Militares Mazis")
+                .keywords("mercancia bloque marihuana mazi base militar chapito carga paca")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("disco_de_platino", "Disco de Platino")
+                .type("Objeto de Misión · Recompensa de Raid")
+                .category(EncyclopediaCategory.MISC)
+                .stage(null)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModItem.DISCO_DE_PLATINO)
+                .description("El disco original de Pi Didi antes de acabar encerrado en La Casa Blanca. Lo traía guardado Hipler, el líder mazi que baja al final de las raids.")
+                .mystery(
+                        "Disco de platino robado por el comandante de las raids mazis.",
+                        "Completa una raid derrotando a Hipler en la última oleada o analízalo con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Origen", "Hipler (última oleada de Raid)", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Entrega", "Pi Didi Prisionero (La Casa Blanca)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Recompensa", "+3 corazones permanentes (equipo)", EncyclopediaEntry.GREEN_STAT_COLOR)
+                )
+                .effects(
+                        new EffectInfo("Mejora de Equipo", "Al entregarlo a Pi Didi, todo el equipo de Los MoMos gana +3 corazones de vida máxima permanentes.")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Drop garantizado de Hipler",
+                        SlotRef.link(ModItem.HIPLER_SPAWN_EGG, "entity_hipler"),
+                        "Hipler lo suelta sí o sí al morir en el último asalto de cualquier raid en una aldea."
+                ))
+                .related("entity_hipler", "Ver Hipler")
+                .keywords("disco platino pi didi hipler raid mazi corazones permanentes recompensa")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("entity_hipler", "Hipler")
+                .type("Líder Mazi · Jefe de Raid")
+                .category(EncyclopediaCategory.EXPLORATION, EncyclopediaCategory.ENTITIES)
+                .stage(null)
+                .hiddenUntilDiscovered()
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModItem.HIPLER_SPAWN_EGG)
+                .entityPreview(new EntityPreviewConfig(
+                        () -> ModEntities.HIPLER,
+                        72.0F, 18.0F, 0.0F, 22.0F, 4.0F, false
+                ))
+                .description("El comandante mazi de bigote corto que encabeza los asaltos cuando las cosas se ponen serias. Baja en la última oleada de las raids, aguanta bastante castigo y manda llamar refuerzos mazis en pleno pleito.")
+                .mystery(
+                        "Un mando mazi de rango alto dirige la oleada final de cada raid.",
+                        "Provoca una raid en una aldea y llega al último asalto, o analízalo con la Lupa."
+                )
+                .statsSupplier(() -> buildEntityStats(ModEntities.HIPLER, List.of(
+                        new StatInfo("Aparición", "Último asalto de cada Raid", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Habilidad", "Invoca refuerzos Mazis", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Aura", "Buff de velocidad y fuerza a Mazis", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                )))
+                .effects(
+                        new EffectInfo("Convocatoria Mazi", "Conjura un Mazi con ballesta y un Mazisdor con hacha para presionar al jugador.", EncyclopediaEntry.RED_STAT_COLOR),
+                        new EffectInfo("Botín Principal", "Siempre suelta el Disco de Platino de Pi Didi junto con bloques de Mercancía.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
+                .drops(
+                        DropInfo.link(ModItem.DISCO_DE_PLATINO, "Disco de Platino", "Drop garantizado (100%)", "disco_de_platino"),
+                        DropInfo.link(ModBlocks.MERCANCIA, "Mercancía", "2 bloques garantizados", "mercancia"),
+                        DropInfo.of(Items.EMERALD, "Esmeraldas", "4 a 7 unidades")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Cómo enfrentarlo",
+                        SlotRef.of(Items.OMINOUS_BOTTLE),
+                        "Entra a una aldea israelita con Mal Presagio, aguanta todas las oleadas y saldrá al final."
+                ))
+                .related("disco_de_platino", "Ver Disco de Platino")
+                .keywords("hipler mazi lider raid oleada final bigote disco platino refuerzos")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("mazi_military_bases", "Bases Militares Mazis")
+                .type("Estructuras del Overworld · 4 Variantes")
+                .category(EncyclopediaCategory.EXPLORATION, EncyclopediaCategory.STRUCTURES)
+                .stage(null)
+                .hiddenUntilDiscovered()
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModBlocks.MERCANCIA)
+                .description("Puestos militares de los mazis repartidos por el Overworld en cuatro diseños distintos. Además de su guarnición armada, todas esconden bloques de Mercancía apilados o bajo llave.")
+                .mystery(
+                        "Cuatro tipos de fortines mazis vigilan las afueras de las aldeas.",
+                        "Explora el Overworld o escanea bloques de Mercancía con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Variantes", "4 diseños militares", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Guarnición", "Mazis, Mazisdores y Mazi Inmortal", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Botín", "Bloques de Mercancía y cofres", EncyclopediaEntry.GREEN_STAT_COLOR)
+                )
+                .structureContents(
+                        StructureFeatureInfo.of(
+                                "1. Puesto Avanzado Clásico",
+                                "Torre de madera oscura con carpas laterales, jaulas y 4 bloques de Mercancía en el perímetro.",
+                                Items.DARK_OAK_LOG
+                        ),
+                        StructureFeatureInfo.of(
+                                "2. Torre Vigía Blindada",
+                                "Atalaya de piedra negra pulida con almenas altas de tiro, campamento de lona y depósito interior con 6 de Mercancía.",
+                                Items.POLISHED_BLACKSTONE_BRICKS
+                        ),
+                        StructureFeatureInfo.of(
+                                "3. Cuartel Blindado de Dos Alas",
+                                "Edificio militar fortificado con armería, literas de tropa, puesto de mando y bóveda con 7 de Mercancía.",
+                                Items.DEEPSLATE_TILES
+                        ),
+                        StructureFeatureInfo.link(
+                                "4. Depósito y Búnker de Mercancía",
+                                "Patio amurallado con camión de carga (3 de Mercancía) y búnker subterráneo custodiado por un Mazi Inmortal (6 de Mercancía).",
+                                ModBlocks.MERCANCIA,
+                                "mercancia"
+                        )
+                )
+                .drops(
+                        DropInfo.link(ModBlocks.MERCANCIA, "Mercancía", "De 4 a 9 bloques según la base", "mercancia"),
+                        DropInfo.link(ModItem.NAZITOTEM, "Nazitotem", "En el búnker con Mazi Inmortal", "nazitotem")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Cómo encontrarlas",
+                        SlotRef.of(ModBlocks.MERCANCIA),
+                        "Generan de forma natural en biomas del Overworld igual que los antiguos puestos de saqueadores."
+                ))
+                .related("mercancia", "Ver Mercancía")
+                .keywords("base militar mazi estructura atalaya cuartel deposito bunker mercancia variantes")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("marijuana_infused_food", "Comida Potenciada con Marihuana")
+                .type("Comida Potenciada · Cualquier Alimento")
+                .category(EncyclopediaCategory.FOOD)
+                .stage(DungeonStage.ISLA_PENSTEIN)
+                .rarity(EncyclopediaRarity.RARE)
+                .cyclingIcon(StoryEncyclopediaEntries::getCurrentCyclingInfusedFoodStack)
+                .description("Rodea en cruz cualquier comida del juego con 4 de Marihuana (arriba, abajo, izquierda y derecha) en la mesa de crafteo para potenciarla. Al comerla te da Regeneración I y Resistencia I por 15 segundos; si ya traes alguno de esos efectos activos, sube un nivel (+1) durante esos 15 segundos. Si comes otra antes de que se acabe, no sigue acumulando niveles, nomás reinicia los 15 segundos con esa potencia.")
+                .mystery(
+                        "Receta en cruz con Marihuana para reforzar cualquier comida del juego con efectos defensivos y regeneración.",
+                        "Desbloquea Isla Penstein (Etapa I) o analiza una comida potenciada con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Crafteo", "4 de Marihuana en cruz + comida", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Efecto base", "Regeneración I + Resistencia I (15s)", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Acumulación", "+1 nivel si ya tenías ese efecto", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Reaplicar", "Reinicia 15s sin sumar más niveles", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                )
+                .effects(
+                        new EffectInfo("Boost de Marihuana (15s)", "Aplica Regeneración I y Resistencia I. Si por ejemplo ya tenías Regeneración II, sube a Regeneración III durante 15 segundos y luego vuelve a como estaba.", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new EffectInfo("Sin abuso de niveles", "Comer otra comida potenciada mientras dura el efecto solo reinicia el contador de 15 segundos manteniendo la misma potencia.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.shaped(
+                        "Mesa de Crafteo (en cruz)",
+                        List.of(
+                                SlotRef.empty(), SlotRef.link(ModItem.MARIJUANA, "marijuana"), SlotRef.empty(),
+                                SlotRef.link(ModItem.MARIJUANA, "marijuana"), SlotRef.cycling(StoryEncyclopediaEntries::getCurrentCyclingBaseFoodStack, null), SlotRef.link(ModItem.MARIJUANA, "marijuana"),
+                                SlotRef.empty(), SlotRef.link(ModItem.MARIJUANA, "marijuana"), SlotRef.empty()
+                        ),
+                        SlotRef.cycling(StoryEncyclopediaEntries::getCurrentCyclingInfusedFoodStack, null),
+                        "Pon cualquier comida al centro y rodéala por sus 4 lados con 4 de Marihuana formando una cruz."
+                ))
+                .related("marijuana", "Ver Marihuana")
+                .keywords("comida potenciada marijuana cruz 4 regeneracion resistencia boost crafteo cualquier alimento")
+                .build());
+    }
+
+    private static List<Item> cachedInfusableFoods = null;
+
+    private static List<Item> getAllInfusableFoods() {
+        if (cachedInfusableFoods != null) {
+            return cachedInfusableFoods;
+        }
+        Set<Item> ordered = new LinkedHashSet<>();
+        Item[] featured = new Item[] {
+                Items.APPLE,
+                Items.COOKED_BEEF,
+                Items.GOLDEN_APPLE,
+                ModItem.HAMBURGUESA,
+                ModItem.GOLDEN_HAMBURGUESA,
+                ModItem.KILO_DE_TORTILLAS,
+                ModItem.COCA_COLA_3L,
+                ModItem.BANANA,
+                ModItem.PIZZA_CROMICA,
+                Items.BREAD,
+                Items.COOKED_PORKCHOP,
+                Items.GOLDEN_CARROT
+        };
+        for (Item item : featured) {
+            if (item != null && MarijuanaFoodHelper.canInfuseFood(new ItemStack(item))) {
+                ordered.add(item);
+            }
+        }
+        for (Item item : Registries.ITEM) {
+            if (MarijuanaFoodHelper.canInfuseFood(new ItemStack(item))) {
+                ordered.add(item);
+            }
+        }
+        if (ordered.isEmpty()) {
+            ordered.add(Items.APPLE);
+        }
+        cachedInfusableFoods = List.copyOf(ordered);
+        return cachedInfusableFoods;
+    }
+
+    private static Item getCurrentCyclingFood() {
+        List<Item> foods = getAllInfusableFoods();
+        int idx = (int) ((System.currentTimeMillis() / 1000L) % foods.size());
+        return foods.get(Math.max(0, idx));
+    }
+
+    private static ItemStack getCurrentCyclingBaseFoodStack() {
+        return new ItemStack(getCurrentCyclingFood());
+    }
+
+    private static ItemStack getCurrentCyclingInfusedFoodStack() {
+        return MarijuanaFoodHelper.createInfusedCopy(new ItemStack(getCurrentCyclingFood()));
     }
 }

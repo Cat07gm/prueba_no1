@@ -29,10 +29,7 @@ import pruebano1.modid.world.CasaJoseTorresStructure;
 
 import java.util.List;
 
-/**
- * Espada de Escarlata Jotwils:
- * - Inflige un +10% de daño adicional contra José Torres / Jhoseph towers y los mobs de su etapa.
- */
+/** Objeto personalizado del mod. */
 public class JotwilsScarletSwordItem extends SwordItem {
 
     private static final DustParticleEffect HEAT_SLASH_DUST = new DustParticleEffect(0xFF6D00, 1.0F);

@@ -16,9 +16,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
 
-/**
- * Immutable catalog entry describing an item, tool, armor, block, structure, or 3D entity in the Lon Terry mod.
- */
+/** Módulo principal e implementación del sistema. */
 public final class EncyclopediaEntry {
 
     public static final int GOLD_STAT_COLOR = 0xFFF1C40F;
@@ -45,15 +43,25 @@ public final class EncyclopediaEntry {
         private final Supplier<ItemStack> stackSupplier;
         @Nullable
         private final String targetEntryId;
+        private final boolean dynamic;
         private ItemStack cachedStack;
 
         public SlotRef(Supplier<ItemStack> stackSupplier, @Nullable String targetEntryId) {
+            this(stackSupplier, targetEntryId, false);
+        }
+
+        public SlotRef(Supplier<ItemStack> stackSupplier, @Nullable String targetEntryId, boolean dynamic) {
             this.stackSupplier = stackSupplier;
             this.targetEntryId = targetEntryId;
+            this.dynamic = dynamic;
         }
 
         public static SlotRef empty() {
             return EMPTY_SLOT;
+        }
+
+        public static SlotRef cycling(Supplier<ItemStack> stackSupplier, @Nullable String targetEntryId) {
+            return new SlotRef(stackSupplier, targetEntryId, true);
         }
 
         public static SlotRef of(ItemConvertible item) {
@@ -81,7 +89,15 @@ public final class EncyclopediaEntry {
             return targetEntryId;
         }
 
+        public boolean isDynamic() {
+            return dynamic;
+        }
+
         public ItemStack getStack() {
+            if (dynamic) {
+                ItemStack stack = stackSupplier.get();
+                return stack == null ? ItemStack.EMPTY : stack;
+            }
             if (cachedStack == null) {
                 ItemStack stack = stackSupplier.get();
                 cachedStack = stack == null ? ItemStack.EMPTY : stack;
@@ -180,9 +196,7 @@ public final class EncyclopediaEntry {
         }
     }
 
-    /**
-     * Configuration for rendering a live 3D entity in the grid slot and showcase stage.
-     */
+    /** Módulo principal e implementación del sistema. */
     public record EntityPreviewConfig(
             Supplier<? extends EntityType<? extends LivingEntity>> entityTypeSupplier,
             float showcaseScale,
@@ -354,6 +368,8 @@ public final class EncyclopediaEntry {
     @Nullable
     private final EncyclopediaRarity explicitRarity;
     private final Supplier<ItemStack> iconSupplier;
+    private final boolean dynamicIcon;
+    private final boolean hiddenUntilDiscovered;
     @Nullable
     private final EntityPreviewConfig entityPreview;
     private final String description;
@@ -388,6 +404,8 @@ public final class EncyclopediaEntry {
         this.stage = builder.stage;
         this.explicitRarity = builder.explicitRarity;
         this.iconSupplier = builder.iconSupplier;
+        this.dynamicIcon = builder.dynamicIcon;
+        this.hiddenUntilDiscovered = builder.hiddenUntilDiscovered;
         this.entityPreview = builder.entityPreview;
         this.description = builder.description;
         this.mysteryHint = builder.mysteryHint;
@@ -434,11 +452,23 @@ public final class EncyclopediaEntry {
     }
 
     public ItemStack getIcon() {
+        if (dynamicIcon) {
+            ItemStack stack = iconSupplier.get();
+            return stack == null ? ItemStack.EMPTY : stack;
+        }
         if (cachedIcon == null) {
             ItemStack stack = iconSupplier.get();
             cachedIcon = stack == null ? ItemStack.EMPTY : stack;
         }
         return cachedIcon;
+    }
+
+    public boolean isDynamicIcon() {
+        return dynamicIcon;
+    }
+
+    public boolean isHiddenUntilDiscovered() {
+        return hiddenUntilDiscovered;
     }
 
     public EncyclopediaRarity getRarity() {
@@ -544,6 +574,8 @@ public final class EncyclopediaEntry {
         @Nullable
         private EncyclopediaRarity explicitRarity = null;
         private Supplier<ItemStack> iconSupplier = () -> ItemStack.EMPTY;
+        private boolean dynamicIcon = false;
+        private boolean hiddenUntilDiscovered = false;
         @Nullable
         private EntityPreviewConfig entityPreview = null;
         private String description = "";
@@ -595,6 +627,18 @@ public final class EncyclopediaEntry {
 
         public Builder icon(ItemConvertible item) {
             this.iconSupplier = () -> new ItemStack(item);
+            this.dynamicIcon = false;
+            return this;
+        }
+
+        public Builder cyclingIcon(Supplier<ItemStack> iconSupplier) {
+            this.iconSupplier = iconSupplier;
+            this.dynamicIcon = true;
+            return this;
+        }
+
+        public Builder hiddenUntilDiscovered() {
+            this.hiddenUntilDiscovered = true;
             return this;
         }
 

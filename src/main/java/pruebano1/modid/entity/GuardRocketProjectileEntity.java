@@ -22,11 +22,7 @@ import pruebano1.modid.ModItem;
 
 import java.util.List;
 
-/**
- * Cohete explosivo disparado cada 20 segundos por la agente con Bazooka de La Casa Blanca
- * o por las bazookas flotantes de Charlie Kirk en Fase 2.
- * La detonación causa daño y empuje en área sin destruir absolutamente ningún bloque de la dungeon.
- */
+/** Entidad personalizada del mod. */
 public class GuardRocketProjectileEntity extends ThrownItemEntity implements FlyingItemEntity {
 
     public static final float DIRECT_HIT_DAMAGE = 12.0F;
@@ -121,9 +117,7 @@ public class GuardRocketProjectileEntity extends ThrownItemEntity implements Fly
         }
     }
 
-    /**
-     * Detona el cohete causando daño en área, partículas y sonido sin romper bloques de la Casa Blanca.
-     */
+    /** Procesa el evento o acción solicitada. */
     private void detonateSafely(ServerWorld serverWorld, Vec3d center, Entity directTarget) {
         Entity owner = this.getOwner();
 

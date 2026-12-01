@@ -26,10 +26,7 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 
-/**
- * TonyFase1 (Sudadera Verde): Bartender fijo del Lounge Bar en el casino "Draftea Tony Diaz".
- * No puede moverse de su puesto y alterna animaciones de coctelería (batir bebidas, limpiar vasos y pose de barra).
- */
+/** Entidad personalizada del mod. */
 public class TonyFase1Entity extends TonyCasinoNpcEntity implements Merchant {
 
     public static final int ACTION_SHAKE_DRINKS = 0;
@@ -73,7 +70,7 @@ public class TonyFase1Entity extends TonyCasinoNpcEntity implements Merchant {
 
     @Override
     protected void initGoals() {
-        // Permanece fijo atendiendo detrás de la barra sin caminar ni girar fuera de su puesto
+        // Sección auxiliar
     }
 
     public int getActionMode() {
@@ -90,7 +87,6 @@ public class TonyFase1Entity extends TonyCasinoNpcEntity implements Merchant {
         super.mobTick(world);
         this.cycleTicks++;
 
-        // Ciclo natural de bartender detrás de la barra (15 segundos por rotación completa):
         // 0..119 ticks (6s): batir bebidas con coctelera
         // 120..239 ticks (6s): limpiar vaso con paño
         // 240..299 ticks (3s): postura relajada mirando la barra
@@ -138,9 +134,7 @@ public class TonyFase1Entity extends TonyCasinoNpcEntity implements Merchant {
         }));
     }
 
-    // ------------------------------------------------------------------
     // Tienda del Lounge Bar: comida y bebidas a cambio de Tony Coins
-    // ------------------------------------------------------------------
 
     @Override
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
@@ -149,6 +143,9 @@ public class TonyFase1Entity extends TonyCasinoNpcEntity implements Merchant {
         }
         if (this.getWorld().isClient()) {
             return ActionResult.SUCCESS;
+        }
+        if (player instanceof net.minecraft.server.network.ServerPlayerEntity serverPlayer) {
+            pruebano1.modid.world.DungeonProgressionState.recordNpcDiscoveredForPlayer(serverPlayer, "entity_tony_fase1");
         }
         if (this.customer != null && this.customer != player) {
             player.sendMessage(Text.literal("Tony está atendiendo a otro cliente").formatted(Formatting.RED), true);
@@ -203,7 +200,7 @@ public class TonyFase1Entity extends TonyCasinoNpcEntity implements Merchant {
 
     @Override
     public boolean isLeveledMerchant() {
-        return false; // Sin barra de nivel: es un bar, no un aldeano
+        return false;
     }
 
     @Override
@@ -224,7 +221,7 @@ public class TonyFase1Entity extends TonyCasinoNpcEntity implements Merchant {
     @Override
     public void tick() {
         super.tick();
-        // Si el cliente se fue lejos, murió o se desconectó, Tony queda libre (la tienda se cierra sola con canInteract)
+        // Sección auxiliar
         if (this.customer != null && !this.getWorld().isClient()
                 && (!this.customer.isAlive() || this.customer.isRemoved() || this.customer.squaredDistanceTo(this) > 8.0D * 8.0D)) {
             this.customer = null;

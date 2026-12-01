@@ -30,12 +30,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Renderizador de proximidad del Campo de Fuerza Dimensional alrededor de la Explanada Principal:
- * - Mientras los jugadores estén lejos (> 8.5 bloques de un borde), la barrera permanece invisible.
- * - Cuando cualquier jugador se acerca a menos de 8.5 bloques de una pared o del techo, solo ese sector
- *   se revela suavemente con una retícula hexagonal dorada animada y pulsos de energía.
- */
+/** Componente de renderizado en cliente. */
 public final class AntiForceFieldRenderer {
 
     private static final Identifier FORCE_FIELD_GRID = Identifier.of(
@@ -57,6 +52,10 @@ public final class AntiForceFieldRenderer {
     private static volatile int encounterStage = 0;
     private static volatile int restTicksRemaining = 0;
     private static final Set<UUID> TRAPPED_PLAYERS = ConcurrentHashMap.newKeySet();
+    private static final List<Vec3d> VIEWERS_SCRATCH = new ArrayList<>();
+    private static int cachedRestSec = -1;
+    private static Text cachedRestText = null;
+    private static int cachedRestWidth = 0;
 
     static {
         AntiForceFieldBlock.clientCollisionPredicate = AntiForceFieldRenderer::shouldCollideClient;
@@ -96,6 +95,10 @@ public final class AntiForceFieldRenderer {
         encounterStage = 0;
         restTicksRemaining = 0;
         TRAPPED_PLAYERS.clear();
+        VIEWERS_SCRATCH.clear();
+        cachedRestSec = -1;
+        cachedRestText = null;
+        cachedRestWidth = 0;
         AntiLonTerryDungeonManager.clearClientBounds();
     }
 
@@ -114,20 +117,23 @@ public final class AntiForceFieldRenderer {
             return;
         }
         int totalSec = Math.max(0, (restTicksRemaining + 19) / 20);
-        int mins = totalSec / 60;
-        int secs = totalSec % 60;
-        String label = String.format(
-                "Zona Anti - Descanso (%02d:%02d) · Campo de fuerza desactivado",
-                mins, secs
-        );
-        Text txt = Text.literal(label);
+        if (cachedRestText == null || totalSec != cachedRestSec) {
+            cachedRestSec = totalSec;
+            int mins = totalSec / 60;
+            int secs = totalSec % 60;
+            cachedRestText = Text.literal(String.format(
+                    "Zona Anti - Descanso (%02d:%02d) · Campo de fuerza desactivado",
+                    mins, secs
+            ));
+            cachedRestWidth = mc.textRenderer.getWidth(cachedRestText);
+        }
         int w = mc.getWindow().getScaledWidth();
-        int tw = mc.textRenderer.getWidth(txt);
+        int tw = cachedRestWidth;
         int bx = (w - tw) / 2 - 8;
         int by = 32;
         context.fill(bx, by, bx + tw + 16, by + 16, 0xCC120D1B);
         context.drawBorder(bx, by, tw + 16, 16, 0xFFF5B942);
-        context.drawTextWithShadow(mc.textRenderer, txt, bx + 8, by + 4, 0xFF7CF7FF);
+        context.drawTextWithShadow(mc.textRenderer, cachedRestText, bx + 8, by + 4, 0xFF7CF7FF);
     }
 
     public static boolean isProtectedClientBlock(@Nullable World world, int x, int y, int z) {
@@ -177,7 +183,8 @@ public final class AntiForceFieldRenderer {
         int floorY = baseY + 1;
         int topY = baseY + 1 + wallHeight;
 
-        List<Vec3d> viewers = new ArrayList<>();
+        List<Vec3d> viewers = VIEWERS_SCRATCH;
+        viewers.clear();
         double cullMaxX = maxX + 1.0D + 16.0D;
         double cullMinX = minX - 16.0D;
         double cullMaxZ = maxZ + 1.0D + 16.0D;
@@ -236,15 +243,15 @@ public final class AntiForceFieldRenderer {
         int wZStart = Math.max(minZ, vMinZ);
         int wZEnd = Math.min(maxZ + 1, vMaxZ);
 
-        // 1. Pared Oeste (x = minX + WALL_INSET)
+        // Pared Oeste (x = minX + WALL_INSET)
         renderZWall(vc, mat, entry, viewers, minX + WALL_INSET, wZStart, wZEnd, wYStart, wYEnd, animTime, scrollU, scrollV);
-        // 2. Pared Este (x = maxX + 1 - WALL_INSET)
+        // Pared Este (x = maxX + 1 - WALL_INSET)
         renderZWall(vc, mat, entry, viewers, (maxX + 1) - WALL_INSET, wZStart, wZEnd, wYStart, wYEnd, animTime, scrollU, scrollV);
-        // 3. Pared Norte (z = minZ + WALL_INSET)
+        // Pared Norte (z = minZ + WALL_INSET)
         renderXWall(vc, mat, entry, viewers, minZ + WALL_INSET, wXStart, wXEnd, wYStart, wYEnd, animTime, scrollU, scrollV);
-        // 4. Pared Sur (z = maxZ + 1 - WALL_INSET)
+        // Pared Sur (z = maxZ + 1 - WALL_INSET)
         renderXWall(vc, mat, entry, viewers, (maxZ + 1) - WALL_INSET, wXStart, wXEnd, wYStart, wYEnd, animTime, scrollU, scrollV);
-        // 5. Techo (y = topY - WALL_INSET)
+        // Techo (y = topY - WALL_INSET)
         renderCeiling(vc, mat, entry, viewers, topY - WALL_INSET, wXStart, wXEnd, wZStart, wZEnd, animTime, scrollU, scrollV);
 
         matrices.pop();

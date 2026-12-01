@@ -6,9 +6,7 @@ import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 import pruebano1.modid.Prueba_no1;
 
-/**
- * Servidor -> Cliente: sincroniza efectos visuales y avisos en HUD del Anexador y Shot de Yakult.
- */
+/** Paquete de datos para sincronización de red. */
 public record PrankClientStatePayload(int anexadoTicks, String anexadorName, int yakultDizzyTicks) implements CustomPayload {
 
     public static final CustomPayload.Id<PrankClientStatePayload> ID = new CustomPayload.Id<>(

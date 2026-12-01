@@ -21,10 +21,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Entidad de bloque del Mural de Muertes en la Torre ADN: guarda un resumen ligero
- * sincronizado con el cliente para dibujar el Top en tiempo real sobre el tótem publicitario.
- */
+/** Entidad personalizada del mod. */
 public class DeathMuralBlockEntity extends BlockEntity {
 
     private int totalDeaths = 0;
@@ -161,7 +158,7 @@ public class DeathMuralBlockEntity extends BlockEntity {
                 this.topCounts.add(c);
             }
         } else if (!this.topLines.isEmpty()) {
-            // Compatibilidad con mundos anteriores donde el conteo iba pegado en TopLines ("#1 Nombre · 3")
+            // Sección auxiliar
             for (int i = 0; i < this.topLines.size(); i++) {
                 String raw = this.topLines.get(i);
                 int sep = raw.lastIndexOf(" · ");

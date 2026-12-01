@@ -8,9 +8,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 
-/**
- * Mueble/decoración simple del casino que no gira (mesas, macetas): solo tiene su forma.
- */
+/** Bloque o entidad de bloque personalizada. */
 public class CasinoDecorBlock extends Block {
 
     private final VoxelShape shape;

@@ -10,9 +10,7 @@ import pruebano1.modid.Prueba_no1;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Servidor -> Cliente: abre o actualiza la pantalla de la Ruleta de Todo o Nada.
- */
+/** Paquete de datos para sincronización de red. */
 public record RuletaOpenPayload(
         BlockPos pos,
         boolean openScreen,

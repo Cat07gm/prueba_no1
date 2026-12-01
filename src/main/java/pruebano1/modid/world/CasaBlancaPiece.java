@@ -23,19 +23,7 @@ import net.minecraft.world.gen.chunk.ChunkGenerator;
 import pruebano1.modid.ModBlocks;
 import pruebano1.modid.block.CasinoSofaBlock;
 
-/**
- * Generador colosal (448x448 bloques) de la 3.ª gran Dungeon: "La Casa Blanca".
- * - Terrenos exteriores extremadamente detallados por los 4 lados: reja presidencial de hierro y mármol,
- *   casetas del Servicio Secreto, 4 torres de vigilancia, "Buzón de la Casa Blanca" exactamente en la entrada Sur,
- *   Jardín Sur con Gran Fuente y rotondas florales, Rose Garden con Helipuerto ("Marine One") y limusinas blindadas,
- *   Jardín Este (Jacqueline Kennedy) con estanque reflectante y glorieta, y Explanada Norte con fuente y monumentos.
- * - Arquitectura neoclásica completa de La Casa Blanca: Residencia Ejecutiva central de 2 plantas + ático,
- *   Pórtico Sur semicircular con Balcón Truman, Pórtico Norte con frontón triangular monumental,
- *   Columnatas Este y Oeste, Ala Oeste (con Oficina Oval sobresaliendo al Sur) y Ala Este, tejado de pizarra,
- *   balaustradas y gran mástil central con la Bandera de EE. UU. en 3D.
- * - Interior lujoso completamente amueblado y la enorme Gran Zona Principal de Conferencias (arena de doble altura)
- *   con escenario Norte, podio presidencial y enormes banderas de EE. UU. donde aparece Charlie Kirk al ser invocado.
- */
+/** Generación y estructura del mundo. */
 public class CasaBlancaPiece extends StructurePiece {
 
     /** Radio cuadrado interior plano que cubre toda la reja (160x160) y torres de esquina (±164). */
@@ -44,17 +32,17 @@ public class CasaBlancaPiece extends StructurePiece {
     public static final int ESTATE_RADIUS = 186;
     /** Franja perimetral de 38 bloques para talud suave (total 448x448 bloques). */
     public static final int GRADE_RANGE = 38;
-    public static final int TOTAL_RADIUS = ESTATE_RADIUS + GRADE_RANGE; // 224 -> 448x448 bloques
+    public static final int TOTAL_RADIUS = ESTATE_RADIUS + GRADE_RANGE;
     /** Radio de despeje de árboles salvajes (cubre la propiedad + borde de transición). */
     public static final int TREE_CLEAR_RADIUS = ESTATE_RADIUS + 12; // 198
-    /** Radio de bloqueo con placeholder GREEN_TERRACOTTA para evitar troncos cuyo follaje invada el perímetro. */
+    /** Método auxiliar del módulo. */
     public static final int TREE_BLOCKER_RADIUS = ESTATE_RADIUS + 20; // 206
 
-    /** Posición relativa del "Buzón de la Casa Blanca" en la entrada principal Sur (lejos del edificio principal). */
+    /** Método auxiliar del módulo. */
     public static final int MAILBOX_REL_X = 14;
     public static final int MAILBOX_REL_Z = 156;
 
-    /** Posición relativa de aparición de Charlie Kirk sobre el escenario del Salón Principal de Conferencias. */
+    /** Método auxiliar del módulo. */
     public static final int CONFERENCE_SPAWN_REL_X = 0;
     public static final int CONFERENCE_SPAWN_REL_Y = 2;
     public static final int CONFERENCE_SPAWN_REL_Z = -14;
@@ -109,7 +97,7 @@ public class CasaBlancaPiece extends StructurePiece {
             ChunkPos chunkPos,
             BlockPos pivot
     ) {
-        // Generado íntegramente por generateChunkForWhiteHouse desde CasaBlancaFeature
+        // Sección auxiliar
     }
 
     public static void generateChunkForWhiteHouse(
@@ -145,33 +133,27 @@ public class CasaBlancaPiece extends StructurePiece {
             boolean useTreeBlockerPlaceholder,
             boolean applyTreesAndEdits
     ) {
-        // 1. Nivelación de los 448x448 bloques y transición suave sin cortes bruscos con el terreno exterior
+        // Definición de bloques
         prepareEstateTerrainAndBlending(world, chunkBox, centerX, baseY, centerZ, useTreeBlockerPlaceholder);
 
-        // 2. Reja perimetral presidencial, casetas del Servicio Secreto, jardines, fuentes, helipuerto Marine One, limusinas y Buzón
+        // Sección auxiliar
         buildWhiteHouseGroundsAndGardens(world, chunkBox, centerX, baseY, centerZ, random, useTreeBlockerPlaceholder);
 
-        // 3. Casco arquitectónico de La Casa Blanca (Residencia Central, Pórticos Norte y Sur, Pabellones de enlace, Alas Este/Oeste, Oficina Oval y Tejado con Bandera)
         buildWhiteHouseExteriorShellAndPorticos(world, chunkBox, centerX, baseY, centerZ);
 
-        // 4. Interior extremadamente detallado e iluminado: Gran Zona Principal de Conferencias (arena de Charlie Kirk) + Alas + 2.º Piso
         buildWhiteHouseInteriorAndConferenceHall(world, chunkBox, centerX, baseY, centerZ, random);
 
         if (applyTreesAndEdits) {
-            // 5. Árboles monumentales de los jardines Norte, Sur, Este y Oeste
+            // Árboles monumentales de los jardines Norte, Sur, Este y Oeste
             buildWhiteHouseTrees(world, chunkBox, centerX, baseY, centerZ);
 
-            // 6. Aplicar cualquier modificación personalizada guardada con "/casablanca guardar"
             if (!useTreeBlockerPlaceholder) {
                 CasaBlancaCustomEdits.applyCustomChunkIfPresent(world, chunkBox, centerX, baseY, centerZ);
             }
         }
     }
 
-    /**
-     * Reconstruye y repara un chunk ya generado en un mundo guardado (iluminación, arquitectura unificada,
-     * eliminación de lianas/terreno flotante y despeje selectivo de vegetación).
-     */
+    /** Inicializa o genera los componentes del módulo. */
     public static void upgradeChunkInPlace(
             ServerWorld world,
             int chunkX,
@@ -200,10 +182,6 @@ public class CasaBlancaPiece extends StructurePiece {
         );
         postCleanWhiteHouseChunk(world, chunkBox, anchor.centerX(), anchor.baseY(), anchor.centerZ());
     }
-
-    // =========================================================================
-    // 1. TERRENO Y TRANSICIÓN SUAVE SIN CORTES BRUSCOS
-    // =========================================================================
 
     public static double getEffectiveEstateDistance(int dx, int dz) {
         int qx = Math.max(0, Math.abs(dx) - FLAT_BOX_HALF);
@@ -309,7 +287,7 @@ public class CasaBlancaPiece extends StructurePiece {
                     }
                     surfaceY = capY;
                 } else {
-                    // Eliminar terreno sólido flotando por encima de solidTopY sin tocar troncos ni copas de árboles sanos
+                    // Limpieza de entidades
                     for (int y = topClearY; y > solidTopY; y--) {
                         pos.set(wx, y, wz);
                         BlockState st = world.getBlockState(pos);
@@ -370,7 +348,7 @@ public class CasaBlancaPiece extends StructurePiece {
                         }
                     }
                 } else {
-                    // effectiveDist > TREE_BLOCKER_RADIUS: quitar solo lianas y nieve sobre huecos, sin cortar copas de árboles
+                    // Sección auxiliar
                     for (int y = Math.max(bottomY, surfaceY + 1); y <= topClearY; y++) {
                         pos.set(wx, y, wz);
                         BlockState st = world.getBlockState(pos);
@@ -432,10 +410,6 @@ public class CasaBlancaPiece extends StructurePiece {
                 || isWildVegetationBlock(st);
     }
 
-    // =========================================================================
-    // 2. REJA PERIMETRAL, CASETAS, JARDINES, FUENTES, MARINE ONE Y BUZÓN
-    // =========================================================================
-
     private static void buildWhiteHouseGroundsAndGardens(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -467,7 +441,7 @@ public class CasaBlancaPiece extends StructurePiece {
             for (int wz = chunkBox.getMinZ(); wz <= chunkBox.getMaxZ(); wz++) {
                 int dz = wz - centerZ;
 
-                // 1. Reja presidencial perimetral con zócalo de cuarzo, rejas de hierro y faroles cada 8 bloques
+                // Definición de bloques
                 boolean onFenceX = Math.abs(dx) == fenceRadius && Math.abs(dz) <= fenceRadius;
                 boolean onFenceZ = Math.abs(dz) == fenceRadius && Math.abs(dx) <= fenceRadius;
                 boolean isSouthGate = dz == fenceRadius && Math.abs(dx) <= 13;
@@ -493,7 +467,7 @@ public class CasaBlancaPiece extends StructurePiece {
                     }
                 }
 
-                // 2. Calzadas, avenidas y paseos pavimentados en los 4 frentes
+                // Calzadas, avenidas y paseos pavimentados en los 4 frentes
                 boolean inSouthGateRoad = dz >= 134 && dz <= 176 && Math.abs(dx) <= 12;
                 boolean inNorthGateRoad = dz >= -176 && dz <= -134 && Math.abs(dx) <= 12;
 
@@ -502,12 +476,11 @@ public class CasaBlancaPiece extends StructurePiece {
                 boolean inSouthEllipticalDrive = dz >= 42 && dz <= 138 && southDriveNorm <= 1.05D && southDriveNorm >= 0.72D;
                 boolean inSouthPorticoApron = dz >= 42 && dz <= 58 && Math.abs(dx) <= 42;
 
-                // Rotonda elíptica Norte (dz = -138..-42) y explanada amplia del Pórtico Norte
+                // Sección auxiliar
                 double northDriveNorm = ((double) dx * dx) / (78.0D * 78.0D) + ((double) (dz + 82) * (dz + 82)) / (54.0D * 54.0D);
                 boolean inNorthEllipticalDrive = dz >= -138 && dz <= -42 && northDriveNorm <= 1.05D && northDriveNorm >= 0.72D;
                 boolean inNorthPorticoApron = dz >= -58 && dz <= -42 && Math.abs(dx) <= 42;
 
-                // Caminos Este-Oeste y bulevares laterales conectados con las rotondas Norte/Sur sin solapar las Alas (|dx|<=108) ni la Glorieta (dx=+108..+124, dz=+68..+84)
                 boolean inWestApproach = dz >= -8 && dz <= 8 && dx >= -176 && dx <= -110;
                 boolean inEastApproach = dz >= -8 && dz <= 8 && dx >= 110 && dx <= 176;
                 boolean inWestMotorcadeDrive = dx >= -128 && dx <= -112 && dz >= -86 && dz <= 86;
@@ -537,7 +510,7 @@ public class CasaBlancaPiece extends StructurePiece {
             }
         }
 
-        // 3. Portales monumentales Norte y Sur + 4 Torres/Pabellones en las esquinas
+        // Portales monumentales Norte y Sur + 4 Torres/Pabellones en las esquinas
         buildMonumentalGatehouse(world, chunkBox, centerX, baseY, centerZ + fenceRadius, true, random);
         buildMonumentalGatehouse(world, chunkBox, centerX, baseY, centerZ - fenceRadius, false, random);
         for (int sx : new int[]{-1, 1}) {
@@ -546,7 +519,7 @@ public class CasaBlancaPiece extends StructurePiece {
             }
         }
 
-        // 4. BUZÓN DE LA CASA BLANCA (exactamente en la entrada principal Sur, lejos de la Casa Blanca)
+        // Sección auxiliar
         int mbX = centerX + MAILBOX_REL_X;
         int mbZ = centerZ + MAILBOX_REL_Z;
         fillBox(world, chunkBox, mbX - 2, baseY, mbZ - 2, mbX + 2, baseY, mbZ + 2, quartz);
@@ -559,28 +532,22 @@ public class CasaBlancaPiece extends StructurePiece {
         setBlock(world, chunkBox, mbX + 2, baseY + 1, mbZ, chiseledQuartz);
         setBlock(world, chunkBox, mbX + 2, baseY + 2, mbZ, lantern);
 
-        // 5. Gran Fuente Presidencial Sur (dz = +98) con rotonda patriótica de flores rojas, blancas y azules
         buildPresidentialFountain(world, chunkBox, centerX, baseY, centerZ + 98, 16, true, useTreeBlockerPlaceholder);
         // Fuente Norte (dz = -95)
         buildPresidentialFountain(world, chunkBox, centerX, baseY, centerZ - 95, 13, false, useTreeBlockerPlaceholder);
 
-        // 6. Jardín de las Rosas (Rose Garden, Suroeste: dx = -102..-58, dz = +32..+66)
         buildRoseGarden(world, chunkBox, centerX - 80, baseY, centerZ + 49, oakLeaves, azaleaLeaves);
 
-        // 7. Helipuerto Presidencial y Helicóptero "Marine One" (dx = -105, dz = +105)
         buildMarineOneHelipad(world, chunkBox, centerX - 105, baseY, centerZ + 105);
 
-        // 8. Dos Limusinas Blindadas Presidenciales ("La Bestia") centradas en el bulevar Oeste (dx = -120)
         buildPresidentialLimousine(world, chunkBox, centerX - 120, baseY + 1, centerZ + 44);
         buildPresidentialLimousine(world, chunkBox, centerX - 120, baseY + 1, centerZ + 66);
 
-        // 9. Jardín Este (Jacqueline Kennedy Garden): Estanque reflectante + Glorieta clásica
         buildJacquelineKennedyGarden(world, chunkBox, centerX + 82, baseY, centerZ + 76, oakLeaves, floweringAzalea);
 
-        // 10. Explanada Norte: Tarimas de prensa exteriores + Monumentos neoclásicos
+        // Explanada Norte: Tarimas de prensa exteriores + Monumentos neoclásicos
         buildNorthPressAndMonuments(world, chunkBox, centerX, baseY, centerZ);
 
-        // 11. Iluminación exterior completa: farolas ornamentales en avenidas/senderos y reflectores en fachadas
         buildWhiteHouseExteriorLighting(world, chunkBox, centerX, baseY, centerZ);
     }
 
@@ -803,7 +770,7 @@ public class CasaBlancaPiece extends StructurePiece {
         fillBox(world, chunkBox, hx + 3, baseY, hz - 5, hx + 4, baseY, hz + 5, yellow);
         fillBox(world, chunkBox, hx - 2, baseY, hz - 1, hx + 2, baseY, hz + 1, yellow);
 
-        // Helicóptero presidencial "Marine One" (verde oscuro presidencial + techo blanco + rotor)
+        // Sección auxiliar
         BlockState greenHull = Blocks.GREEN_CONCRETE.getDefaultState();
         BlockState whiteTop = Blocks.WHITE_CONCRETE.getDefaultState();
         BlockState glass = Blocks.BLACK_STAINED_GLASS.getDefaultState();
@@ -917,7 +884,7 @@ public class CasaBlancaPiece extends StructurePiece {
         BlockState chiseled = Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState();
         BlockState gold = Blocks.YELLOW_WOOL.getDefaultState();
 
-        // Dos monumentos neoclásicos en el Jardín Norte (dx = ±92, dz = -112) fuera del cruce vial
+        // Sección auxiliar
         for (int side : new int[]{-1, 1}) {
             int mx = centerX + side * 92;
             int mz = centerZ - 112;
@@ -931,7 +898,6 @@ public class CasaBlancaPiece extends StructurePiece {
             setBlock(world, chunkBox, mx - 4, baseY + 1, mz + 4, Blocks.LANTERN.getDefaultState());
             setBlock(world, chunkBox, mx + 4, baseY + 1, mz + 4, Blocks.LANTERN.getDefaultState());
         }
-        // Tarima exterior de prensa frente al Pórtico Norte (dx = -28..-20, dz = -70..-62)
         fillBox(world, chunkBox, centerX - 28, baseY, centerZ - 70, centerX - 20, baseY + 1, centerZ - 64, Blocks.DARK_OAK_PLANKS.getDefaultState());
         setBlock(world, chunkBox, centerX - 24, baseY + 2, centerZ - 65, Blocks.LECTERN.getDefaultState().with(LecternBlock.FACING, Direction.SOUTH));
         setBlock(world, chunkBox, centerX - 27, baseY + 2, centerZ - 69, Blocks.SEA_LANTERN.getDefaultState());
@@ -965,7 +931,7 @@ public class CasaBlancaPiece extends StructurePiece {
                 placeStreetLamp(world, chunkBox, centerX + 123, baseY, centerZ + dz);
             }
         }
-        // Reflectores empotrados en el suelo iluminando las 4 fachadas de La Casa Blanca
+        // Sección auxiliar
         for (int dx = -48; dx <= 48; dx += 8) {
             if (Math.abs(dx) > 20) {
                 setBlock(world, chunkBox, centerX + dx, baseY, centerZ + 36, seaLantern);
@@ -994,10 +960,6 @@ public class CasaBlancaPiece extends StructurePiece {
         setBlock(world, chunkBox, x, baseY + 5, z, Blocks.SMOOTH_QUARTZ_SLAB.getDefaultState());
     }
 
-    // =========================================================================
-    // 3. CASCO ARQUITECTÓNICO DE LA CASA BLANCA (4 LADOS, PÓRTICOS, ALAS, TEJADO)
-    // =========================================================================
-
     private static void buildWhiteHouseExteriorShellAndPorticos(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -1019,13 +981,12 @@ public class CasaBlancaPiece extends StructurePiece {
         BlockState slateSlab = Blocks.DEEPSLATE_TILE_SLAB.getDefaultState();
         BlockState quartzSlab = Blocks.SMOOTH_QUARTZ_SLAB.getDefaultState();
 
-        // A. RESIDENCIA EJECUTIVA CENTRAL (dx = -52..+52, dz = -34..+34)
         // Piso base (y = baseY)
         fillBox(world, chunkBox, centerX - 52, baseY, centerZ - 34, centerX + 52, baseY, centerZ + 34, diorite);
         // Limpiar el enorme volumen interior (y = baseY+1..baseY+15)
         fillBox(world, chunkBox, centerX - 51, baseY + 1, centerZ - 33, centerX + 51, baseY + 15, centerZ + 33, Blocks.AIR.getDefaultState());
 
-        // Muros exteriores de las 4 fachadas de la Residencia Central (y = baseY+1 .. baseY+16)
+        // Sección auxiliar
         for (int ry = 1; ry <= 16; ry++) {
             BlockState wallMat = (ry <= 3) ? quartzBricks : ((ry == 8 || ry == 15 || ry == 16) ? chiseled : quartz);
             // Fachada Sur (dz = +34) & Fachada Norte (dz = -34)
@@ -1044,10 +1005,9 @@ public class CasaBlancaPiece extends StructurePiece {
             }
         }
 
-        // Ventanales clásicos neoclásicos en las 4 fachadas (Planta Baja y 2.º Piso)
         for (int dx = -48; dx <= 48; dx += 8) {
             if (Math.abs(dx) <= 4) {
-                continue; // Reservado para las puertas monumentales Norte y Sur
+                continue;
             }
             // Planta baja ventanas
             buildClassicalWindow(world, chunkBox, centerX + dx, baseY + 2, centerZ + 34, 3, 4, true, quartz, glass, Direction.SOUTH);
@@ -1057,7 +1017,6 @@ public class CasaBlancaPiece extends StructurePiece {
             buildClassicalWindow(world, chunkBox, centerX + dx, baseY + 10, centerZ - 34, 3, 4, true, quartz, glass, Direction.NORTH);
         }
         for (int dz = -26; dz <= 26; dz += 8) {
-            // Ventanales Este y Oeste solo fuera de los Pabellones de enlace (|dz| <= 24 queda integrado con las Alas)
             if (Math.abs(dz) >= 26) {
                 buildClassicalWindow(world, chunkBox, centerX - 52, baseY + 10, centerZ + dz, 3, 4, false, quartz, glass, Direction.WEST);
                 buildClassicalWindow(world, chunkBox, centerX + 52, baseY + 10, centerZ + dz, 3, 4, false, quartz, glass, Direction.EAST);
@@ -1075,13 +1034,12 @@ public class CasaBlancaPiece extends StructurePiece {
             placeDoubleWoodDoor(world, chunkBox, centerX - 1, baseY + 1, centerZ + pz, doorFace, false);
             placeDoubleWoodDoor(world, chunkBox, centerX, baseY + 1, centerZ + pz, doorFace, true);
         }
-        // Puerta central del Balcón Truman en 2.º piso Sur (dx = -1..+1, ry = 9..13, dz = +34)
+        // Sección auxiliar
         fillBox(world, chunkBox, centerX - 2, baseY + 9, centerZ + 34, centerX + 2, baseY + 13, centerZ + 34, Blocks.AIR.getDefaultState());
         fillBox(world, chunkBox, centerX - 2, baseY + 12, centerZ + 34, centerX + 2, baseY + 13, centerZ + 34, glass);
         placeDoubleWoodDoor(world, chunkBox, centerX - 1, baseY + 9, centerZ + 34, Direction.NORTH, false);
         placeDoubleWoodDoor(world, chunkBox, centerX, baseY + 9, centerZ + 34, Direction.NORTH, true);
 
-        // B. PÓRTICO SUR SEMICIRCULAR Y BALCÓN TRUMAN (dz = +34..+50, dx = -19..+19 encajado a la fachada Sur)
         for (int dx = -18; dx <= 18; dx++) {
             for (int dz = 34; dz <= 50; dz++) {
                 double norm = (double) (dx * dx) / (18.0D * 18.0D) + (double) ((dz - 34) * (dz - 34)) / (15.0D * 15.0D);
@@ -1120,7 +1078,6 @@ public class CasaBlancaPiece extends StructurePiece {
         setBlock(world, chunkBox, centerX + 9, baseY + 7, centerZ + 40, Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true));
         setBlock(world, chunkBox, centerX, baseY + 7, centerZ + 43, Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true));
 
-        // C. PÓRTICO NORTE MONUMENTAL CON FRONTÓN TRIANGULAR (dz = -48..-35, dx = -20..+20)
         fillBox(world, chunkBox, centerX - 20, baseY, centerZ - 48, centerX + 20, baseY, centerZ - 35, quartz);
         fillBox(world, chunkBox, centerX - 18, baseY, centerZ - 51, centerX + 18, baseY, centerZ - 49,
                 Blocks.SMOOTH_QUARTZ_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.SOUTH));
@@ -1130,7 +1087,7 @@ public class CasaBlancaPiece extends StructurePiece {
             setBlock(world, chunkBox, centerX + colX, baseY + 1, centerZ - 47, chiseled);
             setBlock(world, chunkBox, centerX + colX, baseY + 14, centerZ - 47, chiseled);
         }
-        // Frontón triangular clásico del Pórtico Norte encajado sin huecos al tejado principal (ry = 17..23)
+        // Sección auxiliar
         for (int step = 0; step <= 6; step++) {
             int halfW = 20 - step * 3;
             fillBox(world, chunkBox, centerX - halfW, baseY + 17 + step, centerZ - 48,
@@ -1146,7 +1103,6 @@ public class CasaBlancaPiece extends StructurePiece {
         setBlock(world, chunkBox, centerX - 10, baseY + 14, centerZ - 41, Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true));
         setBlock(world, chunkBox, centerX + 10, baseY + 14, centerZ - 41, Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true));
 
-        // D. TEJADO, BALAUSTRADA, 4 CHIMENEAS Y GRAN MÁSTIL CON BANDERA DE EE. UU. EN 3D
         fillBox(world, chunkBox, centerX - 53, baseY + 16, centerZ - 35, centerX + 53, baseY + 16, centerZ + 35, chiseled);
         // Balaustrada blanca de azotea
         for (int dx = -52; dx <= 52; dx++) {
@@ -1189,7 +1145,7 @@ public class CasaBlancaPiece extends StructurePiece {
                 setBlock(world, chunkBox, centerX + cx, baseY + 27, centerZ + cz, Blocks.CAMPFIRE.getDefaultState());
             }
         }
-        // Gran Mástil Presidencial y Bandera de Estados Unidos en 3D (ondeando hacia el Este)
+        // Sección auxiliar
         fillBox(world, chunkBox, centerX, baseY + 26, centerZ, centerX, baseY + 42, centerZ, Blocks.IRON_BARS.getDefaultState());
         setBlock(world, chunkBox, centerX, baseY + 26, centerZ, gold);
         setBlock(world, chunkBox, centerX, baseY + 43, centerZ, gold);
@@ -1207,7 +1163,6 @@ public class CasaBlancaPiece extends StructurePiece {
             }
         }
 
-        // E. COLUMNATAS LATERALES Y ALAS OESTE Y ESTE (con Bahía Ovalada de la Oficina Oval al Sur del Ala Oeste)
         buildWingWithColonnade(world, chunkBox, centerX, baseY, centerZ, -1); // Ala Oeste (dx = -108..-53)
         buildWingWithColonnade(world, chunkBox, centerX, baseY, centerZ, 1);  // Ala Este (dx = +53..+108)
         buildOvalOfficeSouthBay(world, chunkBox, centerX - 82, baseY, centerZ + 24);
@@ -1233,7 +1188,7 @@ public class CasaBlancaPiece extends StructurePiece {
         BlockState lanternHang = Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true);
         BlockState ochreGlow = Blocks.OCHRE_FROGLIGHT.getDefaultState();
 
-        // 1. Cuerpo unificado de 2 plantas: Pabellón de Enlace (|dx| = 53..66) + Ala (|dx| = 67..108)
+        // Sección auxiliar
         int fullMinX = side < 0 ? centerX - 108 : centerX + 53;
         int fullMaxX = side < 0 ? centerX - 53 : centerX + 108;
         int cMinX = side < 0 ? centerX - 66 : centerX + 53;
@@ -1241,7 +1196,6 @@ public class CasaBlancaPiece extends StructurePiece {
         int wMinX = side < 0 ? centerX - 108 : centerX + 67;
         int wMaxX = side < 0 ? centerX - 67 : centerX + 108;
 
-        // Casco continuo completo de |dx| = 53..108, dz = -24..+24 (sin cortes entre Residencia y Alas)
         fillBox(world, chunkBox, fullMinX, baseY, centerZ - 24, fullMaxX, baseY, centerZ + 24, diorite);
         fillBox(world, chunkBox, fullMinX, baseY + 1, centerZ - 24, fullMaxX, baseY + 15, centerZ + 24, quartz);
         fillBox(world, chunkBox, fullMinX, baseY + 1, centerZ - 23, fullMaxX, baseY + 7, centerZ + 23, Blocks.AIR.getDefaultState());
@@ -1250,11 +1204,9 @@ public class CasaBlancaPiece extends StructurePiece {
         fillBox(world, chunkBox, fullMinX - (side < 0 ? 1 : 0), baseY + 15, centerZ - 25,
                 fullMaxX + (side > 0 ? 1 : 0), baseY + 15, centerZ + 25, chiseled);
 
-        // Muro extremo exterior (dx = ±108) reconstruido sólidamente con ventanas y puerta al jardín
         int outerX = side < 0 ? wMinX : wMaxX;
         fillBox(world, chunkBox, outerX, baseY + 1, centerZ - 24, outerX, baseY + 15, centerZ + 24, quartz);
 
-        // Muro divisor interior en |dx| = 67 con amplios arcos de 2 pisos entre Pabellón de Enlace y Ala
         int wingWallX = side < 0 ? centerX - 67 : centerX + 67;
         for (int dz = -23; dz <= 23; dz++) {
             boolean floor1Arch = (dz >= -16 && dz <= -10) || (dz >= 10 && dz <= 16);
@@ -1277,7 +1229,7 @@ public class CasaBlancaPiece extends StructurePiece {
             }
         }
 
-        // Pasos de puerta/arco en muro exterior de la Residencia Central (|dx| = 52) hacia el Pabellón de Enlace (ambos pisos)
+        // Sección auxiliar
         int innerWallX = side < 0 ? centerX - 52 : centerX + 52;
         Direction doorDir = side < 0 ? Direction.EAST : Direction.WEST;
         for (int az : new int[]{-10, 14}) {
@@ -1286,7 +1238,6 @@ public class CasaBlancaPiece extends StructurePiece {
             setBlock(world, chunkBox, innerWallX, baseY + 6, centerZ + az + 2, chiseled);
             placeDoubleDoorPair(world, chunkBox, innerWallX, baseY + 1, centerZ + az, false, doorDir);
         }
-        // Paso en 2.º piso (dx = ±52, dz = +1..+4, evitando las camas de ry=9 en dz=-4..-3)
         fillBox(world, chunkBox, innerWallX, baseY + 9, centerZ + 1, innerWallX, baseY + 13, centerZ + 4, Blocks.AIR.getDefaultState());
         placeDoubleDoorPair(world, chunkBox, innerWallX, baseY + 9, centerZ + 2, false, doorDir);
 
@@ -1309,7 +1260,6 @@ public class CasaBlancaPiece extends StructurePiece {
             setBlock(world, chunkBox, outerX, baseY + 16, centerZ + dz, (dz % 4 == 0) ? chiseled : Blocks.DIORITE_WALL.getDefaultState());
         }
 
-        // Ventanas clásicas continuas tanto en el Pabellón de Enlace como en el Ala
         for (int x = fullMinX + 6; x <= fullMaxX - 5; x += 8) {
             buildClassicalWindow(world, chunkBox, x, baseY + 2, centerZ - 24, 3, 4, true, quartz, glass, Direction.NORTH);
             buildClassicalWindow(world, chunkBox, x, baseY + 10, centerZ - 24, 3, 4, true, quartz, glass, Direction.NORTH);
@@ -1325,7 +1275,7 @@ public class CasaBlancaPiece extends StructurePiece {
         // Puerta exterior al jardín en el extremo del ala
         placeDoubleDoorPair(world, chunkBox, outerX, baseY + 1, centerZ, false, doorDir);
 
-        // Mobiliario, alfombras e iluminación del Pabellón de Enlace (|dx| = 53..66) en Planta Baja y 2.º Piso
+        // Sección auxiliar
         placeRug(world, chunkBox, cMinX + 2, baseY + 1, centerZ - 18, cMaxX - 2, centerZ + 18, side < 0 ? blueCarpet : redCarpet, yellowCarpet);
         placeRug(world, chunkBox, cMinX + 2, baseY + 9, centerZ - 18, cMaxX - 2, centerZ + 18, redCarpet, yellowCarpet);
         int midConnX = (cMinX + cMaxX) / 2;
@@ -1354,7 +1304,6 @@ public class CasaBlancaPiece extends StructurePiece {
                 if (norm <= 1.02D) {
                     setBlock(world, chunkBox, ox + dx, baseY, oz + dz, diorite);
                     if (dz == 0) {
-                        // Conectar limpiamente la Oficina Oval con el muro Sur del Ala Oeste (oz = centerZ + 24) solo en planta baja
                         if (Math.abs(dx) <= 9) {
                             for (int ry = 1; ry <= 6; ry++) {
                                 setBlock(world, chunkBox, ox + dx, baseY + ry, oz, Blocks.AIR.getDefaultState());
@@ -1386,10 +1335,6 @@ public class CasaBlancaPiece extends StructurePiece {
         }
     }
 
-    // =========================================================================
-    // 4. INTERIOR DETALLADO + GRAN ZONA PRINCIPAL DE CONFERENCIAS
-    // =========================================================================
-
     private static void buildWhiteHouseInteriorAndConferenceHall(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -1414,10 +1359,7 @@ public class CasaBlancaPiece extends StructurePiece {
         BlockState lanternHang = Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true);
         BlockState lanternStand = Blocks.LANTERN.getDefaultState();
 
-        // ---------------------------------------------------------------------
-        // A. DIVISIONES INTERIORES DE LA RESIDENCIA CENTRAL (Respetando el Salón de Conferencias en dx=-38..+38, dz=-28..+20)
-        // ---------------------------------------------------------------------
-        // Segundo piso alrededor del Salón de Conferencias (|dx| = 39..51 y Sur dz = 21..33, Norte dz = -33..-29)
+        // Sección auxiliar
         for (int dx = -51; dx <= 51; dx++) {
             for (int dz = -33; dz <= 33; dz++) {
                 boolean insideConferenceArena = Math.abs(dx) <= 38 && dz >= -28 && dz <= 20;
@@ -1426,7 +1368,6 @@ public class CasaBlancaPiece extends StructurePiece {
                 }
             }
         }
-        // Mezzanine / Balcón perimetral de vista al Salón de Conferencias en 2.º piso (|dx| = 33..38, dz = -20..+20)
         for (int side : new int[]{-1, 1}) {
             int bx0 = side < 0 ? -38 : 33;
             int bx1 = side < 0 ? -33 : 38;
@@ -1437,7 +1378,6 @@ public class CasaBlancaPiece extends StructurePiece {
                         (dz % 5 == 0) ? pillar : Blocks.GLASS_PANE.getDefaultState());
             }
         }
-        // Muros divisorios entre Salón de Conferencias y las Salas Laterales (|dx| = 39) con amplios arcos
         for (int dz = -33; dz <= 33; dz++) {
             boolean groundArch = (dz >= -2 && dz <= 4) || (dz >= 13 && dz <= 17);
             boolean upperArch = (dz >= -10 && dz <= -6) || (dz >= 12 && dz <= 16);
@@ -1453,11 +1393,11 @@ public class CasaBlancaPiece extends StructurePiece {
                 setBlock(world, chunkBox, centerX + 39, baseY + ry, centerZ + dz, mat);
             }
         }
-        // Muros entre Vestíbulo Sur (dz = 21) y Salón de Conferencias con gran arco ceremonial central (dx = -10..+10)
+        // Sección auxiliar
         for (int dx = -38; dx <= 38; dx++) {
             for (int ry = 1; ry <= 7; ry++) {
                 if (Math.abs(dx) <= 10 && ry <= 5) {
-                    continue; // Arco monumental hacia la Zona de Conferencias
+                    continue;
                 }
                 setBlock(world, chunkBox, centerX + dx, baseY + ry, centerZ + 21, (ry == 1 || ry == 7) ? chiseled : quartz);
             }
@@ -1471,15 +1411,12 @@ public class CasaBlancaPiece extends StructurePiece {
         for (int dx = -38; dx <= 38; dx++) {
             for (int ry = 1; ry <= 14; ry++) {
                 if (Math.abs(dx) >= 34 && ry <= 4) {
-                    continue; // Pasillos traseros laterales hacia la entrada Norte
+                    continue;
                 }
                 setBlock(world, chunkBox, centerX + dx, baseY + ry, centerZ - 28, (ry == 1 || ry == 14) ? chiseled : quartz);
             }
         }
 
-        // ---------------------------------------------------------------------
-        // B. GRAN VESTÍBULO SUR (dz = +22..+33) Y ESCALINATAS IMPERIALES AL 2.º PISO
-        // ---------------------------------------------------------------------
         for (int dz = 22; dz <= 33; dz++) {
             for (int dx = -3; dx <= 3; dx++) {
                 setBlock(world, chunkBox, centerX + dx, baseY + 1, centerZ + dz,
@@ -1492,7 +1429,7 @@ public class CasaBlancaPiece extends StructurePiece {
                 fillBox(world, chunkBox, centerX + side * 8, baseY + 1, centerZ + cz,
                         centerX + side * 8, baseY + 7, centerZ + cz, pillar);
             }
-            // Escalinatas hacia el 2.º piso (dx = ±18..±22, subiendo de dz=23..29 hasta la losa en dz=30)
+            // Sección auxiliar
             for (int step = 0; step < 7; step++) {
                 int sy = baseY + 1 + step;
                 int sz = centerZ + 23 + step;
@@ -1521,11 +1458,6 @@ public class CasaBlancaPiece extends StructurePiece {
             setBlock(world, chunkBox, centerX + side * 28, baseY + 7, centerZ + 27, lanternHang);
         }
 
-        // ---------------------------------------------------------------------
-        // C. GRAN ZONA PRINCIPAL DE CONFERENCIAS (dx = -38..+38, dz = -28..+20)
-        //    Arena principal amplia, muy bien iluminada y despejada donde aparece Charlie Kirk
-        // ---------------------------------------------------------------------
-        // 1. Suelo de mármol con el Gran Sello Presidencial incrustado en el centro (dx=0, dz=2) y luminarias empotradas
         for (int dx = -38; dx <= 38; dx++) {
             for (int dz = -27; dz <= 20; dz++) {
                 double dist = Math.sqrt(dx * dx + (dz - 2) * (dz - 2));
@@ -1561,7 +1493,7 @@ public class CasaBlancaPiece extends StructurePiece {
             }
         }
 
-        // 2. Gran Escenario Norte de Conferencias (dx = -18..+18, dz = -27..-13, plataforma en baseY+1)
+        // Sección auxiliar
         fillBox(world, chunkBox, centerX - 18, baseY + 1, centerZ - 27, centerX + 18, baseY + 1, centerZ - 13, darkOak);
         fillBox(world, chunkBox, centerX - 16, baseY + 1, centerZ - 26, centerX + 16, baseY + 1, centerZ - 14, quartz);
         // Focos empotrados en el escenario y bajo su alfombra
@@ -1580,13 +1512,12 @@ public class CasaBlancaPiece extends StructurePiece {
         // Escalones suaves al frente y costados del escenario (dz = -12)
         fillBox(world, chunkBox, centerX - 18, baseY + 1, centerZ - 12, centerX + 18, baseY + 1, centerZ - 12,
                 Blocks.SMOOTH_QUARTZ_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.NORTH));
-        // Atril / Podio Presidencial justo frente al punto de spawn de Charlie Kirk (dz = -13, Charlie spawnea en dz = -14)
+        // Control de aparición y oleadas
         setBlock(world, chunkBox, centerX, baseY + 2, centerZ - 13, Blocks.DARK_OAK_PLANKS.getDefaultState());
         setBlock(world, chunkBox, centerX, baseY + 3, centerZ - 13, Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState());
         setBlock(world, chunkBox, centerX - 1, baseY + 2, centerZ - 13, Blocks.LANTERN.getDefaultState());
         setBlock(world, chunkBox, centerX + 1, baseY + 2, centerZ - 13, Blocks.LANTERN.getDefaultState());
 
-        // 3. Muro Monumental de Fondo con Dos Grandes Banderas de EE. UU. y Escudo Dorado (dz = -27, inspirado en foto 2)
         for (int side : new int[]{-1, 1}) {
             int flagStart = side < 0 ? -17 : 5;
             int flagEnd = side < 0 ? -5 : 17;
@@ -1610,11 +1541,10 @@ public class CasaBlancaPiece extends StructurePiece {
             // Plantas del escenario
             setBlock(world, chunkBox, centerX + side * 17, baseY + 2, centerZ - 25, ModBlocks.CASINO_PALM_POT.getDefaultState());
         }
-        // Sello Presidencial central entre las dos banderas (dx = -3..+3, ry = 4..10)
+        // Sección auxiliar
         fillBox(world, chunkBox, centerX - 3, baseY + 4, centerZ - 27, centerX + 3, baseY + 10, centerZ - 27, Blocks.BLUE_CONCRETE.getDefaultState());
         fillBox(world, chunkBox, centerX - 2, baseY + 5, centerZ - 27, centerX + 2, baseY + 9, centerZ - 27, gold);
         setBlock(world, chunkBox, centerX, baseY + 7, centerZ - 27, Blocks.WHITE_CONCRETE.getDefaultState());
-        // Iluminación de estudio empotrada sobre el escenario y en todo el techo del Salón (enrasada a baseY+16 bajo pizarra)
         for (int lx = -16; lx <= 16; lx += 4) {
             setBlock(world, chunkBox, centerX + lx, baseY + 15, centerZ - 25, seaLantern);
             setBlock(world, chunkBox, centerX + lx, baseY + 15, centerZ - 16, seaLantern);
@@ -1631,7 +1561,6 @@ public class CasaBlancaPiece extends StructurePiece {
             }
         }
 
-        // 4. Galerías de Butacas de Prensa (solo en los laterales |dx| = 27..36 para mantener el centro 100% libre para el combate)
         for (int side : new int[]{-1, 1}) {
             int startX = side < 0 ? -36 : 27;
             int endX = side < 0 ? -27 : 36;
@@ -1643,17 +1572,14 @@ public class CasaBlancaPiece extends StructurePiece {
             }
         }
 
-        // 5. Nueve Grandes Candelabros Colgantes en el techo del Salón de Conferencias (anclados desde baseY+15)
         for (int cx : new int[]{-22, 0, 22}) {
             for (int cz : new int[]{-16, -2, 12}) {
                 placeChandelier(world, chunkBox, centerX + cx, baseY + 15, centerZ + cz, 3, gold, goldGlow);
             }
         }
 
-        // ---------------------------------------------------------------------
-        // D. SALAS DE ESTADO LATERALES DE LA RESIDENCIA (Planta Baja y 2.º Piso)
-        // ---------------------------------------------------------------------
-        // West State Rooms (dx = -51..-40): Red Room (Sur) & Diplomatic Lounge (Norte)
+        // Persistencia y estado
+        // Sección auxiliar
         placeRug(world, chunkBox, centerX - 49, baseY + 1, centerZ + 8, centerX - 41, centerZ + 28, redCarpet, yellowCarpet);
         placeSofaRow(world, chunkBox, centerX - 48, baseY + 1, centerZ + 22, 4, false, Direction.NORTH);
         setBlock(world, chunkBox, centerX - 46, baseY + 1, centerZ + 19, ModBlocks.CASINO_COFFEE_TABLE.getDefaultState());
@@ -1663,7 +1589,6 @@ public class CasaBlancaPiece extends StructurePiece {
         fillBox(world, chunkBox, centerX - 50, baseY + 1, centerZ - 26, centerX - 50, baseY + 5, centerZ - 14, Blocks.BOOKSHELF.getDefaultState());
         placeComputerDesk(world, chunkBox, centerX - 44, baseY + 1, centerZ - 24, Direction.SOUTH);
 
-        // East State Rooms (dx = +40..+51): Green Room (Sur) & Treaty Parlor (Norte)
         placeRug(world, chunkBox, centerX + 41, baseY + 1, centerZ + 8, centerX + 49, centerZ + 28, greenCarpet, yellowCarpet);
         placeSofaRow(world, chunkBox, centerX + 44, baseY + 1, centerZ + 22, 4, false, Direction.NORTH);
         setBlock(world, chunkBox, centerX + 46, baseY + 1, centerZ + 19, ModBlocks.CASINO_COFFEE_TABLE.getDefaultState());
@@ -1673,7 +1598,6 @@ public class CasaBlancaPiece extends StructurePiece {
         fillBox(world, chunkBox, centerX + 50, baseY + 1, centerZ - 26, centerX + 50, baseY + 5, centerZ - 14, Blocks.BOOKSHELF.getDefaultState());
         placeComputerDesk(world, chunkBox, centerX + 45, baseY + 1, centerZ - 24, Direction.SOUTH);
 
-        // 2.º Piso Suites: Yellow Oval Room (Sur), Lincoln Bedroom (Oeste), Queen's Bedroom (Este)
         int f2 = baseY + 9;
         placeRug(world, chunkBox, centerX - 10, f2, centerZ + 23, centerX + 10, centerZ + 31, yellowCarpet, whiteCarpet);
         placeSofaRow(world, chunkBox, centerX - 6, f2, centerZ + 25, 4, false, Direction.SOUTH);
@@ -1694,7 +1618,7 @@ public class CasaBlancaPiece extends StructurePiece {
         placeDoubleBed(world, chunkBox, centerX + 47, f2, centerZ - 3, Direction.EAST, Blocks.BLUE_BED);
         placeFireplace(world, chunkBox, centerX + 51, f2, centerZ + 12, Direction.WEST);
 
-        // Iluminación abundante de pasillos laterales y suites (Planta Baja, 2.º Piso, balcón Sur y bajo alfombras)
+        // Sección auxiliar
         for (int side : new int[]{-1, 1}) {
             for (int lz : new int[]{-26, -16, -6, 4, 14, 24, 30}) {
                 setBlock(world, chunkBox, centerX + side * 45, baseY + 7, centerZ + lz, lanternHang);
@@ -1712,14 +1636,9 @@ public class CasaBlancaPiece extends StructurePiece {
             setBlock(world, chunkBox, centerX + lx, baseY + 16, centerZ + 27, goldGlow);
         }
 
-        // ---------------------------------------------------------------------
-        // E. ALA OESTE INTERIOR: OFICINA OVAL, GABINETE Y SITUATION ROOM
-        // ---------------------------------------------------------------------
         buildWestWingInterior(world, chunkBox, centerX, baseY, centerZ, random);
 
-        // ---------------------------------------------------------------------
-        // F. ALA ESTE INTERIOR: COMEDOR DE ESTADO, TEATRO Y BIBLIOTECA-MUSEO
-        // ---------------------------------------------------------------------
+        // Persistencia y estado
         buildEastWingInterior(world, chunkBox, centerX, baseY, centerZ, random);
     }
 
@@ -1739,7 +1658,7 @@ public class CasaBlancaPiece extends StructurePiece {
         BlockState yellowCarpet = Blocks.YELLOW_CARPET.getDefaultState();
         BlockState lanternHang = Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true);
 
-        // Muro divisorio interno Norte-Sur entre Oficina Oval (Sur, dz=+2..+23) y Sala del Gabinete (Norte, dz=-23..0)
+        // Sección auxiliar
         for (int dx = -107; dx <= -68; dx++) {
             for (int ry = 1; ry <= 7; ry++) {
                 boolean isDoor = (dx == -84 || dx == -83) && ry <= 3;
@@ -1750,7 +1669,7 @@ public class CasaBlancaPiece extends StructurePiece {
         }
         placeDoubleDoorPair(world, chunkBox, centerX - 84, baseY + 1, centerZ + 1, true, Direction.NORTH);
 
-        // 1. OFICINA OVAL (centro en dx = -82, dz = +16)
+        // OFICINA OVAL (centro en dx = -82, dz = +16)
         for (int dx = -10; dx <= 10; dx++) {
             for (int dz = -9; dz <= 10; dz++) {
                 double d = (double) (dx * dx) / 100.0D + (double) (dz * dz) / 100.0D;
@@ -1778,7 +1697,6 @@ public class CasaBlancaPiece extends StructurePiece {
         setBlock(world, chunkBox, centerX - 96, baseY + 1, centerZ + 16, ModBlocks.CASINO_PALM_POT.getDefaultState());
         setBlock(world, chunkBox, centerX - 82, baseY + 7, centerZ + 16, lanternHang);
 
-        // 2. SALA DEL GABINETE (dx = -105..-70, dz = -22..-2)
         fillBox(world, chunkBox, centerX - 98, baseY + 1, centerZ - 14, centerX - 76, baseY + 1, centerZ - 10, darkOak);
         for (int x = -98; x <= -76; x += 3) {
             setBlock(world, chunkBox, centerX + x, baseY + 1, centerZ - 16,
@@ -1798,7 +1716,7 @@ public class CasaBlancaPiece extends StructurePiece {
         }
         fillBox(world, chunkBox, centerX - 104, baseY + 8, centerZ + 10, centerX - 98, baseY + 8, centerZ + 13, Blocks.AIR.getDefaultState());
 
-        // 3. SITUATION ROOM (2.º piso del Ala Oeste, ry = 9..14)
+        // SITUATION ROOM (2.º piso del Ala Oeste, ry = 9..14)
         int f2 = baseY + 9;
         fillBox(world, chunkBox, centerX - 106, f2 - 1, centerZ - 22, centerX - 68, f2 - 1, centerZ + 22, Blocks.POLISHED_BLACKSTONE.getDefaultState());
         // Gran Mapa Táctico Luminoso en el muro Norte
@@ -1809,7 +1727,7 @@ public class CasaBlancaPiece extends StructurePiece {
         // Consolas de mando
         fillBox(world, chunkBox, centerX - 94, f2, centerZ - 10, centerX - 80, f2, centerZ + 2, Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState());
         fillBox(world, chunkBox, centerX - 92, f2, centerZ - 8, centerX - 82, f2, centerZ, Blocks.CARTOGRAPHY_TABLE.getDefaultState());
-        // Iluminación completa del Ala Oeste (Planta Baja, Oficina Oval, Gabinete y Situation Room)
+        // Sección auxiliar
         for (int lx : new int[]{-98, -87, -76}) {
             for (int lz : new int[]{-16, -4, 10, 20}) {
                 setBlock(world, chunkBox, centerX + lx, baseY + 7, centerZ + lz, lanternHang);
@@ -1837,7 +1755,7 @@ public class CasaBlancaPiece extends StructurePiece {
         BlockState gold = Blocks.YELLOW_WOOL.getDefaultState();
         BlockState lanternHang = Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true);
 
-        // Muro divisorio interno Norte-Sur entre Teatro (Sur) y Comedor de Estado (Norte)
+        // Persistencia y estado
         for (int dx = 68; dx <= 107; dx++) {
             for (int ry = 1; ry <= 7; ry++) {
                 boolean isDoor = (dx == 84 || dx == 85) && ry <= 3;
@@ -1848,7 +1766,6 @@ public class CasaBlancaPiece extends StructurePiece {
         }
         placeDoubleDoorPair(world, chunkBox, centerX + 84, baseY + 1, centerZ + 1, true, Direction.NORTH);
 
-        // 1. TEATRO PRESIDENCIAL (Sur: dx = +70..+105, dz = +4..+22)
         placeRug(world, chunkBox, centerX + 72, baseY + 1, centerZ + 5, centerX + 102, centerZ + 20, redCarpet, yellowCarpet);
         fillBox(world, chunkBox, centerX + 98, baseY + 2, centerZ + 6, centerX + 98, baseY + 6, centerZ + 18, Blocks.BLACK_CONCRETE.getDefaultState());
         setBlock(world, chunkBox, centerX + 98, baseY + 5, centerZ + 5, Blocks.RED_WOOL.getDefaultState());
@@ -1861,7 +1778,6 @@ public class CasaBlancaPiece extends StructurePiece {
         }
         setBlock(world, chunkBox, centerX + 87, baseY + 7, centerZ + 12, lanternHang);
 
-        // 2. COMEDOR DE ESTADO Y COCINA PRESIDENCIAL (Norte: dx = +70..+105, dz = -22..-2)
         fillBox(world, chunkBox, centerX + 76, baseY + 1, centerZ - 14, centerX + 94, baseY + 1, centerZ - 10, darkOak);
         for (int x = 76; x <= 94; x += 3) {
             setBlock(world, chunkBox, centerX + x, baseY + 1, centerZ - 16,
@@ -1886,7 +1802,7 @@ public class CasaBlancaPiece extends StructurePiece {
         }
         fillBox(world, chunkBox, centerX + 98, baseY + 8, centerZ - 4, centerX + 104, baseY + 8, centerZ - 1, Blocks.AIR.getDefaultState());
 
-        // 3. BIBLIOTECA Y MUSEO PRESIDENCIAL (2.º piso del Ala Este, ry = 9..14)
+        // BIBLIOTECA Y MUSEO PRESIDENCIAL (2.º piso del Ala Este, ry = 9..14)
         int f2 = baseY + 9;
         placeRug(world, chunkBox, centerX + 70, f2, centerZ - 20, centerX + 104, centerZ + 20, redCarpet, yellowCarpet);
         fillBox(world, chunkBox, centerX + 72, f2, centerZ - 21, centerX + 100, f2 + 4, centerZ - 21, Blocks.BOOKSHELF.getDefaultState());
@@ -1897,7 +1813,7 @@ public class CasaBlancaPiece extends StructurePiece {
             setBlock(world, chunkBox, centerX + vx, f2 + 1, centerZ, gold);
             setBlock(world, chunkBox, centerX + vx, f2 + 2, centerZ, Blocks.GLASS.getDefaultState());
         }
-        // Iluminación completa del Ala Este (Teatro, Comedor de Estado y Biblioteca-Museo)
+        // Persistencia y estado
         for (int lx : new int[]{76, 87, 98}) {
             for (int lz : new int[]{-16, -4, 10, 18}) {
                 setBlock(world, chunkBox, centerX + lx, baseY + 7, centerZ + lz, lanternHang);
@@ -1910,10 +1826,6 @@ public class CasaBlancaPiece extends StructurePiece {
             setBlock(world, chunkBox, centerX + 87, baseY + 8, centerZ + lz, Blocks.OCHRE_FROGLIGHT.getDefaultState());
         }
     }
-
-    // =========================================================================
-    // 5. ÁRBOLES MONUMENTALES DE LOS JARDINES DE LA CASA BLANCA
-    // =========================================================================
 
     private static final int[][] OAK_TREE_COORDS = {
             {-46, 130}, {46, 130}, {-92, 138}, {92, 138},
@@ -1951,12 +1863,11 @@ public class CasaBlancaPiece extends StructurePiece {
     }
 
     private static void buildWhiteHouseTrees(StructureWorldAccess world, BlockBox chunkBox, int centerX, int baseY, int centerZ) {
-        // Robles y magnolios frondosos flanqueando los jardines sin tapar las fachadas ni el Buzón
+        // Sección auxiliar
         for (int[] c : OAK_TREE_COORDS) {
             buildMonumentalOakTree(world, chunkBox, centerX + c[0], baseY + 1, centerZ + c[1], 13, false);
         }
 
-        // Magnolios históricos (hojas de azalea florecida) flanqueando los jardines sin invadir vías ni edificios
         for (int[] m : MAGNOLIA_TREE_COORDS) {
             buildMonumentalOakTree(world, chunkBox, centerX + m[0], baseY + 1, centerZ + m[1], 11, true);
         }
@@ -1992,9 +1903,7 @@ public class CasaBlancaPiece extends StructurePiece {
         }
     }
 
-    // =========================================================================
-    // UTILIDADES ARQUITECTÓNICAS Y DE COLOCACIÓN POR CHUNK
-    // =========================================================================
+    // Mantenimiento periódico de chunks
 
     private static void buildClassicalWindow(
             StructureWorldAccess world,
@@ -2281,9 +2190,7 @@ public class CasaBlancaPiece extends StructurePiece {
         }
     }
 
-    // =========================================================================
-    // 6. LIMPIEZA POST-VEGETACIÓN (ELIMINAR LIANAS FLOTANTES Y DESPEJAR VISTAS)
-    // =========================================================================
+    // Limpieza de entidades
 
     public static boolean shouldKeepClearOfWildVegetation(int dx, int dz) {
         return getEffectiveEstateDistance(dx, dz) <= TREE_CLEAR_RADIUS;
@@ -2314,7 +2221,7 @@ public class CasaBlancaPiece extends StructurePiece {
         int cachedChunkZ = Integer.MIN_VALUE;
         int cachedTopY = Math.min(worldTopY, baseY + 60);
 
-        // Fase 1: Restaurar placeholder de césped (y anillo floral), limpiar el perímetro y eliminar troncos salvajes (incluyendo 2x2)
+        // Fase 1
         for (int wx = minX; wx <= maxX; wx++) {
             int dx = wx - centerX;
             boolean insideCoreX = wx >= chunkBox.getMinX() && wx <= chunkBox.getMaxX();
@@ -2391,7 +2298,7 @@ public class CasaBlancaPiece extends StructurePiece {
             }
         }
 
-        // Fase 2: Limpiar hojas flotantes y troncos decapitados en la corona exterior (191 < effectiveDist <= TOTAL_RADIUS)
+        // Fase 2
         cachedChunkX = Integer.MIN_VALUE;
         cachedChunkZ = Integer.MIN_VALUE;
         it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<OuterTrunkInfo> outerTrunkCache = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
@@ -2433,7 +2340,7 @@ public class CasaBlancaPiece extends StructurePiece {
             }
         }
 
-        // Asegurar nuestros 22 árboles monumentales ornamentales y cualquier edición manual guardada
+        // Sección auxiliar
         buildWhiteHouseTrees(world, chunkBox, centerX, baseY, centerZ);
         CasaBlancaCustomEdits.applyCustomChunkIfPresent(world, chunkBox, centerX, baseY, centerZ);
     }

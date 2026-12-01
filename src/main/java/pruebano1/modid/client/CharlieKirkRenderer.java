@@ -19,9 +19,7 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.object.Color;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/**
- * Renderizador de GeckoLib para Charlie Kirk (jefe de La Casa Blanca y su clon Anti).
- */
+/** Componente de renderizado en cliente. */
 public class CharlieKirkRenderer extends GeoEntityRenderer<CharlieKirkEntity> {
 
     private static final Identifier NORMAL_TEXTURE = Identifier.of(Prueba_no1.MOD_ID, "textures/entity/charlie_kirk.png");
@@ -184,9 +182,7 @@ public class CharlieKirkRenderer extends GeoEntityRenderer<CharlieKirkEntity> {
         }
     }
 
-    /**
-     * Dibuja un modelo 3D de Bazooka verde oliva apuntando hacia +Z.
-     */
+    /** Renderiza los elementos correspondientes. */
     private static void renderBazookaModel(MatrixStack.Entry entry, VertexConsumer vc, int light, boolean loaded) {
         // Campana trasera ensanchada
         drawBox(entry, vc, light, -0.105F, -0.105F, -0.78F, 0.105F, 0.105F, -0.62F, 62, 82, 42);
@@ -210,9 +206,7 @@ public class CharlieKirkRenderer extends GeoEntityRenderer<CharlieKirkEntity> {
         }
     }
 
-    /**
-     * Dibuja un rifle/arma de fuego 3D apuntando hacia +Z con variantes visuales de la hoja de armas.
-     */
+    /** Renderiza los elementos correspondientes. */
     private static void renderGunModel(MatrixStack.Entry entry, VertexConsumer vc, int light, int slot) {
         int variant = slot % 4;
         switch (variant) {
@@ -278,7 +272,7 @@ public class CharlieKirkRenderer extends GeoEntityRenderer<CharlieKirkEntity> {
         drawQuad(entry, vc, light,
                 minX, maxY, minZ, minX, maxY, maxZ, maxX, maxY, maxZ, maxX, maxY, minZ,
                 0.0F, 1.0F, 0.0F, topR, topG, topB);
-        // -Y
+        // Y
         drawQuad(entry, vc, light,
                 minX, minY, maxZ, minX, minY, minZ, maxX, minY, minZ, maxX, minY, maxZ,
                 0.0F, -1.0F, 0.0F, botR, botG, botB);
@@ -286,11 +280,11 @@ public class CharlieKirkRenderer extends GeoEntityRenderer<CharlieKirkEntity> {
         drawQuad(entry, vc, light,
                 minX, minY, maxZ, maxX, minY, maxZ, maxX, maxY, maxZ, minX, maxY, maxZ,
                 0.0F, 0.0F, 1.0F, r, g, b);
-        // -Z
+        // Z
         drawQuad(entry, vc, light,
                 maxX, minY, minZ, minX, minY, minZ, minX, maxY, minZ, maxX, maxY, minZ,
                 0.0F, 0.0F, -1.0F, botR, botG, botB);
-        // -X
+        // X
         drawQuad(entry, vc, light,
                 minX, minY, minZ, minX, minY, maxZ, minX, maxY, maxZ, minX, maxY, minZ,
                 -1.0F, 0.0F, 0.0F, sideR, sideG, sideB);

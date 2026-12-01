@@ -7,10 +7,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import pruebano1.modid.entity.AmloEntity;
 
-/**
- * Reproduce los audios de voz de AMLO ("¡Ay, mi cacahuate!" y "Ahí están las masacres")
- * sin atenuación por distancia para que se escuchen claros durante la cinemática y el combate.
- */
+/** Control de reproducción de audio. */
 public class AmloVoiceSoundInstance extends MovingSoundInstance {
 
     private final AmloEntity boss;

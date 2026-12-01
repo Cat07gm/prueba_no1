@@ -15,9 +15,7 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.object.Color;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/**
- * Renderizador GeckoLib de Donald Trump y su clon Anti.
- */
+/** Componente de renderizado en cliente. */
 public class DonaldTrumpRenderer extends GeoEntityRenderer<DonaldTrumpEntity> {
 
     private static final Identifier NORMAL_TEXTURE = Identifier.of(Prueba_no1.MOD_ID, "textures/entity/donald_trump.png");

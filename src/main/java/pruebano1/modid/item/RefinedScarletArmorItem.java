@@ -13,12 +13,7 @@ import pruebano1.modid.ModItem;
 
 import java.util.List;
 
-/**
- * Pieza de armadura de Escarlata Refinada.
- * Al llevar las 4 piezas equipadas activa el Bonus de Set Completo:
- * - Púas de Escarlata Refinada (devuelve daño de espinas al atacante).
- * - Inmunidad Ígnea (protección total contra fuego y lava).
- */
+/** Objeto personalizado del mod. */
 public class RefinedScarletArmorItem extends ArmorItem {
 
     public RefinedScarletArmorItem(ArmorMaterial material, EquipmentType type, Settings settings) {

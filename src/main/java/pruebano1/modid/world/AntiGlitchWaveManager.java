@@ -8,11 +8,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import pruebano1.modid.network.AntiGlitchWavePayload;
 
-/**
- * Detecta en el servidor cada transición a un día múltiplo de 10 (Día 10, 20, 30, ..., 100, 110, ...)
- * y sincroniza el disparo de la onda expansiva glitch de Anti-Lon Terry desde la ubicación del Spawn
- * hacia los jugadores que se encuentren en el Overworld.
- */
+/** Gestión de estado y lógica del sistema. */
 public final class AntiGlitchWaveManager {
 
     private static final long TICKS_PER_DAY = 24000L;

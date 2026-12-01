@@ -41,11 +41,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * NPC principal y primer aliado del jugador: "Pibble".
- * Flota en el aire tipo hada (sin partículas), manteniendo siempre su postura
- * orientada hacia el jugador mientras levita.
- */
+/** Entidad personalizada del mod. */
 public class PibbleEntity extends PathAwareEntity implements GeoEntity {
 
     public static final int MODE_LOBBY_WAIT = 0;
@@ -99,7 +95,7 @@ public class PibbleEntity extends PathAwareEntity implements GeoEntity {
 
     @Override
     protected void initGoals() {
-        // El vuelo/levitación y la mirada se controlan directamente en mobTick para mantener la postura exacta.
+        // Sección auxiliar
     }
 
     public int getMode() {
@@ -197,7 +193,7 @@ public class PibbleEntity extends PathAwareEntity implements GeoEntity {
                 : null;
 
         if (followed == null || !followed.isAlive() || followed.isSpectator()) {
-            // Si el jugador aún no está disponible, flota en su sitio mirando al jugador más cercano
+            // Sección auxiliar
             tickHoverMode(world);
             return;
         }

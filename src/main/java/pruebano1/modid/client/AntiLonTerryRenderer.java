@@ -21,12 +21,7 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.object.Color;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/**
- * Renderizador 3D de GeckoLib para Anti Lon Terry.
- * - Mantiene su skin limpia y su capa emisiva cian/blanca/morada en reposo.
- * - Ejecuta 5 tipos únicos de distorsión glitch animada de forma periódica sin mutar snapshots de huesos.
- * - En Fase 3 renderiza el emblema flotante "#1 Reynosa Tamaulipas" sobre su cabeza orientado hacia la cámara.
- */
+/** Componente de renderizado en cliente. */
 public class AntiLonTerryRenderer extends GeoEntityRenderer<AntiLonTerryEntity> {
 
     private static final Identifier CLEAN_TEXTURE = Identifier.of(
@@ -77,14 +72,27 @@ public class AntiLonTerryRenderer extends GeoEntityRenderer<AntiLonTerryEntity> 
         this.shadowRadius = 0.45F;
     }
 
+    private static boolean hasPhase3FormVisuals(AntiLonTerryEntity entity) {
+        if (entity.getPhase() < 3) {
+            return false;
+        }
+        if (entity.getCinematicScene() == AntiLonTerryEntity.SCENE_PHASE3_ASCENSION) {
+            return entity.getCinematicTick() >= 205;
+        }
+        return true;
+    }
+
     @Override
     public boolean shouldRender(AntiLonTerryEntity entity, Frustum frustum, double x, double y, double z) {
-        if (!entity.isClientPreview() && !entity.isDisintegrating() && (entity.isVanished() || entity.getPhase() >= 3)) {
+        if (!entity.isClientPreview()
+                && !entity.isDisintegrating()
+                && (entity.isVanished()
+                || (entity.getPhase() >= 3 && entity.getPhase3Side() >= 0 && !entity.isRenderingCenterPhase3Ascension()))) {
             this.shadowRadius = 0.0F;
             return false;
         }
-        if ((entity.isDisintegrating() || entity.getPhase() >= 2 || entity.isGlitching())
-                && frustum.isVisible(entity.getBoundingBox().expand(3.0D))) {
+        if ((entity.isDisintegrating() || entity.getPhase() >= 2 || entity.isGlitching() || entity.isInAnyCinematic())
+                && frustum.isVisible(entity.getBoundingBox().expand(6.0D))) {
             return true;
         }
         return super.shouldRender(entity, frustum, x, y, z);
@@ -92,8 +100,9 @@ public class AntiLonTerryRenderer extends GeoEntityRenderer<AntiLonTerryEntity> 
 
     @Override
     public Identifier getTextureLocation(AntiLonTerryEntity animatable) {
-        Identifier baseClean = animatable.getPhase() >= 3 ? PHASE3_CLEAN_TEXTURE : CLEAN_TEXTURE;
-        Identifier baseGlow = animatable.getPhase() >= 3 ? PHASE3_GLOW_TEXTURE : GLOW_TEXTURE;
+        boolean p3Visuals = hasPhase3FormVisuals(animatable);
+        Identifier baseClean = p3Visuals ? PHASE3_CLEAN_TEXTURE : CLEAN_TEXTURE;
+        Identifier baseGlow = p3Visuals ? PHASE3_GLOW_TEXTURE : GLOW_TEXTURE;
         return switch (this.currentPass) {
             case PASS_GLOW -> baseGlow;
             case PASS_OVERLAY -> GLITCH_OVERLAY_TEXTURE;
@@ -277,8 +286,8 @@ public class AntiLonTerryRenderer extends GeoEntityRenderer<AntiLonTerryEntity> 
                         glowColor
                 );
 
-                // Aura adicional permanente de sobrecarga en Fase 3 (sobre el modelo o vista previa 3D)
-                if (animatable.getPhase() >= 3 && !corruptedFrame) {
+                // Aura de sobrecarga para Fase 3
+                if (hasPhase3FormVisuals(animatable) && !corruptedFrame) {
                     this.currentPass = PASS_OVERLAY;
                     RenderLayer overlayLayer = RenderLayer.getEntityTranslucentEmissive(GLITCH_OVERLAY_TEXTURE);
                     int pulseA = 140 + Math.round(95.0F * Math.abs(MathHelper.sin((animatable.age + partialTick) * 0.14F)));
@@ -308,7 +317,10 @@ public class AntiLonTerryRenderer extends GeoEntityRenderer<AntiLonTerryEntity> 
             }
         }
 
-        if (animatable.isAlive() && animatable.getPhase() >= 3
+        boolean hideBadgeOnFinalAscend = animatable.getCinematicScene() == AntiLonTerryEntity.SCENE_FINAL_DEFEAT
+                && animatable.getCinematicTick() >= 265;
+        if (animatable.isAlive() && hasPhase3FormVisuals(animatable)
+                && !hideBadgeOnFinalAscend
                 && (!animatable.isDisintegrating() || animatable.getDisintegrationTicks() < 68)) {
             renderReynosaTitleBadge(poseStack, animatable, bufferSource, partialTick);
         }
@@ -727,7 +739,7 @@ public class AntiLonTerryRenderer extends GeoEntityRenderer<AntiLonTerryEntity> 
             drawBadgeQuad(vc, poseStack.peek().getPositionMatrix(), halfW, halfH, fullLight);
             poseStack.pop();
 
-            // Cara trasera legible al rotar 180 grados en la vista previa 3D (orientada hacia +Z local)
+            // Sección auxiliar
             poseStack.push();
             poseStack.scale(1.0F, -1.0F, -1.0F);
             drawBadgeQuad(vc, poseStack.peek().getPositionMatrix(), halfW, halfH, fullLight);

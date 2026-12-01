@@ -16,11 +16,7 @@ import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModBlockEntities;
 
-/**
- * Guarda lo que muestra la pantalla de la Draftea: el ítem de cada uno de los 3 rodillos
- * y el premio pendiente mientras gira. Se sincroniza con el cliente para que el renderer lo dibuje.
- * Solo la mitad superior (la de la pantalla) se usa para mostrar.
- */
+/** Entidad personalizada del mod. */
 public class DrafteaBlockEntity extends BlockEntity {
 
     public static final int REELS = 3;

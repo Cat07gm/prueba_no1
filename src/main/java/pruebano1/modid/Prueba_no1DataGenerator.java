@@ -13,7 +13,7 @@ public class Prueba_no1DataGenerator implements DataGeneratorEntrypoint {
 	public void onInitializeDataGenerator(FabricDataGenerator fabricDataGenerator) {
 		FabricDataGenerator.Pack pack = fabricDataGenerator.createPack();
 
-		// Registramos cada proveedor (Provider) para que genere los JSON automáticamente al correr runDatagen
+		// Sección auxiliar
 		pack.addProvider(ModBlockTagProvider::new);
 		pack.addProvider(ModItemTagProvider::new);
 		pack.addProvider(ModLootTableProvider::new);

@@ -263,6 +263,29 @@ public class ModStructures {
             () -> MaziStructureProcessor.CODEC
     );
 
+    public static final Feature<DefaultFeatureConfig> EXPLORE_TREES_FEATURE = Registry.register(
+            Registries.FEATURE,
+            Identifier.of(Prueba_no1.MOD_ID, "explore_trees_feature"),
+            new PalmAndFruitTreeFeature(DefaultFeatureConfig.CODEC)
+    );
+
+    public static final RegistryKey<PlacedFeature> EXPLORE_TREES_PLACED_KEY = RegistryKey.of(
+            RegistryKeys.PLACED_FEATURE,
+            Identifier.of(Prueba_no1.MOD_ID, "explore_trees_placed")
+    );
+
+    public static final StructurePieceType MODERN_ESTABLISHMENT_PIECE = Registry.register(
+            Registries.STRUCTURE_PIECE,
+            Identifier.of(Prueba_no1.MOD_ID, "modern_establishment_piece"),
+            ModernEstablishmentPiece::new
+    );
+
+    public static final StructureType<ModernEstablishmentStructure> MODERN_ESTABLISHMENT_TYPE = Registry.register(
+            Registries.STRUCTURE_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "modern_establishment"),
+            () -> ModernEstablishmentStructure.CODEC
+    );
+
     public static void registerModStructures() {
         Prueba_no1.LOGGER.info("Registrando Isla Penstein, Casino 'Draftea Tony Diaz', La Casa de José Torres, La Casa Blanca, El Palacio Nacional, La Cisterna y Zona Anti (Anti Lon Terry) para " + Prueba_no1.MOD_ID);
     }

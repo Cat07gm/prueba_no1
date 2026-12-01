@@ -22,10 +22,7 @@ import static pruebano1.modid.client.encyclopedia.EncyclopediaRegistry.buildEnti
 import static pruebano1.modid.client.encyclopedia.EncyclopediaRegistry.buildGearStats;
 import static pruebano1.modid.client.encyclopedia.EncyclopediaRegistry.patternGrid;
 
-/**
- * Catalogo de enciclopedia para los recursos, equipos, alimentos y personajes
- * de las etapas avanzadas hasta la antesala de Anti Lon Terry.
- */
+/** Módulo principal e implementación del sistema. */
 final class ProgressionEncyclopediaEntries {
 
     private ProgressionEncyclopediaEntries() {
@@ -596,7 +593,7 @@ final class ProgressionEncyclopediaEntries {
     }
 
     private static void registerTierGearSets(List<EncyclopediaEntry> list) {
-        // Etapa IV: Salario Imperial
+        // Sección auxiliar
         registerTierGearEntries(
                 list,
                 "salario_imperial",
@@ -634,7 +631,7 @@ final class ProgressionEncyclopediaEntries {
                 )
         );
 
-        // Etapa V: Anorita
+        // Sección auxiliar
         registerTierGearEntries(
                 list,
                 "anorita",
@@ -706,7 +703,7 @@ final class ProgressionEncyclopediaEntries {
                 .keywords("tridente anorita nucleo hidrostatico eco propulsion retorno")
                 .build());
 
-        // Etapa VI: Astralita Crómica
+        // Sección auxiliar
         registerTierGearEntries(
                 list,
                 "astralita_cromica",
@@ -1041,6 +1038,7 @@ final class ProgressionEncyclopediaEntries {
                 .type("Prisionero de La Casa Blanca")
                 .category(EncyclopediaCategory.ENTITIES)
                 .stage(DungeonStage.CASA_BLANCA)
+                .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModItem.CHAPITO_SPAWN_EGG)
                 .entityPreview(new EntityPreviewConfig(() -> ModEntities.CHAPITO, 48.0F, 12.0F, 1.0F, 20.0F, 5.0F, false))
@@ -1065,6 +1063,7 @@ final class ProgressionEncyclopediaEntries {
                 .type("Mercader prisionero de La Casa Blanca")
                 .category(EncyclopediaCategory.ENTITIES)
                 .stage(DungeonStage.CASA_BLANCA)
+                .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.EPIC)
                 .icon(ModItem.MADURO_SPAWN_EGG)
                 .entityPreview(new EntityPreviewConfig(() -> ModEntities.MADURO, 48.0F, 12.0F, 1.0F, -18.0F, 5.0F, false))
@@ -1090,6 +1089,7 @@ final class ProgressionEncyclopediaEntries {
                 .type("Prisionero de La Casa Blanca")
                 .category(EncyclopediaCategory.ENTITIES)
                 .stage(DungeonStage.CASA_BLANCA)
+                .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModItem.PI_DIDI_PRISIONERO_SPAWN_EGG)
                 .entityPreview(new EntityPreviewConfig(() -> ModEntities.PI_DIDI_PRISIONERO, 45.0F, 12.0F, 0.9F, 15.0F, 5.0F, false))

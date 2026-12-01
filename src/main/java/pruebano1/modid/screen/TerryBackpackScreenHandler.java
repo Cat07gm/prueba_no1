@@ -17,10 +17,7 @@ import pruebano1.modid.item.TerryBackpackTier;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * ScreenHandler compartido para todas las variantes de Mochila Terry (5, 9, 14 o 18 ranuras).
- * Bloquea el movimiento o intercambio del propio slot donde está la mochila abierta para evitar duplicaciones.
- */
+/** Contenedor e inventario de pantalla. */
 public class TerryBackpackScreenHandler extends ScreenHandler {
 
     private final PlayerInventory playerInventory;

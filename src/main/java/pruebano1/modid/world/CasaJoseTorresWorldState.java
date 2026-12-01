@@ -12,10 +12,7 @@ import pruebano1.modid.Prueba_no1;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Estado persistente por mundo para la ubicación única de "La Casa de José Torres"
- * y el seguimiento de actualización de chunks hacia la versión actual del diseño y terreno.
- */
+/** Gestión de estado y lógica del sistema. */
 public class CasaJoseTorresWorldState extends PersistentState {
 
     public static final int CURRENT_LAYOUT_VERSION = 6;

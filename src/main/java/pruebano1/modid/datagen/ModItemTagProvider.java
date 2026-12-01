@@ -9,10 +9,7 @@ import pruebano1.modid.ModToolMaterials;
 
 import java.util.concurrent.CompletableFuture;
 
-/**
- * Generador de Tags de Ítems (reparación en yunque, encantamientos de herramientas y armaduras).
- * Crea los archivos JSON en data/minecraft/tags/item/ y data/prueba_no1/tags/item/.
- */
+/** Módulo principal e implementación del sistema. */
 public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
 
     public ModItemTagProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> completableFuture) {
@@ -21,7 +18,7 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
 
     @Override
     protected void configure(RegistryWrapper.WrapperLookup wrapperLookup) {
-        // Tag personalizado para reparar herramientas y armaduras Scarlet, Jotwils y Escarlata Refinada en el yunque
+        // Sección auxiliar
         getOrCreateTagBuilder(ModToolMaterials.SCARLET_REPAIR)
                 .add(ModItem.SCARLET_INGOT);
         getOrCreateTagBuilder(ModToolMaterials.JOTWILS_SCARLET_REPAIR)
@@ -36,7 +33,6 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
         getOrCreateTagBuilder(ModToolMaterials.ASTRALITA_CROMICA_REPAIR)
                 .add(ModItem.ASTRALITA_CROMICA_INGOT);
 
-        // Tags de herramientas (necesarios en 1.21+ para que reciban sus encantamientos correspondientes)
         getOrCreateTagBuilder(ItemTags.SWORDS)
                 .add(ModItem.SCARLET_SWORD)
                 .add(ModItem.JOTWILS_SCARLET_SWORD)
@@ -73,7 +69,7 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
                 .add(ModItem.ANORITA_HOE)
                 .add(ModItem.ASTRALITA_CROMICA_HOE);
 
-        // Tags de armaduras (necesarios para encantamientos como Protección, Caída de Pluma, etc.)
+        // Sección auxiliar
         getOrCreateTagBuilder(ItemTags.HEAD_ARMOR)
                 .add(ModItem.SCARLET_HELMET)
                 .add(ModItem.JOTWILS_SCARLET_HELMET)

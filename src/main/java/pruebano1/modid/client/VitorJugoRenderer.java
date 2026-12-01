@@ -7,9 +7,7 @@ import pruebano1.modid.entity.VitorJugoEntity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/**
- * Renderizador 3D de GeckoLib para el secuaz Vitor Jugo (mitad del tamaño del jugador).
- */
+/** Componente de renderizado en cliente. */
 public class VitorJugoRenderer extends GeoEntityRenderer<VitorJugoEntity> {
 
     public VitorJugoRenderer(EntityRendererFactory.Context renderManager) {

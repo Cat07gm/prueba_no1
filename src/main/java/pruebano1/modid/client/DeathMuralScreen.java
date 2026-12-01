@@ -8,10 +8,7 @@ import pruebano1.modid.client.encyclopedia.EncyclopediaTheme;
 import pruebano1.modid.client.encyclopedia.EncyclopediaTheme.ButtonStyle;
 import pruebano1.modid.network.DeathMuralOpenPayload;
 
-/**
- * Pantalla completa del Mural de Muertes de la Torre ADN:
- * muestra el ranking de Los MoMos más papeados y el conteo de bajas por Jefe.
- */
+/** Interfaz gráfica y superposición en cliente. */
 public class DeathMuralScreen extends Screen {
 
     private final DeathMuralOpenPayload data;

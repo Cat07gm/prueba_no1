@@ -44,13 +44,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 
-/**
- * Integrantes hostiles de la 2.ª Dungeon "La Casa de José Torres" (dificultad intermedia entre Isla Penstein y La Casa Blanca):
- * - GUSGRI: podcaster a media distancia; dispara ondas acústicas que ralentizan.
- * - TIA_KARI: luchadora cuerpo a cuerpo de soporte; su regaño debilita al jugador e inspira a los aliados cercanos.
- * - CARLITA: escaramuzadora ágil; lanza mangos a media distancia y entra cuerpo a cuerpo si te acercas.
- * - GRUPO_FIRME: luchador pesado con sombrero y micrófono; ejecuta gritos de concierto en área.
- */
+/** Entidad personalizada del mod. */
 public class CasaJoseTorresMobEntity extends HostileEntity implements GeoEntity {
 
     public enum Member {
@@ -93,7 +87,7 @@ public class CasaJoseTorresMobEntity extends HostileEntity implements GeoEntity 
     private int abilityCooldown;
     private int windupTicks = -1;
 
-    // Estado de onda acústica viajera para Gusgri (1.25 bloques/tick hasta 17 bloques)
+    // Definición de bloques
     private Vec3d wavePos = null;
     private Vec3d waveDir = null;
     private int waveTicksRemaining = 0;
@@ -277,7 +271,7 @@ public class CasaJoseTorresMobEntity extends HostileEntity implements GeoEntity 
         }
         this.wavePos = origin;
         this.waveDir = aim.normalize();
-        this.waveTicksRemaining = 14; // 14 * 1.25 = 17.5 bloques máximo
+        this.waveTicksRemaining = 14;
 
         world.playSound(
                 null, origin.x, origin.y, origin.z,
@@ -355,7 +349,7 @@ public class CasaJoseTorresMobEntity extends HostileEntity implements GeoEntity 
 
     private void tickTiaKari(ServerWorld world, double distSq) {
         if (this.abilityCooldown <= 0 && distSq <= 7.5D * 7.5D) {
-            this.abilityCooldown = 180; // 9.0 segundos
+            this.abilityCooldown = 180;
             this.triggerAnim("controller", "special");
             world.playSound(
                     null, this.getX(), this.getY(), this.getZ(),
@@ -398,7 +392,7 @@ public class CasaJoseTorresMobEntity extends HostileEntity implements GeoEntity 
             if (this.windupTicks >= 8) {
                 throwMango(world, target);
                 this.windupTicks = -1;
-                this.abilityCooldown = 70; // 3.5 segundos
+                this.abilityCooldown = 70;
             }
             return;
         }
@@ -431,7 +425,7 @@ public class CasaJoseTorresMobEntity extends HostileEntity implements GeoEntity 
 
     private void tickGrupoFirme(ServerWorld world, double distSq) {
         if (this.abilityCooldown <= 0 && distSq <= 6.0D * 6.0D) {
-            this.abilityCooldown = 200; // 10.0 segundos
+            this.abilityCooldown = 200;
             this.triggerAnim("controller", "special");
 
             world.playSound(

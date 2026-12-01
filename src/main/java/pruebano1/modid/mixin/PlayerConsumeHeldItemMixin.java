@@ -15,10 +15,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.client.PlayerPoseAnimator;
 
-/**
- * Orienta el alimento o bebida en tercera persona justo antes de renderizarse en mano
- * para que acompañe la animación de comer o el vertido gradual al beber.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(HeldItemFeatureRenderer.class)
 public abstract class PlayerConsumeHeldItemMixin<S extends ArmedEntityRenderState, M extends EntityModel<S> & ModelWithArms> {
 

@@ -35,11 +35,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Entidad de bloque para la Ruleta de Todo o Nada del Casino:
- * - Modo 0 (Doble o Nada): apuesta fichas, escarlata o diamantes al 50/50 con rachas acumulables.
- * - Modo 1 (Bote PvP): varios MoMos aportan la misma cuota y un giro reparte todo el bote al ganador.
- */
+/** Entidad personalizada del mod. */
 public class RuletaTodoONadaBlockEntity extends BlockEntity {
 
     public static final int MODE_SOLO = 0;
@@ -51,7 +47,7 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
     }
 
     private int mode = MODE_SOLO;
-    private int currencyIndex = 0; // 0: Tony Coin, 1: Scarlet Ingot, 2: Diamond
+    private int currencyIndex = 0;
     private int betAmount = 2;
 
     private boolean soloActive = false;
@@ -155,7 +151,7 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
 
         if (this.soloActive) {
             this.soloIdleTicks++;
-            if (this.soloIdleTicks >= 1800) { // 90s de inactividad: devolver/cobrar automáticamente para liberar la mesa
+            if (this.soloIdleTicks >= 1800) {
                 cashOutSoloToOwner(world, true);
                 syncBlockAndViewers(world);
             }

@@ -26,11 +26,7 @@ import pruebano1.modid.village.NetanyahuTradesHelper;
 
 import java.util.UUID;
 
-/**
- * Confiere nombres comunes israelíes emparejados por skin a los Israelitas,
- * cambia automáticamente a "Netanyahu" cuando toman el trabajo de Primer Ministro,
- * respeta etiquetas de nombre del jugador y rellena los intercambios de Netanyahu.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(VillagerEntity.class)
 public abstract class VillagerIsraelitaMixin {
 

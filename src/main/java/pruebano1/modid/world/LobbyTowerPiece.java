@@ -12,13 +12,7 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.StructureWorldAccess;
 
-/**
- * Torre del Lobby principal: fuste de piedra lisa escalonado (~60 bloques) envuelto por cintas
- * helicoidales carmesí y turquesa que se despegan en la cima, hueco interior con escalera de roble
- * en espiral, cascada y vegetación, y azotea ajardinada con el punto de aparición del mundo.
- *
- * Coordenadas relativas: (0, 0, 0) es el centro de la torre a nivel del suelo de la plaza.
- */
+/** Generación y estructura del mundo. */
 public final class LobbyTowerPiece {
 
     /** Radio de la plaza circular; aquí termina la construcción y la zona protegida. */
@@ -127,9 +121,7 @@ public final class LobbyTowerPiece {
         return state.isAir() || state.isLiquid() || state.isReplaceable();
     }
 
-    // =========================================================================
-    // 1. TERRENO: plaza nivelada, relleno bajo ella y talud de transición
-    // =========================================================================
+    // TERRENO: plaza nivelada, relleno bajo ella y talud de transición
 
     private static void prepareSite(Ctx c) {
         StructureWorldAccess world = c.world();
@@ -174,7 +166,7 @@ public final class LobbyTowerPiece {
                 // Terreno más alto: talud con pasto en vez de pared vertical
                 DrafteaCasinoPiece.gradeTerrainAroundPlaza(world, pos, wx, wz, by + d * 2 - 1);
 
-                // Terreno más bajo: falda de tierra que desciende un bloque por bloque de distancia
+                // Definición de bloques
                 if (d <= 8) {
                     int target = by - d;
                     for (int y = target; y >= Math.max(bottom, target - 24); y--) {
@@ -200,9 +192,7 @@ public final class LobbyTowerPiece {
         return BRICKS;
     }
 
-    // =========================================================================
-    // 2. PLAZA: camino de acceso, faroles, arbustos y estanque para el salto desde la cima
-    // =========================================================================
+    // Sección auxiliar
 
     private static void buildPlaza(Ctx c) {
         // Camino desde la puerta sur
@@ -251,9 +241,7 @@ public final class LobbyTowerPiece {
         return OAK_LEAVES;
     }
 
-    // =========================================================================
-    // 3. FUSTE: muros de piedra lisa, hueco interior, estanque del fondo y cornisas
-    // =========================================================================
+    // Sección auxiliar
 
     private static void buildShell(Ctx c) {
         for (int y = -4; y <= ROOF_Y; y++) {
@@ -279,7 +267,6 @@ public final class LobbyTowerPiece {
             }
         }
 
-        // Losas sobre cada retranqueo para que el escalonado no quede en arista viva
         for (int y = 1; y < ROOF_Y; y++) {
             int below = halfWidth(y - 1);
             int here = halfWidth(y);
@@ -304,9 +291,7 @@ public final class LobbyTowerPiece {
         }
     }
 
-    // =========================================================================
-    // 4. INTERIOR: cascada y columnas de follaje iluminadas
-    // =========================================================================
+    // INTERIOR: cascada y columnas de follaje iluminadas
 
     private static void buildInterior(Ctx c) {
         // Cascada por el lado oeste del hueco, cayendo al estanque del fondo
@@ -315,7 +300,7 @@ public final class LobbyTowerPiece {
             c.fill(-3, 1, z, -3, ROOF_Y - 2, z, FALLING_WATER);
         }
 
-        // Follaje colgante en las esquinas del hueco, con luz escondida cada pocos bloques
+        // Definición de bloques
         for (int sx : new int[]{-3, 3}) {
             for (int sz : new int[]{-3, 3}) {
                 for (int y = 1; y < ROOF_Y; y++) {
@@ -332,10 +317,6 @@ public final class LobbyTowerPiece {
             }
         }
     }
-
-    // =========================================================================
-    // 5. PUERTA Y VENTANAS
-    // =========================================================================
 
     private static void buildOpenings(Ctx c) {
         // Puerta sur: pasillo a través de la base hasta el hueco interior
@@ -369,9 +350,7 @@ public final class LobbyTowerPiece {
         }
     }
 
-    // =========================================================================
-    // 6. AZOTEA: waystone central, jardín, pretil, pozo de caída y trampolín
-    // =========================================================================
+    // AZOTEA: waystone central, jardín, pretil, pozo de caída y trampolín
 
     private static void buildRoof(Ctx c) {
         int floor = ROOF_Y;
@@ -402,7 +381,7 @@ public final class LobbyTowerPiece {
             }
         }
 
-        // Pretil con hojas que se desbordan y linternas; abierto al este para el trampolín
+        // Sección auxiliar
         for (int x = -9; x <= 9; x++) {
             for (int z = -9; z <= 9; z++) {
                 if (Math.max(Math.abs(x), Math.abs(z)) != 9 || (x == 9 && Math.abs(z) <= 1)) {
@@ -469,14 +448,9 @@ public final class LobbyTowerPiece {
         c.fill(10, floor, -1, 15, floor, 1, plank);
     }
 
-    // =========================================================================
-    // 7. ESCALERA EN ESPIRAL (roble, 2 de ancho, medio bloque por paso)
-    // =========================================================================
+    // ESCALERA EN ESPIRAL (roble, 2 de ancho, medio bloque por paso)
 
-    /**
-     * Posición de una celda del anillo de escalera dentro de una vuelta (0..31).
-     * El 0 queda justo al este de la puerta y la espiral sube en sentido este → norte → oeste → sur.
-     */
+    /** Método auxiliar del módulo. */
     private static int stairIndex(int x, int z) {
         int ring = SHAFT - 1;
         int cx = Math.max(-ring, Math.min(ring, x));
@@ -510,9 +484,7 @@ public final class LobbyTowerPiece {
         }
     }
 
-    // =========================================================================
-    // 8. CINTAS HELICOIDALES carmesí y turquesa, con luces, que se despegan en la cima
-    // =========================================================================
+    // Sección auxiliar
 
     private static void buildRibbons(Ctx c) {
         ribbon(c, 0.30, 1, RED_RIBBON, RED_GLOW);
@@ -544,7 +516,6 @@ public final class LobbyTowerPiece {
                     x = -r;
                     z = -r + (p - 6 * r);
                 }
-                // Se dejan libres la puerta sur y la trayectoria del salto desde el trampolín
                 if ((y <= 4 && z > 0 && Math.abs(x) <= 2) || (tendril && x >= 9 && Math.abs(z) <= 4)) {
                     continue;
                 }

@@ -27,11 +27,7 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/**
- * NPC prisionero pacífico "El Chapito" encerrado en la celda Oeste de la Sala de Conferencias
- * de la Casa Blanca tras derrotar a Charlie Kirk. Sin ataques ni intercambios; sus misiones
- * secundarias se habilitarán más adelante.
- */
+/** Entidad personalizada del mod. */
 public class ChapitoEntity extends PathAwareEntity implements GeoEntity {
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
@@ -78,12 +74,9 @@ public class ChapitoEntity extends PathAwareEntity implements GeoEntity {
             return ActionResult.SUCCESS;
         }
         if (player instanceof ServerPlayerEntity serverPlayer && this.dialogueCooldownTicks <= 0) {
-            this.dialogueCooldownTicks = 40;
-            this.playSound(SoundEvents.ENTITY_VILLAGER_AMBIENT, 0.85F, 0.92F);
-            serverPlayer.sendMessage(
-                    Text.translatable("message.prueba_no1.chapito_prisoner_line").formatted(Formatting.GOLD),
-                    true
-            );
+            this.dialogueCooldownTicks = 20;
+            pruebano1.modid.world.DungeonProgressionState.recordNpcDiscoveredForPlayer(serverPlayer, "entity_chapito");
+            pruebano1.modid.world.StorySideQuestManager.handleChapitoInteract(serverPlayer, this);
         }
         return ActionResult.SUCCESS;
     }

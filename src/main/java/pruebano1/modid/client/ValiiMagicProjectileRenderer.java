@@ -15,9 +15,7 @@ import net.minecraft.util.math.RotationAxis;
 import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.entity.ValiiMagicProjectileEntity;
 
-/**
- * Renderizador 3D luminoso para el orbe mágico rosa de Valii Uwu.
- */
+/** Componente de renderizado en cliente. */
 public class ValiiMagicProjectileRenderer extends EntityRenderer<ValiiMagicProjectileEntity, ProjectileEntityRenderState> {
 
     private static final Identifier WHITE_TEXTURE = Identifier.of(

@@ -10,10 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Sincroniza al cliente los límites exactos de la Explanada Principal de la 6.ª Dungeon
- * (Anti Lon Terry en El End), si el campo de fuerza está activo y qué jugadores están atrapados dentro.
- */
+/** Paquete de datos para sincronización de red. */
 public record AntiArenaStatePayload(
         boolean present,
         int centerX,

@@ -10,15 +10,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.client.AmloCinematicController;
+import pruebano1.modid.client.AntiLonTerryCinematicController;
 import pruebano1.modid.client.CharlieKirkCinematicController;
 import pruebano1.modid.client.CisternaCinematicController;
 import pruebano1.modid.client.StoryDialogueCameraController;
 import pruebano1.modid.world.CasinoPrankManager;
 
-/**
- * Permite mover la cámara libremente por los planos cinematográficos de La Casa Blanca
- * durante la entrada de Charlie Kirk y aplica el tambaleo visual del Shot de Yakult.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(Camera.class)
 public abstract class CharlieCinematicCameraMixin {
 
@@ -46,6 +44,15 @@ public abstract class CharlieCinematicCameraMixin {
             float tickDelta,
             CallbackInfo ci
     ) {
+        if (AntiLonTerryCinematicController.isCameraOverrideActive()) {
+            this.thirdPerson = true;
+            CharlieKirkCinematicController.CameraPose pose = AntiLonTerryCinematicController.computeCameraPose(tickDelta);
+            if (pose != null) {
+                this.setPos(pose.x(), pose.y(), pose.z());
+                this.setRotation(pose.yaw(), pose.pitch());
+            }
+            return;
+        }
         if (CharlieKirkCinematicController.isCameraOverrideActive()) {
             this.thirdPerson = true;
             CharlieKirkCinematicController.CameraPose pose = CharlieKirkCinematicController.computeCameraPose(tickDelta);

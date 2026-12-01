@@ -87,7 +87,7 @@ public abstract class ScartyElytraRendererMixin<S extends BipedEntityRenderState
         );
         matrixStack.pop();
 
-        // Cancelamos el renderizado cuadrado por defecto porque ya dibujamos el modelo 3D de Scarty
+        // Sección auxiliar
         ci.cancel();
     }
 }

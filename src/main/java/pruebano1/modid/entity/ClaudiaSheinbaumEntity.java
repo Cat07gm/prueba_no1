@@ -66,19 +66,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Jefe Final de la 4.ª Dungeon (El Palacio Nacional): Claudia Sheinbaum.
- * - Se invoca dentro del Palacio Nacional usando la "INE" sobre la "Casilla Electoral".
- * - Pelea exclusivamente con 3 ataques especiales:
- *   1. "No voy a responder eso": señala al jugador más cercano y lo lanza con fuerza extrema hasta
- *      que se estrella contra una pared del recinto causando muchísimo daño.
- *   2. "Estamos hablando de Futbol": dispara una gran ráfaga de balones de fútbol y al final extiende
- *      los brazos mientras aparece detrás de ella una enorme "Carpeta de Investigación" por unos segundos,
- *      infligiendo mucho daño global y hasta 4 efectos negativos sin importar donde estén los jugadores.
- *   3. "Voy abrir una carpeta de investigacion": abre con sus manos una carpeta de investigación, levanta
- *      a todos los jugadores haciéndolos levitar para luego dejarlos caer e invocar 6 enemigos por jugador
- *      con efectos buff (mobs temporales listos para enchufar los mobs propios de esta dungeon).
- */
+/** Entidad personalizada del mod. */
 public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
 
     public static final String CLAUDIA_SUMMON_TAG = "claudia_investigacion_summon";
@@ -375,9 +363,7 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
         this.levitatedPlayerUuids.clear();
     }
 
-    // -------------------------------------------------------------------------
     // ATAQUE ESPECIAL 1: "No voy a responder eso"
-    // -------------------------------------------------------------------------
     private void startNoResponderAttack(ServerWorld world, LivingEntity fallbackTarget) {
         this.lastSpecialType = SPECIAL_NO_RESPONDER;
         PlayerEntity closest = BossScalingHelper.findClosestValidPlayer(world, this, 72.0D);
@@ -483,9 +469,7 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    // -------------------------------------------------------------------------
-    // ATAQUE ESPECIAL 2: "Estamos hablando de Futbol" -> "Carpeta de Investigación"
-    // -------------------------------------------------------------------------
+    // Lógica de combate y habilidades
     private void startFutbolCarpetaAttack(ServerWorld world) {
         this.lastSpecialType = SPECIAL_FUTBOL_CARPETA;
         this.dataTracker.set(ACTIVE_SPECIAL, SPECIAL_FUTBOL_CARPETA);
@@ -562,7 +546,7 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
             player.damage(world, world.getDamageSources().mobAttack(this), 22.0F * dmgMult);
             player.damage(world, world.getDamageSources().indirectMagic(this, this), 6.0F * dmgMult);
 
-            // Hasta 4 efectos negativos por poco tiempo (5.5 segundos) sin importar donde estén
+            // Actualización periódica
             player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 110, 1, false, true, true), this);
             player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 110, 0, false, true, true), this);
             player.addStatusEffect(new StatusEffectInstance(StatusEffects.MINING_FATIGUE, 110, 1, false, true, true), this);
@@ -573,9 +557,7 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    // -------------------------------------------------------------------------
     // ATAQUE ESPECIAL 3: "Voy abrir una carpeta de investigacion"
-    // -------------------------------------------------------------------------
     private void startAbrirCarpetaAttack(ServerWorld world) {
         this.lastSpecialType = SPECIAL_ABRIR_CARPETA;
         this.levitatedPlayerUuids.clear();
@@ -726,9 +708,7 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
         return approxY;
     }
 
-    // -------------------------------------------------------------------------
-    // INMUNIDADES, DROPS Y CICLO DE VIDA
-    // -------------------------------------------------------------------------
+    // Configuración de botín
     @Override
     public boolean canTarget(LivingEntity target) {
         if (this.isAntiClone() && AntiLonTerryDungeonManager.isAntiTeam(target)) {
@@ -787,6 +767,7 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
                         SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 1.6F, 1.0F);
 
                 int extra = this.scaledExtraPlayers;
+                this.dropStack(serverWorld, new ItemStack(ModItem.TECLATOTEM, 1));
                 this.dropStack(serverWorld, new ItemStack(ModItem.LONTOTEM, 1));
                 this.dropStack(serverWorld, new ItemStack(ModItem.SOCCER_BALL, 1));
                 this.dropStack(serverWorld, new ItemStack(ModItem.ANORITA_UPGRADE_SMITHING_TEMPLATE, 1 + extra));

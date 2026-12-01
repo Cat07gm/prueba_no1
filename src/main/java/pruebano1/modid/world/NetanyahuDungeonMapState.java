@@ -38,11 +38,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Cachea los MapIdComponent generados por Netanyahu para cada dungeon y persiste
- * el desbloqueo secuencial de mapas (empezando únicamente con Etapa I / Isla Penstein).
- * Cada carta usa un diseño cartográfico bloqueado libre de spoilers y sin coordenadas explícitas.
- */
+/** Gestión de estado y lógica del sistema. */
 public class NetanyahuDungeonMapState extends PersistentState {
 
     private static final String STATE_KEY = Prueba_no1.MOD_ID + "_netanyahu_dungeon_maps";
@@ -226,8 +222,6 @@ public class NetanyahuDungeonMapState extends PersistentState {
             case ANTI_LON_TERRY -> Formatting.LIGHT_PURPLE;
         };
     }
-
-    // ==================== 6 CARTAS SIN SPOILERS (128x128) ====================
 
     private static void drawStageArtwork(MapState state, int markPx, int markPz, DungeonStage stage) {
         switch (stage) {

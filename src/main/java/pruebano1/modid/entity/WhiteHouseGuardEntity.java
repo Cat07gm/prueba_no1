@@ -28,13 +28,7 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/**
- * Agente de Seguridad / Servicio Secreto de la 3.ª Dungeon "La Casa Blanca".
- * Tres variantes armadas con estilos de la hoja de armas:
- * - PISTOL: dispara una bala constante cada 4 segundos (80 ticks).
- * - ASSAULT_RIFLE: dispara una ráfaga de 4 balas (daño individual menor que la pistola).
- * - BAZOOKA: dispara un cohete explosivo cada 20 segundos (400 ticks) sin destruir bloques.
- */
+/** Entidad personalizada del mod. */
 public class WhiteHouseGuardEntity extends HostileEntity implements GeoEntity {
 
     public enum WeaponStyle {
@@ -43,11 +37,11 @@ public class WhiteHouseGuardEntity extends HostileEntity implements GeoEntity {
         BAZOOKA
     }
 
-    private static final int PISTOL_COOLDOWN_TICKS = 80;       // 4 segundos constantes
-    private static final int RIFLE_BURST_COOLDOWN_TICKS = 90;  // 4.5 segundos entre ráfagas
+    private static final int PISTOL_COOLDOWN_TICKS = 80;
+    private static final int RIFLE_BURST_COOLDOWN_TICKS = 90;
     private static final int RIFLE_BURST_SHOTS = 4;            // Ráfaga de 4 disparos
     private static final int RIFLE_BURST_INTERVAL_TICKS = 5;   // Cada 0.25s dentro de la ráfaga
-    private static final int BAZOOKA_COOLDOWN_TICKS = 400;    // 20 segundos constantes
+    private static final int BAZOOKA_COOLDOWN_TICKS = 400;
 
     private static final double RETREAT_DISTANCE_SQ = 6.5D * 6.5D;
     private static final double IDEAL_MIN_DIST_SQ = 10.0D * 10.0D;
@@ -68,7 +62,7 @@ public class WhiteHouseGuardEntity extends HostileEntity implements GeoEntity {
     public WhiteHouseGuardEntity(EntityType<? extends HostileEntity> entityType, World world, WeaponStyle weaponStyle) {
         super(entityType, world);
         this.weaponStyle = weaponStyle;
-        this.experiencePoints = 8; // Un poco más que mobs iniciales (5 XP)
+        this.experiencePoints = 8;
         this.attackCooldown = switch (weaponStyle) {
             case PISTOL -> 30 + this.random.nextInt(40);
             case ASSAULT_RIFLE -> 30 + this.random.nextInt(45);
@@ -94,10 +88,10 @@ public class WhiteHouseGuardEntity extends HostileEntity implements GeoEntity {
 
     public static DefaultAttributeContainer.Builder createGuardAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.MAX_HEALTH, 34.0D)          // 17 corazones (un poco más fuerte que los de Isla Penstein / Dungeon 2)
-                .add(EntityAttributes.ARMOR, 6.0D)                // Chaleco táctico del Servicio Secreto
+                .add(EntityAttributes.MAX_HEALTH, 34.0D)
+                .add(EntityAttributes.ARMOR, 6.0D)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.24D)      // Velocidad táctica equilibrada
-                .add(EntityAttributes.ATTACK_DAMAGE, 7.0D)        // Respaldo cuerpo a cuerpo si acorralado
+                .add(EntityAttributes.ATTACK_DAMAGE, 7.0D)
                 .add(EntityAttributes.FOLLOW_RANGE, 38.0D)
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, 0.25D);
     }

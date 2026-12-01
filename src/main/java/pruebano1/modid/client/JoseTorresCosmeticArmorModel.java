@@ -11,12 +11,7 @@ import net.minecraft.client.render.entity.model.ArmorEntityModel;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.state.BipedEntityRenderState;
 
-/**
- * Modelos 3D decorativos equipables de La Casa de José Torres (sin protección ni efectos extra):
- * - Sombrero norteño de Grupo Firme
- * - Audífonos de Podcast
- * - Playeras de México (corte ceñido al torso y brazos)
- */
+/** Componente de renderizado en cliente. */
 public class JoseTorresCosmeticArmorModel<S extends BipedEntityRenderState> extends ArmorEntityModel<S> {
 
     public JoseTorresCosmeticArmorModel(ModelPart root) {
@@ -44,7 +39,7 @@ public class JoseTorresCosmeticArmorModel<S extends BipedEntityRenderState> exte
         ModelPartData root = modelData.getRoot();
         ModelPartData head = root.getChild("head");
 
-        // Copa norteña [0..31, 32..44] y ala ancha [0..51, 45..58] sobre la cabeza sin tapar la cara
+        // Sección auxiliar
         head.addChild("hat_crown",
                 ModelPartBuilder.create()
                         .uv(0, 32).cuboid(-4.0F, -12.2F, -4.0F, 8.0F, 5.0F, 8.0F, new Dilation(0.25F)),
@@ -71,7 +66,6 @@ public class JoseTorresCosmeticArmorModel<S extends BipedEntityRenderState> exte
         ModelPartData root = modelData.getRoot();
         ModelPartData head = root.getChild("head");
 
-        // Diadema superior [0..23, 32..35], arcos laterales [0..5, 38..43] y orejeras acolchadas [0..11, 46..53]
         head.addChild("headband_top",
                 ModelPartBuilder.create()
                         .uv(0, 32).cuboid(-5.0F, -9.3F, -1.0F, 10.0F, 2.0F, 2.0F, Dilation.NONE),
@@ -100,7 +94,7 @@ public class JoseTorresCosmeticArmorModel<S extends BipedEntityRenderState> exte
     public static TexturedModelData getJerseyShirtTexturedModelData(boolean baby) {
         ModelData modelData = ArmorEntityModel.getModelData(new Dilation(0.30F));
         ModelPartData root = modelData.getRoot();
-        // Manga izquierda independiente [0, 32] para distinguir colores tricolores izquierdo y derecho
+        // Sección auxiliar
         root.addChild("left_arm",
                 ModelPartBuilder.create()
                         .uv(0, 32).cuboid(-1.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, new Dilation(0.30F)),
@@ -114,7 +108,7 @@ public class JoseTorresCosmeticArmorModel<S extends BipedEntityRenderState> exte
         ModelPartData root = modelData.getRoot();
         ModelPartData head = root.getChild("head");
 
-        // Capa base interior de la máscara (fiel al Head Base 8x8 de la skin de Lon Terry) y capa 3D exterior + listón negro (Hat Layer)
+        // Renderizado e interfaz
         head.addChild("mask_base",
                 ModelPartBuilder.create()
                         .uv(0, 32).cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new Dilation(0.12F)),

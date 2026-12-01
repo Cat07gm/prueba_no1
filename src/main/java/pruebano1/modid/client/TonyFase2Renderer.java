@@ -8,9 +8,7 @@ import pruebano1.modid.entity.TonyFase2Entity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/**
- * Renderizador 3D GeckoLib para TonyFase2 (Clientes del casino con sudadera blanca).
- */
+/** Componente de renderizado en cliente. */
 public class TonyFase2Renderer extends GeoEntityRenderer<TonyFase2Entity> {
 
     private static final double MAX_RENDER_DIST_SQ = 38.0D * 38.0D;

@@ -6,10 +6,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Enfoca suavemente la cámara de los jugadores hacia el NPC que está hablando durante
- * secuencias de diálogo encadenadas entre distintos personajes en la misma zona.
- */
+/** Módulo principal e implementación del sistema. */
 public final class StoryDialogueCameraController {
 
     private static boolean active = false;

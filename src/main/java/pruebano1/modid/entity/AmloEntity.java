@@ -70,18 +70,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Mini-Jefe de la 4.ª Dungeon (El Palacio Nacional — Explanada del Zócalo): AMLO.
- * - Se invoca colocando la "Cabecita de algodón" sobre la Estatua de AMLO en el Zócalo.
- * - Pelea exclusivamente con 4 ataques especiales:
- *   1. "Ahí están las masacres": señala a un jugador aleatorio, fija un círculo en el suelo donde estaba
- *      y hace caer ráfagas de misiles del cielo dejando una pequeña grieta temporal en el piso.
- *   2. "Abrazos no balazos": extiende los brazos, atrae a los jugadores frente a él (hasta 50 bloques),
- *      los golpea cada 0.3 s durante 5 s y los suelta con el efecto "Je je".
- *   3. "Becas benito juarez": lanza tarjetas del Banco del Bienestar en ráfagas dirigidas y en todas direcciones.
- *   4. "Despensa del DIF": forma una enorme caja del DIF en el aire y lanza dos seguidas causando gran explosión.
- * - Al morir entrega la "INE" necesaria para invocar a Claudia Sheinbaum en la Casilla Electoral.
- */
+/** Entidad personalizada del mod. */
 public class AmloEntity extends HostileEntity implements GeoEntity {
 
     public static final int SPECIAL_NONE = 0;
@@ -91,7 +80,7 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
     public static final int SPECIAL_DESPENSA_DIF = 4;
 
     public static final int SPAWN_CINEMATIC_DURATION_TICKS = 140; // 7.0 s
-    public static final int INTRO_SEQUENCE_TOTAL_TICKS = 185;     // 9.25 s (incluye huida rápida de la limusina)
+    public static final int INTRO_SEQUENCE_TOTAL_TICKS = 185;
     public static final int LIMO_ARRIVE_START_TICK = 26;
     public static final int LIMO_PARK_TICK = 64;
     public static final int LIMO_DOOR_OPEN_TICK = 68;
@@ -108,10 +97,10 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
     private static final int MASACRES_CIRCLE_LOCK_TICKS = 24;
     private static final int MASACRES_DURATION_TICKS = 76;
     private static final double MASACRES_RADIUS = 4.5D;
-    private static final int FISSURE_RESTORE_TICKS = 160; // 8.0 s antes de restaurar la grieta
+    private static final int FISSURE_RESTORE_TICKS = 160;
 
     private static final int ABRAZOS_OPEN_TICKS = 20;
-    private static final int ABRAZOS_END_HUG_TICK = 120; // 100 ticks de abrazo = 5.0 s
+    private static final int ABRAZOS_END_HUG_TICK = 120;
     private static final int ABRAZOS_DURATION_TICKS = 132;
     private static final double ABRAZOS_PULL_RANGE = 50.0D;
 
@@ -652,9 +641,7 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
         this.becasTargetUuid = null;
     }
 
-    // -------------------------------------------------------------------------
     // ATAQUE ESPECIAL 1: "Ahí están las masacres"
-    // -------------------------------------------------------------------------
     private void startMasacresAttack(ServerWorld world, LivingEntity fallbackTarget) {
         this.lastSpecialType = SPECIAL_MASACRES;
         List<ServerPlayerEntity> candidates = collectFightPlayers(world, 52.0D);
@@ -852,9 +839,7 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
         this.fissureRestoreTicks = 0;
     }
 
-    // -------------------------------------------------------------------------
     // ATAQUE ESPECIAL 2: "Abrazos no balazos"
-    // -------------------------------------------------------------------------
     private void startAbrazosAttack(ServerWorld world, LivingEntity primaryTarget) {
         this.lastSpecialType = SPECIAL_ABRAZOS;
         this.huggedPlayerUuids.clear();
@@ -925,7 +910,7 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
                             MathHelper.clamp(pull.z, -1.65D, 1.65D)
                     );
                 } else {
-                    // Mantener juntos frente a AMLO durante 5 segundos de hits rápidos
+                    // Sección auxiliar
                     if (dist > 2.2D) {
                         Vec3d pull = diff.multiply(0.32D);
                         player.setVelocity(
@@ -956,7 +941,6 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
                         SoundEvents.ENTITY_PLAYER_ATTACK_STRONG, SoundCategory.HOSTILE, 0.9F, 1.15F);
             }
         } else if (ticks == ABRAZOS_END_HUG_TICK + 1) {
-            // Soltarlos con el nuevo efecto "Je je"
             for (UUID uuid : this.huggedPlayerUuids) {
                 PlayerEntity raw = world.getPlayerByUuid(uuid);
                 if (!(raw instanceof ServerPlayerEntity player) || !BossScalingHelper.isValidCombatPlayer(player)) {
@@ -980,9 +964,7 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    // -------------------------------------------------------------------------
     // ATAQUE ESPECIAL 3: "Becas benito juarez"
-    // -------------------------------------------------------------------------
     private void startBecasAttack(ServerWorld world, LivingEntity fallbackTarget) {
         this.lastSpecialType = SPECIAL_BECAS;
         List<ServerPlayerEntity> candidates = collectFightPlayers(world, 56.0D);
@@ -1073,9 +1055,7 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
                 SoundEvents.ENTITY_EVOKER_CAST_SPELL, SoundCategory.HOSTILE, 1.4F, 1.15F);
     }
 
-    // -------------------------------------------------------------------------
     // ATAQUE ESPECIAL 4: "Despensa del DIF"
-    // -------------------------------------------------------------------------
     private void startDespensaAttack(ServerWorld world, LivingEntity target) {
         this.lastSpecialType = SPECIAL_DESPENSA_DIF;
         this.dataTracker.set(ACTIVE_SPECIAL, SPECIAL_DESPENSA_DIF);
@@ -1147,9 +1127,7 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
         return approxY;
     }
 
-    // -------------------------------------------------------------------------
-    // INMUNIDADES, DROPS Y CICLO DE VIDA
-    // -------------------------------------------------------------------------
+    // Configuración de botín
     @Override
     public boolean canTarget(LivingEntity target) {
         if (target instanceof AmloEntity
@@ -1202,6 +1180,9 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
 
             int extra = this.scaledExtraPlayers;
             this.dropStack(serverWorld, new ItemStack(ModItem.INE, 1));
+            if (this.random.nextFloat() < 0.60F) {
+                this.dropStack(serverWorld, new ItemStack(ModItem.TECLATOTEM, 1));
+            }
             this.dropStack(serverWorld, new ItemStack(ModItem.BIENESTAR_CARD, 16 + this.random.nextInt(9) + 6 * extra));
             this.dropStack(serverWorld, new ItemStack(ModItem.CHOCOLATE_DEL_BIENESTAR, 4 + this.random.nextInt(4) + 2 * extra));
             this.dropStack(serverWorld, new ItemStack(ModItem.REFINED_SCARLET_INGOT, 4 + this.random.nextInt(3) + 2 * extra));

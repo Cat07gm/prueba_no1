@@ -7,11 +7,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import pruebano1.modid.entity.JoseTorresEntity;
 
-/**
- * Reproduce los audios de voz de los ataques especiales de José Torres / Jhoseph towers
- * ("Zombies" y "Dialecto") sin atenuación por distancia para que se escuchen siempre fuertes
- * y claros por encima de la música del boss.
- */
+/** Control de reproducción de audio. */
 public class JoseTorresVoiceSoundInstance extends MovingSoundInstance {
 
     private final JoseTorresEntity boss;

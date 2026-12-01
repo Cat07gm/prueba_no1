@@ -1,0 +1,22 @@
+{
+  "structures": [
+    {
+      "structure": "prueba_no1:oxxo_store",
+      "weight": 1
+    },
+    {
+      "structure": "prueba_no1:taqueria_urbana",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 24,
+    "separation": 10,
+    "salt": 749182635,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 4
+    }
+  }
+}

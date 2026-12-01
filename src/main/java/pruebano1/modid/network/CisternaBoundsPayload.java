@@ -6,10 +6,7 @@ import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 import pruebano1.modid.Prueba_no1;
 
-/**
- * Sincroniza con el cliente la ubicación de la dungeon única "La Cisterna",
- * su nivel de agua subterráneo y si la Fase 2 de Dama del Abismo activó la oscuridad abisal.
- */
+/** Paquete de datos para sincronización de red. */
 public record CisternaBoundsPayload(
         boolean hasBounds,
         int centerX,

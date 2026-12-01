@@ -17,12 +17,7 @@ import pruebano1.modid.world.DownedStateManager;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Utilidad compartida para los niños de Isla Penstein invocados por el ataque telequinético de Charlie Kirk.
- * - Solo pueden atacar o dañar a jugadores con "Efecto Epstein" dentro de la dungeon.
- * - Si el efecto termina (30 s), se cura con leche, el jugador muere o Charlie Kirk es derrotado,
- *   los niños desaparecen automáticamente en humo.
- */
+/** Gestión de estado y lógica del sistema. */
 public final class CharlieEpsteinSummonHelper {
 
     public static final String EPSTEIN_SUMMON_TAG = "charlie_epstein_kid";
@@ -81,10 +76,7 @@ public final class CharlieEpsteinSummonHelper {
         return null;
     }
 
-    /**
-     * Ejecuta la validación por tick de un niño invocado por Charlie Kirk.
-     * @return {@code true} si el niño fue descartado y el mob no debe seguir ejecutando su IA en este tick.
-     */
+    /** Ejecuta la actualización periódica. */
     public static boolean tickEpsteinSummon(MobEntity kid, ServerWorld world) {
         if (!isEpsteinSummon(kid)) {
             return false;
@@ -115,7 +107,7 @@ public final class CharlieEpsteinSummonHelper {
             }
         }
 
-        // Si su víctima asignada perdió el efecto (expiró o tomó leche), salió o murió -> desaparecer
+        // Sección auxiliar
         if (victim == null) {
             despawnWithSmoke(world, kid);
             return true;

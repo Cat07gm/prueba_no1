@@ -26,13 +26,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Cuarta Gran Dungeon del mod: "El Palacio Nacional de México" (480x480 bloques incluyendo Plaza de la Constitución / Zócalo).
- * - ÚNICA en el mundo (solo se genera 1 ejemplar en todo el Overworld).
- * - Extremadamente difícil de encontrar (>= 5,500 bloques del origen y >= 3,200 bloques de Casa de José Torres y La Casa Blanca).
- * - Aparece en biomas terrestres templados/cálidos de bajo relieve, con talud suave sin cortes bruscos ni terreno flotante.
- * - Protegida contra rotura por explosiones y libre de aparición de mobs normales de Minecraft.
- */
+/** Generación y estructura del mundo. */
 public class PalacioNacionalStructure extends Structure {
 
     public static final MapCodec<PalacioNacionalStructure> CODEC = createCodec(PalacioNacionalStructure::new);
@@ -187,7 +181,7 @@ public class PalacioNacionalStructure extends Structure {
             int seaLevel = chunkGenerator.getSeaLevel();
             SiteEval chosenEval = null;
 
-            // 1. Búsqueda principal extremadamente lejana (>= 5,500 bloques del spawn y >= 3,200 de las otras dungeons)
+            // Control de aparición y oleadas
             for (int ring = 1; ring <= 5; ring++) {
                 SiteEval bestInRing = null;
                 for (int rx = -ring; rx <= ring; rx++) {
@@ -220,7 +214,7 @@ public class PalacioNacionalStructure extends Structure {
                 }
             }
 
-            // 2. Respaldo determinista en anillos 1..7 con filtro terrestre relajado
+            // Respaldo determinista en anillos 1..7 con filtro terrestre relajado
             if (chosenEval == null) {
                 for (int ring = 1; ring <= 7; ring++) {
                     SiteEval bestInRing = null;
@@ -255,7 +249,7 @@ public class PalacioNacionalStructure extends Structure {
                 }
             }
 
-            // 3. Último respaldo determinista garantizado lejos del origen y de las demás dungeons
+            // Sección auxiliar
             if (chosenEval == null) {
                 int[][] fallbackCells = {{-720, -720}, {720, -720}, {-720, 720}, {720, 720}};
                 for (int[] cell : fallbackCells) {
@@ -404,10 +398,7 @@ public class PalacioNacionalStructure extends Structure {
         return validLandMatches >= 5;
     }
 
-    /**
-     * Comprueba en O(1) si un bloque está dentro de los terrenos de "El Palacio Nacional de México"
-     * (incluyendo el edificio completo, la Plaza de la Constitución / Zócalo y sus portales perimetrales).
-     */
+    /** Procesa el evento o acción solicitada. */
     public static boolean isPosInPalacioNacional(ServerWorldAccess worldAccess, BlockPos pos) {
         ServerWorld serverWorld = worldAccess.toServerWorld();
         if (serverWorld.getRegistryKey() != World.OVERWORLD) {

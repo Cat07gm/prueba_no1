@@ -60,11 +60,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * NPC hada miniatura "Valii Uwu".
- * Levita continuamente en el aire con alas de hada, parpadeo desincronizado,
- * expresión UwU periódica, giro juguetón de 360°, modo paseo por el área y defensa contra enemigos.
- */
+/** Entidad personalizada del mod. */
 public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
 
     public static final int MODE_STAY = 0;
@@ -161,7 +157,7 @@ public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
 
     @Override
     protected void initGoals() {
-        // El vuelo/levitación, paseo y combate aéreo se controlan directamente en mobTick.
+        // Sección auxiliar
     }
 
     public int getMode() {
@@ -377,7 +373,7 @@ public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
                     ? server.getPlayerManager().getPlayer(targetId)
                     : null;
             if (followed != null && (!followed.isAlive() || followed.isSpectator() || followed.getServerWorld() != world)) {
-                // Si el jugador cambió de dimensión, priorizar seguirlo / teletransportarse junto a él
+                // Sección auxiliar
                 this.setTarget(null);
                 this.targetUnreachableTicks = 0;
                 return null;
@@ -1006,13 +1002,17 @@ public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
             );
             boolean followingViewer = this.getMode() == MODE_FOLLOW
                     && serverPlayer.getUuid().equals(this.getFollowedUuid());
+            int allyLevel = pruebano1.modid.world.AllyProgressionManager.getAllyLevel(serverPlayer.getServer(), "valii_uwu");
+            long cooldownSec = pruebano1.modid.world.AllyProgressionManager.getRescueCooldownTicksRemaining(serverPlayer.getServer(), "valii_uwu") / 20L;
             ServerPlayNetworking.send(serverPlayer, new ValiiUwuOpenMenuPayload(
                     this.getId(),
                     this.getMode(),
                     followingViewer,
                     this.getFollowedName(),
                     this.getHealth(),
-                    this.getMaxHealth()
+                    this.getMaxHealth(),
+                    allyLevel,
+                    cooldownSec
             ));
         }
         return ActionResult.SUCCESS;
@@ -1091,6 +1091,9 @@ public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
             }
             case ValiiUwuActionPayload.ACTION_TALK -> {
                 StoryDialogueManager.tryHandleNpcDialogue(player, valii, "valii_uwu", "Valii Uwu");
+            }
+            case ValiiUwuActionPayload.ACTION_UPGRADE_LEVEL -> {
+                pruebano1.modid.world.AllyProgressionManager.tryUpgradeAllyByMenu(player, valii, "valii_uwu", "Valii Uwu");
             }
             default -> {
             }

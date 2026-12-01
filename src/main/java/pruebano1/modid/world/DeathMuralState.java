@@ -63,12 +63,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Estado persistente del Overworld que almacena el historial de muertes para el Mural de la Torre ADN:
- * - Total de muertes de cada jugador de Los MoMos, racha actual vivo y última causa.
- * - Conteo de bajas cobradas por cada Jefe, Subjefe y peligros del mundo.
- * - Actualización automática de la cabeza del #1 Papeado en el Podio del Lobby.
- */
+/** Gestión de estado y lógica del sistema. */
 public class DeathMuralState extends PersistentState {
 
     public static final String STATE_ID = "prueba_no1_death_mural";
@@ -444,10 +439,7 @@ public class DeathMuralState extends PersistentState {
         }
     }
 
-    /**
-     * Sincroniza la entidad del Mural en la azotea del Lobby y actualiza la cabeza del Podio
-     * con el perfil del jugador #1 en muertes.
-     */
+    /** Método auxiliar del módulo. */
     public static void refreshLobbyMuralAndPodium(ServerWorld overworld) {
         if (overworld == null || overworld.getRegistryKey() != World.OVERWORLD) {
             return;
@@ -493,7 +485,7 @@ public class DeathMuralState extends PersistentState {
         int deckY = muralPos.getY();
         int bz = muralPos.getZ();
 
-        // Limpiar el área (incluyendo diseño anterior v1 y el podio previo en bz + 2)
+        // Limpieza de entidades
         for (int dz = -2; dz <= 3; dz++) {
             for (int dy = 0; dy <= 3; dy++) {
                 overworld.setBlockState(new BlockPos(bx, deckY + dy, bz + dz), Blocks.AIR.getDefaultState());

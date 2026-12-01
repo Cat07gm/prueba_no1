@@ -18,9 +18,7 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.object.Color;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/**
- * Renderizador 3D de GeckoLib para Debani ("Dama del Abismo"), jefe final de La Cisterna.
- */
+/** Componente de renderizado en cliente. */
 public class DamaDelAbismoRenderer extends GeoEntityRenderer<DamaDelAbismoEntity> {
 
     private static final Identifier PHASE_1_TEXTURE = Identifier.of(
@@ -31,6 +29,7 @@ public class DamaDelAbismoRenderer extends GeoEntityRenderer<DamaDelAbismoEntity
             Prueba_no1.MOD_ID,
             "textures/entity/dama_del_abismo_phase2.png"
     );
+    private boolean renderingAntiOverlay = false;
 
     public DamaDelAbismoRenderer(EntityRendererFactory.Context renderManager) {
         super(renderManager, new DefaultedEntityGeoModel<>(Identifier.of(Prueba_no1.MOD_ID, "dama_del_abismo")));
@@ -43,7 +42,10 @@ public class DamaDelAbismoRenderer extends GeoEntityRenderer<DamaDelAbismoEntity
 
     @Override
     public Identifier getTextureLocation(DamaDelAbismoEntity animatable) {
-        return isGlowingPhase2(animatable) ? PHASE_2_TEXTURE : PHASE_1_TEXTURE;
+        if (this.renderingAntiOverlay) {
+            return AntiCloneGlitchRenderHelper.GLITCH_OVERLAY_TEXTURE;
+        }
+        return (isGlowingPhase2(animatable) || animatable.isAntiClone()) ? PHASE_2_TEXTURE : PHASE_1_TEXTURE;
     }
 
     @Override
@@ -74,6 +76,7 @@ public class DamaDelAbismoRenderer extends GeoEntityRenderer<DamaDelAbismoEntity
 
     @Override
     public Color getRenderColor(DamaDelAbismoEntity animatable, float partialTick, int packedLight) {
+        Color base;
         if (isGlowingPhase2(animatable)) {
             float time = animatable.age > 0
                     ? (animatable.age + partialTick)
@@ -81,9 +84,30 @@ public class DamaDelAbismoRenderer extends GeoEntityRenderer<DamaDelAbismoEntity
             float pulse = 0.82F + 0.18F * MathHelper.sin(time * 0.32F);
             int r = Math.round(135.0F * pulse);
             int g = Math.min(255, Math.round(215.0F + 35.0F * pulse));
-            return Color.ofRGBA(r, g, 255, 255);
+            base = Color.ofRGBA(r, g, 255, 255);
+        } else {
+            base = super.getRenderColor(animatable, partialTick, packedLight);
         }
-        return super.getRenderColor(animatable, partialTick, packedLight);
+        return animatable.isAntiClone() ? AntiCloneGlitchRenderHelper.applyAntiCloneTint(animatable, partialTick, base) : base;
+    }
+
+    @Override
+    public void preRender(
+            MatrixStack poseStack,
+            DamaDelAbismoEntity animatable,
+            BakedGeoModel model,
+            @Nullable VertexConsumerProvider bufferSource,
+            @Nullable VertexConsumer buffer,
+            boolean isReRender,
+            float partialTick,
+            int packedLight,
+            int packedOverlay,
+            int renderColor
+    ) {
+        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, renderColor);
+        if (animatable.isAntiClone()) {
+            AntiCloneGlitchRenderHelper.applyPreRenderJitter(poseStack, animatable, partialTick);
+        }
     }
 
     @Override
@@ -114,6 +138,26 @@ public class DamaDelAbismoRenderer extends GeoEntityRenderer<DamaDelAbismoEntity
                     OverlayTexture.DEFAULT_UV,
                     renderColor
             );
+        }
+
+        if (!this.renderingAntiOverlay && animatable.isAntiClone() && animatable.isAlive() && animatable.deathTime == 0) {
+            this.renderingAntiOverlay = true;
+            try {
+                this.reRender(
+                        model,
+                        poseStack,
+                        bufferSource,
+                        animatable,
+                        AntiCloneGlitchRenderHelper.OVERLAY_LAYER,
+                        bufferSource.getBuffer(AntiCloneGlitchRenderHelper.OVERLAY_LAYER),
+                        partialTick,
+                        LightmapTextureManager.MAX_LIGHT_COORDINATE,
+                        OverlayTexture.DEFAULT_UV,
+                        AntiCloneGlitchRenderHelper.computeOverlayColor(animatable, partialTick)
+                );
+            } finally {
+                this.renderingAntiOverlay = false;
+            }
         }
     }
 }

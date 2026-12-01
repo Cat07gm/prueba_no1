@@ -9,10 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.client.ArmorOverflowHudRenderer;
 
-/**
- * Superpone los contornos de rareza en los iconos de armadura del HUD cuando
- * el jugador supera el límite visible vanilla de 20 puntos (10 iconos).
- */
+/** Mixin de integración con el motor base. */
 @Mixin(InGameHud.class)
 public abstract class ArmorHudOverlayMixin {
 

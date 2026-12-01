@@ -17,11 +17,7 @@ import pruebano1.modid.world.StoryProgressionState.StoryStep;
 
 import java.util.List;
 
-/**
- * Interfaz de Objetivo Principal de Historia accesible con la tecla [J].
- * Muestra con qué NPC hablar o qué objetivo sigue, dónde ubicarlo, el estado de los
- * 6 Objetos Especiales TOP 1 de Reynosa Tamaulipas y los aliados desbloqueados.
- */
+/** Interfaz gráfica y superposición en cliente. */
 public class StoryObjectiveScreen extends Screen {
 
     private int winX, winY, winW, winH;
@@ -97,7 +93,9 @@ public class StoryObjectiveScreen extends Screen {
     }
 
     private void renderTopBar(DrawContext context, int mouseX, int mouseY) {
-        ItemStack icon = new ItemStack(ModItem.TITULO_TOP1_REYNOSA);
+        ItemStack icon = new ItemStack(
+                ClientStoryProgression.isTop1TitleObtained() ? ModItem.TITULO_TOP1_REYNOSA : ModItem.LUPA
+        );
         EncyclopediaTheme.drawScaledItem(context, icon, winX + 22, winY + 17.0F, 1.05F);
         context.drawTextWithShadow(
                 this.textRenderer,
@@ -140,31 +138,97 @@ public class StoryObjectiveScreen extends Screen {
         ItemStack displayIcon = new ItemStack(step == StoryStep.COMPLETED ? ModItem.TITULO_TOP1_REYNOSA : ModItem.LUPA);
         EncyclopediaTheme.drawScaledItem(context, displayIcon, px + 24, cardY + 27.0F, 1.75F);
         int tx = px + 46;
-        context.drawTextWithShadow(this.textRenderer, step.getShortTitle(), tx, cardY + 11, EncyclopediaTheme.GOLD_BRIGHT);
+        String liveTitle = step.getShortTitle();
+        if (step == StoryStep.INVESTIGATE_WORLD_LUPA) {
+            liveTitle += " (" + ClientStoryProgression.getLupaInvestigatedCount() + "/3)";
+        } else if (step == StoryStep.SEAL_GLITCH_BREACHES) {
+            liveTitle += " (" + ClientStoryProgression.getSealedGlitchBreaches() + "/3)";
+        }
+        context.drawTextWithShadow(this.textRenderer, liveTitle, tx, cardY + 11, EncyclopediaTheme.GOLD_BRIGHT);
         String subTarget = step.getTargetName().isEmpty()
                 ? "Todo completado"
                 : (step.expectsNpcDialogue() ? "Hablar con: " + step.getTargetName() : "Enfrentar: " + step.getTargetName());
         context.drawTextWithShadow(this.textRenderer, subTarget, tx, cardY + 25, EncyclopediaTheme.CREAM_PRIMARY);
 
         // Ubicación y detalle
-        int curY = cardY + 64;
+        boolean hasSideQuest = ClientStoryProgression.isChapitoQuestAccepted()
+                || ClientStoryProgression.isPiDidiQuestAccepted()
+                || ClientStoryProgression.isRoqueQuestAccepted();
+        int curY = cardY + (hasSideQuest ? 56 : 64);
         context.drawText(this.textRenderer, "Dónde ir:", px, curY, EncyclopediaTheme.INK_TITLE, false);
-        curY += 12;
-        curY = drawWrappedParchmentText(context, step.getLocationHint(), px, curY, pw, EncyclopediaTheme.INK_SCARLET);
         curY += 10;
+        curY = drawWrappedParchmentText(context, step.getLocationHint(), px, curY, pw, EncyclopediaTheme.INK_SCARLET);
+        curY += hasSideQuest ? 4 : 10;
 
         context.drawText(this.textRenderer, "Qué hay que hacer:", px, curY, EncyclopediaTheme.INK_TITLE, false);
-        curY += 12;
+        curY += 10;
         curY = drawWrappedParchmentText(context, step.getDetailDescription(), px, curY, pw, EncyclopediaTheme.INK_BODY);
-        curY += 12;
+        curY += hasSideQuest ? 5 : 12;
 
-        // Nota sobre orden secuencial y mapas de Netanyahu
-        context.fill(px, curY, px + pw, curY + 52, 0xFFE3CEA8);
-        context.drawBorder(px, curY, pw, 52, EncyclopediaTheme.PARCHMENT_BORDER);
-        String ruleNote = step.expectsNpcDialogue()
-                ? "Recuerda: todos Los MoMos conectados deben estar cerca del NPC para arrancar un diálogo nuevo de historia. Los mapas los vende Netanyahu en aldeas israelitas."
-                : "Tip: Netanyahu vende los mapas de dungeons en las aldeas israelitas. Enciende tu Lupa o revisa la Enciclopedia con [G] para ver recetas y drops.";
-        drawWrappedParchmentText(context, ruleNote, px + 6, curY + 6, pw - 12, EncyclopediaTheme.INK_MUTED);
+        if (!hasSideQuest) {
+            // Sección auxiliar
+            context.fill(px, curY, px + pw, curY + 52, 0xFFE3CEA8);
+            context.drawBorder(px, curY, pw, 52, EncyclopediaTheme.PARCHMENT_BORDER);
+            String ruleNote = step.expectsNpcDialogue()
+                    ? "Recuerda: todos Los MoMos conectados deben estar cerca del NPC para arrancar un diálogo nuevo de historia. Los mapas los vende Netanyahu en aldeas israelitas."
+                    : "Tip: Netanyahu vende los mapas de dungeons en las aldeas israelitas. Enciende tu Lupa o revisa la Enciclopedia con [G] para ver recetas y drops.";
+            drawWrappedParchmentText(context, ruleNote, px + 6, curY + 6, pw - 12, EncyclopediaTheme.INK_MUTED);
+        } else {
+            context.drawText(this.textRenderer, "Misiones Secundarias (Equipo):", px, curY, EncyclopediaTheme.INK_TITLE, false);
+            curY += 10;
+
+            if (ClientStoryProgression.isRoqueQuestAccepted()) {
+                boolean done = ClientStoryProgression.isRoqueQuestCompleted();
+                int kits = ClientStoryProgression.getRoqueKitsDelivered();
+                String statusTag = done ? "Lista" : (kits + "/2");
+                String line2 = done
+                        ? "+5% Velocidad y suministros para Los MoMos."
+                        : "Lleva 2 Kits de Tuneo a Roque (Taquerías/Draftea).";
+                curY = renderCompactSideQuestCard(context, px, curY, pw, "Roque: Tuneo de Moto", statusTag, line2, done);
+            }
+
+            if (ClientStoryProgression.isChapitoQuestAccepted()) {
+                boolean done = ClientStoryProgression.isChapitoQuestCompleted();
+                int delivered = ClientStoryProgression.getChapitoMercanciaDelivered();
+                String statusTag = done ? "Lista" : (delivered + "/16");
+                String line2 = done
+                        ? "16 bloques de Mercancía entregados a El Chapito."
+                        : "Entrega Mercancía a El Chapito (crafteo/bases mazis).";
+                curY = renderCompactSideQuestCard(context, px, curY, pw, "El Chapito: Mercancía", statusTag, line2, done);
+            }
+
+            if (ClientStoryProgression.isPiDidiQuestAccepted()) {
+                boolean done = ClientStoryProgression.isPiDidiQuestCompleted();
+                String statusTag = done ? "Lista" : "Activa";
+                String line2 = done
+                        ? "Disco devuelto (+3 corazones permanentes)."
+                        : "Baja a Hipler en raid y da el Disco (+3 corazones).";
+                renderCompactSideQuestCard(context, px, curY, pw, "Pi Didi: Disco de Platino", statusTag, line2, done);
+            }
+        }
+    }
+
+    private int renderCompactSideQuestCard(
+            DrawContext context,
+            int px,
+            int curY,
+            int pw,
+            String title,
+            String statusTag,
+            String detail,
+            boolean completed
+    ) {
+        int cardH = 26;
+        int fill = completed ? 0xFFD9E6C3 : 0xFFE3CEA8;
+        int titleColor = completed ? 0xFF1E5A1E : EncyclopediaTheme.INK_TITLE;
+        int tagColor = completed ? 0xFF1E5A1E : EncyclopediaTheme.INK_SCARLET;
+        context.fill(px, curY, px + pw, curY + cardH, fill);
+        context.drawBorder(px, curY, pw, cardH, EncyclopediaTheme.PARCHMENT_BORDER);
+        context.drawText(this.textRenderer, title, px + 6, curY + 3, titleColor, false);
+        int tagW = this.textRenderer.getWidth(statusTag);
+        context.drawText(this.textRenderer, statusTag, px + pw - tagW - 6, curY + 3, tagColor, false);
+        drawWrappedParchmentText(context, detail, px + 6, curY + 13, pw - 12, EncyclopediaTheme.INK_BODY);
+        return curY + cardH + 3;
     }
 
     private void renderRightTop1Page(DrawContext context, int mouseX, int mouseY) {
@@ -236,40 +300,61 @@ public class StoryObjectiveScreen extends Screen {
         );
         context.drawText(
                 this.textRenderer,
-                hasTitle ? "Equipable en cabeza - Escarlata + Hambre infinita" : "Se obtiene al vencer en Zona Anti",
+                hasTitle ? "Equipable en cabeza - Escarlata + Hambre infinita" : "Aún sin desbloquear",
                 tsx + 32,
                 titleBoxY + 23,
                 hasTitle ? EncyclopediaTheme.CREAM_PRIMARY : EncyclopediaTheme.CREAM_MUTED,
                 false
         );
 
-        // Aliados de la Torre del Lobby
+        // Sección auxiliar
         int allyY = titleBoxY + 52;
         context.drawText(this.textRenderer, "Aliados de Los MoMos", px, allyY, EncyclopediaTheme.INK_TITLE, false);
         context.fill(px, allyY + 11, px + pw, allyY + 12, EncyclopediaTheme.PARCHMENT_RULE);
         allyY += 16;
 
-        drawAllyStatusLine(context, px, allyY, "Pibble y Valii Uwu", "Activos (Torre del Lobby)", EncyclopediaTheme.EMERALD_DARK);
-        allyY += 12;
-        drawAllyStatusLine(context, px, allyY, "Roque", ClientStoryProgression.hasObject(Top1SpecialItemHelper.KEY_MOTO_DE_ROQUE) ? "Moto recuperada" : "Buscando su moto (Lobby)", EncyclopediaTheme.INK_BODY);
-        allyY += 12;
-        String zioxTxt = ClientStoryProgression.isZioxDead()
-                ? "Caído en Zona Anti"
-                : (ClientStoryProgression.isZioxRescued() ? "En la Torre del Lobby" : "Sin encontrar");
-        int zioxCol = ClientStoryProgression.isZioxDead() ? EncyclopediaTheme.INK_SCARLET : (ClientStoryProgression.isZioxRescued() ? EncyclopediaTheme.EMERALD_DARK : EncyclopediaTheme.INK_MUTED);
-        drawAllyStatusLine(context, px, allyY, "Ziox", zioxTxt, zioxCol);
-        allyY += 12;
-        drawAllyStatusLine(
-                context, px, allyY, "Charlie Kirk",
-                ClientStoryProgression.isCharlieUnlocked() ? "Aliado (Torre del Lobby)" : "Bloqueado",
-                ClientStoryProgression.isCharlieUnlocked() ? EncyclopediaTheme.EMERALD_DARK : EncyclopediaTheme.INK_MUTED
-        );
-        allyY += 12;
-        drawAllyStatusLine(
-                context, px, allyY, "AMLO",
-                ClientStoryProgression.isAmloUnlocked() ? "Aliado (Torre del Lobby)" : "Bloqueado",
-                ClientStoryProgression.isAmloUnlocked() ? EncyclopediaTheme.EMERALD_DARK : EncyclopediaTheme.INK_MUTED
-        );
+        StoryStep step = ClientStoryProgression.getCurrentStep();
+        boolean anyAllyShown = false;
+
+        if (step.ordinal() > StoryStep.TALK_PIBBLE_INTRO.ordinal()) {
+            drawAllyStatusLine(context, px, allyY, "Pibble", "En la Torre del Lobby", EncyclopediaTheme.EMERALD_DARK);
+            allyY += 12;
+            anyAllyShown = true;
+        }
+        if (step.ordinal() > StoryStep.TALK_VALII_INTRO.ordinal()) {
+            drawAllyStatusLine(context, px, allyY, "Valii Uwu", "Aliada (Torre del Lobby)", EncyclopediaTheme.EMERALD_DARK);
+            allyY += 12;
+            anyAllyShown = true;
+        }
+        if (step.ordinal() > StoryStep.TALK_ROQUE_INTRO.ordinal()) {
+            drawAllyStatusLine(
+                    context, px, allyY, "Roque",
+                    ClientStoryProgression.hasObject(Top1SpecialItemHelper.KEY_MOTO_DE_ROQUE) ? "Moto recuperada" : "Buscando su moto (Lobby)",
+                    EncyclopediaTheme.INK_BODY
+            );
+            allyY += 12;
+            anyAllyShown = true;
+        }
+        if (ClientStoryProgression.isZioxRescued() || ClientStoryProgression.isZioxDead()) {
+            String zioxTxt = ClientStoryProgression.isZioxDead() ? "Caído en Zona Anti" : "En la Torre del Lobby";
+            int zioxCol = ClientStoryProgression.isZioxDead() ? EncyclopediaTheme.INK_SCARLET : EncyclopediaTheme.EMERALD_DARK;
+            drawAllyStatusLine(context, px, allyY, "Ziox", zioxTxt, zioxCol);
+            allyY += 12;
+            anyAllyShown = true;
+        }
+        if (ClientStoryProgression.isCharlieUnlocked()) {
+            drawAllyStatusLine(context, px, allyY, "Charlie Kirk", "Aliado (Torre del Lobby)", EncyclopediaTheme.EMERALD_DARK);
+            allyY += 12;
+            anyAllyShown = true;
+        }
+        if (ClientStoryProgression.isAmloUnlocked()) {
+            drawAllyStatusLine(context, px, allyY, "AMLO", "Aliado (Torre del Lobby)", EncyclopediaTheme.EMERALD_DARK);
+            allyY += 12;
+            anyAllyShown = true;
+        }
+        if (!anyAllyShown) {
+            context.drawText(this.textRenderer, "Aún sin aliados registrados", px, allyY, EncyclopediaTheme.INK_MUTED, false);
+        }
     }
 
     private void drawAllyStatusLine(DrawContext context, int x, int y, String name, String status, int statusColor) {

@@ -10,10 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Servidor -> Cliente: sincroniza la lista de jugadores actualmente caídos en combate,
- * su tiempo restante de desangrado y el progreso de reanimación.
- */
+/** Paquete de datos para sincronización de red. */
 public record DownedPlayersSyncPayload(List<Entry> entries) implements CustomPayload {
 
     public record Entry(

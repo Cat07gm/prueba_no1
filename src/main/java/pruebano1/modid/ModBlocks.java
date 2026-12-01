@@ -4,7 +4,9 @@ import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.MapColor;
+import net.minecraft.block.PillarBlock;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
@@ -17,12 +19,18 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.util.shape.VoxelShapes;
+import pruebano1.modid.block.AltarEcosAntiBlock;
 import pruebano1.modid.block.AmloStatueBlock;
 import pruebano1.modid.block.AntiForceFieldBlock;
 import pruebano1.modid.block.AntiGlitchBlock;
+import pruebano1.modid.block.BalizaTerryBlock;
+import pruebano1.modid.block.BrechaGlitchBlock;
 import pruebano1.modid.block.BroteCoralinoAstralBlock;
 import pruebano1.modid.block.BulboCromicoBlock;
 import pruebano1.modid.block.CasinoBarStoolBlock;
+import pruebano1.modid.block.CoconutBlock;
+import pruebano1.modid.block.ExploreSaplingBlock;
+import pruebano1.modid.block.FruitLeavesBlock;
 import pruebano1.modid.block.TalloCoralinoAstralBlock;
 import pruebano1.modid.block.CasinoChairBlock;
 import pruebano1.modid.block.CasinoDecorBlock;
@@ -37,6 +45,7 @@ import pruebano1.modid.block.DjComponentBlock;
 import pruebano1.modid.block.DjControllerBlock;
 import pruebano1.modid.block.DrafteaBlock;
 import pruebano1.modid.block.JefriMailboxBlock;
+import pruebano1.modid.block.MarijuanaCropBlock;
 import pruebano1.modid.block.PodcastCassetteBlock;
 import pruebano1.modid.block.PodcastMicrophoneBlock;
 import pruebano1.modid.block.PrimeMinisterCartographyTableBlock;
@@ -49,24 +58,21 @@ import pruebano1.modid.item.CosmeticBlockItem;
 
 public class ModBlocks {
 
-    //Llaves para Scarlet ore Stone
+    // Definición de bloques
     public static final RegistryKey<Block> SCARLET_ORE_KEY = RegistryKey.of(RegistryKeys.BLOCK, Identifier.of(Prueba_no1.MOD_ID, "scarlet_ore"));
     public static final RegistryKey<Item> SCARLET_ORE_ITEM_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "scarlet_ore"));
 
-    //definir el bloque
     public static final Block SCARLET_ORE = new Block(AbstractBlock.Settings.create()
             .registryKey(SCARLET_ORE_KEY)
             .requiresTool()
             .strength(3.0f, 3.0f));
 
-    //Dar de alta un nuevo bloque
     private static Block registerBlock(RegistryKey<Block> blockKey, RegistryKey<Item> itemKey, Block block) {
         Registry.register(Registries.BLOCK, blockKey, block);
         Registry.register(Registries.ITEM, itemKey, new BlockItem(block, new Item.Settings().registryKey(itemKey)));
         return block;
     }
 
-    //Llaves para la deepslate scarlet ore
     public static final RegistryKey<Block> DEEPSLATE_SCARLET_ORE_KEY = RegistryKey.of(RegistryKeys.BLOCK, Identifier.of(Prueba_no1.MOD_ID, "deepslate_scarlet_ore"));
     public static final RegistryKey<Item> DEEPSLATE_SCARLET_ORE_ITEM_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "deepslate_scarlet_ore"));
 
@@ -75,7 +81,6 @@ public class ModBlocks {
             .requiresTool()
             .strength(4.5f, 3.0f));
 
-    //Llaves para el bloque de Scarlet Puro
     public static final RegistryKey<Block> SCARLET_BLOCK_KEY = RegistryKey.of(RegistryKeys.BLOCK, Identifier.of(Prueba_no1.MOD_ID, "scarlet_block"));
     public static final RegistryKey<Item> SCARLET_BLOCK_ITEM_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "scarlet_block"));
 
@@ -84,7 +89,7 @@ public class ModBlocks {
             .requiresTool()
             .strength(5.0f, 6.0f));
 
-    // Bloque de Escarlata Refinada (compacto 9 lingotes, ignífugo y ultra resistente)
+    // Definición de bloques
     public static final RegistryKey<Block> REFINED_SCARLET_BLOCK_KEY = blockKey("refined_scarlet_block");
     public static final RegistryKey<Item> REFINED_SCARLET_BLOCK_ITEM_KEY = itemKey("refined_scarlet_block");
     public static final Block REFINED_SCARLET_BLOCK = new Block(AbstractBlock.Settings.create()
@@ -94,7 +99,7 @@ public class ModBlocks {
             .strength(30.0f, 1200.0f)
             .sounds(BlockSoundGroup.NETHERITE));
 
-    // BUZÓN DE JEFRI PENSTEIN (Bloque indestructible de invocación en la Isla Penstein)
+    // Control de aparición y oleadas
     public static final RegistryKey<Block> JEFRI_MAILBOX_KEY = RegistryKey.of(
             RegistryKeys.BLOCK,
             Identifier.of(Prueba_no1.MOD_ID, "jefri_mailbox")
@@ -106,12 +111,11 @@ public class ModBlocks {
 
     public static final Block JEFRI_MAILBOX = new JefriMailboxBlock(AbstractBlock.Settings.create()
             .registryKey(JEFRI_MAILBOX_KEY)
-            .strength(-1.0f, 3600000.0f) // Indestructible como la Bedrock
+            .strength(-1.0f, 3600000.0f)
             .dropsNothing()
             .nonOpaque()
             .sounds(BlockSoundGroup.LANTERN));
 
-    // BUZÓN DE LA CASA BLANCA (Bloque indestructible de invocación de Charlie Kirk en la entrada de La Casa Blanca)
     public static final RegistryKey<Block> WHITE_HOUSE_MAILBOX_KEY = RegistryKey.of(
             RegistryKeys.BLOCK,
             Identifier.of(Prueba_no1.MOD_ID, "white_house_mailbox")
@@ -124,13 +128,13 @@ public class ModBlocks {
     public static final Block WHITE_HOUSE_MAILBOX = new WhiteHouseMailboxBlock(AbstractBlock.Settings.create()
             .registryKey(WHITE_HOUSE_MAILBOX_KEY)
             .mapColor(MapColor.BLUE)
-            .strength(-1.0f, 3600000.0f) // Indestructible como la Bedrock
+            .strength(-1.0f, 3600000.0f)
             .dropsNothing()
             .nonOpaque()
             .pistonBehavior(PistonBehavior.BLOCK)
             .sounds(BlockSoundGroup.LANTERN));
 
-    // CASSETE DE PODCAST (Bloque indestructible en supervivencia para invocar a José Torres con el Acordeon de José Torres)
+    // Control de aparición y oleadas
     public static final RegistryKey<Block> PODCAST_CASSETTE_KEY = RegistryKey.of(
             RegistryKeys.BLOCK,
             Identifier.of(Prueba_no1.MOD_ID, "podcast_cassette")
@@ -142,13 +146,13 @@ public class ModBlocks {
 
     public static final Block PODCAST_CASSETTE = new PodcastCassetteBlock(AbstractBlock.Settings.create()
             .registryKey(PODCAST_CASSETTE_KEY)
-            .strength(-1.0f, 3600000.0f) // Indestructible en supervivencia
+            .strength(-1.0f, 3600000.0f)
             .dropsNothing()
             .nonOpaque()
             .pistonBehavior(PistonBehavior.BLOCK)
             .sounds(BlockSoundGroup.METAL));
 
-    // DRAFTEA (Máquina tragamonedas de 2 bloques de alto que funciona con Tony Coins)
+    // Definición de bloques
     public static final RegistryKey<Block> DRAFTEA_KEY = RegistryKey.of(
             RegistryKeys.BLOCK,
             Identifier.of(Prueba_no1.MOD_ID, "draftea")
@@ -158,17 +162,17 @@ public class ModBlocks {
             Identifier.of(Prueba_no1.MOD_ID, "draftea")
     );
 
-    // Indestructible en supervivencia como la Bedrock (en creativo sí se rompe). Solo se obtiene en creativo o con /give.
+    // Reglas de protección
     public static final Block DRAFTEA = new DrafteaBlock(AbstractBlock.Settings.create()
             .registryKey(DRAFTEA_KEY)
             .strength(-1.0f, 3600000.0f)
             .dropsNothing()
             .nonOpaque()
-            .luminance(state -> 6) // La pantalla brilla un poco
+            .luminance(state -> 6)
             .pistonBehavior(PistonBehavior.BLOCK)
             .sounds(BlockSoundGroup.METAL));
 
-    // LUZ DE CASINO (Alterna entre morado, rojo, amarillo y verde con destello llamativo)
+    // Efectos de partículas
     public static final RegistryKey<Block> CASINO_LIGHT_KEY = RegistryKey.of(
             RegistryKeys.BLOCK,
             Identifier.of(Prueba_no1.MOD_ID, "casino_light")
@@ -185,7 +189,7 @@ public class ModBlocks {
             .luminance(state -> 15)
             .sounds(BlockSoundGroup.LANTERN));
 
-    // LUZ DRAFTEA (Iluminación fija en el tono morado característico de las máquinas Draftea)
+    // Sección auxiliar
     public static final RegistryKey<Block> DRAFTEA_LIGHT_KEY = RegistryKey.of(
             RegistryKeys.BLOCK,
             Identifier.of(Prueba_no1.MOD_ID, "draftea_light")
@@ -220,7 +224,6 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.DESTROY)
             .sounds(BlockSoundGroup.METAL));
 
-    // CONTROLADOR DJ 1: TORNAMESAS (Decorativo)
     public static final RegistryKey<Block> DJ_TURNTABLE_KEY = RegistryKey.of(
             RegistryKeys.BLOCK,
             Identifier.of(Prueba_no1.MOD_ID, "dj_turntable")
@@ -239,7 +242,7 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.BLOCK)
             .sounds(BlockSoundGroup.METAL));
 
-    // CONTROLADOR DJ 2: MEZCLADORA DE AUDIO (Decorativo)
+    // Gestión de audio
     public static final RegistryKey<Block> DJ_MIXER_KEY = RegistryKey.of(
             RegistryKeys.BLOCK,
             Identifier.of(Prueba_no1.MOD_ID, "dj_mixer")
@@ -258,7 +261,7 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.BLOCK)
             .sounds(BlockSoundGroup.METAL));
 
-    // CONTROLADOR DJ 3: CONSOLA PRINCIPAL (Con función interactiva próximamente)
+    // Sección auxiliar
     public static final RegistryKey<Block> DJ_CONTROLLER_KEY = RegistryKey.of(
             RegistryKeys.BLOCK,
             Identifier.of(Prueba_no1.MOD_ID, "dj_controller")
@@ -277,9 +280,7 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.BLOCK)
             .sounds(BlockSoundGroup.METAL));
 
-    // =====================================================================
-    // DECORACIÓN Y JUEGOS NUEVOS DEL CASINO DRAFTEA
-    // =====================================================================
+    // Definición de bloques
 
     private static RegistryKey<Block> blockKey(String name) {
         return RegistryKey.of(RegistryKeys.BLOCK, Identifier.of(Prueba_no1.MOD_ID, name));
@@ -289,17 +290,17 @@ public class ModBlocks {
         return RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, name));
     }
 
-    // MESA DRAFTEA DIAZ (mesa de apuestas de cartas 5x3: se apuestan lingotes y gemas). Solo creativo/comandos.
+    // Registro de comandos
     public static final RegistryKey<Block> MESA_DRAFTEA_DIAZ_KEY = blockKey("mesa_draftea_diaz");
     public static final Block MESA_DRAFTEA_DIAZ = new MesaDrafteaDiazBlock(AbstractBlock.Settings.create()
             .registryKey(MESA_DRAFTEA_DIAZ_KEY)
             .mapColor(MapColor.PURPLE)
-            .strength(2.5f, 1200.0f) // Muy resistente a explosiones para que no se parta en pedazos
+            .strength(2.5f, 1200.0f)
             .nonOpaque()
             .pistonBehavior(PistonBehavior.BLOCK)
             .sounds(BlockSoundGroup.WOOD));
 
-    // SOFÁ MODULAR (se une con los de al lado: puntas, piezas centrales y esquinas)
+    // Sección auxiliar
     public static final RegistryKey<Block> CASINO_SOFA_KEY = blockKey("casino_sofa");
     public static final Block CASINO_SOFA = new CasinoSofaBlock(AbstractBlock.Settings.create()
             .registryKey(CASINO_SOFA_KEY)
@@ -336,7 +337,6 @@ public class ModBlocks {
                     .pistonBehavior(PistonBehavior.DESTROY)
                     .sounds(BlockSoundGroup.METAL));
 
-    // SILLA DE BAR ALTA
     public static final RegistryKey<Block> CASINO_BAR_STOOL_KEY = blockKey("casino_bar_stool");
     public static final Block CASINO_BAR_STOOL = new CasinoBarStoolBlock(AbstractBlock.Settings.create()
             .registryKey(CASINO_BAR_STOOL_KEY)
@@ -346,7 +346,6 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.DESTROY)
             .sounds(BlockSoundGroup.METAL));
 
-    // PLANTAS EN MACETA MODERNA
     public static final RegistryKey<Block> CASINO_PALM_POT_KEY = blockKey("casino_palm_pot");
     public static final Block CASINO_PALM_POT = createPlant(CASINO_PALM_POT_KEY);
     public static final RegistryKey<Block> CASINO_MONSTERA_POT_KEY = blockKey("casino_monstera_pot");
@@ -362,7 +361,6 @@ public class ModBlocks {
                 .sounds(BlockSoundGroup.DECORATED_POT));
     }
 
-    // CUADROS / LETREROS NEÓN DE PARED
     public static final RegistryKey<Block> NEON_SIGN_CARDS_KEY = blockKey("neon_sign_cards");
     public static final Block NEON_SIGN_CARDS = createNeonSign(NEON_SIGN_CARDS_KEY);
     public static final RegistryKey<Block> NEON_SIGN_CHIP_KEY = blockKey("neon_sign_chip");
@@ -384,7 +382,7 @@ public class ModBlocks {
                 .sounds(BlockSoundGroup.GLASS));
     }
 
-    /** Todos los bloques nuevos de decoración del casino, en el orden en que salen en el inventario creativo. */
+    /** Método auxiliar del módulo. */
     public static final Block[] CASINO_DECOR = {
             CASINO_SOFA, CASINO_COFFEE_TABLE, CASINO_COCKTAIL_TABLE, CASINO_BAR_STOOL,
             CASINO_PALM_POT, CASINO_MONSTERA_POT,
@@ -403,7 +401,7 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.BLOCK)
             .sounds(BlockSoundGroup.WOOD));
 
-    // MURAL DE MUERTES (Tablón del historial de bajas de Los MoMos en la Torre ADN)
+    // Sección auxiliar
     public static final RegistryKey<Block> DEATH_MURAL_KEY = blockKey("death_mural");
     public static final Block DEATH_MURAL = new DeathMuralBlock(AbstractBlock.Settings.create()
             .registryKey(DEATH_MURAL_KEY)
@@ -415,7 +413,6 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.BLOCK)
             .sounds(BlockSoundGroup.WOOD));
 
-    // TAPA AZUL DE LA CISTERNA (Entrada subterránea revelada al vencer a La Niña Fubolita)
     public static final RegistryKey<Block> CISTERNA_HATCH_KEY = blockKey("cisterna_hatch");
     public static final Block CISTERNA_HATCH = new CisternaHatchBlock(AbstractBlock.Settings.create()
             .registryKey(CISTERNA_HATCH_KEY)
@@ -426,7 +423,6 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.BLOCK)
             .sounds(BlockSoundGroup.METAL));
 
-    // AVISOS DE ZONA CLAUSURADA EN EL BOSQUE DE LA CISTERNA (en troncos y en el suelo)
     public static final RegistryKey<Block> FOREST_WALL_NOTICE_KEY = blockKey("forest_wall_notice");
     public static final Block FOREST_WALL_NOTICE = new ForestNoticeBlock(AbstractBlock.Settings.create()
             .registryKey(FOREST_WALL_NOTICE_KEY)
@@ -449,7 +445,7 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.DESTROY)
             .sounds(BlockSoundGroup.WOOD), false);
 
-    // MICRÓFONO DE PODCAST (Decorativo de La Casa de José Torres, colocable en mesas/estudios)
+    // Sección auxiliar
     public static final RegistryKey<Block> PODCAST_MICROPHONE_KEY = blockKey("podcast_microphone");
     public static final RegistryKey<Item> PODCAST_MICROPHONE_ITEM_KEY = itemKey("podcast_microphone");
     public static final Block PODCAST_MICROPHONE = new PodcastMicrophoneBlock(AbstractBlock.Settings.create()
@@ -460,7 +456,7 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.DESTROY)
             .sounds(BlockSoundGroup.METAL));
 
-    // ESTATUA DE AMLO (Altar indestructible en el Zócalo para invocar al mini-jefe AMLO con Cabecita de algodón)
+    // Control de aparición y oleadas
     public static final RegistryKey<Block> AMLO_STATUE_KEY = blockKey("amlo_statue");
     public static final RegistryKey<Item> AMLO_STATUE_ITEM_KEY = itemKey("amlo_statue");
     public static final Block AMLO_STATUE = new AmloStatueBlock(AbstractBlock.Settings.create()
@@ -472,7 +468,6 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.BLOCK)
             .sounds(BlockSoundGroup.STONE));
 
-    // CASILLA ELECTORAL (Altar indestructible en el Palacio Nacional para invocar a Claudia Sheinbaum con la INE)
     public static final RegistryKey<Block> CASILLA_ELECTORAL_KEY = blockKey("casilla_electoral");
     public static final RegistryKey<Item> CASILLA_ELECTORAL_ITEM_KEY = itemKey("casilla_electoral");
     public static final Block CASILLA_ELECTORAL = new CasillaElectoralBlock(AbstractBlock.Settings.create()
@@ -484,7 +479,7 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.BLOCK)
             .sounds(BlockSoundGroup.METAL));
 
-    // BALON DE FUTBOL (Bloque colocable y recogible; el primer uso en la cancha invoca a La Nina Futbolista)
+    // Definición de bloques
     public static final RegistryKey<Block> SOCCER_BALL_BLOCK_KEY = blockKey("soccer_ball");
     public static final Block SOCCER_BALL_BLOCK = new SoccerBallBlock(AbstractBlock.Settings.create()
             .registryKey(SOCCER_BALL_BLOCK_KEY)
@@ -494,7 +489,6 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.DESTROY)
             .sounds(BlockSoundGroup.WOOL));
 
-    // BLOQUES DECORATIVOS Y PICABLES DE ANTI-LON TERRY (Etapa VI)
     public static final RegistryKey<Block> ANTI_GLITCH_BLOCK_KEY = blockKey("anti_glitch_block");
     public static final RegistryKey<Item> ANTI_GLITCH_BLOCK_ITEM_KEY = itemKey("anti_glitch_block");
     public static final Block ANTI_GLITCH_BLOCK = new AntiGlitchBlock(AbstractBlock.Settings.create()
@@ -618,6 +612,26 @@ public class ModBlocks {
             .luminance(state -> 15)
             .sounds(BlockSoundGroup.NETHERITE));
 
+    // Configuración de botín
+    public static final RegistryKey<Block> MERCANCIA_KEY = blockKey("mercancia");
+    public static final RegistryKey<Item> MERCANCIA_ITEM_KEY = itemKey("mercancia");
+    public static final Block MERCANCIA = new Block(AbstractBlock.Settings.create()
+            .registryKey(MERCANCIA_KEY)
+            .mapColor(MapColor.DARK_GREEN)
+            .strength(0.8f, 1.5f)
+            .sounds(BlockSoundGroup.MOSS_BLOCK));
+
+    // Efectos de partículas
+    public static final RegistryKey<Block> MARIJUANA_CROP_KEY = blockKey("marijuana_crop");
+    public static final Block MARIJUANA_CROP = new MarijuanaCropBlock(AbstractBlock.Settings.create()
+            .registryKey(MARIJUANA_CROP_KEY)
+            .mapColor(MapColor.DARK_GREEN)
+            .noCollision()
+            .ticksRandomly()
+            .breakInstantly()
+            .sounds(BlockSoundGroup.CROP)
+            .pistonBehavior(PistonBehavior.DESTROY));
+
     // Plantas coralinas astrales del End (Etapa VI)
     public static final RegistryKey<Block> TALLO_CORALINO_ASTRAL_KEY = blockKey("tallo_coralino_astral");
     public static final RegistryKey<Item> TALLO_CORALINO_ASTRAL_ITEM_KEY = itemKey("tallo_coralino_astral");
@@ -651,7 +665,6 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.DESTROY)
             .sounds(BlockSoundGroup.AMETHYST_CLUSTER));
 
-    // CIVILIZACIÓN ISRAELITA: MESA DE CARTOGRAFÍA DEL PRIMER MINISTRO Y POSTES DECORATIVOS DE ALDEA
     public static final RegistryKey<Block> PRIME_MINISTER_CARTOGRAPHY_TABLE_KEY = blockKey("prime_minister_cartography_table");
     public static final RegistryKey<Item> PRIME_MINISTER_CARTOGRAPHY_TABLE_ITEM_KEY = itemKey("prime_minister_cartography_table");
     public static final Block PRIME_MINISTER_CARTOGRAPHY_TABLE = new PrimeMinisterCartographyTableBlock(AbstractBlock.Settings.create()
@@ -681,6 +694,173 @@ public class ModBlocks {
             .luminance(state -> 15)
             .sounds(BlockSoundGroup.LANTERN));
 
+    // Definición de bloques
+    public static final RegistryKey<Block> PALM_LOG_KEY = blockKey("palm_log");
+    public static final RegistryKey<Item> PALM_LOG_ITEM_KEY = itemKey("palm_log");
+    public static final Block PALM_LOG = new PillarBlock(AbstractBlock.Settings.create()
+            .registryKey(PALM_LOG_KEY)
+            .mapColor(MapColor.SPRUCE_BROWN)
+            .strength(2.0f)
+            .burnable()
+            .sounds(BlockSoundGroup.WOOD));
+
+    public static final RegistryKey<Block> PALM_PLANKS_KEY = blockKey("palm_planks");
+    public static final RegistryKey<Item> PALM_PLANKS_ITEM_KEY = itemKey("palm_planks");
+    public static final Block PALM_PLANKS = new Block(AbstractBlock.Settings.create()
+            .registryKey(PALM_PLANKS_KEY)
+            .mapColor(MapColor.OAK_TAN)
+            .strength(2.0f, 3.0f)
+            .burnable()
+            .sounds(BlockSoundGroup.WOOD));
+
+    public static final RegistryKey<Block> PALM_LEAVES_KEY = blockKey("palm_leaves");
+    public static final RegistryKey<Item> PALM_LEAVES_ITEM_KEY = itemKey("palm_leaves");
+    public static final Block PALM_LEAVES = new LeavesBlock(AbstractBlock.Settings.create()
+            .registryKey(PALM_LEAVES_KEY)
+            .mapColor(MapColor.DARK_GREEN)
+            .strength(0.2f)
+            .ticksRandomly()
+            .sounds(BlockSoundGroup.GRASS)
+            .nonOpaque()
+            .allowsSpawning(Blocks::canSpawnOnLeaves)
+            .suffocates(Blocks::never)
+            .blockVision(Blocks::never)
+            .burnable()
+            .pistonBehavior(PistonBehavior.DESTROY)
+            .solidBlock(Blocks::never));
+
+    public static final RegistryKey<Block> PALM_SAPLING_KEY = blockKey("palm_sapling");
+    public static final RegistryKey<Item> PALM_SAPLING_ITEM_KEY = itemKey("palm_sapling");
+    public static final Block PALM_SAPLING = new ExploreSaplingBlock(0, AbstractBlock.Settings.create()
+            .registryKey(PALM_SAPLING_KEY)
+            .mapColor(MapColor.DARK_GREEN)
+            .noCollision()
+            .ticksRandomly()
+            .breakInstantly()
+            .sounds(BlockSoundGroup.GRASS)
+            .pistonBehavior(PistonBehavior.DESTROY));
+
+    public static final RegistryKey<Block> COCONUT_BLOCK_KEY = blockKey("coconut_block");
+    public static final RegistryKey<Item> COCONUT_BLOCK_ITEM_KEY = itemKey("coconut_block");
+    public static final Block COCONUT_BLOCK = new CoconutBlock(AbstractBlock.Settings.create()
+            .registryKey(COCONUT_BLOCK_KEY)
+            .mapColor(MapColor.BROWN)
+            .strength(0.6f)
+            .nonOpaque()
+            .sounds(BlockSoundGroup.WOOD)
+            .pistonBehavior(PistonBehavior.DESTROY));
+
+    public static final RegistryKey<Block> MANGO_LEAVES_KEY = blockKey("mango_leaves");
+    public static final RegistryKey<Item> MANGO_LEAVES_ITEM_KEY = itemKey("mango_leaves");
+    public static final Block MANGO_LEAVES = new FruitLeavesBlock(0, AbstractBlock.Settings.create()
+            .registryKey(MANGO_LEAVES_KEY)
+            .mapColor(MapColor.DARK_GREEN)
+            .strength(0.2f)
+            .ticksRandomly()
+            .sounds(BlockSoundGroup.GRASS)
+            .nonOpaque()
+            .allowsSpawning(Blocks::canSpawnOnLeaves)
+            .suffocates(Blocks::never)
+            .blockVision(Blocks::never)
+            .burnable()
+            .pistonBehavior(PistonBehavior.DESTROY)
+            .solidBlock(Blocks::never));
+
+    public static final RegistryKey<Block> MANGO_SAPLING_KEY = blockKey("mango_sapling");
+    public static final RegistryKey<Item> MANGO_SAPLING_ITEM_KEY = itemKey("mango_sapling");
+    public static final Block MANGO_SAPLING = new ExploreSaplingBlock(1, AbstractBlock.Settings.create()
+            .registryKey(MANGO_SAPLING_KEY)
+            .mapColor(MapColor.DARK_GREEN)
+            .noCollision()
+            .ticksRandomly()
+            .breakInstantly()
+            .sounds(BlockSoundGroup.GRASS)
+            .pistonBehavior(PistonBehavior.DESTROY));
+
+    public static final RegistryKey<Block> BANANA_LEAVES_KEY = blockKey("banana_leaves");
+    public static final RegistryKey<Item> BANANA_LEAVES_ITEM_KEY = itemKey("banana_leaves");
+    public static final Block BANANA_LEAVES = new FruitLeavesBlock(1, AbstractBlock.Settings.create()
+            .registryKey(BANANA_LEAVES_KEY)
+            .mapColor(MapColor.DARK_GREEN)
+            .strength(0.2f)
+            .ticksRandomly()
+            .sounds(BlockSoundGroup.GRASS)
+            .nonOpaque()
+            .allowsSpawning(Blocks::canSpawnOnLeaves)
+            .suffocates(Blocks::never)
+            .blockVision(Blocks::never)
+            .burnable()
+            .pistonBehavior(PistonBehavior.DESTROY)
+            .solidBlock(Blocks::never));
+
+    public static final RegistryKey<Block> BANANA_SAPLING_KEY = blockKey("banana_sapling");
+    public static final RegistryKey<Item> BANANA_SAPLING_ITEM_KEY = itemKey("banana_sapling");
+    public static final Block BANANA_SAPLING = new ExploreSaplingBlock(2, AbstractBlock.Settings.create()
+            .registryKey(BANANA_SAPLING_KEY)
+            .mapColor(MapColor.DARK_GREEN)
+            .noCollision()
+            .ticksRandomly()
+            .breakInstantly()
+            .sounds(BlockSoundGroup.GRASS)
+            .pistonBehavior(PistonBehavior.DESTROY));
+
+    public static final RegistryKey<Block> AGUACATE_LEAVES_KEY = blockKey("aguacate_leaves");
+    public static final RegistryKey<Item> AGUACATE_LEAVES_ITEM_KEY = itemKey("aguacate_leaves");
+    public static final Block AGUACATE_LEAVES = new FruitLeavesBlock(2, AbstractBlock.Settings.create()
+            .registryKey(AGUACATE_LEAVES_KEY)
+            .mapColor(MapColor.DARK_GREEN)
+            .strength(0.2f)
+            .ticksRandomly()
+            .sounds(BlockSoundGroup.GRASS)
+            .nonOpaque()
+            .allowsSpawning(Blocks::canSpawnOnLeaves)
+            .suffocates(Blocks::never)
+            .blockVision(Blocks::never)
+            .burnable()
+            .pistonBehavior(PistonBehavior.DESTROY)
+            .solidBlock(Blocks::never));
+
+    public static final RegistryKey<Block> AGUACATE_SAPLING_KEY = blockKey("aguacate_sapling");
+    public static final RegistryKey<Item> AGUACATE_SAPLING_ITEM_KEY = itemKey("aguacate_sapling");
+    public static final Block AGUACATE_SAPLING = new ExploreSaplingBlock(3, AbstractBlock.Settings.create()
+            .registryKey(AGUACATE_SAPLING_KEY)
+            .mapColor(MapColor.DARK_GREEN)
+            .noCollision()
+            .ticksRandomly()
+            .breakInstantly()
+            .sounds(BlockSoundGroup.GRASS)
+            .pistonBehavior(PistonBehavior.DESTROY));
+
+    public static final RegistryKey<Block> BALIZA_TERRY_KEY = blockKey("baliza_terry");
+    public static final RegistryKey<Item> BALIZA_TERRY_ITEM_KEY = itemKey("baliza_terry");
+    public static final Block BALIZA_TERRY = new BalizaTerryBlock(AbstractBlock.Settings.create()
+            .registryKey(BALIZA_TERRY_KEY)
+            .mapColor(MapColor.DIAMOND_BLUE)
+            .requiresTool()
+            .strength(4.0f, 8.0f)
+            .luminance(state -> 12)
+            .sounds(BlockSoundGroup.GLASS));
+
+    public static final RegistryKey<Block> BRECHA_GLITCH_KEY = blockKey("brecha_glitch");
+    public static final RegistryKey<Item> BRECHA_GLITCH_ITEM_KEY = itemKey("brecha_glitch");
+    public static final Block BRECHA_GLITCH = new BrechaGlitchBlock(AbstractBlock.Settings.create()
+            .registryKey(BRECHA_GLITCH_KEY)
+            .mapColor(MapColor.PURPLE)
+            .requiresTool()
+            .strength(6.0f, 12.0f)
+            .luminance(state -> 10)
+            .sounds(BlockSoundGroup.AMETHYST_BLOCK));
+
+    public static final RegistryKey<Block> ALTAR_ECOS_ANTI_KEY = blockKey("altar_ecos_anti");
+    public static final RegistryKey<Item> ALTAR_ECOS_ANTI_ITEM_KEY = itemKey("altar_ecos_anti");
+    public static final Block ALTAR_ECOS_ANTI = new AltarEcosAntiBlock(AbstractBlock.Settings.create()
+            .registryKey(ALTAR_ECOS_ANTI_KEY)
+            .mapColor(MapColor.BLACK)
+            .requiresTool()
+            .strength(8.0f, 18.0f)
+            .luminance(state -> 11)
+            .sounds(BlockSoundGroup.NETHERITE));
+
     private static void registerAntiBlock(RegistryKey<Block> blockKey, RegistryKey<Item> itemKey, Block block) {
         Registry.register(Registries.BLOCK, blockKey, block);
         Registry.register(
@@ -703,7 +883,6 @@ public class ModBlocks {
         registerBlock(key, itemKey(key.getValue().getPath()), block);
     }
 
-    //REGISTERS
     public static void registerModBlocks() {
         registerSimple(MESA_DRAFTEA_DIAZ, MESA_DRAFTEA_DIAZ_KEY);
         registerSimple(RULETA_TODO_O_NADA, RULETA_TODO_O_NADA_KEY);
@@ -770,8 +949,24 @@ public class ModBlocks {
         registerBlock(PRIME_MINISTER_CARTOGRAPHY_TABLE_KEY, PRIME_MINISTER_CARTOGRAPHY_TABLE_ITEM_KEY, PRIME_MINISTER_CARTOGRAPHY_TABLE);
         registerBlock(VILLAGE_LIGHT_POLE_KEY, VILLAGE_LIGHT_POLE_ITEM_KEY, VILLAGE_LIGHT_POLE);
         registerBlock(VILLAGE_LIGHT_POLE_TOP_KEY, VILLAGE_LIGHT_POLE_TOP_ITEM_KEY, VILLAGE_LIGHT_POLE_TOP);
+        registerBlock(MERCANCIA_KEY, MERCANCIA_ITEM_KEY, MERCANCIA);
+        Registry.register(Registries.BLOCK, MARIJUANA_CROP_KEY, MARIJUANA_CROP);
+        registerBlock(PALM_LOG_KEY, PALM_LOG_ITEM_KEY, PALM_LOG);
+        registerBlock(PALM_PLANKS_KEY, PALM_PLANKS_ITEM_KEY, PALM_PLANKS);
+        registerBlock(PALM_LEAVES_KEY, PALM_LEAVES_ITEM_KEY, PALM_LEAVES);
+        registerBlock(PALM_SAPLING_KEY, PALM_SAPLING_ITEM_KEY, PALM_SAPLING);
+        registerBlock(COCONUT_BLOCK_KEY, COCONUT_BLOCK_ITEM_KEY, COCONUT_BLOCK);
+        registerBlock(MANGO_LEAVES_KEY, MANGO_LEAVES_ITEM_KEY, MANGO_LEAVES);
+        registerBlock(MANGO_SAPLING_KEY, MANGO_SAPLING_ITEM_KEY, MANGO_SAPLING);
+        registerBlock(BANANA_LEAVES_KEY, BANANA_LEAVES_ITEM_KEY, BANANA_LEAVES);
+        registerBlock(BANANA_SAPLING_KEY, BANANA_SAPLING_ITEM_KEY, BANANA_SAPLING);
+        registerBlock(AGUACATE_LEAVES_KEY, AGUACATE_LEAVES_ITEM_KEY, AGUACATE_LEAVES);
+        registerBlock(AGUACATE_SAPLING_KEY, AGUACATE_SAPLING_ITEM_KEY, AGUACATE_SAPLING);
+        registerProgressionBlock(BALIZA_TERRY_KEY, BALIZA_TERRY_ITEM_KEY, BALIZA_TERRY, Rarity.RARE, false);
+        registerProgressionBlock(BRECHA_GLITCH_KEY, BRECHA_GLITCH_ITEM_KEY, BRECHA_GLITCH, Rarity.EPIC, true);
+        registerProgressionBlock(ALTAR_ECOS_ANTI_KEY, ALTAR_ECOS_ANTI_ITEM_KEY, ALTAR_ECOS_ANTI, Rarity.EPIC, true);
 
-        //Inyectar al inventario del creativo ordenado por categoría
+        // Inyectar al inventario del creativo ordenado por categoría
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(entries -> {
             entries.add(SCARLET_ORE);
             entries.add(DEEPSLATE_SCARLET_ORE);
@@ -783,6 +978,16 @@ public class ModBlocks {
             entries.add(TALLO_CORALINO_ASTRAL);
             entries.add(BULBO_CROMICO);
             entries.add(BROTE_CORALINO_ASTRAL);
+            entries.add(PALM_LOG);
+            entries.add(PALM_LEAVES);
+            entries.add(PALM_SAPLING);
+            entries.add(COCONUT_BLOCK);
+            entries.add(MANGO_LEAVES);
+            entries.add(MANGO_SAPLING);
+            entries.add(BANANA_LEAVES);
+            entries.add(BANANA_SAPLING);
+            entries.add(AGUACATE_LEAVES);
+            entries.add(AGUACATE_SAPLING);
         });
 
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.FUNCTIONAL).register(entries -> {
@@ -808,6 +1013,9 @@ public class ModBlocks {
             entries.add(CISTERNA_HATCH);
             entries.add(FOREST_WALL_NOTICE);
             entries.add(FOREST_GROUND_NOTICE);
+            entries.add(BALIZA_TERRY);
+            entries.add(BRECHA_GLITCH);
+            entries.add(ALTAR_ECOS_ANTI);
             for (Block decor : CASINO_DECOR) {
                 entries.add(decor);
             }
@@ -820,6 +1028,9 @@ public class ModBlocks {
             entries.add(ANORITA_BLOCK);
             entries.add(FULGURITE_BLOCK);
             entries.add(ASTRALITA_CROMICA_BLOCK);
+            entries.add(MERCANCIA);
+            entries.add(PALM_LOG);
+            entries.add(PALM_PLANKS);
             entries.add(CASINO_LIGHT);
             entries.add(DRAFTEA_LIGHT);
             entries.add(ANTI_GLITCH_BLOCK);

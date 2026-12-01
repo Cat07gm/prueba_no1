@@ -21,12 +21,7 @@ import pruebano1.modid.entity.MaduroEntity;
 import pruebano1.modid.entity.ModEntities;
 import pruebano1.modid.entity.WhiteHousePrisonerEntity;
 
-/**
- * Construye y protege las dos celdas de prisión dentro de la Sala de Conferencias de La Casa Blanca
- * una vez que Charlie Kirk es derrotado:
- * - Celda Oeste (centro - 31): El Chapito (prisionero pacífico; futura misión secundaria).
- * - Celda Este (centro + 31): Maduro (mercader de Dólares -> Bolívares -> Salariado Mínimo) y Pi Didi Prisionero.
- */
+/** Gestión de estado y lógica del sistema. */
 public final class WhiteHousePrisonManager {
 
     private static final int CELL_OFFSET_X = 31;
@@ -178,7 +173,7 @@ public final class WhiteHousePrisonManager {
                         if (dy == 4) {
                             world.setBlockState(mutable, blackstone, Block.NOTIFY_ALL);
                         } else if (Math.abs(dx) <= 1 && dy == 2) {
-                            // Ventanilla 3x1 a la altura del rostro para comerciar/interactuar sin obstáculos
+                            // Sección auxiliar
                             world.setBlockState(mutable, air, Block.NOTIFY_ALL);
                         } else {
                             world.setBlockState(mutable, bars, Block.NOTIFY_ALL);

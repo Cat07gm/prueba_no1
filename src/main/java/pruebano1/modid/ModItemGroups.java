@@ -22,7 +22,7 @@ public class ModItemGroups {
             .icon(() -> new ItemStack(ModItem.SCARLET_INGOT))
             .displayName(Text.translatable("itemgroup.prueba_no1.scarlet_group"))
             .entries((displayContext, entries) -> {
-                // 1. Menas y Bloques Minerales (Etapas I - VI)
+                // Menas y Bloques Minerales (Etapas I - VI)
                 entries.add(ModBlocks.SCARLET_ORE);
                 entries.add(ModBlocks.DEEPSLATE_SCARLET_ORE);
                 entries.add(ModBlocks.SCARLET_BLOCK);
@@ -39,7 +39,7 @@ public class ModItemGroups {
                 entries.add(ModBlocks.ASTRALITA_ORE);
                 entries.add(ModBlocks.ASTRALITA_CROMICA_BLOCK);
 
-                // 2. Minerales en Bruto, Lingotes, Plantillas y Materiales (Etapas I - VI)
+                // Minerales en Bruto, Lingotes, Plantillas y Materiales (Etapas I - VI)
                 entries.add(ModItem.RAW_SCARLET);
                 entries.add(ModItem.SCARLET_INGOT);
                 entries.add(ModItem.FIRE_BALL);
@@ -64,7 +64,7 @@ public class ModItemGroups {
                 entries.add(ModItem.ASTRALITA_CROMICA_INGOT);
                 entries.add(ModItem.ASTRALITA_CROMICA_UPGRADE_SMITHING_TEMPLATE);
 
-                // 3. Armas y Herramientas (Etapas I - VI)
+                // Armas y Herramientas (Etapas I - VI)
                 entries.add(ModItem.SCARLET_SWORD);
                 entries.add(ModItem.SCARLET_PICKAXE);
                 entries.add(ModItem.SCARLET_AXE);
@@ -102,7 +102,7 @@ public class ModItemGroups {
                 entries.add(ModItem.ASTRALITA_CROMICA_SHOVEL);
                 entries.add(ModItem.ASTRALITA_CROMICA_HOE);
 
-                // 4. Armaduras, Alas y Cosméticos (Etapas I - VI)
+                // Armaduras, Alas y Cosméticos (Etapas I - VI)
                 entries.add(ModItem.SCARLET_HELMET);
                 entries.add(ModItem.SCARLET_CHESTPLATE);
                 entries.add(ModItem.SCARLET_LEGGINGS);
@@ -147,7 +147,7 @@ public class ModItemGroups {
                 entries.add(ModItem.SIXSEVEN);
                 entries.add(ModItem.TOKEN_PIRATA);
 
-                // 5. Utilidades, Brazaletes, Mochilas y Tótems
+                // Utilidades, Brazaletes, Mochilas y Tótems
                 entries.add(ModItem.LUPA);
                 entries.add(ModItem.MEGAFONO);
                 entries.add(ModItem.ANEXADOR);
@@ -163,12 +163,23 @@ public class ModItemGroups {
                 entries.add(ModItem.NAZITOTEM);
                 entries.add(ModItem.ISRATOTEM);
                 entries.add(ModItem.CUACKTOTEM);
+                entries.add(ModItem.SIXTOTEM);
+                entries.add(ModItem.TECLATOTEM);
                 entries.add(ModItem.LONTOTEM);
+                entries.add(ModItem.BOTIQUIN_TACTICO);
+                entries.add(ModItem.CAPSULA_RETORNO);
+                entries.add(ModItem.GANCHO_IMPULSO);
+                entries.add(ModItem.RADAR_ESTRUCTURAS);
+                entries.add(ModItem.CAJA_MISTERIOSA_DRAFTEA);
+                entries.add(ModItem.EXPEDIENTE_CIFRADO_MAZI);
+                entries.add(ModItem.CREDENCIAL_DIPLOMATICA);
+                entries.add(ModItem.KIT_TUNEO_MOTO);
 
-                // 6. Comidas y Bebidas (Etapas I - VI y Casino)
+                // Sección auxiliar
                 entries.add(ModItem.BANANA);
                 entries.add(ModItem.BANANA_JADE_VOLCANICA);
                 entries.add(ModItem.MARIJUANA);
+                entries.add(ModBlocks.MERCANCIA);
                 entries.add(ModItem.MANGO);
                 entries.add(ModItem.GOLDEN_MANGO);
                 entries.add(ModItem.HAMBURGUESA);
@@ -181,8 +192,36 @@ public class ModItemGroups {
                 entries.add(ModItem.GOLDEN_COCA_COLA_3L);
                 entries.add(ModItem.SHOT_DE_YAKULT);
                 entries.add(ModItem.PIZZA_CROMICA);
+                entries.add(ModItem.AGUA_DE_COCO);
+                entries.add(ModItem.AGUACATE);
+                entries.add(ModItem.LIMON);
+                entries.add(ModItem.HOTDOG_VIKINGO);
+                entries.add(ModItem.PAPAS_FRITAS);
+                entries.add(ModItem.REBANADA_PIZZA);
+                entries.add(ModItem.GALLETA_RELLENA);
+                entries.add(ModItem.DONA_GLASEADA);
+                entries.add(ModItem.SOPA_MARUCHAN);
+                entries.add(ModItem.CAFE_ANDATTI);
+                entries.add(ModItem.REFRESCO_LATA);
+                entries.add(ModItem.BROCHETA_ASADA);
+                entries.add(ModItem.TACO_CARNE_ASADA);
+                entries.add(ModItem.MANZANA_ESMERALDA);
 
-                // 7. Objetos, Llaves y Bloques de Dungeons, Aldeas y Casino
+                // Objetos, Llaves y Bloques de Dungeons, Aldeas, Exploración y Actos
+                entries.add(ModBlocks.PALM_LOG);
+                entries.add(ModBlocks.PALM_PLANKS);
+                entries.add(ModBlocks.PALM_LEAVES);
+                entries.add(ModBlocks.PALM_SAPLING);
+                entries.add(ModBlocks.COCONUT_BLOCK);
+                entries.add(ModBlocks.MANGO_LEAVES);
+                entries.add(ModBlocks.MANGO_SAPLING);
+                entries.add(ModBlocks.BANANA_LEAVES);
+                entries.add(ModBlocks.BANANA_SAPLING);
+                entries.add(ModBlocks.AGUACATE_LEAVES);
+                entries.add(ModBlocks.AGUACATE_SAPLING);
+                entries.add(ModBlocks.BALIZA_TERRY);
+                entries.add(ModBlocks.BRECHA_GLITCH);
+                entries.add(ModBlocks.ALTAR_ECOS_ANTI);
                 entries.add(ModBlocks.PRIME_MINISTER_CARTOGRAPHY_TABLE);
                 entries.add(ModBlocks.VILLAGE_LIGHT_POLE);
                 entries.add(ModBlocks.VILLAGE_LIGHT_POLE_TOP);
@@ -212,6 +251,7 @@ public class ModItemGroups {
                 entries.add(ModBlocks.ANTI_ERROR_CORE);
                 entries.add(ModBlocks.ANTI_CORRUPTED_VOID);
                 entries.add(ModBlocks.ANTI_FORCE_FIELD);
+                entries.add(ModItem.DISCO_DE_PLATINO);
                 entries.add(ModBlocks.DRAFTEA);
                 entries.add(ModBlocks.RULETA_TODO_O_NADA);
                 entries.add(ModBlocks.MESA_DRAFTEA_DIAZ);
@@ -227,7 +267,7 @@ public class ModItemGroups {
                     entries.add(decor);
                 }
 
-                // 8. Huevos Generadores (Ordenados por Etapa)
+                // Huevos Generadores (Ordenados por Etapa)
                 entries.add(ModItem.PIBBLE_SPAWN_EGG);
                 entries.add(ModItem.VALII_UWU_SPAWN_EGG);
                 entries.add(ModItem.ROQUE_SPAWN_EGG);
@@ -278,6 +318,8 @@ public class ModItemGroups {
                 entries.add(ModItem.TONY_FASE1_SPAWN_EGG);
                 entries.add(ModItem.TONY_FASE2_SPAWN_EGG);
                 entries.add(ModItem.TONY_FASE3_SPAWN_EGG);
+                entries.add(ModItem.HIPLER_SPAWN_EGG);
+                entries.add(ModItem.CAJERO_OXXO_SPAWN_EGG);
                 entries.add(ModItem.ANTI_LON_TERRY_SPAWN_EGG);
             })
             .build();

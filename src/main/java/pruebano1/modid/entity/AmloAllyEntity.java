@@ -53,10 +53,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * AMLO Aliado: sobrevivió al combate de El Palacio Nacional y se une a Los MoMos antes
- * de bajar a La Cisterna por Debani. Menú de órdenes estilo Valii Uwu y reaparece en el Lobby.
- */
+/** Entidad personalizada del mod. */
 public class AmloAllyEntity extends PathAwareEntity implements GeoEntity {
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
@@ -395,6 +392,7 @@ public class AmloAllyEntity extends PathAwareEntity implements GeoEntity {
             }
             boolean followingViewer = this.getMode() == ValiiUwuEntity.MODE_FOLLOW
                     && serverPlayer.getUuid().equals(this.getFollowedUuid());
+            int allyLevel = pruebano1.modid.world.AllyProgressionManager.getAllyLevel(serverPlayer.getServer(), "amlo_ally");
             ServerPlayNetworking.send(serverPlayer, new CompanionMenuPayload(
                     this.getId(),
                     "amlo_ally",
@@ -404,7 +402,8 @@ public class AmloAllyEntity extends PathAwareEntity implements GeoEntity {
                     this.getFollowedName(),
                     this.getHealth(),
                     this.getMaxHealth(),
-                    0xD4AF37
+                    0xD4AF37,
+                    allyLevel
             ));
         }
         return ActionResult.SUCCESS;

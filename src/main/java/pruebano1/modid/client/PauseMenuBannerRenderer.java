@@ -8,10 +8,7 @@ import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import pruebano1.modid.client.encyclopedia.EncyclopediaTheme;
 
-/**
- * Renderiza el título grande de "LON TERRY" sobre el menú de pausa dentro de un estandarte
- * ceremonial carmesí y oro con animación de despliegue progresivo en tiempo real.
- */
+/** Componente de renderizado en cliente. */
 public final class PauseMenuBannerRenderer {
 
     private static final Identifier LONTERRY_TITLE_TEXTURE =
@@ -61,7 +58,7 @@ public final class PauseMenuBannerRenderer {
         int bannerTopY = Math.max(4, bannerBottomY - totalBannerH);
         int bannerX = (screenWidth - clothW) / 2;
 
-        // Etapa 1: Travesaño superior de madera oscura con remates dorados (0..130 ms)
+        // Fase 1
         float rodT = MathHelper.clamp(elapsedMs / (float) ROD_DURATION_MS, 0.0F, 1.0F);
         float rodInv = 1.0F - rodT;
         float rodEased = 1.0F - rodInv * rodInv * rodInv;
@@ -74,7 +71,7 @@ public final class PauseMenuBannerRenderer {
 
         drawCrossbar(context, centerX, rodY, currentRodHalfW, rodH);
 
-        // Etapa 2: Tela del estandarte desenrollándose hacia abajo y revelando "LON TERRY" (60..480 ms)
+        // Fase 2
         if (elapsedMs <= 55L) {
             return;
         }
@@ -123,7 +120,7 @@ public final class PauseMenuBannerRenderer {
             }
         }
 
-        // Rollo de tela 3D en el borde inferior que avanza mientras el estandarte se desglosa
+        // Sección auxiliar
         if (u < 0.985F) {
             int rollH = Math.max(2, Math.round(7.0F * (1.0F - u * 0.72F)));
             int rollY = bodyTopY + currentClothH - rollH / 2;
@@ -244,7 +241,7 @@ public final class PauseMenuBannerRenderer {
             }
         }
 
-        // 4 remaches escarlata y oro en las esquinas de la placa con pulso suave al terminar de abrir
+        // Lógica de combate y habilidades
         float pulse = elapsedMs > 500L
                 ? 0.5F + 0.5F * (float) Math.sin((elapsedMs - 500L) * 0.003F)
                 : 0.4F;
@@ -336,7 +333,7 @@ public final class PauseMenuBannerRenderer {
             int clothLeft = rollLeft + 3;
             int clothRight = rollRight - 3;
 
-            // Bandas cilíndricas de tela enrollada (sombra arriba/abajo, brillo curvo al centro)
+            // Sección auxiliar
             if (rollH >= 5) {
                 context.fill(clothLeft, rollY + 1, clothRight, rollY + 2, 0xFF5A0D15);
                 context.fill(clothLeft, rollY + 2, clothRight, bottom - 2, 0xFFB82432);

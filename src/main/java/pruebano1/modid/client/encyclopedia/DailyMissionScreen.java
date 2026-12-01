@@ -18,10 +18,7 @@ import pruebano1.modid.world.DailyMissionCatalog.DailyMissionDef;
 
 import java.util.List;
 
-/**
- * Interfaz del sistema de Misiones Diarias en vida real, accesible desde la Enciclopedia
- * o directamente mediante la tecla asignada ([H] por defecto).
- */
+/** Interfaz gráfica y superposición en cliente. */
 public class DailyMissionScreen extends Screen {
 
     @Nullable
@@ -36,6 +33,9 @@ public class DailyMissionScreen extends Screen {
     private int spineX;
     private int rightX, rightY, rightW, rightH;
     private int closeBtnX, closeBtnY, closeBtnW, closeBtnH;
+    private int tabDailyX, tabDailyY, tabDailyW, tabDailyH;
+    private int tabFiveX, tabFiveY, tabFiveW, tabFiveH;
+    private boolean viewingFiveDay = false;
     private int rewardScroll = 0;
     private int rewardMaxScroll = 0;
     private float animTimeSec = 0.0F;
@@ -86,6 +86,19 @@ public class DailyMissionScreen extends Screen {
         this.rightY = bodyY;
         this.rightW = winX + winW - 10 - rightX;
         this.rightH = bodyH;
+
+        int px = leftX + 12;
+        int pw = leftW - 24;
+        int halfW = (pw - 6) / 2;
+        this.tabDailyX = px;
+        this.tabDailyY = leftY + 26;
+        this.tabDailyW = halfW;
+        this.tabDailyH = 18;
+
+        this.tabFiveX = px + halfW + 6;
+        this.tabFiveY = leftY + 26;
+        this.tabFiveW = pw - halfW - 6;
+        this.tabFiveH = 18;
     }
 
     @Override
@@ -101,7 +114,7 @@ public class DailyMissionScreen extends Screen {
         EncyclopediaTheme.drawBookSpine(context, spineX, leftY, leftH);
         EncyclopediaTheme.drawParchmentPage(context, rightX, rightY, rightW, rightH);
 
-        renderLeftMissionPage(context);
+        renderLeftMissionPage(context, mouseX, mouseY);
         renderRightRewardPage(context, mouseX, mouseY);
         renderBottomBar(context);
 
@@ -125,30 +138,68 @@ public class DailyMissionScreen extends Screen {
         );
     }
 
-    private void renderLeftMissionPage(DrawContext context) {
+    private void renderLeftMissionPage(DrawContext context, int mouseX, int mouseY) {
         int px = leftX + 12;
-        int py = leftY + 12;
+        int py = leftY + 10;
         int pw = leftW - 24;
 
         context.drawText(this.textRenderer, Text.translatable("gui.prueba_no1.daily_mission.left_header"),
                 px, py, EncyclopediaTheme.INK_TITLE, false);
         context.fill(px, py + 11, px + pw, py + 12, EncyclopediaTheme.PARCHMENT_RULE);
 
-        // Etiqueta de estado de ciclo real + Opcional
-        int badgeY = py + 17;
-        boolean active = ClientDailyMissionState.isActive();
+        // Selector de pestaña dual: Diaria Real Grande | Cada 5 Días Mediana
+        boolean hoverD = isOver(mouseX, mouseY, tabDailyX, tabDailyY, tabDailyW, tabDailyH);
+        boolean hoverF = isOver(mouseX, mouseY, tabFiveX, tabFiveY, tabFiveW, tabFiveH);
+        EncyclopediaTheme.drawMinecraftButton(
+                context, tabDailyX, tabDailyY, tabDailyW, tabDailyH,
+                hoverD || !viewingFiveDay,
+                ClientDailyMissionState.isDailyReadyToClaim()
+                        ? EncyclopediaTheme.ButtonStyle.EMERALD
+                        : (!viewingFiveDay ? EncyclopediaTheme.ButtonStyle.WOOD : EncyclopediaTheme.ButtonStyle.PARCHMENT)
+        );
+        EncyclopediaTheme.drawCenteredScaledText(
+                context, this.textRenderer,
+                (ClientDailyMissionState.isDailyReadyToClaim() ? "★ " : "") + "Diaria Real (Grande)",
+                tabDailyX + tabDailyW / 2.0F, tabDailyY + 5.0F, 0.78F,
+                !viewingFiveDay ? EncyclopediaTheme.GOLD_BRIGHT : EncyclopediaTheme.INK_TITLE, !viewingFiveDay
+        );
+
+        EncyclopediaTheme.drawMinecraftButton(
+                context, tabFiveX, tabFiveY, tabFiveW, tabFiveH,
+                hoverF || viewingFiveDay,
+                ClientDailyMissionState.isFiveDayReadyToClaim()
+                        ? EncyclopediaTheme.ButtonStyle.EMERALD
+                        : (viewingFiveDay ? EncyclopediaTheme.ButtonStyle.WOOD : EncyclopediaTheme.ButtonStyle.PARCHMENT)
+        );
+        EncyclopediaTheme.drawCenteredScaledText(
+                context, this.textRenderer,
+                (ClientDailyMissionState.isFiveDayReadyToClaim() ? "★ " : "") + "Cada 5 Días (Media)",
+                tabFiveX + tabFiveW / 2.0F, tabFiveY + 5.0F, 0.78F,
+                viewingFiveDay ? EncyclopediaTheme.GOLD_BRIGHT : EncyclopediaTheme.INK_TITLE, viewingFiveDay
+        );
+
+        boolean active = viewingFiveDay ? ClientDailyMissionState.isFiveDayActive() : ClientDailyMissionState.isActive();
+        int cycleId = viewingFiveDay ? ClientDailyMissionState.getFiveDayCycleId() : ClientDailyMissionState.getCycleId();
+        String label = viewingFiveDay ? ClientDailyMissionState.getFiveDayLabel() : ClientDailyMissionState.getDateLabel();
+        String missionId = viewingFiveDay ? ClientDailyMissionState.getFiveDayMissionId() : ClientDailyMissionState.getMissionId();
+        int prog = viewingFiveDay ? ClientDailyMissionState.getFiveDayProgress() : ClientDailyMissionState.getProgress();
+        int tgt = viewingFiveDay ? ClientDailyMissionState.getFiveDayTarget() : ClientDailyMissionState.getTarget();
+        boolean completed = viewingFiveDay ? ClientDailyMissionState.isFiveDayCompleted() : ClientDailyMissionState.isCompleted();
+        boolean claimed = viewingFiveDay ? ClientDailyMissionState.isFiveDayClaimed() : ClientDailyMissionState.isClaimed();
+        boolean ready = active && completed && !claimed;
+
+        int badgeY = tabDailyY + tabDailyH + 6;
         String cycleBadge = active
-                ? ("Ciclo #" + ClientDailyMissionState.getCycleId()
-                        + (ClientDailyMissionState.getDateLabel().isEmpty() ? "" : " · " + ClientDailyMissionState.getDateLabel()))
-                : "Sin asignar hoy";
+                ? ("Ciclo #" + cycleId + (label.isEmpty() ? "" : " · " + label))
+                : "Sin ciclo activo aún";
         context.fill(px, badgeY, px + pw, badgeY + 16, 0xFFDEC9A4);
         context.drawBorder(px, badgeY, pw, 16, EncyclopediaTheme.PARCHMENT_BORDER);
         context.drawText(this.textRenderer, cycleBadge, px + 6, badgeY + 4, EncyclopediaTheme.INK_BODY, false);
-        String optTag = "Opcional";
-        int optW = this.textRenderer.getWidth(optTag);
-        context.drawText(this.textRenderer, optTag, px + pw - optW - 6, badgeY + 4, EncyclopediaTheme.INK_MUTED, false);
+        String tierTag = viewingFiveDay ? "Automática 5D" : "Automática Real";
+        int tagW = this.textRenderer.getWidth(tierTag);
+        context.drawText(this.textRenderer, tierTag, px + pw - tagW - 6, badgeY + 4, EncyclopediaTheme.INK_MUTED, false);
 
-        int curY = badgeY + 24;
+        int curY = badgeY + 22;
 
         if (!active) {
             EncyclopediaTheme.drawDarkShowcaseAlcove(context, px, curY, pw, 62, EncyclopediaTheme.GOLD_DARK);
@@ -158,61 +209,51 @@ public class DailyMissionScreen extends Screen {
             context.drawText(this.textRenderer, Text.translatable("gui.prueba_no1.daily_mission.inactive_title"),
                     px, curY, EncyclopediaTheme.INK_SCARLET, false);
             curY += 14;
-            curY = drawWrappedParchmentText(context, Text.translatable("gui.prueba_no1.daily_mission.inactive_desc"),
-                    px, curY, pw, EncyclopediaTheme.INK_BODY);
-            curY += 8;
             drawWrappedParchmentText(context, Text.translatable("gui.prueba_no1.daily_mission.lobby_hint"),
                     px, curY, pw, EncyclopediaTheme.INK_MUTED);
             return;
         }
 
-        DailyMissionDef def = DailyMissionCatalog.byId(ClientDailyMissionState.getMissionId());
+        DailyMissionDef def = DailyMissionCatalog.byId(missionId);
         ItemStack iconStack = def != null ? def.createIconStack() : this.maskStack;
-        Text missionTitle = def != null ? Text.translatable(def.titleKey()) : Text.literal(ClientDailyMissionState.getMissionId());
+        Text missionTitle = def != null ? Text.translatable(def.titleKey()) : Text.literal(missionId);
         Text missionDesc = def != null
-                ? Text.translatable(def.descKey(), ClientDailyMissionState.getTarget())
-                : Text.literal("Progreso: " + ClientDailyMissionState.getProgress() + " / " + ClientDailyMissionState.getTarget());
+                ? Text.translatable(def.descKey(), tgt)
+                : Text.literal("Progreso: " + prog + " / " + tgt);
 
-        // Escaparate de la misión asignada al jugador
-        EncyclopediaTheme.drawDarkShowcaseAlcove(context, px, curY, pw, 54,
-                ClientDailyMissionState.isCompleted() ? EncyclopediaTheme.EMERALD_MAIN : EncyclopediaTheme.SCARLET_MAIN);
-        EncyclopediaTheme.drawScaledItem(context, iconStack, px + 26, curY + 27.0F, 1.9F);
+        EncyclopediaTheme.drawDarkShowcaseAlcove(context, px, curY, pw, 52,
+                completed ? EncyclopediaTheme.EMERALD_MAIN : EncyclopediaTheme.SCARLET_MAIN);
+        EncyclopediaTheme.drawScaledItem(context, iconStack, px + 26, curY + 26.0F, 1.85F);
 
         int tx = px + 50;
         int tw = pw - 56;
-        context.drawTextWithShadow(this.textRenderer, missionTitle, tx, curY + 10, EncyclopediaTheme.GOLD_BRIGHT);
+        context.drawTextWithShadow(this.textRenderer, missionTitle, tx, curY + 9, EncyclopediaTheme.GOLD_BRIGHT);
         List<OrderedText> descLines = this.textRenderer.wrapLines(missionDesc, Math.max(60, tw));
-        int dly = curY + 23;
+        int dly = curY + 22;
         for (int i = 0; i < Math.min(2, descLines.size()); i++) {
             context.drawText(this.textRenderer, descLines.get(i), tx, dly, EncyclopediaTheme.CREAM_PRIMARY, false);
             dly += 10;
         }
-        curY += 64;
+        curY += 60;
 
-        // Barra de progreso
-        int prog = ClientDailyMissionState.getProgress();
-        int tgt = ClientDailyMissionState.getTarget();
         float ratio = MathHelper.clamp(prog / (float) Math.max(1, tgt), 0.0F, 1.0F);
         int pct = Math.round(ratio * 100.0F);
         context.drawText(this.textRenderer, "Progreso: " + prog + " / " + tgt + " (" + pct + "%)",
                 px, curY, EncyclopediaTheme.INK_TITLE, false);
         curY += 12;
 
-        int barH = 14;
+        int barH = 13;
         context.fill(px, curY, px + pw, curY + barH, EncyclopediaTheme.WOOD_OUTER_BORDER);
         context.fill(px + 1, curY + 1, px + pw - 1, curY + barH - 1, 0xFF281910);
         int fillW = Math.round((pw - 4) * ratio);
         if (fillW > 0) {
-            int barTop = ClientDailyMissionState.isCompleted() ? EncyclopediaTheme.EMERALD_BRIGHT : EncyclopediaTheme.GOLD_BRIGHT;
-            int barBot = ClientDailyMissionState.isCompleted() ? EncyclopediaTheme.EMERALD_DARK : EncyclopediaTheme.GOLD_DEEP;
+            int barTop = completed ? EncyclopediaTheme.EMERALD_BRIGHT : EncyclopediaTheme.GOLD_BRIGHT;
+            int barBot = completed ? EncyclopediaTheme.EMERALD_DARK : EncyclopediaTheme.GOLD_DEEP;
             context.fillGradient(px + 2, curY + 2, px + 2 + fillW, curY + barH - 2, barTop, barBot);
         }
-        curY += barH + 14;
+        curY += barH + 10;
 
-        // Panel de estado / instrucciones de cobro
-        int cardH = Math.max(58, leftY + leftH - 14 - curY);
-        boolean ready = ClientDailyMissionState.isReadyToClaim();
-        boolean claimed = ClientDailyMissionState.isClaimed();
+        int cardH = Math.max(52, leftY + leftH - 12 - curY);
         int cardBg = claimed ? 0xFFD9EBCD : (ready ? 0xFFF5E6C4 : EncyclopediaTheme.PARCHMENT_CARD);
         int cardBorder = claimed ? EncyclopediaTheme.EMERALD_DARK : (ready ? EncyclopediaTheme.EMERALD_MAIN : EncyclopediaTheme.PARCHMENT_BORDER);
         context.fill(px, curY, px + pw, curY + cardH, cardBg);
@@ -224,19 +265,19 @@ public class DailyMissionScreen extends Screen {
                         ? Text.translatable("gui.prueba_no1.daily_mission.status_ready")
                         : Text.translatable("gui.prueba_no1.daily_mission.status_active"));
         int headColor = claimed || ready ? 0xFF125A26 : EncyclopediaTheme.INK_SCARLET;
-        context.drawText(this.textRenderer, statusHead, px + 8, curY + 8, headColor, false);
+        context.drawText(this.textRenderer, statusHead, px + 8, curY + 7, headColor, false);
 
         Text detailText = claimed
                 ? Text.translatable("gui.prueba_no1.daily_mission.claimed_hint")
                 : (ready
                         ? Text.translatable("gui.prueba_no1.daily_mission.ready_hint")
                         : Text.translatable("gui.prueba_no1.daily_mission.lobby_hint"));
-        drawWrappedParchmentText(context, detailText, px + 8, curY + 21, pw - 16, EncyclopediaTheme.INK_BODY);
+        drawWrappedParchmentText(context, detailText, px + 8, curY + 20, pw - 16, EncyclopediaTheme.INK_BODY);
     }
 
     private void renderRightRewardPage(DrawContext context, int mouseX, int mouseY) {
         int px = rightX + 12;
-        int py = rightY + 12;
+        int py = rightY + 10;
         int pw = rightW - 24;
 
         context.drawText(this.textRenderer, Text.translatable("gui.prueba_no1.daily_mission.right_header"),
@@ -244,10 +285,10 @@ public class DailyMissionScreen extends Screen {
         context.fill(px, py + 11, px + pw, py + 12, EncyclopediaTheme.PARCHMENT_RULE);
 
         int curY = py + 18;
-        boolean claimed = ClientDailyMissionState.isActive() && ClientDailyMissionState.isClaimed();
+        boolean active = viewingFiveDay ? ClientDailyMissionState.isFiveDayActive() : ClientDailyMissionState.isActive();
+        boolean claimed = active && (viewingFiveDay ? ClientDailyMissionState.isFiveDayClaimed() : ClientDailyMissionState.isClaimed());
 
         if (!claimed) {
-            // Caja misteriosa bloqueada ("???") — nadie conoce la recompensa hasta reclamarla en la Torre ADN
             EncyclopediaTheme.drawDarkShowcaseAlcove(context, px, curY, pw, 72, EncyclopediaTheme.GOLD_DARK);
             float floatY = MathHelper.sin(this.animTimeSec * 2.4F) * 2.5F;
             EncyclopediaTheme.drawScaledItem(context, this.maskStack, px + pw / 2.0F, curY + 34.0F + floatY, 2.1F, true);
@@ -255,7 +296,6 @@ public class DailyMissionScreen extends Screen {
                     px + pw / 2.0F, curY + 52.0F, 1.15F, EncyclopediaTheme.GOLD_BRIGHT, true);
             curY += 80;
 
-            // Fila de 3 ranuras incógnita
             int slotSize = 26;
             int totalSlotsW = 3 * slotSize + 2 * 10;
             int sx0 = px + (pw - totalSlotsW) / 2;
@@ -278,8 +318,10 @@ public class DailyMissionScreen extends Screen {
             return;
         }
 
-        // Recompensas ya reclamadas: mostrar exactamente los ítems ganados con tooltip, escala adaptativa y scroll
-        List<ItemStack> rewards = ClientDailyMissionState.getRevealedRewards().stream()
+        List<ItemStack> sourceRewards = viewingFiveDay
+                ? ClientDailyMissionState.getFiveDayRevealedRewards()
+                : ClientDailyMissionState.getRevealedRewards();
+        List<ItemStack> rewards = sourceRewards.stream()
                 .filter(s -> s != null && !s.isEmpty())
                 .toList();
         context.fill(px, curY, px + pw, curY + 18, 0xFF1B4527);
@@ -337,7 +379,7 @@ public class DailyMissionScreen extends Screen {
     private void renderBottomBar(DrawContext context) {
         int barY = winY + winH - bottomBarH + 1;
         context.drawTextWithShadow(this.textRenderer,
-                Text.literal("[H] / [ESC] Cerrar   ·   Reclama en la Torre ADN del Lobby"),
+                Text.literal("[H] / [ESC] Cerrar   ·   Reclama ambas misiones en la Torre ADN del Lobby"),
                 winX + 14, barY + 4, EncyclopediaTheme.CREAM_SECONDARY);
     }
 
@@ -352,12 +394,30 @@ public class DailyMissionScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && isOver(mouseX, mouseY, closeBtnX, closeBtnY, closeBtnW, closeBtnH)) {
-            if (this.client != null) {
-                this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ITEM_BOOK_PAGE_TURN, 1.0F));
+        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            if (isOver(mouseX, mouseY, closeBtnX, closeBtnY, closeBtnW, closeBtnH)) {
+                if (this.client != null) {
+                    this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ITEM_BOOK_PAGE_TURN, 1.0F));
+                }
+                this.close();
+                return true;
             }
-            this.close();
-            return true;
+            if (isOver(mouseX, mouseY, tabDailyX, tabDailyY, tabDailyW, tabDailyH)) {
+                this.viewingFiveDay = false;
+                this.rewardScroll = 0;
+                if (this.client != null) {
+                    this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ITEM_BOOK_PAGE_TURN, 1.1F));
+                }
+                return true;
+            }
+            if (isOver(mouseX, mouseY, tabFiveX, tabFiveY, tabFiveW, tabFiveH)) {
+                this.viewingFiveDay = true;
+                this.rewardScroll = 0;
+                if (this.client != null) {
+                    this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ITEM_BOOK_PAGE_TURN, 1.1F));
+                }
+                return true;
+            }
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }

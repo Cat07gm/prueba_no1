@@ -12,9 +12,7 @@ import pruebano1.modid.item.CisternaProjectileAmmoItem;
 
 import java.util.function.Predicate;
 
-/**
- * Hace que los arcos reconozcan los proyectiles arrojables de La Cisterna y la Tarjeta del Bienestar como munición válida.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(BowItem.class)
 public abstract class BowCisternaAmmoMixin {
 

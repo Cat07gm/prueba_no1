@@ -13,10 +13,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
 
-/**
- * Tallo estructural de la Planta Coralina Astral en las islas del End.
- * Mantiene ramas laterales sostenidas por el tronco y cae en cascada al talarse desde abajo.
- */
+/** Bloque o entidad de bloque personalizada. */
 public class TalloCoralinoAstralBlock extends Block {
 
     private static final VoxelShape SHAPE = Block.createCuboidShape(2.0D, 0.0D, 2.0D, 14.0D, 16.0D, 14.0D);

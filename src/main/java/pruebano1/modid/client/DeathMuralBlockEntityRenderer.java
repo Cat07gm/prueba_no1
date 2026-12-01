@@ -28,16 +28,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-/**
- * Renderiza el tótem publicitario vertical completo del Mural de Muertes en la Torre ADN:
- * pedestal central de acero cepillado, doble bastidor negro mate con ranura lateral
- * y vitrina frontal retroiluminada con el ranking de Los MoMos más papeados y bajas por jefe.
- */
+/** Componente de renderizado en cliente. */
 public class DeathMuralBlockEntityRenderer implements BlockEntityRenderer<DeathMuralBlockEntity> {
 
     private static final Identifier TOTEM_TEXTURE = Identifier.of(Prueba_no1.MOD_ID, "textures/block/death_mural_totem.png");
 
-    // Coordenadas UV del atlas 64x64 (con pequeño margen interno para evitar sangrado de mipmaps)
+    // Sección auxiliar
     private static final float STEEL_U0 = 0.02F, STEEL_V0 = 0.02F, STEEL_U1 = 0.48F, STEEL_V1 = 0.48F;
     private static final float FRAME_U0 = 0.52F, FRAME_V0 = 0.02F, FRAME_U1 = 0.98F, FRAME_V1 = 0.48F;
     private static final float GROOVE_U0 = 0.02F, GROOVE_V0 = 0.52F, GROOVE_U1 = 0.48F, GROOVE_V1 = 0.98F;
@@ -168,19 +164,19 @@ public class DeathMuralBlockEntityRenderer implements BlockEntityRenderer<DeathM
         VertexConsumer vc = vertexConsumers.getBuffer(RenderLayer.getEntitySolid(TOTEM_TEXTURE));
         MatrixStack.Entry entry = matrices.peek();
 
-        // 1. Placa base y pedestal de madera oscura / bronce acorde a la Enciclopedia (altura 0.00..0.92)
+        // Progresión y eventos
         fillCuboid(vc, entry, light, -0.54F, 0.00F, -0.19F, 0.54F, 0.05F, 0.19F,
                 FRAME_U0, FRAME_V0, FRAME_U1, FRAME_V1, 255, 255, 255);
         fillCuboid(vc, entry, light, -0.46F, 0.05F, -0.14F, 0.46F, 0.92F, 0.14F,
                 STEEL_U0, STEEL_V0, STEEL_U1, STEEL_V1, 255, 255, 255);
 
-        // 2. Carcasa trasera negra mate y ranura central profunda (perfil icónico del MUPI)
+        // Sección auxiliar
         fillCuboid(vc, entry, light, -1.18F, 0.90F, -0.18F, 1.18F, 3.86F, -0.04F,
                 FRAME_U0, FRAME_V0, FRAME_U1, FRAME_V1, 255, 255, 255);
         fillCuboid(vc, entry, light, -1.12F, 0.95F, -0.04F, 1.12F, 3.81F, 0.03F,
                 GROOVE_U0, GROOVE_V0, GROOVE_U1, GROOVE_V1, 255, 255, 255);
 
-        // 3. Marco frontal negro mate en 4 barras alrededor de la vitrina [-1.02..1.02, 1.06..3.70]
+        // Renderizado e interfaz
         // Barra inferior
         fillCuboid(vc, entry, light, -1.18F, 0.90F, 0.03F, 1.18F, 1.06F, 0.18F,
                 FRAME_U0, FRAME_V0, FRAME_U1, FRAME_V1, 255, 255, 255);
@@ -196,7 +192,6 @@ public class DeathMuralBlockEntityRenderer implements BlockEntityRenderer<DeathM
 
         CachedPosterText cached = null;
         if (showFront) {
-            // 4. Hoja de pergamino iluminada directamente, estilo simple y limpio de la Enciclopedia
             int fullBright = LightmapTextureManager.MAX_LIGHT_COORDINATE;
             fillFrontQuad(vc, entry, fullBright, -1.02F, 1.06F, 1.02F, 3.70F, 0.135F,
                     POSTER_U0, POSTER_V0, POSTER_U1, POSTER_V1, 255, 255, 255);
@@ -220,7 +215,7 @@ public class DeathMuralBlockEntityRenderer implements BlockEntityRenderer<DeathM
 
             cached = getOrBuildTextCache(entity);
             int maxRows = cached.maxRows;
-            // Emitir todas las líneas separadoras antes de dibujar texto para no invalidar vc al cambiar de RenderLayer
+            // Sección auxiliar
             for (int i = 0; i + 1 < maxRows; i++) {
                 float rowTop = 3.16F - i * 0.255F;
                 fillFrontQuad(vc, entry, fullBright, -0.82F, rowTop - 0.175F, 0.82F, rowTop - 0.167F, 0.138F,
@@ -232,7 +227,6 @@ public class DeathMuralBlockEntityRenderer implements BlockEntityRenderer<DeathM
             if (cached == null) {
                 cached = getOrBuildTextCache(entity);
             }
-            // 5. Textos limpios en tinta sobre el pergamino (sin tarjetas ni causas bajo el nombre)
             drawOrderedLeft(matrices, vertexConsumers, TITLE_TEXT, -this.titleHalfWidth, 3.52F, 0.144F,
                     0.0155F, EncyclopediaTheme.INK_TITLE);
 

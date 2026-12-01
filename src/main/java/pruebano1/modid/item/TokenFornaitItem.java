@@ -16,11 +16,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import pruebano1.modid.world.CasinoPrankManager;
 
-/**
- * Token Fornait: objeto trampa del casino.
- * - Clic derecho normal: intenta cobrarlo y detona en confeti lanzando al usuario sin hacerle daño.
- * - Shift + Clic derecho: lo arroja al suelo armado para trolear al primer amigo que lo pise.
- */
+/** Objeto personalizado del mod. */
 public class TokenFornaitItem extends Item {
 
     public static final String ARMED_TAG = "prueba_no1_armed_fornait";

@@ -11,6 +11,7 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateManager;
 import org.jetbrains.annotations.Nullable;
@@ -25,12 +26,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Estado persistente global de la historia secuencial principal de Los MoMos:
- * - Mantiene el paso estricto actual (StoryStep) sin saltarse diálogos ni etapas.
- * - Registra la ubicación/estado de Roque, Churrumais, Ziox, Charlie Kirk Aliado y AMLO Aliado.
- * - Registra los 6 Objetos Especiales TOP 1 de Reynosa Tamaulipas reunidos y el título final.
- */
+/** Gestión de estado y lógica del sistema. */
 public class StoryProgressionState extends PersistentState {
 
     private static final String STATE_KEY = Prueba_no1.MOD_ID + "_story_progression";
@@ -68,7 +64,7 @@ public class StoryProgressionState extends PersistentState {
                 "Etapa I - Draftea",
                 "Habla con Guardia Tony",
                 "Casino Draftea Tony Diaz (enfrente del Lobby)",
-                "Baja al casino Draftea Tony Diaz y habla con cualquiera de los Guardias Tony sobre su perro perdido.",
+                "Baja al casino Draftea Tony Diaz enfrente del Lobby y habla con cualquiera de los Guardias Tony.",
                 "Guardia Tony",
                 "guardia_tony"
         ),
@@ -76,8 +72,8 @@ public class StoryProgressionState extends PersistentState {
                 "find_churrumais",
                 "Etapa I - Perro Perdido",
                 "Encuentra a Churrumais",
-                "Primera aldea israelita que descubran",
-                "Explora hasta encontrar la primera aldea israelita y habla con Churrumais (camina lento arrastrando las patas traseras). También pasa con Netanyahu por el mapa.",
+                "Aldea israelita marcada en el mapa de Guardia Tony",
+                "Sigue el mapa con la ubicación exacta de la aldea que te dio Guardia Tony y busca a Churrumais en la plaza del pueblo. De paso pasa con Netanyahu.",
                 "Churrumais",
                 "churrumais"
         ),
@@ -86,7 +82,25 @@ public class StoryProgressionState extends PersistentState {
                 "Etapa I - De Vuelta a Draftea",
                 "Lleva a Churrumais con Guardia Tony",
                 "Casino Draftea Tony Diaz",
-                "Lleva a Churrumais de regreso al casino Draftea Tony Diaz y habla otra vez con Guardia Tony para cobrar la recompensa.",
+                "Lleva a Churrumais cargado (agáchate con las manos vacías si usas Carry On) o caminando hasta el casino Draftea Tony Diaz y habla otra vez con Guardia Tony.",
+                "Guardia Tony",
+                "guardia_tony"
+        ),
+        INVESTIGATE_WORLD_LUPA(
+                "investigate_world_lupa",
+                "Acto 1 - Primeras Pistas",
+                "Escanea 3 elementos con la Lupa",
+                "Aldeas, árboles frutales y menas de Escarlata",
+                "Antes de abrir rutas peligrosas, usen su Lupa para analizar 3 entradas nuevas de la Enciclopedia [G] (Escarlata, Israelitas o exploración) para calibrar el registro.",
+                "Lupa [G]",
+                ""
+        ),
+        RECOVER_MAZI_DOSSIER(
+                "recover_mazi_dossier",
+                "Acto 1 - Inteligencia Mazi",
+                "Consigue el Expediente Cifrado Mazi",
+                "Bases Militares Mazis (entregar a Guardia Tony)",
+                "Asalten una Base Militar Mazi para sacar el Expediente Cifrado Mazi de sus cofres o jefes y llévenselo a Guardia Tony en Draftea para habilitar Isla Penstein.",
                 "Guardia Tony",
                 "guardia_tony"
         ),
@@ -108,6 +122,15 @@ public class StoryProgressionState extends PersistentState {
                 "Ziox",
                 "ziox"
         ),
+        BUILD_TERRY_BEACON(
+                "build_terry_beacon",
+                "Acto 2 - Antena de Rastreo",
+                "Construye la Baliza Rastreadora Terry",
+                "Terreno abierto (a más de 80 bloques del Lobby/Draftea)",
+                "La Torre del Lobby no tiene espacio: craftea la Baliza Terry, arma una base 3x3 de Hierro, Cobre, Oro o Escarlata a cielo abierto (>80m del Lobby/Draftea) y actívala.",
+                "Baliza Terry",
+                ""
+        ),
         DEFEAT_JOSE_TORRES(
                 "defeat_jose_torres",
                 "Etapa II - Mansión de Hielo",
@@ -123,6 +146,15 @@ public class StoryProgressionState extends PersistentState {
                 "Habla con Ziox en el Lobby",
                 "Azotea de la Torre ADN del Lobby",
                 "Regresa a la azotea del Lobby y habla con Ziox para revisar el siguiente paso rumbo al tercer objeto.",
+                "Ziox",
+                "ziox"
+        ),
+        INTERCEPT_MAZI_COMMANDER(
+                "intercept_mazi_commander",
+                "Acto 2 - Ruta Diplomática",
+                "Obtén la Credencial Diplomática Mazi",
+                "Bases Militares / Raids Mazis (entregar a Ziox)",
+                "Intercepta un Mazi Inmortal o al líder Hipler en una Base Militar o Raid para conseguir la Credencial Diplomática y llévasela a Ziox en el Lobby.",
                 "Ziox",
                 "ziox"
         ),
@@ -169,6 +201,15 @@ public class StoryProgressionState extends PersistentState {
                 "La Cisterna (mapa con Netanyahu en aldeas israelitas)",
                 "Cómprale el mapa a Netanyahu, coloca el balón en la cancha, baja la espiral y derrota a Debani por el Sixseven.",
                 "Debani",
+                ""
+        ),
+        SEAL_GLITCH_BREACHES(
+                "seal_glitch_breaches",
+                "Acto 4 - Grietas del Mundo",
+                "Sella 3 Brechas Glitch",
+                "Overworld / End (usa Bloques de Brecha Glitch)",
+                "Anti Lon Terry está rompiendo la realidad. Coloca y activa 3 Brechas Glitch lejos de zonas seguras para derrotar sus oleadas corruptas antes de ir a Zona Anti.",
+                "Brecha Glitch",
                 ""
         ),
         TALK_ZIOX_PRE_ZONA_ANTI(
@@ -292,6 +333,8 @@ public class StoryProgressionState extends PersistentState {
     private boolean churrumaisSpawned = false;
     @Nullable
     private UUID churrumaisUuid = null;
+    private boolean churrumaisVillageLocked = false;
+    private int churrumaisMapId = -1;
     private int churrumaisVillageX = 0;
     private int churrumaisVillageY = 64;
     private int churrumaisVillageZ = 0;
@@ -317,6 +360,22 @@ public class StoryProgressionState extends PersistentState {
     private boolean zioxPendingRespawn = false;
     private boolean objectsTakenByAnti = false;
     private boolean top1TitleObtained = false;
+    private boolean chapitoQuestAccepted = false;
+    private int chapitoMercanciaDelivered = 0;
+    private boolean chapitoQuestCompleted = false;
+    private final java.util.Set<String> chapitoRewardClaimedPlayerUuids = new java.util.HashSet<>();
+    private boolean piDidiQuestAccepted = false;
+    private boolean piDidiQuestCompleted = false;
+    private boolean starterLupaGranted = false;
+    private final java.util.Set<String> starterLupaClaimedUuids = new java.util.HashSet<>();
+    private int lupaInvestigatedCount = 0;
+    private int sealedGlitchBreaches = 0;
+    private boolean roqueQuestAccepted = false;
+    private int roqueKitsDelivered = 0;
+    private boolean roqueQuestCompleted = false;
+    private boolean prepQuestAccepted = false;
+    private int prepProgressCount = 0;
+    private boolean prepQuestCompleted = false;
 
     public StoryProgressionState() {
     }
@@ -341,6 +400,8 @@ public class StoryProgressionState extends PersistentState {
 
         s.churrumaisSpawned = nbt.getBoolean("ChurrumaisSpawned");
         if (nbt.containsUuid("ChurrumaisUuid")) s.churrumaisUuid = nbt.getUuid("ChurrumaisUuid");
+        s.churrumaisVillageLocked = nbt.getBoolean("ChurrumaisVillageLocked") || s.churrumaisSpawned;
+        s.churrumaisMapId = nbt.contains("ChurrumaisMapId") ? nbt.getInt("ChurrumaisMapId") : -1;
         s.churrumaisVillageX = nbt.getInt("ChurrumaisVillageX");
         s.churrumaisVillageY = nbt.contains("ChurrumaisVillageY") ? nbt.getInt("ChurrumaisVillageY") : 64;
         s.churrumaisVillageZ = nbt.getInt("ChurrumaisVillageZ");
@@ -363,6 +424,22 @@ public class StoryProgressionState extends PersistentState {
 
         s.objectsTakenByAnti = nbt.getBoolean("ObjectsTakenByAnti");
         s.top1TitleObtained = nbt.getBoolean("Top1TitleObtained");
+        s.chapitoQuestAccepted = nbt.getBoolean("ChapitoQuestAccepted");
+        s.chapitoMercanciaDelivered = Math.max(0, nbt.getInt("ChapitoMercanciaDelivered"));
+        s.chapitoQuestCompleted = nbt.getBoolean("ChapitoQuestCompleted");
+        readStringSet(nbt, "ChapitoRewardClaimed", s.chapitoRewardClaimedPlayerUuids);
+        s.piDidiQuestAccepted = nbt.getBoolean("PiDidiQuestAccepted");
+        s.piDidiQuestCompleted = nbt.getBoolean("PiDidiQuestCompleted");
+        s.starterLupaGranted = nbt.getBoolean("StarterLupaGranted");
+        readStringSet(nbt, "StarterLupaClaimed", s.starterLupaClaimedUuids);
+        s.lupaInvestigatedCount = Math.max(0, nbt.getInt("LupaInvestigatedCount"));
+        s.sealedGlitchBreaches = Math.max(0, nbt.getInt("SealedGlitchBreaches"));
+        s.roqueQuestAccepted = nbt.getBoolean("RoqueQuestAccepted");
+        s.roqueKitsDelivered = Math.max(0, nbt.getInt("RoqueKitsDelivered"));
+        s.roqueQuestCompleted = nbt.getBoolean("RoqueQuestCompleted");
+        s.prepQuestAccepted = nbt.getBoolean("PrepQuestAccepted");
+        s.prepProgressCount = Math.max(0, nbt.getInt("PrepProgressCount"));
+        s.prepQuestCompleted = nbt.getBoolean("PrepQuestCompleted");
         return s;
     }
 
@@ -377,6 +454,8 @@ public class StoryProgressionState extends PersistentState {
 
         nbt.putBoolean("ChurrumaisSpawned", this.churrumaisSpawned);
         if (this.churrumaisUuid != null) nbt.putUuid("ChurrumaisUuid", this.churrumaisUuid);
+        nbt.putBoolean("ChurrumaisVillageLocked", this.churrumaisVillageLocked);
+        nbt.putInt("ChurrumaisMapId", this.churrumaisMapId);
         nbt.putInt("ChurrumaisVillageX", this.churrumaisVillageX);
         nbt.putInt("ChurrumaisVillageY", this.churrumaisVillageY);
         nbt.putInt("ChurrumaisVillageZ", this.churrumaisVillageZ);
@@ -399,6 +478,22 @@ public class StoryProgressionState extends PersistentState {
 
         nbt.putBoolean("ObjectsTakenByAnti", this.objectsTakenByAnti);
         nbt.putBoolean("Top1TitleObtained", this.top1TitleObtained);
+        nbt.putBoolean("ChapitoQuestAccepted", this.chapitoQuestAccepted);
+        nbt.putInt("ChapitoMercanciaDelivered", this.chapitoMercanciaDelivered);
+        nbt.putBoolean("ChapitoQuestCompleted", this.chapitoQuestCompleted);
+        writeStringSet(nbt, "ChapitoRewardClaimed", this.chapitoRewardClaimedPlayerUuids);
+        nbt.putBoolean("PiDidiQuestAccepted", this.piDidiQuestAccepted);
+        nbt.putBoolean("PiDidiQuestCompleted", this.piDidiQuestCompleted);
+        nbt.putBoolean("StarterLupaGranted", this.starterLupaGranted);
+        writeStringSet(nbt, "StarterLupaClaimed", this.starterLupaClaimedUuids);
+        nbt.putInt("LupaInvestigatedCount", this.lupaInvestigatedCount);
+        nbt.putInt("SealedGlitchBreaches", this.sealedGlitchBreaches);
+        nbt.putBoolean("RoqueQuestAccepted", this.roqueQuestAccepted);
+        nbt.putInt("RoqueKitsDelivered", this.roqueKitsDelivered);
+        nbt.putBoolean("RoqueQuestCompleted", this.roqueQuestCompleted);
+        nbt.putBoolean("PrepQuestAccepted", this.prepQuestAccepted);
+        nbt.putInt("PrepProgressCount", this.prepProgressCount);
+        nbt.putBoolean("PrepQuestCompleted", this.prepQuestCompleted);
         return nbt;
     }
 
@@ -486,10 +581,38 @@ public class StoryProgressionState extends PersistentState {
     public synchronized void setChurrumaisSpawned(UUID uuid, int vx, int vy, int vz) {
         this.churrumaisSpawned = true;
         this.churrumaisUuid = uuid;
+        this.churrumaisVillageLocked = true;
         this.churrumaisVillageX = vx;
         this.churrumaisVillageY = vy;
         this.churrumaisVillageZ = vz;
         this.markDirty();
+    }
+
+    public synchronized boolean hasChurrumaisVillageTarget() {
+        return this.churrumaisVillageLocked || this.churrumaisSpawned;
+    }
+
+    public synchronized BlockPos getChurrumaisVillagePos() {
+        return new BlockPos(this.churrumaisVillageX, this.churrumaisVillageY, this.churrumaisVillageZ);
+    }
+
+    public synchronized void setChurrumaisVillageTarget(int vx, int vy, int vz) {
+        this.churrumaisVillageLocked = true;
+        this.churrumaisVillageX = vx;
+        this.churrumaisVillageY = vy;
+        this.churrumaisVillageZ = vz;
+        this.markDirty();
+    }
+
+    public synchronized int getChurrumaisMapId() {
+        return this.churrumaisMapId;
+    }
+
+    public synchronized void setChurrumaisMapId(int mapId) {
+        if (this.churrumaisMapId != mapId) {
+            this.churrumaisMapId = mapId;
+            this.markDirty();
+        }
     }
 
     public synchronized boolean isChurrumaisFound() {
@@ -694,8 +817,181 @@ public class StoryProgressionState extends PersistentState {
                 this.amloUnlocked,
                 this.churrumaisFound,
                 this.churrumaisReturned,
-                this.objectsTakenByAnti
+                this.objectsTakenByAnti,
+                this.chapitoQuestAccepted,
+                this.chapitoMercanciaDelivered,
+                this.chapitoQuestCompleted,
+                this.piDidiQuestAccepted,
+                this.piDidiQuestCompleted,
+                this.lupaInvestigatedCount,
+                this.sealedGlitchBreaches,
+                this.roqueQuestAccepted,
+                this.roqueKitsDelivered,
+                this.roqueQuestCompleted,
+                this.prepQuestAccepted,
+                this.prepProgressCount,
+                this.prepQuestCompleted
         );
+    }
+
+    public synchronized int getLupaInvestigatedCount() { return this.lupaInvestigatedCount; }
+    public synchronized int incrementLupaInvestigatedCount(int targetRequired) {
+        if (this.lupaInvestigatedCount < targetRequired) {
+            this.lupaInvestigatedCount++;
+            this.markDirty();
+        }
+        return this.lupaInvestigatedCount;
+    }
+
+    public synchronized int getSealedGlitchBreaches() { return this.sealedGlitchBreaches; }
+    public synchronized int incrementSealedGlitchBreaches() {
+        this.sealedGlitchBreaches++;
+        this.markDirty();
+        return this.sealedGlitchBreaches;
+    }
+
+    public synchronized boolean isRoqueQuestAccepted() { return this.roqueQuestAccepted; }
+    public synchronized boolean isRoqueQuestCompleted() { return this.roqueQuestCompleted; }
+    public synchronized int getRoqueKitsDelivered() { return this.roqueKitsDelivered; }
+    public synchronized void acceptRoqueQuest() {
+        if (!this.roqueQuestAccepted) {
+            this.roqueQuestAccepted = true;
+            this.markDirty();
+        }
+    }
+    public synchronized int deliverRoqueKits(int count, int requiredTotal) {
+        if (count <= 0 || this.roqueQuestCompleted) return 0;
+        int acc = Math.min(count, Math.max(0, requiredTotal - this.roqueKitsDelivered));
+        if (acc <= 0) return 0;
+        this.roqueQuestAccepted = true;
+        this.roqueKitsDelivered += acc;
+        if (this.roqueKitsDelivered >= requiredTotal) {
+            this.roqueKitsDelivered = requiredTotal;
+            this.roqueQuestCompleted = true;
+        }
+        this.markDirty();
+        return acc;
+    }
+
+    public synchronized boolean isPrepQuestAccepted() { return this.prepQuestAccepted; }
+    public synchronized boolean isPrepQuestCompleted() { return this.prepQuestCompleted; }
+    public synchronized int getPrepProgressCount() { return this.prepProgressCount; }
+    public synchronized void acceptPrepQuest() {
+        if (!this.prepQuestAccepted) {
+            this.prepQuestAccepted = true;
+            this.markDirty();
+        }
+    }
+    public synchronized int deliverPrepItems(int count, int requiredTotal) {
+        if (count <= 0 || this.prepQuestCompleted) return 0;
+        int acc = Math.min(count, Math.max(0, requiredTotal - this.prepProgressCount));
+        if (acc <= 0) return 0;
+        this.prepQuestAccepted = true;
+        this.prepProgressCount += acc;
+        if (this.prepProgressCount >= requiredTotal) {
+            this.prepProgressCount = requiredTotal;
+            this.prepQuestCompleted = true;
+        }
+        this.markDirty();
+        return acc;
+    }
+
+    public synchronized boolean isChapitoQuestAccepted() {
+        return this.chapitoQuestAccepted;
+    }
+
+    public synchronized boolean acceptChapitoQuest() {
+        if (this.chapitoQuestAccepted) {
+            return false;
+        }
+        this.chapitoQuestAccepted = true;
+        this.markDirty();
+        return true;
+    }
+
+    public synchronized int getChapitoMercanciaDelivered() {
+        return this.chapitoMercanciaDelivered;
+    }
+
+    public synchronized boolean isChapitoQuestCompleted() {
+        return this.chapitoQuestCompleted;
+    }
+
+    public synchronized int deliverChapitoMercancia(int count, int requiredTotal) {
+        if (count <= 0 || this.chapitoQuestCompleted) {
+            return 0;
+        }
+        int remaining = Math.max(0, requiredTotal - this.chapitoMercanciaDelivered);
+        int accepted = Math.min(count, remaining);
+        if (accepted <= 0) {
+            return 0;
+        }
+        this.chapitoQuestAccepted = true;
+        this.chapitoMercanciaDelivered += accepted;
+        if (this.chapitoMercanciaDelivered >= requiredTotal) {
+            this.chapitoMercanciaDelivered = requiredTotal;
+            this.chapitoQuestCompleted = true;
+        }
+        this.markDirty();
+        return accepted;
+    }
+
+    public synchronized boolean hasClaimedChapitoReward(java.util.UUID playerUuid) {
+        return playerUuid != null && this.chapitoRewardClaimedPlayerUuids.contains(playerUuid.toString());
+    }
+
+    public synchronized void markChapitoRewardClaimed(java.util.UUID playerUuid) {
+        if (playerUuid != null && this.chapitoRewardClaimedPlayerUuids.add(playerUuid.toString())) {
+            this.markDirty();
+        }
+    }
+
+    public synchronized boolean isPiDidiQuestAccepted() {
+        return this.piDidiQuestAccepted;
+    }
+
+    public synchronized boolean acceptPiDidiQuest() {
+        if (this.piDidiQuestAccepted) {
+            return false;
+        }
+        this.piDidiQuestAccepted = true;
+        this.markDirty();
+        return true;
+    }
+
+    public synchronized boolean isPiDidiQuestCompleted() {
+        return this.piDidiQuestCompleted;
+    }
+
+    public synchronized boolean completePiDidiQuest() {
+        if (this.piDidiQuestCompleted) {
+            return false;
+        }
+        this.piDidiQuestAccepted = true;
+        this.piDidiQuestCompleted = true;
+        this.markDirty();
+        return true;
+    }
+
+    public synchronized boolean isStarterLupaGranted() {
+        return this.starterLupaGranted;
+    }
+
+    public synchronized void markStarterLupaGranted() {
+        if (!this.starterLupaGranted) {
+            this.starterLupaGranted = true;
+            this.markDirty();
+        }
+    }
+
+    public synchronized boolean hasClaimedStarterLupa(UUID playerUuid) {
+        return playerUuid != null && this.starterLupaClaimedUuids.contains(playerUuid.toString());
+    }
+
+    public synchronized void markStarterLupaClaimed(UUID playerUuid) {
+        if (playerUuid != null && this.starterLupaClaimedUuids.add(playerUuid.toString())) {
+            this.markDirty();
+        }
     }
 
     public static void syncToPlayer(ServerPlayerEntity player) {

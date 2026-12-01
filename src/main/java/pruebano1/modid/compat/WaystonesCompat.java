@@ -34,9 +34,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Integración activa con Waystones + Balm (cargada únicamente cuando Waystones está instalado).
- */
+/** Módulo principal e implementación del sistema. */
 final class WaystonesCompat {
 
     private static final EnumSet<WaystoneOrigin> RESTRICTED_ORIGINS = EnumSet.of(
@@ -80,7 +78,7 @@ final class WaystonesCompat {
             }
 
             Balm.getConfig().updateLocalConfig(WaystonesConfigData.class, cfg -> {
-                // Desactivar waystones salvajes pero habilitarlos frecuentemente en aldeas con su estructura clásica
+                // Sección auxiliar
                 cfg.worldGen.chunksBetweenWildWaystones = 0;
                 cfg.worldGen.spawnInVillages = WaystonesConfigData.VillageWaystoneGeneration.FREQUENT;
 

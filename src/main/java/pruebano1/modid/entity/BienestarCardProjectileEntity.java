@@ -23,11 +23,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import pruebano1.modid.ModItem;
 
-/**
- * Proyectil "Tarjeta del Banco del Bienestar":
- * - Más fuerte que la Bola de Hielo de la dungeon anterior (14.5F base en jefe, 14.0F al lanzarla).
- * - Al golpear detiene momentáneamente al objetivo, aplica Lentitud severa breve y Luminiscencia.
- */
+/** Entidad personalizada del mod. */
 public class BienestarCardProjectileEntity extends ThrownItemEntity implements FlyingItemEntity {
 
     private static final DustParticleEffect GUINDA_DUST = new DustParticleEffect(0x881337, 1.15F);

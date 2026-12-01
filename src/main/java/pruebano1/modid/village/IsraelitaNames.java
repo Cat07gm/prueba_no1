@@ -2,9 +2,7 @@ package pruebano1.modid.village;
 
 import java.util.UUID;
 
-/**
- * Pool de nombres comunes israelíes emparejados por género según la variante de skin del Israelita.
- */
+/** Módulo principal e implementación del sistema. */
 public final class IsraelitaNames {
 
     public static final int SKIN_COUNT = 8;

@@ -28,17 +28,7 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/**
- * Secuaz de la Dungeon "Isla Epstein": Valentina Prieta (4ta integrante de la familia de Niños)
- * - Mitad del tamaño del jugador (escala 0.5), 10 corazones de vida (20.0D) y 2 puntos de armadura (2.0D).
- * - Visión de Creeper normal (16 bloques).
- * - Ataca cuerpo a cuerpo con un pescado crudo: 2.5 corazones de daño (5.0D) + empujón/tropiezo y sonido de pescado mojado.
- * - Torpeza: Cada 12 segundos (240 ticks) caminando se tropieza sola, quitándose 1 corazón (2.0F). Sus tropiezos sí pueden matarla.
- * - Agua: No puede sumergirse (flota en la superficie) y se mueve extremadamente rápido en el agua.
- * - Al morir: Explota con la mitad de daño/fuerza que un Creeper normal (1.5F) SIN romper bloques, reproduciendo el audio personalizado
- *   junto con la explosión normal y lanzando partículas personalizadas de Hello Kitty.
- * - Drops: 1 Pescado (Bacalao crudo), 5 XP y poca probabilidad de pólvora u oro.
- */
+/** Entidad personalizada del mod. */
 public class ValentinaPrietaEntity extends HostileEntity implements GeoEntity {
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
@@ -60,11 +50,11 @@ public class ValentinaPrietaEntity extends HostileEntity implements GeoEntity {
 
     public static DefaultAttributeContainer.Builder createValentinaPrietaAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.MAX_HEALTH, 20.0D)        // 10 corazones (familia de Niños)
-                .add(EntityAttributes.MOVEMENT_SPEED, 0.225D)   // Velocidad reducida un 10% (de 0.25D a 0.225D)
-                .add(EntityAttributes.ATTACK_DAMAGE, 5.0D)      // 2.5 corazones por golpe de pescado
-                .add(EntityAttributes.ARMOR, 2.0D)              // 2 puntos de armadura (familia de Niños)
-                .add(EntityAttributes.FOLLOW_RANGE, 16.0D)      // Visión de un Creeper normal (16 bloques)
+                .add(EntityAttributes.MAX_HEALTH, 20.0D)
+                .add(EntityAttributes.MOVEMENT_SPEED, 0.225D)
+                .add(EntityAttributes.ATTACK_DAMAGE, 5.0D)
+                .add(EntityAttributes.ARMOR, 2.0D)
+                .add(EntityAttributes.FOLLOW_RANGE, 16.0D)
                 .add(EntityAttributes.WATER_MOVEMENT_EFFICIENCY, 1.0D);
     }
 
@@ -94,12 +84,11 @@ public class ValentinaPrietaEntity extends HostileEntity implements GeoEntity {
     public void tickMovement() {
         super.tickMovement();
 
-        // Comportamiento en el agua: NO puede sumergirse (flota encima) y se vuelve extremadamente rápida
+        // Sección auxiliar
         if (this.isTouchingWater() || this.isSubmergedIn(FluidTags.WATER)) {
             Vec3d vel = this.getVelocity();
             double floatUpY = Math.max(0.10D, vel.y + 0.08D);
 
-            // Impulso horizontal extremo hacia su objetivo o dirección de movimiento en el agua
             double boostX = vel.x * 1.65D;
             double boostZ = vel.z * 1.65D;
             LivingEntity target = this.getTarget();
@@ -136,8 +125,8 @@ public class ValentinaPrietaEntity extends HostileEntity implements GeoEntity {
             return;
         }
 
-        // Contador de tropiezos: cada 12 segundos (240 ticks) caminando se tropieza y pierde 1 corazón (2.0F)
-        // Solo avanzar cuando haya combate activo o un jugador cerca para evitar explosiones e ítems en el suelo sin jugadores
+        // Actualización periódica
+        // Definición de objetos
         double horizontalSpeedSq = this.getVelocity().horizontalLengthSquared();
         boolean isMoving = horizontalSpeedSq > 0.0008D || this.getNavigation().isFollowingPath();
         boolean playerNearbyOrTargeting = (this.getTarget() != null && this.getTarget().isAlive())
@@ -183,7 +172,7 @@ public class ValentinaPrietaEntity extends HostileEntity implements GeoEntity {
                 1.1F
         );
 
-        // Quitarse 1 corazón completo (2.0F de daño); sí puede morir y explotar por sus propios tropiezos
+        // Lógica de combate y habilidades
         this.damage(world, this.getDamageSources().fall(), 2.0F);
     }
 
@@ -231,7 +220,7 @@ public class ValentinaPrietaEntity extends HostileEntity implements GeoEntity {
         if (!this.getWorld().isClient() && !this.hasExplodedOnDeath && this.getWorld() instanceof ServerWorld serverWorld) {
             this.hasExplodedOnDeath = true;
 
-            // 1. Explosión con la mitad de daño/intensidad de un Creeper normal (1.5F), y SIN romper bloques de la dungeon
+            // Lógica de combate y habilidades
             serverWorld.createExplosion(
                     this,
                     this.getX(),
@@ -241,7 +230,7 @@ public class ValentinaPrietaEntity extends HostileEntity implements GeoEntity {
                     World.ExplosionSourceType.NONE
             );
 
-            // 2. Reproducir el sonido adjunto de Valentina junto con el sonido normal de explosión de Creeper
+            // Gestión de audio
             serverWorld.playSound(
                     null,
                     this.getX(),
@@ -263,7 +252,7 @@ public class ValentinaPrietaEntity extends HostileEntity implements GeoEntity {
                     1.0F
             );
 
-            // 3. Efectos visuales y partículas personalizadas de Hello Kitty
+            // Efectos visuales y partículas personalizadas de Hello Kitty
             serverWorld.spawnParticles(
                     ModParticles.HELLO_KITTY,
                     this.getX(),
@@ -315,15 +304,15 @@ public class ValentinaPrietaEntity extends HostileEntity implements GeoEntity {
     protected void dropLoot(ServerWorld world, DamageSource damageSource, boolean causedByPlayer) {
         super.dropLoot(world, damageSource, causedByPlayer);
 
-        // 1. Siempre suelta su Pescado (1 Bacalao crudo)
+        // Siempre suelta su Pescado (1 Bacalao crudo)
         this.dropStack(world, new ItemStack(Items.COD, 1));
 
-        // 2. Poca probabilidad (25%) de soltar 1 a 2 de Pólvora
+        // Poca probabilidad (25%) de soltar 1 a 2 de Pólvora
         if (this.random.nextInt(100) < 25) {
             this.dropStack(world, new ItemStack(Items.GUNPOWDER, 1 + this.random.nextInt(2)));
         }
 
-        // 3. Poca probabilidad (20%) de soltar Oro (1 lingote de oro o 1-3 pepitas de oro)
+        // Sección auxiliar
         int goldRoll = this.random.nextInt(100);
         if (goldRoll < 8) {
             this.dropStack(world, new ItemStack(Items.GOLD_INGOT, 1));

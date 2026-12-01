@@ -11,13 +11,11 @@ import pruebano1.modid.Prueba_no1;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Servidor -> Cliente: reproduce una secuencia de líneas de diálogo con soporte de múltiples
- * hablantes por escena, duración extendida para lectura grupal y enfoque suave de cámara.
- */
+/** Paquete de datos para sincronización de red. */
 public record StoryDialoguePayload(
         List<DialogueLine> lines,
-        boolean focusCamera
+        boolean focusCamera,
+        boolean skippable
 ) implements CustomPayload {
 
     public record DialogueLine(
@@ -42,12 +40,11 @@ public record StoryDialoguePayload(
     public static final PacketCodec<RegistryByteBuf, StoryDialoguePayload> CODEC = PacketCodec.tuple(
             PacketCodecs.collection(ArrayList::new, DialogueLine.CODEC), StoryDialoguePayload::lines,
             PacketCodecs.BOOLEAN, StoryDialoguePayload::focusCamera,
+            PacketCodecs.BOOLEAN, StoryDialoguePayload::skippable,
             StoryDialoguePayload::new
     );
 
-    /**
-     * Tiempo de lectura amplio para que todos los jugadores alcancen a leer cada caja de texto.
-     */
+    /** Ejecuta la actualización periódica. */
     public static int computeReadTicks(String text) {
         int len = text == null ? 0 : text.length();
         return MathHelper.clamp(110 + Math.round(len * 1.15F), 135, 240);

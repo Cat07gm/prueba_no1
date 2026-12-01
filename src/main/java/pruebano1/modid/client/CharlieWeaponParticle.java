@@ -8,10 +8,7 @@ import net.minecraft.client.particle.SpriteProvider;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
 
-/**
- * Partícula personalizada que muestra aleatoriamente una de las 19 armas de fuego
- * soltadas por Charlie Kirk durante su aparición y mientras levita en la Fase 1.
- */
+/** Partícula visual personalizada. */
 public class CharlieWeaponParticle extends SpriteBillboardParticle {
 
     protected CharlieWeaponParticle(
@@ -28,7 +25,7 @@ public class CharlieWeaponParticle extends SpriteBillboardParticle {
         this.velocityZ = velocityZ;
         this.scale = 0.48F + (this.random.nextFloat() * 0.22F);
         this.maxAge = 40 + this.random.nextInt(25);
-        // Cada partícula elige una de las 19 texturas de armas y la conserva fija durante su vida
+        // Efectos de partículas
         this.setSprite(spriteProvider.getSprite(this.random));
     }
 

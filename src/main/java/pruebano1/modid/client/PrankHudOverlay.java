@@ -6,10 +6,7 @@ import net.minecraft.client.gui.DrawContext;
 import pruebano1.modid.client.encyclopedia.EncyclopediaTheme;
 import pruebano1.modid.world.CasinoPrankManager;
 
-/**
- * Muestra el aviso limpio "Anexado" en la parte superior del HUD mientras el jugador
- * se encuentra inmovilizado por el objeto Anexador.
- */
+/** Interfaz gráfica y superposición en cliente. */
 public final class PrankHudOverlay {
 
     private PrankHudOverlay() {

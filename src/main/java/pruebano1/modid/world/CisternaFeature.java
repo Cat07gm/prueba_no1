@@ -10,10 +10,7 @@ import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
-/**
- * Feature encargada de generar los 17x17 chunks completos (272x272 bloques) de la 5.ª gran dungeon
- * única "La Cisterna" desde Y=-63 hasta la copa del bosque, sin cortes en bordes de chunk.
- */
+/** Generación y estructura del mundo. */
 public class CisternaFeature extends Feature<DefaultFeatureConfig> {
 
     public CisternaFeature(Codec<DefaultFeatureConfig> configCodec) {

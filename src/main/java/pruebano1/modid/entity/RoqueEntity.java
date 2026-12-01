@@ -33,10 +33,7 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/**
- * NPC aliado Roque (compañero de la uni): habita en la azotea de la Torre del Lobby
- * buscando recuperar su moto robada con la marca de TOP 1 de Reynosa Tamaulipas.
- */
+/** Entidad personalizada del mod. */
 public class RoqueEntity extends PathAwareEntity implements GeoEntity {
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
@@ -140,6 +137,9 @@ public class RoqueEntity extends PathAwareEntity implements GeoEntity {
             DungeonProgressionState.recordEntityDiscoveredForPlayer(serverPlayer, "entity_roque");
             this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(),
                     ModSounds.PIBBLE_INTERACT, SoundCategory.NEUTRAL, 0.55F, 1.0F);
+            if (pruebano1.modid.world.StorySideQuestManager.tryHandleRoqueSideQuest(serverPlayer, this)) {
+                return ActionResult.SUCCESS;
+            }
             StoryDialogueManager.tryHandleNpcDialogue(serverPlayer, this, "roque", "Roque");
         }
         return ActionResult.SUCCESS;

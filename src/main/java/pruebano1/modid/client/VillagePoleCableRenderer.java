@@ -26,11 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-/**
- * Renderizador liviano de cables aéreos entre postes decorativos de aldea.
- * Alinea las dos líneas paralelas a los aisladores transversales y reconstruye la geometría
- * automáticamente cuando el chunk destino termina de cargarse con su altura y orientación reales.
- */
+/** Componente de renderizado en cliente. */
 public class VillagePoleCableRenderer implements BlockEntityRenderer<VillagePoleTopBlockEntity> {
 
     private static final Identifier CABLE_TEXTURE = Identifier.of(
@@ -53,7 +49,7 @@ public class VillagePoleCableRenderer implements BlockEntityRenderer<VillagePole
 
     @Override
     public int getRenderDistance() {
-        return 72;
+        return 56;
     }
 
     @Override
@@ -95,7 +91,7 @@ public class VillagePoleCableRenderer implements BlockEntityRenderer<VillagePole
         Matrix4f mat = entry.getPositionMatrix();
 
         for (CableSpan span : cached.spans) {
-            long interval = span.valid ? 40L : 15L;
+            long interval = span.valid ? 80L : 15L;
             if (Math.abs(now - span.lastCheckedTick) >= interval) {
                 span.refreshValidationAndLight(world, entity.getPos(), selfFacing, now);
             }

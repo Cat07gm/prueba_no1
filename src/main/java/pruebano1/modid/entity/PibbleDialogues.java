@@ -7,10 +7,7 @@ import pruebano1.modid.world.DungeonProgressionState.DungeonStage;
 
 import java.util.List;
 
-/**
- * Catálogo central de conversaciones de Pibble.
- * Mantiene el tono natural del grupo, sin spoilers de etapas bloqueadas.
- */
+/** Módulo principal e implementación del sistema. */
 public final class PibbleDialogues {
 
     public static final String ID_INTRO = "intro";
@@ -63,7 +60,7 @@ public final class PibbleDialogues {
                 List.of(
                         "Que onda chavales, al fin llegaron. Soy Pibble y por ahora soy de los pocos de este lado que no les van a soltar un tiro en cuanto los vean.",
                         "Últimamente el mundo anda bien raro con eso que llaman Efecto Terry. Se está glitcheando todo por partes y aparecen estructuras donde antes no había nada. Alchile yo no le sé mucho a por qué pasa, nomás se nota que cada vez está peor.",
-                        "Por lo pronto ya les marqué el primer expediente en su Enciclopedia. Si arman una Lupa pueden escanear cosas con la tecla G, y con la tecla J ven qué toca hacer en la historia.",
+                        "Por lo pronto ya les marqué el primer expediente y ahí les va una Lupa a cada uno para que escaneen cosas; con la tecla G abren la Enciclopedia y con la tecla J ven qué toca hacer en la historia.",
                         "Antes de lanzarse a lo loco, platiquen primero con Valii Uwu aquí al lado para que les eche la mano cuando salgan a explorar."
                 ),
                 DEFAULT_TICKS_PER_LINE,

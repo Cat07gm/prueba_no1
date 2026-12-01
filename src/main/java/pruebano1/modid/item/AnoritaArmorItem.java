@@ -13,14 +13,7 @@ import pruebano1.modid.ModItem;
 
 import java.util.List;
 
-/**
- * Pieza de armadura de Anorita (Etapa V — La Cisterna).
- * Al llevar las 4 piezas equipadas:
- * - Visión Clara Abisal: Visión Nocturna, Respiración Acuática e inmunidad a Ceguera, Oscuridad, Náusea y Veneno.
- * - Nado Ágil: Gracia del Delfín dentro del agua.
- * - Esquirlas Sónicas: los ataques detonarán esquirlas cristalinas alrededor del objetivo.
- * - Inmunidad Ígnea.
- */
+/** Objeto personalizado del mod. */
 public class AnoritaArmorItem extends ArmorItem {
 
     public AnoritaArmorItem(ArmorMaterial material, EquipmentType type, Settings settings) {

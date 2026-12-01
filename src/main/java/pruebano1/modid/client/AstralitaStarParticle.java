@@ -9,10 +9,7 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.util.math.MathHelper;
 
-/**
- * Partícula animada de estrella crómica para los destellos y tajos de la Espada de Astralita Crómica.
- * Transiciona suavemente entre blanco estelar, cian celestial y violeta cósmico.
- */
+/** Partícula visual personalizada. */
 public class AstralitaStarParticle extends SpriteBillboardParticle {
 
     private final SpriteProvider spriteProvider;

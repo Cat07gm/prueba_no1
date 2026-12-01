@@ -7,9 +7,7 @@ import pruebano1.modid.entity.PalacioNacionalMobEntity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/**
- * Renderizador GeckoLib para los 4 enemigos del Palacio Nacional de México (Etapa IV).
- */
+/** Componente de renderizado en cliente. */
 public class PalacioNacionalMobRenderer extends GeoEntityRenderer<PalacioNacionalMobEntity> {
 
     private PalacioNacionalMobRenderer(EntityRendererFactory.Context context, String modelName, float shadowRadius) {

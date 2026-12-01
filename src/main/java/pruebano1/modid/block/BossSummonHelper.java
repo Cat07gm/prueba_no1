@@ -13,10 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
-/**
- * Helper compartido para garantizar que el 100% de los jugadores conectados (no espectadores)
- * se encuentren presentes dentro de la dungeon correspondiente antes de invocar a su jefe.
- */
+/** Gestión de estado y lógica del sistema. */
 public final class BossSummonHelper {
 
     private BossSummonHelper() {
@@ -65,8 +62,7 @@ public final class BossSummonHelper {
             }
             totalEligible++;
             boolean sameWorld = p.getServerWorld() == serverWorld;
-            // Si el altar está dentro de la dungeon, exigir estrictamente que TODOS los jugadores estén dentro de esa dungeon.
-            // Solo si el altar fue colocado fuera de la dungeon (ej. creativo) usar la distancia de respaldo.
+            // Sección auxiliar
             boolean inPlace = sameWorld && (altarInsideDungeon
                     ? dungeonAreaCheck.test(p.getBlockPos())
                     : p.getBlockPos().isWithinDistance(altarPos, fallbackDistance));

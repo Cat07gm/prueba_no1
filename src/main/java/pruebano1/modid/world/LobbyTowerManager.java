@@ -26,10 +26,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Coordina la torre única del Lobby principal: ubicación en el spawn del mundo, colocación,
- * punto de aparición en la cima, límites protegidos y zona segura.
- */
+/** Gestión de estado y lógica del sistema. */
 public final class LobbyTowerManager {
 
     /** 3 chunks de radio cubren la plaza (radio 24) más el talud de transición al terreno. */
@@ -100,7 +97,7 @@ public final class LobbyTowerManager {
             return new Vec3d(centerX() + 1.65D, baseY + LobbyTowerPiece.ROOF_Y + 2.15D, centerZ() + 1.45D);
         }
 
-        /** Posición simétrica frente al spawn en la azotea del Lobby donde habita Valii Uwu. */
+        /** Método auxiliar del módulo. */
         public Vec3d valiiHomePos() {
             return new Vec3d(centerX() - 1.65D, baseY + LobbyTowerPiece.ROOF_Y + 2.05D, centerZ() + 1.45D);
         }
@@ -162,7 +159,7 @@ public final class LobbyTowerManager {
         } else if (state.isInitialized()) {
             SERVER_ANCHORS.put(server, new LobbyAnchor(state.getChunkX(), state.getBaseY(), state.getChunkZ()));
         } else if (overworld.getTime() > 0) {
-            // Mundo creado antes de que existiera el lobby: no se pisa lo que el jugador tenga en el spawn.
+            // Control de aparición y oleadas
             state.setDisabled(true);
             DISABLED_SERVERS.add(server);
         }
@@ -308,7 +305,7 @@ public final class LobbyTowerManager {
             int centerX = (chunkX << 4) + 8;
             int centerZ = (chunkZ << 4) + 8;
 
-            // La plaza se apoya en la altura mediana del terreno para mover la menor cantidad posible de tierra
+            // Sección auxiliar
             int[] heights = new int[49];
             int idx = 0;
             for (int ox = -24; ox <= 24; ox += 8) {

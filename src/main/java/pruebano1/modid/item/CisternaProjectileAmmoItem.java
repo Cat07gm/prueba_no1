@@ -25,10 +25,7 @@ import pruebano1.modid.entity.MolotovProjectileEntity;
 
 import java.util.List;
 
-/**
- * Ítems de La Cisterna que pueden lanzarse con clic derecho y dispararse como munición
- * en arcos y ballestas (Cóctel Molotov, Esfera de Presión Abisal y Vómito de Betito).
- */
+/** Objeto personalizado del mod. */
 public class CisternaProjectileAmmoItem extends Item implements ProjectileItem {
 
     public enum Kind {

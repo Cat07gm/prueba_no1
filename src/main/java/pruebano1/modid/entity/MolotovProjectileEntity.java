@@ -29,11 +29,7 @@ import pruebano1.modid.world.CisternaStructure;
 import pruebano1.modid.world.DrafteaCasinoManager;
 import pruebano1.modid.world.PalacioNacionalStructure;
 
-/**
- * Cóctel incendiario lanzado por el Encapuchado Incendiario de La Cisterna.
- * - En superficie: causa daño de impacto, prende fuego al camino sin dañar árboles y deja una nube térmica.
- * - Bajo el agua: actúa como carga química abisal que aplica Veneno, Lentitud y nube de tinta hirviente.
- */
+/** Entidad personalizada del mod. */
 public class MolotovProjectileEntity extends ThrownItemEntity implements FlyingItemEntity {
 
     private float impactDamage = 7.0F;
@@ -171,7 +167,7 @@ public class MolotovProjectileEntity extends ThrownItemEntity implements FlyingI
             }
         }
 
-        // Prender fuego en suelo firme seco (evitando quemar troncos, carteles o zonas protegidas)
+        // Reglas de protección
         BlockPos.Mutable scan = new BlockPos.Mutable();
         BlockPos.Mutable belowPos = new BlockPos.Mutable();
         for (int dx = -1; dx <= 1; dx++) {

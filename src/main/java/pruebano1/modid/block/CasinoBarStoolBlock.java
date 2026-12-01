@@ -19,10 +19,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Silla de bar alta del casino (cromo, cuero negro y cojín morado) para la barra de bebidas.
- * Al colocarla, quien se siente mira hacia donde miraba el jugador (normalmente, hacia la barra).
- */
+/** Bloque o entidad de bloque personalizada. */
 public class CasinoBarStoolBlock extends HorizontalFacingBlock implements CasinoSeat {
 
     public static final MapCodec<CasinoBarStoolBlock> CODEC = createCodec(CasinoBarStoolBlock::new);

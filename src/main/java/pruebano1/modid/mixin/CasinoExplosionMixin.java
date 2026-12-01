@@ -17,10 +17,7 @@ import pruebano1.modid.world.PalacioNacionalStructure;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Evita que TNT, creepers, camas u otras explosiones destruyan bloques dentro del casino "Draftea Tony Diaz",
- * de las dungeons principales o de Zona Anti (Anti Lon Terry).
- */
+/** Mixin de integración con el motor base. */
 @Mixin(ExplosionImpl.class)
 public abstract class CasinoExplosionMixin {
 

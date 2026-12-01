@@ -8,46 +8,37 @@ import pruebano1.modid.Prueba_no1;
 
 import java.util.List;
 
-/**
- * LISTA DE CANCIONES DEL DJ DEL CASINO.
- *
- * Cada canción necesita su archivo .ogg (OGG Vorbis, NO mp3) en:
- *     src/main/resources/assets/prueba_no1/sounds/casino/<id>.ogg
- * y su entrada en assets/prueba_no1/sounds.json con el nombre "casino_music_<id>".
- *
- * Para agregar una canción: convierte el audio a .ogg, ponle un id sin espacios ni mayúsculas,
- * cópialo a la carpeta de arriba, añade una línea aquí y su entrada en sounds.json.
- */
+/** Control de reproducción de audio. */
 public final class CasinoSongs {
 
-    public record Song(String id, String title, SoundEvent sound) {
+    public record Song(String id, String title, SoundEvent sound, int durationTicks) {
     }
 
     public static final List<Song> SONGS = List.of(
-            song("brazino_777", "Brazino 777 El Juego De Esta Era - CruzXO"),
-            song("ebb_tide", "Ebb Tide"),
-            song("glide_with_me", "Glide with me - David Luong"),
-            song("hit_the_road_jack", "Hit The Road Jack - Ray Charles"),
-            song("voy_buscando", "Voy Buscando un Travesti - Cionibe"),
-            // Nuevas canciones: agregar siempre AL FINAL para no cambiar la canción guardada en los mundos
-            song("amor_prohibido", "Amor Prohibido - Nabogordo"),
-            song("amores_lejanos", "Amores Lejanos - Hombres G, Enanitos Verdes"),
-            song("gospel", "Gospel"),
-            song("lo_mejor_siempre_se_demora", "Lo Mejor Siempre Se Demora - Yeyo"),
-            song("m_extrana", "M Extraña - Uzielito Mix"),
-            song("pa_k", "PA K - Marc Seguí"),
-            song("pilates", "Pilates - Aria Bela"),
-            song("something_about_us", "Something About Us - Daft Punk"),
-            song("ultimate_battle", "Ultimate Battle - Laura Shigihara")
+            song("brazino_777", "Brazino 777 El Juego De Esta Era - CruzXO", 2829),
+            song("ebb_tide", "Ebb Tide", 3728),
+            song("glide_with_me", "Glide with me - David Luong", 3615),
+            song("hit_the_road_jack", "Hit The Road Jack - Ray Charles", 2454),
+            song("voy_buscando", "Voy Buscando un Travesti - Cionibe", 4978),
+            song("amor_prohibido", "Amor Prohibido - Nabogordo", 3258),
+            song("amores_lejanos", "Amores Lejanos - Hombres G, Enanitos Verdes", 5349),
+            song("gospel", "Gospel", 3753),
+            song("lo_mejor_siempre_se_demora", "Lo Mejor Siempre Se Demora - Yeyo", 3864),
+            song("m_extrana", "M Extraña - Uzielito Mix", 4666),
+            song("pa_k", "PA K - Marc Seguí", 4446),
+            song("pilates", "Pilates - Aria Bela", 3306),
+            song("something_about_us", "Something About Us - Daft Punk", 4662),
+            song("ultimate_battle", "Ultimate Battle - Laura Shigihara", 2595),
+            song("demasiado_fanfarron", "Demasiado Fanfarrón", 4588)
     );
 
     private CasinoSongs() {
     }
 
-    private static Song song(String id, String title) {
+    private static Song song(String id, String title, int durationTicks) {
         Identifier soundId = Identifier.of(Prueba_no1.MOD_ID, "casino_music_" + id);
         SoundEvent sound = Registry.register(Registries.SOUND_EVENT, soundId, SoundEvent.of(soundId));
-        return new Song(id, title, sound);
+        return new Song(id, title, sound, durationTicks);
     }
 
     public static boolean isValid(int index) {

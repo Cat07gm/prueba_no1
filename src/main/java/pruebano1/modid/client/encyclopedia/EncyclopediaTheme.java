@@ -19,20 +19,14 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/**
- * Paleta y primitivas gráficas compartidas para el rediseño de la Enciclopedia Lon Terry
- * y el Mapa de Progresión de Dungeons:
- * - Estética Libro / Pergamino de Atril de Minecraft (madera de roble oscuro biselada en pixel-art,
- *   páginas cálidas de pergamino antiguo, ranuras hundidas clásicas de inventario y marcos de Logros).
- * - Identidad única del mod mediante Broches de Escarlata y Oro en las esquinas, remaches y sellos.
- */
+/** Módulo principal e implementación del sistema. */
 public final class EncyclopediaTheme {
 
     private static final Quaternionf SCRATCH_ENTITY_ROTATION = new Quaternionf();
     private static final Quaternionf SCRATCH_CAMERA_OVERRIDE = new Quaternionf();
     private static final Quaternionf SCRATCH_CAMERA_CONJUGATE = new Quaternionf();
 
-    // Cubierta y marcos de Madera Oscura (estilo Atril / Roble Oscuro de Minecraft)
+    // Sección auxiliar
     public static final int WOOD_OUTER_BORDER = 0xFF140B06;
     public static final int WOOD_SHADOW = 0xFF22130B;
     public static final int WOOD_DARK = 0xFF311D11;
@@ -53,7 +47,6 @@ public final class EncyclopediaTheme {
     public static final int PARCHMENT_BORDER = 0xFF8F6D43;
     public static final int PARCHMENT_SHADOW = 0xFF694D2C;
 
-    // Broches y acentos de Escarlata + Oro del mod Lon Terry
     public static final int SCARLET_BRIGHT = 0xFFFF5959;
     public static final int SCARLET_MAIN = 0xFFD11F2A;
     public static final int SCARLET_DEEP = 0xFF8F121B;
@@ -87,10 +80,10 @@ public final class EncyclopediaTheme {
     }
 
     public enum NodeFrameKind {
-        TASK,       // Marco cuadrado biselado clásico de logro
-        GOAL,       // Marco arqueado superior/inferior
-        CHALLENGE,  // Marco coronado con puntas para jefes mayores / final
-        MINI_BOSS   // Marco compacto cobre-violeta para subjefes y mini-jefes
+        TASK,
+        GOAL,
+        CHALLENGE,
+        MINI_BOSS
     }
 
     public enum NodeVisualState {
@@ -103,10 +96,7 @@ public final class EncyclopediaTheme {
     private EncyclopediaTheme() {
     }
 
-    /**
-     * Dibuja la cubierta exterior completa de madera oscura biselada estilo Minecraft
-     * con los 4 Broches de Escarlata y Oro característicos del mod en las esquinas.
-     */
+    /** Renderiza los elementos correspondientes. */
     public static void drawBookOuterFrame(DrawContext context, int x, int y, int w, int h) {
         // Sombra proyectada suave detrás del tomo
         context.fill(x + 3, y + 3, x + w + 3, y + h + 3, 0x66000000);
@@ -121,19 +111,16 @@ public final class EncyclopediaTheme {
         context.fill(x + 1, y + h - 3, x + w - 1, y + h - 1, WOOD_SHADOW);
         context.fill(x + w - 3, y + 1, x + w - 1, y + h - 1, WOOD_SHADOW);
 
-        // Filete dorado/escarlata empotrado dentro de la cubierta
+        // Sección auxiliar
         context.drawBorder(x + 4, y + 4, w - 8, h - 8, GOLD_DARK);
 
-        // Los 4 Broches de Escarlata y Oro en las esquinas del códice
         drawCornerScarletClasp(context, x, y, false, false);
         drawCornerScarletClasp(context, x + w - 12, y, true, false);
         drawCornerScarletClasp(context, x, y + h - 12, false, true);
         drawCornerScarletClasp(context, x + w - 12, y + h - 12, true, true);
     }
 
-    /**
-     * Broche esquinero metálico de Oro con gema facetada de Escarlata (12x12 px).
-     */
+    /** Renderiza los elementos correspondientes. */
     public static void drawCornerScarletClasp(DrawContext context, int x, int y, boolean right, boolean bottom) {
         // Placa base dorada en L
         context.fill(x, y, x + 12, y + 12, WOOD_OUTER_BORDER);
@@ -146,7 +133,6 @@ public final class EncyclopediaTheme {
         int cutY = bottom ? y + 1 : y + 7;
         context.fill(cutX, cutY, cutX + 4, cutY + 4, WOOD_BASE);
 
-        // Gema de Escarlata engastada en la esquina exterior
         int gemX = right ? x + 5 : x + 2;
         int gemY = bottom ? y + 5 : y + 2;
         context.fill(gemX, gemY, gemX + 5, gemY + 5, SCARLET_DARK);
@@ -154,9 +140,7 @@ public final class EncyclopediaTheme {
         context.fill(gemX + 1, gemY + 1, gemX + 2, gemY + 2, SCARLET_BRIGHT);
     }
 
-    /**
-     * Dibuja una página interior de pergamino cálido con bordes sombreados de papel antiguo.
-     */
+    /** Renderiza los elementos correspondientes. */
     public static void drawParchmentPage(DrawContext context, int x, int y, int w, int h) {
         if (w <= 4 || h <= 4) {
             return;
@@ -169,10 +153,7 @@ public final class EncyclopediaTheme {
         context.drawBorder(x + 3, y + 3, w - 6, h - 6, PARCHMENT_RULE);
     }
 
-    /**
-     * Dibuja el lomo central encuadernado que separa dos páginas del libro abierto,
-     * con costuras doradas y abrazaderas de Escarlata.
-     */
+    /** Renderiza los elementos correspondientes. */
     public static void drawBookSpine(DrawContext context, int spineX, int y, int h) {
         context.fill(spineX - 3, y, spineX + 3, y + h, WOOD_DARK);
         context.fill(spineX - 1, y, spineX + 1, y + h, WOOD_SHADOW);
@@ -187,9 +168,7 @@ public final class EncyclopediaTheme {
         }
     }
 
-    /**
-     * Tarjeta sobre pergamino con bisel sutil estilo Minecraft.
-     */
+    /** Renderiza los elementos correspondientes. */
     public static void drawParchmentCard(DrawContext context, int x, int y, int w, int h, boolean hovered, boolean active) {
         int bg = active ? PARCHMENT_BRIGHT : (hovered ? PARCHMENT_CARD_HOVER : PARCHMENT_CARD);
         int border = active ? SCARLET_MAIN : (hovered ? GOLD_DEEP : PARCHMENT_BORDER);
@@ -202,10 +181,7 @@ public final class EncyclopediaTheme {
         }
     }
 
-    /**
-     * Escenario oscuro empotrado (madera noble + remaches dorados/escarlata) para que modelos 3D
-     * e ítems brillantes resalten nítidamente sobre la página de pergamino.
-     */
+    /** Renderiza los elementos correspondientes. */
     public static void drawDarkShowcaseAlcove(DrawContext context, int x, int y, int w, int h, int accentBorder) {
         context.fill(x, y, x + w, y + h, WOOD_OUTER_BORDER);
         context.fillGradient(x + 2, y + 2, x + w - 2, y + h - 2, 0xFF1D110A, 0xFF332014);
@@ -225,9 +201,7 @@ public final class EncyclopediaTheme {
         context.fill(x, y, x + 2, y + 2, GOLD_BRIGHT);
     }
 
-    /**
-     * Ranura hundida clásica estilo Inventario / Mesa de Crafteo de Minecraft adaptada al pergamino.
-     */
+    /** Renderiza los elementos correspondientes. */
     public static void drawMinecraftSlot(
             DrawContext context,
             int x,
@@ -240,7 +214,7 @@ public final class EncyclopediaTheme {
         int bg = selected ? 0xFFF2DFBA : (hovered ? PARCHMENT_SLOT_HOVER : PARCHMENT_SLOT_BG);
         context.fill(x, y, x + size, y + size, bg);
 
-        // Bisel hundido tradicional de slot de Minecraft: oscuro arriba/izquierda, claro abajo/derecha
+        // Sección auxiliar
         context.fill(x, y, x + size - 1, y + 1, PARCHMENT_SHADOW);
         context.fill(x, y, x + 1, y + size - 1, PARCHMENT_SHADOW);
         context.fill(x + 1, y + size - 1, x + size, y + size, PARCHMENT_BRIGHT);
@@ -254,14 +228,11 @@ public final class EncyclopediaTheme {
         } else if (hovered) {
             context.drawBorder(x, y, size, size, rarityBorderColor);
         } else if (rarityBorderColor != 0) {
-            // Pequeña muesca esquinera del color de rareza para no saturar la ranura clásica
             context.fill(x + 1, y + size - 3, x + 3, y + size - 1, rarityBorderColor);
         }
     }
 
-    /**
-     * Botón táctil biselado en pixel-art estilo Minecraft con variantes del mod.
-     */
+    /** Renderiza los elementos correspondientes. */
     public static void drawMinecraftButton(
             DrawContext context,
             int x,
@@ -311,9 +282,7 @@ public final class EncyclopediaTheme {
         context.fill(x + w - 2, y + 1, x + w - 1, y + h - 1, botShadow);
     }
 
-    /**
-     * Cinta / separador de categoría estilo marcapáginas de cuero y Escarlata.
-     */
+    /** Renderiza los elementos correspondientes. */
     public static void drawBookmarkTab(
             DrawContext context,
             int x,
@@ -330,15 +299,12 @@ public final class EncyclopediaTheme {
         context.fill(x + 1, y + 1, x + w - 1, y + h - 1, bg);
         context.fill(x + 1, y + 1, x + w - 2, y + 2, active ? GOLD_BRIGHT : WOOD_HIGHLIGHT);
 
-        // Listón izquierdo de Escarlata o Dorado cuando está activo
+        // Sección auxiliar
         int ribbonColor = active ? (specialSection ? GOLD_BRIGHT : SCARLET_BRIGHT) : (specialSection ? GOLD_DEEP : SCARLET_DEEP);
         context.fill(x + 1, y + 1, x + 4, y + h - 1, ribbonColor);
     }
 
-    /**
-     * Marco pixelado estilo Advancements (Logros) de Minecraft con muescas/puntas en las esquinas
-     * según el tipo de nodo y su estado de conquista.
-     */
+    /** Renderiza los elementos correspondientes. */
     public static void drawAdvancementNodeFrame(
             DrawContext context,
             int x,
@@ -436,7 +402,7 @@ public final class EncyclopediaTheme {
             context.fill(x + size / 2 - 2, y - 2, x + size / 2 + 2, y, frameHighlight);
         }
 
-        // Cuerpo con esquinas recortadas pixel-art estilo nodo de Logro de Minecraft
+        // Sección auxiliar
         context.fill(x + 2, y, x + size - 2, y + size, outerRim);
         context.fill(x, y + 2, x + size, y + size - 2, outerRim);
 
@@ -454,7 +420,6 @@ public final class EncyclopediaTheme {
         context.fill(x + pad - 1, y + pad - 1, x + size - pad + 1, y + size - pad + 1, WOOD_OUTER_BORDER);
         context.fillGradient(x + pad, y + pad, x + size - pad, y + size - pad, innerWellTop, innerWellBot);
 
-        // Halo pulsante exterior cuando está seleccionado o es el siguiente objetivo
         if (selected) {
             context.drawBorder(x - 3, y - 3, size + 6, size + 6, GOLD_BRIGHT);
         } else if (hovered) {
@@ -462,9 +427,7 @@ public final class EncyclopediaTheme {
         }
     }
 
-    /**
-     * Dibuja un pequeño candado pixel-art en la esquina de un nodo bloqueado.
-     */
+    /** Renderiza los elementos correspondientes. */
     public static void drawPixelPadlock(DrawContext context, int cx, int cy) {
         // Arco metálico superior
         context.fill(cx - 3, cy - 6, cx + 3, cy - 2, WOOD_OUTER_BORDER);
@@ -478,9 +441,7 @@ public final class EncyclopediaTheme {
         context.fill(cx - 1, cy + 1, cx + 1, cy + 4, WOOD_OUTER_BORDER);
     }
 
-    /**
-     * Dibuja una silueta pixel-art misteriosa con signo "?" para jefes aún no revelados / en desarrollo.
-     */
+    /** Renderiza los elementos correspondientes. */
     public static void drawMysteryBossEmblem(DrawContext context, TextRenderer textRenderer, int cx, int cy, float scale, boolean twinBosses) {
         MatrixStack matrices = context.getMatrices();
         matrices.push();
@@ -492,17 +453,15 @@ public final class EncyclopediaTheme {
             int rimColor = 0x44000000;
 
             if (twinBosses) {
-                // Silueta menor frontal (Mini-Jefe) + Silueta colosal trasera (Final Boss) para Palacio Nacional
+                // Sección auxiliar
                 drawHumanoidSilhouettePixels(context, -8, 2, 0.78F, 0xFF26170F);
                 drawHumanoidSilhouettePixels(context, 5, -2, 1.05F, silColor);
             } else {
                 drawHumanoidSilhouettePixels(context, 0, 0, 1.0F, silColor);
             }
 
-            // Aura sutil en la base
             context.fill(-12, 13, 12, 14, rimColor);
 
-            // Signo "?" central en dorado/escarlata
             String q = "?";
             int qw = textRenderer.getWidth(q);
             context.drawText(textRenderer, q, -qw / 2 + 1, -3, 0xFF000000, false);
@@ -523,9 +482,7 @@ public final class EncyclopediaTheme {
         context.fill(ox - shoulderW + 2, oy + 4, ox + shoulderW - 2, oy + 12, color);
     }
 
-    /**
-     * Renderiza una entidad 3D viva ya sea a todo color o como una silueta oscura impenetrable (Modo Sin Spoilers).
-     */
+    /** Renderiza los elementos correspondientes. */
     public static void renderEntityViewport(
             DrawContext context,
             int scissorLeft,
@@ -571,7 +528,7 @@ public final class EncyclopediaTheme {
                 drawSilhouetteEntity(context, centerX, centerY, scale, translation, rotation, cameraOverride, entity);
             }
         } catch (Throwable ignored) {
-            // Proteger la interfaz ante cualquier excepción puntual de renderizado de modelo
+            // Reglas de protección
         } finally {
             context.disableScissor();
         }
@@ -684,10 +641,7 @@ public final class EncyclopediaTheme {
         return (ra << 24) | (rr << 16) | (rg << 8) | rb;
     }
 
-    /**
-     * Wrapper de VertexConsumerProvider que transforma cualquier modelo 3D (GeckoLib o Vanilla)
-     * en una silueta pura de tinta oscura respetando el canal alfa de su textura.
-     */
+    /** Módulo principal e implementación del sistema. */
     private static final class SilhouetteVertexConsumerProvider implements VertexConsumerProvider {
         private final VertexConsumerProvider delegate;
         private final SilhouetteVertexConsumer reusableConsumer;

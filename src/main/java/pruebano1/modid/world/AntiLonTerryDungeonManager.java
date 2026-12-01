@@ -52,13 +52,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Gestor completo del ciclo de vida de la 6.ª Gran Dungeon ("Zona Anti · Anti Lon Terry"):
- * - Resuelve y repara los chunks de la estructura en {@link World#END}.
- * - Controla la activación del Campo de Fuerza unidireccional al pisar la Explanada Principal.
- * - Impide que los jugadores atrapados salgan o caigan al vacío mientras permite la entrada de compañeros rezagados.
- * - Administra la aparición del jefe final Anti Lon Terry, reinicio por derrota grupal y liberación tras vencerlo.
- */
+/** Gestión de estado y lógica del sistema. */
 public final class AntiLonTerryDungeonManager {
 
     private static final Set<UUID> PLAYERS_IN_DUNGEON_AREA = ConcurrentHashMap.newKeySet();
@@ -164,6 +158,9 @@ public final class AntiLonTerryDungeonManager {
             return true;
         }
         if (entity instanceof DonaldTrumpEntity d && d.isAntiClone()) {
+            return true;
+        }
+        if (entity instanceof pruebano1.modid.entity.DamaDelAbismoEntity da && da.isAntiClone()) {
             return true;
         }
         return entity instanceof ClaudiaSheinbaumEntity cl && cl.isAntiClone();
@@ -306,7 +303,7 @@ public final class AntiLonTerryDungeonManager {
 
         stage = state.getEncounterStage();
 
-        // Intro cinematográfico de Zona Anti: Ziox muere a manos de Anti Lon Terry y se confiscan los 5 objetos
+        // Secuencia de aparición inicial en Zona Anti
         if (stage == AntiLonTerryDungeonWorldState.STAGE_INTRO) {
             int introRem = state.getIntroTicksRemaining() - 1;
             state.setIntroTicksRemaining(introRem);
@@ -423,11 +420,16 @@ public final class AntiLonTerryDungeonManager {
             int zioxId = ziox != null ? ziox.getId() : -1;
             int bossId = boss != null ? boss.getId() : -1;
 
-            StoryProgressionState story = StoryProgressionState.get(server);
-            if (story != null) {
-                StoryDialogueManager.confiscateFiveObjectsFromPlayers(server, story);
+            int sceneTicks;
+            if (boss != null) {
+                sceneTicks = boss.startZonaAntiIntroCinematic(endWorld, zioxId, anchor.bossSpawnPos()) + 3;
+            } else {
+                StoryProgressionState story = StoryProgressionState.get(server);
+                if (story != null) {
+                    StoryDialogueManager.confiscateFiveObjectsFromPlayers(server, story);
+                }
+                sceneTicks = StoryDialogueManager.playZonaAntiIntroScene(server, zioxId, bossId);
             }
-            int sceneTicks = StoryDialogueManager.playZonaAntiIntroScene(server, zioxId, bossId);
             state.setIntroTicksRemaining(Math.max(40, sceneTicks));
             state.setEncounterStage(AntiLonTerryDungeonWorldState.STAGE_INTRO);
         } else {
@@ -437,9 +439,11 @@ public final class AntiLonTerryDungeonManager {
             int cp = state.getCheckpointStage();
             if (boss != null && cp >= 2) {
                 boss.resumeForDungeonPhase3(endWorld);
+                boss.startCinematic(endWorld, AntiLonTerryEntity.SCENE_PHASE3_ASCENSION);
                 state.setEncounterStage(AntiLonTerryDungeonWorldState.STAGE_BOSS_PHASE3);
             } else if (boss != null && cp == 1) {
                 boss.resumeForDungeonPhase2(endWorld, Vec3d.ofCenter(anchor.bossSpawnPos()));
+                boss.startCinematic(endWorld, AntiLonTerryEntity.SCENE_PHASE2_RETURN);
                 state.setEncounterStage(AntiLonTerryDungeonWorldState.STAGE_BOSS_PHASE2);
             } else {
                 state.setEncounterStage(AntiLonTerryDungeonWorldState.STAGE_BOSS_PHASE1);
@@ -590,9 +594,11 @@ public final class AntiLonTerryDungeonManager {
         if (boss != null) {
             if (toPhase2) {
                 boss.resumeForDungeonPhase2(endWorld, new Vec3d(anchor.centerX() + 0.5D, anchor.baseY() + 1.0D, anchor.centerZ() + 0.5D));
+                boss.startCinematic(endWorld, AntiLonTerryEntity.SCENE_PHASE2_RETURN);
                 state.setEncounterStage(AntiLonTerryDungeonWorldState.STAGE_BOSS_PHASE2);
             } else {
                 boss.resumeForDungeonPhase3(endWorld);
+                boss.startCinematic(endWorld, AntiLonTerryEntity.SCENE_PHASE3_ASCENSION);
                 state.setEncounterStage(AntiLonTerryDungeonWorldState.STAGE_BOSS_PHASE3);
             }
         }
@@ -786,7 +792,7 @@ public final class AntiLonTerryDungeonManager {
             return;
         }
         if (state.isBossSpawned()) {
-            // El jefe ya había aparecido antes en esta ronda; no duplicar si acaba de morir
+            // Sección auxiliar
             return;
         }
 
@@ -803,8 +809,10 @@ public final class AntiLonTerryDungeonManager {
         state.setBossSpawned(true);
         if (state.getEncounterStage() == AntiLonTerryDungeonWorldState.STAGE_BOSS_PHASE2) {
             boss.resumeForDungeonPhase2(endWorld, new Vec3d(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D));
+            boss.startCinematic(endWorld, AntiLonTerryEntity.SCENE_PHASE2_RETURN);
         } else if (state.getEncounterStage() == AntiLonTerryDungeonWorldState.STAGE_BOSS_PHASE3) {
             boss.resumeForDungeonPhase3(endWorld);
+            boss.startCinematic(endWorld, AntiLonTerryEntity.SCENE_PHASE3_ASCENSION);
         }
 
         LightningEntity bolt = EntityType.LIGHTNING_BOLT.create(endWorld, SpawnReason.TRIGGERED);

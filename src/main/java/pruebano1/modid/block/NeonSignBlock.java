@@ -16,10 +16,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.EnumMap;
 import java.util.Map;
 
-/**
- * Cuadro / letrero neón de pared (cartas, ficha, dados, 777). Es un panel delgado que se pega
- * a la pared en la que se coloca y da luz.
- */
+/** Bloque o entidad de bloque personalizada. */
 public class NeonSignBlock extends HorizontalFacingBlock {
 
     public static final MapCodec<NeonSignBlock> CODEC = createCodec(NeonSignBlock::new);
@@ -27,7 +24,7 @@ public class NeonSignBlock extends HorizontalFacingBlock {
     private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
 
     static {
-        // FACING = hacia dónde mira el dibujo; el panel queda pegado a la pared de atrás
+        // Renderizado e interfaz
         SHAPES.put(Direction.NORTH, Block.createCuboidShape(0, 0, 15, 16, 16, 16));
         SHAPES.put(Direction.SOUTH, Block.createCuboidShape(0, 0, 0, 16, 16, 1));
         SHAPES.put(Direction.EAST, Block.createCuboidShape(0, 0, 0, 1, 16, 16));

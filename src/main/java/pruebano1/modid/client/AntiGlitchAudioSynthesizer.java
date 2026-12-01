@@ -11,10 +11,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.concurrent.CompletableFuture;
 
-/**
- * Sintetizador PCM en memoria para los sonidos digitales de glitch de Anti-Lon Terry
- * cuando no exista un archivo .ogg personalizado que los sobrescriba.
- */
+/** Módulo principal e implementación del sistema. */
 public final class AntiGlitchAudioSynthesizer {
 
     private static final float SAMPLE_RATE = 44100.0F;
@@ -259,7 +256,7 @@ public final class AntiGlitchAudioSynthesizer {
 
             double raw;
             if (variant == 1) {
-                // Variante 1 (0.20s): Desgarro FM rápido + bitcrush 4-bit + 3 micro-cortes tartamudos
+                // Sección auxiliar
                 double freqCarrier = normT < 0.34D
                         ? 1480.0D - (normT / 0.34D) * 1090.0D
                         : (normT < 0.68D ? 390.0D + ((normT - 0.34D) / 0.34D) * 1570.0D : 1960.0D - (normT - 0.68D) * 1400.0D);
@@ -308,7 +305,7 @@ public final class AntiGlitchAudioSynthesizer {
                 double dual = (sqA * 0.55D + sqB * 0.45D) * 0.64D + white * 0.28D;
                 raw = Math.round(dual * 10.0D) / 10.0D;
             } else {
-                // Variante 4 (0.26s): Arpegio corrupto de 5 pasos + ráfaga de estática + golpe 115 Hz
+                // Lógica de combate y habilidades
                 int slice = Math.min(4, (int) (normT * 5.0D));
                 double freqHop = switch (slice) {
                     case 0 -> 920.0D;

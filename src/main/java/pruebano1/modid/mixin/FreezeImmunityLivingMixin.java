@@ -7,9 +7,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pruebano1.modid.item.FreezeImmunityHelper;
 
-/**
- * Otorga inmunidad total a la congelación vanilla (nieve polvo, etc.) al vestir las 4 piezas de Escarlata Jotwils o Astralita Crómica.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(LivingEntity.class)
 public abstract class FreezeImmunityLivingMixin {
 

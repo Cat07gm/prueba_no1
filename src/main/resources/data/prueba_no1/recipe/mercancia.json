@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "MMM",
+    "MMM",
+    "MMM"
+  ],
+  "key": {
+    "M": "prueba_no1:marijuana"
+  },
+  "result": {
+    "id": "prueba_no1:mercancia",
+    "count": 1
+  }
+}

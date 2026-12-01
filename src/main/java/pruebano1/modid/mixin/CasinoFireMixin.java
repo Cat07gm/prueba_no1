@@ -15,10 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.world.CisternaStructure;
 import pruebano1.modid.world.DrafteaCasinoManager;
 
-/**
- * Impide que el fuego se propague o queme estructuras del casino "Draftea Tony Diaz"
- * y el bosque/estructuras de "La Cisterna".
- */
+/** Mixin de integración con el motor base. */
 @Mixin(FireBlock.class)
 public abstract class CasinoFireMixin {
 

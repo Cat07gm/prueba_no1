@@ -20,10 +20,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import pruebano1.modid.ModItem;
 
-/**
- * Pelota de fútbol pateada por "La Niña Fubolita".
- * Ataque cómico: prácticamente no hace daño (1.5F = menos de un corazón) y da un empujón ligero.
- */
+/** Entidad personalizada del mod. */
 public class SoccerBallProjectileEntity extends ThrownItemEntity implements FlyingItemEntity {
 
     private float customDamage = -1.0F;

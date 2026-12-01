@@ -20,13 +20,10 @@ import pruebano1.modid.world.DailyMissionManager;
 
 import java.util.function.BooleanSupplier;
 
-/**
- * Máscara flotante interactuable de Lon Terry colocada afuera de la entrada de la Torre ADN del Lobby.
- * Al hacer clic derecho verifica y entrega las recompensas secretas de la misión diaria real del jugador.
- */
+/** Entidad personalizada del mod. */
 public class LonTerryMaskShrineEntity extends Entity {
 
-    /** Hook inicializado en el cliente para mostrar aura extra cuando el jugador tiene recompensa lista. */
+    /** Procesa el evento o acción solicitada. */
     public static BooleanSupplier clientReadyChecker = () -> false;
 
     public LonTerryMaskShrineEntity(EntityType<? extends LonTerryMaskShrineEntity> type, World world) {

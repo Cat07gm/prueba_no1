@@ -13,9 +13,7 @@ import net.minecraft.world.poi.PointOfInterestType;
 import pruebano1.modid.ModBlocks;
 import pruebano1.modid.Prueba_no1;
 
-/**
- * Registra el punto de interés y la profesión "Primer Ministro" para los Israelitas.
- */
+/** Módulo principal e implementación del sistema. */
 public final class ModVillagers {
 
     public static final Identifier PRIME_MINISTER_POI_ID = Identifier.of(Prueba_no1.MOD_ID, "prime_minister_poi");

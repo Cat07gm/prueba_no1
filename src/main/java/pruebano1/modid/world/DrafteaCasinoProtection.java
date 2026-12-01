@@ -133,10 +133,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Centraliza la protección anti-destrucción/construcción, zona segura con invulnerabilidad,
- * subtítulo de entrada y comandos de guardado para el casino único "Draftea Tony Diaz".
- */
+/** Módulo principal e implementación del sistema. */
 public final class DrafteaCasinoProtection {
 
     private static final Set<UUID> PLAYERS_IN_CASINO = ConcurrentHashMap.newKeySet();
@@ -198,7 +195,7 @@ public final class DrafteaCasinoProtection {
             return ActionResult.PASS;
         });
 
-        // Proteger entidades y NPCs del casino (permitiendo PvP entre jugadores y comercio con TonyFase1)
+        // Reglas de protección
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
             if (!world.isClient() && shouldCancelEntityAttack(world, player, entity)) {
                 return ActionResult.FAIL;
@@ -369,19 +366,17 @@ public final class DrafteaCasinoProtection {
         BlockState state = world.getBlockState(pos);
         Block block = state.getBlock();
 
-        // Permitir activar y usar Waystones normalmente (click derecho sin agacharse),
+        // Sección auxiliar
         // bloqueando el menú de edición (Shift + click derecho) en supervivencia.
         if (pruebano1.modid.compat.WaystonesIntegration.isWaystoneBlock(block)) {
             return player.shouldCancelInteraction();
         }
 
-        // En la torre del Lobby sí se pueden usar los muebles (puertas, mesas de trabajo, etc.).
         boolean inLobby = LobbyTowerManager.isProtected(world, pos);
         if (inLobby && isLobbyFurniture(block) && !player.shouldCancelInteraction()) {
             return false;
         }
 
-        // Permitir únicamente juegos, sillas/sofás/bancos y el controlador DJ propios del casino.
         if (isCasinoInteractiveBlock(block)
                 && !player.shouldCancelInteraction()
                 && !isBlockedPlacementOrGriefItem(stack)) {
@@ -427,7 +422,7 @@ public final class DrafteaCasinoProtection {
                 || entity instanceof LeashKnotEntity
                 || entity instanceof TonyCasinoNpcEntity
                 || entity instanceof VehicleEntity;
-        // En el Lobby tampoco se puede golpear a aldeanos ni NPC (sí a monstruos que se cuelen)
+        // Progresión y eventos
         if (!(entity instanceof net.minecraft.entity.mob.Monster)
                 && LobbyTowerManager.isProtected(world, entity.getBlockPos())) {
             return true;
@@ -455,7 +450,7 @@ public final class DrafteaCasinoProtection {
         if (entity instanceof TonyFase1Entity) {
             return isEntityGriefItem(player.getStackInHand(hand));
         }
-        // En la torre del Lobby se puede hablar/comerciar con aldeanos y NPC, pero no tocar la decoración.
+        // Definición de bloques
         if (LobbyTowerManager.isProtected(world, entity.getBlockPos())) {
             boolean decoration = entity instanceof ArmorStandEntity
                     || entity instanceof ItemFrameEntity

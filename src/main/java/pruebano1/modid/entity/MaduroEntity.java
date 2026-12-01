@@ -32,11 +32,7 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/**
- * NPC prisionero "Maduro" encerrado en la celda Este de la Sala de Conferencias de la Casa Blanca
- * junto a Pi Didi tras derrotar a Charlie Kirk. Intercambia Dólares por Bolívares Venezolanos
- * y Bolívares por Salariado Mínimo (billetes de $20 MXN) necesarios para el Salario Imperial (Etapa IV).
- */
+/** Entidad personalizada del mod. */
 public class MaduroEntity extends PathAwareEntity implements GeoEntity, Merchant {
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
@@ -85,6 +81,9 @@ public class MaduroEntity extends PathAwareEntity implements GeoEntity, Merchant
         }
         if (this.getWorld().isClient()) {
             return ActionResult.SUCCESS;
+        }
+        if (player instanceof net.minecraft.server.network.ServerPlayerEntity sp) {
+            pruebano1.modid.world.DungeonProgressionState.recordNpcDiscoveredForPlayer(sp, "entity_maduro");
         }
         if (this.canInteract(player)) {
             this.setCustomer(player);

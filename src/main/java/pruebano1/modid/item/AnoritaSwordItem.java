@@ -20,10 +20,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Espada de Anorita (Etapa V — La Cisterna):
- * - Detona esquirlas sónicas morado-magenta en un radio de 2.8 bloques alrededor del objetivo al golpear.
- */
+/** Objeto personalizado del mod. */
 public class AnoritaSwordItem extends SwordItem {
 
     private static final int SONIC_COOLDOWN_TICKS = 40;

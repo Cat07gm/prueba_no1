@@ -2,16 +2,29 @@ package pruebano1.modid.world;
 
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.LoreComponent;
+import net.minecraft.component.type.MapColorComponent;
+import net.minecraft.component.type.MapIdComponent;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.PathAwareEntity;
+import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.item.map.MapDecorationTypes;
+import net.minecraft.item.map.MapState;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.StructureTags;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -21,6 +34,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -33,6 +47,7 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.gen.structure.Structure;
 import org.jetbrains.annotations.Nullable;
+import pruebano1.modid.ModBlocks;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.ModSounds;
 import pruebano1.modid.entity.AmloAllyEntity;
@@ -53,13 +68,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 
-/**
- * Gestor de NPCs únicos de historia y aliados permanentes:
- * - Roque (azotea del Lobby)
- * - Churrumais único en la primera aldea israelita descubierta + devolución al casino Draftea
- * - Ziox rescatado en Isla Penstein -> Lobby -> muerte permanente en Zona Anti
- * - Charlie Kirk Aliado y AMLO Aliado con seguimiento, modo paseo, Lobby respawn y menú Valii-Uwu
- */
+/** Gestión de estado y lógica del sistema. */
 public final class StoryNpcManager {
 
     private static final Box WHOLE_WORLD_SEARCH = new Box(
@@ -136,12 +145,19 @@ public final class StoryNpcManager {
         ensureLobbyNpcsOnPlace(overworld);
 
         if (!story.isChurrumaisSpawned() && !story.isChurrumaisReturned()) {
-            trySpawnUniqueChurrumaisNearPlayers(overworld, story);
+            if (story.hasChurrumaisVillageTarget()) {
+                trySpawnChurrumaisAtLockedVillage(overworld, story);
+            } else {
+                trySpawnUniqueChurrumaisNearPlayers(overworld, story);
+            }
         } else if (!story.isChurrumaisReturned() && story.getCurrentStep() == StoryStep.RETURN_CHURRUMAIS_TONY) {
             ensureChurrumaisLoadedNearLeader(server, story);
         }
 
-        if (story.isZioxPendingRespawn() && story.isZioxRescued() && !story.isZioxDead()) {
+        if (story.isZioxPendingRespawn()
+                && story.isZioxRescued()
+                && !story.isZioxDead()
+                && !StoryDialogueManager.isZioxRescueTeleportPending()) {
             respawnZioxInLobby(overworld, story);
         }
         if (story.isCharliePendingRespawn() && story.isCharlieUnlocked()) {
@@ -254,7 +270,7 @@ public final class StoryNpcManager {
             return;
         }
 
-        // Roque en azotea del Lobby
+        // Sección auxiliar
         RoqueEntity existingRoque = story.getRoqueUuid() != null ? findLoaded(server, story.getRoqueUuid(), RoqueEntity.class) : null;
         if (existingRoque == null) {
             Vec3d pos = anchor.roqueHomePos();
@@ -274,15 +290,16 @@ public final class StoryNpcManager {
             }
         }
 
-        // Ziox rescatado en Lobby
-        if (story.isZioxRescued() && !story.isZioxDead() && story.getCurrentStep().ordinal() < StoryStep.ZONA_ANTI_FINALE.ordinal()) {
+        if (story.isZioxRescued()
+                && !story.isZioxDead()
+                && !StoryDialogueManager.isZioxRescueTeleportPending()
+                && story.getCurrentStep().ordinal() < StoryStep.ZONA_ANTI_FINALE.ordinal()) {
             ZioxEntity ziox = story.getZioxUuid() != null ? findLoaded(server, story.getZioxUuid(), ZioxEntity.class) : null;
             if (ziox == null && story.isZioxPendingRespawn()) {
                 respawnZioxInLobby(overworld, story);
             }
         }
 
-        // Charlie y AMLO si ya estaban pendientes de respawn
         if (story.isCharlieUnlocked() && story.isCharliePendingRespawn()) {
             respawnCharlieInLobby(overworld, story);
         }
@@ -291,12 +308,195 @@ public final class StoryNpcManager {
         }
     }
 
+    public static void onGuardiaTonyAssignChurrumaisQuest(MinecraftServer server, Entity tonyNpc) {
+        if (server == null || server.getOverworld() == null) {
+            return;
+        }
+        ServerWorld overworld = server.getOverworld();
+        StoryProgressionState story = StoryProgressionState.get(server);
+        if (story == null) {
+            return;
+        }
+        BlockPos origin = (tonyNpc != null && tonyNpc.getWorld() == overworld)
+                ? tonyNpc.getBlockPos()
+                : overworld.getSpawnPos();
+        BlockPos targetPos = ensureChurrumaisVillageTarget(overworld, origin, story);
+        if (targetPos == null) {
+            for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+                if (!p.isSpectator()) {
+                    p.sendMessage(
+                            Text.literal("No se pudo localizar ninguna aldea cercana todavía; explora un poco y vuelve a hablar con Guardia Tony.")
+                                    .formatted(Formatting.YELLOW),
+                            false
+                    );
+                }
+            }
+            return;
+        }
+
+        ItemStack mapTemplate = createOrGetChurrumaisVillageMap(overworld, targetPos, story);
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            if (p.isSpectator()) {
+                continue;
+            }
+            if (!hasChurrumaisMapInInventory(p)) {
+                giveOrDrop(p, mapTemplate.copy());
+            }
+            p.sendMessage(
+                    Text.literal("Guardia Tony les dio a cada uno el mapa exacto de la aldea de Churrumais (X "
+                                    + targetPos.getX() + ", Z " + targetPos.getZ() + ").")
+                            .formatted(Formatting.GOLD),
+                    false
+            );
+        }
+
+        if (!story.isChurrumaisSpawned() && !story.isChurrumaisReturned()) {
+            trySpawnChurrumaisAtLockedVillage(overworld, story);
+        }
+    }
+
+    public static void ensurePlayerHasChurrumaisMap(MinecraftServer server, ServerPlayerEntity player, BlockPos fallbackOrigin) {
+        if (server == null || server.getOverworld() == null || player == null || hasChurrumaisMapInInventory(player)) {
+            return;
+        }
+        ServerWorld overworld = server.getOverworld();
+        StoryProgressionState story = StoryProgressionState.get(server);
+        if (story == null) {
+            return;
+        }
+        BlockPos origin = player.getServerWorld() == overworld ? player.getBlockPos() : fallbackOrigin;
+        BlockPos targetPos = ensureChurrumaisVillageTarget(overworld, origin, story);
+        if (targetPos == null) {
+            return;
+        }
+        ItemStack mapStack = createOrGetChurrumaisVillageMap(overworld, targetPos, story);
+        giveOrDrop(player, mapStack.copy());
+        player.sendMessage(
+                Text.literal("Guardia Tony te volvió a dar el mapa exacto de la aldea de Churrumais (X "
+                                + targetPos.getX() + ", Z " + targetPos.getZ() + ").")
+                        .formatted(Formatting.GOLD),
+                false
+        );
+    }
+
+    private static boolean hasChurrumaisMapInInventory(ServerPlayerEntity player) {
+        for (int i = 0; i < player.getInventory().size(); i++) {
+            ItemStack st = player.getInventory().getStack(i);
+            if ((st.isOf(Items.FILLED_MAP) || st.isOf(Items.MAP)) && st.contains(DataComponentTypes.CUSTOM_DATA)) {
+                NbtComponent custom = st.get(DataComponentTypes.CUSTOM_DATA);
+                if (custom != null && custom.copyNbt().getBoolean("ChurrumaisVillageMap")) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    @Nullable
+    private static BlockPos ensureChurrumaisVillageTarget(ServerWorld overworld, BlockPos originPos, StoryProgressionState story) {
+        if (story.hasChurrumaisVillageTarget()) {
+            return story.getChurrumaisVillagePos();
+        }
+        BlockPos located = overworld.locateStructure(StructureTags.VILLAGE, originPos, 100, false);
+        if (located == null) {
+            located = overworld.locateStructure(StructureTags.VILLAGE, overworld.getSpawnPos(), 200, false);
+        }
+        if (located == null) {
+            return null;
+        }
+        story.setChurrumaisVillageTarget(located.getX(), 64, located.getZ());
+        return story.getChurrumaisVillagePos();
+    }
+
+    private static ItemStack createOrGetChurrumaisVillageMap(ServerWorld overworld, BlockPos targetPos, StoryProgressionState story) {
+        ItemStack mapStack;
+        int cachedId = story.getChurrumaisMapId();
+        if (cachedId >= 0 && overworld.getMapState(new MapIdComponent(cachedId)) != null) {
+            mapStack = new ItemStack(Items.FILLED_MAP);
+            mapStack.set(DataComponentTypes.MAP_ID, new MapIdComponent(cachedId));
+        } else {
+            mapStack = FilledMapItem.createMap(overworld, targetPos.getX(), targetPos.getZ(), (byte) 2, true, true);
+            FilledMapItem.fillExplorationMap(overworld, mapStack);
+            MapIdComponent created = mapStack.get(DataComponentTypes.MAP_ID);
+            if (created != null) {
+                story.setChurrumaisMapId(created.id());
+            }
+        }
+        MapState.addDecorationsNbt(mapStack, targetPos, "+", MapDecorationTypes.RED_X);
+        mapStack.set(DataComponentTypes.MAP_COLOR, new MapColorComponent(0xC87D28));
+        mapStack.set(DataComponentTypes.ITEM_NAME, Text.literal("Mapa: Aldea de Churrumais").formatted(Formatting.GOLD));
+        mapStack.set(DataComponentTypes.LORE, new LoreComponent(List.of(
+                Text.literal("Ubicación exacta de la aldea donde anda Churrumais").formatted(Formatting.YELLOW),
+                Text.literal("Coordenadas: X " + targetPos.getX() + ", Z " + targetPos.getZ()).formatted(Formatting.AQUA)
+        )));
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, mapStack, nbt -> nbt.putBoolean("ChurrumaisVillageMap", true));
+        return mapStack;
+    }
+
+    private static void trySpawnChurrumaisAtLockedVillage(ServerWorld overworld, StoryProgressionState story) {
+        MinecraftServer server = overworld.getServer();
+        ChurrumaisEntity alreadyLoaded = findUniqueInLoadedWorlds(server, ChurrumaisEntity.class, Entity::isAlive);
+        if (alreadyLoaded != null) {
+            alreadyLoaded.setUniqueWorldDog(true);
+            alreadyLoaded.setCustomName(Text.literal("Churrumais").formatted(Formatting.GOLD));
+            alreadyLoaded.setCustomNameVisible(true);
+            story.setChurrumaisSpawned(alreadyLoaded.getUuid(), alreadyLoaded.getBlockX(), alreadyLoaded.getBlockY(), alreadyLoaded.getBlockZ());
+            return;
+        }
+
+        BlockPos target = story.getChurrumaisVillagePos();
+        boolean playerNearby = false;
+        for (ServerPlayerEntity p : overworld.getPlayers()) {
+            if (p.isSpectator()) {
+                continue;
+            }
+            double dx = p.getX() - (target.getX() + 0.5D);
+            double dz = p.getZ() - (target.getZ() + 0.5D);
+            if (dx * dx + dz * dz <= 112.0D * 112.0D) {
+                playerNearby = true;
+                break;
+            }
+        }
+        if (!playerNearby) {
+            return;
+        }
+
+        BlockPos spawnPos = findOpenVillagePlazaSpot(overworld, target);
+        ChurrumaisEntity dog = ModEntities.CHURRUMAIS.create(overworld, SpawnReason.STRUCTURE);
+        if (dog != null) {
+            dog.anchorAt(
+                    new Vec3d(spawnPos.getX() + 0.5D, spawnPos.getY(), spawnPos.getZ() + 0.5D),
+                    overworld.random.nextFloat() * 360.0F,
+                    ChurrumaisEntity.MODE_VILLAGE_WAIT,
+                    true
+            );
+            dog.setCustomName(Text.literal("Churrumais").formatted(Formatting.GOLD));
+            dog.setCustomNameVisible(true);
+            if (overworld.spawnEntity(dog)) {
+                story.setChurrumaisSpawned(dog.getUuid(), spawnPos.getX(), spawnPos.getY(), spawnPos.getZ());
+            }
+        }
+    }
+
     private static void trySpawnUniqueChurrumaisNearPlayers(ServerWorld overworld, StoryProgressionState story) {
+        MinecraftServer server = overworld.getServer();
+        ChurrumaisEntity alreadyLoaded = findUniqueInLoadedWorlds(server, ChurrumaisEntity.class, Entity::isAlive);
+        if (alreadyLoaded != null) {
+            alreadyLoaded.setUniqueWorldDog(true);
+            alreadyLoaded.setCustomName(Text.literal("Churrumais").formatted(Formatting.GOLD));
+            alreadyLoaded.setCustomNameVisible(true);
+            story.setChurrumaisSpawned(alreadyLoaded.getUuid(), alreadyLoaded.getBlockX(), alreadyLoaded.getBlockY(), alreadyLoaded.getBlockZ());
+            return;
+        }
+
         Registry<Structure> structureRegistry = overworld.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE);
         for (ServerPlayerEntity player : overworld.getPlayers()) {
+            if (player.isSpectator()) {
+                continue;
+            }
             ChunkPos playerCp = player.getChunkPos();
-            for (int dx = -2; dx <= 2; dx++) {
-                for (int dz = -2; dz <= 2; dz++) {
+            for (int dx = -4; dx <= 4; dx++) {
+                for (int dz = -4; dz <= 4; dz++) {
                     int cx = playerCp.x + dx;
                     int cz = playerCp.z + dz;
                     if (overworld.getChunkManager().getWorldChunk(cx, cz) == null) {
@@ -330,10 +530,12 @@ public final class StoryNpcManager {
                             }
                             BlockBox bb = start.getBoundingBox();
                             BlockPos center = bb.getCenter();
-                            if (player.squaredDistanceTo(center.getX() + 0.5D, player.getY(), center.getZ() + 0.5D) > 110.0D * 110.0D) {
+                            double distX = player.getX() - (center.getX() + 0.5D);
+                            double distZ = player.getZ() - (center.getZ() + 0.5D);
+                            if (distX * distX + distZ * distZ > 112.0D * 112.0D) {
                                 continue;
                             }
-                            BlockPos spawnPos = findSafeSurfacePos(overworld, center.getX(), center.getZ());
+                            BlockPos spawnPos = findOpenVillagePlazaSpot(overworld, center);
                             ChurrumaisEntity dog = ModEntities.CHURRUMAIS.create(overworld, SpawnReason.STRUCTURE);
                             if (dog != null) {
                                 dog.anchorAt(
@@ -342,6 +544,8 @@ public final class StoryNpcManager {
                                         ChurrumaisEntity.MODE_VILLAGE_WAIT,
                                         true
                                 );
+                                dog.setCustomName(Text.literal("Churrumais").formatted(Formatting.GOLD));
+                                dog.setCustomNameVisible(true);
                                 if (overworld.spawnEntity(dog)) {
                                     story.setChurrumaisSpawned(dog.getUuid(), spawnPos.getX(), spawnPos.getY(), spawnPos.getZ());
                                     return;
@@ -352,6 +556,111 @@ public final class StoryNpcManager {
                 }
             }
         }
+    }
+
+    private static BlockPos findOpenVillagePlazaSpot(ServerWorld world, BlockPos villageCenter) {
+        int baseCx = villageCenter.getX() >> 4;
+        int baseCz = villageCenter.getZ() >> 4;
+        for (int cx = baseCx - 1; cx <= baseCx + 1; cx++) {
+            for (int cz = baseCz - 1; cz <= baseCz + 1; cz++) {
+                world.getChunk(cx, cz);
+            }
+        }
+
+        BlockPos bestLandmark = null;
+        int bestPriority = 0;
+        double bestDistSq = Double.MAX_VALUE;
+        for (int ox = -28; ox <= 28; ox++) {
+            for (int oz = -28; oz <= 28; oz++) {
+                int wx = villageCenter.getX() + ox;
+                int wz = villageCenter.getZ() + oz;
+                int topY = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, wx, wz);
+                for (int y = topY - 6; y <= topY + 6; y++) {
+                    BlockPos p = new BlockPos(wx, y, wz);
+                    BlockState st = world.getBlockState(p);
+                    int prio = 0;
+                    if (st.isOf(ModBlocks.PRIME_MINISTER_CARTOGRAPHY_TABLE)) {
+                        prio = 3;
+                    } else if (st.isOf(Blocks.BELL)) {
+                        prio = 2;
+                    } else {
+                        Identifier blockId = Registries.BLOCK.getId(st.getBlock());
+                        if (blockId != null && blockId.getPath().contains("waystone")) {
+                            prio = 2;
+                        }
+                    }
+                    if (prio > 0) {
+                        double dSq = ox * ox + oz * oz;
+                        if (prio > bestPriority || (prio == bestPriority && dSq < bestDistSq)) {
+                            bestPriority = prio;
+                            bestDistSq = dSq;
+                            bestLandmark = p;
+                        }
+                    }
+                }
+            }
+        }
+
+        if (bestLandmark != null) {
+            for (int r = 1; r <= 5; r++) {
+                for (int ox = -r; ox <= r; ox++) {
+                    for (int oz = -r; oz <= r; oz++) {
+                        if (Math.max(Math.abs(ox), Math.abs(oz)) != r) {
+                            continue;
+                        }
+                        int sx = bestLandmark.getX() + ox;
+                        int sz = bestLandmark.getZ() + oz;
+                        int sy = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, sx, sz);
+                        BlockPos candidate = new BlockPos(sx, sy, sz);
+                        if (isOpenGroundSpot(world, candidate)) {
+                            return candidate;
+                        }
+                        for (int dy = -2; dy <= 2; dy++) {
+                            BlockPos alt = bestLandmark.add(ox, dy, oz);
+                            if (isOpenGroundSpot(world, alt)) {
+                                return alt;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        for (int r = 0; r <= 24; r += 2) {
+            for (int ox = -r; ox <= r; ox += 2) {
+                for (int oz = -r; oz <= r; oz += 2) {
+                    if (r > 0 && Math.max(Math.abs(ox), Math.abs(oz)) != r) {
+                        continue;
+                    }
+                    int sx = villageCenter.getX() + ox;
+                    int sz = villageCenter.getZ() + oz;
+                    world.getChunk(sx >> 4, sz >> 4);
+                    int sy = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, sx, sz);
+                    BlockPos candidate = new BlockPos(sx, sy, sz);
+                    if (isOpenGroundSpot(world, candidate)) {
+                        return candidate;
+                    }
+                }
+            }
+        }
+
+        return findSafeSurfacePos(world, villageCenter.getX(), villageCenter.getZ());
+    }
+
+    private static boolean isOpenGroundSpot(ServerWorld world, BlockPos pos) {
+        BlockState below = world.getBlockState(pos.down());
+        if (!below.isSolidBlock(world, pos.down())
+                || below.isIn(BlockTags.LEAVES)
+                || !below.getFluidState().isEmpty()) {
+            return false;
+        }
+        BlockState at = world.getBlockState(pos);
+        BlockState above = world.getBlockState(pos.up());
+        return at.getCollisionShape(world, pos).isEmpty()
+                && above.getCollisionShape(world, pos.up()).isEmpty()
+                && at.getFluidState().isEmpty()
+                && above.getFluidState().isEmpty()
+                && world.isSkyVisible(pos);
     }
 
     private static BlockPos findSafeSurfacePos(ServerWorld world, int x, int z) {
@@ -399,13 +708,7 @@ public final class StoryNpcManager {
         if (server == null || npc == null || !(npc.getWorld() instanceof ServerWorld sw)) {
             return false;
         }
-        StoryProgressionState story = StoryProgressionState.get(server);
-        ChurrumaisEntity dog = (story != null && story.getChurrumaisUuid() != null)
-                ? findLoaded(server, story.getChurrumaisUuid(), ChurrumaisEntity.class)
-                : null;
-        if (dog == null) {
-            dog = findUniqueInLoadedWorlds(server, ChurrumaisEntity.class, ChurrumaisEntity::isUniqueWorldDog);
-        }
+        ChurrumaisEntity dog = findChurrumaisNearOrWorld(server, sw, npc, radius);
         if (dog == null || !dog.isAlive() || dog.getWorld() != sw) {
             return false;
         }
@@ -416,22 +719,22 @@ public final class StoryNpcManager {
         if (server == null || tonyNpc == null || !(tonyNpc.getWorld() instanceof ServerWorld sw)) {
             return;
         }
-        StoryProgressionState story = StoryProgressionState.get(server);
-        ChurrumaisEntity dog = (story != null && story.getChurrumaisUuid() != null)
-                ? findLoaded(server, story.getChurrumaisUuid(), ChurrumaisEntity.class)
-                : null;
-        if (dog == null) {
-            dog = findUniqueInLoadedWorlds(server, ChurrumaisEntity.class, ChurrumaisEntity::isUniqueWorldDog);
-        }
+        ChurrumaisEntity dog = findChurrumaisNearOrWorld(server, sw, tonyNpc, 48.0D);
         if (dog != null && dog.isAlive()) {
+            StoryProgressionState story = StoryProgressionState.get(server);
+            if (story != null && !dog.getUuid().equals(story.getChurrumaisUuid())) {
+                story.setChurrumaisSpawned(dog.getUuid(), dog.getBlockX(), dog.getBlockY(), dog.getBlockZ());
+            }
             Vec3d spot = tonyNpc.getPos().add(1.35D, 0.0D, 0.75D);
             dog.teleport(sw, spot.x, spot.y, spot.z, Set.of(), tonyNpc.getYaw(), 0.0F, false);
             dog.anchorAt(spot, tonyNpc.getYaw(), ChurrumaisEntity.MODE_DRAFTEA_HOME, true);
+            dog.setCustomName(Text.literal("Churrumais").formatted(Formatting.GOLD));
+            dog.setCustomNameVisible(true);
             sw.playSound(null, spot.x, spot.y, spot.z, SoundEvents.ENTITY_WOLF_AMBIENT, SoundCategory.NEUTRAL, 0.9F, 1.35F);
             sw.spawnParticles(ParticleTypes.HEART, spot.x, spot.y + 0.55D, spot.z, 8, 0.3D, 0.3D, 0.3D, 0.02D);
         }
 
-        // Recompensa grupal para Los MoMos presentes en Draftea
+        // Configuración de botín
         for (ServerPlayerEntity p : sw.getPlayers(pl -> pl.isAlive() && !pl.isSpectator()
                 && (pl.squaredDistanceTo(tonyNpc) <= 32.0D * 32.0D || DrafteaCasinoManager.isInSafeZone(sw, pl.getBlockPos())))) {
             giveOrDrop(p, new ItemStack(ModItem.TONY_COIN, 12));
@@ -443,6 +746,30 @@ public final class StoryNpcManager {
                     false
             );
         }
+    }
+
+    @Nullable
+    private static ChurrumaisEntity findChurrumaisNearOrWorld(MinecraftServer server, ServerWorld sw, Entity npc, double radius) {
+        StoryProgressionState story = StoryProgressionState.get(server);
+        ChurrumaisEntity dog = (story != null && story.getChurrumaisUuid() != null)
+                ? findLoaded(server, story.getChurrumaisUuid(), ChurrumaisEntity.class)
+                : null;
+        if (dog != null) {
+            return dog;
+        }
+        dog = findUniqueInLoadedWorlds(server, ChurrumaisEntity.class, ChurrumaisEntity::isUniqueWorldDog);
+        if (dog != null) {
+            return dog;
+        }
+        List<ChurrumaisEntity> nearby = sw.getEntitiesByClass(
+                ChurrumaisEntity.class,
+                npc.getBoundingBox().expand(Math.max(radius, 48.0D)),
+                Entity::isAlive
+        );
+        if (!nearby.isEmpty()) {
+            return nearby.get(0);
+        }
+        return null;
     }
 
     private static void giveOrDrop(ServerPlayerEntity player, ItemStack stack) {
@@ -482,6 +809,15 @@ public final class StoryNpcManager {
     }
 
     public static void moveZioxToLobbyAfterRescue(MinecraftServer server) {
+        moveZioxToLobbyAfterRescue(server, null, 0, 0);
+    }
+
+    public static void moveZioxToLobbyAfterRescue(
+            MinecraftServer server,
+            @Nullable RegistryKey<World> originWorldKey,
+            int originChunkX,
+            int originChunkZ
+    ) {
         if (server == null || server.getOverworld() == null) {
             return;
         }
@@ -494,12 +830,26 @@ public final class StoryNpcManager {
         Vec3d home = anchor.zioxHomePos();
         overworld.getChunk(MathHelper.floor(home.x) >> 4, MathHelper.floor(home.z) >> 4);
         ZioxEntity ziox = story.getZioxUuid() != null ? findLoaded(server, story.getZioxUuid(), ZioxEntity.class) : null;
+        if (ziox == null && originWorldKey != null && story.getZioxUuid() != null) {
+            ServerWorld originWorld = server.getWorld(originWorldKey);
+            if (originWorld != null) {
+                originWorld.getChunk(originChunkX, originChunkZ);
+                ziox = findLoaded(server, story.getZioxUuid(), ZioxEntity.class);
+            }
+        }
         if (ziox != null && ziox.isAlive()) {
             if (ziox.getWorld() instanceof ServerWorld oldWorld) {
                 oldWorld.spawnParticles(ParticleTypes.POOF, ziox.getX(), ziox.getY() + 1.0D, ziox.getZ(), 18, 0.35D, 0.5D, 0.35D, 0.03D);
+                oldWorld.spawnParticles(ParticleTypes.PORTAL, ziox.getX(), ziox.getY() + 1.0D, ziox.getZ(), 24, 0.45D, 0.7D, 0.45D, 0.08D);
+                oldWorld.playSound(null, ziox.getX(), ziox.getY(), ziox.getZ(),
+                        SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.NEUTRAL, 0.85F, 1.0F);
             }
-            ziox.teleport(overworld, home.x, home.y, home.z, Set.of(), yawTowardSpawn(home, anchor), 0.0F, false);
-            ziox.anchorAt(home, yawTowardSpawn(home, anchor), ZioxEntity.MODE_LOBBY_HOME, true);
+            float yaw = yawTowardSpawn(home, anchor);
+            ziox.teleport(overworld, home.x, home.y, home.z, Set.of(), yaw, 0.0F, false);
+            ziox.anchorAt(home, yaw, ZioxEntity.MODE_LOBBY_HOME, true);
+            overworld.spawnParticles(ParticleTypes.END_ROD, home.x, home.y + 1.0D, home.z, 18, 0.35D, 0.5D, 0.35D, 0.03D);
+            overworld.playSound(null, home.x, home.y, home.z,
+                    SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.NEUTRAL, 0.65F, 1.1F);
         } else {
             respawnZioxInLobby(overworld, story);
         }
@@ -556,11 +906,13 @@ public final class StoryNpcManager {
     public static void killZioxInZonaAntiIntro(ServerWorld endWorld, @Nullable ZioxEntity ziox, @Nullable LivingEntity killerBoss) {
         MinecraftServer server = endWorld.getServer();
         StoryProgressionState story = StoryProgressionState.get(server);
-        if (story != null) {
+        boolean wasAlreadyDead = story != null && story.isZioxDead();
+        boolean hadLiveEntity = ziox != null && ziox.isAlive();
+        if (story != null && !wasAlreadyDead) {
             story.markZioxDead();
             StoryProgressionState.broadcastToAll(server);
         }
-        if (ziox != null && ziox.isAlive()) {
+        if (hadLiveEntity) {
             endWorld.playSound(null, ziox.getX(), ziox.getY(), ziox.getZ(),
                     ModSounds.ANTI_LON_TERRY_GLITCH, SoundCategory.HOSTILE, 1.5F, 0.85F);
             endWorld.spawnParticles(ParticleTypes.EXPLOSION, ziox.getX(), ziox.getBodyY(0.5D), ziox.getZ(),
@@ -570,7 +922,7 @@ public final class StoryNpcManager {
             ziox.allowScriptedDeath();
             ziox.kill(endWorld);
         }
-        if (server != null) {
+        if (server != null && (!wasAlreadyDead || hadLiveEntity)) {
             for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
                 p.sendMessage(
                         Text.literal("Anti Lon Terry mató a Ziox en Zona Anti.").formatted(Formatting.DARK_RED),
@@ -753,6 +1105,8 @@ public final class StoryNpcManager {
                 }
                 case CompanionActionPayload.ACTION_TALK ->
                         StoryDialogueManager.tryHandleNpcDialogue(player, charlie, "charlie_kirk_ally", "Charlie Kirk");
+                case CompanionActionPayload.ACTION_UPGRADE_LEVEL ->
+                        AllyProgressionManager.tryUpgradeAllyByMenu(player, charlie, "charlie_kirk_ally", "Charlie Kirk");
                 default -> {
                 }
             }
@@ -786,6 +1140,8 @@ public final class StoryNpcManager {
                 }
                 case CompanionActionPayload.ACTION_TALK ->
                         StoryDialogueManager.tryHandleNpcDialogue(player, amlo, "amlo_ally", "AMLO");
+                case CompanionActionPayload.ACTION_UPGRADE_LEVEL ->
+                        AllyProgressionManager.tryUpgradeAllyByMenu(player, amlo, "amlo_ally", "AMLO");
                 default -> {
                 }
             }

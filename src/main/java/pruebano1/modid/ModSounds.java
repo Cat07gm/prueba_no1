@@ -91,7 +91,7 @@ public class ModSounds {
             SoundEvent.of(JOSE_TORRES_BOLA_HIELO_ID)
     );
 
-    // SONIDOS DE LA DRAFTEA (en sounds.json apuntan a sonidos de vanilla; se pueden cambiar por .ogg propios)
+    // Gestión de audio
     public static final Identifier DRAFTEA_COIN_ID = Identifier.of(Prueba_no1.MOD_ID, "draftea_coin");
     public static final SoundEvent DRAFTEA_COIN = Registry.register(
             Registries.SOUND_EVENT,
@@ -272,6 +272,34 @@ public class ModSounds {
             Registries.SOUND_EVENT,
             AMLO_AHI_ESTAN_LAS_MASACRES_ID,
             SoundEvent.of(AMLO_AHI_ESTAN_LAS_MASACRES_ID)
+    );
+
+    public static final Identifier ANTI_LON_TERRY_INTRO_CINEMATIC_ID = Identifier.of(Prueba_no1.MOD_ID, "anti_lon_terry_intro_cinematic");
+    public static final SoundEvent ANTI_LON_TERRY_INTRO_CINEMATIC = Registry.register(
+            Registries.SOUND_EVENT,
+            ANTI_LON_TERRY_INTRO_CINEMATIC_ID,
+            SoundEvent.of(ANTI_LON_TERRY_INTRO_CINEMATIC_ID)
+    );
+
+    public static final Identifier ANTI_LON_TERRY_BOSS_MUSIC_ID = Identifier.of(Prueba_no1.MOD_ID, "anti_lon_terry_boss_music");
+    public static final SoundEvent ANTI_LON_TERRY_BOSS_MUSIC = Registry.register(
+            Registries.SOUND_EVENT,
+            ANTI_LON_TERRY_BOSS_MUSIC_ID,
+            SoundEvent.of(ANTI_LON_TERRY_BOSS_MUSIC_ID)
+    );
+
+    public static final Identifier ANTI_LON_TERRY_PHASE3_MUSIC_ID = Identifier.of(Prueba_no1.MOD_ID, "anti_lon_terry_phase3_music");
+    public static final SoundEvent ANTI_LON_TERRY_PHASE3_MUSIC = Registry.register(
+            Registries.SOUND_EVENT,
+            ANTI_LON_TERRY_PHASE3_MUSIC_ID,
+            SoundEvent.of(ANTI_LON_TERRY_PHASE3_MUSIC_ID)
+    );
+
+    public static final Identifier ANTI_LON_TERRY_DEFEAT_CINEMATIC_ID = Identifier.of(Prueba_no1.MOD_ID, "anti_lon_terry_defeat_cinematic");
+    public static final SoundEvent ANTI_LON_TERRY_DEFEAT_CINEMATIC = Registry.register(
+            Registries.SOUND_EVENT,
+            ANTI_LON_TERRY_DEFEAT_CINEMATIC_ID,
+            SoundEvent.of(ANTI_LON_TERRY_DEFEAT_CINEMATIC_ID)
     );
 
     public static void registerModSounds() {

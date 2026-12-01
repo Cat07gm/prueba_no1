@@ -9,9 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pruebano1.modid.item.FreezeImmunityHelper;
 
-/**
- * Permite caminar sobre la nieve polvo sin hundirse al vestir las 4 piezas de Escarlata Jotwils o Astralita Crómica.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(PowderSnowBlock.class)
 public abstract class FreezeImmunityPowderSnowMixin {
 

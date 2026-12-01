@@ -10,11 +10,7 @@ import pruebano1.modid.Prueba_no1;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Sincroniza al cliente el estado individual de su misión diaria en tiempo real.
- * Nota de seguridad: mientras {@code claimed} sea false, {@code revealedRewards} viaja vacía
- * para que ningún jugador pueda conocer su recompensa antes de reclamarla en la Torre ADN.
- */
+/** Paquete de datos para sincronización de red. */
 public record DailyMissionSyncPayload(
         boolean active,
         int cycleId,
@@ -25,7 +21,16 @@ public record DailyMissionSyncPayload(
         boolean completed,
         boolean claimed,
         boolean triggerToast,
-        List<ItemStack> revealedRewards
+        List<ItemStack> revealedRewards,
+        boolean fiveDayActive,
+        int fiveDayCycleId,
+        String fiveDayLabel,
+        String fiveDayMissionId,
+        int fiveDayProgress,
+        int fiveDayTarget,
+        boolean fiveDayCompleted,
+        boolean fiveDayClaimed,
+        List<ItemStack> fiveDayRevealedRewards
 ) implements CustomPayload {
 
     public static final CustomPayload.Id<DailyMissionSyncPayload> ID = new CustomPayload.Id<>(
@@ -48,9 +53,22 @@ public record DailyMissionSyncPayload(
         buf.writeBoolean(payload.claimed());
         buf.writeBoolean(payload.triggerToast());
 
-        List<ItemStack> rewards = (payload.claimed() && payload.revealedRewards() != null)
-                ? payload.revealedRewards()
-                : List.of();
+        writeRewards(buf, payload.claimed() ? payload.revealedRewards() : List.of());
+
+        buf.writeBoolean(payload.fiveDayActive());
+        buf.writeVarInt(payload.fiveDayCycleId());
+        buf.writeString(payload.fiveDayLabel() == null ? "" : payload.fiveDayLabel(), 64);
+        buf.writeString(payload.fiveDayMissionId() == null ? "" : payload.fiveDayMissionId(), 64);
+        buf.writeVarInt(Math.max(0, payload.fiveDayProgress()));
+        buf.writeVarInt(Math.max(0, payload.fiveDayTarget()));
+        buf.writeBoolean(payload.fiveDayCompleted());
+        buf.writeBoolean(payload.fiveDayClaimed());
+
+        writeRewards(buf, payload.fiveDayClaimed() ? payload.fiveDayRevealedRewards() : List.of());
+    }
+
+    private static void writeRewards(RegistryByteBuf buf, List<ItemStack> rewardsList) {
+        List<ItemStack> rewards = rewardsList != null ? rewardsList : List.of();
         buf.writeVarInt(rewards.size());
         for (ItemStack stack : rewards) {
             ItemStack.OPTIONAL_PACKET_CODEC.encode(buf, stack == null ? ItemStack.EMPTY : stack);
@@ -67,15 +85,18 @@ public record DailyMissionSyncPayload(
         boolean completed = buf.readBoolean();
         boolean claimed = buf.readBoolean();
         boolean triggerToast = buf.readBoolean();
+        List<ItemStack> rewards = readRewards(buf);
 
-        int rewardCount = Math.max(0, Math.min(32, buf.readVarInt()));
-        List<ItemStack> rewards = new ArrayList<>(rewardCount);
-        for (int i = 0; i < rewardCount; i++) {
-            ItemStack decoded = ItemStack.OPTIONAL_PACKET_CODEC.decode(buf);
-            if (!decoded.isEmpty()) {
-                rewards.add(decoded);
-            }
-        }
+        boolean fiveDayActive = buf.readBoolean();
+        int fiveDayCycleId = buf.readVarInt();
+        String fiveDayLabel = buf.readString(64);
+        String fiveDayMissionId = buf.readString(64);
+        int fiveDayProgress = buf.readVarInt();
+        int fiveDayTarget = buf.readVarInt();
+        boolean fiveDayCompleted = buf.readBoolean();
+        boolean fiveDayClaimed = buf.readBoolean();
+        List<ItemStack> fiveDayRewards = readRewards(buf);
+
         return new DailyMissionSyncPayload(
                 active,
                 cycleId,
@@ -86,8 +107,29 @@ public record DailyMissionSyncPayload(
                 completed,
                 claimed,
                 triggerToast,
-                List.copyOf(rewards)
+                rewards,
+                fiveDayActive,
+                fiveDayCycleId,
+                fiveDayLabel,
+                fiveDayMissionId,
+                fiveDayProgress,
+                fiveDayTarget,
+                fiveDayCompleted,
+                fiveDayClaimed,
+                fiveDayRewards
         );
+    }
+
+    private static List<ItemStack> readRewards(RegistryByteBuf buf) {
+        int rewardCount = Math.max(0, Math.min(32, buf.readVarInt()));
+        List<ItemStack> rewards = new ArrayList<>(rewardCount);
+        for (int i = 0; i < rewardCount; i++) {
+            ItemStack decoded = ItemStack.OPTIONAL_PACKET_CODEC.decode(buf);
+            if (!decoded.isEmpty()) {
+                rewards.add(decoded);
+            }
+        }
+        return List.copyOf(rewards);
     }
 
     @Override

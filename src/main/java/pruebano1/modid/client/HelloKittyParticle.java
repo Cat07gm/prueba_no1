@@ -4,9 +4,7 @@ import net.minecraft.client.particle.*;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
 
-/**
- * Partícula personalizada de Hello Kitty que sale disparada cuando Valentina Prieta explota al morir.
- */
+/** Partícula visual personalizada. */
 public class HelloKittyParticle extends SpriteBillboardParticle {
 
     protected HelloKittyParticle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, SpriteProvider spriteProvider) {

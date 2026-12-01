@@ -9,9 +9,7 @@ import net.minecraft.util.Formatting;
 
 import java.util.List;
 
-/**
- * Ítem de bloque puramente decorativo (ej. Micrófono de Podcast), sin estadísticas ni bonos de combate.
- */
+/** Objeto personalizado del mod. */
 public class CosmeticBlockItem extends BlockItem {
 
     public CosmeticBlockItem(Block block, Settings settings) {

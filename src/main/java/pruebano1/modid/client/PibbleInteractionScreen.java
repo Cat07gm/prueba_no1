@@ -13,11 +13,7 @@ import pruebano1.modid.network.PibbleOpenMenuPayload;
 
 import java.util.List;
 
-/**
- * Menú compacto en el lateral derecho al interactuar con Pibble.
- * Mantiene el centro de la pantalla completamente libre y sin desenfoque
- * para poder ver a Pibble flotando mientras se eligen las opciones.
- */
+/** Interfaz gráfica y superposición en cliente. */
 public class PibbleInteractionScreen extends Screen {
 
     private static final int PANEL_WIDTH = 176;
@@ -48,7 +44,7 @@ public class PibbleInteractionScreen extends Screen {
 
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-        // Sin desenfoque ni velo oscuro para ver claramente a Pibble en el mundo.
+        // Sección auxiliar
     }
 
     @Override
@@ -59,7 +55,7 @@ public class PibbleInteractionScreen extends Screen {
             buttonCount = options.size() + 1;
         } else {
             boolean showLobbyBtn = this.data.lobbyAvailable() && this.data.mode() != PibbleEntity.MODE_LOBBY_WAIT;
-            buttonCount = 3 + (showLobbyBtn ? 1 : 0);
+            buttonCount = 4 + (showLobbyBtn ? 1 : 0);
         }
 
         int headerH = 34;
@@ -131,6 +127,18 @@ public class PibbleInteractionScreen extends Screen {
             by += ROW_GAP;
         }
 
+        int lv = Math.max(1, this.data.allyLevel());
+        Text upgradeLabel = lv >= 5
+                ? Text.literal("Nivel Máx. (Nv. 5)").formatted(Formatting.GOLD)
+                : Text.literal("Subir Nivel (" + (4 * lv) + " Coins)").formatted(Formatting.GREEN);
+        ButtonWidget upgradeBtn = ButtonWidget.builder(upgradeLabel, b -> {
+            sendAction(PibbleActionPayload.ACTION_UPGRADE_LEVEL, "");
+            this.close();
+        }).dimensions(bx, by, BUTTON_WIDTH, BUTTON_HEIGHT).build();
+        upgradeBtn.active = lv < 5;
+        addDrawableChild(upgradeBtn);
+        by += ROW_GAP;
+
         addDrawableChild(ButtonWidget.builder(
                 Text.literal("× Cerrar").formatted(Formatting.GRAY),
                 b -> this.close()
@@ -155,7 +163,7 @@ public class PibbleInteractionScreen extends Screen {
 
         context.drawCenteredTextWithShadow(
                 this.textRenderer,
-                Text.literal("Pibble").formatted(Formatting.WHITE),
+                Text.literal("Pibble · Nv." + Math.max(1, this.data.allyLevel()) + "/5").formatted(Formatting.WHITE),
                 x0 + PANEL_WIDTH / 2,
                 y0 + 7,
                 0xFFFFEEF0
@@ -174,15 +182,24 @@ public class PibbleInteractionScreen extends Screen {
     }
 
     private String resolveStatusText() {
+        String rescueTag;
+        if (this.data.allyLevel() < 2) {
+            rescueTag = "Rescate: Nv.2";
+        } else if (this.data.rescueCooldownSeconds() > 0L) {
+            long min = (this.data.rescueCooldownSeconds() + 59L) / 60L;
+            rescueTag = "Rescate: " + min + "m";
+        } else {
+            rescueTag = "Rescate Listo";
+        }
         if (this.data.followingViewer()) {
-            return "Siguiéndote";
+            return "Siguiéndote · " + rescueTag;
         }
         if (this.data.mode() == PibbleEntity.MODE_FOLLOW && !this.data.followedPlayerName().isEmpty()) {
-            return "Siguiendo a " + this.data.followedPlayerName();
+            return this.data.followedPlayerName() + " · " + rescueTag;
         }
         if (this.data.mode() == PibbleEntity.MODE_STAY) {
-            return "Esperando aquí";
+            return "Esperando · " + rescueTag;
         }
-        return "Aliado en el Lobby";
+        return "Lobby · " + rescueTag;
     }
 }

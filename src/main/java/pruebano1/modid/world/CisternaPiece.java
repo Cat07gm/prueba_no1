@@ -25,19 +25,13 @@ import pruebano1.modid.ModBlocks;
 import pruebano1.modid.block.CisternaHatchBlock;
 import pruebano1.modid.compat.WaystonesIntegration;
 
-/**
- * Generador de la 5.ª Gran Dungeon: "La Cisterna" (Etapa V).
- * - Superficie (240x240 bloques): Cancha de fútbol a mitad de escala rodeada por un bosque neblinoso denso
- *   con avisos de zona clausurada en troncos, suelo y carteles.
- * - Subsuelo (hasta Y = -58): Gigantesca cisterna cilíndrica azul con camino en espiral de niveles ampliados,
- *   cilindro invisible anti-atajo en el centro, mitad inferior inundada, bolsas de aire y burbujas en el fondo.
- */
+/** Generación y estructura del mundo. */
 public class CisternaPiece extends StructurePiece {
 
     public static final int FLAT_BOX_HALF = 96;
     public static final int ESTATE_RADIUS = 104;
     public static final int GRADE_RANGE = 16;
-    public static final int TOTAL_RADIUS = ESTATE_RADIUS + GRADE_RANGE; // 120 -> 240x240 bloques
+    public static final int TOTAL_RADIUS = ESTATE_RADIUS + GRADE_RANGE;
     public static final int TREE_CLEAR_RADIUS = ESTATE_RADIUS + 4;    // 108
     public static final int TREE_BLOCKER_RADIUS = ESTATE_RADIUS + 10; // 114
 
@@ -159,19 +153,18 @@ public class CisternaPiece extends StructurePiece {
             }
         }
 
-        // 1. Nivelación de los 240x240 bloques de superficie y transición suave
+        // Nivelación de los 240x240 bloques de superficie y transición suave
         prepareEstateTerrainAndBlending(world, chunkBox, centerX, baseY, centerZ, useTreeBlockerPlaceholder);
 
-        // 2. Cancha de fútbol a mitad de escala en el centro + reflectores + caseta de bombeo
+        // Sección auxiliar
         buildSoccerFieldAndPumpHouse(world, chunkBox, centerX, baseY, centerZ, hatchRevealed, hatchOpened);
 
-        // 3. Bosque denso alrededor con carteles y hojas de zona clausurada
+        // Bosque denso alrededor con carteles y hojas de zona clausurada
         buildMistyForestAndNotices(world, chunkBox, centerX, baseY, centerZ, random, useTreeBlockerPlaceholder);
 
-        // 4. Gran cisterna subterránea azul en espiral, barrera central, agua, burbujas y luces
+        // Reglas de protección
         buildUndergroundCistern(world, chunkBox, centerX, baseY, centerZ, hatchOpened, phase2Darkness);
 
-        // 5. Aplicar ediciones guardadas con /cisterna guardar
         if (!useTreeBlockerPlaceholder) {
             CisternaCustomEdits.applyCustomChunkIfPresent(world, chunkBox, centerX, baseY, centerZ);
         }
@@ -249,10 +242,6 @@ public class CisternaPiece extends StructurePiece {
         CisternaWorldState.get(overworld).setPhase2Darkness(darkened);
     }
 
-    // =========================================================================
-    // 1. TERRENO SUPERFICIAL Y TRANSICIÓN SUAVE
-    // =========================================================================
-
     public static double getEffectiveEstateDistance(int dx, int dz) {
         int qx = Math.max(0, Math.abs(dx) - FLAT_BOX_HALF);
         int qz = Math.max(0, Math.abs(dz) - FLAT_BOX_HALF);
@@ -306,7 +295,7 @@ public class CisternaPiece extends StructurePiece {
                 double effectiveDist = getEffectiveEstateDistance(dx, dz);
 
                 if (effectiveDist <= ESTATE_RADIUS) {
-                    // Optimización: dentro del radio de la cisterna subterránea evitamos rellenar piedra profunda
+                    // Sección auxiliar
                     // que buildUndergroundCistern excavará inmediatamente después.
                     boolean overCisternCore = (dx * dx + dz * dz) < (CISTERN_INNER_RADIUS * CISTERN_INNER_RADIUS);
                     if (!overCisternCore) {
@@ -423,10 +412,6 @@ public class CisternaPiece extends StructurePiece {
         }
     }
 
-    // =========================================================================
-    // 2. CANCHA DE FÚTBOL Y CASETA DE BOMBEO EN LA SUPERFICIE
-    // =========================================================================
-
     private static void buildSoccerFieldAndPumpHouse(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -497,7 +482,7 @@ public class CisternaPiece extends StructurePiece {
                         setBlock(world, chunkBox, wx, baseY, wz, smoothStone);
                     }
 
-                    // Malla metálica perimetral (±46 x ±30) con entradas Norte y Sur y conexiones entre barrotes
+                    // Sección auxiliar
                     if (isPerimeterFence(dx, dz)) {
                         BlockState fenceState = ironBars
                                 .with(PaneBlock.NORTH, isPerimeterFence(dx, dz - 1))
@@ -568,7 +553,7 @@ public class CisternaPiece extends StructurePiece {
             }
         }
 
-        // Pequeña caseta de bombeo azul en el lado Oeste (dx in [-57, -51], dz in [-4, 4])
+        // Sección auxiliar
         for (int x = centerX - 57; x <= centerX - 51; x++) {
             for (int z = centerZ - 4; z <= centerZ + 4; z++) {
                 setBlock(world, chunkBox, x, baseY, z, smoothStone);
@@ -586,14 +571,13 @@ public class CisternaPiece extends StructurePiece {
                 }
             }
         }
-        // Bombas azules y tuberías conectando hacia la cisterna
         setBlock(world, chunkBox, centerX - 54, baseY + 1, centerZ, Blocks.LAPIS_BLOCK.getDefaultState());
         setBlock(world, chunkBox, centerX - 54, baseY + 2, centerZ, seaLantern);
         for (int px = centerX - 50; px <= centerX - 42; px++) {
             setBlock(world, chunkBox, px, baseY + 1, centerZ, Blocks.QUARTZ_PILLAR.getDefaultState());
         }
 
-        // Plinto de piedra prismarina/cuarzo para el Waystone de entrada junto al acceso Sur de la cancha
+        // Mantenimiento periódico de chunks
         BlockState chiseledQuartz = Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState();
         BlockState prismarine = Blocks.PRISMARINE_BRICKS.getDefaultState();
         BlockState airState = Blocks.AIR.getDefaultState();
@@ -615,10 +599,6 @@ public class CisternaPiece extends StructurePiece {
             }
         }
     }
-
-    // =========================================================================
-    // 3. BOSQUE DENSO CON HOJAS DE CLAUSURA, CARTELES Y SENDEROS
-    // =========================================================================
 
     private static BlockState computeForestSurfaceGroundBlock(int dx, int dz) {
         long h = coordHash(dx, dz, 77123L);
@@ -694,8 +674,7 @@ public class CisternaPiece extends StructurePiece {
                 long h = coordHash(dx, dz, 77123L);
                 boolean onSouthPath = dz >= 31 && dz <= 98 && Math.abs(dx - (int) Math.round(Math.sin(dz * 0.08D) * 2.5D)) <= 2;
 
-                // En SURFACE_STRUCTURES mantener GREEN_TERRACOTTA como bloqueador anti-árboles vanilla;
-                // postCleanCisternaChunk aplicará PODZOL/COARSE_DIRT/DIRT_PATH después de VEGETAL_DECORATION.
+                // Sección auxiliar
                 if (!useTreeBlockerPlaceholder) {
                     BlockState groundBlock = computeForestSurfaceGroundBlock(dx, dz);
                     if (!groundBlock.isOf(Blocks.GRASS_BLOCK)) {
@@ -717,7 +696,7 @@ public class CisternaPiece extends StructurePiece {
                 int dx = gx + (int) ((h % 3) - 1);
                 int dz = gz + (int) (((h >> 4) % 3) - 1);
 
-                // Dejar despejada la cancha, la caseta, el plinto del Waystone y el pasillo visual Sur
+                // Mantenimiento periódico de chunks
                 if (Math.abs(dx) <= 52 && Math.abs(dz) <= 38) {
                     continue;
                 }
@@ -728,7 +707,7 @@ public class CisternaPiece extends StructurePiece {
                     continue;
                 }
                 if (Math.abs(dx) <= 6 && dz >= 28 && dz <= 102) {
-                    continue; // Corredor visual Sur entre árboles
+                    continue;
                 }
                 if (Math.abs(dx) <= 5 && dz <= -28 && dz >= -96) {
                     continue;
@@ -768,7 +747,7 @@ public class CisternaPiece extends StructurePiece {
                     }
                 }
 
-                // Pegar avisos de zona clausurada en los troncos (más frecuentes cerca del corredor Sur y cancha)
+                // Sección auxiliar
                 boolean nearPath = Math.abs(dx) <= 16 && dz >= 28;
                 if (nearPath || (Math.abs(h) % 3 == 0)) {
                     Direction face = dx > 0 ? Direction.WEST : (dx < 0 ? Direction.EAST : Direction.SOUTH);
@@ -844,9 +823,7 @@ public class CisternaPiece extends StructurePiece {
         }
     }
 
-    // =========================================================================
-    // 4. GRAN CISTERNA SUBTERRÁNEA EN ESPIRAL, BARRERA CENTRAL Y AGUA
-    // =========================================================================
+    // Reglas de protección
 
     private static void buildUndergroundCistern(
             StructureWorldAccess world,
@@ -940,8 +917,8 @@ public class CisternaPiece extends StructurePiece {
                     }
                 }
 
-                // C. Interior hueco de la cisterna (R < 41), con techo en baseY-4 (4 bloques de altura sobre topRampY=baseY-9)
-                // y llenado de agua en una sola pasada desde BOTTOM_Y+1 hasta waterSurfaceY
+                // Definición de bloques
+                // Sección auxiliar
                 if (dist < CISTERN_INNER_RADIUS) {
                     int colStartY = Math.max(worldMinY, BOTTOM_Y + 1);
                     int colEndY = Math.min(worldMaxY, baseY - 1);
@@ -976,7 +953,7 @@ public class CisternaPiece extends StructurePiece {
                         }
                     }
 
-                    // D. Rampa en espiral ancha (32.5 <= R < 41.0, k = 0..18 para llegar al fondo con mas vueltas/niveles)
+                    // Sección auxiliar
                     if (dist >= RAMP_INNER_RADIUS && dist < RAMP_OUTER_RADIUS) {
                         double raw = Math.atan2(dz, dx) + (Math.PI / 2.0D);
                         if (raw < 0.0D) {
@@ -1005,7 +982,6 @@ public class CisternaPiece extends StructurePiece {
                         }
                     }
 
-                    // E. Cilindro invisible anti-atajo (31.0 <= R < 32.4, desde BOTTOM_Y+9 hasta baseY-5)
                     if (dist >= BARRIER_INNER_RADIUS && dist < BARRIER_OUTER_RADIUS) {
                         int barStartY = Math.max(worldMinY, BOTTOM_Y + 9);
                         int barEndY = Math.min(worldMaxY, baseY - 5);
@@ -1014,7 +990,7 @@ public class CisternaPiece extends StructurePiece {
                         }
                     }
 
-                    // F. Tubo vertical decorativo blanco de la cisterna (lado Sur contra la pared)
+                    // Sección auxiliar
                     if (Math.hypot(dx, dz - 39.5D) <= 1.25D) {
                         int pipeStartY = Math.max(worldMinY, BOTTOM_Y + 1);
                         int pipeEndY = Math.min(worldMaxY, baseY - 5);
@@ -1026,7 +1002,7 @@ public class CisternaPiece extends StructurePiece {
             }
         }
 
-        // G. Cámara de recepción bajo la tapa central (pozo de 2 bloques de agua) + puente cerrado + desembarque Norte
+        // Control de cámara y cinemática
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
                 int wx = centerX + dx;
@@ -1054,7 +1030,6 @@ public class CisternaPiece extends StructurePiece {
                 }
             }
         }
-        // Soporte sólido continuo y escalera para regresar a la cancha desde la cámara de recepción
         BlockState ladderNorth = Blocks.LADDER.getDefaultState().with(LadderBlock.FACING, Direction.NORTH);
         for (int y = topRampY + 1; y <= baseY - 1; y++) {
             setBlock(world, chunkBox, centerX, y, centerZ + 2, blueConcrete);
@@ -1082,7 +1057,7 @@ public class CisternaPiece extends StructurePiece {
                 setBlock(world, chunkBox, wx, topRampY + 4, wz, (dx == 0 && Math.floorMod(dz, 6) == 0) ? seaLantern : cyanTerracotta);
             }
         }
-        // Plataforma de desembarque Norte hacia el Este (+X) y barandal Oeste (dx = -2, dz = -40..-33)
+        // Sección auxiliar
         for (int dz = -40; dz <= -33; dz++) {
             int wz = centerZ + dz;
             for (int dx = -2; dx <= 5; dx++) {
@@ -1105,7 +1080,6 @@ public class CisternaPiece extends StructurePiece {
             }
         }
 
-        // H. 4 Respiraderos con columnas de burbujas en el fondo (N, S, E, O a R=22)
         int[][] vents = {{22, 0}, {-22, 0}, {0, 22}, {0, -22}};
         for (int[] v : vents) {
             int vx = centerX + v[0];
@@ -1118,7 +1092,7 @@ public class CisternaPiece extends StructurePiece {
             setBlock(world, chunkBox, vx, BOTTOM_Y + 8, vz, seaLantern);
         }
 
-        // I. 6 Nichos laterales de bolsas de aire en la pared sumergida para acompañar la espiral ampliada
+        // Sección auxiliar
         int[] pocketAngles = {0, 90, 180, 270, 0, 180};
         int[] pocketHeights = {
                 Math.max(BOTTOM_Y + 2, waterSurfaceY - 10),
@@ -1151,7 +1125,7 @@ public class CisternaPiece extends StructurePiece {
             }
         }
 
-        // J. Anillos de iluminación controlables en el fondo (se apagan en Fase 2 de Dama del Abismo)
+        // Fase 2
         int[] floorRadii = {14, 28};
         for (int r : floorRadii) {
             for (int i = 0; i < 8; i++) {
@@ -1169,7 +1143,7 @@ public class CisternaPiece extends StructurePiece {
             setBlock(world, chunkBox, lx, BOTTOM_Y + 13, lz, arenaLight);
         }
 
-        // K. Nicho seco y seguro para el Waystone justo antes de sumergirse en el agua de la cisterna
+        // Mantenimiento periódico de chunks
         int wsFloorY = computePreWaterWaystoneFloorY(baseY);
         BlockPos preWaterWp = computePreWaterWaystonePos(centerX, baseY, centerZ);
         BlockState chiseledQuartz = Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState();
@@ -1212,10 +1186,6 @@ public class CisternaPiece extends StructurePiece {
             }
         }
     }
-
-    // =========================================================================
-    // 5. LIMPIEZA POST-VEGETACIÓN
-    // =========================================================================
 
     public static void postCleanCisternaChunk(
             StructureWorldAccess world,
@@ -1294,7 +1264,7 @@ public class CisternaPiece extends StructurePiece {
                             world.setBlockState(pos, air, CLEAR_FLAGS);
                         }
                     }
-                    // Colocar vegetación baja del bosque después de convertir GREEN_TERRACOTTA a suelo real
+                    // Sección auxiliar
                     if (insideChunk
                             && !reservedPlinth
                             && groundSt.isOf(Blocks.GRASS_BLOCK)
@@ -1324,9 +1294,7 @@ public class CisternaPiece extends StructurePiece {
         }
     }
 
-    // =========================================================================
     // HELPERS
-    // =========================================================================
 
     private static boolean isPerimeterFence(int dx, int dz) {
         boolean onFenceX = Math.abs(dx) == 46 && Math.abs(dz) <= 30;

@@ -28,11 +28,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Guarda con "/lobby guardar" lo que decores en la torre del Lobby y lo reaplica en mundos nuevos.
- * Solo se guardan y se pegan las columnas dentro de la plaza circular: el terreno de alrededor
- * nunca entra en el archivo, así que no puede provocar cortes en otro mundo.
- */
+/** Módulo principal e implementación del sistema. */
 public final class LobbyTowerCustomEdits {
 
     private static final String FILE_NAME = "lobby_tower_custom.nbt";
@@ -194,7 +190,7 @@ public final class LobbyTowerCustomEdits {
                     }
                     pos.set(anchor.centerX() + dx, anchor.baseY() + MIN_Y + h, anchor.centerZ() + dz);
                     BlockState state = world.getBlockState(pos);
-                    // El waystone se crea aparte en cada mundo: copiar su bloque lo dejaría sin registrar
+                    // Mantenimiento periódico de chunks
                     if (WaystonesIntegration.isWaystoneBlock(state.getBlock())) {
                         blocks[idx + h] = SKIP;
                         continue;

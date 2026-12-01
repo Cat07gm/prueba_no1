@@ -10,10 +10,7 @@ import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
-/**
- * Feature encargada de generar los 31×31 chunks completos (496×496 bloques) de la 6.ª Gran Dungeon
- * "Zona Anti · Anti Lon Terry" en World.END.
- */
+/** Generación y estructura del mundo. */
 public class AntiLonTerryDungeonFeature extends Feature<DefaultFeatureConfig> {
 
     public AntiLonTerryDungeonFeature(Codec<DefaultFeatureConfig> configCodec) {

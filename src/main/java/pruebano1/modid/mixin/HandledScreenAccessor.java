@@ -4,10 +4,7 @@ import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-/**
- * Expone la posición y dimensiones dinámicas del contenedor (incluyendo desplazamientos del libro de recetas)
- * para acoplar el contador de días al GUI del inventario.
- */
+/** Módulo principal e implementación del sistema. */
 @Mixin(HandledScreen.class)
 public interface HandledScreenAccessor {
 

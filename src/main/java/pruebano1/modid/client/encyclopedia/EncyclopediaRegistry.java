@@ -42,14 +42,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Central catalog registering player-facing descriptions, stats, crafting recipes,
- * 3D entities, and structure guides for the Lon Terry mod.
- */
+/** Gestión de estado y lógica del sistema. */
 public final class EncyclopediaRegistry {
 
     private static List<EncyclopediaEntry> entries;
     private static Map<String, EncyclopediaEntry> byId;
+    private static Map<net.minecraft.item.Item, EncyclopediaEntry> byItem;
 
     private EncyclopediaRegistry() {
     }
@@ -68,11 +66,29 @@ public final class EncyclopediaRegistry {
         return byId.get(id);
     }
 
+    @Nullable
+    public static synchronized EncyclopediaEntry getByItem(@Nullable net.minecraft.item.Item item) {
+        if (item == null || item == Items.AIR) {
+            return null;
+        }
+        ensureInitialized();
+        return byItem.get(item);
+    }
+
     public static List<EncyclopediaEntry> filter(EncyclopediaCategory category, String rawQuery) {
         String query = EncyclopediaEntry.normalizeForSearch(rawQuery);
         List<EncyclopediaEntry> result = new ArrayList<>();
         for (EncyclopediaEntry entry : getEntries()) {
-            if (entry.belongsTo(category) && entry.matchesQuery(query)) {
+            boolean locked = entry.isHiddenUntilDiscovered() && !ClientDungeonProgression.isEntryUnlocked(entry);
+            if (locked) {
+                boolean showInExploration = category == EncyclopediaCategory.EXPLORATION
+                        && entry.getCategory() == EncyclopediaCategory.EXPLORATION
+                        && query.isEmpty();
+                if (!showInExploration) {
+                    continue;
+                }
+            }
+            if (entry.belongsTo(category) && (locked || entry.matchesQuery(query))) {
                 result.add(entry);
             }
         }
@@ -96,16 +112,28 @@ public final class EncyclopediaRegistry {
         registerStructures(list);
         ProgressionEncyclopediaEntries.registerAll(list);
         StoryEncyclopediaEntries.registerAll(list);
+        ExplorationEncyclopediaEntries.registerAll(list);
 
-        // Ordenar manteniendo el orden interno por etapas (Base -> Etapa I -> II -> III -> IV)
+        // Sección auxiliar
         list.sort((a, b) -> Integer.compare(stageSortRank(a.getStage()), stageSortRank(b.getStage())));
 
         Map<String, EncyclopediaEntry> map = new LinkedHashMap<>();
+        Map<net.minecraft.item.Item, EncyclopediaEntry> itemMap = new LinkedHashMap<>();
         for (EncyclopediaEntry entry : list) {
             map.put(entry.getId(), entry);
+            if (!entry.isEntityEntry()
+                    && !entry.isDynamicIcon()
+                    && entry.getCategory() != EncyclopediaCategory.STRUCTURES
+                    && !entry.belongsTo(EncyclopediaCategory.STRUCTURES)) {
+                ItemStack icon = entry.getIcon();
+                if (!icon.isEmpty() && icon.getItem() != Items.AIR) {
+                    itemMap.putIfAbsent(icon.getItem(), entry);
+                }
+            }
         }
         entries = Collections.unmodifiableList(list);
         byId = Collections.unmodifiableMap(map);
+        byItem = Collections.unmodifiableMap(itemMap);
     }
 
     private static int stageSortRank(@Nullable DungeonStage stage) {
@@ -1498,6 +1526,34 @@ public final class EncyclopediaRegistry {
                 .keywords("totem cuacktotem pato casa jose torres etapa 3 absorcion")
                 .build());
 
+        list.add(EncyclopediaEntry.builder("sixtotem", "Sixtotem")
+                .type("Tótem Dorado del Seis · Etapa V")
+                .category(EncyclopediaCategory.TOTEMS)
+                .stage(DungeonStage.CISTERNA)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModItem.SIXTOTEM)
+                .description("Tótem dorado en forma de 6 guardado en La Cisterna. Al salvarte de un golpe mortal te deja en seis corazones de vida, mete diez corazones dorados de absorción y activa Regeneración II, Resistencia II, Fuerza I, Velocidad I, Resistencia al Fuego, Respiración Acuática, Gracia del Delfín y Visión Nocturna.")
+                .mystery(
+                        "Un tótem dorado en forma de 6 escondido en lo profundo de La Cisterna.",
+                        "Vence a La Niña Futbolista o a Debani en La Cisterna, o analízalo con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Curación al activar", "Seis corazones", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Escudo extra", "Diez corazones dorados", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Uso", "Manos o ranura de bolsillo")
+                )
+                .effectsSupplier(() -> buildDeathProtectionEffects(ModItem.SIXTOTEM, List.of(
+                        new EffectInfo("Bendición del Seis", "Restaura seis corazones, otorga diez corazones de Absorción y da respiración y movilidad acuática para sobrevivir en La Cisterna.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )))
+                .obtaining(ObtainingMethod.info(
+                        "La Cisterna",
+                        SlotRef.link(ModItem.SIXTOTEM, "cisterna"),
+                        "Lo suelta La Niña Futbolista en el patio de La Cisterna y también Debani al terminar el combate final de esa dungeon."
+                ))
+                .related("cisterna", "Ver La Cisterna")
+                .keywords("totem sixtotem seis 6 cisterna nina futbolita debani etapa 5 absorcion")
+                .build());
+
         list.add(EncyclopediaEntry.builder("lontotem", "Lontotem")
                 .type("Tótem Supremo")
                 .category(EncyclopediaCategory.TOTEMS)
@@ -2066,6 +2122,7 @@ public final class EncyclopediaRegistry {
         list.add(EncyclopediaEntry.builder("entity_pibble", "Pibble")
                 .type("Primer Aliado · NPC Principal")
                 .category(EncyclopediaCategory.ENTITIES)
+                .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.EPIC)
                 .icon(ModItem.PIBBLE_SPAWN_EGG)
                 .entityPreview(new EntityPreviewConfig(
@@ -2098,6 +2155,7 @@ public final class EncyclopediaRegistry {
                 .type("Hada compañera única")
                 .category(EncyclopediaCategory.ENTITIES)
                 .stage(null)
+                .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.EPIC)
                 .icon(Items.PINK_PETALS)
                 .entityPreview(new EntityPreviewConfig(
@@ -3207,6 +3265,7 @@ public final class EncyclopediaRegistry {
         list.add(EncyclopediaEntry.builder("entity_tony_fase1", "Tony Fase 1")
                 .type("Personal del Casino · Entidad")
                 .category(EncyclopediaCategory.ENTITIES)
+                .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.UNCOMMON)
                 .icon(Items.BREWING_STAND)
                 .entityPreview(new EntityPreviewConfig(
@@ -3235,6 +3294,7 @@ public final class EncyclopediaRegistry {
         list.add(EncyclopediaEntry.builder("entity_tony_fase2", "Tony Fase 2")
                 .type("Cliente del Casino · Entidad")
                 .category(EncyclopediaCategory.ENTITIES)
+                .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.COMMON)
                 .icon(ModBlocks.DRAFTEA)
                 .entityPreview(new EntityPreviewConfig(
@@ -3263,6 +3323,7 @@ public final class EncyclopediaRegistry {
         list.add(EncyclopediaEntry.builder("entity_tony_fase3", "Tony Fase 3")
                 .type("Guardia del Casino · Entidad")
                 .category(EncyclopediaCategory.ENTITIES)
+                .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModBlocks.CASINO_CHAIR)
                 .entityPreview(new EntityPreviewConfig(
@@ -3830,27 +3891,26 @@ public final class EncyclopediaRegistry {
                 .build());
 
         list.add(EncyclopediaEntry.builder("marijuana", "Marihuana")
-                .type("Consumible Especial")
+                .type("Cultivo y Potenciador")
                 .category(EncyclopediaCategory.MISC, EncyclopediaCategory.FOOD)
                 .stage(DungeonStage.ISLA_PENSTEIN)
                 .icon(ModItem.MARIJUANA)
-                .description("Hierba god característica de Isla Penstein para los niños (vitor, ya dejalo).")
+                .description("Hierba god característica de Isla Penstein para los niños (vitor, ya dejalo). Ahora se puede plantar en tierra arada como un cultivo normal (crece lento como la caña de azúcar y no acepta polvo de hueso), armar bloques de Mercancía con 9, o rodear en cruz con 4 unidades cualquier comida en la mesa de crafteo para potenciarla.")
                 .mystery(
                         "Reserva aromática escondida en los cuartos de Isla Penstein.",
                         "Desbloquea Etapa I con Pibble o examínala mediante la Lupa."
                 )
-                .statsSupplier(() -> buildConsumableStats(ModItem.MARIJUANA, List.of(
-                        new StatInfo("Origen", "Isla Penstein", EncyclopediaEntry.GREEN_STAT_COLOR)
-                )))
-                .effectsSupplier(() -> buildConsumableEffects(ModItem.MARIJUANA, List.of(
-                        new EffectInfo("Humo Verde", "Libera nubes de humo aromático verde.", EncyclopediaEntry.GREEN_STAT_COLOR)
-                )))
+                .stats(
+                        new StatInfo("Cultivo", "Lento (sin polvo de hueso)", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Uso en comida", "Regen I y Resist I (+1) 15s", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
                 .obtaining(ObtainingMethod.info(
                         "Dónde conseguirla",
                         SlotRef.link(ModItem.MARIJUANA, "isla_penstein"),
-                        "Se encuentra en el botín temático de Isla Penstein."
+                        "Se consigue en Isla Penstein o plantándola directamente sobre tierra arada y esperando su crecimiento lento."
                 ))
-                .keywords("marijuana marihuana hierba weed consumible")
+                .related("marijuana_infused_food", "Ver Comida Potenciada")
+                .keywords("marijuana marihuana hierba weed cultivo comida potenciada")
                 .build());
 
         list.add(EncyclopediaEntry.builder("tony_coin", "Tony Coin")

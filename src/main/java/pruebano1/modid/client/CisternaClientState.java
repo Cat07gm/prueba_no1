@@ -7,10 +7,7 @@ import pruebano1.modid.entity.ActiveBossTracker;
 import pruebano1.modid.entity.DamaDelAbismoEntity;
 import pruebano1.modid.network.CisternaBoundsPayload;
 
-/**
- * Estado sincronizado en el cliente para la niebla permanente del bosque de La Cisterna
- * y la oscuridad abisal durante la Fase 2 de Debani.
- */
+/** Gestión de estado y lógica del sistema. */
 public final class CisternaClientState {
 
     @Nullable
@@ -36,9 +33,7 @@ public final class CisternaClientState {
         return bounds;
     }
 
-    /**
-     * Devuelve true cuando la entidad se encuentra afectada por el apagón de Fase 2 de Debani.
-     */
+    /** Evalúa o resuelve información del estado actual. */
     public static boolean isPhase2BlackoutAffecting(@Nullable Entity entity) {
         if (entity == null || entity.getWorld() == null) {
             return false;

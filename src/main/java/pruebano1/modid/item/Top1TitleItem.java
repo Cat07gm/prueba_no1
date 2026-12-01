@@ -8,12 +8,7 @@ import net.minecraft.util.Formatting;
 
 import java.util.List;
 
-/**
- * Título TOP 1 de Reynosa Tamaulipas:
- * - Se equipa en la cabeza y muestra el emblema "#1 Reynosa Tamaulipas" encima del jugador.
- * - Otorga la protección completa de un set de armadura de Escarlata (20 de armadura y 10 de dureza).
- * - Mantiene el hambre al máximo mientras está equipado.
- */
+/** Objeto personalizado del mod. */
 public class Top1TitleItem extends Item {
 
     public Top1TitleItem(Settings settings) {

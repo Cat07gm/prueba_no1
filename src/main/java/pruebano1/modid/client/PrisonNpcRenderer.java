@@ -14,9 +14,7 @@ import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/**
- * Renderizador GeckoLib para los NPCs prisioneros de la Casa Blanca (Chapito, Maduro y Pi Didi).
- */
+/** Componente de renderizado en cliente. */
 public class PrisonNpcRenderer<T extends PathAwareEntity & GeoEntity> extends GeoEntityRenderer<T> {
 
     private final boolean translucent;

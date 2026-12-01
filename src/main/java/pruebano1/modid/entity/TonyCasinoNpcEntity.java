@@ -31,10 +31,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Base común para los NPC pasivos temáticos de Tony en el casino "Draftea Tony Diaz".
- * Gestiona persistencia, invulnerabilidad en zona segura/NPCs estáticos y anclaje de posición.
- */
+/** Entidad personalizada del mod. */
 public abstract class TonyCasinoNpcEntity extends PathAwareEntity implements GeoEntity {
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
@@ -60,6 +57,13 @@ public abstract class TonyCasinoNpcEntity extends PathAwareEntity implements Geo
             return ActionResult.SUCCESS;
         }
         if (player instanceof ServerPlayerEntity serverPlayer) {
+            if (this instanceof TonyFase2Entity) {
+                pruebano1.modid.world.DungeonProgressionState.recordNpcDiscoveredForPlayer(serverPlayer, "entity_tony_fase2");
+            }
+            if (hand == Hand.MAIN_HAND && player.isSneaking()) {
+                pruebano1.modid.world.DrafteaBountyManager.handleSneakInteract(serverPlayer, this);
+                return ActionResult.SUCCESS;
+            }
             long now = this.getWorld().getTime();
             Long prev = this.lastTalkTickByPlayer.get(player.getUuid());
             if (prev == null || (now - prev) >= 80L) {

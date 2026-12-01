@@ -8,9 +8,7 @@ import net.minecraft.util.Formatting;
 
 import java.util.List;
 
-/**
- * Uno de los 6 Objetos Especiales que comparten el sello TOP 1 de Reynosa Tamaulipas.
- */
+/** Objeto personalizado del mod. */
 public class Top1SpecialObjectItem extends Item {
 
     private final String loreTranslationKey;

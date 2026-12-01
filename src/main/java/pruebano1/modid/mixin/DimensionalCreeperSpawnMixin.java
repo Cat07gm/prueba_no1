@@ -16,10 +16,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pruebano1.modid.world.WorldDayDifficultyManager;
 
-/**
- * Controla la aparición natural de Creepers fuera del Overworld para que solo
- * se desbloquee a partir del evento único del Día 80 en adelante.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(HostileEntity.class)
 public abstract class DimensionalCreeperSpawnMixin {
 

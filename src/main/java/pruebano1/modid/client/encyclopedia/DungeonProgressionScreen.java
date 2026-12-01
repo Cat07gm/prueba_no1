@@ -32,17 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-/**
- * Pantalla interactiva de Progresión de Dungeons inspirada en los Logros (Advancements) de Minecraft
- * combinada con la estética de Libro / Pergamino y Broches de Escarlata de Lon Terry.
- *
- * Incluye:
- * - Lienzo cartográfico arrastrable y con zoom mediante rueda del ratón.
- * - Líneas ortogonales que se iluminan dinámicamente en orden al derrotar a cada jefe.
- * - Modo Sin Spoilers: cualquier dungeon cuyo jefe anterior aún no haya sido derrotado (así como
- *   las futuras por desarrollar) oculta su identidad con "???" y renderiza al jefe en silueta oscura.
- * - Panel lateral de inspección al hacer clic con Estado Global, Jefe, Llave de Invocación y acceso a su ficha.
- */
+/** Interfaz gráfica y superposición en cliente. */
 public class DungeonProgressionScreen extends Screen {
 
     private static final class ProgressionNode {
@@ -69,6 +59,7 @@ public class DungeonProgressionScreen extends Screen {
         private final float showcaseEntityScale;
         private final float entityOffsetY;
         private final boolean twinMysteryBosses;
+        private final boolean antiClone;
         @Nullable
         private final String encyclopediaEntryId;
         private final NodeFrameKind frameKind;
@@ -102,6 +93,41 @@ public class DungeonProgressionScreen extends Screen {
                 int mapX,
                 int mapY
         ) {
+            this(
+                    index, romanStep, stage, bossEntityEntryId, isMiniBoss, miniBossId,
+                    connectFromIndex, baseSize, revealedTitle, revealedBossLabel, shortDescription,
+                    howToReach, revealedKeyName, keyStackSupplier, bossEntitySupplier,
+                    gridEntityScale, showcaseEntityScale, entityOffsetY, twinMysteryBosses,
+                    false, encyclopediaEntryId, frameKind, mapX, mapY
+            );
+        }
+
+        ProgressionNode(
+                int index,
+                String romanStep,
+                @Nullable DungeonStage stage,
+                @Nullable String bossEntityEntryId,
+                boolean isMiniBoss,
+                @Nullable String miniBossId,
+                int connectFromIndex,
+                int baseSize,
+                String revealedTitle,
+                String revealedBossLabel,
+                String shortDescription,
+                String howToReach,
+                String revealedKeyName,
+                Supplier<ItemStack> keyStackSupplier,
+                @Nullable Supplier<EntityType<? extends LivingEntity>> bossEntitySupplier,
+                float gridEntityScale,
+                float showcaseEntityScale,
+                float entityOffsetY,
+                boolean twinMysteryBosses,
+                boolean antiClone,
+                @Nullable String encyclopediaEntryId,
+                NodeFrameKind frameKind,
+                int mapX,
+                int mapY
+        ) {
             this.index = index;
             this.romanStep = romanStep;
             this.stage = stage;
@@ -121,6 +147,7 @@ public class DungeonProgressionScreen extends Screen {
             this.showcaseEntityScale = showcaseEntityScale;
             this.entityOffsetY = entityOffsetY;
             this.twinMysteryBosses = twinMysteryBosses;
+            this.antiClone = antiClone;
             this.encyclopediaEntryId = encyclopediaEntryId;
             this.frameKind = frameKind;
             this.mapX = mapX;
@@ -132,6 +159,7 @@ public class DungeonProgressionScreen extends Screen {
         @Nullable DungeonStage stage() { return stage; }
         @Nullable String bossEntityEntryId() { return bossEntityEntryId; }
         boolean isMiniBoss() { return isMiniBoss; }
+        boolean isAntiClone() { return antiClone; }
         @Nullable String miniBossId() { return miniBossId; }
         int connectFromIndex() { return connectFromIndex; }
         int baseSize() { return baseSize; }
@@ -329,6 +357,108 @@ public class DungeonProgressionScreen extends Screen {
                     "entity_nina_fubolita",
                     NodeFrameKind.MINI_BOSS,
                     275, 72
+            ),
+            new ProgressionNode(
+                    10, "VI",
+                    DungeonStage.ANTI_LON_TERRY,
+                    "entity_jefri_penstein",
+                    true, "anti_jefri_penstein", 5, 40,
+                    "Anti Jefri Penstein",
+                    "Anti Jefri Penstein (Modo Anti)",
+                    "Eco corrupto de Jefri Penstein invocado en Zona Anti y en el Altar de Ecos Anti con textura e IA alteradas.",
+                    "Alcanza la Etapa VI (Zona Anti) o invoca el Eco desde el Altar de Ecos Anti.",
+                    "Eco de Etapa VI · Zona Anti",
+                    () -> new ItemStack(ModBlocks.ALTAR_ECOS_ANTI),
+                    () -> ModEntities.JEFRI_PENSTEIN,
+                    14.5F, 42.0F, 1.05F, false, true,
+                    "entity_jefri_penstein",
+                    NodeFrameKind.CHALLENGE,
+                    520, -76
+            ),
+            new ProgressionNode(
+                    11, "VI",
+                    DungeonStage.ANTI_LON_TERRY,
+                    "entity_jose_torres",
+                    true, "anti_jose_torres", 5, 40,
+                    "Anti José Torres",
+                    "Anti José Torres (Modo Anti)",
+                    "Eco corrupto de José Torres que conserva sus ataques musicales con daño glitch en Zona Anti.",
+                    "Alcanza la Etapa VI (Zona Anti) o invoca el Eco desde el Altar de Ecos Anti.",
+                    "Eco de Etapa VI · Zona Anti",
+                    () -> new ItemStack(ModBlocks.ALTAR_ECOS_ANTI),
+                    () -> ModEntities.JOSE_TORRES,
+                    14.5F, 42.0F, 1.05F, false, true,
+                    "entity_jose_torres",
+                    NodeFrameKind.CHALLENGE,
+                    520, 22
+            ),
+            new ProgressionNode(
+                    12, "VI",
+                    DungeonStage.ANTI_LON_TERRY,
+                    "entity_charlie_kirk",
+                    true, "anti_charlie_kirk", 5, 40,
+                    "Anti Charlie Kirk",
+                    "Anti Charlie Kirk (Modo Anti)",
+                    "Eco corrupto de Charlie Kirk desatado por Anti Lon Terry durante el asalto final.",
+                    "Alcanza la Etapa VI (Zona Anti) o invoca el Eco desde el Altar de Ecos Anti.",
+                    "Eco de Etapa VI · Zona Anti",
+                    () -> new ItemStack(ModBlocks.ALTAR_ECOS_ANTI),
+                    () -> ModEntities.CHARLIE_KIRK,
+                    14.5F, 42.0F, 1.05F, false, true,
+                    "entity_charlie_kirk",
+                    NodeFrameKind.CHALLENGE,
+                    520, 120
+            ),
+            new ProgressionNode(
+                    13, "VI",
+                    DungeonStage.ANTI_LON_TERRY,
+                    "entity_donald_trump",
+                    true, "anti_donald_trump", 5, 40,
+                    "Anti Donald Trump",
+                    "Anti Donald Trump (Modo Anti)",
+                    "Eco corrupto de Donald Trump en versión Anti con oleadas de choque glitcheadas.",
+                    "Alcanza la Etapa VI (Zona Anti) o invoca el Eco desde el Altar de Ecos Anti.",
+                    "Eco de Etapa VI · Zona Anti",
+                    () -> new ItemStack(ModBlocks.ALTAR_ECOS_ANTI),
+                    () -> ModEntities.DONALD_TRUMP,
+                    14.5F, 42.0F, 1.05F, false, true,
+                    "entity_donald_trump",
+                    NodeFrameKind.CHALLENGE,
+                    620, -76
+            ),
+            new ProgressionNode(
+                    14, "VI",
+                    DungeonStage.ANTI_LON_TERRY,
+                    "entity_claudia_sheinbaum",
+                    true, "anti_claudia_sheinbaum", 5, 40,
+                    "Anti Claudia Sheinbaum",
+                    "Anti Claudia Sheinbaum (Modo Anti)",
+                    "Eco corrupto de Claudia Sheinbaum replicando la batalla del Palacio en Modo Anti.",
+                    "Alcanza la Etapa VI (Zona Anti) o invoca el Eco desde el Altar de Ecos Anti.",
+                    "Eco de Etapa VI · Zona Anti",
+                    () -> new ItemStack(ModBlocks.ALTAR_ECOS_ANTI),
+                    () -> ModEntities.CLAUDIA_SHEINBAUM,
+                    12.5F, 40.0F, 1.05F, false, true,
+                    "entity_claudia_sheinbaum",
+                    NodeFrameKind.CHALLENGE,
+                    620, 22
+            ),
+            new ProgressionNode(
+                    15, "VI",
+                    DungeonStage.ANTI_LON_TERRY,
+                    "entity_dama_del_abismo",
+                    true, "anti_dama_del_abismo", 5, 40,
+                    "Anti Debani",
+                    "Anti Debani (Modo Anti)",
+                    "Eco corrupto de Debani materializado como clon Modo Anti en la rectas finales.",
+                    "Alcanza la Etapa VI (Zona Anti) o invoca el Eco desde el Altar de Ecos Anti.",
+                    "Eco de Etapa VI · Zona Anti",
+                    () -> new ItemStack(ModBlocks.ALTAR_ECOS_ANTI),
+                    () -> ModEntities.DAMA_DEL_ABISMO,
+                    14.5F, 42.0F, 1.0F, false, true,
+                    "entity_dama_del_abismo",
+                    NodeFrameKind.CHALLENGE,
+                    620, 120
             )
     );
 
@@ -504,6 +634,10 @@ public class DungeonProgressionScreen extends Screen {
         if (node.stage() == null) {
             return false;
         }
+        if (node.isAntiClone()) {
+            return (node.miniBossId() != null && ClientDungeonProgression.isMiniBossDefeated(node.miniBossId()))
+                    || ClientDungeonProgression.isRevealed(DungeonStage.ANTI_LON_TERRY);
+        }
         if (node.isMiniBoss()) {
             if (node.miniBossId() != null && ClientDungeonProgression.isMiniBossDefeated(node.miniBossId())) {
                 return true;
@@ -544,7 +678,7 @@ public class DungeonProgressionScreen extends Screen {
 
         this.renderBackground(context, mouseX, mouseY, delta);
 
-        // Cubierta exterior de madera oscura con Broches de Escarlata
+        // Sección auxiliar
         EncyclopediaTheme.drawBookOuterFrame(context, winX, winY, winW, winH);
 
         renderTopHeader(context, mouseX, mouseY);
@@ -614,13 +748,13 @@ public class DungeonProgressionScreen extends Screen {
             float originX = innerX + innerW / 2.0F + panX;
             float originY = innerY + innerH / 2.0F + panY;
 
-            // 1. Cuadrícula cartográfica sutil que se mueve con el arrastre del mapa
+            // Cuadrícula cartográfica sutil que se mueve con el arrastre del mapa
             drawCartographicGrid(context, innerX, innerY, innerW, innerH, originX, originY);
 
-            // 2. Rosa de los vientos decorativa en la esquina del pergamino
+            // Rosa de los vientos decorativa en la esquina del pergamino
             drawCompassWatermark(context, innerX + 26, innerY + innerH - 28);
 
-            // 3. Líneas conectoras ortogonales y verticales (incluyendo ramas de Subjefes)
+            // Sección auxiliar
             for (int i = 0; i < NODES.size(); i++) {
                 ProgressionNode to = NODES.get(i);
                 if (to.connectFromIndex() < 0 || to.connectFromIndex() >= NODES.size()) {
@@ -642,7 +776,7 @@ public class DungeonProgressionScreen extends Screen {
                 drawAdvancementConnection(context, x1, y1, x2, y2, lit, futureDash);
             }
 
-            // 4. Nodos de cada Dungeon y Subjefe con retratos/siluetas 3D
+            // Nodos de cada Dungeon y Subjefe con retratos/siluetas 3D
             boolean mouseInsideMap = isOver(mouseX, mouseY, innerX, innerY, innerW, innerH);
 
             for (int i = 0; i < NODES.size(); i++) {
@@ -672,20 +806,22 @@ public class DungeonProgressionScreen extends Screen {
                         node.frameKind(), state, hovered, selected, animTimeSec
                 );
 
-                // Contenido interior del nodo: Modelo 3D a color, Silueta 3D oscura o Emblema Misterioso
+                // Sección auxiliar
                 renderNodePortraitContent(context, node, state, nx, ny, scaledSize, innerX, innerY, innerX + innerW, innerY + innerH);
 
                 // Sello de número romano arriba del nodo
-                String stepTag = (node.isMiniBoss() ? "Subjefe " : "Etapa ") + node.romanStep();
+                String stepTag = node.isAntiClone()
+                        ? "Modo Anti VI"
+                        : ((node.isMiniBoss() ? "Subjefe " : "Etapa ") + node.romanStep());
                 EncyclopediaTheme.drawCenteredScaledText(
                         context, this.textRenderer, stepTag,
                         cx, ny - 10, node.isMiniBoss() ? 0.72F : 0.78F, EncyclopediaTheme.INK_MUTED, false
                 );
 
-                // Etiqueta debajo del nodo: solo ocultamos las etapas futuras aún en desarrollo
-                String displayTitle = node.stage() != null
-                        ? node.revealedTitle()
-                        : "???";
+                // Actualización periódica
+                boolean hideTitle = node.stage() == null
+                        || (node.isAntiClone() && !isBossDiscovered(node));
+                String displayTitle = hideTitle ? "???" : node.revealedTitle();
                 float titleScale = node.isMiniBoss() ? 0.74F : 0.82F;
                 int pillW = Math.round(this.textRenderer.getWidth(displayTitle) * titleScale) + 10;
                 int pillX = cx - pillW / 2;
@@ -866,6 +1002,7 @@ public class DungeonProgressionScreen extends Screen {
         if (node.bossEntitySupplier() != null && client != null && client.world != null) {
             LivingEntity entity = getOrCreatePreviewEntity(node.bossEntitySupplier().get());
             if (entity != null) {
+                configurePreviewEntityMode(entity, node.isAntiClone());
                 float entityScale = node.gridEntityScale() * (size / (float) NODE_BASE_SIZE);
                 EncyclopediaTheme.renderEntityViewport(
                         context,
@@ -881,7 +1018,7 @@ public class DungeonProgressionScreen extends Screen {
             }
         }
 
-        // Si el jefe aún no existe en código (Palacio Nacional o futuras dungeons), dibujar emblema de silueta misteriosa
+        // Sección auxiliar
         context.enableScissor(scL, scT, scR, scB);
         try {
             EncyclopediaTheme.drawMysteryBossEmblem(
@@ -892,6 +1029,22 @@ public class DungeonProgressionScreen extends Screen {
             );
         } finally {
             context.disableScissor();
+        }
+    }
+
+    private static void configurePreviewEntityMode(LivingEntity entity, boolean antiClone) {
+        if (entity instanceof pruebano1.modid.entity.JefriPensteinEntity jefri) {
+            jefri.setAntiClone(antiClone);
+        } else if (entity instanceof pruebano1.modid.entity.JoseTorresEntity jose) {
+            jose.setAntiClone(antiClone);
+        } else if (entity instanceof pruebano1.modid.entity.CharlieKirkEntity charlie) {
+            charlie.setAntiClone(antiClone);
+        } else if (entity instanceof pruebano1.modid.entity.DonaldTrumpEntity trump) {
+            trump.setAntiClone(antiClone);
+        } else if (entity instanceof pruebano1.modid.entity.ClaudiaSheinbaumEntity claudia) {
+            claudia.setAntiClone(antiClone);
+        } else if (entity instanceof pruebano1.modid.entity.DamaDelAbismoEntity dama) {
+            dama.setAntiClone(antiClone);
         }
     }
 
@@ -919,26 +1072,28 @@ public class DungeonProgressionScreen extends Screen {
         int y = viewTop - detailScroll;
         context.enableScissor(detailX + 4, viewTop, detailX + detailW - 4, viewBottom);
         try {
-            // 1. Cinta de Etapa / Subjefe y Título
-            String headerTag = node.isMiniBoss()
-                    ? "SUBJEFE · ETAPA " + node.romanStep()
-                    : "ETAPA " + node.romanStep() + " DE PROGRESIÓN";
+            // Cinta de Etapa / Subjefe y Título
+            String headerTag = node.isAntiClone()
+                    ? "ECO MODO ANTI · ETAPA " + node.romanStep()
+                    : (node.isMiniBoss()
+                            ? "SUBJEFE · ETAPA " + node.romanStep()
+                            : "ETAPA " + node.romanStep() + " DE PROGRESIÓN");
             EncyclopediaTheme.drawScaledText(
                     context, this.textRenderer,
                     headerTag,
-                    x, y, 0.80F, node.isMiniBoss() ? 0xFF8C365C : EncyclopediaTheme.INK_MUTED, false
+                    x, y, 0.80F, node.isAntiClone() ? 0xFF7B2CBF : (node.isMiniBoss() ? 0xFF8C365C : EncyclopediaTheme.INK_MUTED), false
             );
             y += 11;
 
-            String titleStr = stageKnown ? node.revealedTitle() : "???";
+            String titleStr = (stageKnown && (!node.isAntiClone() || bossDiscovered)) ? node.revealedTitle() : "???";
             context.drawText(this.textRenderer, titleStr, x, y, EncyclopediaTheme.INK_TITLE, false);
             y += 13;
 
-            // 2. Sello de Estado Global
+            // Sello de Estado Global
             y = drawGlobalStatusBanner(context, state, x, y, w);
             y += 8;
 
-            // 3. Escenario de Retrato / Silueta 3D del Jefe
+            // Escenario de Retrato / Silueta 3D del Jefe
             int stageH = MathHelper.clamp((int) (detailH * 0.28F), 82, 118);
             if (bossDiscovered) {
                 this.stageBoxX = x;
@@ -959,6 +1114,7 @@ public class DungeonProgressionScreen extends Screen {
             if (node.bossEntitySupplier() != null && client != null && client.world != null) {
                 LivingEntity entity = getOrCreatePreviewEntity(node.bossEntitySupplier().get());
                 if (entity != null) {
+                    configurePreviewEntityMode(entity, node.isAntiClone());
                     int clipT = Math.max(viewTop, y + 3);
                     int clipB = Math.min(viewBottom, y + stageH - 3);
                     if (clipB > clipT) {
@@ -1007,7 +1163,7 @@ public class DungeonProgressionScreen extends Screen {
 
             y += stageH + 8;
 
-            // 4. Tarjeta de Jefe / Subjefe de la Dungeon
+            // Tarjeta de Jefe / Subjefe de la Dungeon
             String bossRowTitle = node.isMiniBoss() ? "SUBJEFE / MINI-JEFE" : "JEFE DE LA DUNGEON";
             String bossValue = !stageKnown
                     ? "???"
@@ -1018,15 +1174,15 @@ public class DungeonProgressionScreen extends Screen {
                     bossDiscovered ? EncyclopediaTheme.INK_SCARLET : EncyclopediaTheme.INK_MUTED);
             y += 6;
 
-            // 5. Descripción breve del lugar / jefe
+            // Descripción breve del lugar / jefe
             y = drawInfoRowCard(context, "DESCRIPCIÓN", node.shortDescription(), x, y, w, EncyclopediaTheme.INK_BODY);
             y += 6;
 
-            // 6. Cómo llegar
+            // Cómo llegar
             y = drawInfoRowCard(context, "CÓMO LLEGAR", node.howToReach(), x, y, w, EncyclopediaTheme.INK_BODY);
             y += 6;
 
-            // 7. Tarjeta de Llave de Invocación
+            // Tarjeta de Llave de Invocación
             y = drawSummonKeyCard(context, node, stageKnown, x, y, w, mouseX, mouseY);
             y += 6;
         } finally {
@@ -1044,7 +1200,7 @@ public class DungeonProgressionScreen extends Screen {
             );
         }
 
-        // 8. Botón fijo inferior para ir a la ficha o pista en la Enciclopedia
+        // Botón fijo inferior para ir a la ficha o pista en la Enciclopedia
         boolean hoverGuide = isOver(mouseX, mouseY, guideBtnX, guideBtnY, guideBtnW, guideBtnH);
         if (guideBtnEnabled) {
             EncyclopediaTheme.drawMinecraftButton(context, guideBtnX, guideBtnY, guideBtnW, guideBtnH, hoverGuide, ButtonStyle.SCARLET_GOLD);
@@ -1179,11 +1335,14 @@ public class DungeonProgressionScreen extends Screen {
         List<Text> lines = new ArrayList<>();
         boolean stageKnown = node.stage() != null;
         boolean bossDiscovered = isBossDiscovered(node);
-        String prefix = node.isMiniBoss() ? "Subjefe · Etapa " : "Etapa ";
-        lines.add(Text.literal(prefix + node.romanStep() + ": " + (stageKnown ? node.revealedTitle() : "???"))
+        boolean hideTitle = !stageKnown || (node.isAntiClone() && !bossDiscovered);
+        String prefix = node.isAntiClone()
+                ? "Modo Anti · Etapa "
+                : (node.isMiniBoss() ? "Subjefe · Etapa " : "Etapa ");
+        lines.add(Text.literal(prefix + node.romanStep() + ": " + (hideTitle ? "???" : node.revealedTitle()))
                 .formatted(Formatting.GOLD));
         switch (state) {
-            case COMPLETED -> lines.add(Text.literal(node.isMiniBoss() ? "Subjefe derrotado" : "Jefe derrotado").formatted(Formatting.GREEN));
+            case COMPLETED -> lines.add(Text.literal(node.isAntiClone() ? "Eco Anti derrotado" : (node.isMiniBoss() ? "Subjefe derrotado" : "Jefe derrotado")).formatted(Formatting.GREEN));
             case UNLOCKED_NEXT -> lines.add(Text.literal(bossDiscovered ? "Disponible · Objetivo localizado" : "Disponible · Sin descubrir").formatted(Formatting.RED));
             case LOCKED_SPOILER -> lines.add(Text.literal("Etapa siguiente · Pistas disponibles").formatted(Formatting.GRAY));
             case FUTURE_DEV -> lines.add(Text.literal("Próximamente por desarrollar").formatted(Formatting.DARK_GRAY));

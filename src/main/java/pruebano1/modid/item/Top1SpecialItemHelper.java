@@ -8,9 +8,7 @@ import pruebano1.modid.Prueba_no1;
 
 import java.util.List;
 
-/**
- * Identificadores y utilidades para los 6 Objetos Especiales y el Título TOP 1 de Reynosa Tamaulipas.
- */
+/** Gestión de estado y lógica del sistema. */
 public final class Top1SpecialItemHelper {
 
     public static final Identifier TOOLTIP_STYLE_ID = Identifier.of(Prueba_no1.MOD_ID, "top1_reynosa");

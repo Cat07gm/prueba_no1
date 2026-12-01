@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        { "condition": "minecraft:random_chance", "chance": 0.14 }
+      ],
+      "entries": [
+        { "type": "minecraft:item", "name": "prueba_no1:palm_sapling" }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        { "condition": "minecraft:random_chance", "chance": 0.18 }
+      ],
+      "entries": [
+        { "type": "minecraft:item", "name": "minecraft:stick" }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

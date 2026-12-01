@@ -11,10 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.client.PlayerPoseAnimator;
 
-/**
- * Reemplaza en primera persona la animación idéntica de comida/bebida vanilla por dos
- * animaciones suaves y diferenciadas de estilo Vanilla-Plus para comer y beber.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(HeldItemRenderer.class)
 public abstract class HeldItemConsumeAnimationMixin {
 

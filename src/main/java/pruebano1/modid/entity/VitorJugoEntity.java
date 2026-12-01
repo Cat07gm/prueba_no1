@@ -38,15 +38,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Secuaz de la Dungeon "Isla Epstein": Vitor Jugo
- * - Mitad del tamaño del jugador, 10 corazones de vida y 2 de armadura (igual que Yostin Biber).
- * - Flota acostado boca arriba con los brazos extendidos, "nadando" por el aire.
- * - NO ataca: persigue al jugador y, si está cerca, le pone UN efecto negativo aleatorio
- *   (Lentitud I, Debilidad I, Hambre I o Fatiga minera I).
- * - El efecto NO se quita hasta que Vitor Jugo muera o el jugador se aleje lo suficiente.
- * - Al morir: probabilidad alta de carne podrida y media de "Marijuana".
- */
+/** Entidad personalizada del mod. */
 public class VitorJugoEntity extends HostileEntity implements GeoEntity {
 
     private static final RawAnimation FLOAT_ANIM = RawAnimation.begin().thenLoop("float");
@@ -60,9 +52,9 @@ public class VitorJugoEntity extends HostileEntity implements GeoEntity {
             StatusEffects.MINING_FATIGUE
     );
 
-    private static final double APPLY_DISTANCE_SQ = 6.0D * 6.0D;    // Se aplica el efecto a 6 bloques o menos
-    private static final double REMOVE_DISTANCE_SQ = 16.0D * 16.0D; // Se quita al alejarse más de 16 bloques
-    private static final int EFFECT_DURATION = 100;                  // Se renueva constantemente mientras siga cerca
+    private static final double APPLY_DISTANCE_SQ = 6.0D * 6.0D;
+    private static final double REMOVE_DISTANCE_SQ = 16.0D * 16.0D;
+    private static final int EFFECT_DURATION = 100;
 
     // Jugadores afectados y el efecto que le tocó a cada uno
     private final Map<UUID, RegistryEntry<StatusEffect>> affectedPlayers = new HashMap<>();
@@ -134,10 +126,9 @@ public class VitorJugoEntity extends HostileEntity implements GeoEntity {
             double dz = target.getZ() - this.getZ();
             double horizontalDist = Math.sqrt(dx * dx + dz * dz);
 
-            // Cuando está lejos (a más de 5 bloques), sube alto en el cielo (+6 bloques sobre el jugador).
-            // Conforme se acerca al jugador, baja suavemente hasta quedar 1 bloque por encima de su cabeza.
-            double minHeightOffset = target.getHeight() + 1.0D; // 1 bloque por encima de la cabeza del jugador (~2.8 bloques desde los pies)
-            double maxHeightOffset = target.getHeight() + 6.0D; // Alto en el cielo cuando está lejos (~7.8 bloques)
+            // Definición de bloques
+            double minHeightOffset = target.getHeight() + 1.0D;
+            double maxHeightOffset = target.getHeight() + 6.0D;
             double heightFactor = Math.min(1.0D, Math.max(0.0D, (horizontalDist - 2.0D) / 10.0D));
             double desiredY = target.getY() + minHeightOffset + (maxHeightOffset - minHeightOffset) * heightFactor;
 
@@ -147,20 +138,19 @@ public class VitorJugoEntity extends HostileEntity implements GeoEntity {
                 this.setVelocity(this.getVelocity().multiply(0.6D));
             }
         } else {
-            // Si no tiene objetivo y está muy cerca del suelo, sube flotando hacia arriba para mantenerse elevado
+            // Sección auxiliar
             if (!world.isAir(this.getBlockPos().down(1)) || !world.isAir(this.getBlockPos().down(2)) || !world.isAir(this.getBlockPos().down(3))) {
                 this.setVelocity(this.getVelocity().x, 0.08D, this.getVelocity().z);
             }
         }
 
-        // Revisar el "aura" de efectos negativos cada medio segundo
         if (this.age % 10 == 0) {
             this.updateCurseAura(world);
         }
     }
 
     private void updateCurseAura(ServerWorld world) {
-        // 1. Renovar o quitar el efecto a los jugadores que ya estaban afectados
+        // Renovar o quitar el efecto a los jugadores que ya estaban afectados
         Iterator<Map.Entry<UUID, RegistryEntry<StatusEffect>>> it = this.affectedPlayers.entrySet().iterator();
         while (it.hasNext()) {
             Map.Entry<UUID, RegistryEntry<StatusEffect>> entry = it.next();
@@ -175,7 +165,7 @@ public class VitorJugoEntity extends HostileEntity implements GeoEntity {
             }
         }
 
-        // 2. Poner un efecto aleatorio a los jugadores nuevos que se acerquen
+        // Poner un efecto aleatorio a los jugadores nuevos que se acerquen
         for (ServerPlayerEntity player : world.getPlayers()) {
             if (this.affectedPlayers.containsKey(player.getUuid())) continue;
             if (!isValidVictim(player) || this.squaredDistanceTo(player) > APPLY_DISTANCE_SQ) continue;
@@ -242,7 +232,7 @@ public class VitorJugoEntity extends HostileEntity implements GeoEntity {
         if (this.random.nextFloat() < 0.80F) {
             this.dropStack(world, new ItemStack(Items.ROTTEN_FLESH, 1 + this.random.nextInt(2)));
         }
-        // Probabilidad MEDIA (40%) de Marijuana
+        // Sección auxiliar
         if (this.random.nextFloat() < 0.40F) {
             this.dropStack(world, new ItemStack(ModItem.MARIJUANA, 1));
         }
@@ -271,7 +261,7 @@ public class VitorJugoEntity extends HostileEntity implements GeoEntity {
                     if (state.isMoving()) {
                         return state.setAndContinue(SWIM_ANIM);   // "Nada" por el aire al avanzar
                     }
-                    return state.setAndContinue(FLOAT_ANIM);      // Flota suavemente al estar quieto
+                    return state.setAndContinue(FLOAT_ANIM);
                 })
         );
     }

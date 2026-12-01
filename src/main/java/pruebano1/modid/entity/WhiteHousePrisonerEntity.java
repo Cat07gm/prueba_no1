@@ -27,11 +27,7 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/**
- * NPC prisionero pacífico "Pi Didi Prisionero" encerrado junto a Maduro en la celda Este
- * de la Sala de Conferencias de la Casa Blanca tras derrotar a Charlie Kirk. Sin ataques;
- * su misión secundaria se habilitará más adelante.
- */
+/** Entidad personalizada del mod. */
 public class WhiteHousePrisonerEntity extends PathAwareEntity implements GeoEntity {
 
     public enum Kind {
@@ -92,12 +88,9 @@ public class WhiteHousePrisonerEntity extends PathAwareEntity implements GeoEnti
             return ActionResult.SUCCESS;
         }
         if (player instanceof ServerPlayerEntity serverPlayer && this.dialogueCooldownTicks <= 0) {
-            this.dialogueCooldownTicks = 40;
-            this.playSound(SoundEvents.ENTITY_VILLAGER_AMBIENT, 0.85F, 1.05F);
-            serverPlayer.sendMessage(
-                    Text.translatable("message.prueba_no1.pi_didi_prisoner_line").formatted(Formatting.GOLD),
-                    true
-            );
+            this.dialogueCooldownTicks = 20;
+            pruebano1.modid.world.DungeonProgressionState.recordNpcDiscoveredForPlayer(serverPlayer, "entity_pi_didi_prisionero");
+            pruebano1.modid.world.StorySideQuestManager.handlePiDidiInteract(serverPlayer, this);
         }
         return ActionResult.SUCCESS;
     }

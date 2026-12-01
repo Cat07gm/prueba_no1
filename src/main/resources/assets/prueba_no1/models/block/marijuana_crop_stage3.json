@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "prueba_no1:block/marijuana_crop_stage3"
+  }
+}

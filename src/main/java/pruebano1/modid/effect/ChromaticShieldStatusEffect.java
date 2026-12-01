@@ -3,10 +3,7 @@ package pruebano1.modid.effect;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectCategory;
 
-/**
- * Efecto beneficioso "Blindaje Crómico" otorgado por la Pizza Crómica.
- * Suma cinco puntos directos de armadura al jugador durante un minuto.
- */
+/** Módulo principal e implementación del sistema. */
 public class ChromaticShieldStatusEffect extends StatusEffect {
 
     public ChromaticShieldStatusEffect() {

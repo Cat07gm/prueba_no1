@@ -17,10 +17,7 @@ import pruebano1.modid.Prueba_no1;
 
 import java.util.Optional;
 
-/**
- * Generador de Modelos (Blockstates, Modelos de Bloques, Modelos de Ítems y Definiciones de Ítems 1.21.4).
- * Cada registro aquí reemplaza entre 2 y 3 archivos JSON manuales en assets/prueba_no1/.
- */
+/** Módulo principal e implementación del sistema. */
 public class ModModelProvider extends FabricModelProvider {
 
     private static final Model HANDHELD_TWO_LAYERS = new Model(
@@ -37,14 +34,13 @@ public class ModModelProvider extends FabricModelProvider {
     @Override
     public void generateBlockStateModels(BlockStateModelGenerator blockStateModelGenerator) {
         // Bloques de cubo simple (misma textura en las 6 caras):
-        // Genera automáticamente: blockstates/<bloque>.json, models/block/<bloque>.json e items/<bloque>.json
+        // Definición de bloques
         blockStateModelGenerator.registerSimpleCubeAll(ModBlocks.SCARLET_ORE);
         blockStateModelGenerator.registerSimpleCubeAll(ModBlocks.DEEPSLATE_SCARLET_ORE);
         blockStateModelGenerator.registerSimpleCubeAll(ModBlocks.SCARLET_BLOCK);
         blockStateModelGenerator.registerSimpleCubeAll(ModBlocks.REFINED_SCARLET_BLOCK);
 
-        // Bloques con blockstates/modelos personalizados cuyo ítem apunta a un modelo propio en resources
-        // (evita que runDatagen genere items/<id>.json apuntando a block/<id> inexistente o incorrecto).
+        // Definición de objetos
         blockStateModelGenerator.registerParentedItemModel(ModBlocks.DRAFTEA, Identifier.of(Prueba_no1.MOD_ID, "item/draftea"));
         blockStateModelGenerator.registerParentedItemModel(ModBlocks.CASINO_SOFA, Identifier.of(Prueba_no1.MOD_ID, "block/casino_sofa_single"));
         blockStateModelGenerator.registerParentedItemModel(ModBlocks.MESA_DRAFTEA_DIAZ, Identifier.of(Prueba_no1.MOD_ID, "item/mesa_draftea_diaz"));
@@ -63,7 +59,6 @@ public class ModModelProvider extends FabricModelProvider {
         itemModelGenerator.register(ModItem.REFINED_SCARLET_INGOT, Models.GENERATED);
         itemModelGenerator.register(ModItem.REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE, Models.GENERATED);
 
-        // Herramientas y armas (Models.HANDHELD = item/handheld, para que se sujeten bien en 3ra persona)
         itemModelGenerator.register(ModItem.SCARLET_SWORD, Models.HANDHELD);
         itemModelGenerator.register(ModItem.SCARLET_PICKAXE, Models.HANDHELD);
         itemModelGenerator.register(ModItem.SCARLET_AXE, Models.HANDHELD);
@@ -75,7 +70,6 @@ public class ModModelProvider extends FabricModelProvider {
         itemModelGenerator.register(ModItem.REFINED_SCARLET_SHOVEL, Models.HANDHELD);
         itemModelGenerator.register(ModItem.REFINED_SCARLET_HOE, Models.HANDHELD);
 
-        // Piezas de armadura, Scarty, Brazaletes y Tótems en el inventario, orden de arresto,
         // boss, mini boss, niños, items especiales
         itemModelGenerator.register(ModItem.SCARLET_HELMET, Models.GENERATED);
         itemModelGenerator.register(ModItem.SCARLET_CHESTPLATE, Models.GENERATED);
@@ -104,7 +98,7 @@ public class ModModelProvider extends FabricModelProvider {
         itemModelGenerator.register(ModItem.JEFRI_PENSTEIN_SPAWN_EGG, Models.GENERATED);
         itemModelGenerator.register(ModItem.TOALLA_KOTEX, Models.GENERATED);
 
-        // Escarlata Jotwils (modelos de dos capas: textura base + capa emisiva *_glow)
+        // Renderizado e interfaz
         registerEmissiveTwoLayer(itemModelGenerator, ModItem.FIRE_BALL, Models.GENERATED_TWO_LAYERS);
         registerEmissiveTwoLayer(itemModelGenerator, ModItem.HEAT_DIAMOND, Models.GENERATED_TWO_LAYERS);
         registerEmissiveTwoLayer(itemModelGenerator, ModItem.HEAT_BRACELET, Models.GENERATED_TWO_LAYERS);

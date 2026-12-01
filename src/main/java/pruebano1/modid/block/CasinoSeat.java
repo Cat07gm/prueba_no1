@@ -14,10 +14,7 @@ import pruebano1.modid.entity.SeatEntity;
 
 import java.util.List;
 
-/**
- * Bloques del casino en los que el jugador se puede sentar con clic derecho
- * (silla negra, sofá modular, silla de bar alta...).
- */
+/** Módulo principal e implementación del sistema. */
 public interface CasinoSeat {
 
     /** Altura (en bloques) de la superficie del asiento, donde queda sentado el jugador. */

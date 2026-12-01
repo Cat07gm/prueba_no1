@@ -21,11 +21,7 @@ import pruebano1.modid.entity.BienestarCardProjectileEntity;
 
 import java.util.List;
 
-/**
- * Tarjeta del Banco del Bienestar lanzable manualmente o como munición de arco/ballesta.
- * Más fuerte que la Bola de Hielo (14.0F al arrojar, 14.5F/18.5F en arco); frena por unos instantes
- * y aplica Luminiscencia al objetivo golpeado.
- */
+/** Objeto personalizado del mod. */
 public class BienestarCardItem extends Item implements ProjectileItem {
 
     public BienestarCardItem(Item.Settings settings) {

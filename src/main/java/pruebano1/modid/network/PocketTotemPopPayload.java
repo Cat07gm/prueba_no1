@@ -7,10 +7,7 @@ import net.minecraft.network.packet.CustomPayload;
 import pruebano1.modid.Prueba_no1;
 import net.minecraft.util.Identifier;
 
-/**
- * Envía al cliente el tótem exacto consumido desde el Slot de Bolsillo para mostrar
- * su textura real en la animación flotante de resurrección en pantalla.
- */
+/** Paquete de datos para sincronización de red. */
 public record PocketTotemPopPayload(ItemStack stack) implements CustomPayload {
 
     public static final CustomPayload.Id<PocketTotemPopPayload> ID = new CustomPayload.Id<>(

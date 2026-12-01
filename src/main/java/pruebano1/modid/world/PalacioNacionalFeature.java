@@ -10,10 +10,7 @@ import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
-/**
- * Feature encargada de generar los 31x31 chunks completos (480x480 bloques) de la 4.ª gran dungeon
- * única "El Palacio Nacional de México", sin cortes en bordes de chunk.
- */
+/** Generación y estructura del mundo. */
 public class PalacioNacionalFeature extends Feature<DefaultFeatureConfig> {
 
     public PalacioNacionalFeature(Codec<DefaultFeatureConfig> configCodec) {

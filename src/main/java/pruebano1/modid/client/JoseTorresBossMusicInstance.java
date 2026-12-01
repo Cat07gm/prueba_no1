@@ -7,13 +7,7 @@ import net.minecraft.sound.SoundCategory;
 import pruebano1.modid.ModSounds;
 import pruebano1.modid.entity.JoseTorresEntity;
 
-/**
- * Música de fondo para el Boss José Torres (Fase 1) y Jhoseph towers (Fase 2).
- * - Fase 1: suena desde la cinemática de entrada de 5s hasta que baja al 50% de vida.
- * - Fase 2: al transformarse en Jhoseph towers (blanco), suena la segunda canción recortada desde el segundo 9.
- * - Mientras José Torres realiza un ataque especial con voz ("Zombies" o "Dialecto"), atenúa temporalmente
- *   el volumen de la música de fondo para que el audio del ataque especial se escuche con total claridad.
- */
+/** Módulo principal e implementación del sistema. */
 public class JoseTorresBossMusicInstance extends MovingSoundInstance {
 
     private static final float NORMAL_VOLUME = 0.85F;
@@ -63,7 +57,7 @@ public class JoseTorresBossMusicInstance extends MovingSoundInstance {
             return;
         }
 
-        // Bajar el volumen de la música de fondo mientras suena el audio de "Zombies" o "Dialecto"
+        // Gestión de audio
         float targetVolume = (this.boss.getActiveSpecialType() != JoseTorresEntity.SPECIAL_NONE)
                 ? DUCKED_VOLUME
                 : NORMAL_VOLUME;

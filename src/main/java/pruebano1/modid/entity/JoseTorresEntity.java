@@ -69,38 +69,17 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Jefe Final: José Torres (Fase 1) -> Jhoseph towers (Fase 2 al bajar al 50% de vida).
- * - Un poco más fuerte que Jefri Penstein: 650 de vida (325 corazones) y 12 de armadura.
- * - Se invoca haciendo clic derecho con el "Acordeon de José Torres" en el bloque "Cassete de Podcast"
- *   (ubicado en la nueva estructura "Escenario del Podcast").
- * - Cinemática de entrada (5 segundos = 100 ticks): agarra su acordeón y empieza a tocarlo al ritmo de la
- *   música del boss. Nunca ataca cuerpo a cuerpo y siempre toca su acordeón en ambas fases.
- * - En Fase 2 (Jhoseph towers, vestido completamente de blanco): empuja a los jugadores que se acerquen
- *   a él parecido a la mecánica de Jefri Penstein, causando mucho daño (15.0F, un poco menos que Dialecto).
- * - 4 Ataques Especiales equilibrados con espacio entre ataques para que el jugador pueda contraatacar:
- *   1. "Zombies" (cada 1 minuto): audio "Zombies", partículas de Virus Encapsulado e invoca de 3 a 6 zombies
- *      (en Fase 2 salen con Fuerza I y posibilidad de aparecer equipados).
- *   2. "Dialecto" (cada 1 minuto): audio de Dialecto, flota muy alto (16 bloques) elevando a los jugadores,
- *      los empuja provocando mucho daño (18.0F / 22.0F) y luego baja lentamente.
- *   3. "La Bola de Hielo Ráfaga" (cada 8-9s): lanza ráfagas de Bolas de Hielo (nuevo proyectil con textura
- *      y sonidos de hielo al impactar, daño 11.0F / 13.0F un poco más fuerte que la Toalla Kotex + Congelación).
- *   4. "Una Bola de Hielo" (cada 45s): suena el audio del Sol / Bola de Hielo, se eleva y carga sobre él una
- *      gran bola de hielo más grande que el bloque de billetes de Pi Didi; al terminar el audio la lanza al
- *      jugador más cercano causando muchísimo daño (28.0F / 32.0F) y empujando todo alrededor.
- * - Cinemática Final de Muerte (5 segundos): al ser derrotado detiene la música, se congela temblando y
- *   estalla en una gran explosión de hielo con mensaje de victoria y botín épico.
- */
+/** Entidad personalizada del mod. */
 public class JoseTorresEntity extends HostileEntity implements GeoEntity {
 
-    public static final int SPAWN_CINEMATIC_DURATION_TICKS = 100; // 5.0 segundos (100 ticks)
-    public static final int DEATH_CINEMATIC_DURATION_TICKS = 100; // 5.0 segundos (100 ticks)
+    public static final int SPAWN_CINEMATIC_DURATION_TICKS = 100;
+    public static final int DEATH_CINEMATIC_DURATION_TICKS = 100;
 
-    public static final int ZOMBIE_ATTACK_COOLDOWN_TICKS = 20 * 60;      // 1 minuto (1200 ticks)
-    public static final int DIALECTO_ATTACK_COOLDOWN_TICKS = 20 * 60;    // 1 minuto (1200 ticks)
-    public static final int GIANT_ICE_BALL_COOLDOWN_TICKS = 20 * 55;     // 55 segundos (1100 ticks)
-    public static final int ICE_BARRAGE_COOLDOWN_PHASE1_TICKS = 20 * 14; // 14 segundos (280 ticks)
-    public static final int ICE_BARRAGE_COOLDOWN_PHASE2_TICKS = 20 * 11; // 11 segundos (220 ticks)
+    public static final int ZOMBIE_ATTACK_COOLDOWN_TICKS = 20 * 60;
+    public static final int DIALECTO_ATTACK_COOLDOWN_TICKS = 20 * 60;
+    public static final int GIANT_ICE_BALL_COOLDOWN_TICKS = 20 * 55;
+    public static final int ICE_BARRAGE_COOLDOWN_PHASE1_TICKS = 20 * 14;
+    public static final int ICE_BARRAGE_COOLDOWN_PHASE2_TICKS = 20 * 11;
 
     public static final int SPECIAL_NONE = 0;
     public static final int SPECIAL_ZOMBIES = 1;
@@ -169,13 +148,13 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
 
     // Contadores de ataques especiales y equilibrio de combate
     private int activeSpecialTicks = 0;
-    private int globalAttackGapTicks = 30;       // Espacio entre ataques para que el jugador pueda atacar
-    private int iceBarrageCooldown = 50;         // Tercer ataque especial: "La Bola de Hielo Ráfaga"
-    private int zombieAttackCooldown = 90;       // Primer ataque especial: "Zombies" (luego cada 1 min = 1200 ticks)
-    private int giantIceBallCooldown = 220;      // Cuarto ataque especial: "Una Bola de Hielo" (luego cada 45s = 900 ticks)
-    private int dialectoAttackCooldown = 420;    // Segundo ataque especial: "Dialecto" (luego cada 1 min = 1200 ticks)
+    private int globalAttackGapTicks = 30;
+    private int iceBarrageCooldown = 50;
+    private int zombieAttackCooldown = 90;
+    private int giantIceBallCooldown = 220;
+    private int dialectoAttackCooldown = 420;
 
-    // Empuje defensivo en Fase 2 (Jhoseph towers) cuando el jugador se acerca
+    // Fase 2
     private int phase2PushCooldown = 0;
 
     // Cinemática final de muerte
@@ -221,7 +200,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         return this.dataTracker.get(PHASE_2);
     }
 
-    /** Permite previsualizar la Fase 2 (Jhoseph towers blanco) en el visor 3D de la Enciclopedia. */
+    /** Evalúa o resuelve información del estado actual. */
     public void setClientPreviewPhase2(boolean phase2) {
         if (this.getWorld().isClient()) {
             this.dataTracker.set(PHASE_2, phase2);
@@ -253,10 +232,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         return this.dataTracker.get(SPECIAL_VOICE_SEQ);
     }
 
-    /**
-     * Música de Fase 1: suena desde que inicia la cinemática de entrada (5s)
-     * y dura todo el combate de la primera fase de José Torres.
-     */
+    /** Evalúa o resuelve información del estado actual. */
     public boolean shouldPlayPhase1Music() {
         return !this.isAntiClone()
                 && this.isAlive()
@@ -265,10 +241,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
                 && (this.isInSpawnCinematic() || this.dataTracker.get(IN_COMBAT));
     }
 
-    /**
-     * Música de Fase 2 (Jhoseph towers): suena durante toda la segunda fase mientras está en combate,
-     * y se detiene inmediatamente al iniciar la cinemática final de muerte.
-     */
+    /** Evalúa o resuelve información del estado actual. */
     public boolean shouldPlayPhase2Music() {
         return !this.isAntiClone()
                 && this.isAlive()
@@ -282,7 +255,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
                 .add(EntityAttributes.MAX_HEALTH, 700.0D) // 700 HP (350 corazones)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.29D)
                 .add(EntityAttributes.ATTACK_DAMAGE, 0.0D) // No ataca cuerpo a cuerpo
-                .add(EntityAttributes.ARMOR, 9.0D)       // Un poco más blindado que Jefri Penstein (8)
+                .add(EntityAttributes.ARMOR, 9.0D)
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, 0.85D)
                 .add(EntityAttributes.FOLLOW_RANGE, 56.0D)
                 .add(EntityAttributes.STEP_HEIGHT, 1.0D);
@@ -292,7 +265,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
 
     @Override
     protected void initGoals() {
-        // Sin MeleeAttackGoal porque José Torres NUNCA ataca cuerpo a cuerpo; sólo toca el acordeón y usa ataques especiales
+        // Lógica de combate y habilidades
         this.goalSelector.add(0, new SwimGoal(this));
         this.goalSelector.add(4, new WanderAroundFarGoal(this, 0.8D));
         this.goalSelector.add(5, new LookAtEntityGoal(this, PlayerEntity.class, 32.0F));
@@ -302,10 +275,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true, BossScalingHelper::isValidCombatTarget));
     }
 
-    /**
-     * Inicia la cinemática de entrada de 5 segundos (100 ticks) donde José Torres
-     * agarra su acordeón y empieza a tocarlo al ritmo de su música.
-     */
+    /** Procesa el evento o acción solicitada. */
     public void startSpawnCinematic(ServerWorld world, double spawnX, double spawnY, double spawnZ) {
         this.spawnInitialized = true;
         this.anchorGroundY = spawnY;
@@ -324,7 +294,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
     protected void mobTick(ServerWorld world) {
         super.mobTick(world);
 
-        // 0. CINEMÁTICA FINAL DE MUERTE (5 SEGUNDOS CON EXPLOSIÓN DE HIELO Y TÍTULO DE VICTORIA)
+        // Control de cámara y cinemática
         if (this.isDyingCinematic()) {
             tickDeathCinematic(world);
             return;
@@ -347,7 +317,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
             world.spawnParticles(ANTI_PURPLE_DUST, this.getX(), this.getBodyY(0.55D), this.getZ(), 2, 0.4D, 0.55D, 0.4D, 0.01D);
         }
 
-        // 1. CINEMÁTICA DE ENTRADA DE 5 SEGUNDOS (100 TICKS) TOCANDO EL ACORDEÓN
         if (this.isInSpawnCinematic()) {
             tickSpawnCinematic(world);
             return;
@@ -357,12 +326,12 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
             this.scaledExtraPlayers = BossScalingHelper.updateBossScaling(world, this, 60.0D);
         }
 
-        // 2. CAMBIO A FASE 2 ("Jhoseph towers" completamente de blanco) AL LLEGAR A LA MITAD DE VIDA (<= 50%)
+        // Fase 2
         if (!this.isPhase2() && this.getHealth() <= this.getMaxHealth() * 0.5F) {
             activatePhase2JhosephTowers(world);
         }
 
-        // 3. SIEMPRE TOCANDO SU ACORDEÓN CON NOTAS MUSICALES (TANTO EN FASE 1 COMO EN FASE 2)
+        // Fase 1
         if (this.age % 6 == 0) {
             double noteColor = (this.age % 24) / 24.0D;
             world.spawnParticles(
@@ -374,7 +343,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
             );
         }
 
-        // Reducir los contadores de recarga de los 4 ataques especiales y del empuje de Fase 2
         if (this.iceBarrageCooldown > 0) {
             this.iceBarrageCooldown--;
         }
@@ -415,7 +383,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         this.getLookControl().lookAt(target, 30.0F, 30.0F);
         tickFreezingAuraAndHypothermia(world);
 
-        // 4. PROCESAR ATAQUE ESPECIAL ACTIVO
+        // Lógica de combate y habilidades
         if (this.getActiveSpecialType() != SPECIAL_NONE) {
             tickActiveSpecialAttack(world, target);
             return;
@@ -423,7 +391,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
 
         this.setNoGravity(false);
 
-        // 5. EMPUJE DEFENSIVO EN SEGUNDA FASE (JHOSEPH TOWERS) CUANDO EL JUGADOR SE ACERCA
         if (this.isPhase2() && this.phase2PushCooldown <= 0) {
             List<PlayerEntity> closePlayers = world.getEntitiesByClass(
                     PlayerEntity.class,
@@ -436,7 +403,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
             }
         }
 
-        // 6. POSICIONAMIENTO SIN ATAQUE CUERPO A CUERPO (camina tocando el acordeón manteniendo distancia media)
         double distSq = this.squaredDistanceTo(target);
         if (distSq > 90.0D) {
             this.getNavigation().startMovingTo(target, 1.0D);
@@ -444,13 +410,12 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
             this.getNavigation().stop();
         }
 
-        // 7. VENTANA DE ESPACIO ENTRE ATAQUES PARA QUE EL JUGADOR PUEDA GOLPEARLO
         if (this.globalAttackGapTicks > 0) {
             this.globalAttackGapTicks--;
             return;
         }
 
-        // 8. ELEGIR SIGUIENTE ATAQUE ESPECIAL DISPONIBLE (priorizando ataques con gran cooldown cuando están listos)
+        // Lógica de combate y habilidades
         if (this.zombieAttackCooldown <= 0) {
             startZombieWaveSpecialAttack(world);
         } else if (this.giantIceBallCooldown <= 0) {
@@ -462,12 +427,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    /**
-     * Aura glacial letal de José Torres (amplificada aún más en Fase 2: Jhoseph towers):
-     * - Quienes llevan el set completo de Escarlata Jotwils son completamente inmunes.
-     * - Llevar Escarlata normal (especialmente 4/4) es una gran desventaja: conduce el frío extremo
-     *   y provoca congelación rápida, lentitud severa, fatiga minera y daño letal por congelación.
-     */
+    /** Ejecuta la actualización periódica. */
     private void tickFreezingAuraAndHypothermia(ServerWorld world) {
         boolean phase2 = this.isPhase2();
         double auraRadius = phase2 ? 44.0D : 36.0D;
@@ -585,13 +545,9 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
                 || state.isOf(Blocks.POWDER_SNOW);
     }
 
-    /**
-     * Empuje de Segunda Fase (Jhoseph towers):
-     * Cuando los jugadores se acercan a él en su segunda fase, los empuja parecido a la mecánica de
-     * Jefri Penstein, causando mucho daño (15.0F = 7.5 corazones, un poco menos que el ataque de Dialecto).
-     */
+    /** Procesa el evento o acción solicitada. */
     private void triggerPhase2ProximityPushWave(ServerWorld world) {
-        this.phase2PushCooldown = 220; // 11 segundos de recarga para dar más margen de ataque cuerpo a cuerpo
+        this.phase2PushCooldown = 220;
         this.globalAttackGapTicks = Math.max(this.globalAttackGapTicks, 65);
         this.triggerAnim("actionController", "phase2_push");
 
@@ -623,7 +579,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
             if (entity instanceof PlayerEntity player && !BossScalingHelper.isValidCombatPlayer(player)) {
                 continue;
             }
-            // Mucho daño, un poco menos que el ataque de Dialecto (15.0F base escalado)
+            // Lógica de combate y habilidades
             float extraMult = BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
             float pushDmg = 15.0F * extraMult;
             entity.damage(world, this.getDamageSources().mobAttack(this), pushDmg);
@@ -652,10 +608,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    /**
-     * Cinemática de entrada de 5 segundos (100 ticks):
-     * José Torres agarra su acordeón y lo toca al ritmo de la música de la Fase 1.
-     */
+    /** Ejecuta la actualización periódica. */
     private void tickSpawnCinematic(ServerWorld world) {
         int ticks = this.getSpawnCinematicTicks();
         this.getNavigation().stop();
@@ -691,9 +644,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    /**
-     * Activa la Fase 2 ("Jhoseph towers" completamente de blanco) al bajar al 50% de vida.
-     */
+    /** Evalúa o resuelve información del estado actual. */
     private void activatePhase2JhosephTowers(ServerWorld world) {
         this.dataTracker.set(PHASE_2, true);
         this.dataTracker.set(ACTIVE_SPECIAL_TYPE, SPECIAL_NONE);
@@ -722,33 +673,22 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         );
     }
 
-    /**
-     * Ataque Especial 1: Invocación de Zombies (cooldown de 1 minuto = 1200 ticks).
-     * - Reproduce el audio "Zombies".
-     * - Invoca de 3 a 6 zombies con partículas del Virus Encapsulado.
-     * - En Fase 2 (Jhoseph towers), los zombies invocados tienen Fuerza I y posibilidad de aparecer equipados.
-     */
+    /** Procesa el evento o acción solicitada. */
     private void startZombieWaveSpecialAttack(ServerWorld world) {
         this.dataTracker.set(ACTIVE_SPECIAL_TYPE, SPECIAL_ZOMBIES);
         this.dataTracker.set(SPECIAL_VOICE_SEQ, this.getSpecialVoiceSeq() + 1);
         this.activeSpecialTicks = 0;
-        this.zombieAttackCooldown = ZOMBIE_ATTACK_COOLDOWN_TICKS; // 1 minuto (1200 ticks)
+        this.zombieAttackCooldown = ZOMBIE_ATTACK_COOLDOWN_TICKS;
         this.zombiesToSummonCount = 3 + this.random.nextInt(4) + Math.min(4, this.scaledExtraPlayers);
         this.triggerAnim("actionController", "special_zombies");
     }
 
-    /**
-     * Ataque Especial 2: Ataque de Dialecto (cooldown de 1 minuto = 1200 ticks).
-     * - Reproduce el audio de Dialecto (~11 segundos = 220 ticks).
-     * - José Torres comienza a flotar muy alto (16 bloques) y eleva a los jugadores cercanos con él,
-     *   luego los empuja provocando mucho daño a todos los jugadores que logró elevar,
-     *   y después José Torres baja lentamente.
-     */
+    /** Procesa el evento o acción solicitada. */
     private void startDialectoSpecialAttack(ServerWorld world) {
         this.dataTracker.set(ACTIVE_SPECIAL_TYPE, SPECIAL_DIALECTO);
         this.dataTracker.set(SPECIAL_VOICE_SEQ, this.getSpecialVoiceSeq() + 1);
         this.activeSpecialTicks = 0;
-        this.dialectoAttackCooldown = DIALECTO_ATTACK_COOLDOWN_TICKS; // 1 minuto (1200 ticks)
+        this.dialectoAttackCooldown = DIALECTO_ATTACK_COOLDOWN_TICKS;
         this.anchorGroundY = findGroundY(world, this.getBlockPos());
         this.elevatedPlayerUuids.clear();
         this.setNoGravity(true);
@@ -764,12 +704,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    /**
-     * Ataque Especial 3: "La Bola de Hielo Ráfaga" (cooldown equilibrado de 9s en Fase 1 y 7s en Fase 2).
-     * - Lanza bolas de hielo en ráfagas (6 a 8 proyectiles en 2 segundos) hacia el jugador.
-     * - Cada bola de hielo tiene textura y sonidos de hielo al impactar, causando daño un poco más fuerte
-     *   que la Toalla Kotex (11.0F / 13.0F) y aplicando Lentitud/Congelación.
-     */
+    /** Procesa el evento o acción solicitada. */
     private void startIceBarrageSpecialAttack(ServerWorld world) {
         this.dataTracker.set(ACTIVE_SPECIAL_TYPE, SPECIAL_ICE_BARRAGE);
         this.activeSpecialTicks = 0;
@@ -784,14 +719,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         );
     }
 
-    /**
-     * Ataque Especial 4: "Una Bola de Hielo" (cooldown de 45 segundos = 900 ticks).
-     * - Suena el audio "Todos piensan que el sol es una bola de lumbre, pero el sol es todo lo contrario,
-     *   es una bola de hielo" (~11.5 segundos = 230 ticks).
-     * - José Torres se eleva y carga sobre su cabeza una gran bola de hielo (más grande que el bloque de billetes
-     *   de Pi Didi). Cuando termina el audio, la bola está completamente cargada y la lanza hacia el jugador
-     *   más cercano causándole muchísimo daño y empujándolo a él y a todo lo que está alrededor.
-     */
+    /** Procesa el evento o acción solicitada. */
     private void startGiantIceBallSpecialAttack(ServerWorld world) {
         this.dataTracker.set(ACTIVE_SPECIAL_TYPE, SPECIAL_GIANT_ICE_BALL);
         this.dataTracker.set(SPECIAL_VOICE_SEQ, this.getSpecialVoiceSeq() + 1);
@@ -808,7 +736,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         int specialType = this.getActiveSpecialType();
 
         if (specialType == SPECIAL_ZOMBIES) {
-            // ATAQUE ESPECIAL 1: OLEADA DE 3 A 6 ZOMBIES + PARTÍCULAS DE VIRUS ENCAPSULADO (76 ticks = 3.8s)
+            // Lógica de combate y habilidades
             if (this.activeSpecialTicks % 2 == 0) {
                 world.spawnParticles(
                         ModParticles.ENCAPSULATED_VIRUS,
@@ -830,16 +758,13 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
             }
 
             if (this.activeSpecialTicks >= 76) {
-                finishSpecialAttack(130); // 6.5s de respiro después de invocar zombies
+                finishSpecialAttack(130);
             }
         } else if (specialType == SPECIAL_DIALECTO) {
-            // ATAQUE ESPECIAL 2: ATAQUE DE DIALECTO (220 ticks = 11.0s)
             tickDialectoSpecialAttack(world);
         } else if (specialType == SPECIAL_ICE_BARRAGE) {
-            // ATAQUE ESPECIAL 3: "LA BOLA DE HIELO RÁFAGA" (40 ticks = 2.0s)
             tickIceBarrageSpecialAttack(world, target);
         } else if (specialType == SPECIAL_GIANT_ICE_BALL) {
-            // ATAQUE ESPECIAL 4: "UNA BOLA DE HIELO" (236 ticks = 11.8s)
             tickGiantIceBallSpecialAttack(world, target);
         }
     }
@@ -851,10 +776,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         this.setNoGravity(false);
     }
 
-    /**
-     * Lógica del 3.º ataque especial "La Bola de Hielo Ráfaga" (40 ticks = 2.0s):
-     * Dispara una ráfaga rápida de 7 Bolas de Hielo hacia el jugador (cada 5 ticks entre el tick 6 y el 36).
-     */
+    /** Ejecuta la actualización periódica. */
     private void tickIceBarrageSpecialAttack(ServerWorld world, LivingEntity target) {
         this.setVelocity(0.0D, Math.min(0.0D, this.getVelocity().y), 0.0D);
 
@@ -871,7 +793,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         }
 
         if (this.activeSpecialTicks >= 40) {
-            finishSpecialAttack(110); // 5.5 segundos libres después de la ráfaga para que el jugador ataque
+            finishSpecialAttack(110);
         }
     }
 
@@ -905,15 +827,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         );
     }
 
-    /**
-     * Lógica del 4.º y último ataque especial "Una Bola de Hielo" (236 ticks = 11.8 segundos):
-     * - Ticks 1 a 225 (0.0s - 11.25s): Mientras suena "Todos piensan que el sol es una bola de lumbre,
-     *   pero el sol es todo lo contrario, es una bola de hielo", José Torres se eleva a 7 bloques de altura
-     *   y carga sobre su cabeza la gran bola de hielo (más grande que el bloque de billetes de Pi Didi).
-     * - Tick 226 (11.3s, justo al terminar el audio): La bola está completamente cargada y la lanza hacia el
-     *   jugador más cercano causándole muchísimo daño (28.0F / 32.0F) y empujándolo a él y a todo alrededor.
-     * - Ticks 227 a 236: Baja suavemente al suelo.
-     */
+    /** Ejecuta la actualización periódica. */
     private void tickGiantIceBallSpecialAttack(ServerWorld world, LivingEntity target) {
         this.setNoGravity(true);
         this.fallDistance = 0.0F;
@@ -925,13 +839,12 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         }
 
         if (this.activeSpecialTicks <= 225) {
-            // Elevación a 7 bloques sobre el suelo mientras carga la Gran Bola de Hielo encima de él
+            // Definición de bloques
             double climbProgress = Math.min(1.0D, (double) this.activeSpecialTicks / 45.0D);
             double desiredY = this.anchorGroundY + (GIANT_ICE_FLOAT_HEIGHT * climbProgress);
             double vy = Math.clamp((desiredY - this.getY()) * 0.22D, -0.35D, 0.42D);
             this.setVelocity(0.0D, vy, 0.0D);
 
-            // Efectos especiales crecientes en la Gran Bola de Hielo (~3x3 bloques al final) sobre su cabeza
             double chargeRatio = Math.min(1.0D, this.activeSpecialTicks / 225.0D);
             double orbY = this.getY() + 2.6D + (chargeRatio * 1.9D);
             double spread = 0.15D + (chargeRatio * 1.65D);
@@ -960,13 +873,13 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
                 );
             }
         } else if (this.activeSpecialTicks == 226) {
-            // ¡Termina el audio y lanza la Gran Bola de Hielo (~3x3 bloques) hacia el jugador más cercano!
+            // Gestión de audio
             this.setVelocity(0.0D, 0.0D, 0.0D);
             if (aimTarget != null) {
                 launchFullyChargedGiantIceBall(world, aimTarget);
             }
         } else {
-            // Ticks 227 a 236: Descenso rápido y suave al suelo tras lanzar la bola gigante
+            // Sección auxiliar
             double descendProgress = Math.min(1.0D, (double) (this.activeSpecialTicks - 226) / 10.0D);
             double desiredY = this.anchorGroundY + (GIANT_ICE_FLOAT_HEIGHT * (1.0D - descendProgress));
             this.setPosition(this.getX(), desiredY, this.getZ());
@@ -974,7 +887,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
 
             if (this.activeSpecialTicks >= 236) {
                 this.setPosition(this.getX(), this.anchorGroundY, this.getZ());
-                finishSpecialAttack(150); // 7.5 segundos de ventana después de "Una Bola de Hielo"
+                finishSpecialAttack(150);
             }
         }
     }
@@ -1008,13 +921,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         world.spawnEntity(giantOrb);
     }
 
-    /**
-     * Lógica paso a paso del Ataque Especial de Dialecto (220 ticks = 11 segundos):
-     * 1) Ticks 1 a 135 (0.0s - 6.75s): José Torres flota muy alto (hasta 16 bloques sobre el suelo)
-     *    y eleva a los jugadores con él.
-     * 2) Tick 136 (6.8s): Empuja violentamente a todos los jugadores que logró elevar y les provoca mucho daño.
-     * 3) Ticks 137 a 220 (6.85s - 11.0s): José Torres baja lentamente hasta tocar el suelo.
-     */
+    /** Ejecuta la actualización periódica. */
     private void tickDialectoSpecialAttack(ServerWorld world) {
         this.setNoGravity(true);
         this.fallDistance = 0.0F;
@@ -1164,7 +1071,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
             if (this.activeSpecialTicks >= 220) {
                 this.setPosition(this.getX(), this.anchorGroundY, this.getZ());
                 this.setVelocity(0.0D, 0.0D, 0.0D);
-                finishSpecialAttack(140); // 7.0 segundos libres tras aterrizar del ataque de Dialecto
+                finishSpecialAttack(140);
             }
         }
     }
@@ -1328,7 +1235,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
             return false;
         }
 
-        // Si el golpe va a derrotar a José Torres / Jhoseph towers, iniciar su Cinemática Final (salvo clon Anti)
+        // Lógica de combate y habilidades
         if (!this.isAntiClone() && this.getHealth() - amount <= 0.0F) {
             this.setHealth(1.0F);
             startDeathCinematic(world);
@@ -1477,7 +1384,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
                 ));
             }
 
-            // Recompensas del Jefe Final (escaladas según cuántos MoMos participaron)
+            // Sección auxiliar
             int extra = this.scaledExtraPlayers;
             this.dropStack(world, new ItemStack(ModItem.ICE_BALL, 16 + this.random.nextInt(9) + 6 * extra));
             this.dropStack(world, new ItemStack(ModItem.LONTOTEM, 1));
@@ -1579,7 +1486,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "movement", 5, state -> {
-            // José siempre está tocando su acordeón, tanto en Fase 1 como cuando se vuelve blanco en Fase 2
+            // Fase 1
             if (state.isMoving()) {
                 return state.setAndContinue(WALK_ACCORDION_ANIM);
             }

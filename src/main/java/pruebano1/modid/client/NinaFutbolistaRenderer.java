@@ -7,10 +7,7 @@ import pruebano1.modid.entity.NinaFutbolistaEntity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/**
- * Renderizador 3D de GeckoLib para las "Niñas Futbolistas" de uniforme negro y cabello amarrado
- * en la cancha de La Cisterna.
- */
+/** Componente de renderizado en cliente. */
 public class NinaFutbolistaRenderer extends GeoEntityRenderer<NinaFutbolistaEntity> {
 
     public NinaFutbolistaRenderer(EntityRendererFactory.Context renderManager) {

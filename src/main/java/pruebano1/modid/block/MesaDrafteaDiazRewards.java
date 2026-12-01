@@ -17,21 +17,10 @@ import pruebano1.modid.ModItem;
 
 import java.util.List;
 
-/**
- * MESA DRAFTEA DIAZ
- *
- * Para apostar se hace clic en la mesa con una cantidad de lingotes en la mano.
- * Cada mineral pide una cantidad fija y pertenece a un nivel(tier) mientras más raro,
- * menos probabilidad de perder y más probabilidad de premios altos.
- *
- * - Cambiar cuánto cuesta apostar un mineral: segundo número de BETS.
- * - Cambiar la probabilidad de perder: LOSE_CHANCE (en %, una por nivel).
- * - Cambiar qué tan seguido sale cada tipo de premio: CATEGORY_WEIGHTS.
- * - Cambiar los premios: listas BASIC, MEDIUM y HIGH (objeto, cantidad, peso dentro de su lista).
- */
+/** Módulo principal e implementación del sistema. */
 public final class MesaDrafteaDiazRewards {
 
-    /** Apuesta: objeto que se apuesta, cuántos se consumen y su nivel (0 = común ... 3 = legendario). */
+    /** Módulo principal e implementación del sistema. */
     public record Bet(Item item, int count, int tier) {
     }
 
@@ -60,10 +49,7 @@ public final class MesaDrafteaDiazRewards {
     /** Probabilidad de que la casa gane y no salga nada, por nivel de la apuesta*/
     public static final int[] LOSE_CHANCE = {60, 45, 30, 15};
 
-    /**
-     * Si ganas: peso de cada categoría de premio {básico, medio, alto} según el nivel de la apuesta.
-     * Ej. con carbón (nivel 0) el 85% de los premios son básicos; con netherita el 40% son altos.
-     */
+    /** Método auxiliar del módulo. */
     public static final int[][] CATEGORY_WEIGHTS = {
             {85, 14, 1},
             {60, 35, 5},

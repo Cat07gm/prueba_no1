@@ -15,12 +15,7 @@ import net.minecraft.util.math.Position;
 import net.minecraft.world.World;
 import pruebano1.modid.entity.IceBallProjectileEntity;
 
-/**
- * Ítem "Bola de Hielo" (proyectil de José Torres / Jhoseph towers y también arrojadizo por el jugador):
- * - Parecido a una bola de nieve pero con textura de hielo cristalino.
- * - Al impactar produce sonidos de hielo rompiéndose, aplica Lentitud/Congelación y causa
- *   daño un poco más fuerte que la Toalla Kotex (11.0F = 5.5 corazones).
- */
+/** Objeto personalizado del mod. */
 public class IceBallItem extends Item implements ProjectileItem {
 
     public IceBallItem(Item.Settings settings) {

@@ -18,10 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Estado persistente global del sistema de Misiones Diarias en tiempo real (vida real).
- * Guarda el ciclo activo manualmente por administrador y el progreso/recompensa individual de cada jugador.
- */
+/** Gestión de estado y lógica del sistema. */
 public class DailyMissionState extends PersistentState {
 
     private static final String STATE_KEY = Prueba_no1.MOD_ID + "_daily_missions";
@@ -181,7 +178,13 @@ public class DailyMissionState extends PersistentState {
     private int activeCycleId = 0;
     private int highestCycleId = 0;
     private String cycleDateLabel = "";
+    private String lastAutoRealDate = "";
     private final Map<UUID, PlayerMissionRecord> records = new HashMap<>();
+
+    private int activeFiveDayCycleId = 0;
+    private int highestFiveDayCycleId = 0;
+    private String fiveDayLabel = "";
+    private final Map<UUID, PlayerMissionRecord> fiveDayRecords = new HashMap<>();
 
     public DailyMissionState() {
     }
@@ -191,6 +194,7 @@ public class DailyMissionState extends PersistentState {
         state.activeCycleId = Math.max(0, nbt.getInt("ActiveCycleId"));
         state.highestCycleId = Math.max(state.activeCycleId, nbt.getInt("HighestCycleId"));
         state.cycleDateLabel = nbt.getString("CycleDateLabel");
+        state.lastAutoRealDate = nbt.getString("LastAutoRealDate");
         if (nbt.contains("Players", NbtElement.COMPOUND_TYPE)) {
             NbtCompound players = nbt.getCompound("Players");
             for (String key : players.getKeys()) {
@@ -198,6 +202,20 @@ public class DailyMissionState extends PersistentState {
                     UUID uuid = UUID.fromString(key);
                     PlayerMissionRecord rec = PlayerMissionRecord.fromNbt(players.getCompound(key), registries);
                     state.records.put(uuid, rec);
+                } catch (IllegalArgumentException ignored) {
+                }
+            }
+        }
+        state.activeFiveDayCycleId = Math.max(0, nbt.getInt("FiveDayCycleId"));
+        state.highestFiveDayCycleId = Math.max(state.activeFiveDayCycleId, nbt.getInt("HighestFiveDayCycleId"));
+        state.fiveDayLabel = nbt.getString("FiveDayLabel");
+        if (nbt.contains("FiveDayPlayers", NbtElement.COMPOUND_TYPE)) {
+            NbtCompound players = nbt.getCompound("FiveDayPlayers");
+            for (String key : players.getKeys()) {
+                try {
+                    UUID uuid = UUID.fromString(key);
+                    PlayerMissionRecord rec = PlayerMissionRecord.fromNbt(players.getCompound(key), registries);
+                    state.fiveDayRecords.put(uuid, rec);
                 } catch (IllegalArgumentException ignored) {
                 }
             }
@@ -210,11 +228,21 @@ public class DailyMissionState extends PersistentState {
         nbt.putInt("ActiveCycleId", this.activeCycleId);
         nbt.putInt("HighestCycleId", this.highestCycleId);
         nbt.putString("CycleDateLabel", this.cycleDateLabel);
+        nbt.putString("LastAutoRealDate", this.lastAutoRealDate);
         NbtCompound players = new NbtCompound();
         for (Map.Entry<UUID, PlayerMissionRecord> entry : this.records.entrySet()) {
             players.put(entry.getKey().toString(), entry.getValue().toNbt(registries));
         }
         nbt.put("Players", players);
+
+        nbt.putInt("FiveDayCycleId", this.activeFiveDayCycleId);
+        nbt.putInt("HighestFiveDayCycleId", this.highestFiveDayCycleId);
+        nbt.putString("FiveDayLabel", this.fiveDayLabel);
+        NbtCompound fivePlayers = new NbtCompound();
+        for (Map.Entry<UUID, PlayerMissionRecord> entry : this.fiveDayRecords.entrySet()) {
+            fivePlayers.put(entry.getKey().toString(), entry.getValue().toNbt(registries));
+        }
+        nbt.put("FiveDayPlayers", fivePlayers);
         return nbt;
     }
 
@@ -262,5 +290,43 @@ public class DailyMissionState extends PersistentState {
 
     public PlayerMissionRecord getOrCreateRecord(UUID uuid) {
         return this.records.computeIfAbsent(uuid, k -> new PlayerMissionRecord());
+    }
+
+    public String getLastAutoRealDate() {
+        return lastAutoRealDate;
+    }
+
+    public void setLastAutoRealDate(String lastAutoRealDate) {
+        this.lastAutoRealDate = lastAutoRealDate == null ? "" : lastAutoRealDate;
+        this.markDirty();
+    }
+
+    public int getActiveFiveDayCycleId() {
+        return activeFiveDayCycleId;
+    }
+
+    public void setActiveFiveDayCycleId(int cycleId) {
+        this.activeFiveDayCycleId = Math.max(0, cycleId);
+        if (this.activeFiveDayCycleId > this.highestFiveDayCycleId) {
+            this.highestFiveDayCycleId = this.activeFiveDayCycleId;
+        }
+        this.markDirty();
+    }
+
+    public String getFiveDayLabel() {
+        return fiveDayLabel;
+    }
+
+    public void setFiveDayLabel(String fiveDayLabel) {
+        this.fiveDayLabel = fiveDayLabel == null ? "" : fiveDayLabel;
+        this.markDirty();
+    }
+
+    public Map<UUID, PlayerMissionRecord> getFiveDayRecords() {
+        return fiveDayRecords;
+    }
+
+    public PlayerMissionRecord getOrCreateFiveDayRecord(UUID uuid) {
+        return this.fiveDayRecords.computeIfAbsent(uuid, k -> new PlayerMissionRecord());
     }
 }

@@ -16,10 +16,7 @@ import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 import pruebano1.modid.Prueba_no1;
 
-/**
- * Renderizador 3D direccional para las balas y cohetes de los Agentes de Seguridad de La Casa Blanca.
- * Orienta cada proyectil horizontalmente ("acostado") apuntando exactamente hacia su vector de velocidad.
- */
+/** Componente de renderizado en cliente. */
 public class GuardProjectileRenderer extends EntityRenderer<ThrownItemEntity, ProjectileEntityRenderState> {
 
     private static final Identifier WHITE_TEXTURE = Identifier.of(
@@ -149,7 +146,7 @@ public class GuardProjectileRenderer extends EntityRenderer<ThrownItemEntity, Pr
         drawQuad(entry, vc, light,
                 minX, maxY, minZ, minX, maxY, maxZ, maxX, maxY, maxZ, maxX, maxY, minZ,
                 0.0F, 1.0F, 0.0F, topR, topG, topB);
-        // -Y (abajo)
+        // Y (abajo)
         drawQuad(entry, vc, light,
                 minX, minY, maxZ, minX, minY, minZ, maxX, minY, minZ, maxX, minY, maxZ,
                 0.0F, -1.0F, 0.0F, botR, botG, botB);
@@ -157,11 +154,11 @@ public class GuardProjectileRenderer extends EntityRenderer<ThrownItemEntity, Pr
         drawQuad(entry, vc, light,
                 minX, minY, maxZ, maxX, minY, maxZ, maxX, maxY, maxZ, minX, maxY, maxZ,
                 0.0F, 0.0F, 1.0F, r, g, b);
-        // -Z (atrás / cola)
+        // Z (atrás / cola)
         drawQuad(entry, vc, light,
                 maxX, minY, minZ, minX, minY, minZ, minX, maxY, minZ, maxX, maxY, minZ,
                 0.0F, 0.0F, -1.0F, botR, botG, botB);
-        // -X (lado oeste)
+        // X (lado oeste)
         drawQuad(entry, vc, light,
                 minX, minY, minZ, minX, minY, maxZ, minX, maxY, maxZ, minX, maxY, minZ,
                 -1.0F, 0.0F, 0.0F, sideR, sideG, sideB);

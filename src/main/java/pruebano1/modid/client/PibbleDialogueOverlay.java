@@ -3,6 +3,7 @@ package pruebano1.modid.client;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
@@ -15,10 +16,7 @@ import pruebano1.modid.network.StoryDialoguePayload;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Muestra primero los diálogos en subtítulos sobre la barra de objetos con tiempo amplio de lectura
- * (enfocando suavemente la cámara al hablante en escenas multi-NPC) y al terminar los publica en el chat.
- */
+/** Interfaz gráfica y superposición en cliente. */
 public final class PibbleDialogueOverlay {
 
     private static final float SUBTITLE_SCALE = 1.0F;
@@ -28,6 +26,7 @@ public final class PibbleDialogueOverlay {
     private static boolean active = false;
     private static List<StoryDialoguePayload.DialogueLine> activeEntries = List.of();
     private static boolean focusCamera = false;
+    private static boolean skippable = false;
     private static int currentLineIndex = 0;
     private static int ticksInLine = 0;
 
@@ -46,15 +45,19 @@ public final class PibbleDialogueOverlay {
             int duration = Math.max(StoryDialoguePayload.computeReadTicks(text), payload.ticksPerLine());
             converted.add(new StoryDialoguePayload.DialogueLine(speaker, text, -1, duration));
         }
-        startStoryDialogue(new StoryDialoguePayload(converted, false));
+        startStoryDialogue(new StoryDialoguePayload(converted, false, true));
     }
 
     public static void startStoryDialogue(StoryDialoguePayload payload) {
         if (payload == null || payload.lines() == null || payload.lines().isEmpty()) {
             return;
         }
+        if (active && !skippable && payload.skippable()) {
+            return;
+        }
         activeEntries = List.copyOf(payload.lines());
         focusCamera = payload.focusCamera();
+        skippable = payload.skippable();
         currentLineIndex = 0;
         ticksInLine = 0;
         active = true;
@@ -65,9 +68,25 @@ public final class PibbleDialogueOverlay {
         active = false;
         activeEntries = List.of();
         focusCamera = false;
+        skippable = false;
         currentLineIndex = 0;
         ticksInLine = 0;
         StoryDialogueCameraController.clear();
+    }
+
+    public static boolean isSkippableActive() {
+        return active && skippable;
+    }
+
+    public static void dismissByPlayer() {
+        if (!isSkippableActive()) {
+            return;
+        }
+        reset();
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client != null) {
+            client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK.value(), 0.9F, 0.35F));
+        }
     }
 
     public static void tick() {
@@ -135,7 +154,9 @@ public final class PibbleDialogueOverlay {
             return;
         }
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client == null || client.textRenderer == null || (client.options != null && client.options.hudHidden)) {
+        boolean inBossCinematic = pruebano1.modid.Prueba_no1Client.isInAnyBossCinematic();
+        if (client == null || client.textRenderer == null
+                || (client.options != null && client.options.hudHidden && !inBossCinematic)) {
             return;
         }
 
@@ -177,7 +198,8 @@ public final class PibbleDialogueOverlay {
         int boxW = textW + padX * 2;
         int boxH = wrapped.size() * lineH + padY * 2 - 1;
 
-        float anchorBottomY = (screenH - 68.0F) / SUBTITLE_SCALE;
+        float bottomMargin = inBossCinematic ? Math.max(68.0F, (screenH / 10.0F) + 16.0F) : 68.0F;
+        float anchorBottomY = (screenH - bottomMargin) / SUBTITLE_SCALE;
         int boxX = Math.round((scaledW - boxW) / 2.0F);
         int boxY = Math.round(anchorBottomY - boxH);
 
@@ -199,6 +221,22 @@ public final class PibbleDialogueOverlay {
             int tx = boxX + (boxW - lw) / 2;
             context.drawText(client.textRenderer, ot, tx, ty, textColor, true);
             ty += lineH;
+        }
+
+        if (skippable) {
+            Text hint = Text.literal("[ESC] o [X] para salir").formatted(Formatting.GRAY);
+            int hintTextW = client.textRenderer.getWidth(hint);
+            int hintPadX = 6;
+            int hintW = hintTextW + hintPadX * 2;
+            int hintH = 13;
+            int hintX = Math.round((scaledW - hintW) / 2.0F);
+            int hintY = boxY + boxH + 4;
+            int hintBgColor = (MathHelper.clamp((int) (alpha * 165.0F), 0, 255) << 24) | 0x0B0E14;
+            int hintBorderColor = (MathHelper.clamp((int) (alpha * 130.0F), 0, 255) << 24) | 0xD6B463;
+            int hintTextColor = (alphaByte << 24) | 0xE5D3A6;
+            context.fill(hintX, hintY, hintX + hintW, hintY + hintH, hintBgColor);
+            context.drawBorder(hintX, hintY, hintW, hintH, hintBorderColor);
+            context.drawText(client.textRenderer, "[ESC] o [X] para salir", hintX + hintPadX, hintY + 3, hintTextColor, false);
         }
 
         context.getMatrices().pop();

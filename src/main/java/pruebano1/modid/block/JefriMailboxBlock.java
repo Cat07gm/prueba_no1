@@ -31,11 +31,7 @@ import pruebano1.modid.world.IslaPensteinStructure;
 
 import java.util.List;
 
-/**
- * Bloque indestructible de invocación: "Buzón de Jefri penstein".
- * Al hacer clic derecho con la "Orden de arresto", invoca a Jefri penstein
- * iniciando su cinemática de aparición mágica en el cielo con música y edición de cámara estilo TikTok.
- */
+/** Bloque o entidad de bloque personalizada. */
 public class JefriMailboxBlock extends HorizontalFacingBlock {
 
     public static final MapCodec<JefriMailboxBlock> CODEC = createCodec(JefriMailboxBlock::new);

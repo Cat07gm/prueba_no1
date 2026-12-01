@@ -14,10 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Menú compacto en el lateral derecho para aliados con opciones estilo Valii Uwu
- * (Charlie Kirk Aliado y AMLO Aliado): Sígueme, Pasear por el área, Esperar aquí, Volver al Lobby y Platicar.
- */
+/** Interfaz gráfica y superposición en cliente. */
 public class CompanionInteractionScreen extends Screen {
 
     private record MenuButtonSpec(Text label, int action) {
@@ -80,6 +77,13 @@ public class CompanionInteractionScreen extends Screen {
                 Text.literal("Volver al Lobby").formatted(Formatting.LIGHT_PURPLE),
                 CompanionActionPayload.ACTION_RETURN_LOBBY
         ));
+        int lv = Math.max(1, this.data.allyLevel());
+        if (lv < 5) {
+            actionButtons.add(new MenuButtonSpec(
+                    Text.literal("Subir Nivel (" + (4 * lv) + " Coins)").formatted(Formatting.GREEN),
+                    CompanionActionPayload.ACTION_UPGRADE_LEVEL
+            ));
+        }
 
         int buttonCount = actionButtons.size() + 1;
         int headerH = 34;
@@ -119,7 +123,7 @@ public class CompanionInteractionScreen extends Screen {
 
         context.drawCenteredTextWithShadow(
                 this.textRenderer,
-                Text.literal(this.data.displayName()).formatted(Formatting.WHITE),
+                Text.literal(this.data.displayName() + " · Nv." + Math.max(1, this.data.allyLevel()) + "/5").formatted(Formatting.WHITE),
                 x0 + PANEL_WIDTH / 2,
                 y0 + 7,
                 0xFFFFF5DF

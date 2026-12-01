@@ -22,10 +22,7 @@ import pruebano1.modid.world.CisternaStructure;
 import pruebano1.modid.world.DrafteaCasinoManager;
 import pruebano1.modid.world.PalacioNacionalStructure;
 
-/**
- * Cristaliza Arena / Arena Roja cercana en Bloque de Fulgurita cuando un rayo impacta
- * un Pararrayos ({@link Blocks#LIGHTNING_ROD}) durante una tormenta.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(LightningEntity.class)
 public abstract class LightningFulguriteMixin extends Entity {
 

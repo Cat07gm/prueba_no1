@@ -12,10 +12,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
-/**
- * Índice ligero O(1) de jefes y subjefes activos en servidor y cliente.
- * Evita escaneos masivos de world.getEntitiesByClass en cajas grandes cada tick o golpe.
- */
+/** Módulo principal e implementación del sistema. */
 public final class ActiveBossTracker {
 
     private static final Set<LivingEntity> SERVER_BOSSES = ConcurrentHashMap.newKeySet();
@@ -149,7 +146,8 @@ public final class ActiveBossTracker {
                 || hasServerBoss(world, JoseTorresEntity.class, playerPos, 80.0D, JoseTorresEntity::isInAnyCinematic)
                 || hasServerBoss(world, CharlieKirkEntity.class, playerPos, 240.0D, CharlieKirkEntity::isInAnyCinematic)
                 || hasServerBoss(world, DamaDelAbismoEntity.class, playerPos, 260.0D, DamaDelAbismoEntity::isInAnyCinematic)
-                || hasServerBoss(world, AmloEntity.class, playerPos, 110.0D, AmloEntity::isInSpawnCinematic);
+                || hasServerBoss(world, AmloEntity.class, playerPos, 110.0D, AmloEntity::isInSpawnCinematic)
+                || hasServerBoss(world, AntiLonTerryEntity.class, playerPos, 220.0D, AntiLonTerryEntity::isInAnyCinematic);
     }
 
     public static boolean isNearActiveBoss(ServerWorld world, BlockPos center, double radius) {

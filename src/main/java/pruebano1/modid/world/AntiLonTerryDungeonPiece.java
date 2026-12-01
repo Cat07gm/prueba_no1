@@ -24,14 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Generador arquitectónico de la 6.ª Gran Dungeon ("Zona Anti · Anti Lon Terry"):
- * - Explanada central gigante flotante (57×57) de {@link Blocks#END_STONE_BRICKS} sobre el vacío del End.
- * - ~80 cubos flotantes estilo arte moderno (sólidos, huecos de galería y cubos gigantes rotados en 3D),
- *   cada uno hecho al 100% de un único material claro/pastel del End distinto al suelo de la explanada y a los bloques glitch.
- * - Gran puente monumental desde la isla exterior más cercana hasta el Cubo Colosal de Entrada,
- *   seguido por un circuito guiado de 11 saltos de parkour entre cubos hasta entrar a la explanada.
- */
+/** Generación y estructura del mundo. */
 public class AntiLonTerryDungeonPiece extends StructurePiece {
 
     public static final int ESPLANADE_HALF_SPAN = 28; // 57x57 explanada central
@@ -40,7 +33,7 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
 
     private static final int CLEAR_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS;
 
-    /** Paleta exclusiva para los cubos de arte moderno: tonos End brillantes/pastel, cero negro, cero glitch y distinto a la explanada. */
+    /** Evalúa o resuelve información del estado actual. */
     private static final BlockState[] CUBE_PALETTE = new BlockState[]{
             Blocks.SMOOTH_QUARTZ.getDefaultState(),
             Blocks.PURPUR_BLOCK.getDefaultState(),
@@ -191,7 +184,7 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
         double ux = Math.cos(angle);
         double uz = Math.sin(angle);
 
-        // 1. Cubo Gigante de Entrada #0 (19x19x19 Cuarzo Liso, techo plano en baseY + 6)
+        // Control de cámara y cinemática
         double entryDist = 88.0D;
         int eSize = 19;
         int eHalf = eSize / 2; // 9
@@ -205,8 +198,8 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
                 (int) Math.ceil(eCx) + eHalf + 1, (int) Math.ceil(eCy) + eHalf + 1, (int) Math.ceil(eCz) + eHalf + 1
         );
 
-        // 2. Circuito guiado de 10 cubos de parkour desde el techo del Cubo #0 hasta el borde de la explanada
-        // Verificando matemáticamente que cada salto tenga un hueco limpio de ~2.0 bloques borde-a-borde
+        // Sección auxiliar
+        // Definición de bloques
         List<ParkourJump> parkour = new ArrayList<>();
         int[] jumpSizes = {5, 4, 5, 4, 5, 4, 5, 4, 4, 5};
         int[] jumpHeights = {by + 6, by + 5, by + 5, by + 4, by + 4, by + 3, by + 3, by + 2, by + 2, by + 1};
@@ -230,7 +223,6 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
             int curHalfFloor = (curSize - 1) / 2;
             int curHalfCeil = curSize / 2;
 
-            // Avanzar paso a paso a lo largo de (sx, sz) hasta lograr un hueco libre entre 1.8 y 2.5 bloques
             int bestPx = (int) Math.round(prevCx + sx * 6.0D);
             int bestPz = (int) Math.round(prevCz + sz * 6.0D);
             double bestErr = Double.MAX_VALUE;
@@ -253,7 +245,7 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
                 }
             }
 
-            // Mantener el último salto a distancia cómoda (~2.1 bloques) justo fuera de la explanada
+            // Definición de bloques
             if (i == jumpSizes.length - 1) {
                 double exGap = boxHorizontalGap(
                         cx - ESPLANADE_HALF_SPAN, cx + ESPLANADE_HALF_SPAN + 1,
@@ -291,7 +283,7 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
             prevHalfCeil = curHalfCeil;
         }
 
-        // 3. ~78 cubos de arte moderno ordenados de forma orgánica/aleatoria en anillo 3D alrededor de la explanada
+        // Sección auxiliar
         List<CubeSpec> decoCubes = new ArrayList<>();
         long rngState = (cx * 341873128712L) ^ (cz * 132897987541L) ^ 0x5A17E903L;
         java.util.Random rng = new java.util.Random(rngState);
@@ -337,7 +329,7 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
             double candidateY = yMin + rng.nextDouble() * (yMax - yMin);
 
             double pad = size * 0.72D;
-            // Mantener distancia limpia del centro de la explanada (más un margen visual) y de sus muros de barrera
+            // Reglas de protección
             if (Math.abs(candidateX - cx) < ESPLANADE_HALF_SPAN + pad + 4.0D
                     && Math.abs(candidateZ - cz) < ESPLANADE_HALF_SPAN + pad + 4.0D) {
                 continue;
@@ -403,7 +395,7 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
                 style = CubeStyle.SOLID;
             }
 
-            // Elegir material distinto a cubos vecinos cercanos para máximo contraste de galería moderna
+            // Sección auxiliar
             int preferredIdx = rng.nextInt(CUBE_PALETTE.length);
             BlockState chosenMat = pickContrastingMaterial(preferredIdx, candidateX, candidateY, candidateZ, decoCubes);
 
@@ -497,16 +489,14 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
         Chunk targetChunk = overwriteExisting ? null : world.getChunk(chunkMinX >> 4, chunkMinZ >> 4);
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        // 1. Despejar la cuenca vacía alrededor de la explanada y galería (sin tocar la isla del puente)
+        // Sección auxiliar
         clearVoidBasinInChunk(world, targetChunk, mutable, chunkMinX, chunkMaxX, chunkMinZ, chunkMaxZ, anchor, overwriteExisting);
 
-        // 2. Generar isla de respaldo si fue requerida + plaza de llegada del puente en la isla del End
         carveIslandPlazaInChunk(world, targetChunk, mutable, chunkMinX, chunkMaxX, chunkMinZ, chunkMaxZ, anchor, overwriteExisting);
 
-        // 3. Generar el Gran Puente desde la isla del End hacia el Cubo Colosal de Entrada #0
         buildGrandBridgeInChunk(world, targetChunk, mutable, chunkMinX, chunkMaxX, chunkMinZ, chunkMaxZ, layout, overwriteExisting);
 
-        // 4. Generar Cubo de Entrada #0 + Cubos Decorativos de Arte Moderno (todos intersectando este chunk)
+        // Mantenimiento periódico de chunks
         if (intersectsHorizontal(layout.entryCube(), chunkMinX, chunkMaxX, chunkMinZ, chunkMaxZ)) {
             stampCubeInChunk(world, targetChunk, mutable, layout.entryCube(), chunkMinX, chunkMaxX, chunkMinZ, chunkMaxZ, layout, overwriteExisting);
         }
@@ -516,7 +506,7 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
             }
         }
 
-        // 5. Generar los 11 cubos del parkour
+        // Generar los 11 cubos del parkour
         for (ParkourJump jump : layout.parkourJumps()) {
             int x0 = jump.cx() - jump.halfFloor();
             int x1 = jump.cx() + jump.halfCeil();
@@ -540,7 +530,7 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
             }
         }
 
-        // 6. Explanada Principal gigante (57x57) de Ladrillos de Piedra del End + zócalo piramidal inferior
+        // Sección auxiliar
         int exMinX = cx - ESPLANADE_HALF_SPAN;
         int exMaxX = cx + ESPLANADE_HALF_SPAN;
         int exMinZ = cz - ESPLANADE_HALF_SPAN;
@@ -720,7 +710,7 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
         BlockState rod = Blocks.END_ROD.getDefaultState().with(EndRodBlock.FACING, Direction.UP);
         BlockState air = Blocks.AIR.getDefaultState();
 
-        // Iterar por (x, z) dentro del chunk proyectando sobre el eje del puente para evitar huecos en puentes diagonales
+        // Mantenimiento periódico de chunks
         for (int x = chunkMinX; x <= chunkMaxX; x++) {
             for (int z = chunkMinZ; z <= chunkMaxZ; z++) {
                 double rx = (x + 0.5D) - cx;
@@ -787,7 +777,7 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
         double half = cube.size() * 0.5D;
 
         if (cube.style() == CubeStyle.ENTRY_MONOLITH) {
-            // Cubo gigante de entrada: único material (cuarzo liso), puerta pasante + rampa escalonada interna hasta topY
+            // Sección auxiliar
             AntiLonTerryDungeonStructure.AntiArenaAnchor anchor = layout.anchor();
             double ux = Math.cos(layout.entryAngle());
             double uz = Math.sin(layout.entryAngle());
@@ -801,7 +791,7 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
                     if (Math.abs(dx) > half || Math.abs(dz) > half) {
                         continue;
                     }
-                    double along = dx * ux + dz * uz;   // + = hacia el puente, - = hacia la explanada/parkour
+                    double along = dx * ux + dz * uz;
                     double across = Math.abs(dx * px + dz * pz);
 
                     for (int y = y0; y <= y1; y++) {
@@ -810,7 +800,7 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
                             continue;
                         }
                         int floorBridgeY = anchor.baseY() + 3;
-                        // Túnel de llegada en el borde del puente y subida escalonada de 1 bloque por paso hasta la azotea (baseY + 6)
+                        // Definición de bloques
                         int stepRise = 0;
                         if (along <= 4.0D) {
                             stepRise = MathHelper.clamp((int) Math.floor((4.5D - along) / 3.0D), 0, 3);
@@ -844,7 +834,7 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
                     for (int y = y0; y <= y1; y++) {
                         double dy = (y + 0.5D) - cube.cy();
 
-                        // Rotación inversa Y -> X -> Z para comprobar el paralelepípedo rotado en 3D
+                        // Sección auxiliar
                         double x1r = dx * cosY - dz * sinY;
                         double z1r = dx * sinY + dz * cosY;
 

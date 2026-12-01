@@ -8,11 +8,7 @@ import org.spongepowered.asm.mixin.Unique;
 import pruebano1.modid.client.PlayerPoseRenderStateAccess;
 import pruebano1.modid.client.PocketSlotRenderStateAccess;
 
-/**
- * Extiende {@link PlayerEntityRenderState} con los pesos de mezcla de postura
- * para agacharse, saltar y consumir (comer/beber), además del ítem en el Slot de Bolsillo,
- * sin alterar la API pública del render state vanilla.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(PlayerEntityRenderState.class)
 public abstract class PlayerEntityRenderStatePoseMixin implements PlayerPoseRenderStateAccess, PocketSlotRenderStateAccess {
 

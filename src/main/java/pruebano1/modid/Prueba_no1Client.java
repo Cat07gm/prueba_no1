@@ -42,6 +42,9 @@ import pruebano1.modid.client.AntiColossalAttackRenderer;
 import pruebano1.modid.client.AntiForceFieldRenderer;
 import pruebano1.modid.client.AntiGlitchHudOverlay;
 import pruebano1.modid.client.AntiGlitchWaveClient;
+import pruebano1.modid.client.AntiLonTerryBossMusicInstance;
+import pruebano1.modid.client.AntiLonTerryCinematicController;
+import pruebano1.modid.client.AntiLonTerryCinematicRenderer;
 import pruebano1.modid.client.AntiLonTerryRenderer;
 import pruebano1.modid.client.AstralitaStarParticle;
 import pruebano1.modid.client.BananaProjectileRenderer;
@@ -159,6 +162,7 @@ public class Prueba_no1Client implements ClientModInitializer {
     private static JoseTorresVoiceSoundInstance activeJoseTorresVoice = null;
     private static AmloVoiceSoundInstance activeAmloVoice = null;
     private static CharlieKirkBossMusicInstance activeCharlieKirkMusic = null;
+    private static AntiLonTerryBossMusicInstance activeAntiLonTerryMusic = null;
     private static int lastCharlieMusicEntityId = -1;
     private static boolean charlieIntroFinished = false;
     private static int lastJoseEntityId = -1;
@@ -173,6 +177,7 @@ public class Prueba_no1Client implements ClientModInitializer {
     private static boolean activeDeathCageCinematic = false;
     private static boolean activeCisternaCinematic = false;
     private static boolean activeAmloCinematic = false;
+    private static boolean activeAntiLonTerryCinematic = false;
     private static boolean wasInJefriCinematic = false;
     private static boolean savedHudHidden = false;
     private static Perspective savedPerspective = Perspective.FIRST_PERSON;
@@ -202,6 +207,7 @@ public class Prueba_no1Client implements ClientModInitializer {
                 || activeCharlieKirkCinematicTick > 0
                 || activeCisternaCinematic
                 || activeAmloCinematic
+                || activeAntiLonTerryCinematic
                 || wasInJefriCinematic;
     }
 
@@ -247,6 +253,7 @@ public class Prueba_no1Client implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.TONY_FASE3, TonyFase3Renderer::new);
         EntityRendererRegistry.register(ModEntities.CHARLIE_KIRK, CharlieKirkRenderer::new);
         EntityRendererRegistry.register(ModEntities.DONALD_TRUMP, DonaldTrumpRenderer::new);
+        EntityRendererRegistry.register(ModEntities.HIPLER, MaziIllagerRenderer::forHipler);
         EntityRendererRegistry.register(ModEntities.WHITE_HOUSE_GUARD_PISTOL, WhiteHouseGuardRenderer::pistol);
         EntityRendererRegistry.register(ModEntities.WHITE_HOUSE_GUARD_RIFLE, WhiteHouseGuardRenderer::rifle);
         EntityRendererRegistry.register(ModEntities.WHITE_HOUSE_GUARD_BAZOOKA, WhiteHouseGuardRenderer::bazooka);
@@ -301,13 +308,14 @@ public class Prueba_no1Client implements ClientModInitializer {
                 new net.minecraft.client.render.entity.FlyingItemEntityRenderer<>(ctx, 1.15F, false));
         EntityRendererRegistry.register(ModEntities.DESPENSA_DIF_PROJECTILE, DespensaDifProjectileRenderer::new);
         EntityRendererRegistry.register(ModEntities.LON_TERRY_MASK_SHRINE, LonTerryMaskShrineRenderer::new);
+        EntityRendererRegistry.register(ModEntities.CAJERO_OXXO, pruebano1.modid.client.CajeroOxxoRenderer::new);
         EntityRendererRegistry.register(ModEntities.ANTI_LON_TERRY, AntiLonTerryRenderer::new);
         EntityRendererRegistry.register(EntityType.VILLAGER, IsraelitaVillagerRenderer::new);
         EntityRendererRegistry.register(EntityType.PILLAGER, MaziIllagerRenderer::forPillager);
         EntityRendererRegistry.register(EntityType.VINDICATOR, MaziIllagerRenderer::forVindicator);
         EntityRendererRegistry.register(EntityType.EVOKER, MaziIllagerRenderer::forEvoker);
 
-        // Pantalla de la Draftea: dibuja los ítems de los rodillos
+        // Renderizado e interfaz
         BlockEntityRendererFactories.register(ModBlockEntities.DRAFTEA, DrafteaBlockEntityRenderer::new);
         BlockEntityRendererFactories.register(ModBlockEntities.RULETA_TODO_O_NADA, RuletaTodoONadaBlockEntityRenderer::new);
         BlockEntityRendererFactories.register(ModBlockEntities.DEATH_MURAL, DeathMuralBlockEntityRenderer::new);
@@ -320,7 +328,12 @@ public class Prueba_no1Client implements ClientModInitializer {
                 ModBlocks.AMLO_STATUE, ModBlocks.CASILLA_ELECTORAL, ModBlocks.SOCCER_BALL_BLOCK,
                 ModBlocks.ASTRALITA_ORE, ModBlocks.ASTRALITA_CROMICA_BLOCK,
                 ModBlocks.TALLO_CORALINO_ASTRAL, ModBlocks.BULBO_CROMICO, ModBlocks.BROTE_CORALINO_ASTRAL,
-                ModBlocks.VILLAGE_LIGHT_POLE, ModBlocks.VILLAGE_LIGHT_POLE_TOP);
+                ModBlocks.MARIJUANA_CROP,
+                ModBlocks.VILLAGE_LIGHT_POLE, ModBlocks.VILLAGE_LIGHT_POLE_TOP,
+                ModBlocks.PALM_LEAVES, ModBlocks.PALM_SAPLING, ModBlocks.COCONUT_BLOCK,
+                ModBlocks.MANGO_LEAVES, ModBlocks.MANGO_SAPLING,
+                ModBlocks.BANANA_LEAVES, ModBlocks.BANANA_SAPLING,
+                ModBlocks.AGUACATE_LEAVES, ModBlocks.AGUACATE_SAPLING);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(),
                 ModBlocks.JADE_VOLCANICO_ORE,
                 ModBlocks.DEEPSLATE_JADE_VOLCANICO_ORE,
@@ -349,12 +362,12 @@ public class Prueba_no1Client implements ClientModInitializer {
             context.client().execute(() -> pruebano1.modid.client.PocketTotemClientCache.record(payload.stack()));
         });
 
-        // Recibir aviso cuando cualquier jugador muere para activar el sonido y el GIF/efecto K.O. en pantalla
+        // Gestión de audio
         ClientPlayNetworking.registerGlobalReceiver(PlayerDeathKoPayload.ID, (payload, context) -> {
             context.client().execute(() -> PlayerDeathKoOverlay.trigger(payload.deadPlayerName()));
         });
 
-        // Recibir aviso rápido de telequinesis / Efecto Epstein de Charlie Kirk
+        // Sección auxiliar
         ClientPlayNetworking.registerGlobalReceiver(CharlieEpsteinPopupPayload.ID, (payload, context) -> {
             context.client().execute(() -> CharlieEpsteinPopupOverlay.trigger(payload.phase2()));
         });
@@ -379,12 +392,12 @@ public class Prueba_no1Client implements ClientModInitializer {
             context.client().execute(() -> context.client().setScreen(new DeathMuralScreen(payload)));
         });
 
-        // Recibir límites protegidos del casino "Draftea Tony Diaz" y bloquear clics en cliente sin parpadeo
+        // Reglas de protección
         ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.CasinoBoundsPayload.ID, (payload, context) -> {
             context.client().execute(() -> pruebano1.modid.world.DrafteaCasinoManager.setClientBounds(payload));
         });
 
-        // Lo mismo para la torre del Lobby principal
+        // Sincronización de límites del Lobby principal
         ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.LobbyBoundsPayload.ID, (payload, context) -> {
             context.client().execute(() -> pruebano1.modid.world.LobbyTowerManager.setClientBounds(payload));
         });
@@ -406,6 +419,7 @@ public class Prueba_no1Client implements ClientModInitializer {
 		WorldRenderEvents.AFTER_ENTITIES.register(AntiGlitchWaveClient::render);
 		WorldRenderEvents.AFTER_ENTITIES.register(AntiForceFieldRenderer::render);
 		WorldRenderEvents.AFTER_ENTITIES.register(AntiColossalAttackRenderer::renderWorld);
+		WorldRenderEvents.AFTER_ENTITIES.register(AntiLonTerryCinematicRenderer::renderWorld);
 		ClientPlayNetworking.registerGlobalReceiver(AstralitaSpikeChargePayload.ID, (payload, context) -> {
 			context.client().execute(() -> AstralitaSpikeChargeManager.applyClientPayload(payload));
 		});
@@ -427,13 +441,29 @@ public class Prueba_no1Client implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(StoryDialoguePayload.ID, (payload, context) ->
                 context.client().execute(() -> PibbleDialogueOverlay.startStoryDialogue(payload))
         );
+        net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, tooltipContext, tooltipType, lines) -> {
+            if (pruebano1.modid.item.MarijuanaFoodHelper.isMarijuanaInfused(stack)) {
+                lines.add(net.minecraft.text.Text.translatable("tooltip.prueba_no1.marijuana_infused.header")
+                        .formatted(net.minecraft.util.Formatting.GREEN));
+                lines.add(net.minecraft.text.Text.translatable("tooltip.prueba_no1.marijuana_infused.effect")
+                        .formatted(net.minecraft.util.Formatting.DARK_GREEN));
+                lines.add(net.minecraft.text.Text.translatable("tooltip.prueba_no1.marijuana_infused.rule")
+                        .formatted(net.minecraft.util.Formatting.GRAY));
+            }
+        });
         ClientPlayNetworking.registerGlobalReceiver(StoryProgressionSyncPayload.ID, (payload, context) ->
                 context.client().execute(() -> ClientStoryProgression.applyPayload(payload))
         );
         ClientPlayNetworking.registerGlobalReceiver(CompanionMenuPayload.ID, (payload, context) ->
                 context.client().execute(() -> MinecraftClient.getInstance().setScreen(new CompanionInteractionScreen(payload)))
         );
-        // Música del casino: recibir lo que eligió el DJ, abrir su interfaz y reproducir solo dentro del casino
+        ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.ArmandoEventSyncPayload.ID, (payload, context) ->
+                context.client().execute(() -> pruebano1.modid.client.ArmandoElOrdenClient.applyEventPayload(payload))
+        );
+        ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.ArmandoShadowEntitySyncPayload.ID, (payload, context) ->
+                context.client().execute(() -> pruebano1.modid.client.ArmandoElOrdenClient.applyShadowPayload(payload))
+        );
+        // Gestión de audio
         ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.CasinoMusicStatePayload.ID, (payload, context) ->
                 context.client().execute(() -> pruebano1.modid.client.CasinoMusicClient.onState(payload))
         );
@@ -441,7 +471,10 @@ public class Prueba_no1Client implements ClientModInitializer {
                 MinecraftClient.getInstance().setScreen(new pruebano1.modid.client.DjControllerScreen(pos));
         ClientTickEvents.END_CLIENT_TICK.register(pruebano1.modid.client.CasinoMusicClient::tick);
         ClientEntityEvents.ENTITY_LOAD.register((entity, world) -> ActiveBossTracker.onClientLoad(entity));
-        ClientEntityEvents.ENTITY_UNLOAD.register((entity, world) -> ActiveBossTracker.onClientUnload(entity));
+        ClientEntityEvents.ENTITY_UNLOAD.register((entity, world) -> {
+            ActiveBossTracker.onClientUnload(entity);
+            pruebano1.modid.client.ArmandoElOrdenClient.onEntityUnload(entity.getId());
+        });
 
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             pruebano1.modid.world.LobbyTowerManager.clearClientBounds();
@@ -457,6 +490,7 @@ public class Prueba_no1Client implements ClientModInitializer {
             DownedHudOverlay.reset();
             client.execute(() -> {
                 pruebano1.modid.client.CasinoMusicClient.reset();
+                AntiLonTerryCinematicController.reset(client);
                 CharlieKirkCinematicController.reset(client);
                 CisternaCinematicController.reset(client);
                 AmloCinematicController.reset(client);
@@ -471,6 +505,7 @@ public class Prueba_no1Client implements ClientModInitializer {
                 DayCounterOverlay.reset();
                 ClientDailyMissionState.reset();
                 DailyMissionHudOverlay.reset();
+                pruebano1.modid.client.ArmandoElOrdenClient.reset();
                 pruebano1.modid.client.PocketTotemClientCache.clear();
                 ActiveBossTracker.clearClient();
                 stopAllBossAudio(client);
@@ -514,7 +549,7 @@ public class Prueba_no1Client implements ClientModInitializer {
             return net.minecraft.util.ActionResult.PASS;
         });
 
-        // Dibujar el efecto K.O., subtítulos de Pibble y los destellos/barras de cinemática estilo Edit de TikTok de Jefri penstein
+        // Control de cámara y cinemática
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
             float tickDelta = tickCounter.getTickDelta(false);
             DownedHudOverlay.render(drawContext, tickDelta);
@@ -531,10 +566,13 @@ public class Prueba_no1Client implements ClientModInitializer {
             if (CharlieEpsteinPopupOverlay.isActive()) {
                 CharlieEpsteinPopupOverlay.render(drawContext, tickDelta);
             }
-            if (PibbleDialogueOverlay.isActive()) {
-                PibbleDialogueOverlay.render(drawContext, tickDelta);
-            }
-            if (activeTiktokCinematicTick > 0 || activeDeathCageCinematic || activeJoseTorresCinematicTick > 0 || activeCharlieKirkCinematicTick > 0 || activeCisternaCinematic || activeAmloCinematic) {
+            if (activeTiktokCinematicTick > 0
+                    || activeDeathCageCinematic
+                    || activeJoseTorresCinematicTick > 0
+                    || activeCharlieKirkCinematicTick > 0
+                    || activeCisternaCinematic
+                    || activeAmloCinematic
+                    || activeAntiLonTerryCinematic) {
                 int w = drawContext.getScaledWindowWidth();
                 int h = drawContext.getScaledWindowHeight();
                 int barHeight = Math.max(16, h / 10);
@@ -542,10 +580,19 @@ public class Prueba_no1Client implements ClientModInitializer {
                 drawContext.fill(0, 0, w, barHeight, 0xDD000000);
                 drawContext.fill(0, h - barHeight, w, h, 0xDD000000);
 
-                // Flash sutil en los golpes de ritmo de la canción durante la cinemática de entrada
+                // Destellos rítmicos en pantalla
                 if (activeTiktokCinematicTick == 70 || (activeTiktokCinematicTick > 70 && activeTiktokCinematicTick % 9 == 0)) {
                     drawContext.fill(0, 0, w, h, 0x35FFFFFF);
                 }
+            }
+            int antiFlashColor = AntiLonTerryCinematicController.getFlashColor(tickDelta);
+            if (antiFlashColor != 0) {
+                int w = drawContext.getScaledWindowWidth();
+                int h = drawContext.getScaledWindowHeight();
+                drawContext.fill(0, 0, w, h, antiFlashColor);
+            }
+            if (PibbleDialogueOverlay.isActive()) {
+                PibbleDialogueOverlay.render(drawContext, tickDelta);
             }
             float charlieBlackoutAlpha = CharlieKirkCinematicController.getBlackoutAlpha(tickDelta);
             if (charlieBlackoutAlpha > 0.001F) {
@@ -563,8 +610,7 @@ public class Prueba_no1Client implements ClientModInitializer {
             }
         });
 
-        // Dibujar también el efecto K.O. encima de la pantalla de muerte ("¡Has muerto!") del jugador caído
-        // y el contador de días dinámico dentro del GUI del inventario (supervivencia y creativo)
+        // Eventos de pantalla e inventario
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (screen instanceof DeathScreen) {
                 ScreenEvents.afterRender(screen).register((scr, drawContext, mouseX, mouseY, tickDelta) -> {
@@ -586,7 +632,7 @@ public class Prueba_no1Client implements ClientModInitializer {
             }
         });
 
-        // Tick de cliente: actualizar efecto K.O., avisos, subtítulos de Pibble, música de jefes y cámara en cinemáticas
+        // Control periódico de audio, efectos y cinemáticas de jefes
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             PlayerDeathKoOverlay.tick();
             CharlieEpsteinPopupOverlay.tick();
@@ -601,8 +647,10 @@ public class Prueba_no1Client implements ClientModInitializer {
             activeDeathCageCinematic = false;
             activeCisternaCinematic = false;
             activeAmloCinematic = false;
+            activeAntiLonTerryCinematic = false;
 
             if (client.world == null || client.player == null || !client.player.isAlive()) {
+                AntiLonTerryCinematicController.reset(client);
                 CharlieKirkCinematicController.reset(client);
                 CisternaCinematicController.reset(client);
                 AmloCinematicController.reset(client);
@@ -642,7 +690,7 @@ public class Prueba_no1Client implements ClientModInitializer {
                     client.world,
                     AntiLonTerryEntity.class,
                     client.player,
-                    96.0D,
+                    220.0D,
                     AntiLonTerryEntity::isAlive
             );
             if (antiLonTerry != null) {
@@ -654,12 +702,64 @@ public class Prueba_no1Client implements ClientModInitializer {
                     lastAntiLonTerryPhase = phase;
                     AntiGlitchHudOverlay.trigger(32, antiLonTerry.age + phase * 97);
                 }
-                if (phase >= 2) {
+                if (phase >= 2 && !antiLonTerry.isDungeonSuspended()) {
                     AntiGlitchHudOverlay.setProximityGlow(phase >= 3 ? 0.36F : 0.22F);
                 }
             } else {
                 lastAntiLonTerryId = -1;
                 lastAntiLonTerryPhase = 1;
+            }
+
+            AntiLonTerryCinematicController.update(client, antiLonTerry);
+            int desiredAntiTrack = antiLonTerry != null
+                    ? antiLonTerry.getDesiredMusicTrack()
+                    : (AntiLonTerryCinematicController.isPostDeathFinaleActive()
+                    ? AntiLonTerryEntity.MUSIC_DEFEAT
+                    : AntiLonTerryEntity.MUSIC_NONE);
+            if (desiredAntiTrack != AntiLonTerryEntity.MUSIC_NONE) {
+                stopJoseJefriAndPiDidiAudio(client);
+                if (activeCharlieKirkMusic != null) {
+                    client.getSoundManager().stop(activeCharlieKirkMusic);
+                    activeCharlieKirkMusic = null;
+                }
+                boolean needNewAntiTrack = activeAntiLonTerryMusic == null
+                        || activeAntiLonTerryMusic.isDone()
+                        || activeAntiLonTerryMusic.getTrackType() != desiredAntiTrack
+                        || (activeAntiLonTerryMusic.getTicksPlayed() >= 8 && !client.getSoundManager().isPlaying(activeAntiLonTerryMusic));
+                if (needNewAntiTrack) {
+                    if (activeAntiLonTerryMusic != null) {
+                        activeAntiLonTerryMusic.requestStop();
+                        client.getSoundManager().stop(activeAntiLonTerryMusic);
+                    }
+                    activeAntiLonTerryMusic = new AntiLonTerryBossMusicInstance(desiredAntiTrack);
+                    client.getSoundManager().play(activeAntiLonTerryMusic);
+                }
+            } else if (activeAntiLonTerryMusic != null) {
+                activeAntiLonTerryMusic.requestStop();
+                client.getSoundManager().stop(activeAntiLonTerryMusic);
+                activeAntiLonTerryMusic = null;
+            }
+
+            if (AntiLonTerryCinematicController.isCameraOverrideActive()) {
+                CharlieKirkCinematicController.reset(client);
+                CisternaCinematicController.reset(client);
+                AmloCinematicController.reset(client);
+                enforceCinematicView(client);
+                activeAntiLonTerryCinematic = true;
+                client.player.setVelocity(Vec3d.ZERO);
+                if (client.options != null) {
+                    client.options.forwardKey.setPressed(false);
+                    client.options.backKey.setPressed(false);
+                    client.options.leftKey.setPressed(false);
+                    client.options.rightKey.setPressed(false);
+                    client.options.jumpKey.setPressed(false);
+                    client.options.sprintKey.setPressed(false);
+                }
+                return;
+            }
+            if (antiLonTerry != null && desiredAntiTrack != AntiLonTerryEntity.MUSIC_NONE) {
+                restorePlayerViewAfterCinematic(client);
+                return;
             }
 
             DamaDelAbismoEntity dama = ActiveBossTracker.findFirstClient(
@@ -834,7 +934,7 @@ public class Prueba_no1Client implements ClientModInitializer {
             if (jose != null) {
                 stopJefriAndPiDidiAudio(client);
 
-                // Detectar y reproducir audios de ataques especiales ("Zombies", "Dialecto" y "Una Bola de Hielo") sin atenuación por distancia
+                // Sección auxiliar
                 if (jose.getId() != lastJoseEntityId) {
                     lastJoseEntityId = jose.getId();
                     lastJoseVoiceSeq = jose.getSpecialVoiceSeq();
@@ -857,7 +957,7 @@ public class Prueba_no1Client implements ClientModInitializer {
                     }
                 }
 
-                // 1. Música de Fase 1 (José Torres) o Fase 2 (Jhoseph towers, recortada desde el segundo 9)
+                // Fase 1
                 if (jose.shouldPlayPhase1Music()) {
                     if (activeJoseTorresMusic == null
                             || activeJoseTorresMusic.isPhase2Track()
@@ -885,7 +985,7 @@ public class Prueba_no1Client implements ClientModInitializer {
                     activeJoseTorresMusic = null;
                 }
 
-                // 2. Cinemática de entrada (5 s tocando acordeón) o cinemática final de muerte (5 s)
+                // Control de cámara y cinemática
                 if (jose.isInSpawnCinematic()) {
                     enforceCinematicView(client);
                     activeJoseTorresCinematicTick = jose.getSpawnCinematicTicks();
@@ -924,7 +1024,7 @@ public class Prueba_no1Client implements ClientModInitializer {
                     activeBossMusic = null;
                 }
 
-                // 1. Música de Jefri (desde la cinemática de invocación hasta antes de la cinemática final de muerte)
+                // Gestión de audio
                 if (jefri.shouldPlayBossMusic()) {
                     if (activeJefriMusic == null || activeJefriMusic.isDone() || !client.getSoundManager().isPlaying(activeJefriMusic)) {
                         activeJefriMusic = new JefriBossMusicInstance(jefri);
@@ -935,7 +1035,7 @@ public class Prueba_no1Client implements ClientModInitializer {
                     activeJefriMusic = null;
                 }
 
-                // 2. Si está en cualquiera de las dos cinemáticas: ocultar el HUD, forzar 1ra persona y enfocar la cámara
+                // Control de cámara y cinemática
                 if (jefri.isInSpawnCinematic()) {
                     enforceCinematicView(client);
                     int t = jefri.getSpawnCinematicTicks();
@@ -956,7 +1056,6 @@ public class Prueba_no1Client implements ClientModInitializer {
 
             restorePlayerViewAfterCinematic(client);
 
-            // Si no está Jefri activo, revisar música del mini-jefe Pi Didi
             if (activeBossMusic != null && !activeBossMusic.isDone() && client.getSoundManager().isPlaying(activeBossMusic)) {
                 return;
             }
@@ -975,7 +1074,7 @@ public class Prueba_no1Client implements ClientModInitializer {
             }
         });
 
-        // Actualizar el contador de días, la onda glitch de Anti-Lon Terry y sus artefactos de borde HUD
+        // Renderizado e interfaz
         ClientTickEvents.END_CLIENT_TICK.register(DayCounterOverlay::tick);
         ClientTickEvents.END_CLIENT_TICK.register(AntiGlitchWaveClient::tick);
         ClientTickEvents.END_CLIENT_TICK.register(AntiGlitchHudOverlay::tick);
@@ -1014,6 +1113,7 @@ public class Prueba_no1Client implements ClientModInitializer {
             activeJoseTorresVoice = null;
             activeAmloVoice = null;
             activeCharlieKirkMusic = null;
+            activeAntiLonTerryMusic = null;
             lastCharlieMusicEntityId = -1;
             charlieIntroFinished = false;
             lastJoseEntityId = -1;
@@ -1036,12 +1136,14 @@ public class Prueba_no1Client implements ClientModInitializer {
             client.getSoundManager().stop(activeCharlieKirkMusic);
             activeCharlieKirkMusic = null;
         }
+        if (activeAntiLonTerryMusic != null) {
+            activeAntiLonTerryMusic.requestStop();
+            client.getSoundManager().stop(activeAntiLonTerryMusic);
+            activeAntiLonTerryMusic = null;
+        }
     }
 
-    /**
-     * Enfoca suavemente hacia Jefri penstein y aplica sacudidas/ángulos rítmicos estilo Edit de TikTok
-     * sincronizados con el beat de la música mientras desciende del cielo y farmea aura al aterrizar.
-     */
+    /** Procesa el evento o acción solicitada. */
     private static void applyTiktokCinematicCamera(MinecraftClient client, JefriPensteinEntity jefri, int tick) {
         if (client.player == null) {
             return;
@@ -1061,7 +1163,7 @@ public class Prueba_no1Client implements ClientModInitializer {
             // Golpe de impacto al aterrizar y cruzar los brazos
             beatKickPitch = 7.5F;
         } else if (tick > 70) {
-            // Fase "Farmeando Aura" (ticks 71 a 120): cortes rítmicos de ángulo estilo edit de TikTok
+            // Sección auxiliar
             int beatPhase = tick % 9;
             if (beatPhase == 0) {
                 beatKickPitch = -4.5F;
@@ -1082,10 +1184,7 @@ public class Prueba_no1Client implements ClientModInitializer {
         client.player.setPitch(newPitch);
     }
 
-    /**
-     * Enfoca suavemente la mirada del jugador hacia Jefri penstein durante toda la cinemática final de muerte
-     * mientras cae al suelo, queda encerrado tras los barrotes de hierro vanilla y finalmente despawnea.
-     */
+    /** Procesa el evento o acción solicitada. */
     private static void focusCameraOnBoss(MinecraftClient client, JefriPensteinEntity jefri) {
         focusCameraOnEntity(client, jefri, 1.0D);
     }
@@ -1109,10 +1208,7 @@ public class Prueba_no1Client implements ClientModInitializer {
         client.player.setPitch(newPitch);
     }
 
-    /**
-     * Oculta el HUD del jugador (como al presionar F1) y cambia automáticamente la cámara a primera persona
-     * si estaba en tercera persona, guardando su configuración previa para restaurarla al terminar la cinemática.
-     */
+    /** Método auxiliar del módulo. */
     private static void enforceCinematicView(MinecraftClient client) {
         if (client.options == null) {
             return;
@@ -1128,9 +1224,7 @@ public class Prueba_no1Client implements ClientModInitializer {
         }
     }
 
-    /**
-     * Restaura el HUD y la perspectiva original del jugador en cuanto termina la cinemática.
-     */
+    /** Método auxiliar del módulo. */
     private static void restorePlayerViewAfterCinematic(MinecraftClient client) {
         if (wasInJefriCinematic && client.options != null) {
             wasInJefriCinematic = false;
@@ -1175,7 +1269,7 @@ public class Prueba_no1Client implements ClientModInitializer {
                 );
             }
 
-            // Destellos estelares sutiles de la armadura de Astralita Crómica (sin obstruir primera persona)
+            // Definición de objetos
             boolean hasHead = player.getEquippedStack(EquipmentSlot.HEAD).isOf(ModItem.ASTRALITA_CROMICA_HELMET);
             boolean hasBodyArmor = player.getEquippedStack(EquipmentSlot.CHEST).isOf(ModItem.ASTRALITA_CROMICA_CHESTPLATE)
                     || player.getEquippedStack(EquipmentSlot.LEGS).isOf(ModItem.ASTRALITA_CROMICA_LEGGINGS)

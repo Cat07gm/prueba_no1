@@ -22,12 +22,7 @@ import pruebano1.modid.ModItem;
 
 import java.util.List;
 
-/**
- * Entidad proyectil "Toalla Kotex" (como flecha):
- * - Usa la textura del ítem Toalla Kotex.
- * - Hace 4 corazones de daño directo (8.0F base, o 9.6F en Modo Diablo de Jefri).
- * - Se queda clavada en el suelo unos segundos como las flechas y permite recogerla si está habilitado.
- */
+/** Entidad personalizada del mod. */
 public class KotexProjectileEntity extends PersistentProjectileEntity implements FlyingItemEntity {
 
     private static final TrackedData<Boolean> RELEASED = DataTracker.registerData(
@@ -57,9 +52,7 @@ public class KotexProjectileEntity extends PersistentProjectileEntity implements
         this.dataTracker.set(RELEASED, true);
     }
 
-    /**
-     * Constructor usado por Jefri penstein para su ráfaga en el cielo (15 bloques por cada lado).
-     */
+    /** Método auxiliar del módulo. */
     public KotexProjectileEntity(World world, LivingEntity owner, double x, double y, double z, int hoverTicks, float damageAmount, boolean allowPlayerPickup) {
         super(ModEntities.KOTEX_PROJECTILE, x, y, z, world, new ItemStack(ModItem.TOALLA_KOTEX), null);
         this.setOwner(owner);
@@ -121,7 +114,7 @@ public class KotexProjectileEntity extends PersistentProjectileEntity implements
         if (!this.getWorld().isClient()) {
             if (this.isInGround()) {
                 this.groundLifeTicks++;
-                // Se quedan clavadas en el suelo unos segundos (6s si son de la ráfaga de Jefri, 20s si las disparó el jugador)
+                // Sección auxiliar
                 int maxGroundTicks = this.fromBossSkyBarrage ? 120 : 400;
                 if (this.groundLifeTicks >= maxGroundTicks) {
                     this.discard();
@@ -160,7 +153,7 @@ public class KotexProjectileEntity extends PersistentProjectileEntity implements
     protected void onBlockHit(BlockHitResult blockHitResult) {
         super.onBlockHit(blockHitResult);
         if (this.fromBossSkyBarrage && this.getWorld() instanceof ServerWorld serverWorld && this.groundLifeTicks == 0) {
-            // Al clavarse en el suelo durante el ataque de Jefri, daña a jugadores muy cercanos al impacto (1.25 bloques)
+            // Lógica de combate y habilidades
             Entity owner = this.getOwner();
             List<LivingEntity> nearby = serverWorld.getEntitiesByClass(
                     LivingEntity.class,

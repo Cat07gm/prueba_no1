@@ -14,10 +14,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.inventory.PocketSlotInventory;
 
-/**
- * Integra el Slot de Bolsillo en la pestaña de Supervivencia del Inventario Creativo
- * junto a la ranura del escudo (x=16, y=20) y evita que quede desplazado sobre la barra rápida.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(CreativeInventoryScreen.class)
 public abstract class CreativeInventoryScreenPocketMixin extends Screen {
 

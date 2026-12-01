@@ -20,10 +20,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import pruebano1.modid.ModItem;
 
-/**
- * Proyectil de vómito tóxico lanzado a larga distancia por "Betito" en La Cisterna.
- * Mantiene impulso bajo el agua y aplica náusea, veneno y lentitud al impactar.
- */
+/** Entidad personalizada del mod. */
 public class BetitoVomitEntity extends ThrownItemEntity implements FlyingItemEntity {
 
     private static final DustParticleEffect LIME_BILE_DUST = new DustParticleEffect(0x84CC16, 1.25F);

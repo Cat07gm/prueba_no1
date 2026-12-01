@@ -29,12 +29,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Controla los efectos temporales de los objetos de troleo ligero del Casino:
- * - Shot de Yakult (escala chiquita, gigante o cámara mareada).
- * - Anexador (inmoviliza 6 segundos con anuncio "Anexado").
- * - Token Fornait (confeti + impulso inofensivo con amortiguación de caída).
- */
+/** Gestión de estado y lógica del sistema. */
 public final class CasinoPrankManager {
 
     private static final Identifier YAKULT_SCALE_ID = Identifier.of(Prueba_no1.MOD_ID, "yakult_scale");
@@ -104,7 +99,7 @@ public final class CasinoPrankManager {
 
     public static void applyAnexado(ServerWorld world, ServerPlayerEntity initiator, ServerPlayerEntity target) {
         PlayerPrankState state = STATES.computeIfAbsent(target.getUuid(), k -> new PlayerPrankState());
-        state.anexadoTicks = 120; // 6 segundos
+        state.anexadoTicks = 120;
         state.anexadorName = initiator.getName().getString();
         applyAnexoLockModifiers(target);
         target.setVelocity(0.0D, Math.min(0.0D, target.getVelocity().y), 0.0D);
@@ -342,7 +337,7 @@ public final class CasinoPrankManager {
         }
     }
 
-    // ---- Cliente ----
+    // Cliente
 
     public static void applyClientPayload(PrankClientStatePayload payload) {
         if (payload == null) {

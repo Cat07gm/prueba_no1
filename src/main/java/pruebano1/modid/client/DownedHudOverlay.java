@@ -15,9 +15,7 @@ import pruebano1.modid.world.DownedStateManager;
 
 import java.util.UUID;
 
-/**
- * HUD y control del lado cliente para jugadores caídos en combate y reanimación de compañeros.
- */
+/** Interfaz gráfica y superposición en cliente. */
 public final class DownedHudOverlay {
 
     @Nullable
@@ -162,7 +160,7 @@ public final class DownedHudOverlay {
             return;
         }
 
-        // Si no estamos caídos, mostrar aviso para levantar al compañero más cercano al frente
+        // Sección auxiliar
         PlayerEntity nearTarget = findLookedDownedTeammate(client, self, 4.2D);
         if (nearTarget == null) {
             return;

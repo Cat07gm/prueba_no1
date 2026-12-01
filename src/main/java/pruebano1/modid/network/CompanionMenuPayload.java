@@ -6,9 +6,7 @@ import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 import pruebano1.modid.Prueba_no1;
 
-/**
- * Servidor -> Cliente: abre el menú compacto de órdenes para aliados como Charlie Kirk y AMLO.
- */
+/** Paquete de datos para sincronización de red. */
 public record CompanionMenuPayload(
         int entityId,
         String npcKey,
@@ -18,7 +16,8 @@ public record CompanionMenuPayload(
         String followedPlayerName,
         float health,
         float maxHealth,
-        int accentColorRgb
+        int accentColorRgb,
+        int allyLevel
 ) implements CustomPayload {
 
     public static final CustomPayload.Id<CompanionMenuPayload> ID = new CustomPayload.Id<>(
@@ -40,6 +39,7 @@ public record CompanionMenuPayload(
         buf.writeFloat(payload.health());
         buf.writeFloat(payload.maxHealth());
         buf.writeInt(payload.accentColorRgb());
+        buf.writeVarInt(payload.allyLevel());
     }
 
     private static CompanionMenuPayload read(RegistryByteBuf buf) {
@@ -52,7 +52,8 @@ public record CompanionMenuPayload(
                 buf.readString(128),
                 buf.readFloat(),
                 buf.readFloat(),
-                buf.readInt()
+                buf.readInt(),
+                buf.readVarInt()
         );
     }
 

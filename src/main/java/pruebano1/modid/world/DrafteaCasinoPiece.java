@@ -34,16 +34,10 @@ import pruebano1.modid.block.DjComponentBlock;
 import pruebano1.modid.block.DrafteaBlock;
 import pruebano1.modid.block.DrafteaBlockEntity;
 
-/**
- * Generador monumental del casino único "Draftea Tony Diaz".
- * Estilo Art-Deco nocturno con fachadas escalonadas, marquesina curva, palmeras tropicales,
- * letrero luminoso "CASINO" + luces moradas Draftea, negras, blancas y luces animadas de casino;
- * e interior de dos pisos con carruseles centrales de Drafteas, múltiples islas de tragamonedas,
- * mesas de juego, barra de bar, escenario VIP, candelabros y balcón panorámico.
- */
+/** Generación y estructura del mundo. */
 public final class DrafteaCasinoPiece {
 
-    // Dimensiones del edificio principal (73x55 bloques) y plaza exterior (89x74 + escalinatas)
+    // Definición de bloques
     private static final int BLDG_MIN_X = -36;
     private static final int BLDG_MAX_X = 36;
     private static final int BLDG_MIN_Z = -31;
@@ -54,10 +48,10 @@ public final class DrafteaCasinoPiece {
     static final int PLAZA_MIN_Z = -35;
     static final int PLAZA_MAX_Z = 38;
 
-    /** Bloques alrededor de la plaza donde el terreno más alto se rebaja en talud en vez de cortarse en vertical. */
+    /** Método auxiliar del módulo. */
     private static final int GRADE_RANGE = 8;
 
-    private static final int MEZZ_Y = 9;      // Suelo del segundo piso VIP
+    private static final int MEZZ_Y = 9;
     private static final int WING_TOP_Y = 17; // Techo de las alas laterales
     private static final int ATRIUM_TOP_Y = 20;
 
@@ -81,34 +75,24 @@ public final class DrafteaCasinoPiece {
             int centerZ,
             Random random
     ) {
-        // 1. Nivelación, cimiento sólido subterráneo, vaciado del recinto y escalinatas perimetrales
+        // Sección auxiliar
         prepareSiteAndFoundation(world, chunkBox, centerX, baseY, centerZ);
 
-        // 2. Plaza exterior pavimentada, fuentes simétricas y palmeras tropicales iluminadas
         buildExteriorPlazaAndPalms(world, chunkBox, centerX, baseY, centerZ);
 
-        // 3. Casco principal negro/blanco/morado, muros decorados, techos abovedados y tragaluz
         buildMainShellAndRoof(world, chunkBox, centerX, baseY, centerZ);
 
-        // 4. Fachada Art-Deco frontal, torre escalonada con aros neón, marquesina curva y letrero CASINO
         buildArtDecoFacadeAndMarquee(world, chunkBox, centerX, baseY, centerZ);
 
-        // 5. Alfombras geométricas y pasillos del salón principal
+        // Alfombras geométricas y pasillos del salón principal
         buildFloorCarpets(world, chunkBox, centerX, baseY, centerZ);
 
-        // 6. Planta baja: recepción/caja, monumento lobby, 2 carruseles altos, islas Draftea, mesas, bar y escaleras
         buildGroundFloorZones(world, chunkBox, centerX, baseY, centerZ, random);
 
-        // 7. Segundo piso Mezzanine VIP, escenario DJ, máquinas exclusivas y candelabros centrales
         buildMezzanineAndVIP(world, chunkBox, centerX, baseY, centerZ, random);
 
-        // 8. Aplicar tus modificaciones personalizadas guardadas con "/drafteacasino guardar"
         DrafteaCasinoCustomEdits.applyCustomChunkIfPresent(world, chunkBox, centerX, baseY, centerZ);
     }
-
-    // =========================================================================
-    // 1. CIMIENTO, NIVELACIÓN Y ESCALINATAS DE ACCESO
-    // =========================================================================
 
     private static void prepareSiteAndFoundation(
             StructureWorldAccess world,
@@ -142,7 +126,7 @@ public final class DrafteaCasinoPiece {
                         && dz >= PLAZA_MIN_Z && dz <= PLAZA_MAX_Z;
 
                 if (insidePlaza) {
-                    // Cimiento firme hacia abajo hasta tocar terreno natural sólido (cubre ríos/océanos sin huecos flotantes)
+                    // Sección auxiliar
                     for (int y = baseY - 1; y >= bottomY; y--) {
                         pos.set(wx, y, wz);
                         BlockState cur = world.getBlockState(pos);
@@ -174,7 +158,6 @@ public final class DrafteaCasinoPiece {
                     continue;
                 }
 
-                // Terreno más alto que la plaza: en vez de un corte vertical se rebaja en talud
                 // (2 de alto por bloque de distancia) y se vuelve a cubrir de pasto.
                 gradeTerrainAroundPlaza(world, pos, wx, wz, baseY + distOut * 2 - 1);
 
@@ -207,10 +190,7 @@ public final class DrafteaCasinoPiece {
         }
     }
 
-    /**
-     * Quita todo lo que sobresalga por encima de capY en la columna y, si se recortó suelo,
-     * deja la nueva superficie con pasto/tierra para que no quede piedra o tierra expuesta.
-     */
+    /** Método auxiliar del módulo. */
     static void gradeTerrainAroundPlaza(
             StructureWorldAccess world,
             BlockPos.Mutable pos,
@@ -268,10 +248,6 @@ public final class DrafteaCasinoPiece {
         return (distOut % 2 == 1) ? Blocks.POLISHED_BLACKSTONE.getDefaultState() : Blocks.DEEPSLATE_TILES.getDefaultState();
     }
 
-    // =========================================================================
-    // 2. PLAZA EXTERIOR, FUENTES Y PALMERAS TROPICALES
-    // =========================================================================
-
     private static void buildExteriorPlazaAndPalms(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -299,7 +275,7 @@ public final class DrafteaCasinoPiece {
             for (int wz = z0; wz <= z1; wz++) {
                 int dz = wz - centerZ;
                 if (dx >= BLDG_MIN_X && dx <= BLDG_MAX_X && dz >= BLDG_MIN_Z && dz <= BLDG_MAX_Z) {
-                    continue; // El interior tiene su propia alfombra
+                    continue;
                 }
 
                 BlockState top = ((Math.floorMod(dx, 2) ^ Math.floorMod(dz, 2)) == 0) ? blackStone : darkTile;
@@ -346,7 +322,7 @@ public final class DrafteaCasinoPiece {
         buildPlazaFountain(world, chunkBox, centerX, baseY, centerZ, -22, 31);
         buildPlazaFountain(world, chunkBox, centerX, baseY, centerZ, 22, 31);
 
-        // 6 Palmeras tropicales gigantes flanqueando las alas izquierda y derecha (igual que la foto 1)
+        // Sección auxiliar
         int[][] palmCoords = {
                 {-41, 33, 1},
                 {-40, 15, 1},
@@ -445,10 +421,6 @@ public final class DrafteaCasinoPiece {
         }
     }
 
-    // =========================================================================
-    // 3. ESTRUCTURA PRINCIPAL DEL EDIFICIO, MUROS Y TECHOS
-    // =========================================================================
-
     private static void buildMainShellAndRoof(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -467,17 +439,15 @@ public final class DrafteaCasinoPiece {
         BlockState casinoLight = ModBlocks.CASINO_LIGHT.getDefaultState();
         BlockState frogWarm = Blocks.PEARLESCENT_FROGLIGHT.getDefaultState();
 
-        // Muros laterales Oeste/Este (dx = -36 y +36) y trasero Norte (dz = -31) hasta relY = 16
+        // Sección auxiliar
         fillClipped(world, chunkBox, centerX, baseY, centerZ, BLDG_MIN_X, 1, BLDG_MIN_Z, BLDG_MIN_X, 16, BLDG_MAX_Z, wallBlack);
         fillClipped(world, chunkBox, centerX, baseY, centerZ, BLDG_MAX_X, 1, BLDG_MIN_Z, BLDG_MAX_X, 16, BLDG_MAX_Z, wallBlack);
         fillClipped(world, chunkBox, centerX, baseY, centerZ, BLDG_MIN_X, 1, BLDG_MIN_Z, BLDG_MAX_X, 16, BLDG_MIN_Z, wallBlack);
 
-        // Zócalos de piedra negra pulida y cenefas horizontales morada y blanca en muros laterales y trasero
         fillClipped(world, chunkBox, centerX, baseY, centerZ, BLDG_MIN_X, 1, BLDG_MIN_Z, BLDG_MIN_X, 2, BLDG_MAX_Z, wallTile);
         fillClipped(world, chunkBox, centerX, baseY, centerZ, BLDG_MAX_X, 1, BLDG_MIN_Z, BLDG_MAX_X, 2, BLDG_MAX_Z, wallTile);
         fillClipped(world, chunkBox, centerX, baseY, centerZ, BLDG_MIN_X, 1, BLDG_MIN_Z, BLDG_MAX_X, 2, BLDG_MIN_Z, wallTile);
 
-        // Franja luminosa morada y blanca recorriendo el perímetro exterior (relY = 8 y relY = 15..16)
         fillClipped(world, chunkBox, centerX, baseY, centerZ, BLDG_MIN_X, 8, BLDG_MIN_Z, BLDG_MIN_X, 8, BLDG_MAX_Z, trimWhite);
         fillClipped(world, chunkBox, centerX, baseY, centerZ, BLDG_MAX_X, 8, BLDG_MIN_Z, BLDG_MAX_X, 8, BLDG_MAX_Z, trimWhite);
         fillClipped(world, chunkBox, centerX, baseY, centerZ, BLDG_MIN_X, 8, BLDG_MIN_Z, BLDG_MAX_X, 8, BLDG_MIN_Z, trimWhite);
@@ -521,7 +491,7 @@ public final class DrafteaCasinoPiece {
         fillClipped(world, chunkBox, centerX, baseY, centerZ, BLDG_MIN_X, WING_TOP_Y + 1, BLDG_MIN_Z, -17, WING_TOP_Y + 1, BLDG_MIN_Z, trimWhite);
         fillClipped(world, chunkBox, centerX, baseY, centerZ, 17, WING_TOP_Y + 1, BLDG_MIN_Z, BLDG_MAX_X, WING_TOP_Y + 1, BLDG_MIN_Z, trimWhite);
 
-        // Clerestorio / Muros elevados de la bóveda central (dx = -17 y +17, y = 17..20)
+        // Sección auxiliar
         fillClipped(world, chunkBox, centerX, baseY, centerZ, -17, WING_TOP_Y, BLDG_MIN_Z, -17, ATRIUM_TOP_Y, BLDG_MAX_Z, wallBlack);
         fillClipped(world, chunkBox, centerX, baseY, centerZ, 17, WING_TOP_Y, BLDG_MIN_Z, 17, ATRIUM_TOP_Y, BLDG_MAX_Z, wallBlack);
         fillClipped(world, chunkBox, centerX, baseY, centerZ, -17, ATRIUM_TOP_Y, BLDG_MIN_Z, 17, ATRIUM_TOP_Y, BLDG_MIN_Z, wallBlack);
@@ -531,10 +501,8 @@ public final class DrafteaCasinoPiece {
             fillClipped(world, chunkBox, centerX, baseY, centerZ, 17, 18, wz, 17, 19, wz + 2, purpleGlassPane);
         }
 
-        // Techo artesonado de la bóveda central (relY = 20) con vigas y cúpula de tragaluz neón (relY = 21)
         fillClipped(world, chunkBox, centerX, baseY, centerZ, -16, ATRIUM_TOP_Y, BLDG_MIN_Z, 16, ATRIUM_TOP_Y, BLDG_MAX_Z, Blocks.DEEPSLATE_TILES.getDefaultState());
 
-        // Cuadrícula iluminada en el techo del atrio (como los techos con focos empotrados de las fotos 2 y 3)
         for (int wx = -14; wx <= 14; wx += 4) {
             for (int wz = -26; wz <= 18; wz += 4) {
                 setRel(world, chunkBox, centerX, baseY, centerZ, wx, ATRIUM_TOP_Y, wz, frogWarm);
@@ -551,7 +519,6 @@ public final class DrafteaCasinoPiece {
         fillClipped(world, chunkBox, centerX, baseY, centerZ, -7, ATRIUM_TOP_Y, -14, -7, ATRIUM_TOP_Y, 12, casinoLight);
         fillClipped(world, chunkBox, centerX, baseY, centerZ, 7, ATRIUM_TOP_Y, -14, 7, ATRIUM_TOP_Y, 12, casinoLight);
 
-        // Iluminación interior en alas laterales bajo mezzanine (y = MEZZ_Y - 1 = 8) y piso 2 (y = 16)
         for (int wx = -33; wx <= 33; wx += 5) {
             for (int wz = -27; wz <= 19; wz += 5) {
                 boolean inAtriumOpening = (wx >= -15 && wx <= 15 && wz >= -15 && wz <= 14);
@@ -576,10 +543,6 @@ public final class DrafteaCasinoPiece {
         }
     }
 
-    // =========================================================================
-    // 4. FACHADA ART-DECO, MARQUESINA CURVA Y LETRERO "CASINO / DRAFTEA"
-    // =========================================================================
-
     private static void buildArtDecoFacadeAndMarquee(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -603,7 +566,7 @@ public final class DrafteaCasinoPiece {
         fillClipped(world, chunkBox, centerX, baseY, centerZ, BLDG_MIN_X, 1, BLDG_MAX_Z, BLDG_MAX_X, 16, BLDG_MAX_Z, blackConcrete);
         fillClipped(world, chunkBox, centerX, baseY, centerZ, BLDG_MIN_X, 1, BLDG_MAX_Z, BLDG_MAX_X, 2, BLDG_MAX_Z, blackTile);
 
-        // Alas laterales frontales: grandes ventanales inferiores y superiores enmarcados en neón (foto 1)
+        // Sección auxiliar
         for (int side : new int[]{-1, 1}) {
             int winMinX = side < 0 ? -31 : 21;
             int winMaxX = side < 0 ? -21 : 31;
@@ -639,7 +602,7 @@ public final class DrafteaCasinoPiece {
             fillClipped(world, chunkBox, centerX, baseY, centerZ, winMinX - 1, 14, BLDG_MAX_Z + 1, winMaxX + 1, 14, BLDG_MAX_Z + 1, casinoLight);
         }
 
-        // Torre escalonada central Art-Deco (dx = -16..+16, alzándose hasta relY = 32)
+        // Sección auxiliar
         int[][] tiers = {
                 {-16, 16, 18},
                 {-13, 13, 21},
@@ -671,7 +634,6 @@ public final class DrafteaCasinoPiece {
             setRel(world, chunkBox, centerX, baseY, centerZ, fx, fTop + 1, BLDG_MAX_Z + 1, whiteQuartz);
         }
 
-        // Rejillas neón verdes verticales icónicas en el centro superior (homenaje directo a la imagen 1)
         fillClipped(world, chunkBox, centerX, baseY, centerZ, -4, 17, BLDG_MAX_Z + 1, -3, 22, BLDG_MAX_Z + 1, emeraldNeon);
         fillClipped(world, chunkBox, centerX, baseY, centerZ, 3, 17, BLDG_MAX_Z + 1, 4, 22, BLDG_MAX_Z + 1, emeraldNeon);
         fillClipped(world, chunkBox, centerX, baseY, centerZ, -1, 18, BLDG_MAX_Z + 1, 1, 22, BLDG_MAX_Z + 1, drafteaLight);
@@ -688,15 +650,15 @@ public final class DrafteaCasinoPiece {
         setRel(world, chunkBox, centerX, baseY, centerZ, 0, 32, BLDG_MAX_Z + 1, whiteQuartz);
         setRel(world, chunkBox, centerX, baseY, centerZ, 0, 33, BLDG_MAX_Z + 1, drafteaLight);
 
-        // Panel oscuro del letrero principal encima de la marquesina y letras "CASINO" + corona "DRAFTEA"
+        // Renderizado e interfaz
         fillClipped(world, chunkBox, centerX, baseY, centerZ, -13, 9, BLDG_MAX_Z + 1, 13, 16, BLDG_MAX_Z + 1, blackConcrete);
         fillClipped(world, chunkBox, centerX, baseY, centerZ, -13, 9, BLDG_MAX_Z + 1, 13, 9, BLDG_MAX_Z + 1, drafteaLight);
         fillClipped(world, chunkBox, centerX, baseY, centerZ, -13, 16, BLDG_MAX_Z + 1, 13, 16, BLDG_MAX_Z + 1, drafteaLight);
         buildCasinoLettering(world, chunkBox, centerX, baseY, centerZ);
 
-        // Gran marquesina frontal saliente con proa curva y triple cinta luminosa (relY = 6..8)
+        // Sección auxiliar
         for (int dx = -36; dx <= 36; dx++) {
-            int maxMarqueeZ = BLDG_MAX_Z + 3; // Saliente normal en alas: dz = 26
+            int maxMarqueeZ = BLDG_MAX_Z + 3;
             if (Math.abs(dx) <= 15) {
                 double norm = dx / 15.0;
                 int curveExtra = (int) Math.round(3.4 * Math.sqrt(Math.max(0.0, 1.0 - norm * norm)));
@@ -710,7 +672,6 @@ public final class DrafteaCasinoPiece {
                         : (((Math.floorMod(dx, 2) ^ Math.floorMod(dz, 2)) == 0) ? warmLight : blackConcrete);
                 setRel(world, chunkBox, centerX, baseY, centerZ, dx, 6, dz, underBulb);
 
-                // Franja media morada Draftea (relY = 7) y franja superior animada (relY = 8)
                 setRel(world, chunkBox, centerX, baseY, centerZ, dx, 7, dz, outerEdge ? drafteaLight : blackTile);
                 setRel(world, chunkBox, centerX, baseY, centerZ, dx, 8, dz, outerEdge ? casinoLight : blackConcrete);
                 setRel(world, chunkBox, centerX, baseY, centerZ, dx, 9, dz,
@@ -721,12 +682,11 @@ public final class DrafteaCasinoPiece {
             }
         }
 
-        // Gran entrada acristalada y pórtico abierto triple bajo la marquesina (dx = -11..+11, dz = +23)
         fillClipped(world, chunkBox, centerX, baseY, centerZ, -10, 1, BLDG_MAX_Z, 10, 5, BLDG_MAX_Z, purpleConcrete);
         // Vitrinas laterales de acceso
         fillClipped(world, chunkBox, centerX, baseY, centerZ, -9, 2, BLDG_MAX_Z, -6, 4, BLDG_MAX_Z, tintedGlass);
         fillClipped(world, chunkBox, centerX, baseY, centerZ, 6, 2, BLDG_MAX_Z, 9, 4, BLDG_MAX_Z, tintedGlass);
-        // Tres arcos de entrada amplios sin obstáculos (centro de 5 bloques + dos accesos laterales de 2 bloques)
+        // Definición de bloques
         fillClipped(world, chunkBox, centerX, baseY, centerZ, -2, 1, BLDG_MAX_Z, 2, 4, BLDG_MAX_Z, Blocks.AIR.getDefaultState());
         fillClipped(world, chunkBox, centerX, baseY, centerZ, -4, 1, BLDG_MAX_Z, -4, 4, BLDG_MAX_Z, Blocks.AIR.getDefaultState());
         fillClipped(world, chunkBox, centerX, baseY, centerZ, 4, 1, BLDG_MAX_Z, 4, 4, BLDG_MAX_Z, Blocks.AIR.getDefaultState());
@@ -744,10 +704,7 @@ public final class DrafteaCasinoPiece {
                 DyeColor.WHITE, "§dDRAFTEA", "§fTONY DIAZ", "§aZona Segura", "§eBienvenidos");
     }
 
-    /**
-     * Dibuja en píxeles de luz las letras "CASINO" centradas en el letrero frontal (y = +10..+14, z = +25)
-     * más un cintillo neón superior "DRAFTEA TONY DIAZ".
-     */
+    /** Inicializa o genera los componentes del módulo. */
     private static void buildCasinoLettering(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -832,10 +789,6 @@ public final class DrafteaCasinoPiece {
         }
     }
 
-    // =========================================================================
-    // 5. ALFOMBRAS GEOMÉTRICAS Y SUELOS DECORADOS DEL SALÓN PRINCIPAL
-    // =========================================================================
-
     private static void buildFloorCarpets(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -897,7 +850,7 @@ public final class DrafteaCasinoPiece {
                         floor = magentaWool;
                     }
                 }
-                // Ala Oeste (zona de islas Draftea: alfombra morada, negra y roja con acentos)
+                // Sección auxiliar
                 else if (dx <= -18 && dz >= -14 && dz <= 11) {
                     int pat = Math.floorMod(dx * 3 + dz * 2, 5);
                     if (pat == 0) floor = purpleWool;
@@ -905,7 +858,6 @@ public final class DrafteaCasinoPiece {
                     else if (pat == 2) floor = whiteWool;
                     else floor = blackWool;
                 }
-                // Ala Este (zona de mesas de juego: alfombra verde esmeralda, morada y negra)
                 else if (dx >= 18 && dz >= -14 && dz <= 11) {
                     int pat = Math.floorMod(dx * 2 - dz * 3, 5);
                     if (pat == 0) floor = greenWool;
@@ -924,10 +876,6 @@ public final class DrafteaCasinoPiece {
         }
     }
 
-    // =========================================================================
-    // 6. PLANTA BAJA: RECEPCIÓN, CARRUSELES, TRAGAMONEDAS, MESAS, BAR Y ESCALERAS
-    // =========================================================================
-
     private static void buildGroundFloorZones(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -939,26 +887,20 @@ public final class DrafteaCasinoPiece {
         // 6A. Monumento central de bienvenida en el vestíbulo (dx = 0, dz = 17)
         buildLobbySculpture(world, chunkBox, centerX, baseY, centerZ);
 
-        // 6B. Taquilla "CAJA / FICHAS" a la izquierda del vestíbulo (dx = -28..-19, dz = 16..20)
+        // Sección auxiliar
         buildCashierBooth(world, chunkBox, centerX, baseY, centerZ);
 
-        // 6C. Sala de espera / Vitrinas de premios a la derecha del vestíbulo (dx = 19..32, dz = 16..21)
         buildLobbyLoungeAndShowcases(world, chunkBox, centerX, baseY, centerZ);
 
-        // 6D. Los 2 GRANDES CARRUSELES CENTRALES DE DRAFTEA (inspirados en las fotos 2 y 3)
         buildCentralSlotCarousel(world, chunkBox, centerX, baseY, centerZ, -9, 1, random);
         buildCentralSlotCarousel(world, chunkBox, centerX, baseY, centerZ, 9, 1, random);
 
-        // 6E. Ala Oeste: 3 bancos dobles de máquinas Draftea con divisiones neón y sillas (24 máquinas)
         buildWestSlotArcade(world, chunkBox, centerX, baseY, centerZ, random);
 
-        // 6F. Ala Este: mesas de Blackjack/Ruleta/Póker + fila de máquinas contra la pared Este
         buildEastGamingWing(world, chunkBox, centerX, baseY, centerZ, random);
 
-        // 6G. Gran Bar de Lujo al Norte y dos escalinatas reales hacia el piso 2 VIP
         buildNorthLuxuryBarAndStairs(world, chunkBox, centerX, baseY, centerZ);
 
-        // 6H. Dos mesas de Ruleta de Todo o Nada (centro bajo el candelabro y ala Este)
         setRel(world, chunkBox, centerX, baseY, centerZ, 0, 1, 1,
                 ModBlocks.RULETA_TODO_O_NADA.getDefaultState().with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, Direction.SOUTH));
         setRel(world, chunkBox, centerX, baseY, centerZ, 29, 1, 1,
@@ -1024,7 +966,7 @@ public final class DrafteaCasinoPiece {
             int baseY,
             int centerZ
     ) {
-        // Vitrina de trofeos detrás de vidrio morado contra la pared derecha del vestíbulo
+        // Sección auxiliar
         BlockState pedestal = Blocks.QUARTZ_PILLAR.getDefaultState();
         BlockState glass = Blocks.PURPLE_STAINED_GLASS.getDefaultState();
         for (int i = 0; i < 3; i++) {
@@ -1051,10 +993,7 @@ public final class DrafteaCasinoPiece {
         setRel(world, chunkBox, centerX, baseY, centerZ, 29, 2, 16, Blocks.LANTERN.getDefaultState());
     }
 
-    /**
-     * Construye uno de los dos monumentales carruseles de máquinas Draftea en el centro del salón,
-     * inspirado en las torres centrales iluminadas de las imágenes de referencia.
-     */
+    /** Inicializa o genera los componentes del módulo. */
     private static void buildCentralSlotCarousel(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -1072,7 +1011,7 @@ public final class DrafteaCasinoPiece {
         BlockState gold = Blocks.GOLD_BLOCK.getDefaultState();
         BlockState purpleGlass = Blocks.PURPLE_STAINED_GLASS.getDefaultState();
 
-        // Columna monumental de 3x3 subiendo desde el suelo hasta el techo (relY = 1..18)
+        // Sección auxiliar
         fillClipped(world, chunkBox, centerX, baseY, centerZ, cDx - 1, 1, cDz - 1, cDx + 1, 18, cDz + 1, darkCore);
         for (int y = 1; y <= 17; y++) {
             BlockState rib = (y % 4 == 0) ? casinoLight : ((y % 2 == 0) ? drafteaLight : quartz);
@@ -1091,7 +1030,6 @@ public final class DrafteaCasinoPiece {
             }
         }
 
-        // Corona superior gigante del carrusel ("Wheel / Lightning Storm", relY = 6..11)
         for (int ox = -2; ox <= 2; ox++) {
             for (int oz = -2; oz <= 2; oz++) {
                 boolean rim = Math.abs(ox) == 2 || Math.abs(oz) == 2;
@@ -1114,7 +1052,7 @@ public final class DrafteaCasinoPiece {
             setRel(world, chunkBox, centerX, baseY, centerZ, cDx + 3, 8, cDz + offset, casinoLight);
         }
 
-        // 8 Máquinas Draftea operativas rodeando el carrusel con su silla en frente
+        // Sección auxiliar
         placeDrafteaWithStool(world, chunkBox, centerX, baseY, centerZ, cDx - 1, 1, cDz - 2, Direction.NORTH, random);
         placeDrafteaWithStool(world, chunkBox, centerX, baseY, centerZ, cDx + 1, 1, cDz - 2, Direction.NORTH, random);
         placeDrafteaWithStool(world, chunkBox, centerX, baseY, centerZ, cDx - 1, 1, cDz + 2, Direction.SOUTH, random);
@@ -1133,7 +1071,6 @@ public final class DrafteaCasinoPiece {
             int centerZ,
             Random random
     ) {
-        // 3 bancos dobles espalda con espalda en z = 8, z = 1 y z = -6 (4 máquinas Norte + 4 Sur por banco)
         int[] bankCentersZ = {8, 1, -6};
         int[] machineXs = {-30, -28, -24, -22};
 
@@ -1147,7 +1084,6 @@ public final class DrafteaCasinoPiece {
             setRel(world, chunkBox, centerX, baseY, centerZ, -20, 2, bankZ, ModBlocks.DRAFTEA_LIGHT.getDefaultState());
             setRel(world, chunkBox, centerX, baseY, centerZ, -20, 3, bankZ, ModBlocks.CASINO_LIGHT.getDefaultState());
 
-            // Pilar medio del banco (dx = -26) y coronamiento neón sobre las 8 máquinas
             fillClipped(world, chunkBox, centerX, baseY, centerZ, -31, 3, bankZ, -21, 3, bankZ, Blocks.BLACK_CONCRETE.getDefaultState());
             fillClipped(world, chunkBox, centerX, baseY, centerZ, -31, 4, bankZ, -21, 4, bankZ, ModBlocks.CASINO_LIGHT.getDefaultState());
             setRel(world, chunkBox, centerX, baseY, centerZ, -26, 1, bankZ, Blocks.QUARTZ_PILLAR.getDefaultState());
@@ -1162,7 +1098,7 @@ public final class DrafteaCasinoPiece {
             }
         }
 
-        // Decoración junto a la pared Oeste (plantas y vitrinas luminosas entre ventanas)
+        // Definición de bloques
         for (int wz : new int[]{-11, -3, 5, 11}) {
             setRel(world, chunkBox, centerX, baseY, centerZ, -35, 1, wz, Blocks.POLISHED_BLACKSTONE.getDefaultState());
             setRel(world, chunkBox, centerX, baseY, centerZ, -35, 2, wz, Blocks.POTTED_AZALEA_BUSH.getDefaultState());
@@ -1191,7 +1127,7 @@ public final class DrafteaCasinoPiece {
         setRel(world, chunkBox, centerX, baseY, centerZ, 21, 1, -12, Blocks.SMOOTH_QUARTZ.getDefaultState());
         setRel(world, chunkBox, centerX, baseY, centerZ, 21, 2, -12, Blocks.LANTERN.getDefaultState());
 
-        // Fila de 6 máquinas Draftea alineadas contra la pared Este mirando al Oeste (+34)
+        // Sección auxiliar
         int[] wallSlotsZ = {9, 7, 3, 1, -3, -5};
         for (int wz : wallSlotsZ) {
             placeDrafteaWithStool(world, chunkBox, centerX, baseY, centerZ, 34, 1, wz, Direction.WEST, random);
@@ -1227,7 +1163,7 @@ public final class DrafteaCasinoPiece {
         setRel(world, chunkBox, centerX, baseY, centerZ, tDx, 2, tDz,
                 Blocks.PURPLE_CANDLE.getDefaultState().with(CandleBlock.CANDLES, 3).with(CandleBlock.LIT, true));
 
-        // Lámpara colgante desde el techo sobre la mesa (bajo el Mezzanine en y = 8)
+        // Sección auxiliar
         setRel(world, chunkBox, centerX, baseY, centerZ, tDx, 7, tDz, Blocks.CHAIN.getDefaultState());
         setRel(world, chunkBox, centerX, baseY, centerZ, tDx, 6, tDz, ModBlocks.CASINO_LIGHT.getDefaultState());
 
@@ -1274,7 +1210,7 @@ public final class DrafteaCasinoPiece {
         // Franja luminosa de fondo bajo la barra
         fillClipped(world, chunkBox, centerX, baseY, centerZ, -10, 1, -23, 10, 1, -23, drafteaLight);
 
-        // 7 Sillas negras de casino frente al bar (dz = -20) mirando hacia el Norte
+        // Sección auxiliar
         BlockState barChair = ModBlocks.CASINO_CHAIR.getDefaultState().with(CasinoChairBlock.FACING, Direction.NORTH);
         for (int dx = -9; dx <= 9; dx += 3) {
             setRel(world, chunkBox, centerX, baseY, centerZ, dx, 1, -20, barChair);
@@ -1297,14 +1233,12 @@ public final class DrafteaCasinoPiece {
         placeWallSign(world, chunkBox, centerX, baseY, centerZ, 0, 4, -29, Direction.SOUTH,
                 DyeColor.WHITE, "§dLOUNGE BAR", "§fDraftea Tony Diaz", "§eBebidas y Botana", "§aZona Segura");
 
-        // Escalinatas gemelas majestuosas hacia el piso 2 VIP (Oeste dx=-24..-20, Este dx=+20..+24)
         for (int side : new int[]{-1, 1}) {
             int sMinX = side < 0 ? -24 : 20;
             int sMaxX = side < 0 ? -20 : 24;
             int outerWallX = sMinX - 1;
             int innerWallX = sMaxX + 1;
 
-            // Sube 9 peldaños desde dz = -15 (relY = 1) hasta dz = -23 (relY = 9 = Mezzanine)
             for (int step = 0; step < 9; step++) {
                 int stepY = 1 + step;
                 int stepZ = -15 - step;
@@ -1328,10 +1262,6 @@ public final class DrafteaCasinoPiece {
         }
     }
 
-    // =========================================================================
-    // 7. SEGUNDO PISO MEZZANINE VIP, ESCENARIO DJ Y CANDELABROS
-    // =========================================================================
-
     private static void buildMezzanineAndVIP(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -1348,7 +1278,7 @@ public final class DrafteaCasinoPiece {
         BlockState drafteaLight = ModBlocks.DRAFTEA_LIGHT.getDefaultState();
         BlockState casinoLight = ModBlocks.CASINO_LIGHT.getDefaultState();
 
-        // Colocar el piso del Mezzanine en relY = MEZZ_Y (9), dejando hueco central del atrio y huecos de escaleras
+        // Sección auxiliar
         int x0 = Math.max(centerX + BLDG_MIN_X + 1, chunkBox.getMinX());
         int x1 = Math.min(centerX + BLDG_MAX_X - 1, chunkBox.getMaxX());
         int z0 = Math.max(centerZ + BLDG_MIN_Z + 1, chunkBox.getMinZ());
@@ -1360,7 +1290,6 @@ public final class DrafteaCasinoPiece {
             for (int wz = z0; wz <= z1; wz++) {
                 int dz = wz - centerZ;
 
-                // Atrio central abierto para ver hacia abajo los carruseles y desde abajo el techo/candelabros
                 boolean isAtriumVoid = (dx >= -15 && dx <= 15 && dz >= -15 && dz <= 14);
                 // Hueco libre sobre las dos escalinatas (dz = -22..-14, |dx| = 20..24)
                 boolean isWestStairWell = (dx >= -25 && dx <= -19 && dz >= -22 && dz <= -14);
@@ -1380,7 +1309,6 @@ public final class DrafteaCasinoPiece {
             }
         }
 
-        // Barandales de cristal morado y cuarzo bordeando todo el atrio abierto (relY = 10)
         for (int dx = -16; dx <= 16; dx++) {
             setRel(world, chunkBox, centerX, baseY, centerZ, dx, MEZZ_Y + 1, -16,
                     (Math.abs(dx) % 4 == 0) ? drafteaLight : railingGlass);
@@ -1400,7 +1328,7 @@ public final class DrafteaCasinoPiece {
             setRel(world, chunkBox, centerX, baseY, centerZ, 16, MEZZ_Y + 2, dz, railingTop);
         }
 
-        // Barandal de seguridad alrededor de los dos huecos de escalera (en el piso 2)
+        // Sección auxiliar
         for (int side : new int[]{-1, 1}) {
             int sMinX = side < 0 ? -25 : 19;
             int sMaxX = side < 0 ? -19 : 25;
@@ -1413,10 +1341,8 @@ public final class DrafteaCasinoPiece {
             }
         }
 
-        // 7A. Escenario / Cabina DJ VIP en la galería Norte (dx = -10..+10, dz = -29..-21, relY = 10..15)
         fillClipped(world, chunkBox, centerX, baseY, centerZ, -10, MEZZ_Y + 1, -29, 10, MEZZ_Y + 1, -22, Blocks.POLISHED_BLACKSTONE.getDefaultState());
         fillClipped(world, chunkBox, centerX, baseY, centerZ, -9, MEZZ_Y + 1, -28, 9, MEZZ_Y + 1, -23, Blocks.PURPLE_WOOL.getDefaultState());
-        // Consola/mesa de DJ (dz = -24, altura +2) y los 3 nuevos controladores DJ encima (altura +3)
         fillClipped(world, chunkBox, centerX, baseY, centerZ, -2, MEZZ_Y + 2, -24, 2, MEZZ_Y + 2, -24, Blocks.POLISHED_BLACKSTONE.getDefaultState());
         setRel(world, chunkBox, centerX, baseY, centerZ, -2, MEZZ_Y + 2, -24, drafteaLight);
         setRel(world, chunkBox, centerX, baseY, centerZ, 2, MEZZ_Y + 2, -24, drafteaLight);
@@ -1434,7 +1360,7 @@ public final class DrafteaCasinoPiece {
         setRel(world, chunkBox, centerX, baseY, centerZ, 2, MEZZ_Y + 3, -24, Blocks.JUKEBOX.getDefaultState());
         setRel(world, chunkBox, centerX, baseY, centerZ, 0, MEZZ_Y + 2, -26,
                 ModBlocks.CASINO_CHAIR.getDefaultState().with(CasinoChairBlock.FACING, Direction.SOUTH));
-        // Columnas ecualizadoras de sonido e iluminación a ambos lados de la cabina DJ
+        // Gestión de audio
         for (int eqX : new int[]{-8, -6, 6, 8}) {
             fillClipped(world, chunkBox, centerX, baseY, centerZ, eqX, MEZZ_Y + 2, -29, eqX, MEZZ_Y + 6, -29, Blocks.BLACK_CONCRETE.getDefaultState());
             setRel(world, chunkBox, centerX, baseY, centerZ, eqX, MEZZ_Y + 3, -29, casinoLight);
@@ -1461,7 +1387,7 @@ public final class DrafteaCasinoPiece {
             placeDrafteaWithStool(world, chunkBox, centerX, baseY, centerZ, 34, vipFloorY, wz, Direction.WEST, random);
         }
 
-        // 7D. Puente mirador Sur con mesitas lounge mirando hacia los ventanales de la fachada (dz = 18..21)
+        // Sección auxiliar
         for (int lx : new int[]{-10, 0, 10}) {
             setRel(world, chunkBox, centerX, baseY, centerZ, lx, vipFloorY, 19, Blocks.DARK_OAK_FENCE.getDefaultState());
             setRel(world, chunkBox, centerX, baseY, centerZ, lx, vipFloorY + 1, 19, Blocks.SMOOTH_QUARTZ_SLAB.getDefaultState());
@@ -1472,7 +1398,6 @@ public final class DrafteaCasinoPiece {
                     Blocks.CRIMSON_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.EAST));
         }
 
-        // 7E. Gran Candelabro geométrico neón suspendido sobre el centro del atrio (dx = 0, dz = 1, relY = 14..19)
         buildAtriumChandelier(world, chunkBox, centerX, baseY, centerZ, 0, 1);
     }
 
@@ -1501,7 +1426,7 @@ public final class DrafteaCasinoPiece {
         setRel(world, chunkBox, centerX, baseY, centerZ, cDx, 19, cDz, chain);
         setRel(world, chunkBox, centerX, baseY, centerZ, cDx, 18, cDz, chain);
 
-        // Anillo principal luminoso (5x5 en relY = 17, 3x3 en relY = 15..16, punta en relY = 14)
+        // Sección auxiliar
         for (int ox = -2; ox <= 2; ox++) {
             for (int oz = -2; oz <= 2; oz++) {
                 if (Math.abs(ox) == 2 || Math.abs(oz) == 2) {
@@ -1520,14 +1445,9 @@ public final class DrafteaCasinoPiece {
         setRel(world, chunkBox, centerX, baseY, centerZ, cDx, 14, cDz, Blocks.AMETHYST_CLUSTER.getDefaultState());
     }
 
-    // =========================================================================
     // HELPERS
-    // =========================================================================
 
-    /**
-     * Coloca una máquina tragamonedas Draftea completa (mitad inferior + superior + símbolos iniciales
-     * en los 3 rodillos) junto con un taburete frente a ella mirando hacia la máquina.
-     */
+    /** Inicializa o genera los componentes del módulo. */
     private static void placeDrafteaWithStool(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -1561,7 +1481,7 @@ public final class DrafteaCasinoPiece {
             screen.markDirty();
         }
 
-        // Silla negra de casino directamente frente a la máquina mirando hacia ella
+        // Sección auxiliar
         int stoolDx = dx + facing.getOffsetX();
         int stoolDz = dz + facing.getOffsetZ();
         BlockState chair = ModBlocks.CASINO_CHAIR.getDefaultState()

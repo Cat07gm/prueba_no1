@@ -8,10 +8,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pruebano1.modid.client.CisternaClientState;
 
-/**
- * Anula el efecto visual de Visión Nocturna (sin importar su origen: armadura, poción o faro)
- * mientras el jugador está bajo el apagón de la Fase 2 de Debani en La Cisterna.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(GameRenderer.class)
 public abstract class CisternaNightVisionMixin {
 

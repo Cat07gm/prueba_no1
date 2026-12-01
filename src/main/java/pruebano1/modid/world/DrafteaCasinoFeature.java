@@ -11,9 +11,7 @@ import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
-/**
- * Feature de generación única del casino "Draftea Tony Diaz" cerca del spawn del Overworld.
- */
+/** Generación y estructura del mundo. */
 public class DrafteaCasinoFeature extends Feature<DefaultFeatureConfig> {
 
     public DrafteaCasinoFeature(Codec<DefaultFeatureConfig> configCodec) {

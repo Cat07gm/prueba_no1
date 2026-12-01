@@ -6,11 +6,7 @@ import net.minecraft.util.math.MathHelper;
 
 import java.util.Random;
 
-/**
- * Dibuja artefactos digitales y franjas de aberración cromática cian/morada/negra de Anti-Lon Terry
- * exclusivamente alrededor de las orillas de la pantalla cuando la onda glitch alcanza al jugador,
- * manteniendo despejado el centro y la zona superior donde aparece el anuncio del evento único.
- */
+/** Interfaz gráfica y superposición en cliente. */
 public final class AntiGlitchHudOverlay {
 
     private static final int[] PALETTE = {
@@ -101,7 +97,7 @@ public final class AntiGlitchHudOverlay {
             return;
         }
 
-        // Zona de exclusión estricta para no obstruir jamás el centro ni el banner de hito superior
+        // Sección auxiliar
         int safeLeft = Math.round(w * 0.14F);
         int safeRight = Math.round(w * 0.86F);
         int bannerSafeBottom = Math.round(h * 0.39F);
@@ -112,7 +108,7 @@ public final class AntiGlitchHudOverlay {
         Random rng = FRAME_RNG;
         rng.setSeed((long) activeSeed * 6364136223846793005L + frameStep * 1442695040888963407L);
 
-        // 1. Halo neón sutil exclusivamente en las orillas laterales e inferior
+        // Halo neón sutil exclusivamente en las orillas laterales e inferior
         int borderGlowA = MathHelper.clamp(Math.round(strength * 58.0F), 0, 120);
         if (borderGlowA > 4) {
             int cyanGlow = (borderGlowA << 24) | 0x00F5FF;
@@ -122,7 +118,7 @@ public final class AntiGlitchHudOverlay {
             context.fill(0, h - 5, w, h, purpleGlow);
         }
 
-        // 2. Bloques y franjas de desfase horizontal (scanlines) en orillas izquierda y derecha
+        // Definición de bloques
         int sideBars = 6 + Math.round(strength * 9.0F);
         for (int i = 0; i < sideBars; i++) {
             boolean leftSide = (i % 2 == 0);
@@ -158,7 +154,7 @@ public final class AntiGlitchHudOverlay {
             }
         }
 
-        // 3. Artefactos de borde inferior (sin tocar el centro superior ni el área de mira)
+        // Sección auxiliar
         int bottomBars = 3 + Math.round(strength * 5.0F);
         for (int i = 0; i < bottomBars; i++) {
             int bw = 12 + rng.nextInt(36);
@@ -178,7 +174,6 @@ public final class AntiGlitchHudOverlay {
             context.fill(bx, by, Math.min(w, bx + bw), Math.min(h, by + bh), withAlpha(col, a));
         }
 
-        // 4. Micro-agujas horizontales finas entrando por los márgenes en las esquinas superiores
         int topCornerStrips = Math.round(strength * 4.0F);
         for (int i = 0; i < topCornerStrips; i++) {
             boolean left = rng.nextBoolean();

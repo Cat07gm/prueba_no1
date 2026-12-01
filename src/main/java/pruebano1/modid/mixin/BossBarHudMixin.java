@@ -16,9 +16,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.client.AntiLonTerryBossBarRenderer;
 
-/**
- * Reemplaza la barra de jefe vanilla de Anti Lon Terry por su HUD cibernético glitcheado animado.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(BossBarHud.class)
 public abstract class BossBarHudMixin {
 

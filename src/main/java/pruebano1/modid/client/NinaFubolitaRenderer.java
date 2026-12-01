@@ -7,9 +7,7 @@ import pruebano1.modid.entity.NinaFubolitaEntity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/**
- * Renderizador 3D de GeckoLib para "La Niña Fubolita", mini-jefe de la cancha de La Cisterna.
- */
+/** Componente de renderizado en cliente. */
 public class NinaFubolitaRenderer extends GeoEntityRenderer<NinaFubolitaEntity> {
 
     public NinaFubolitaRenderer(EntityRendererFactory.Context renderManager) {

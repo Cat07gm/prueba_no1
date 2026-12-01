@@ -38,12 +38,7 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/**
- * Enemigo colosal ultrapesado de "La Cisterna": Betito.
- * - Mucho más hinchado y lentísimo al caminar; no puede nadar y permanece hundido en el fondo.
- * - Escupe vómito tóxico a larga distancia.
- * - Al entrar en contacto con jugadores detona una onda expansiva en área que poppea Tótems sin destruir armadura.
- */
+/** Entidad personalizada del mod. */
 public class BetitoEntity extends HostileEntity implements GeoEntity {
 
     private static final Identifier DEPTH_HEALTH_MOD = Identifier.of(Prueba_no1.MOD_ID, "betito_depth_hp");
@@ -175,7 +170,7 @@ public class BetitoEntity extends HostileEntity implements GeoEntity {
             }
         }
 
-        // Mantenerlo siempre hundido cuando toca el agua (jamás flota ni nada hacia arriba)
+        // Sección auxiliar
         if (this.isTouchingWater()) {
             Vec3d v = this.getVelocity();
             double downY = this.isOnGround() ? -0.05D : Math.min(v.y - 0.05D, -0.14D);
@@ -200,7 +195,7 @@ public class BetitoEntity extends HostileEntity implements GeoEntity {
         this.getLookControl().lookAt(target, 25.0F, 25.0F);
         double distSq = this.squaredDistanceTo(target);
 
-        // 1. Onda expansiva de contacto: poppea tótems en área (4.5 bloques) sin destruir armadura
+        // Definición de bloques
         if (this.contactBurstCooldown <= 0) {
             Box touchBox = this.getBoundingBox().expand(0.95D);
             boolean hasContact = false;
@@ -216,7 +211,7 @@ public class BetitoEntity extends HostileEntity implements GeoEntity {
             }
         }
 
-        // 2. Vómito tóxico de largo alcance
+        // Vómito tóxico de largo alcance
         if (this.vomitCooldown <= 0 && distSq >= 4.0D * 4.0D && distSq <= 24.0D * 24.0D && this.canSee(target)) {
             spitToxicVomit(world, target);
             this.vomitCooldown = 90;

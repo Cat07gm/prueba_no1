@@ -16,10 +16,7 @@ import pruebano1.modid.client.CisternaCinematicController;
 import pruebano1.modid.client.CisternaClientState;
 import pruebano1.modid.network.CisternaBoundsPayload;
 
-/**
- * Aplica niebla densa permanente en todo el bosque de "La Cisterna" sin importar
- * si es de día o de noche, y oscurecimiento abisal en el fondo durante la Fase 2.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(BackgroundRenderer.class)
 public abstract class CisternaFogMixin {
 

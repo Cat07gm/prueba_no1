@@ -9,9 +9,7 @@ import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
 import pruebano1.modid.Prueba_no1;
 
-/**
- * Registra los tipos de ScreenHandler personalizados del mod.
- */
+/** Módulo principal e implementación del sistema. */
 public final class ModScreenHandlers {
 
     public static final ExtendedScreenHandlerType<TerryBackpackScreenHandler, BackpackOpenData> TERRY_BACKPACK =

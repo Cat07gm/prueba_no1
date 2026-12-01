@@ -13,11 +13,7 @@ import pruebano1.modid.ModItem;
 
 import java.util.List;
 
-/**
- * Pieza de armadura de Escarlata Jotwils (temática de Calor).
- * Al llevar las 4 piezas equipadas otorga inmunidad total al congelamiento y al frío
- * de José Torres / Jhoseph towers.
- */
+/** Objeto personalizado del mod. */
 public class JotwilsScarletArmorItem extends ArmorItem {
 
     public JotwilsScarletArmorItem(ArmorMaterial material, EquipmentType type, Settings settings) {

@@ -11,12 +11,7 @@ import pruebano1.modid.Prueba_no1;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Estado persistente por mundo para la dungeon única "La Cisterna" (Etapa V):
- * - Guarda su ancla única (startChunkX, baseY, startChunkZ).
- * - Persiste si la tapa azul central ya fue revelada al derrotar a La Niña Fubolita,
- *   si la tapa ya fue abierta por los jugadores y si la iluminación del fondo fue oscurecida en Fase 2.
- */
+/** Gestión de estado y lógica del sistema. */
 public class CisternaWorldState extends PersistentState {
 
     public static final int CURRENT_LAYOUT_VERSION = 6;

@@ -7,9 +7,7 @@ import pruebano1.modid.ModItem;
 
 import java.util.function.Supplier;
 
-/**
- * Navigation categories shown in the left sidebar of the encyclopedia.
- */
+/** Módulo principal e implementación del sistema. */
 public enum EncyclopediaCategory {
     ALL("TODOS", "Todos los Elementos", () -> new ItemStack(Items.KNOWLEDGE_BOOK), false),
     RESOURCES("RECURSOS", "Recursos y Minerales", () -> new ItemStack(ModItem.SCARLET_INGOT), false),
@@ -21,7 +19,8 @@ public enum EncyclopediaCategory {
     ENTITIES("ENTIDADES", "Entidades del Mod", () -> new ItemStack(Items.CREEPER_HEAD), false),
     FOOD("COMIDA", "Comida y Consumibles", () -> new ItemStack(ModItem.BANANA), false),
     MISC("MISC", "Misceláneos y Dungeon", () -> new ItemStack(ModItem.TONY_COIN), false),
-    STRUCTURES("ESTRUCTURAS", "Apartado de Estructuras", () -> new ItemStack(Items.FILLED_MAP), true);
+    STRUCTURES("ESTRUCTURAS", "Apartado de Estructuras", () -> new ItemStack(Items.FILLED_MAP), true),
+    EXPLORATION("EXPLORACIÓN", "Exploración y Mundo", () -> new ItemStack(ModItem.LUPA), true);
 
     private final String shortLabel;
     private final String headerTitle;

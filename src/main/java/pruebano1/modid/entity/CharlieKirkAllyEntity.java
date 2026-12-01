@@ -58,11 +58,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Charlie Kirk Aliado: tras ser vencido en La Casa Blanca y ver la alianza con los israelitas
- * contra los mazis, pelea del lado de Los MoMos con menú de órdenes estilo Valii Uwu y reaparece
- * en la Torre del Lobby si cae en combate.
- */
+/** Entidad personalizada del mod. */
 public class CharlieKirkAllyEntity extends PathAwareEntity implements GeoEntity {
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
@@ -429,6 +425,7 @@ public class CharlieKirkAllyEntity extends PathAwareEntity implements GeoEntity 
             }
             boolean followingViewer = this.getMode() == ValiiUwuEntity.MODE_FOLLOW
                     && serverPlayer.getUuid().equals(this.getFollowedUuid());
+            int allyLevel = pruebano1.modid.world.AllyProgressionManager.getAllyLevel(serverPlayer.getServer(), "charlie_kirk_ally");
             ServerPlayNetworking.send(serverPlayer, new CompanionMenuPayload(
                     this.getId(),
                     "charlie_kirk_ally",
@@ -438,7 +435,8 @@ public class CharlieKirkAllyEntity extends PathAwareEntity implements GeoEntity 
                     this.getFollowedName(),
                     this.getHealth(),
                     this.getMaxHealth(),
-                    0x4DA6FF
+                    0x4DA6FF,
+                    allyLevel
             ));
         }
         return ActionResult.SUCCESS;

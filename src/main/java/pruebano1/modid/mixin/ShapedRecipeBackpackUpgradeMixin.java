@@ -13,10 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pruebano1.modid.item.TerryBackpackItem;
 
-/**
- * Conserva el contenido almacenado (CONTAINER) y el nombre personalizado cuando
- * una Mochila Terry se mejora a una variante superior en la mesa de crafteo.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(ShapedRecipe.class)
 public abstract class ShapedRecipeBackpackUpgradeMixin {
 

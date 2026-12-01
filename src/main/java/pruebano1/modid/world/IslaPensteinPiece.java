@@ -31,15 +31,11 @@ import pruebano1.modid.block.JefriMailboxBlock;
 import pruebano1.modid.entity.ModEntities;
 import pruebano1.modid.entity.PiDidiEntity;
 
-/**
- * Generador colosal (520x520 bloques) de "La Isla de Albert Penstein" (Isla Penstein),
- * con topografía 100% continua y suave (sin cortes verticales de tierra ni bloques flotantes),
- * foso oceánico perimetral para no chocar jamás con islas normales, cimientos sólidos bajo cada estructura y detalles completos.
- */
+/** Generación y estructura del mundo. */
 public class IslaPensteinPiece extends StructurePiece {
 
     public static final int SCALE = 5;
-    public static final int ISLAND_RADIUS = 52 * SCALE; // 260 bloques de radio = 520x520 bloques
+    public static final int ISLAND_RADIUS = 52 * SCALE;
     public static final int SEA_LEVEL = 62;
     public static final int PLATEAU_Y = 74;
 
@@ -92,7 +88,7 @@ public class IslaPensteinPiece extends StructurePiece {
             ChunkPos chunkPos,
             BlockPos pivot
     ) {
-        // Generado íntegramente por generateChunkForIsland desde IslaPensteinFeature
+        // Sección auxiliar
     }
 
     public static void generateChunkForIsland(
@@ -102,37 +98,31 @@ public class IslaPensteinPiece extends StructurePiece {
             int centerZ,
             Random random
     ) {
-        // 1. Terreno suave y continuo + foso oceánico exterior para borrar cualquier colisión con islas vanilla
+        // Reglas de protección
         generateIslandTerrain(world, chunkBox, centerX, centerZ, random);
 
-        // 2. Explanada principal con cimientos sólidos, alberca olímpica, camastros, fuente central y jardines
         generateCourtyardAndPool(world, chunkBox, centerX, centerZ);
 
-        // 3. Muelle gigante techado, yate de lujo y gran escalinata amurallada (sin tierra expuesta ni techos flotantes)
         generateBoatDock(world, chunkBox, centerX, centerZ);
 
-        // 4. Las 4 villas blancas de invitados con techos azules, ventanas, camas y decoración interior
+        // Definición de bloques
         generateGuestCabin(world, chunkBox, centerX, centerZ, -116, PLATEAU_Y, -100, 26, 26, Direction.SOUTH);
         generateGuestCabin(world, chunkBox, centerX, centerZ, -74, PLATEAU_Y, -104, 26, 26, Direction.SOUTH);
         generateGuestCabin(world, chunkBox, centerX, centerZ, -32, PLATEAU_Y, -104, 26, 26, Direction.SOUTH);
         generateGuestCabin(world, chunkBox, centerX, centerZ, 60, PLATEAU_Y, -24, 28, 36, Direction.WEST);
 
-        // 5. Gran Residencia Principal sobre podio escalonado + Buzón de Jefri Penstein
         generateMainResidence(world, chunkBox, centerX, centerZ, random);
 
-        // 6. Terraza Sur con cimientos sólidos hasta el suelo, escalinata central y los 2 helipuertos con "H"
         generateLowerHelipadTerrace(world, chunkBox, centerX, centerZ);
 
-        // 7. Carretera costera y muralla del acantilado Oeste adaptada suavemente al terreno
         generateWestPerimeterRoad(world, chunkBox, centerX, centerZ);
 
-        // 8. Más de 160 palmeras tropicales gigantes (plantadas únicamente en pasto o arena natural)
         generatePalmTrees(world, chunkBox, centerX, centerZ);
 
-        // 9. Aplicar cualquier construcción o cambio personalizado que hayas guardado con "/islapenstein guardar"
+        // Sección auxiliar
         IslaPensteinCustomEdits.applyCustomChunkIfPresent(world, chunkBox, centerX, centerZ);
 
-        // 10. Spawnear a Pi Didi y patrullas iniciales de los 4 niños
+        // Spawnear a Pi Didi y patrullas iniciales de los 4 niños
         spawnIslandInhabitants(world, chunkBox, centerX, centerZ, random);
     }
 
@@ -140,9 +130,7 @@ public class IslaPensteinPiece extends StructurePiece {
         return value * value;
     }
 
-    /**
-     * Calcula el factor de forma (0.0 en la orilla del mar -> 1.0+ en el centro) de la isla.
-     */
+    /** Evalúa o resuelve información del estado actual. */
     public static double getIslandShapeFactor(int dx, int dz) {
         double sx = dx / (double) SCALE;
         double sz = dz / (double) SCALE;
@@ -171,24 +159,19 @@ public class IslaPensteinPiece extends StructurePiece {
         return shape + coastWave;
     }
 
-    /**
-     * Altura superficial 100% continua a partir del factor de forma ya calculado.
-     */
+    /** Evalúa o resuelve información del estado actual. */
     public static int getIslandSurfaceYFromShape(double shape) {
         if (shape <= 0.0) {
             return SEA_LEVEL - 4;
         }
 
-        // Interpolación suave (smoothstep) entre shape=0.0 (Y=62) y shape=0.38 (Y=74)
+        // Sección auxiliar
         double t = Math.min(1.0, shape / 0.38);
         double smooth = t * t * (3.0 - 2.0 * t);
         return SEA_LEVEL + (int) Math.round(smooth * (PLATEAU_Y - SEA_LEVEL));
     }
 
-    /**
-     * Altura superficial 100% continua y sin saltos bruscos:
-     * Sube suavemente con curva smoothstep desde SEA_LEVEL (62) hasta la meseta central en PLATEAU_Y (74).
-     */
+    /** Evalúa o resuelve información del estado actual. */
     public static int getIslandSurfaceY(int dx, int dz) {
         return getIslandSurfaceYFromShape(getIslandShapeFactor(dx, dz));
     }
@@ -245,7 +228,7 @@ public class IslaPensteinPiece extends StructurePiece {
                 double shape = getIslandShapeFactor(dx, dz);
 
                 if (shape <= 0.0) {
-                    // Foso oceánico perimetral: solo excavar si el terreno natural (isla vanilla) sobresale por encima del lecho marino deseado.
+                    // Sección auxiliar
                     // Nunca colocar arena flotante sobre agua profunda del océano.
                     int floorDepth = SEA_LEVEL - 1 - (int) Math.min(10.0, Math.round(-shape * 28.0));
                     int oceanFloorTopY = world.getTopY(Heightmap.Type.OCEAN_FLOOR_WG, x, z);
@@ -279,7 +262,6 @@ public class IslaPensteinPiece extends StructurePiece {
 
                 int surfaceY = getIslandSurfaceYFromShape(shape);
 
-                // Determinar si es playa de arena (costa Este/Noreste o toda la orilla baja Y<=64) o acantilado rocoso (costa Oeste/Sur media)
                 boolean isBeach = (surfaceY <= SEA_LEVEL + 2) || (dx > 25 && dz < 35 && surfaceY <= SEA_LEVEL + 5);
                 boolean isRockySlope = !isBeach && (dx < -40 || dz > 95) && (surfaceY <= SEA_LEVEL + 7);
 
@@ -313,7 +295,7 @@ public class IslaPensteinPiece extends StructurePiece {
                     }
                 }
 
-                // Vegetación y flores tropicales en las colinas verdes fuera de los edificios
+                // Sección auxiliar
                 if (!isBeach && !isRockySlope && surfaceY >= 68) {
                     boolean inCompoundZone = (dx >= -124 && dx <= 96 && dz >= -108 && dz <= 146);
                     if (!inCompoundZone && random.nextInt(8) == 0) {
@@ -328,10 +310,7 @@ public class IslaPensteinPiece extends StructurePiece {
         }
     }
 
-    /**
-     * Construye la explanada con cimientos sólidos de ladrillo de piedra, la alberca olímpica con camastros y sombrillas,
-     * una fuente central de cuarzo y los jardines simétricos.
-     */
+    /** Inicializa o genera los componentes del módulo. */
     private static void generateCourtyardAndPool(StructureWorldAccess world, BlockBox chunkBox, int centerX, int centerZ) {
         int courtY = PLATEAU_Y; // Y = 74
         int minCourtDx = -120;
@@ -344,7 +323,6 @@ public class IslaPensteinPiece extends StructurePiece {
         int z0 = Math.max(minCourtDz, chunkBox.getMinZ() - centerZ);
         int z1 = Math.min(maxCourtDz, chunkBox.getMaxZ() - centerZ);
 
-        // 1. Pavimento de la explanada CON cimiento sólido hasta el terreno natural para que NUNCA flote ni deje tierra expuesta
         for (int dx = x0; dx <= x1; dx++) {
             for (int dz = z0; dz <= z1; dz++) {
                 if (getIslandShapeFactor(dx, dz) < 0.18) {
@@ -359,7 +337,7 @@ public class IslaPensteinPiece extends StructurePiece {
 
                 if (isBorder) {
                     setRel(world, chunkBox, centerX, centerZ, dx, courtY, dz, Blocks.STONE_BRICKS.getDefaultState());
-                    // Evitar bloquear la entrada de la escalinata del muelle (dz = -66..-52 en dx = 48) y el paso Sur a la mansión
+                    // Sección auxiliar
                     boolean isDockEntrance = (dx == maxCourtDx && dz >= -66 && dz <= -52);
                     boolean isSouthWalkway = (dz == maxCourtDz && dx >= -20 && dx <= 35);
                     if (!isDockEntrance && !isSouthWalkway) {
@@ -385,7 +363,7 @@ public class IslaPensteinPiece extends StructurePiece {
             }
         }
 
-        // 2. Alberca Olímpica Turquesa (dx = -106..-52, dz = -58..-8)
+        // Alberca Olímpica Turquesa (dx = -106..-52, dz = -58..-8)
         fillClipped(world, chunkBox, centerX, centerZ, -108, courtY, -60, -50, courtY, -6, Blocks.SMOOTH_QUARTZ.getDefaultState());
         fillClipped(world, chunkBox, centerX, centerZ, -106, courtY - 5, -58, -52, courtY - 4, -8, Blocks.PRISMARINE_BRICKS.getDefaultState());
         fillClipped(world, chunkBox, centerX, centerZ, -106, courtY - 3, -58, -52, courtY, -8, Blocks.WATER.getDefaultState());
@@ -394,10 +372,9 @@ public class IslaPensteinPiece extends StructurePiece {
             fillClipped(world, chunkBox, centerX, centerZ, dx, courtY - 4, -54, dx, courtY - 4, -12, Blocks.SEA_LANTERN.getDefaultState());
         }
 
-        // Trampolín de cuarzo en el borde Norte de la alberca (dx = -79, dz = -60..-55)
+        // Sección auxiliar
         fillClipped(world, chunkBox, centerX, centerZ, -80, courtY + 1, -60, -78, courtY + 1, -55, Blocks.SMOOTH_QUARTZ_SLAB.getDefaultState());
 
-        // Camastros y sombrillas playeras junto a la alberca (dx = -46, dz = -52..-14)
         for (int dz = -50; dz <= -16; dz += 11) {
             // Camastro blanco y azul
             setRel(world, chunkBox, centerX, centerZ, -46, courtY + 1, dz, Blocks.QUARTZ_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.EAST));
@@ -411,7 +388,6 @@ public class IslaPensteinPiece extends StructurePiece {
             setRel(world, chunkBox, centerX, centerZ, -45, courtY + 4, dz + 3, Blocks.WHITE_CARPET.getDefaultState());
         }
 
-        // 3. Dos grandes jardines simétricos con bordillo de ladrillo de piedra y flores (Foto 3)
         int[][] gardens = {{-36, -66, -10, -24}, {6, -66, 32, -24}};
         for (int[] g : gardens) {
             fillClipped(world, chunkBox, centerX, centerZ, g[0] - 1, courtY, g[1] - 1, g[2] + 1, courtY, g[3] + 1, Blocks.CHISELED_STONE_BRICKS.getDefaultState());
@@ -421,7 +397,6 @@ public class IslaPensteinPiece extends StructurePiece {
             fillClipped(world, chunkBox, centerX, centerZ, g[0] + 1, courtY + 1, g[3] - 1, g[2] - 1, courtY + 1, g[3] - 1, Blocks.JUNGLE_LEAVES.getDefaultState().with(LeavesBlock.PERSISTENT, true));
         }
 
-        // 4. Fuente monumental de cuarzo en el centro entre ambos jardines (dx = -5..1, dz = -48..-42)
         fillClipped(world, chunkBox, centerX, centerZ, -6, courtY + 1, -49, 2, courtY + 1, -41, Blocks.QUARTZ_BRICKS.getDefaultState());
         fillClipped(world, chunkBox, centerX, centerZ, -5, courtY + 1, -48, 1, courtY + 1, -42, Blocks.WATER.getDefaultState());
         fillClipped(world, chunkBox, centerX, centerZ, -3, courtY + 1, -46, -1, courtY + 4, -44, Blocks.QUARTZ_PILLAR.getDefaultState());
@@ -429,10 +404,7 @@ public class IslaPensteinPiece extends StructurePiece {
         setRel(world, chunkBox, centerX, centerZ, -2, courtY + 6, -45, Blocks.WATER.getDefaultState());
     }
 
-    /**
-     * Construye el muelle monumental techado, el yate blanco y la gran escalinata amurallada hacia la explanada
-     * (limpiando el cielo hasta Y=110 y poniendo muros laterales de piedra para que NUNCA quede pasto flotando ni tierra expuesta).
-     */
+    /** Inicializa o genera los componentes del módulo. */
     private static void generateBoatDock(StructureWorldAccess world, BlockBox chunkBox, int centerX, int centerZ) {
         int dockY = SEA_LEVEL + 2; // Y = 64
 
@@ -476,13 +448,12 @@ public class IslaPensteinPiece extends StructurePiece {
         }
         setRel(world, chunkBox, centerX, centerZ, 207, dockY + 5, -59, Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true));
 
-        // Yate blanco de lujo amarrado junto al muelle (dx = 130..168, dz = -80..-70)
+        // Sección auxiliar
         fillClipped(world, chunkBox, centerX, centerZ, 130, SEA_LEVEL, -80, 168, SEA_LEVEL + 1, -70, Blocks.SMOOTH_QUARTZ.getDefaultState());
         fillClipped(world, chunkBox, centerX, centerZ, 136, SEA_LEVEL + 2, -79, 162, SEA_LEVEL + 4, -71, Blocks.QUARTZ_BRICKS.getDefaultState());
         fillClipped(world, chunkBox, centerX, centerZ, 138, SEA_LEVEL + 3, -79, 160, SEA_LEVEL + 3, -71, Blocks.BLACK_STAINED_GLASS.getDefaultState());
         fillClipped(world, chunkBox, centerX, centerZ, 135, SEA_LEVEL + 5, -79, 163, SEA_LEVEL + 5, -71, Blocks.SMOOTH_QUARTZ_SLAB.getDefaultState());
 
-        // GRAN ESCALINATA AMURALLADA desde el muelle/playa (dx = 48..78, dz = -66..-52) subiendo de Y=64 a Y=74
         for (int step = 0; step <= 10; step++) {
             int dxStart = 78 - step * 3;
             int dxEnd = dxStart + 2;
@@ -492,10 +463,10 @@ public class IslaPensteinPiece extends StructurePiece {
             fillClipped(world, chunkBox, centerX, centerZ, dxStart, 58, -68, dxEnd, y - 1, -50, Blocks.STONE_BRICKS.getDefaultState());
             // Escalón de arenisca lisa
             fillClipped(world, chunkBox, centerX, centerZ, dxStart, y, -66, dxEnd, y, -52, Blocks.SMOOTH_SANDSTONE.getDefaultState());
-            // Limpiar AIRE hasta Y=110 para que NUNCA quede una capa de pasto flotando encima (corrección de Foto 2)
+            // Limpieza de entidades
             fillClipped(world, chunkBox, centerX, centerZ, dxStart, y + 1, -68, dxEnd, 110, -50, Blocks.AIR.getDefaultState());
 
-            // Muros de contención laterales de ladrillo de piedra y cuarzo (dz = -68..-67 y dz = -51..-50)
+            // Reglas de protección
             // para cubrir toda la ladera lateral y que nunca se vea tierra cortada
             int wallTop = Math.max(y + 2, PLATEAU_Y + 1);
             fillClipped(world, chunkBox, centerX, centerZ, dxStart, y, -68, dxEnd, wallTop, -67, Blocks.STONE_BRICKS.getDefaultState());
@@ -505,9 +476,7 @@ public class IslaPensteinPiece extends StructurePiece {
         }
     }
 
-    /**
-     * Construye una de las 4 grandes villas blancas con cimiento sólido, techo azul, muebles interiores y porche.
-     */
+    /** Inicializa o genera los componentes del módulo. */
     private static void generateGuestCabin(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -529,7 +498,7 @@ public class IslaPensteinPiece extends StructurePiece {
             return;
         }
 
-        // Cimiento sólido debajo de la villa hasta Y=62 para que jamás flote en las laderas
+        // Sección auxiliar
         fillClipped(world, chunkBox, centerX, centerZ, startDx - 1, 62, startDz - 1, endDx + 1, baseY - 1, endDz + 1, Blocks.STONE_BRICKS.getDefaultState());
 
         // Piso de madera de roble y vaciado interior
@@ -595,10 +564,7 @@ public class IslaPensteinPiece extends StructurePiece {
         }
     }
 
-    /**
-     * Construye la Gran Residencia Principal sobre un podio sólido escalonado con cimientos profundos,
-     * pórtico de arcos, salón real, cofres, Pi Didi y el Buzón indestructible de Jefri.
-     */
+    /** Inicializa o genera los componentes del módulo. */
     private static void generateMainResidence(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -606,7 +572,7 @@ public class IslaPensteinPiece extends StructurePiece {
             int centerZ,
             Random random
     ) {
-        int baseY = PLATEAU_Y + 1; // Y = 75 (1 bloque por encima de la explanada Y=74, sin saltos de tierra)
+        int baseY = PLATEAU_Y + 1;
         int minDx = -44;
         int maxDx = 58;
         int minDz = 18;
@@ -618,7 +584,7 @@ public class IslaPensteinPiece extends StructurePiece {
             return;
         }
 
-        // Cimiento sólido debajo de toda la plataforma de la mansión desde Y=62 hasta baseY
+        // Sección auxiliar
         fillClipped(world, chunkBox, centerX, centerZ, minDx - 5, 62, minDz - 5, maxDx + 5, baseY - 1, maxDz + 5, Blocks.STONE_BRICKS.getDefaultState());
         fillClipped(world, chunkBox, centerX, centerZ, minDx - 5, baseY, minDz - 5, maxDx + 5, baseY, maxDz + 5, Blocks.SMOOTH_QUARTZ.getDefaultState());
 
@@ -649,7 +615,6 @@ public class IslaPensteinPiece extends StructurePiece {
             fillClipped(world, chunkBox, centerX, centerZ, maxDx, baseY + 3, winCenterDz - 3, maxDx, baseY + 8, winCenterDz + 3, Blocks.LIGHT_BLUE_STAINED_GLASS_PANE.getDefaultState());
         }
 
-        // Columnas interiores de cuarzo cincelado, candelabros y trono central para Pi Didi
         for (int colDx = minDx + 18; colDx <= maxDx - 18; colDx += 22) {
             for (int colDz = minDz + 18; colDz <= maxDz - 18; colDz += 24) {
                 fillClipped(world, chunkBox, centerX, centerZ, colDx, baseY + 1, colDz, colDx + 1, wallTopY, colDz + 1, Blocks.QUARTZ_PILLAR.getDefaultState());
@@ -657,7 +622,7 @@ public class IslaPensteinPiece extends StructurePiece {
             }
         }
 
-        // Podio / Trono interior de Pi Didi en el centro del salón (dx = 4..10, dz = 50..56)
+        // Sección auxiliar
         fillClipped(world, chunkBox, centerX, centerZ, 4, baseY + 1, 50, 10, baseY + 1, 56, Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState());
         fillClipped(world, chunkBox, centerX, centerZ, 6, baseY + 2, 54, 8, baseY + 5, 55, Blocks.GOLD_BLOCK.getDefaultState());
 
@@ -683,7 +648,7 @@ public class IslaPensteinPiece extends StructurePiece {
             );
         }
 
-        // PEDESTAL Y BUZÓN INDESTRUCTIBLE DE JEFRI PENSTEIN frente a la entrada Norte de la Residencia Principal (dx = 7, dz = 8)
+        // Reglas de protección
         fillClipped(world, chunkBox, centerX, centerZ, 5, PLATEAU_Y, 6, 9, PLATEAU_Y, 10, Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState());
         setRel(world, chunkBox, centerX, centerZ, 7, PLATEAU_Y + 1, 8, Blocks.GOLD_BLOCK.getDefaultState());
         setRel(
@@ -698,10 +663,7 @@ public class IslaPensteinPiece extends StructurePiece {
         );
     }
 
-    /**
-     * Construye la terraza inferior Sur con cimientos sólidos hasta el suelo (para que NUNCA flote sobre la playa como en la Foto 3),
-     * escalinata central desde el jardín y los 2 helipuertos circulares con letra "H".
-     */
+    /** Inicializa o genera los componentes del módulo. */
     private static void generateLowerHelipadTerrace(StructureWorldAccess world, BlockBox chunkBox, int centerX, int centerZ) {
         int terraceY = 70;
 
@@ -717,12 +679,12 @@ public class IslaPensteinPiece extends StructurePiece {
 
         for (int dx = minDx; dx <= maxDx; dx++) {
             for (int dz = minDz; dz <= maxDz; dz++) {
-                // Recortar siguiendo la curva natural de la isla (shape >= 0.22) para que JAMÁS sobresalga flotando hacia la playa
+                // Sección auxiliar
                 if (getIslandShapeFactor(dx, dz) < 0.22) {
                     continue;
                 }
 
-                // Muro de contención Norte (dz = 92..93) con escalinata central en dx = 22..34
+                // Reglas de protección
                 if (dz <= 93) {
                     if (dx >= 22 && dx <= 34) {
                         int stepY = (dz == 92) ? 73 : 71;
@@ -741,16 +703,15 @@ public class IslaPensteinPiece extends StructurePiece {
                     continue;
                 }
 
-                // Cimiento sólido de ladrillos de piedra musgosos desde Y=60 hasta terraceY-1 para que nunca haya huecos debajo
                 for (int y = 60; y < terraceY; y++) {
                     setRel(world, chunkBox, centerX, centerZ, dx, y, dz, Blocks.MOSSY_STONE_BRICKS.getDefaultState());
                 }
-                // Limpiar bloques por encima de la terraza (ya que el terreno natural era más alto en el centro)
+                // Limpieza de entidades
                 for (int y = terraceY + 1; y <= 85; y++) {
                     setRel(world, chunkBox, centerX, centerZ, dx, y, dz, Blocks.AIR.getDefaultState());
                 }
 
-                // Dos helipuertos circulares (centrados en (12, 118) y (52, 118), radio 13) con pista gris, anillo amarillo y letra "H" blanca
+                // Gestión de audio
                 double dist1 = Math.hypot(dx - 12, dz - 118);
                 double dist2 = Math.hypot(dx - 52, dz - 118);
 
@@ -785,9 +746,7 @@ public class IslaPensteinPiece extends StructurePiece {
         }
     }
 
-    /**
-     * Construye la carretera costera y el muro blanco del acantilado Oeste con cimiento sólido en la ladera.
-     */
+    /** Inicializa o genera los componentes del módulo. */
     private static void generateWestPerimeterRoad(StructureWorldAccess world, BlockBox chunkBox, int centerX, int centerZ) {
         if (chunkBox.getMaxX() < centerX - 155 || chunkBox.getMinX() > centerX - 125
                 || chunkBox.getMaxZ() < centerZ - 95 || chunkBox.getMinZ() > centerZ + 95) {
@@ -823,10 +782,7 @@ public class IslaPensteinPiece extends StructurePiece {
         }
     }
 
-    /**
-     * Genera las palmeras tropicales gigantes asegurándose de que solo crezcan sobre pasto o arena natural
-     * (sin atravesar edificios, escalinatas ni helipuertos).
-     */
+    /** Inicializa o genera los componentes del módulo. */
     private static void generatePalmTrees(StructureWorldAccess world, BlockBox chunkBox, int centerX, int centerZ) {
         int[][] basePalmCoords = {
                 {-4, -9}, {4, -9},
@@ -847,7 +803,7 @@ public class IslaPensteinPiece extends StructurePiece {
                 int dx = basePalmCoords[i][0] * SCALE + offsets[j][0];
                 int dz = basePalmCoords[i][1] * SCALE + offsets[j][1];
 
-                // Excluir zonas de alberca, villas, mansión, escalinata del muelle y helipuertos
+                // Sección auxiliar
                 if (dx >= -112 && dx <= -44 && dz >= -64 && dz <= -2) continue;
                 if (dx >= -120 && dx <= 0 && dz >= -108 && dz <= -72) continue;
                 if (dx >= 56 && dx <= 92 && dz >= -28 && dz <= 16) continue;
@@ -901,7 +857,7 @@ public class IslaPensteinPiece extends StructurePiece {
             int centerZ,
             Random random
     ) {
-        // 1. Mini-Jefe Pi Didi frente a su trono dentro de la Residencia Principal (dx = 7, y = 77, dz = 48)
+        // Sección auxiliar
         BlockPos bossPos = new BlockPos(centerX + 7, PLATEAU_Y + 3, centerZ + 48);
         if (chunkBox.contains(bossPos)) {
             PiDidiEntity piDidi = ModEntities.PI_DIDI.create(world.toServerWorld(), SpawnReason.STRUCTURE);
@@ -912,7 +868,7 @@ public class IslaPensteinPiece extends StructurePiece {
             }
         }
 
-        // 2. Patrullas iniciales distribuidas por la isla
+        // Patrullas iniciales distribuidas por la isla
         int[][] patrolSpots = {
                 {-80, -30},  // Alberca olímpica
                 {-45, -70},  // Explanada frente a las villas
@@ -999,11 +955,7 @@ public class IslaPensteinPiece extends StructurePiece {
         return true;
     }
 
-    /**
-     * Sanea de forma no destructiva un chunk ya generado de Isla Penstein en mundos guardados:
-     * elimina arena flotante sobre el océano, algas/hierba marina huérfanas, hojas caducas y
-     * entidades acumuladas (FallingBlockEntity / ItemEntity de kelp/seagrass).
-     */
+    /** Evalúa o resuelve información del estado actual. */
     public static int sanitizeLegacyIslandChunk(
             ServerWorld world,
             int chunkX,
@@ -1102,7 +1054,7 @@ public class IslaPensteinPiece extends StructurePiece {
                     }
                 }
 
-                // Aplicar sustituciones por agua de arriba hacia abajo para evitar cascadas de ruptura
+                // Sección auxiliar
                 for (int i = removeCount - 1; i >= 0; i--) {
                     pos.set(wx, removeYs[i], wz);
                     world.setBlockState(pos, waterState, TERRAFORM_FLAGS);

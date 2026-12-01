@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "age=0": { "model": "prueba_no1:block/marijuana_crop_stage0" },
+    "age=1": { "model": "prueba_no1:block/marijuana_crop_stage0" },
+    "age=2": { "model": "prueba_no1:block/marijuana_crop_stage0" },
+    "age=3": { "model": "prueba_no1:block/marijuana_crop_stage0" },
+    "age=4": { "model": "prueba_no1:block/marijuana_crop_stage1" },
+    "age=5": { "model": "prueba_no1:block/marijuana_crop_stage1" },
+    "age=6": { "model": "prueba_no1:block/marijuana_crop_stage1" },
+    "age=7": { "model": "prueba_no1:block/marijuana_crop_stage1" },
+    "age=8": { "model": "prueba_no1:block/marijuana_crop_stage1" },
+    "age=9": { "model": "prueba_no1:block/marijuana_crop_stage2" },
+    "age=10": { "model": "prueba_no1:block/marijuana_crop_stage2" },
+    "age=11": { "model": "prueba_no1:block/marijuana_crop_stage2" },
+    "age=12": { "model": "prueba_no1:block/marijuana_crop_stage2" },
+    "age=13": { "model": "prueba_no1:block/marijuana_crop_stage2" },
+    "age=14": { "model": "prueba_no1:block/marijuana_crop_stage2" },
+    "age=15": { "model": "prueba_no1:block/marijuana_crop_stage3" }
+  }
+}

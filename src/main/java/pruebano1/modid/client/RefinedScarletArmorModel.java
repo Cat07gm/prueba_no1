@@ -11,11 +11,7 @@ import net.minecraft.client.render.entity.model.ArmorEntityModel;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.state.BipedEntityRenderState;
 
-/**
- * Modelo personalizado de la armadura de Escarlata Refinada.
- * Extiende ArmorEntityModel conservando el mapeo estándar en y=0..31
- * y añadiendo placas de Netherita y picos ahusados de Escarlata y Netherita sin fundir (y=32..47).
- */
+/** Componente de renderizado en cliente. */
 public class RefinedScarletArmorModel<S extends BipedEntityRenderState> extends ArmorEntityModel<S> {
 
     public RefinedScarletArmorModel(ModelPart root) {
@@ -34,7 +30,7 @@ public class RefinedScarletArmorModel<S extends BipedEntityRenderState> extends 
         ModelData modelData = ArmorEntityModel.getModelData(new Dilation(1.0F));
         ModelPartData root = modelData.getRoot();
 
-        // Pechera estilizada más ceñida al torso y brazos (sin aspecto de caja/gordo)
+        // Sección auxiliar
         ModelPartData body = root.addChild("body",
                 ModelPartBuilder.create().uv(16, 16).cuboid(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F,
                         new Dilation(0.58F)),
@@ -48,9 +44,6 @@ public class RefinedScarletArmorModel<S extends BipedEntityRenderState> extends 
                         new Dilation(0.60F)),
                 ModelTransform.pivot(5.0F, 2.0F, 0.0F));
 
-        // ---------------------------------------------------------------------
-        // CASCO: Visera en V, cuernos de Escarlata barridos y esquirlas de Netherita
-        // ---------------------------------------------------------------------
         ModelPartData head = root.getChild("head");
         head.addChild("brow_crest",
                 ModelPartBuilder.create()
@@ -75,9 +68,7 @@ public class RefinedScarletArmorModel<S extends BipedEntityRenderState> extends 
         addScarletHorn(head, "dorsal_crest_horn",
                 0.0F, -8.05F, 2.20F, -0.85F, 0.0F, 0.06F, 0.90F);
 
-        // ---------------------------------------------------------------------
         // PECHERA: Núcleo de esternón al ras y espolones dorsales discretos
-        // ---------------------------------------------------------------------
         body.addChild("sternum_core",
                 ModelPartBuilder.create()
                         .uv(32, 42).cuboid(-1.0F, -1.5F, -0.5F, 2.0F, 3.0F, 1.0F,
@@ -89,9 +80,7 @@ public class RefinedScarletArmorModel<S extends BipedEntityRenderState> extends 
         addNetheriteShard(body, "scapula_shard_right",
                 -2.50F, 3.10F, 1.72F, -0.92F, -0.28F, -0.36F, 0.76F);
 
-        // ---------------------------------------------------------------------
         // HOMBRERAS: Placas biseladas y un cuerno discreto por hombro
-        // ---------------------------------------------------------------------
         rightArm.addChild("pauldron",
                 ModelPartBuilder.create()
                         .uv(0, 32).cuboid(-2.5F, -1.5F, -3.0F, 5.0F, 3.0F, 6.0F,
@@ -108,9 +97,7 @@ public class RefinedScarletArmorModel<S extends BipedEntityRenderState> extends 
         addScarletHorn(leftArm, "left_shoulder_horn",
                 2.10F, -1.78F, 0.20F, -0.26F, 0.12F, 0.68F, 0.78F);
 
-        // ---------------------------------------------------------------------
         // BOTAS: Aleta exterior de tobillo compacta
-        // ---------------------------------------------------------------------
         addBootDetails(root.getChild("right_leg"), -1.0F);
         addBootDetails(root.getChild("left_leg"), 1.0F);
 
@@ -122,9 +109,7 @@ public class RefinedScarletArmorModel<S extends BipedEntityRenderState> extends 
         ModelData modelData = ArmorEntityModel.getModelData(new Dilation(0.5F));
         ModelPartData root = modelData.getRoot();
 
-        // ---------------------------------------------------------------------
         // GREBAS (CINTURA): Hebilla frontal al ras con núcleo
-        // ---------------------------------------------------------------------
         ModelPartData body = root.getChild("body");
         body.addChild("belt_buckle",
                 ModelPartBuilder.create()
@@ -137,9 +122,7 @@ public class RefinedScarletArmorModel<S extends BipedEntityRenderState> extends 
                                 new Dilation(-0.30F, -0.75F, -0.10F)),
                 ModelTransform.of(0.0F, 10.3F, -2.55F, 0.08F, 0.0F, 0.0F));
 
-        // ---------------------------------------------------------------------
         // GREBAS (PIERNAS): Rodillera baja de perfil limpio
-        // ---------------------------------------------------------------------
         addLeggingDetails(root.getChild("right_leg"), -1.0F);
         addLeggingDetails(root.getChild("left_leg"), 1.0F);
 

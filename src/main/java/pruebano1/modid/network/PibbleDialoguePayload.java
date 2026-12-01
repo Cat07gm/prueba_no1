@@ -10,10 +10,7 @@ import pruebano1.modid.Prueba_no1;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Servidor -> Cliente: inicia la secuencia de subtítulos de diálogo sobre la hotbar
- * que al finalizar se publica completa en el chat.
- */
+/** Paquete de datos para sincronización de red. */
 public record PibbleDialoguePayload(
         String speakerName,
         String title,

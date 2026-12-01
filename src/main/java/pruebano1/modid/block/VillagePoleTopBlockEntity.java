@@ -17,10 +17,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Almacena únicamente las coordenadas de los postes vecinos conectados por cable decorativo.
- * No usa ticker para no consumir CPU en aldeas grandes.
- */
+/** Entidad personalizada del mod. */
 public class VillagePoleTopBlockEntity extends BlockEntity {
 
     private static final String TAG_TARGETS = "Targets";

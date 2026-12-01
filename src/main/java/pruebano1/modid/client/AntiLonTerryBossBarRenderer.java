@@ -19,12 +19,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Renderizador HUD personalizado y glitcheado animado para la barra de jefe de Anti Lon Terry.
- * - Sustituye la barra vanilla con un chasis cibernético segmentado en 3 franjas horizontales que se desgarran al glitchear.
- * - Adapta su paleta por fase (Cian/Morado -> Astralita/Magenta -> Dorado Reynosa corrupto) y muestra los umbrales de 1/3 y 2/3.
- * - Incluye un zócalo con el rostro pixelado de Anti Lon Terry, estela de daño estática, destello de energía y título con aberración cromática.
- */
+/** Componente de renderizado en cliente. */
 public final class AntiLonTerryBossBarRenderer {
 
     private static final String KEY_PHASE_1 = "entity.prueba_no1.anti_lon_terry";
@@ -114,7 +109,7 @@ public final class AntiLonTerryBossBarRenderer {
         AntiLonTerryEntity liveEntity = findLiveEntity(client);
         int phase = resolvePhase(bossBar, liveEntity);
 
-        // Resolver estado de glitch (entidad en vivo -> pico de daño -> micro-glitch autónomo periódico)
+        // Lógica de combate y habilidades
         float glitchStrength = 0.0F;
         int glitchMode = 0;
         int glitchSeed = 0;
@@ -148,7 +143,7 @@ public final class AntiLonTerryBossBarRenderer {
         int barX = centerX - (BAR_WIDTH / 2);
         int barY = vanillaY + 1;
 
-        // 1. Marco fantasma de aberración cromática detrás de la barra durante ráfagas glitch
+        // Renderizado e interfaz
         if (isGlitching) {
             int ghostShift = 2 + Math.floorMod(glitchHash(glitchSeed, subFrame, 4), 4);
             int cyanGhostAlpha = MathHelper.clamp(Math.round(glitchStrength * 115.0F), 0, 180);
@@ -159,7 +154,7 @@ public final class AntiLonTerryBossBarRenderer {
             context.fill(barX + ghostShift - 1, barY, barX + BAR_WIDTH + ghostShift + 1, barY + BAR_HEIGHT, magGhost);
         }
 
-        // 2. Desplazamiento horizontal independiente por franja (Top 2px, Core 4px, Bottom 2px)
+        // Sección auxiliar
         int topShift = computeBandShift(isGlitching, glitchMode, glitchStrength, glitchSeed, subFrame, 0);
         int coreShift = computeBandShift(isGlitching, glitchMode, glitchStrength, glitchSeed, subFrame, 1);
         int botShift = computeBandShift(isGlitching, glitchMode, glitchStrength, glitchSeed, subFrame, 2);
@@ -171,13 +166,11 @@ public final class AntiLonTerryBossBarRenderer {
         );
         renderBottomBand(context, barX + botShift, barY + 6, BAR_WIDTH, phase, isGlitching, glitchSeed, subFrame);
 
-        // 3. Zócalo blindado izquierdo con la cara pixelada de Anti Lon Terry
         renderPortraitSocket(context, barX - 16, barY - 2, phase, isGlitching, glitchMode, glitchSeed, subFrame);
 
-        // 4. Fragmentos digitales flotantes alrededor de la barra
+        // Fragmentos digitales flotantes alrededor de la barra
         renderFloatingShards(context, barX, barY, BAR_WIDTH, BAR_HEIGHT, currentPercent, phase, isGlitching, glitchStrength, glitchSeed, subFrame, nowMs);
 
-        // 5. Título animado con aberración cromática y corrupción temporal de caracteres
         renderGlitchedTitle(context, client.textRenderer, bossBar.getName().getString(), centerX, vanillaY - 9, phase, isGlitching, glitchSeed, subFrame);
     }
 
@@ -341,7 +334,7 @@ public final class AntiLonTerryBossBarRenderer {
         int fillW = Math.round(innerW * MathHelper.clamp(currentPercent, 0.0F, 1.0F));
         int trailW = Math.round(innerW * MathHelper.clamp(trailPercent, 0.0F, 1.0F));
 
-        // 1. Estela de daño con bloques estáticos bitcrushed
+        // Estela de daño con bloques estáticos bitcrushed
         if (trailW > fillW) {
             int staticStart = innerX + fillW;
             int staticEnd = innerX + trailW;
@@ -358,7 +351,7 @@ public final class AntiLonTerryBossBarRenderer {
             }
         }
 
-        // 2. Relleno principal escalonado según la fase
+        // Relleno principal escalonado según la fase
         if (fillW > 0) {
             int segments = Math.max(4, Math.min(26, fillW / 6));
             float pulsePos = (nowMs % 1500L) / 1500.0F;
@@ -395,7 +388,7 @@ public final class AntiLonTerryBossBarRenderer {
             context.fill(tipX, y, innerX + fillW, y + h, tipColor);
         }
 
-        // 3. Muescas sutiles de 12 divisiones y marcadores clave de Fase 2 (2/3) y Fase 3 (1/3)
+        // Fase 2
         for (int d = 1; d < 12; d++) {
             int nx = innerX + (innerW * d) / 12;
             boolean isPhaseThreshold = (d == 4 || d == 8);
@@ -481,7 +474,7 @@ public final class AntiLonTerryBossBarRenderer {
         context.fill(sx, sy + 10, sx + 2, sy + 12, cornerCol);
         context.fill(sx + 10, sy + 10, sx + 12, sy + 12, cornerCol);
 
-        // Cara de Anti Lon Terry (16x16 en u=16, v=16 de la textura 128x128) escalada a 10x10
+        // Renderizado e interfaz
         Identifier faceTex = corruptedFace ? CORRUPTED_FACE_TEXTURE : CLEAN_FACE_TEXTURE;
         context.getMatrices().push();
         context.getMatrices().translate(sx + 1.0F, sy + 1.0F, 0.0F);
@@ -578,7 +571,7 @@ public final class AntiLonTerryBossBarRenderer {
         int textX = centerX - (textW / 2) + jitterX;
         int textY = titleY + jitterY;
 
-        // Píldora oscura sutil para garantizar lectura nítida sobre cualquier fondo
+        // Sección auxiliar
         context.fill(textX - 4, textY - 1, textX + textW + 4, textY + 9, 0x8806030D);
 
         if (isGlitching) {
@@ -648,7 +641,7 @@ public final class AntiLonTerryBossBarRenderer {
         }
 
         if (phase >= 3) {
-            // Dorado Reynosa entrelazado con chispas cian/moradas animadas
+            // Sección auxiliar
             int waveSlot = (int) ((nowMs / 110L) + segIndex);
             if ((isGlitching && Math.floorMod(glitchHash(seed, subFrame, 150 + segIndex), 5) == 0)
                     || (!isGlitching && Math.floorMod(waveSlot, 13) == 0)) {
@@ -658,7 +651,6 @@ public final class AntiLonTerryBossBarRenderer {
         }
 
         if (phase == 2) {
-            // Morado Astralita -> Magenta Neón -> Cian eléctrico en la punta
             if (t < 0.58F) {
                 return lerpRgb(0xFF520DC4, 0xFFD400FF, t / 0.58F);
             }

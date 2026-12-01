@@ -19,13 +19,10 @@ import org.joml.Quaternionf;
 import pruebano1.modid.block.DrafteaBlock;
 import pruebano1.modid.block.DrafteaBlockEntity;
 
-/**
- * Dibuja en la pantalla de la Draftea los ítems de los 3 rodillos
- * (los que van pasando mientras gira y, al final, el premio que salió).
- */
+/** Componente de renderizado en cliente. */
 public class DrafteaBlockEntityRenderer implements BlockEntityRenderer<DrafteaBlockEntity> {
 
-    /** Centro horizontal de cada rodillo en la cara del modelo (en píxeles de bloque, 0-16), de izquierda a derecha. */
+    /** Método auxiliar del módulo. */
     private static final float[] REEL_X = {12.0F, 8.0F, 4.0F};
     /** Altura del centro de los rodillos dentro de la mitad superior. */
     private static final float REEL_Y = 7.0F;
@@ -98,7 +95,7 @@ public class DrafteaBlockEntityRenderer implements BlockEntityRenderer<DrafteaBl
         Direction facing = state.get(DrafteaBlock.FACING);
 
         matrices.push();
-        // Girar todo según hacia dónde mira la máquina (el modelo base mira al norte)
+        // Alinea la orientación del bloque antes de dibujar los rodillos
         matrices.translate(0.5D, 0.0D, 0.5D);
         matrices.multiply(getFacingRotation(facing));
         matrices.translate(-0.5D, 0.0D, -0.5D);
@@ -110,7 +107,7 @@ public class DrafteaBlockEntityRenderer implements BlockEntityRenderer<DrafteaBl
             }
             matrices.push();
             matrices.translate(REEL_X[i] / 16.0F, REEL_Y / 16.0F, SCREEN_Z / 16.0F);
-            // Los ítems planos miran hacia +Z; los volteamos para que miren al frente de la máquina (-Z)
+            // Orienta el elemento hacia el frente del bloque
             matrices.multiply(ITEM_FLIP_Y_180);
             matrices.scale(ITEM_SCALE, ITEM_SCALE, ITEM_SCALE);
             // Brillo máximo: la pantalla está "encendida"

@@ -17,10 +17,7 @@ import pruebano1.modid.network.RuletaOpenPayload;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Interfaz de la Ruleta de Todo o Nada en el Casino Draftea:
- * permite alternar entre Doble o Nada individual y Bote PvP entre Los MoMos.
- */
+/** Interfaz gráfica y superposición en cliente. */
 public class RuletaTodoONadaScreen extends Screen {
 
     private static final int[] BET_VALUES = {1, 2, 4, 8, 16};

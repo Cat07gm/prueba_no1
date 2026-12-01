@@ -7,9 +7,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import pruebano1.modid.Prueba_no1;
 
-/**
- * Cliente -> Servidor: acción del jugador en la Ruleta de Todo o Nada.
- */
+/** Paquete de datos para sincronización de red. */
 public record RuletaActionPayload(BlockPos pos, int action, int param) implements CustomPayload {
 
     public static final int ACTION_SET_MODE = 0;

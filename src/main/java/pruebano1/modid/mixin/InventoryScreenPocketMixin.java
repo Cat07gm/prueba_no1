@@ -9,9 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Dibuja el marco clásico 18x18 de la ranura adicional de Bolsillo justo arriba de la ranura del escudo.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(InventoryScreen.class)
 public abstract class InventoryScreenPocketMixin extends Screen {
 

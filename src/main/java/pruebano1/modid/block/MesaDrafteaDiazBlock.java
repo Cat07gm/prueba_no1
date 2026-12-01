@@ -35,14 +35,7 @@ import net.minecraft.world.tick.ScheduledTickView;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModSounds;
 
-/**
- * "Mesa Draftea Diaz": mesa de apuestas de cartas de 5x3 bloques.
- * Clic derecho con un lingote o gema: se consume la apuesta, la casa reparte cartas ~2 segundos
- * y puede salir un premio o nada (ver {@link MesaDrafteaDiazRewards}).
- *
- * Cada uno de los 15 bloques guarda su posición en PART. El del centro (PART 7) es el que
- * lleva la partida en curso (BET y DEAL).
- */
+/** Bloque o entidad de bloque personalizada. */
 public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
 
     public static final MapCodec<MesaDrafteaDiazBlock> CODEC = createCodec(MesaDrafteaDiazBlock::new);
@@ -64,7 +57,7 @@ public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
 
     private static final int PURPLE = 0x9B5CFF;
 
-    // Formas: tablero (con baranda acolchada en los bordes) y pedestal bajo la fila central
+    // Sección auxiliar
     private static final VoxelShape TOP = Block.createCuboidShape(0, 10, 0, 16, 13, 16);
     private static final VoxelShape TOP_RAIL = Block.createCuboidShape(0, 10, 0, 16, 15, 16);
     private static final VoxelShape PEDESTAL_NS = Block.createCuboidShape(0, 0, 3, 16, 10, 13);
@@ -93,11 +86,9 @@ public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
         builder.add(FACING, PART, BET, DEAL);
     }
 
-    // ------------------------------------------------------------------
     // Geometría de las 15 partes
-    // ------------------------------------------------------------------
 
-    /** Posición a lo largo (-2..2); positivo = a la derecha según FACING (FACING girado en sentido horario). */
+    /** Método auxiliar del módulo. */
     public static int partX(int part) {
         return part % LENGTH - HALF_LENGTH;
     }
@@ -143,13 +134,11 @@ public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
         return false;
     }
 
-    // ------------------------------------------------------------------
     // Colocar y romper (las 15 partes van juntas)
-    // ------------------------------------------------------------------
 
     @Override
     public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
-        // La mesa mira hacia el jugador que la coloca: ese lado es el de los jugadores, el otro el del crupier
+        // Sección auxiliar
         Direction facing = ctx.getHorizontalPlayerFacing().getOpposite();
         BlockPos center = ctx.getBlockPos();
         World world = ctx.getWorld();
@@ -179,7 +168,6 @@ public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
                 if (x == 0 && z == 0) {
                     continue;
                 }
-                // FORCE_STATE: que las partes ya puestas no se "rompan" al no ver todavía a sus vecinas
                 world.setBlockState(offset(pos, facing, x, z),
                         this.getDefaultState().with(FACING, facing).with(PART, toPart(x, z)),
                         Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
@@ -208,17 +196,14 @@ public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
             if (inside && !(neighborState.isOf(this)
                     && neighborState.get(FACING) == facing
                     && neighborState.get(PART) == toPart(nx, nz))) {
-                // Falta una parte de la mesa (se rompió): esta también desaparece, sin soltar nada
+                // Sección auxiliar
                 return Blocks.AIR.getDefaultState();
             }
         }
         return super.getStateForNeighborUpdate(state, world, tickView, pos, direction, neighborPos, neighborState, random);
     }
 
-    /**
-     * Al romper cualquier parte desaparecen las demás. Solo el bloque central suelta la mesa
-     * (lo dice su loot table), así sale 1 sola. En creativo se quita el centro sin soltar nada.
-     */
+    /** Procesa el evento o acción solicitada. */
     @Override
     public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
         if (!world.isClient() && player.isCreative() && state.get(PART) != CENTER_PART) {
@@ -230,9 +215,7 @@ public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
         return super.onBreak(world, pos, state, player);
     }
 
-    // ------------------------------------------------------------------
     // Apostar
-    // ------------------------------------------------------------------
 
     @Override
     protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos,

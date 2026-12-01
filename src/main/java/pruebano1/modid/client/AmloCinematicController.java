@@ -13,13 +13,7 @@ import net.minecraft.world.RaycastContext;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.entity.AmloEntity;
 
-/**
- * Controla la cámara cinematográfica de entrada al invocar a AMLO (7.0 s / 140 ticks):
- * - 0.0s..1.5s: Primer plano al cacahuate en el suelo.
- * - 1.5s..3.4s: Travellings hacia atrás mientras llega la limusina detrás del cacahuate.
- * - 3.4s..5.6s: Se abre la puerta, baja AMLO caminando hacia el cacahuate mientras dice "¡Ay, mi cacahuate!".
- * - 5.6s..7.0s: AMLO recoge el cacahuate y arranca el combate mientras la limusina se prepara para acelerar.
- */
+/** Controlador de cámara para secuencias cinematográficas. */
 public final class AmloCinematicController {
 
     private static final double CAMERA_CLEARANCE_RADIUS = 0.38D;

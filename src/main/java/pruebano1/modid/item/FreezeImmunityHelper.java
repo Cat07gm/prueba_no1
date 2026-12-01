@@ -5,10 +5,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Item;
 import pruebano1.modid.ModItem;
 
-/**
- * Helper de lectura única de casco para comprobar inmunidad al congelamiento
- * (sets completos de Escarlata Jotwils o Astralita Crómica).
- */
+/** Gestión de estado y lógica del sistema. */
 public final class FreezeImmunityHelper {
 
     private FreezeImmunityHelper() {

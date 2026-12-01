@@ -1,0 +1,26 @@
+{
+  "structures": [
+    {
+      "structure": "prueba_no1:mazi_watchtower_base",
+      "weight": 1
+    },
+    {
+      "structure": "prueba_no1:mazi_armored_barracks",
+      "weight": 1
+    },
+    {
+      "structure": "prueba_no1:mazi_mercancia_depot",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 30,
+    "separation": 12,
+    "salt": 614829305,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 8
+    }
+  }
+}

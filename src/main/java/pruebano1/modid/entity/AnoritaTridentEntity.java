@@ -26,11 +26,7 @@ import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.item.AnoritaSwordItem;
 
-/**
- * Proyectil del Tridente de Anorita (Etapa V).
- * Posee retorno automático natural (sin requerir encantamiento de Lealtad) y
- * detona esquirlas sónicas al impactar objetivos vivos.
- */
+/** Entidad personalizada del mod. */
 public class AnoritaTridentEntity extends PersistentProjectileEntity {
 
     private static final TrackedData<Byte> LOYALTY = DataTracker.registerData(

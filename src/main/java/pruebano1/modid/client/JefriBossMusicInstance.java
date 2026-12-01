@@ -7,11 +7,7 @@ import net.minecraft.sound.SoundCategory;
 import pruebano1.modid.ModSounds;
 import pruebano1.modid.entity.JefriPensteinEntity;
 
-/**
- * Soundtrack de fondo para el Jefe Final Jefri penstein.
- * - Suena desde que inicia la cinemática de invocación hasta que logran derrotar a Jefri.
- * - Se detiene inmediatamente en cuanto inicia la última cinemática de muerte (jaula).
- */
+/** Módulo principal e implementación del sistema. */
 public class JefriBossMusicInstance extends MovingSoundInstance {
 
     private final JefriPensteinEntity boss;
@@ -30,7 +26,7 @@ public class JefriBossMusicInstance extends MovingSoundInstance {
     @Override
     public void tick() {
         MinecraftClient client = MinecraftClient.getInstance();
-        // Detener música inmediatamente si empieza la cinemática final de muerte (jaula) o si muere
+        // Gestión de audio
         if (this.boss == null
                 || !this.boss.isAlive()
                 || this.boss.isRemoved()

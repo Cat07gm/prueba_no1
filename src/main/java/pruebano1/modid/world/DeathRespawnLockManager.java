@@ -13,10 +13,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Autoridad en servidor para impedir que un jugador muerto reaparezca antes de que
- * concluya el GIF de Terry Papeado (110 ticks / 5.5 segundos).
- */
+/** Gestión de estado y lógica del sistema. */
 public final class DeathRespawnLockManager {
 
     public static final int LOCK_DURATION_TICKS = 110;

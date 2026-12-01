@@ -8,9 +8,7 @@ import net.minecraft.util.Formatting;
 
 import java.util.List;
 
-/**
- * Prenda o accesorio puramente decorativo: se puede equipar sin otorgar armadura, desgaste ni efectos extra.
- */
+/** Objeto personalizado del mod. */
 public class CosmeticWearableItem extends Item {
 
     public CosmeticWearableItem(Settings settings) {

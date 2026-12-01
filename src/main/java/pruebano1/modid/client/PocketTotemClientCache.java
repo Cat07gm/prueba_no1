@@ -2,10 +2,7 @@ package pruebano1.modid.client;
 
 import net.minecraft.item.ItemStack;
 
-/**
- * Caché de vida corta en el cliente que recuerda el tótem consumido desde el Slot de Bolsillo
- * entre el paquete {@code PocketTotemPopPayload} y el estado vanilla {@code USE_TOTEM_OF_UNDYING}.
- */
+/** Módulo principal e implementación del sistema. */
 public final class PocketTotemClientCache {
 
     private static ItemStack recentPocketTotem = ItemStack.EMPTY;

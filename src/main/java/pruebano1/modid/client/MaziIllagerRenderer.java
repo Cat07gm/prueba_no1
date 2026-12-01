@@ -10,10 +10,9 @@ import net.minecraft.entity.mob.VindicatorEntity;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Identifier;
 import pruebano1.modid.Prueba_no1;
+import pruebano1.modid.entity.HiplerEntity;
 
-/**
- * Renderizador humano de alto rendimiento (Biped 64x64) para Mazis, Mazisdores y Mazis Inmortales.
- */
+/** Componente de renderizado en cliente. */
 public class MaziIllagerRenderer<T extends IllagerEntity>
         extends BipedEntityRenderer<T, MaziRenderState, MaziHumanModel> {
 
@@ -32,6 +31,10 @@ public class MaziIllagerRenderer<T extends IllagerEntity>
     private static final Identifier[] MAZI_INMORTAL_TEXTURES = new Identifier[] {
             Identifier.of(Prueba_no1.MOD_ID, "textures/entity/mazi/mazi_inmortal_1.png"),
             Identifier.of(Prueba_no1.MOD_ID, "textures/entity/mazi/mazi_inmortal_2.png")
+    };
+
+    private static final Identifier[] HIPLER_TEXTURES = new Identifier[] {
+            Identifier.of(Prueba_no1.MOD_ID, "textures/entity/mazi/hipler.png")
     };
 
     private final Identifier[] textures;
@@ -56,6 +59,10 @@ public class MaziIllagerRenderer<T extends IllagerEntity>
 
     public static MaziIllagerRenderer<EvokerEntity> forEvoker(EntityRendererFactory.Context ctx) {
         return new MaziIllagerRenderer<>(ctx, MAZI_INMORTAL_TEXTURES);
+    }
+
+    public static MaziIllagerRenderer<HiplerEntity> forHipler(EntityRendererFactory.Context ctx) {
+        return new MaziIllagerRenderer<>(ctx, HIPLER_TEXTURES);
     }
 
     @Override

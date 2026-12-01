@@ -7,9 +7,7 @@ import pruebano1.modid.entity.CisternaHoodedEntity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/**
- * Renderizador 3D de GeckoLib para las 5 variantes de encapuchados de La Cisterna.
- */
+/** Componente de renderizado en cliente. */
 public class CisternaHoodedRenderer extends GeoEntityRenderer<CisternaHoodedEntity> {
 
     private CisternaHoodedRenderer(EntityRendererFactory.Context renderManager, String modelName, float shadowRadius) {

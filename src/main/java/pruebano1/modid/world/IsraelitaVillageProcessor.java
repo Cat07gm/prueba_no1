@@ -15,10 +15,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Procesador determinista para adaptar la fachada exterior y calles de las aldeas vanilla
- * a un pueblo israelita variado y acogedor, sin introducir bloques que otorguen ventaja al jugador.
- */
+/** Generación y estructura del mundo. */
 public class IsraelitaVillageProcessor extends StructureProcessor {
 
     public static final IsraelitaVillageProcessor INSTANCE_BUILDING = new IsraelitaVillageProcessor(false);
@@ -186,7 +183,7 @@ public class IsraelitaVillageProcessor extends StructureProcessor {
             return palette.upperWall();
         }
 
-        // Tablones: planta baja como entablado de madera; planta alta/fachada alterna revestimiento del pueblo
+        // Sección auxiliar
         if (block == Blocks.OAK_PLANKS
                 || block == Blocks.SPRUCE_PLANKS
                 || block == Blocks.ACACIA_PLANKS
@@ -292,7 +289,7 @@ public class IsraelitaVillageProcessor extends StructureProcessor {
             return hash < 6 ? Blocks.ANDESITE : Blocks.COBBLESTONE;
         }
 
-        // Bloques de ladrillo liso de chimeneas/adornos si no son roofBlock directo
+        // Definición de bloques
         if (block == Blocks.STONE) {
             return palette.roofBlock();
         }

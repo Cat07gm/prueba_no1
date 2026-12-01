@@ -7,15 +7,10 @@ import net.minecraft.sound.SoundCategory;
 import pruebano1.modid.ModSounds;
 import pruebano1.modid.entity.CharlieKirkEntity;
 
-/**
- * Música de fondo para toda la pelea contra Charlie Kirk (incluyendo Fase 1 y Fase 2).
- * - Primera reproducción (loopFrom45s = false): reproduce la canción completa desde el segundo 0 hasta el final sin repetir.
- * - Repeticiones siguientes (loopFrom45s = true): reproduce en bucle infinito la pista recortada a partir del segundo 45.
- * - Se detiene automáticamente al iniciar su cinemática de muerte o si el jugador se aleja.
- */
+/** Módulo principal e implementación del sistema. */
 public class CharlieKirkBossMusicInstance extends MovingSoundInstance {
 
-    // Duración de charlie_kirk_boss_music.ogg = 224.5 s (~4490 ticks a 20 TPS; margen de seguridad 4500)
+    // Sección auxiliar
     private static final int INTRO_FULL_DURATION_TICKS = 4500;
 
     private final CharlieKirkEntity boss;

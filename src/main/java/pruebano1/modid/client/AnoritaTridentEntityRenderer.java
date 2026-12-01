@@ -15,10 +15,7 @@ import net.minecraft.util.math.RotationAxis;
 import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.entity.AnoritaTridentEntity;
 
-/**
- * Renderizador 3D para el proyectil del Tridente de Anorita con modelo propio Vanilla+
- * y cristales sónicos emisivos.
- */
+/** Componente de renderizado en cliente. */
 public class AnoritaTridentEntityRenderer extends EntityRenderer<AnoritaTridentEntity, TridentEntityRenderState> {
 
     public static final Identifier TEXTURE = Identifier.of(Prueba_no1.MOD_ID, "textures/entity/anorita_trident_3d.png");

@@ -7,10 +7,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import pruebano1.modid.Prueba_no1;
 
-/**
- * Sincroniza con el cliente los límites protegidos de la torre del Lobby principal
- * para que romper/colocar bloques dentro no parpadee.
- */
+/** Paquete de datos para sincronización de red. */
 public record LobbyBoundsPayload(
         boolean hasBounds,
         int minX,

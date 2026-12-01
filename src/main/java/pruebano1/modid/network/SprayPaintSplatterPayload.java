@@ -6,10 +6,7 @@ import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 import pruebano1.modid.Prueba_no1;
 
-/**
- * Notifica al cliente que un Encapuchado Morado lo roció con pintura en aerosol,
- * manchando únicamente las orillas de la pantalla durante unos segundos sin cegarlo.
- */
+/** Paquete de datos para sincronización de red. */
 public record SprayPaintSplatterPayload(int durationTicks, int seed) implements CustomPayload {
 
     public static final CustomPayload.Id<SprayPaintSplatterPayload> ID = new CustomPayload.Id<>(

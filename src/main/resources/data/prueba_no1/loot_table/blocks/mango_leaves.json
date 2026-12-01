@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        { "condition": "minecraft:random_chance", "chance": 0.15 }
+      ],
+      "entries": [
+        { "type": "minecraft:item", "name": "prueba_no1:mango_sapling" }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        { "condition": "minecraft:random_chance", "chance": 0.45 }
+      ],
+      "entries": [
+        { "type": "minecraft:item", "name": "prueba_no1:mango" }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

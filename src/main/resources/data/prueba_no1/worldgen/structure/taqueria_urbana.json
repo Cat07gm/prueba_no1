@@ -1,0 +1,8 @@
+{
+  "type": "prueba_no1:modern_establishment",
+  "variant": 1,
+  "biomes": "#minecraft:has_structure/pillager_outpost",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

@@ -22,12 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Contador dinámico de días del mundo en el cliente:
- * - Insignia interactiva acoplada al GUI del inventario (supervivencia y creativo) con ciclo solar en vivo.
- * - Notificación compacta ("en chico") cada nuevo día.
- * - Estandarte ceremonial ("en grande") cada 10 días sobrevividos (Día 10, 20, 30...).
- */
+/** Interfaz gráfica y superposición en cliente. */
 public final class DayCounterOverlay {
 
     private static final long TICKS_PER_DAY = 24000L;
@@ -255,7 +250,7 @@ public final class DayCounterOverlay {
 
         if (lastObservedDay < 0L) {
             lastObservedDay = currentDay;
-            // En un mundo recién iniciado (primeros segundos del Día 1), mostrar el aviso inicial en chico
+            // Sección auxiliar
             if (currentDay == 1L && tickInDay < 160L) {
                 pendingPopupDay = 1L;
             }
@@ -299,9 +294,7 @@ public final class DayCounterOverlay {
         }
     }
 
-    /**
-     * Renderiza la insignia dinámica del día y su estandarte desplegable dentro del Inventario.
-     */
+    /** Renderiza los elementos correspondientes. */
     public static void renderInventoryWidget(Screen screen, DrawContext context, int mouseX, int mouseY, float tickDelta) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null || client.world == null || client.textRenderer == null) {
@@ -353,7 +346,7 @@ public final class DayCounterOverlay {
         int badgeX;
         int badgeY;
         if (screen instanceof CreativeInventoryScreen) {
-            // En Creativo hay pestañas encima (guiY - 28 .. guiY): centrar arriba solo si cabe, si no arriba-izquierda
+            // Sección auxiliar
             if (guiY >= 28 + badgeH + 6) {
                 badgeX = guiX + (guiW - badgeW) / 2;
                 badgeY = guiY - 28 - badgeH - 3;
@@ -362,7 +355,6 @@ public final class DayCounterOverlay {
                 badgeY = 6;
             }
         } else {
-            // En Supervivencia centrar justo encima del inventario, siguiendo al Libro de Recetas al abrirse/cerrarse
             badgeX = guiX + (guiW - badgeW) / 2;
             badgeY = guiY - badgeH - 4;
             if (badgeY < 3) {
@@ -401,13 +393,13 @@ public final class DayCounterOverlay {
         context.getMatrices().push();
         context.getMatrices().translate(0.0F, 0.0F, 340.0F);
         try {
-            // Sombra suave + marco madera oscura Lon Terry + fondo cálido oscuro legible
+            // Renderizado e interfaz
             context.fill(badgeX + 1, badgeY + 1, badgeX + badgeW + 1, badgeY + badgeH + 1, 0x66000000);
             context.fill(badgeX, badgeY, badgeX + badgeW, badgeY + badgeH, outerBorder);
             context.fill(badgeX + 1, badgeY + 1, badgeX + badgeW - 1, badgeY + badgeH - 1, 0xFF1D120B);
             context.drawBorder(badgeX + 1, badgeY + 1, badgeW - 2, badgeH - 2, innerBorder);
 
-            // Icono celeste dinámico según la hora real del mundo (amanecer / día / atardecer / noche)
+            // Sección auxiliar
             int iconX = badgeX + padLeft;
             int iconY = badgeY + 4;
             drawCelestialIcon(context, iconX, iconY, tickInDay, 255);
@@ -523,7 +515,7 @@ public final class DayCounterOverlay {
 
         Text footerText;
         int footerColor;
-        if (day <= 100L) {
+        if (day <= WorldDayDifficultyManager.MAX_TRACKED_DAY) {
             if (isMilestoneDay(day)) {
                 footerText = Text.translatable("hud.prueba_no1.day_counter.tooltip.milestone_today");
                 footerColor = EncyclopediaTheme.GOLD_BRIGHT;
@@ -584,7 +576,7 @@ public final class DayCounterOverlay {
         context.getMatrices().push();
         context.getMatrices().translate(0.0F, 0.0F, 320.0F);
         try {
-            // Silueta continua de tela carmesí y contorno dorado/madera desde el travesaño hasta la punta en V
+            // Sección auxiliar
             int rectEndY = Math.max(bodyTopY, bodyBottomY - 2);
             if (rectEndY > bodyTopY && bannerW > 0) {
                 context.fill(bannerX + 2, bodyTopY + 2, bannerX + bannerW + 2, rectEndY + 2, 0x48000000);
@@ -756,7 +748,7 @@ public final class DayCounterOverlay {
                 }
             }
 
-            // Travesaño superior de madera oscura y remates de oro sobre el inicio de la tela
+            // Sección auxiliar
             context.fill(bannerX - 4, bannerTopY, bannerX + bannerW + 4, bannerTopY + TOP_ROD_HEIGHT, EncyclopediaTheme.WOOD_OUTER_BORDER);
             context.fill(bannerX - 3, bannerTopY + 1, bannerX + bannerW + 3, bannerTopY + TOP_ROD_HEIGHT - 1, EncyclopediaTheme.WOOD_MID);
             context.fill(bannerX - 3, bannerTopY + 1, bannerX + bannerW + 3, bannerTopY + 2, EncyclopediaTheme.WOOD_HIGHLIGHT);
@@ -784,7 +776,7 @@ public final class DayCounterOverlay {
         for (WorldDayDifficultyManager.MilestoneEvent event : unlocked) {
             List<OrderedText> lines = tr.wrapLines(Text.translatable(event.translationKey()), safeW);
             int h = Math.max(14, lines.size() * 10 + 4);
-            boolean newest = event.day() == latestBracket && day <= 109L;
+            boolean newest = event.day() == latestBracket && day <= WorldDayDifficultyManager.MAX_TRACKED_DAY + 9L;
             entries.add(new BannerEventEntry(lines, h, newest));
         }
         return entries;
@@ -801,7 +793,7 @@ public final class DayCounterOverlay {
     private static void drawBannerSegmentBar(DrawContext context, int x, int y, int width, int diffLevel, long day) {
         int segCount = WorldDayDifficultyManager.MAX_DIFFICULTY_LEVEL;
         int gap = 1;
-        int segW = Math.max(4, (width - (segCount - 1) * gap) / segCount);
+        int segW = Math.max(3, (width - (segCount - 1) * gap) / segCount);
         int totalW = segCount * segW + (segCount - 1) * gap;
         int startX = x + (width - totalW) / 2;
 
@@ -810,12 +802,14 @@ public final class DayCounterOverlay {
         for (int i = 0; i < segCount; i++) {
             int sx = startX + i * (segW + gap);
             if (i < diffLevel) {
-                int fill = EncyclopediaTheme.lerpArgb(EncyclopediaTheme.GOLD_MAIN, EncyclopediaTheme.SCARLET_BRIGHT, i / 9.0F);
+                int fill = i < 10
+                        ? EncyclopediaTheme.lerpArgb(EncyclopediaTheme.GOLD_MAIN, EncyclopediaTheme.SCARLET_BRIGHT, i / 9.0F)
+                        : EncyclopediaTheme.lerpArgb(EncyclopediaTheme.SCARLET_BRIGHT, 0xFFB455FF, (i - 10) / (float) Math.max(1, segCount - 11));
                 context.fill(sx, y, sx + segW, y + 3, fill);
                 context.fill(sx, y, sx + segW, y + 1, 0x33FFFFFF);
             } else {
                 context.fill(sx, y, sx + segW, y + 3, 0xFF22130B);
-                if (i == diffLevel && day < 100L && subProgress > 0) {
+                if (i == diffLevel && day < WorldDayDifficultyManager.MAX_TRACKED_DAY && subProgress > 0) {
                     int partialW = Math.max(1, Math.round(segW * (subProgress / 10.0F)));
                     context.fill(sx, y + 2, sx + partialW, y + 3, EncyclopediaTheme.GOLD_DARK);
                 }
@@ -835,9 +829,7 @@ public final class DayCounterOverlay {
         }
     }
 
-    /**
-     * Renderiza el aviso en HUD cuando inicia un día nuevo (chico) o múltiplo de 10 (grande).
-     */
+    /** Renderiza los elementos correspondientes. */
     public static void renderHud(DrawContext context, float tickDelta) {
         if (activePopupTicksRemaining <= 0 || activePopupDay <= 0L) {
             return;
@@ -972,7 +964,7 @@ public final class DayCounterOverlay {
         context.drawBorder(bx + 1, by + 1, boxW - 2, boxH - 2, withAlpha(EncyclopediaTheme.GOLD_MAIN, borderGoldAlpha));
         context.drawBorder(bx + 3, by + 3, boxW - 6, boxH - 6, withAlpha(EncyclopediaTheme.SCARLET_MAIN, alphaByte));
 
-        // Remaches escarlata y oro en las 4 esquinas del estandarte grande
+        // Sección auxiliar
         int gemGold = withAlpha(EncyclopediaTheme.GOLD_BRIGHT, alphaByte);
         int gemRed = withAlpha(EncyclopediaTheme.SCARLET_BRIGHT, alphaByte);
         drawCornerGem(context, bx + 4, by + 4, gemGold, gemRed);
@@ -1030,9 +1022,7 @@ public final class DayCounterOverlay {
         context.getMatrices().pop();
     }
 
-    /**
-     * Dibuja un cuadrante pixel-art dinámico de 12x12 que representa el cielo y la posición real del sol/luna.
-     */
+    /** Renderiza los elementos correspondientes. */
     private static void drawCelestialIcon(DrawContext context, int x, int y, long tickInDay, int alphaByte) {
         int skyTop;
         int skyBottom;

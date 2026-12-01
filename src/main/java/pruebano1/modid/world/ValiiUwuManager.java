@@ -25,12 +25,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Coordina a la única hada compañera "Valii Uwu" del mundo:
- * - Aparece automáticamente en la azotea de la Torre del Lobby junto a Pibble.
- * - Garantiza que siempre exista como máximo una Valii Uwu en todo el mundo.
- * - Si muere en combate, reaparece automáticamente en la Torre del Lobby.
- */
+/** Gestión de estado y lógica del sistema. */
 public final class ValiiUwuManager {
 
     private static final Set<ValiiUwuEntity> LOADED_VALIIS = ConcurrentHashMap.newKeySet();
@@ -62,7 +57,7 @@ public final class ValiiUwuManager {
             return;
         }
 
-        // Si ya existe una Valii Uwu viva cargada en cualquier dimensión, adoptarla como única
+        // Sección auxiliar
         ValiiUwuEntity existingLoaded = findAnyLoadedAliveValii(server);
         if (existingLoaded != null) {
             existingLoaded.setUniqueWorldCompanion(true);
@@ -224,7 +219,7 @@ public final class ValiiUwuManager {
             return;
         }
 
-        // Si aún no había registro en este mundo, adoptar la primera Valii cargada como única
+        // Sección auxiliar
         loaded.setUniqueWorldCompanion(true);
         updateTrackedLocation((ServerWorld) loaded.getWorld(), loaded);
     }
@@ -268,11 +263,10 @@ public final class ValiiUwuManager {
             return;
         }
 
-        // Si algún duplicado sin registrar está cargado mientras la oficial está descargada, descartarlo
+        // Sección auxiliar
         discardAllExcept(server, trackedUuid);
 
-        // Si estaba siguiendo a un jugador conectado pero su chunk quedó descargado (p. ej. Waystone / teletransporte),
-        // cargamos temporalmente su último chunk conocido para recuperarla junto al jugador.
+        // Mantenimiento periódico de chunks
         UUID followingUuid = state.getValiiFollowingUuid();
         if (followingUuid == null) {
             releasePendingForcedChunk();
@@ -308,7 +302,7 @@ public final class ValiiUwuManager {
             }
         }
 
-        // Si tras 4 intentos (~2s) fue eliminada externamente sin disparar muerte, reaparecerla en la Torre del Lobby
+        // Sección auxiliar
         if (pendingRecoveryTicks >= 4) {
             releasePendingForcedChunk();
             discardAllExcept(server, null);

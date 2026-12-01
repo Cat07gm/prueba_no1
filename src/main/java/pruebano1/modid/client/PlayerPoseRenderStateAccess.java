@@ -2,10 +2,7 @@ package pruebano1.modid.client;
 
 import net.minecraft.util.Arm;
 
-/**
- * Acceso auxiliar sobre {@code PlayerEntityRenderState} para almacenar pesos suavizados
- * de agacharse, saltar y consumir (comer/beber) sin modificar el layout público de Minecraft.
- */
+/** Módulo principal e implementación del sistema. */
 public interface PlayerPoseRenderStateAccess {
 
     int CONSUME_NONE = 0;
@@ -52,10 +49,7 @@ public interface PlayerPoseRenderStateAccess {
 
     void pruebaNo1$setCombatBlend(float value);
 
-    /**
-     * Peso efectivo de agacharse: se suaviza ligeramente durante un salto en el aire
-     * para evitar que el agachado y el encogimiento de salto se aplasten entre sí.
-     */
+    /** Evalúa o resuelve información del estado actual. */
     default float pruebaNo1$getEffectiveSneak() {
         return pruebaNo1$getSneakBlend() * (1.0F - 0.35F * pruebaNo1$getJumpBlend());
     }

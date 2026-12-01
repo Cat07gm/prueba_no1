@@ -57,14 +57,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Subjefe de La Casa Blanca: Donald Trump (corbata roja presidencial).
- * - Invocado por Charlie Kirk al entrar en su Fase 2 para pelear juntos.
- * - Usa exclusivamente 3 ataques especiales rápidos con animaciones propias:
- *   1. Muro Fronterizo
- *   2. Acabar con el Narco
- *   3. Arancel del Cien por Ciento
- */
+/** Entidad personalizada del mod. */
 public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
 
     public static final int SPECIAL_NONE = 0;
@@ -76,7 +69,7 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
     private static final int INITIAL_SPAWN_DELAY_TICKS = 32;
     private static final int WALL_ATTACK_DURATION_TICKS = 44;
     private static final int WALL_ERUPT_TICK = 18;
-    private static final int WALL_EXPIRE_TICKS = 130; // 6.5 s antes de retirarse limpio
+    private static final int WALL_EXPIRE_TICKS = 130;
 
     private static final int NARCO_ATTACK_DURATION_TICKS = 52;
     private static final int TARIFF_ATTACK_DURATION_TICKS = 46;
@@ -207,7 +200,7 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
 
     @Override
     protected void initGoals() {
-        // Sin objetivo cuerpo a cuerpo: pelea exclusivamente mediante ataques especiales
+        // Lógica de combate y habilidades
         this.goalSelector.add(0, new SwimGoal(this));
         this.goalSelector.add(1, new LookAtEntityGoal(this, PlayerEntity.class, 48.0F));
 
@@ -386,15 +379,13 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
         this.pendingStrikeZones.clear();
     }
 
-    // -------------------------------------------------------------------------
-    // ATAQUE ESPECIAL 1: MURO FRONTERIZO
-    // -------------------------------------------------------------------------
+    // Lógica de combate y habilidades
     private void startWallAttack(ServerWorld world, LivingEntity primaryTarget) {
         this.lastSpecialType = SPECIAL_WALL;
         this.pendingWalls.clear();
         this.pendingWalls.add(buildWallSpecForTarget(world, primaryTarget, 4));
 
-        // Si hay otro jugador combatiendo más lejos, también coloca un muro de flanco para presionarlo
+        // Sección auxiliar
         for (ServerPlayerEntity player : collectFightPlayers(world, 36.0D)) {
             if (player != primaryTarget && player.squaredDistanceTo(primaryTarget) > 25.0D) {
                 this.pendingWalls.add(buildWallSpecForTarget(world, player, 2));
@@ -563,9 +554,7 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
         this.wallExpireTicks = 0;
     }
 
-    // -------------------------------------------------------------------------
     // ATAQUE ESPECIAL 2: ACABAR CON EL NARCO (ataques tácticos en zona)
-    // -------------------------------------------------------------------------
     private void startNarcoStrikeAttack(ServerWorld world) {
         this.lastSpecialType = SPECIAL_NARCO_STRIKE;
         this.pendingStrikeZones.clear();
@@ -682,9 +671,7 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    // -------------------------------------------------------------------------
-    // ATAQUE ESPECIAL 3: ARANCEL DEL CIEN POR CIENTO (ráfagas doradas dirigidas)
-    // -------------------------------------------------------------------------
+    // Lógica de combate y habilidades
     private void startTariffDecreeAttack(ServerWorld world) {
         this.lastSpecialType = SPECIAL_TARIFF_DECREE;
         this.dataTracker.set(ACTIVE_SPECIAL, SPECIAL_TARIFF_DECREE);
@@ -813,9 +800,7 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
         return approxY;
     }
 
-    // -------------------------------------------------------------------------
-    // INMUNIDADES, DROPS Y LIMPIEZA SEGURA
-    // -------------------------------------------------------------------------
+    // Configuración de botín
     @Override
     public boolean canTarget(LivingEntity target) {
         if (this.isAntiClone() && AntiLonTerryDungeonManager.isAntiTeam(target)) {

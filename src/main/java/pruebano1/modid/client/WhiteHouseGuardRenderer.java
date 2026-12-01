@@ -7,9 +7,7 @@ import pruebano1.modid.entity.WhiteHouseGuardEntity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/**
- * Renderizador 3D de GeckoLib para los agentes de Seguridad / Servicio Secreto de La Casa Blanca.
- */
+/** Componente de renderizado en cliente. */
 public class WhiteHouseGuardRenderer extends GeoEntityRenderer<WhiteHouseGuardEntity> {
 
     private WhiteHouseGuardRenderer(EntityRendererFactory.Context renderManager, String modelName) {

@@ -7,10 +7,7 @@ import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 import pruebano1.modid.Prueba_no1;
 
-/**
- * Paquete de red enviado por el servidor a TODOS los jugadores conectados
- * cuando cualquier jugador muere, para reproducir el sonido y el GIF/efecto visual de "TERRY PAPEADO! K.O.!".
- */
+/** Paquete de datos para sincronización de red. */
 public record PlayerDeathKoPayload(String deadPlayerName) implements CustomPayload {
 
     public static final CustomPayload.Id<PlayerDeathKoPayload> ID = new CustomPayload.Id<>(

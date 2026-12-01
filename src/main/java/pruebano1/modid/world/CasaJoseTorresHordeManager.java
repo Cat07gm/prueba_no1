@@ -44,18 +44,15 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Gestiona el encuentro de 4 hordas progresivas al entrar en el interior de la mansión
- * de "La Casa de José Torres" usando los mobs temáticos (Gusgri, Carlita, Tía Kari y Grupo Firme).
- */
+/** Gestión de estado y lógica del sistema. */
 public final class CasaJoseTorresHordeManager {
 
     public static final int TOTAL_WAVES = 4;
     public static final String COMMAND_TAG = "cjt_horde_mob";
 
     private static final int TICK_INTERVAL = 10;
-    private static final int INTERMISSION_TICKS = 100; // 5 segundos entre oleadas
-    private static final int IDLE_RESET_TICKS = 400;   // 20 segundos sin jugadores en la propiedad reinicia
+    private static final int INTERMISSION_TICKS = 100;
+    private static final int IDLE_RESET_TICKS = 400;
     private static final double STRAGGLER_RELOCATE_DIST_SQ = 56.0D * 56.0D;
 
     private static final Identifier HORDE_HEALTH_MODIFIER_ID = Identifier.of(Prueba_no1.MOD_ID, "cjt_horde_health");
@@ -234,6 +231,7 @@ public final class CasaJoseTorresHordeManager {
                 iterator.remove();
                 continue;
             }
+            ensureWaveMobGlowing(mob);
             ServerPlayerEntity closestPlayer = findClosestCombatPlayer(mob, zonePlayers);
             if (closestPlayer == null && !zonePlayers.isEmpty()) {
                 closestPlayer = zonePlayers.get(overworld.random.nextInt(zonePlayers.size()));
@@ -368,6 +366,7 @@ public final class CasaJoseTorresHordeManager {
             mob.addCommandTag(COMMAND_TAG);
 
             applyWaveAttributes(mob, healthBonus, damageBonus, speedBonus, armorBonus);
+            ensureWaveMobGlowing(mob);
 
             boolean isEliteCaptain = (wave == 3 && i < 1) || (wave == TOTAL_WAVES && i < 3);
             if (isEliteCaptain) {
@@ -496,6 +495,19 @@ public final class CasaJoseTorresHordeManager {
             @SuppressWarnings("unchecked")
             EntityType<CasaJoseTorresMobEntity> type = (EntityType<CasaJoseTorresMobEntity>) cycle[i % cycle.length];
             roster.add(type);
+        }
+    }
+
+    private static void ensureWaveMobGlowing(CasaJoseTorresMobEntity mob) {
+        if (!mob.hasStatusEffect(StatusEffects.GLOWING)) {
+            mob.addStatusEffect(new StatusEffectInstance(
+                    StatusEffects.GLOWING,
+                    StatusEffectInstance.INFINITE,
+                    0,
+                    false,
+                    false,
+                    false
+            ));
         }
     }
 

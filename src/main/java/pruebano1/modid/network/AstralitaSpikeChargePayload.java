@@ -8,10 +8,7 @@ import pruebano1.modid.Prueba_no1;
 
 import java.util.UUID;
 
-/**
- * Servidor -> Cliente: sincroniza las cargas actuales (0..10) de crecimiento progresivo
- * de los pinchos dorsales de Astralita Crómica para un jugador.
- */
+/** Paquete de datos para sincronización de red. */
 public record AstralitaSpikeChargePayload(UUID playerUuid, int stacks) implements CustomPayload {
 
     public static final CustomPayload.Id<AstralitaSpikeChargePayload> ID = new CustomPayload.Id<>(

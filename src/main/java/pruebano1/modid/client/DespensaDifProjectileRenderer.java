@@ -8,9 +8,7 @@ import pruebano1.modid.entity.DespensaDifProjectileEntity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/**
- * Renderizador GeckoLib de la caja gigante "Despensa del DIF" lanzada por AMLO.
- */
+/** Componente de renderizado en cliente. */
 public class DespensaDifProjectileRenderer extends GeoEntityRenderer<DespensaDifProjectileEntity> {
 
     public DespensaDifProjectileRenderer(EntityRendererFactory.Context renderManager) {

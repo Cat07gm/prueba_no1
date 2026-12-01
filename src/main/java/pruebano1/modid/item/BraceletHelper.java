@@ -28,11 +28,7 @@ import pruebano1.modid.world.LobbyTowerManager;
 
 import java.util.List;
 
-/**
- * Utilidad compartida para todos los brazaletes del mod:
- * - Unifica el enfriamiento (25s compartido entre las 4 variantes) y usos (100).
- * - Filtra objetivos hostiles en un área 5x5 alrededor del portador excluyendo jugadores y aliados.
- */
+/** Gestión de estado y lógica del sistema. */
 public final class BraceletHelper {
 
     public static final int SHARED_COOLDOWN_SECONDS = 25;

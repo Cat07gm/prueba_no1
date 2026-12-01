@@ -6,10 +6,7 @@ import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 import pruebano1.modid.Prueba_no1;
 
-/**
- * Paquete C2S enviado cuando el jugador atrapado por la Mano Gigante de Anti Lon Terry
- * presiona la tecla Espacio para intentar liberarse antes de que pasen los 8 segundos.
- */
+/** Paquete de datos para sincronización de red. */
 public record AntiGrabTapPayload(int bossEntityId) implements CustomPayload {
 
     public static final CustomPayload.Id<AntiGrabTapPayload> ID = new CustomPayload.Id<>(

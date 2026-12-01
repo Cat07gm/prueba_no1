@@ -9,19 +9,16 @@ import pruebano1.modid.casino.CasinoSongs;
 import pruebano1.modid.network.CasinoMusicStatePayload;
 import pruebano1.modid.world.DrafteaCasinoManager;
 
-/**
- * Cliente: reproduce la canción elegida por el DJ SOLO mientras el jugador está dentro del casino.
- * Al salir se desvanece en ~1 segundo; al entrar vuelve a sonar.
- * Usa la categoría "Tocadiscos/Bloques musicales", así que también respeta ese control de volumen de las opciones.
- */
+/** Control de reproducción de audio. */
 public final class CasinoMusicClient {
 
     /** Cuánto cambia el volumen por tick al entrar/salir o al cambiar de canción (20 ticks = 1 segundo). */
     private static final float FADE_PER_TICK = 0.05F;
 
     private static int songIndex = -1;
-    private static int djVolume = 70; // No llamarlo "volume": choca con el campo volume de los sonidos
+    private static int djVolume = 70;
     private static int playSerial = 0;
+    private static int naturalFinishedSerial = -1;
 
     private static CasinoSongInstance current = null;
 
@@ -29,6 +26,9 @@ public final class CasinoMusicClient {
     }
 
     public static void onState(CasinoMusicStatePayload payload) {
+        if (payload.playSerial() != playSerial) {
+            naturalFinishedSerial = -1;
+        }
         songIndex = payload.songIndex();
         djVolume = payload.volume();
         playSerial = payload.playSerial();
@@ -52,6 +52,7 @@ public final class CasinoMusicClient {
         songIndex = -1;
         djVolume = 70;
         playSerial = 0;
+        naturalFinishedSerial = -1;
         if (current != null) {
             MinecraftClient mc = MinecraftClient.getInstance();
             if (mc != null && mc.getSoundManager() != null) {
@@ -64,13 +65,16 @@ public final class CasinoMusicClient {
     /** Llamado cada tick del cliente. */
     public static void tick(MinecraftClient client) {
         if (current != null && current.isDone()) {
+            if (!current.stoppedIntentionally && current.mySong == songIndex && current.mySerial == playSerial) {
+                naturalFinishedSerial = playSerial;
+            }
             current = null;
         }
         if (client.player == null || client.world == null) {
             return;
         }
         boolean wanted = CasinoSongs.isValid(songIndex) && djVolume > 0 && isPlayerInsideCasino(client);
-        if (wanted && current == null) {
+        if (wanted && current == null && playSerial != naturalFinishedSerial) {
             current = new CasinoSongInstance(songIndex, playSerial);
             client.getSoundManager().play(current);
         }
@@ -85,6 +89,7 @@ public final class CasinoMusicClient {
 
         private final int mySong;
         private final int mySerial;
+        private boolean stoppedIntentionally = false;
 
         CasinoSongInstance(int song, int serial) {
             super(CasinoSongs.SONGS.get(song).sound(), SoundCategory.RECORDS, SoundInstance.createRandom());
@@ -92,15 +97,15 @@ public final class CasinoMusicClient {
             this.mySerial = serial;
             this.attenuationType = SoundInstance.AttenuationType.NONE;
             this.relative = true;
-            this.repeat = true; // Al terminar, la canción vuelve a empezar
+            this.repeat = false;
             this.repeatDelay = 0;
-            this.volume = 0.01F; // Empieza casi en silencio y sube suavemente
+            this.volume = 0.01F;
             this.pitch = 1.0F;
         }
 
         @Override
         public boolean shouldAlwaysPlay() {
-            return true; // Que no se descarte por empezar con volumen muy bajo
+            return true;
         }
 
         @Override
@@ -119,11 +124,12 @@ public final class CasinoMusicClient {
             }
 
             if (target == 0.0F && this.volume <= 0.0F) {
+                this.stoppedIntentionally = true;
                 this.setDone();
                 return;
             }
 
-            // Mientras suena la música del casino, silenciar la música normal de Minecraft
+            // Gestión de audio
             if (inside && sameSong) {
                 client.getMusicTracker().stop();
             }

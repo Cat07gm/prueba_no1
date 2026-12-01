@@ -14,9 +14,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Micrófono de podcast decorativo con brazo articulado orientable en 4 direcciones.
- */
+/** Bloque o entidad de bloque personalizada. */
 public class PodcastMicrophoneBlock extends HorizontalFacingBlock {
 
     public static final MapCodec<PodcastMicrophoneBlock> CODEC = createCodec(PodcastMicrophoneBlock::new);

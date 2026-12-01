@@ -9,10 +9,7 @@ import pruebano1.modid.Prueba_no1;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Sincroniza el paso actual de la historia principal, los Objetos Especiales TOP 1 reunidos
- * y el estado de los aliados para alimentar la pantalla [J] y la lógica del cliente.
- */
+/** Paquete de datos para sincronización de red. */
 public record StoryProgressionSyncPayload(
         String currentStepId,
         List<String> collectedObjectIds,
@@ -23,7 +20,20 @@ public record StoryProgressionSyncPayload(
         boolean amloUnlocked,
         boolean churrumaisFound,
         boolean churrumaisReturned,
-        boolean objectsTakenByAnti
+        boolean objectsTakenByAnti,
+        boolean chapitoQuestAccepted,
+        int chapitoMercanciaDelivered,
+        boolean chapitoQuestCompleted,
+        boolean piDidiQuestAccepted,
+        boolean piDidiQuestCompleted,
+        int lupaInvestigatedCount,
+        int sealedGlitchBreaches,
+        boolean roqueQuestAccepted,
+        int roqueKitsDelivered,
+        boolean roqueQuestCompleted,
+        boolean prepQuestAccepted,
+        int prepProgressCount,
+        boolean prepQuestCompleted
 ) implements CustomPayload {
 
     public static final CustomPayload.Id<StoryProgressionSyncPayload> ID = new CustomPayload.Id<>(
@@ -50,6 +60,19 @@ public record StoryProgressionSyncPayload(
         buf.writeBoolean(payload.churrumaisFound());
         buf.writeBoolean(payload.churrumaisReturned());
         buf.writeBoolean(payload.objectsTakenByAnti());
+        buf.writeBoolean(payload.chapitoQuestAccepted());
+        buf.writeVarInt(payload.chapitoMercanciaDelivered());
+        buf.writeBoolean(payload.chapitoQuestCompleted());
+        buf.writeBoolean(payload.piDidiQuestAccepted());
+        buf.writeBoolean(payload.piDidiQuestCompleted());
+        buf.writeVarInt(payload.lupaInvestigatedCount());
+        buf.writeVarInt(payload.sealedGlitchBreaches());
+        buf.writeBoolean(payload.roqueQuestAccepted());
+        buf.writeVarInt(payload.roqueKitsDelivered());
+        buf.writeBoolean(payload.roqueQuestCompleted());
+        buf.writeBoolean(payload.prepQuestAccepted());
+        buf.writeVarInt(payload.prepProgressCount());
+        buf.writeBoolean(payload.prepQuestCompleted());
     }
 
     private static StoryProgressionSyncPayload read(RegistryByteBuf buf) {
@@ -69,6 +92,19 @@ public record StoryProgressionSyncPayload(
                 buf.readBoolean(),
                 buf.readBoolean(),
                 buf.readBoolean(),
+                buf.readBoolean(),
+                buf.readBoolean(),
+                Math.max(0, buf.readVarInt()),
+                buf.readBoolean(),
+                buf.readBoolean(),
+                buf.readBoolean(),
+                Math.max(0, buf.readVarInt()),
+                Math.max(0, buf.readVarInt()),
+                buf.readBoolean(),
+                Math.max(0, buf.readVarInt()),
+                buf.readBoolean(),
+                buf.readBoolean(),
+                Math.max(0, buf.readVarInt()),
                 buf.readBoolean()
         );
     }

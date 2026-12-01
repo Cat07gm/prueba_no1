@@ -9,13 +9,7 @@ import net.minecraft.world.biome.BiomeKeys;
 
 import java.util.Optional;
 
-/**
- * Regla global de selección de biomas terrestres para las dungeons del Overworld
- * (a excepción de Isla Penstein, que se genera en océano profundo):
- * - Exige biomas templados de pasto verde y precipitación normal.
- * - Excluye explícitamente sabanas, desiertos, badlands, biomas helados/nevados,
- *   pantanos, campos de setas, pale garden y biomas costeros/oceánicos.
- */
+/** Gestión de estado y lógica del sistema. */
 public final class GreenGrassBiomeHelper {
 
     private GreenGrassBiomeHelper() {
@@ -67,10 +61,7 @@ public final class GreenGrassBiomeHelper {
         return !biome.isCold(pos, 64);
     }
 
-    /**
-     * Variante específica para bosques verdes templados (ideal para "La Cisterna"):
-     * cumple toda la regla de pasto verde sin sabana y pertenece a un bioma de bosque verde.
-     */
+    /** Evalúa o resuelve información del estado actual. */
     public static boolean isGreenForestBiome(RegistryEntry<Biome> biomeEntry, BlockPos pos) {
         if (!isGreenGrassBiomeExcludingSavanna(biomeEntry, pos)) {
             return false;

@@ -11,13 +11,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
 
-/**
- * Comportamiento orgánico de seguimiento aéreo estilo "abeja buscando una flor"
- * reutilizable para Pibble y cualquier otro NPC aliado que siga al jugador.
- *
- * A diferencia de un anclaje al hombro, nunca depende de la rotación de cámara del jugador:
- * cuando el jugador voltea para interactuar o hacer clic, el NPC se mantiene tranquilo en su sitio.
- */
+/** Gestión de estado y lógica del sistema. */
 public final class BeeFollowHelper {
 
     public static final double COMFORT_RADIUS = 2.85D;
@@ -106,7 +100,7 @@ public final class BeeFollowHelper {
         double dy = npc.getY() - player.getY();
         boolean playerLookingAtNpc = isPlayerLookingNear(player, npc, horizDist);
 
-        // Actualizar suavemente la flor/punto aéreo elegido alrededor del jugador en coordenadas del mundo
+        // Actualización periódica
         state.wanderTimer--;
         if (state.wanderTimer <= 0) {
             state.wanderTimer = 55 + npc.getRandom().nextInt(50);
@@ -125,12 +119,11 @@ public final class BeeFollowHelper {
             state.stuckTicks = 0;
 
             if (playerLookingAtNpc && horizDist >= 0.85D) {
-                // El jugador lo está mirando para interactuar: frenar la deriva y solo flotar suave
+                // Sección auxiliar
                 Vec3d cur = npc.getVelocity();
                 double vy = MathHelper.clamp((targetY - npc.getY()) * 0.14D, -0.10D, 0.10D);
                 npc.setVelocity(cur.x * 0.65D, vy, cur.z * 0.65D);
             } else if (horizDist < 0.85D) {
-                // Si el jugador se metió encima, apartarse muy despacio sin salir disparado
                 double escapeAngle = horizDist > 0.05D
                         ? MathHelper.atan2(dzFromPlayer, dxFromPlayer)
                         : state.preferredAngleRad;
@@ -164,11 +157,11 @@ public final class BeeFollowHelper {
             return;
         }
 
-        // Persecución suave cuando el jugador se aleja, apuntando a ~2.25 bloques sin depender de su cámara
+        // Control de cámara y cinemática
         double approachAngle = horizDist > 0.08D
                 ? MathHelper.atan2(dzFromPlayer, dxFromPlayer)
                 : state.preferredAngleRad;
-        // Sincronizar suavemente el ángulo preferido al punto desde donde llega el NPC para evitar rodeos raros
+        // Comunicación de red
         state.preferredAngleRad = approachAngle;
 
         double goalX = player.getX() + Math.cos(approachAngle) * 2.25D;
@@ -227,9 +220,7 @@ public final class BeeFollowHelper {
         }
     }
 
-    /**
-     * Elige un punto libre en el aire cerca del jugador sin atarlo al hombro derecho ni a su cámara.
-     */
+    /** Evalúa o resuelve información del estado actual. */
     public static Vec3d computeNaturalFollowSpot(ServerWorld world, ServerPlayerEntity player, @Nullable MobEntity npc) {
         double baseAngle;
         if (npc != null) {

@@ -9,10 +9,7 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * Caché en cliente del progreso global de dungeons, subjefes derrotados y entradas
- * descubiertas de la Enciclopedia (por etapa de misión o análisis con Lupa).
- */
+/** Módulo principal e implementación del sistema. */
 public final class ClientDungeonProgression {
 
     private static final Set<DungeonStage> COMPLETED = EnumSet.noneOf(DungeonStage.class);
@@ -102,6 +99,9 @@ public final class ClientDungeonProgression {
         if (DISCOVERED_ENTRIES.contains(entry.getId())) {
             return true;
         }
+        if (entry.isHiddenUntilDiscovered()) {
+            return false;
+        }
         return isStageUnlocked(entry.getStage());
     }
 
@@ -113,7 +113,18 @@ public final class ClientDungeonProgression {
             return true;
         }
         EncyclopediaEntry entry = EncyclopediaRegistry.getById(entryId);
+        if (entry != null && entry.isHiddenUntilDiscovered()) {
+            return false;
+        }
         return entry != null && isStageUnlocked(entry.getStage());
+    }
+
+    public static synchronized boolean isItemSpoilerLocked(@Nullable net.minecraft.item.ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        EncyclopediaEntry entry = EncyclopediaRegistry.getByItem(stack.getItem());
+        return entry != null && !isEntryUnlocked(entry);
     }
 
     public static synchronized int getCompletedCount() {
@@ -124,10 +135,60 @@ public final class ClientDungeonProgression {
         return DungeonStage.values().length;
     }
 
-    /**
-     * Comprueba si una entrada de estructura de la enciclopedia corresponde a una dungeon
-     * cuya etapa anterior todavía no se completa.
-     */
+    public static synchronized int getExplorationDiscoveredCount() {
+        int count = 0;
+        for (String id : DungeonProgressionState.EXPLORATION_ENTRY_IDS) {
+            if (DISCOVERED_ENTRIES.contains(id)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public static int getExplorationTotalCount() {
+        return DungeonProgressionState.EXPLORATION_ENTRY_IDS.size();
+    }
+
+    public static synchronized int getExplorationPercent() {
+        int total = getExplorationTotalCount();
+        if (total <= 0) {
+            return 0;
+        }
+        return Math.min(100, (getExplorationDiscoveredCount() * 100) / total);
+    }
+
+    public static synchronized int getPersonalBuffTier() {
+        int pct = getExplorationPercent();
+        if (pct >= 100) return 4;
+        if (pct >= 75) return 3;
+        if (pct >= 50) return 2;
+        if (pct >= 25) return 1;
+        return 0;
+    }
+
+    public static synchronized int getCodexDiscoveredCount() {
+        int unlocked = 0;
+        for (EncyclopediaEntry entry : EncyclopediaRegistry.getEntries()) {
+            if (isEntryUnlocked(entry)) {
+                unlocked++;
+            }
+        }
+        return unlocked;
+    }
+
+    public static int getCodexTotalCount() {
+        return EncyclopediaRegistry.getEntries().size();
+    }
+
+    public static synchronized int getCodexPercent() {
+        int total = getCodexTotalCount();
+        if (total <= 0) {
+            return 0;
+        }
+        return Math.min(100, (getCodexDiscoveredCount() * 100) / total);
+    }
+
+    /** Evalúa o resuelve información del estado actual. */
     public static synchronized boolean isStructureEntrySpoilerLocked(@Nullable String entryId) {
         if (entryId == null) {
             return false;

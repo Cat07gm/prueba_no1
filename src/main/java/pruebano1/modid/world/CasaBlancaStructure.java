@@ -28,12 +28,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Tercera Gran Dungeon del mod: "La Casa Blanca" (448x448 bloques, tamaño promedio entre Isla Penstein y Casa de José Torres).
- * - ÚNICA en el mundo (solo se genera 1 ejemplar en todo el Overworld).
- * - Muy difícil de encontrar (>= 4,500 bloques de distancia del origen y >= 3,000 bloques de la Casa de José Torres).
- * - Aparece en biomas terrestres firmes sin nieve ni océano, con nivelación y talud suave sin cortes bruscos.
- */
+/** Generación y estructura del mundo. */
 public class CasaBlancaStructure extends Structure {
 
     public static final MapCodec<CasaBlancaStructure> CODEC = createCodec(CasaBlancaStructure::new);
@@ -183,7 +178,7 @@ public class CasaBlancaStructure extends Structure {
             int seaLevel = chunkGenerator.getSeaLevel();
             ChunkPos chosenChunk = null;
 
-            // 1. Buscar en anillos lejanos (>= 4,500 bloques del spawn y >= 3,000 bloques de Casa de José Torres)
+            // Control de aparición y oleadas
             outerSearch:
             for (int ring = 1; ring <= 4; ring++) {
                 for (int rx = -ring; rx <= ring; rx++) {
@@ -209,7 +204,7 @@ public class CasaBlancaStructure extends Structure {
                 }
             }
 
-            // 2. Respaldo determinista dentro de la rejilla PLACEMENT (ring = 1..6)
+            // Respaldo determinista dentro de la rejilla PLACEMENT (ring = 1..6)
             if (chosenChunk == null) {
                 outerFallback:
                 for (int ring = 1; ring <= 6; ring++) {
@@ -237,7 +232,7 @@ public class CasaBlancaStructure extends Structure {
                 }
             }
 
-            // 3. Último respaldo sobre la rejilla PLACEMENT
+            // Último respaldo sobre la rejilla PLACEMENT
             if (chosenChunk == null) {
                 ChunkPos primaryFallback = PLACEMENT.getStartChunk(seed, -320, 320);
                 chosenChunk = isTooCloseToJoseTorres(primaryFallback.getCenterX(), primaryFallback.getCenterZ(), joseAnchor)
@@ -349,9 +344,7 @@ public class CasaBlancaStructure extends Structure {
         return GreenGrassBiomeHelper.isGreenGrassBiomeExcludingSavanna(biomeEntry, pos);
     }
 
-    /**
-     * Comprueba en O(1) si un bloque está dentro de los terrenos de "La Casa Blanca".
-     */
+    /** Evalúa o resuelve información del estado actual. */
     public static boolean isPosInCasaBlanca(ServerWorldAccess worldAccess, BlockPos pos) {
         ServerWorld serverWorld = worldAccess.toServerWorld();
         if (serverWorld.getRegistryKey() != World.OVERWORLD) {

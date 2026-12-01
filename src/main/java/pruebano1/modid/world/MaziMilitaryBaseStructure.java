@@ -1,6 +1,8 @@
 package pruebano1.modid.world;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.Heightmap;
@@ -12,16 +14,29 @@ import net.minecraft.world.gen.structure.StructureType;
 import java.util.Arrays;
 import java.util.Optional;
 
-/**
- * Reemplaza las torres Pillager Outpost por bases militares oscuras de los Mazis
- * con al menos un Mazi Inmortal garantizado y sin bloques de minerales ni de ventaja.
- */
+/** Generación y estructura del mundo. */
 public class MaziMilitaryBaseStructure extends Structure {
 
-    public static final MapCodec<MaziMilitaryBaseStructure> CODEC = createCodec(MaziMilitaryBaseStructure::new);
+    public static final MapCodec<MaziMilitaryBaseStructure> CODEC = RecordCodecBuilder.mapCodec(instance ->
+            instance.group(
+                    configCodecBuilder(instance),
+                    Codec.INT.optionalFieldOf("variant", 0).forGetter(MaziMilitaryBaseStructure::getVariant)
+            ).apply(instance, MaziMilitaryBaseStructure::new)
+    );
+
+    private final int variant;
 
     public MaziMilitaryBaseStructure(Config config) {
+        this(config, 0);
+    }
+
+    public MaziMilitaryBaseStructure(Config config, int variant) {
         super(config);
+        this.variant = Math.max(0, Math.min(3, variant));
+    }
+
+    public int getVariant() {
+        return this.variant;
     }
 
     @Override
@@ -50,8 +65,9 @@ public class MaziMilitaryBaseStructure extends Structure {
 
         int baseY = heights[2];
         BlockPos origin = new BlockPos(centerX, baseY, centerZ);
+        int chosenVariant = this.variant;
         return Optional.of(new StructurePosition(origin, collector ->
-                collector.addPiece(new MaziMilitaryBasePiece(centerX, baseY, centerZ))));
+                collector.addPiece(new MaziMilitaryBasePiece(centerX, baseY, centerZ, chosenVariant))));
     }
 
     @Override

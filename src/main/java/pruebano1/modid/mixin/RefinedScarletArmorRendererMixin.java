@@ -401,7 +401,7 @@ public abstract class RefinedScarletArmorRendererMixin<S extends BipedEntityRend
                             (alpha << 24) | 0xFFFFFF
                     );
                 } else {
-                    // Salario Imperial: destello azul que se apaga casi por completo y vuelve a encenderse con fuerza
+                    // Efectos de partículas
                     float wave = 0.5F - 0.5F * MathHelper.cos((nowMs % 2600L) / 2600.0F * MathHelper.TAU);
                     float onOff = wave * wave;
                     int alpha = MathHelper.clamp(Math.round(onOff * 252.0F), 4, 252);

@@ -7,11 +7,7 @@ import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.Slice;
 
-/**
- * Amplía el límite máximo del atributo armor en vanilla (30.0) hasta 100.0
- * para soportar armaduras que superan la primera barra adicional sin romper
- * la fórmula de reducción de daño de DamageUtil (armor * 0.2F <= 20.0F).
- */
+/** Mixin de integración con el motor base. */
 @Mixin(EntityAttributes.class)
 public abstract class ArmorAttributeLimitMixin {
 

@@ -38,33 +38,19 @@ import pruebano1.modid.entity.ModEntities;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Generador colosal (420x420 bloques, casi del tamaño de Isla Penstein) de la segunda gran Dungeon:
- * "La Casa de José Torres", basada fielmente en las 3 fotografías de referencia:
- * - Foto 1 y 3 (Frente y Explanada Sur): Enorme explanada y calzada de concreto claro con juntas diagonales,
- *   jardines verdes con arbustos y rocas decorativas, gran seto verde recortado con reja blanca metálica,
- *   cipreses altos y esbeltos, y el Pórtico Principal abovedado sostenido por altas columnas clásicas blancas.
- * - Mansión de 2 Pisos en estuco crema/beige con marcos blancos, ventanales arqueados, tejados escalonados
- *   de teja café oscura, alta chimenea crema en el ala izquierda trasera y un interior de lujo completamente
- *   amueblado y detallado (Vestíbulo imperial de doble altura, Sala con chimenea y cine en casa, Estudio de
- *   Grabación/Podcast, Cocina Gourmet, Gran Comedor, Salón de Billar y Bar VIP, Garaje Triple con autos,
- *   Master Suite con jacuzzi y 3 Suites de invitados).
- * - Foto 2 (Patio Trasero Norte): Porche trasero techado con columnas blancas y asador de piedra rústica,
- *   jardín con camino de losas, la enorme Piscina Curva Turquesa con Jacuzzi circular integrado, barda de
- *   madera rodeada de pinos gigantes y el bloque indestructible "Cassete de Podcast" al lado de la piscina.
- */
+/** Generación y estructura del mundo. */
 public class CasaJoseTorresPiece extends StructurePiece {
 
     /** Radio cuadrado interior plano que cubre toda la barda (156x156) con margen de nivelación. */
     public static final int FLAT_BOX_HALF = 160;
-    /** Radio interior de la propiedad (176 bloques = 352x352 bloques de mansión, explanadas, jardines y piscina). */
+    /** Método auxiliar del módulo. */
     public static final int ESTATE_RADIUS = 176;
-    /** Franja perimetral de 68 bloques donde el terreno se suaviza en rampa hermítica hacia el terreno natural. */
+    /** Método auxiliar del módulo. */
     public static final int GRADE_RANGE = 68;
-    public static final int TOTAL_RADIUS = FLAT_BOX_HALF + GRADE_RANGE; // 228 -> 456x456 bloques
+    public static final int TOTAL_RADIUS = FLAT_BOX_HALF + GRADE_RANGE;
     /** Distancia desde el borde plano en que se despejan árboles salvajes. */
     public static final double TREE_CLEAR_DIST = 18.0D;
-    /** Distancia desde el borde plano en que se coloca placeholder GREEN_TERRACOTTA para bloquear árboles salvajes. */
+    /** Método auxiliar del módulo. */
     public static final double TREE_BLOCKER_DIST = 26.0D;
 
     /** Flags para limpieza sin soltar ítems ni provocar cascadas de lianas o vegetación. */
@@ -121,7 +107,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
             ChunkPos chunkPos,
             BlockPos pivot
     ) {
-        // Generado íntegramente por generateChunkForHouse desde CasaJoseTorresFeature
+        // Sección auxiliar
     }
 
     public static void generateChunkForHouse(
@@ -157,30 +143,26 @@ public class CasaJoseTorresPiece extends StructurePiece {
             boolean useTreeBlockerPlaceholder,
             boolean applyTreesAndEdits
     ) {
-        // 1. Nivelación de los 420x420 bloques y transición suave sin cortes bruscos con el terreno exterior
+        // Definición de bloques
         prepareEstateTerrainAndBlending(world, chunkBox, centerX, baseY, centerZ, useTreeBlockerPlaceholder);
 
-        // 2. Barda perimetral de madera, avenidas exteriores, jardines, setos, rocas, reja blanca y árboles
+        // Sección auxiliar
         buildEstateGroundsAndFrontDriveway(world, chunkBox, centerX, baseY, centerZ);
 
-        // 3. Patio trasero (Foto 2): porche techado con asador de piedra, piscina curva con jacuzzi y Cassete de Podcast
         buildBackyardPoolAndPodcastAltar(world, chunkBox, centerX, baseY, centerZ, random);
 
-        // 4. Casco arquitectónico de La Casa de José Torres (2 pisos en estuco crema, ventanales arqueados, chimenea y techos)
         buildMansionShellAndRoofs(world, chunkBox, centerX, baseY, centerZ);
 
-        // 5. Pórtico Principal Monumental ("La nueva casa de José Torres", Foto 3)
+        // Pórtico Principal Monumental ("La nueva casa de José Torres", Foto 3)
         buildGrandFrontPortico(world, chunkBox, centerX, baseY, centerZ);
 
-        // 6. Decoración interior detallada de Planta Baja y Planta Alta
+        // Decoración interior detallada de Planta Baja y Planta Alta
         buildMansionInteriorDetails(world, chunkBox, centerX, baseY, centerZ, random);
 
-        // 7. Pinos gigantes del patio trasero (Foto 2) y cipreses esbeltos frontales (Foto 1)
         if (applyTreesAndEdits) {
             buildEstateTrees(world, chunkBox, centerX, baseY, centerZ);
         }
 
-        // 8. Habitantes iniciales de La Casa de José Torres y cambios personalizados guardados
         if (!useTreeBlockerPlaceholder) {
             spawnEstateInhabitants(world, chunkBox, centerX, baseY, centerZ, random);
             if (applyTreesAndEdits) {
@@ -189,9 +171,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
         }
     }
 
-    /**
-     * Reconstruye y repara un chunk ya generado de La Casa de José Torres en mundos existentes.
-     */
+    /** Inicializa o genera los componentes del módulo. */
     public static void upgradeChunkInPlace(
             ServerWorld world,
             int chunkX,
@@ -257,10 +237,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
         }
     }
 
-    // =========================================================================
-    // 1. TERRENO Y TRANSICIÓN SUAVE SIN CORTES BRUSCOS EN BIOMAS TERRESTRES
-    // =========================================================================
-
     public static double getEstateEdgeDistance(int dx, int dz) {
         int qx = Math.max(0, Math.abs(dx) - FLAT_BOX_HALF);
         int qz = Math.max(0, Math.abs(dz) - FLAT_BOX_HALF);
@@ -315,7 +291,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
                 double distOut = getEstateEdgeDistance(dx, dz);
 
                 if (distOut <= 0.0D) {
-                    // Cimiento sólido hasta encontrar lecho terrestre firme y limpieza total del cielo superior
+                    // Sección auxiliar
                     fillFoundationColumn(world, pos, wx, wz, baseY - 4, baseY - 28, worldBottomY, stoneFoundation);
                     for (int y = baseY - 3; y < baseY; y++) {
                         world.setBlockState(pos.set(wx, y, wz), dirt, Block.NOTIFY_LISTENERS);
@@ -345,7 +321,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
                     }
                     surfaceY = capY;
                 } else {
-                    // Eliminar únicamente fragmentos de terreno sólido flotando sobre la superficie natural
+                    // Limpieza de entidades
                     for (int y = cachedTopClearY; y > solidTopY; y--) {
                         pos.set(wx, y, wz);
                         BlockState st = world.getBlockState(pos);
@@ -523,10 +499,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
                 || st.isOf(Blocks.BEE_NEST);
     }
 
-    // =========================================================================
-    // 2. EXPLANADA FRONTAL, CALZADA CON JUNTAS, SETOS, REJA BLANCA Y JARDINES
-    // =========================================================================
-
     private static void buildEstateGroundsAndFrontDriveway(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -554,7 +526,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
             for (int wz = chunkBox.getMinZ(); wz <= chunkBox.getMaxZ(); wz++) {
                 int dz = wz - centerZ;
 
-                // 1. Barda perimetral de madera estilo californiano (Foto 2) con pilares cada 8 bloques
+                // Definición de bloques
                 boolean onFenceX = Math.abs(dx) == fenceRadius && Math.abs(dz) <= fenceRadius;
                 boolean onFenceZ = Math.abs(dz) == fenceRadius && Math.abs(dx) <= fenceRadius;
                 boolean isSouthGateOpening = dz == fenceRadius && Math.abs(dx) <= 14;
@@ -570,22 +542,20 @@ public class CasaJoseTorresPiece extends StructurePiece {
                     }
                 }
 
-                // 2. Gran Calzada y Explanada Frontal de Concreto Claro con juntas diagonales y rectas (Fotos 1 y 3)
+                // Sección auxiliar
                 boolean inMainEntryRoad = dz >= 96 && dz <= 162 && Math.abs(dx) <= 14;
                 boolean inFrontConcretePlaza = dz >= 26 && dz <= 96 && dx >= -78 && dx <= 42
-                        && !(dx >= -36 && dx <= 36 && dz >= 46 && dz <= 76 && Math.abs(dx) > 16); // Dejar jardines de césped a los lados
+                        && !(dx >= -36 && dx <= 36 && dz >= 46 && dz <= 76 && Math.abs(dx) > 16);
                 boolean inWestGarageApron = dz >= -28 && dz <= 36 && dx >= -92 && dx <= -67;
                 boolean inSideWalkwayEast = dz >= -42 && dz <= 42 && dx >= 69 && dx <= 76;
 
                 if (inMainEntryRoad || inFrontConcretePlaza || inWestGarageApron || inSideWalkwayEast) {
-                    // Juntas de dilatación diagonales y ortogonales como en el pavimento de las Fotos 1 y 3
                     boolean expansionJoint = ((dx + dz) % 14 == 0) || (dx % 12 == 0) || (dz % 12 == 0);
                     BlockState paver = expansionJoint ? polishedAndesite
                             : (((dx * 31 + dz * 17) & 3) == 0 ? lightGrayConcrete : smoothStone);
                     setBlock(world, chunkBox, wx, baseY, wz, paver);
                 }
 
-                // 3. Sendero perimetral de jardín que conecta el frente con el gran patio trasero
                 boolean inGardenLoop = (Math.abs(dx) >= 112 && Math.abs(dx) <= 116 && dz >= -135 && dz <= 125)
                         || (dz >= 121 && dz <= 125 && Math.abs(dx) <= 116);
                 if (inGardenLoop) {
@@ -594,7 +564,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
             }
         }
 
-        // 4. Gran Portal de Entrada Sur (dz = 156, dx = -16..16)
+        // Gran Portal de Entrada Sur (dz = 156, dx = -16..16)
         for (int side : new int[]{-15, 15}) {
             fillBox(world, chunkBox, centerX + side - 1, baseY + 1, centerZ + 155,
                     centerX + side + 1, baseY + 8, centerZ + 157, quartzBlock);
@@ -606,13 +576,13 @@ public class CasaJoseTorresPiece extends StructurePiece {
         fillBox(world, chunkBox, centerX - 16, baseY + 8, centerZ + 155,
                 centerX + 16, baseY + 9, centerZ + 157, quartzBlock);
 
-        // 5. Gran Seto Verde Recortado con la Reja Metálica Blanca al frente-izquierda (exactamente como en la Foto 1)
+        // Sección auxiliar
         // Seto denso de 4 bloques de alto en dx = -56..-38, dz = 28..38
         for (int x = -56; x <= -38; x++) {
             for (int z = 28; z <= 38; z++) {
                 for (int y = 1; y <= 5; y++) {
                     if (y == 5 && (x == -56 || x == -38 || z == 28 || z == 38)) {
-                        continue; // Borde redondeado del seto recortado
+                        continue;
                     }
                     setBlock(world, chunkBox, centerX + x, baseY + y, centerZ + z,
                             ((x + y + z) % 3 == 0) ? azaleaLeaves : oakLeaves);
@@ -627,15 +597,12 @@ public class CasaJoseTorresPiece extends StructurePiece {
             }
         }
 
-        // 6. Camas de Arbustos Frondosos y Rocas Decorativas frente a la fachada y el pórtico (Fotos 1 y 3)
         buildShrubBedWithBoulders(world, chunkBox, centerX - 28, baseY, centerZ + 34, 8, 5, oakLeaves, floweringAzalea);
         buildShrubBedWithBoulders(world, chunkBox, centerX + 28, baseY, centerZ + 30, 10, 4, oakLeaves, azaleaLeaves);
         buildShrubBedWithBoulders(world, chunkBox, centerX + 48, baseY, centerZ + 28, 9, 4, oakLeaves, floweringAzalea);
-        // Roca decorativa suelta en el césped como en la Foto 1 (derecha) y Foto 3 (izquierda)
         buildDecorativeBoulder(world, chunkBox, centerX + 34, baseY + 1, centerZ + 38);
         buildDecorativeBoulder(world, chunkBox, centerX - 33, baseY + 1, centerZ + 37);
 
-        // 7. Fuentes y glorietas ornamentales en los jardines laterales (Este y Oeste) para enriquecer la gran propiedad
         buildGardenFountainPlaza(world, chunkBox, centerX - 96, baseY, centerZ + 72);
         buildGardenFountainPlaza(world, chunkBox, centerX + 96, baseY, centerZ + 72);
         buildOutdoorGazeboLounge(world, chunkBox, centerX + 96, baseY, centerZ - 48);
@@ -769,7 +736,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
                 setBlock(world, chunkBox, cx + dx, baseY, cz + dz, floor);
             }
         }
-        // Tableros de básquetbol Norte y Sur (aro naranja y red decorativa sin tolvas)
+        // Sección auxiliar
         for (int zSide : new int[]{-22, 22}) {
             int dirOffset = zSide < 0 ? zSide + 1 : zSide - 1;
             int hoopOffset = zSide < 0 ? zSide + 2 : zSide - 2;
@@ -781,10 +748,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
         }
     }
 
-    // =========================================================================
-    // 3. PATIO TRASERO (FOTO 2): PORCHE CON ASADOR, PISCINA CURVA CON JACUZZI
-    //    Y EL BLOQUE INDESTRUCTIBLE "CASSETE DE PODCAST" AL LADO DE LA PISCINA
-    // =========================================================================
+    // Reglas de protección
 
     private static void buildBackyardPoolAndPodcastAltar(
             StructureWorldAccess world,
@@ -807,18 +771,16 @@ public class CasaJoseTorresPiece extends StructurePiece {
         BlockState cobble = Blocks.COBBLESTONE.getDefaultState();
         BlockState stoneBricks = Blocks.STONE_BRICKS.getDefaultState();
 
-        // 1. Porche Trasero Techado con Comedor Exterior y Asador (Foto 2: dx = -34..+28, dz = -44..-32)
+        // Sección auxiliar
         fillBox(world, chunkBox, centerX - 34, baseY, centerZ - 44, centerX + 28, baseY, centerZ - 32, smoothStone);
         // Techo del porche trasero a altura Y+5 con moldura de madera oscura
         fillBox(world, chunkBox, centerX - 34, baseY + 5, centerZ - 44, centerX + 28, baseY + 5, centerZ - 32, quartzSlab);
         fillBox(world, chunkBox, centerX - 34, baseY + 6, centerZ - 44, centerX + 28, baseY + 6, centerZ - 44, Blocks.DARK_OAK_SLAB.getDefaultState());
-        // Columnas blancas con basa y capitel del porche trasero (Foto 2) + faroles colgantes
         for (int px : new int[]{-33, -18, -4, 12, 27}) {
             setBlock(world, chunkBox, centerX + px, baseY + 1, centerZ - 43, Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState());
             fillBox(world, chunkBox, centerX + px, baseY + 2, centerZ - 43, centerX + px, baseY + 4, centerZ - 43, quartzPillar);
             setBlock(world, chunkBox, centerX + px, baseY + 4, centerZ - 44, Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true));
         }
-        // Isla de Asador / BBQ de piedra rústica a la izquierda del porche trasero (Foto 2: dx = -32..-20, dz = -43..-39)
         fillBox(world, chunkBox, centerX - 32, baseY + 1, centerZ - 43, centerX - 20, baseY + 1, centerZ - 40, cobble);
         fillBox(world, chunkBox, centerX - 32, baseY + 2, centerZ - 43, centerX - 20, baseY + 2, centerZ - 40,
                 Blocks.SMOOTH_STONE_SLAB.getDefaultState());
@@ -833,7 +795,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
         setBlock(world, chunkBox, centerX - 21, baseY + 2, centerZ - 41, Blocks.POTTED_AZALEA_BUSH.getDefaultState());
         setBlock(world, chunkBox, centerX - 29, baseY + 2, centerZ - 41, Blocks.DECORATED_POT.getDefaultState());
 
-        // Mesa de comedor exterior y sillas bajo el porche trasero (dx = 4..10, dz = -39..-35)
         fillBox(world, chunkBox, centerX + 5, baseY + 1, centerZ - 39, centerX + 9, baseY + 1, centerZ - 36, Blocks.DARK_OAK_FENCE.getDefaultState());
         fillBox(world, chunkBox, centerX + 5, baseY + 2, centerZ - 39, centerX + 9, baseY + 2, centerZ - 36, Blocks.BROWN_CARPET.getDefaultState());
         setBlock(world, chunkBox, centerX + 7, baseY + 2, centerZ - 37, Blocks.WHITE_CANDLE.getDefaultState().with(CandleBlock.CANDLES, 2).with(CandleBlock.LIT, true));
@@ -842,18 +803,16 @@ public class CasaJoseTorresPiece extends StructurePiece {
             setBlock(world, chunkBox, centerX + tx, baseY + 1, centerZ - 35, Blocks.DARK_OAK_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.NORTH));
         }
 
-        // Banca exterior blanca y macetas a la derecha del porche (Foto 2: dx = 14..24, dz = -35)
+        // Sección auxiliar
         fillBox(world, chunkBox, centerX + 14, baseY + 1, centerZ - 35, centerX + 24, baseY + 1, centerZ - 35,
                 Blocks.SMOOTH_QUARTZ_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.SOUTH));
         setBlock(world, chunkBox, centerX + 13, baseY + 1, centerZ - 35, Blocks.POTTED_FERN.getDefaultState());
         setBlock(world, chunkBox, centerX + 25, baseY + 1, centerZ - 35, Blocks.POTTED_RED_TULIP.getDefaultState());
 
-        // 2. Camino de losas de piedra sobre el césped desde el porche hasta la piscina (Foto 2: dz = -45..-60)
         for (int z = -59; z <= -45; z += 3) {
             fillBox(world, chunkBox, centerX - 16, baseY, centerZ + z, centerX - 12, baseY, centerZ + z + 1, smoothStone);
         }
 
-        // 3. La Enorme Piscina Curva Turquesa con Jacuzzi Circular Integrado (Foto 2: dx = -56..+56, dz = -142..-54)
         for (int wx = chunkBox.getMinX(); wx <= chunkBox.getMaxX(); wx++) {
             int dx = wx - centerX;
             for (int wz = chunkBox.getMinZ(); wz <= chunkBox.getMaxZ(); wz++) {
@@ -862,13 +821,11 @@ public class CasaJoseTorresPiece extends StructurePiece {
                     continue;
                 }
 
-                // Silueta curva orgánica de tres lóbulos inspirada directamente en la Foto 2
                 double lobeMain = 1.0D - (Math.pow(dx / 34.0D, 2) + Math.pow((dz + 92.0D) / 22.0D, 2));
                 double lobeWest = 1.0D - (Math.pow((dx + 22.0D) / 20.0D, 2) + Math.pow((dz + 84.0D) / 16.0D, 2));
                 double lobeEast = 1.0D - (Math.pow((dx - 24.0D) / 21.0D, 2) + Math.pow((dz + 98.0D) / 18.0D, 2));
                 double poolShape = Math.max(lobeMain, Math.max(lobeWest, lobeEast));
 
-                // Jacuzzi circular integrado en el borde sur de la piscina (Foto 2: centro en dx = -4, dz = -68, radio 6.5)
                 double spaDist = Math.sqrt(Math.pow(dx + 4.0D, 2) + Math.pow(dz + 68.0D, 2));
 
                 if (spaDist <= 6.8D) {
@@ -898,31 +855,28 @@ public class CasaJoseTorresPiece extends StructurePiece {
                     boolean lightSpot = (Math.abs(dx) % 6 == 0) && (Math.abs(dz) % 6 == 0);
                     setBlock(world, chunkBox, wx, baseY - 5, wz, lightSpot ? seaLantern : cyanPoolBottom);
                 } else if (poolShape > -0.06D) {
-                    // Pared de la piscina con cenefa superior de azulejo azul (como en la Foto 2)
+                    // Sección auxiliar
                     for (int y = -5; y <= -1; y++) {
                         setBlock(world, chunkBox, wx, baseY + y, wz, y == -1 ? blueTile : prismarineBricks);
                     }
                     setBlock(world, chunkBox, wx, baseY, wz, blueTile);
                 } else if (poolShape > -0.48D || (Math.abs(dx) <= 44 && dz >= -142 && dz <= -114)) {
-                    // Amplio deck / terraza de concreto alrededor de la piscina y en la zona del Cassete de Podcast
                     boolean joint = ((dx + dz) % 9 == 0);
                     setBlock(world, chunkBox, wx, baseY, wz, joint ? polishedAndesite : smoothStone);
                 }
             }
         }
 
-        // 4. Camastros y sombrillas en el deck lateral de la piscina
+        // Camastros y sombrillas en el deck lateral de la piscina
         for (int cx : new int[]{-44, -36, 36, 44}) {
             setBlock(world, chunkBox, centerX + cx, baseY + 1, centerZ - 92, Blocks.SMOOTH_QUARTZ_SLAB.getDefaultState());
             setBlock(world, chunkBox, centerX + cx, baseY + 1, centerZ - 91,
                     Blocks.SMOOTH_QUARTZ_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.SOUTH));
         }
 
-        // 5. ALTAR DEL CASSETE DE PODCAST AL LADO DE LA PISCINA (en el patio trasero: dx = 0, dz = -128)
         int ax = centerX + CASSETTE_REL_X;
         int az = centerZ + CASSETTE_REL_Z;
 
-        // Plataforma circular de cuarzo, oro y hielo compacto junto al borde norte de la piscina
         for (int dx = -6; dx <= 6; dx++) {
             for (int dz = -6; dz <= 6; dz++) {
                 double d = Math.sqrt(dx * dx + dz * dz);
@@ -935,7 +889,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
             }
         }
 
-        // Pedestal central decorativo iluminado con el bloque indestructible "Cassete de Podcast"
+        // Reglas de protección
         fillBox(world, chunkBox, ax - 1, baseY + 1, az - 1, ax + 1, baseY + 1, az + 1, quartz);
         setBlock(world, chunkBox, ax, baseY + 1, az, Blocks.OCHRE_FROGLIGHT.getDefaultState());
         setBlock(world, chunkBox, ax - 1, baseY + 1, az, seaLantern);
@@ -943,7 +897,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
         setBlock(world, chunkBox, ax, baseY + 1, az - 1, seaLantern);
         setBlock(world, chunkBox, ax, baseY + 1, az + 1, seaLantern);
 
-        // El bloque indestructible Cassete de Podcast mirando hacia la piscina y la casa (Sur)
         setBlock(
                 world,
                 chunkBox,
@@ -963,10 +916,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
         }
     }
 
-    // =========================================================================
-    // 4. CASCO PRINCIPAL DE LA MANSIÓN DE JOSÉ TORRES (FOTOS 1, 2 Y 3)
-    // =========================================================================
-
     private static void buildMansionShellAndRoofs(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -985,7 +934,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
         BlockState darkTile = Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState();
         BlockState air = Blocks.AIR.getDefaultState();
 
-        // 1. Pisos, entrepiso y muros exteriores del cuerpo principal de 2 pisos (dx = -44..+46, dz = -31..+25)
+        // Sección auxiliar
         for (int dx = -44; dx <= 46; dx++) {
             for (int dz = -31; dz <= 25; dz++) {
                 int wx = centerX + dx;
@@ -994,7 +943,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
                     continue;
                 }
 
-                // Piso de Planta Baja (Y = baseY): mármol ajedrezado en Vestíbulo/Cocina/Baños y madera noble en cuartos
                 boolean foyerZone = dx >= -18 && dx <= 18 && dz >= -30 && dz <= 25;
                 boolean kitchenOrBath = (dx >= 19 && dx <= 45 && dz >= -30 && dz <= -10);
                 BlockState groundFloorBlock;
@@ -1022,7 +970,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
                         }
                         setBlock(world, chunkBox, wx, baseY + ry, wz, wallMat);
                     } else if (ry == 9) {
-                        // Entrepiso del Segundo Piso (con gran atrio de doble altura frente al Foyer: dx = -12..+12, dz = +1..+18)
+                        // Sección auxiliar
                         boolean foyerVoid = dx >= -12 && dx <= 12 && dz >= 1 && dz <= 18;
                         if (!foyerVoid) {
                             setBlock(world, chunkBox, wx, baseY + ry, wz,
@@ -1041,7 +989,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
             }
         }
 
-        // 2. Cornisa de alero saliente alrededor del cuerpo principal (ry = 18, evita cortes rectos en bordes)
         for (int dx = -45; dx <= 47; dx++) {
             setBlock(world, chunkBox, centerX + dx, baseY + 18, centerZ + 26,
                     Blocks.DARK_OAK_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.NORTH));
@@ -1055,7 +1002,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
                     Blocks.DARK_OAK_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.WEST));
         }
 
-        // 3. Tejado piramidal sólido a cuatro aguas (1 bloque por escalón para 0 huecos entre capas, ry = 19..28)
+        // Definición de bloques
         for (int layer = 0; layer <= 9; layer++) {
             int ry = 19 + layer;
             int minX = -45 + layer * 2;
@@ -1095,7 +1042,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
             }
         }
 
-        // 4. Pabellón Frontal Derecho Sobresaliente de 2 Pisos con Frontón y Gran Ventanal Arqueado (Foto 1 derecha: dx = +21..+41, dz = +25..+29)
+        // Sección auxiliar
         for (int dx = 21; dx <= 41; dx++) {
             for (int dz = 25; dz <= 29; dz++) {
                 setBlock(world, chunkBox, centerX + dx, baseY, centerZ + dz,
@@ -1125,18 +1072,15 @@ public class CasaJoseTorresPiece extends StructurePiece {
                 }
             }
         }
-        // Quitar pared interior entre Pabellón Derecho y cuerpo principal (dx = 22..40, dz = 25) para ampliar las habitaciones de abajo y arriba
         fillBox(world, chunkBox, centerX + 22, baseY + 1, centerZ + 25, centerX + 40, baseY + 8, centerZ + 25, air);
         fillBox(world, chunkBox, centerX + 22, baseY + 10, centerZ + 25, centerX + 40, baseY + 17, centerZ + 25, air);
-        // Gran Ventanal Arqueado del 2.º piso y Ventanal triple de Planta Baja en la fachada del Pabellón Derecho (Foto 1)
         buildFramedArchedWindow(world, chunkBox, centerX + 31, baseY + 11, centerZ + 29, 7, 7, true, whiteTrim, windowGlass, false, Direction.SOUTH);
         buildFramedArchedWindow(world, chunkBox, centerX + 31, baseY + 2, centerZ + 29, 9, 6, true, whiteTrim, windowGlass, true, Direction.SOUTH);
 
-        // 5. Alas Laterales: Ala Oeste (Garaje Triple, dx = -66..-45, dz = -28..+22) y Ala Este (Billar/Bar VIP, dx = +47..+64, dz = -28..+20)
+        // Sección auxiliar
         buildSideWing(world, chunkBox, centerX, baseY, centerZ, -66, -45, -28, 22, creamStucco, whiteTrim, baseStone, darkRoofPlank, darkRoofSlab);
         buildSideWing(world, chunkBox, centerX, baseY, centerZ, 47, 64, -28, 20, creamStucco, whiteTrim, baseStone, darkRoofPlank, darkRoofSlab);
 
-        // 6. Faldón continuo de teja café oscura entre el 1.er y 2.º piso en la fachada frontal y trasera (como en la Foto 1)
         for (int dx = -45; dx <= 47; dx++) {
             if (dx >= 21 && dx <= 41) {
                 setBlock(world, chunkBox, centerX + dx, baseY + 10, centerZ + 30,
@@ -1149,7 +1093,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
             }
         }
 
-        // 7. LA ALTA CHIMENEA CREMA EN EL ALA TRASERA IZQUIERDA (Foto 2: dx = -38..-34, dz = -34..-30, sube hasta Y+29)
         fillBox(world, chunkBox, centerX - 38, baseY + 1, centerZ - 34,
                 centerX - 34, baseY + 28, centerZ - 30, creamStucco);
         fillBox(world, chunkBox, centerX - 39, baseY + 28, centerZ - 35,
@@ -1158,7 +1101,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
                 centerX - 34, baseY + 29, centerZ - 30, whiteTrim);
         setBlock(world, chunkBox, centerX - 36, baseY + 28, centerZ - 32, Blocks.CAMPFIRE.getDefaultState());
 
-        // 8. Ventanales arqueados con alféizares y jardineras en fachadas Frontal, Trasera y Laterales
         // Frente Oeste (Sala / Cine / Invitados):
         buildFramedArchedWindow(world, chunkBox, centerX - 37, baseY + 2, centerZ + 25, 7, 6, true, whiteTrim, windowGlass, true, Direction.SOUTH);
         buildFramedArchedWindow(world, chunkBox, centerX - 24, baseY + 2, centerZ + 25, 5, 5, true, whiteTrim, windowGlass, true, Direction.SOUTH);
@@ -1183,12 +1125,12 @@ public class CasaJoseTorresPiece extends StructurePiece {
         buildFramedArchedWindow(world, chunkBox, centerX + 64, baseY + 2, centerZ + 8, 5, 5, false, whiteTrim, windowGlass, true, Direction.EAST);
         buildFramedArchedWindow(world, chunkBox, centerX + 55, baseY + 2, centerZ + 20, 5, 5, true, whiteTrim, windowGlass, true, Direction.SOUTH);
 
-        // Puertas corredizas de cristal hacia el Porche Trasero y la Piscina (Foto 2: dz = -31, dx = -9..+9)
+        // Sección auxiliar
         fillBox(world, chunkBox, centerX - 9, baseY + 1, centerZ - 31, centerX + 9, baseY + 6, centerZ - 31, whiteTrim);
         fillBox(world, chunkBox, centerX - 8, baseY + 1, centerZ - 31, centerX + 8, baseY + 5, centerZ - 31, windowGlass);
         fillBox(world, chunkBox, centerX - 2, baseY + 1, centerZ - 31, centerX + 2, baseY + 4, centerZ - 31, air);
 
-        // 3 Portones seccionales blancos con marco e iluminación en el Garaje Oeste (dx = -66)
+        // Renderizado e interfaz
         for (int gzCenter : new int[]{-16, -2, 12}) {
             fillBox(world, chunkBox, centerX - 66, baseY + 1, centerZ + gzCenter - 3,
                     centerX - 66, baseY + 5, centerZ + gzCenter + 3, whiteTrim);
@@ -1240,7 +1182,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
                 }
             }
         }
-        // Tejado sólido a cuatro aguas escalonado 1 bloque por capa con alero saliente
+        // Renderizado e interfaz
         for (int layer = 0; layer <= 5; layer++) {
             int ry = 10 + layer;
             int x0 = minDx - 1 + layer * 2;
@@ -1298,10 +1240,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
         }
     }
 
-    // =========================================================================
-    // 5. PÓRTICO PRINCIPAL MONUMENTAL ("LA NUEVA CASA DE JOSÉ TORRES", FOTO 3)
-    // =========================================================================
-
     private static void buildGrandFrontPortico(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -1327,7 +1265,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
         fillBox(world, chunkBox, centerX - 16, baseY + 1, centerZ + 26,
                 centerX + 16, baseY + 10, centerZ + 42, air);
 
-        // Las grandes columnas clásicas blancas con basa y capitel (Foto 3) + faroles de cálida bienvenida
+        // Sección auxiliar
         int[][] columnCoords = {
                 {-14, 41}, {14, 41},
                 {-14, 33}, {14, 33},
@@ -1344,7 +1282,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
             }
         }
 
-        // Frontón en estuco crema con el Gran Arco Central Abovedado y tejado escalonado sin huecos (Foto 3)
         for (int dx = -16; dx <= 16; dx++) {
             int gableTop = 15 - (Math.abs(dx) / 3);
             if (Math.abs(dx) <= 15) {
@@ -1370,7 +1307,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
         setBlock(world, chunkBox, centerX, baseY + 9, centerZ + 33, Blocks.CHAIN.getDefaultState());
         setBlock(world, chunkBox, centerX, baseY + 8, centerZ + 33, Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true));
 
-        // Entrada Principal de Lujo (Foto 3: gran arco negro acristalado con puertas dobles y faroles laterales)
+        // Sección auxiliar
         fillBox(world, chunkBox, centerX - 4, baseY + 1, centerZ + 25, centerX + 4, baseY + 7, centerZ + 25, blackFrame);
         fillBox(world, chunkBox, centerX - 3, baseY + 4, centerZ + 25, centerX + 3, baseY + 6, centerZ + 25, glass);
         fillBox(world, chunkBox, centerX - 2, baseY + 1, centerZ + 25, centerX + 2, baseY + 3, centerZ + 25, glass);
@@ -1380,14 +1317,11 @@ public class CasaJoseTorresPiece extends StructurePiece {
         setBlock(world, chunkBox, centerX - 4, baseY + 3, centerZ + 26, Blocks.LANTERN.getDefaultState());
         setBlock(world, chunkBox, centerX + 4, baseY + 3, centerZ + 26, Blocks.LANTERN.getDefaultState());
 
-        // Ventanales arqueados con macetas flanqueando la entrada bajo el pórtico (Foto 3)
         buildFramedArchedWindow(world, chunkBox, centerX - 10, baseY + 2, centerZ + 25, 5, 6, true, whiteTrim, glass, true, Direction.SOUTH);
         buildFramedArchedWindow(world, chunkBox, centerX + 10, baseY + 2, centerZ + 25, 5, 6, true, whiteTrim, glass, true, Direction.SOUTH);
     }
 
-    // =========================================================================
-    // 6. DECORACIÓN INTERIOR MUY DETALLADA (PLANTA BAJA Y SEGUNDO PISO)
-    // =========================================================================
+    // Definición de bloques
 
     private static void buildMansionInteriorDetails(
             StructureWorldAccess world,
@@ -1416,9 +1350,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
         BlockState lanternStand = Blocks.LANTERN.getDefaultState();
         BlockState air = Blocks.AIR.getDefaultState();
 
-        // =====================================================================
-        // A. DIVISIONES DE HABITACIONES Y PASILLOS EN PLANTA BAJA (Y+1 .. Y+8)
-        // =====================================================================
         for (int dz = -30; dz <= 24; dz++) {
             for (int ry = 1; ry <= 8; ry++) {
                 boolean isHallwayArch = (dz >= -9 && dz <= -5 && ry <= 4);
@@ -1515,7 +1446,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
         placeDoubleDoorPair(world, chunkBox, centerX + 39, baseY + 1, centerZ - 4, true, Direction.NORTH);
         placeDoubleDoorPair(world, chunkBox, centerX + 40, baseY + 1, centerZ - 20, true, Direction.NORTH);
 
-        // Pasillos Oeste y Este muy decorados (alfombra, consolas, vasijas, espejos, cuadros y faroles)
+        // Sección auxiliar
         for (int dx = -43; dx <= -19; dx++) {
             setBlock(world, chunkBox, centerX + dx, baseY + 1, centerZ - 7, yellowCarpet);
             if (dx % 6 == 0) {
@@ -1544,16 +1475,13 @@ public class CasaJoseTorresPiece extends StructurePiece {
         placeWallArt(world, chunkBox, centerX + 33, baseY + 3, centerZ - 9, Direction.SOUTH, Blocks.BLUE_GLAZED_TERRACOTTA);
         placeWallArt(world, chunkBox, centerX + 33, baseY + 3, centerZ - 5, Direction.NORTH, Blocks.MAGENTA_GLAZED_TERRACOTTA);
 
-        // =====================================================================
-        // B. GRAN VESTÍBULO IMPERIAL Y GALERÍA TRASERA HABITADA
-        // =====================================================================
         for (int dz = -29; dz <= 24; dz++) {
             for (int dx = -2; dx <= 2; dx++) {
                 setBlock(world, chunkBox, centerX + dx, baseY + 1, centerZ + dz,
                         Math.abs(dx) == 2 ? yellowCarpet : redCarpet);
             }
         }
-        // Medallón ornamental en el centro del Vestíbulo + consolas con vasijas y velas
+        // Sección auxiliar
         placeRug(world, chunkBox, centerX - 4, baseY + 1, centerZ + 8, centerX + 4, centerZ + 14, redCarpet, yellowCarpet);
         for (int side : new int[]{-1, 1}) {
             int cx = side * 11;
@@ -1611,7 +1539,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
         }
         placeChandelier(world, chunkBox, centerX, baseY + 17, centerZ + 9, 4, goldGlow, seaLantern);
 
-        // Piano de Cola Negro detallado con atril, partituras y banqueta en la Galería Trasera (dx = -12..-6, dz = -25..-18)
+        // Sección auxiliar
         placeRug(world, chunkBox, centerX - 13, baseY + 1, centerZ - 26, centerX - 5, centerZ - 17, redCarpet, yellowCarpet);
         fillBox(world, chunkBox, centerX - 12, baseY + 1, centerZ - 25, centerX - 6, baseY + 1, centerZ - 21, Blocks.BLACK_CONCRETE.getDefaultState());
         fillBox(world, chunkBox, centerX - 12, baseY + 2, centerZ - 25, centerX - 6, baseY + 2, centerZ - 21, Blocks.BLACK_CARPET.getDefaultState());
@@ -1622,7 +1550,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
                 Blocks.DARK_OAK_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.SOUTH));
         setBlock(world, chunkBox, centerX - 15, baseY + 1, centerZ - 29, Blocks.POTTED_CHERRY_SAPLING.getDefaultState());
 
-        // Barra de té, librería baja y sala lounge frente a la piscina (dx = +6..+15, dz = -28..-19)
         placeRug(world, chunkBox, centerX + 6, baseY + 1, centerZ - 27, centerX + 15, centerZ - 19, blueCarpet, whiteCarpet);
         fillBox(world, chunkBox, centerX + 7, baseY + 1, centerZ - 20, centerX + 14, baseY + 1, centerZ - 20,
                 Blocks.SMOOTH_QUARTZ_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.NORTH));
@@ -1637,9 +1564,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
         setBlock(world, chunkBox, centerX + 16, baseY + 5, centerZ - 15, darkOakPlanks);
         setBlock(world, chunkBox, centerX + 15, baseY + 1, centerZ - 29, Blocks.DECORATED_POT.getDefaultState());
 
-        // =====================================================================
-        // C. HABITACIÓN 1: GRAN SALA DE ESTAR FAMILIAR (dx = -43..-32, dz = -3..+24)
-        // =====================================================================
         placeRug(world, chunkBox, centerX - 41, baseY + 1, centerZ + 3, centerX - 33, centerZ + 17, blueCarpet, whiteCarpet);
         // Gran Chimenea con leñera de troncos oscuros, repisa, vasijas y velas
         fillBox(world, chunkBox, centerX - 43, baseY + 1, centerZ + 7, centerX - 42, baseY + 8, centerZ + 13, chiseledQuartz);
@@ -1675,9 +1599,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
         setBlock(world, chunkBox, centerX - 33, baseY + 2, centerZ + 22, lanternStand);
         placeChandelier(world, chunkBox, centerX - 37, baseY + 8, centerZ + 10, 2, darkOakPlanks, lanternHang);
 
-        // =====================================================================
-        // D. HABITACIÓN 2: CINE EN CASA VIP (dx = -30..-19, dz = -3..+24)
-        // =====================================================================
         placeRug(world, chunkBox, centerX - 29, baseY + 1, centerZ + 2, centerX - 20, centerZ + 19, redCarpet, yellowCarpet);
         // Cortinas acústicas rojas flanqueando la gran pantalla de cine + bocinas
         fillBox(world, chunkBox, centerX - 28, baseY + 2, centerZ - 3, centerX - 21, baseY + 6, centerZ - 3, Blocks.BLACK_CONCRETE.getDefaultState());
@@ -1688,7 +1609,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
             setBlock(world, chunkBox, centerX - 29, baseY + by, centerZ - 3, by <= 2 ? Blocks.NOTE_BLOCK.getDefaultState() : Blocks.RED_WOOL.getDefaultState());
             setBlock(world, chunkBox, centerX - 20, baseY + by, centerZ - 3, by <= 2 ? Blocks.NOTE_BLOCK.getDefaultState() : Blocks.RED_WOOL.getDefaultState());
         }
-        // 3 Filas escalonadas de butacas VIP con mesitas laterales y velas de pasillo
+        // Sección auxiliar
         fillBox(world, chunkBox, centerX - 28, baseY + 1, centerZ + 4, centerX - 21, baseY + 1, centerZ + 4,
                 Blocks.CRIMSON_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.SOUTH));
         fillBox(world, chunkBox, centerX - 29, baseY + 1, centerZ + 8, centerX - 20, baseY + 1, centerZ + 11, Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState());
@@ -1699,7 +1620,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
                 Blocks.CRIMSON_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.SOUTH));
         setBlock(world, chunkBox, centerX - 29, baseY + 2, centerZ + 8, Blocks.RED_CANDLE.getDefaultState().with(CandleBlock.CANDLES, 2).with(CandleBlock.LIT, true));
         setBlock(world, chunkBox, centerX - 20, baseY + 3, centerZ + 13, Blocks.RED_CANDLE.getDefaultState().with(CandleBlock.CANDLES, 2).with(CandleBlock.LIT, true));
-        // Dulcería completa al fondo: máquina de palomitas, bebidas, pasteles y barril
         fillBox(world, chunkBox, centerX - 28, baseY + 1, centerZ + 22, centerX - 21, baseY + 1, centerZ + 22, quartz);
         setBlock(world, chunkBox, centerX - 28, baseY + 2, centerZ + 22, Blocks.YELLOW_TERRACOTTA.getDefaultState());
         setBlock(world, chunkBox, centerX - 28, baseY + 3, centerZ + 22, Blocks.GLASS.getDefaultState());
@@ -1709,12 +1629,9 @@ public class CasaJoseTorresPiece extends StructurePiece {
         stockMangoBarrel(world, chunkBox, new BlockPos(centerX - 22, baseY + 1, centerZ + 22), random);
         setBlock(world, chunkBox, centerX - 25, baseY + 8, centerZ + 9, lanternHang);
 
-        // =====================================================================
-        // E. HABITACIÓN 3: ESTUDIO DE MÚSICA Y PODCAST (dx = -43..-32, dz = -30..-11)
-        // =====================================================================
+        // Gestión de audio
         fillBox(world, chunkBox, centerX - 43, baseY + 2, centerZ - 27, centerX - 43, baseY + 6, centerZ - 13, Blocks.GRAY_WOOL.getDefaultState());
         fillBox(world, chunkBox, centerX - 32, baseY + 2, centerZ - 27, centerX - 32, baseY + 6, centerZ - 13, Blocks.BLACK_WOOL.getDefaultState());
-        // Mesa de podcast central con 4 micrófonos de podcast decorativos, atril y sillas
         fillBox(world, chunkBox, centerX - 40, baseY + 1, centerZ - 22, centerX - 35, baseY + 1, centerZ - 17, darkOakPlanks);
         BlockState micNorth = ModBlocks.PODCAST_MICROPHONE.getDefaultState().with(PodcastMicrophoneBlock.FACING, Direction.NORTH);
         BlockState micSouth = ModBlocks.PODCAST_MICROPHONE.getDefaultState().with(PodcastMicrophoneBlock.FACING, Direction.SOUTH);
@@ -1728,7 +1645,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
             setBlock(world, chunkBox, centerX + px, baseY + 1, centerZ - 23, Blocks.CRIMSON_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.NORTH));
             setBlock(world, chunkBox, centerX + px, baseY + 1, centerZ - 16, Blocks.CRIMSON_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.SOUTH));
         }
-        // Estación de edición con doble monitor + cabina vocal acristalada + placas decorativas de "discos"
+        // Sección auxiliar
         placeComputerDesk(world, chunkBox, centerX - 35, baseY + 1, centerZ - 29, Direction.SOUTH);
         setBlock(world, chunkBox, centerX - 42, baseY + 1, centerZ - 28, Blocks.NOTE_BLOCK.getDefaultState());
         setBlock(world, chunkBox, centerX - 41, baseY + 1, centerZ - 28, Blocks.LECTERN.getDefaultState());
@@ -1738,9 +1655,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
         setBlock(world, chunkBox, centerX - 42, baseY + 1, centerZ - 12, Blocks.POTTED_FERN.getDefaultState());
         setBlock(world, chunkBox, centerX - 37, baseY + 8, centerZ - 20, lanternHang);
 
-        // =====================================================================
-        // F. HABITACIÓN 4: DESPACHO PRIVADO Y BIBLIOTECA (dx = -30..-19, dz = -30..-11)
-        // =====================================================================
         placeRug(world, chunkBox, centerX - 28, baseY + 1, centerZ - 27, centerX - 21, centerZ - 14, redCarpet, yellowCarpet);
         // Libreros de piso a techo con escalera de madera y estanterías talladas
         fillBox(world, chunkBox, centerX - 19, baseY + 1, centerZ - 28, centerX - 19, baseY + 6, centerZ - 19, bookshelf);
@@ -1757,11 +1671,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
         placeWallArt(world, chunkBox, centerX - 25, baseY + 3, centerZ - 30, Direction.SOUTH, Blocks.BLUE_GLAZED_TERRACOTTA);
         setBlock(world, chunkBox, centerX - 25, baseY + 8, centerZ - 20, lanternHang);
 
-        // =====================================================================
-        // G. HABITACIÓN 5: GRAN COMEDOR FORMAL (dx = +19..+33, dz = -3..+24)
-        // =====================================================================
         placeRug(world, chunkBox, centerX + 20, baseY + 1, centerZ + 1, centerX + 32, centerZ + 20, redCarpet, yellowCarpet);
-        // Mesa para 12 con platos individuales, velas, flores y carrito de servicio
         fillBox(world, chunkBox, centerX + 24, baseY + 1, centerZ + 3, centerX + 28, baseY + 1, centerZ + 17, darkOakPlanks);
         fillBox(world, chunkBox, centerX + 25, baseY + 2, centerZ + 4, centerX + 27, baseY + 2, centerZ + 16, yellowCarpet);
         for (int czChair = 4; czChair <= 16; czChair += 3) {
@@ -1784,9 +1694,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
         setBlock(world, chunkBox, centerX + 21, baseY + 1, centerZ + 2, Blocks.DECORATED_POT.getDefaultState());
         placeChandelier(world, chunkBox, centerX + 26, baseY + 8, centerZ + 10, 2, goldGlow, lanternHang);
 
-        // =====================================================================
-        // H. HABITACIÓN 6: SALÓN DE CAFÉ Y DESAYUNADOR (dx = +35..+45, dz = -3..+24)
-        // =====================================================================
         // 2 Mesas de desayuno junto al ventanal frontal + rincón botánico
         fillBox(world, chunkBox, centerX + 39, baseY + 1, centerZ + 16, centerX + 41, baseY + 1, centerZ + 18, quartz);
         setBlock(world, chunkBox, centerX + 40, baseY + 2, centerZ + 17, Blocks.CAKE.getDefaultState());
@@ -1804,9 +1711,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
         setBlock(world, chunkBox, centerX + 44, baseY + 2, centerZ + 10, lanternStand);
         setBlock(world, chunkBox, centerX + 40, baseY + 8, centerZ + 10, lanternHang);
 
-        // =====================================================================
-        // I. HABITACIÓN 7: COCINA GOURMET COMPLETA (dx = +19..+35, dz = -30..-11)
-        // =====================================================================
         // Isla central con bancos, tabla de picar y rack colgante de utensilios
         fillBox(world, chunkBox, centerX + 25, baseY + 1, centerZ - 22, centerX + 30, baseY + 1, centerZ - 19, quartz);
         setBlock(world, chunkBox, centerX + 26, baseY + 2, centerZ - 21, Blocks.BIRCH_PRESSURE_PLATE.getDefaultState());
@@ -1814,7 +1718,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
         setBlock(world, chunkBox, centerX + 29, baseY + 2, centerZ - 21, Blocks.DECORATED_POT.getDefaultState());
         setBlock(world, chunkBox, centerX + 26, baseY + 1, centerZ - 18, Blocks.DARK_OAK_SLAB.getDefaultState());
         setBlock(world, chunkBox, centerX + 29, baseY + 1, centerZ - 18, Blocks.DARK_OAK_SLAB.getDefaultState());
-        // Encimera norte con alacenas inferiores y superiores, estufas, campana de cuarzo, tarja y refrigerador de cuarzo/concreto blanco
+        // Sección auxiliar
         fillBox(world, chunkBox, centerX + 20, baseY + 1, centerZ - 30, centerX + 32, baseY + 1, centerZ - 29, chiseledQuartz);
         fillBox(world, chunkBox, centerX + 20, baseY + 4, centerZ - 30, centerX + 23, baseY + 5, centerZ - 30, darkOakPlanks);
         fillBox(world, chunkBox, centerX + 28, baseY + 4, centerZ - 30, centerX + 31, baseY + 5, centerZ - 30, darkOakPlanks);
@@ -1833,9 +1737,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
         stockMangoBarrel(world, chunkBox, new BlockPos(centerX + 21, baseY + 1, centerZ - 29), random);
         placeChandelier(world, chunkBox, centerX + 27, baseY + 8, centerZ - 20, 2, Blocks.IRON_BARS.getDefaultState(), lanternHang);
 
-        // =====================================================================
-        // J. HABITACIONES 8 & 9: LAVANDERÍA + BAÑO DE VISITAS (dx = +37..+45, dz = -30..-11)
-        // =====================================================================
         // Lavandería con lavadora, secadora, tabla de planchar, canasto y jabones
         fillBox(world, chunkBox, centerX + 38, baseY + 1, centerZ - 30, centerX + 39, baseY + 2, centerZ - 29, Blocks.WHITE_CONCRETE.getDefaultState());
         setBlock(world, chunkBox, centerX + 38, baseY + 2, centerZ - 28, Blocks.GLASS_PANE.getDefaultState());
@@ -1849,9 +1750,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
         placeBathroomModule(world, chunkBox, centerX + 41, baseY + 1, centerZ - 15, false);
         setBlock(world, chunkBox, centerX + 41, baseY + 8, centerZ - 15, lanternHang);
 
-        // =====================================================================
-        // K. ALA ESTE EXTERIOR: BILLAR, ARCADE, FUTBOLITO & BAR VIP (dx = +47..+63)
-        // =====================================================================
         for (int dx = 47; dx <= 63; dx++) {
             for (int ry = 1; ry <= 8; ry++) {
                 if (!(dx >= 53 && dx <= 57 && ry <= 4)) {
@@ -1859,7 +1757,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
                 }
             }
         }
-        // Zona Sur (dz = -3..+19): Mesa de Billar, Futbolito, 5 Arcades, Diana de Dardos y Sofá Lounge
+        // Sección auxiliar
         placeRug(world, chunkBox, centerX + 49, baseY + 1, centerZ + 1, centerX + 59, centerZ + 15, redCarpet, yellowCarpet);
         fillBox(world, chunkBox, centerX + 52, baseY + 1, centerZ + 3, centerX + 57, baseY + 1, centerZ + 11, darkOakPlanks);
         fillBox(world, chunkBox, centerX + 53, baseY + 1, centerZ + 4, centerX + 56, baseY + 1, centerZ + 10, seaLantern);
@@ -1879,7 +1777,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
         setBlock(world, chunkBox, centerX + 61, baseY + 3, centerZ + 19, Blocks.TARGET.getDefaultState());
         fillBox(world, chunkBox, centerX + 50, baseY + 1, centerZ + 17, centerX + 58, baseY + 1, centerZ + 17,
                 Blocks.SMOOTH_QUARTZ_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.SOUTH));
-        // Zona Norte (dz = -27..-5): Bar VIP en L con contra-barra de botellas y cava
         fillBox(world, chunkBox, centerX + 50, baseY + 1, centerZ - 21, centerX + 59, baseY + 1, centerZ - 19, Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState());
         fillBox(world, chunkBox, centerX + 50, baseY + 2, centerZ - 20, centerX + 59, baseY + 2, centerZ - 20, Blocks.SMOOTH_QUARTZ_SLAB.getDefaultState());
         for (int bx = 51; bx <= 58; bx += 2) {
@@ -1893,13 +1790,10 @@ public class CasaJoseTorresPiece extends StructurePiece {
         setBlock(world, chunkBox, centerX + 61, baseY + 1, centerZ - 26, Blocks.POTTED_AZALEA_BUSH.getDefaultState());
         setBlock(world, chunkBox, centerX + 55, baseY + 8, centerZ - 15, lanternHang);
 
-        // =====================================================================
-        // L. ALA OESTE EXTERIOR: GARAJE TRIPLE CON 3 AUTOS Y TALLER (dx = -65..-45)
-        // =====================================================================
         buildLuxuryCarInGarage(world, chunkBox, centerX - 56, baseY + 1, centerZ - 16, Blocks.RED_CONCRETE.getDefaultState());
         buildLuxuryCarInGarage(world, chunkBox, centerX - 56, baseY + 1, centerZ - 2, Blocks.WHITE_CONCRETE.getDefaultState());
         buildLuxuryCarInGarage(world, chunkBox, centerX - 56, baseY + 1, centerZ + 12, Blocks.YELLOW_CONCRETE.getDefaultState());
-        // Taller mecánico sin yunque: mesa de trabajo, herrería, afiladora, cortapiedras y pilas de llantas
+        // Sección auxiliar
         setBlock(world, chunkBox, centerX - 46, baseY + 1, centerZ - 24, Blocks.CRAFTING_TABLE.getDefaultState());
         setBlock(world, chunkBox, centerX - 46, baseY + 1, centerZ - 23, Blocks.SMITHING_TABLE.getDefaultState());
         setBlock(world, chunkBox, centerX - 46, baseY + 1, centerZ - 22, Blocks.GRINDSTONE.getDefaultState());
@@ -1912,12 +1806,8 @@ public class CasaJoseTorresPiece extends StructurePiece {
             setBlock(world, chunkBox, centerX - 56, baseY + 8, centerZ + gz, seaLantern);
         }
 
-        // =====================================================================
-        // M. SEGUNDO PISO COMPLETO (Y = baseY + 10 .. baseY + 17): PASILLOS Y 7 HABITACIONES
-        // =====================================================================
         int f2 = baseY + 9; // Altura del suelo del 2.º piso
 
-        // 1. Muros del Mezzanine hacia las Alas Este y Oeste del 2.º piso (dx = -18 y +18, dz = -30..+24)
         for (int dz = -30; dz <= 24; dz++) {
             for (int ry = 1; ry <= 8; ry++) {
                 boolean hallArch = (dz >= -6 && dz <= -2 && ry <= 4);
@@ -1979,7 +1869,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
         placeDoubleDoorPair(world, chunkBox, centerX + 25, f2 + 1, centerZ - 7, true, Direction.SOUTH);
         placeDoubleDoorPair(world, chunkBox, centerX + 39, f2 + 1, centerZ - 7, true, Direction.SOUTH);
 
-        // Alfombra e iluminación de ambos pasillos superiores + consolas, arte y plantas
+        // Sección auxiliar
         for (int dx = -43; dx <= -19; dx++) {
             setBlock(world, chunkBox, centerX + dx, f2 + 1, centerZ - 5, blueCarpet);
             setBlock(world, chunkBox, centerX + dx, f2 + 1, centerZ - 4, whiteCarpet);
@@ -2016,7 +1906,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
         placeWallArt(world, chunkBox, centerX + 30, f2 + 3, centerZ - 7, Direction.SOUTH, Blocks.YELLOW_GLAZED_TERRACOTTA);
         placeWallArt(world, chunkBox, centerX + 36, f2 + 3, centerZ - 1, Direction.NORTH, Blocks.MAGENTA_GLAZED_TERRACOTTA);
 
-        // 2. Mezzanine Balcón Sur y Galería Norte de Trofeos (dx = -17..+17)
+        // Mezzanine Balcón Sur y Galería Norte de Trofeos (dx = -17..+17)
         fillBox(world, chunkBox, centerX - 5, f2 + 1, centerZ + 22, centerX + 5, f2 + 1, centerZ + 22,
                 Blocks.SMOOTH_QUARTZ_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.SOUTH));
         fillBox(world, chunkBox, centerX - 2, f2 + 1, centerZ + 20, centerX + 2, f2 + 1, centerZ + 20, Blocks.SMOOTH_QUARTZ_SLAB.getDefaultState());
@@ -2038,7 +1928,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
         setBlock(world, chunkBox, centerX - 13, f2 + 1, centerZ + 23, Blocks.DECORATED_POT.getDefaultState());
         setBlock(world, chunkBox, centerX + 13, f2 + 1, centerZ + 23, Blocks.DECORATED_POT.getDefaultState());
 
-        // Galería Norte del 2.º Piso con vista a la piscina (dx = -16..+16, dz = -30..-16)
+        // Sección auxiliar
         placeRug(world, chunkBox, centerX - 10, f2 + 1, centerZ - 28, centerX + 10, centerZ - 18, redCarpet, yellowCarpet);
         fillBox(world, chunkBox, centerX - 15, f2 + 1, centerZ - 29, centerX - 11, f2 + 4, centerZ - 29, bookshelf);
         fillBox(world, chunkBox, centerX + 11, f2 + 1, centerZ - 29, centerX + 15, f2 + 4, centerZ - 29, bookshelf);
@@ -2067,9 +1957,8 @@ public class CasaJoseTorresPiece extends StructurePiece {
                 Blocks.SMOOTH_QUARTZ_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.SOUTH));
         placeChandelier(world, chunkBox, centerX, f2 + 8, centerZ - 23, 2, goldGlow, lanternHang);
 
-        // 3. MASTER BEDROOM DE JOSÉ TORRES (dx = +19..+45, dz = 0..+28 con el pabellón frontal)
         placeRug(world, chunkBox, centerX + 23, f2 + 1, centerZ + 5, centerX + 40, centerZ + 17, redCarpet, yellowCarpet);
-        // Cabecera monumental decorativa con iluminación cálida y mosaico (sin bloques de minerales)
+        // Definición de bloques
         fillBox(world, chunkBox, centerX + 45, f2 + 1, centerZ + 7, centerX + 45, f2 + 5, centerZ + 13, warmGoldTrim);
         fillBox(world, chunkBox, centerX + 45, f2 + 2, centerZ + 9, centerX + 45, f2 + 4, centerZ + 11,
                 Blocks.YELLOW_GLAZED_TERRACOTTA.getDefaultState().with(GlazedTerracottaBlock.FACING, Direction.WEST));
@@ -2107,7 +1996,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
                 Blocks.SMOOTH_QUARTZ_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.WEST));
         fillBox(world, chunkBox, centerX + 23, f2 + 1, centerZ + 9, centerX + 23, f2 + 1, centerZ + 11, Blocks.SMOOTH_QUARTZ_SLAB.getDefaultState());
         setBlock(world, chunkBox, centerX + 23, f2 + 2, centerZ + 10, Blocks.POTTED_OXEYE_DAISY.getDefaultState());
-        // Escritorio ejecutivo, biblioteca y tocador en la pared norte (evitando puerta en dx=+26..+27)
+        // Sección auxiliar
         fillBox(world, chunkBox, centerX + 20, f2 + 1, centerZ, centerX + 23, f2 + 4, centerZ, bookshelf);
         setBlock(world, chunkBox, centerX + 21, f2 + 2, centerZ, Blocks.CHISELED_BOOKSHELF.getDefaultState().with(HorizontalFacingBlock.FACING, Direction.SOUTH));
         setBlock(world, chunkBox, centerX + 22, f2 + 2, centerZ, Blocks.CHISELED_BOOKSHELF.getDefaultState().with(HorizontalFacingBlock.FACING, Direction.SOUTH));
@@ -2128,7 +2017,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
         setBlock(world, chunkBox, centerX + 37, f2 + 1, centerZ + 26, Blocks.POTTED_AZALEA_BUSH.getDefaultState());
         placeChandelier(world, chunkBox, centerX + 32, f2 + 8, centerZ + 11, 2, goldGlow, lanternHang);
 
-        // 4. BAÑO SPA PRINCIPAL (dx = +19..+33, dz = -30..-8)
         fillBox(world, chunkBox, centerX + 21, f2 + 1, centerZ - 28, centerX + 27, f2 + 2, centerZ - 22, chiseledQuartz);
         fillBox(world, chunkBox, centerX + 22, f2 + 1, centerZ - 27, centerX + 26, f2 + 1, centerZ - 23, seaLantern);
         fillBox(world, chunkBox, centerX + 22, f2 + 2, centerZ - 27, centerX + 26, f2 + 2, centerZ - 23, Blocks.WATER.getDefaultState());
@@ -2150,7 +2038,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
         setBlock(world, chunkBox, centerX + 33, f2 + 3, centerZ - 10, Blocks.WHITE_WALL_BANNER.getDefaultState().with(WallBannerBlock.FACING, Direction.WEST));
         setBlock(world, chunkBox, centerX + 26, f2 + 8, centerZ - 18, lanternHang);
 
-        // 5. VESTIDOR DE LUJO / WALK-IN CLOSET (dx = +35..+45, dz = -30..-8)
         placeRug(world, chunkBox, centerX + 37, f2 + 1, centerZ - 26, centerX + 43, centerZ - 12, whiteCarpet, cyanCarpet);
         fillBox(world, chunkBox, centerX + 35, f2 + 1, centerZ - 28, centerX + 35, f2 + 4, centerZ - 12,
                 Blocks.BARREL.getDefaultState().with(BarrelBlock.FACING, Direction.EAST));
@@ -2175,7 +2062,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
         setBlock(world, chunkBox, centerX + 39, f2 + 2, centerZ - 18, Blocks.POTTED_OXEYE_DAISY.getDefaultState());
         placeChandelier(world, chunkBox, centerX + 40, f2 + 8, centerZ - 18, 1, goldGlow, lanternHang);
 
-        // 6. RECÁMARA DE INVITADOS 1 (dx = -43..-32, dz = 0..+24)
         placeRug(world, chunkBox, centerX - 41, f2 + 1, centerZ + 6, centerX - 34, centerZ + 17, cyanCarpet, whiteCarpet);
         placeDoubleBed(world, chunkBox, centerX - 40, f2 + 1, centerZ + 11, Direction.WEST, Blocks.CYAN_BED);
         fillBox(world, chunkBox, centerX - 43, f2 + 1, centerZ + 10, centerX - 43, f2 + 4, centerZ + 12, warmGoldTrim);
@@ -2196,7 +2082,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
         setBlock(world, chunkBox, centerX - 33, f2 + 1, centerZ + 4, Blocks.DECORATED_POT.getDefaultState());
         setBlock(world, chunkBox, centerX - 37, f2 + 8, centerZ + 11, lanternHang);
 
-        // 7. RECÁMARA DE INVITADOS 2 (dx = -30..-19, dz = 0..+24)
         placeRug(world, chunkBox, centerX - 28, f2 + 1, centerZ + 6, centerX - 21, centerZ + 17, yellowCarpet, whiteCarpet);
         placeDoubleBed(world, chunkBox, centerX - 22, f2 + 1, centerZ + 11, Direction.EAST, Blocks.WHITE_BED);
         setBlock(world, chunkBox, centerX - 19, f2 + 3, centerZ + 8, Blocks.YELLOW_WALL_BANNER.getDefaultState().with(WallBannerBlock.FACING, Direction.WEST));
@@ -2218,7 +2103,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
         setBlock(world, chunkBox, centerX - 20, f2 + 1, centerZ + 4, Blocks.DECORATED_POT.getDefaultState());
         setBlock(world, chunkBox, centerX - 25, f2 + 8, centerZ + 11, lanternHang);
 
-        // 8. GIMNASIO PRIVADO (dx = -43..-32, dz = -30..-8)
         fillBox(world, chunkBox, centerX - 43, f2 + 2, centerZ - 26, centerX - 43, f2 + 5, centerZ - 12, Blocks.LIGHT_BLUE_STAINED_GLASS_PANE.getDefaultState());
         fillBox(world, chunkBox, centerX - 43, f2 + 1, centerZ - 26, centerX - 43, f2 + 1, centerZ - 12, Blocks.POLISHED_BLACKSTONE_SLAB.getDefaultState());
         // Dos caminadoras (treadmills) detalladas con tablero y barras
@@ -2229,7 +2113,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
             setBlock(world, chunkBox, centerX - 41, f2 + 3, centerZ + tz, Blocks.BLACK_CONCRETE.getDefaultState());
             setBlock(world, chunkBox, centerX - 41, f2 + 3, centerZ + tz + 1, Blocks.BLACK_CONCRETE.getDefaultState());
         }
-        // Banco de pesas decorativo, mancuernas, saco de boxeo y barra de hidratación (sin yunques)
+        // Sección auxiliar
         setBlock(world, chunkBox, centerX - 35, f2 + 1, centerZ - 26, Blocks.GRINDSTONE.getDefaultState());
         setBlock(world, chunkBox, centerX - 34, f2 + 1, centerZ - 26, Blocks.POLISHED_BLACKSTONE_BRICK_WALL.getDefaultState());
         setBlock(world, chunkBox, centerX - 33, f2 + 1, centerZ - 26, Blocks.GRINDSTONE.getDefaultState());
@@ -2246,7 +2130,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
         placeRug(world, chunkBox, centerX - 38, f2 + 1, centerZ - 14, centerX - 34, centerZ - 12, Blocks.LIME_CARPET.getDefaultState(), cyanCarpet);
         setBlock(world, chunkBox, centerX - 37, f2 + 8, centerZ - 19, lanternHang);
 
-        // 9. BAÑO DE INVITADOS (dx = -30..-26, dz = -30..-8) & SALÓN DE ESTUDIO / BIBLIOTECA (dx = -24..-19, dz = -30..-8)
         placeBathroomModule(world, chunkBox, centerX - 28, f2 + 1, centerZ - 21, true);
         placeRug(world, chunkBox, centerX - 29, f2 + 1, centerZ - 16, centerX - 27, centerZ - 11, whiteCarpet, cyanCarpet);
         setBlock(world, chunkBox, centerX - 26, f2 + 3, centerZ - 14, Blocks.CYAN_WALL_BANNER.getDefaultState().with(WallBannerBlock.FACING, Direction.WEST));
@@ -2364,7 +2247,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
             int cz,
             boolean withShower
     ) {
-        // Lavabo decorativo de cuarzo con grifo, espejo, vela aromática y maceta (sin bloques de minerales)
+        // Definición de bloques
         setBlock(world, chunkBox, cx, floorY, cz - 2,
                 Blocks.SMOOTH_QUARTZ_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.NORTH));
         setBlock(world, chunkBox, cx, floorY + 1, cz - 2,
@@ -2491,10 +2374,6 @@ public class CasaJoseTorresPiece extends StructurePiece {
         }
     }
 
-    // =========================================================================
-    // 7. CIPRESES ESBELTOS FRONTALES (FOTO 1) Y PINOS GIGANTES TRASEROS (FOTO 2)
-    // =========================================================================
-
     private static final int[][] CYPRESS_COORDS = {
             {-36, 29}, {20, 29}, {48, 26}, {-68, 28},
             {-20, 95}, {20, 95}, {-20, 130}, {20, 130}
@@ -2534,7 +2413,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
             buildSlenderCypressTree(world, chunkBox, centerX + c[0], baseY + 1, centerZ + c[1], 19);
         }
 
-        // Grandes Pinos y Secuoyas alrededor del patio trasero, la piscina y la barda de madera (Foto 2)
+        // Sección auxiliar
         for (int[] p : PINE_COORDS) {
             buildTallPineTree(world, chunkBox, centerX + p[0], baseY + 1, centerZ + p[1], 22);
         }
@@ -2607,9 +2486,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
         }
     }
 
-    // =========================================================================
-    // UTILIDADES DE COLOCACIÓN POR CHUNK
-    // =========================================================================
+    // Mantenimiento periódico de chunks
 
     private static void setBlock(
             StructureWorldAccess world,
@@ -2657,9 +2534,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
         }
     }
 
-    // =========================================================================
-    // 8. LIMPIEZA POST-VEGETACIÓN (RESTAURAR CÉSPED, LIMPIAR HOJAS FLOTANTES)
-    // =========================================================================
+    // Limpieza de entidades
 
     private static boolean isChunkReadyForAccess(StructureWorldAccess world, int chunkX, int chunkZ) {
         if (world instanceof ServerWorld sw) {
@@ -2706,7 +2581,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
         int cachedChunkZ = Integer.MIN_VALUE;
         int cachedTopY = Math.min(worldTopY, baseY + 56);
 
-        // Fase 1: Restaurar GREEN_TERRACOTTA -> GRASS_BLOCK y despejar vegetación/troncos salvajes hasta TREE_CLEAR_DIST
+        // Fase 1
         for (int wx = minX; wx <= maxX; wx++) {
             int dx = wx - centerX;
             boolean insideCoreX = wx >= chunkBox.getMinX() && wx <= chunkBox.getMaxX();
@@ -2776,7 +2651,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
             }
         }
 
-        // Fase 2: Limpiar hojas flotantes y troncos huérfanos en la corona de transición exterior
+        // Fase 2
         cachedChunkX = Integer.MIN_VALUE;
         cachedChunkZ = Integer.MIN_VALUE;
         it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<OuterTrunkInfo> outerTrunkCache = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
@@ -2819,7 +2694,7 @@ public class CasaJoseTorresPiece extends StructurePiece {
             }
         }
 
-        // Reafirmar árboles ornamentales de la propiedad y cambios personalizados guardados
+        // Sección auxiliar
         buildEstateTrees(world, chunkBox, centerX, baseY, centerZ);
         CasaJoseTorresCustomEdits.applyCustomChunkIfPresent(world, chunkBox, centerX, baseY, centerZ);
     }
@@ -3236,8 +3111,8 @@ public class CasaJoseTorresPiece extends StructurePiece {
                 new PatrolDef(25, 1, 10, ModEntities.CARLITA),        // Gran Comedor
                 new PatrolDef(0, 1, 12, ModEntities.GUSGRI),          // Gran Vestíbulo
                 new PatrolDef(54, 1, -15, ModEntities.GRUPO_FIRME),   // Bar VIP Este
-                new PatrolDef(-35, 10, 10, ModEntities.CARLITA),      // Segundo Piso Ala Oeste
-                new PatrolDef(35, 10, -18, ModEntities.GUSGRI),       // Segundo Piso Ala Este
+                new PatrolDef(-35, 10, 10, ModEntities.CARLITA),
+                new PatrolDef(35, 10, -18, ModEntities.GUSGRI),
                 new PatrolDef(-10, 1, 40, ModEntities.TIA_KARI),      // Explanada Sur Izquierda
                 new PatrolDef(10, 1, 40, ModEntities.GRUPO_FIRME),    // Explanada Sur Derecha
                 new PatrolDef(-10, 1, 88, ModEntities.CARLITA),       // Calzada Frontal Oeste

@@ -12,10 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pruebano1.modid.item.BienestarCardItem;
 import pruebano1.modid.item.CisternaProjectileAmmoItem;
 
-/**
- * Permite que arcos y ballestas disparen Cóctel Molotov, Esfera Abisal,
- * Vómito de Betito, Balón de Fútbol y Tarjeta del Bienestar cuando son seleccionados como munición.
- */
+/** Mixin de integración con el motor base. */
 @Mixin(RangedWeaponItem.class)
 public abstract class RangedWeaponCisternaAmmoMixin {
 

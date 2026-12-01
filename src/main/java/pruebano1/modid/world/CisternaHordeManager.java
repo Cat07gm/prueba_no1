@@ -27,16 +27,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Orquesta los encuentros activos dentro de "La Cisterna":
- * 1. Spawneo único del mini-jefe "La Niña Fubolita" en la cancha si la tapa aún no se revela.
- * 2. Spawneo único en estado dormido del jefe final "Dama del Abismo" en el fondo inundado.
- * 3. Recuperación anti-softlock si el Pergamino del Abismo se perdió antes de despertar a Dama del Abismo.
- * 4. Patrullas escasas de encapuchados en el bosque exterior (escaladas según jugadores conectados),
- *    con aparición muy poco probable de Betito y La gran buscadora.
- * 5. Hordas progresivas por nivel vertical al descender por la espiral, escaladas por jugadores conectados,
- *    con aparición rara de Betito en niveles medios y garantizada en los últimos niveles profundos.
- */
+/** Gestión de estado y lógica del sistema. */
 public final class CisternaHordeManager {
 
     private static final int[] HORDE_COUNTS = {6, 7, 9, 11, 13, 15, 17, 19, 22};
@@ -74,7 +65,7 @@ public final class CisternaHordeManager {
             return;
         }
 
-        // 1. Mantener a "Dama del Abismo" dormida en el fondo si la cisterna aún no ha sido conquistada
+        // Sección auxiliar
         DungeonProgressionState prog = DungeonProgressionState.get(server);
         boolean dungeonDone = prog != null && prog.isDungeonCompleted(DungeonProgressionState.DungeonStage.CISTERNA);
         boolean hasFinalBoss = ActiveBossTracker.hasServerBoss(
@@ -101,7 +92,7 @@ public final class CisternaHordeManager {
             return;
         }
 
-        // Si Dama del Abismo está en cinemática o combate activo, pausar hordas externas/espiral
+        // Control de cámara y cinemática
         boolean bossActiveOrCinematic = ActiveBossTracker.hasServerBoss(
                 overworld, DamaDelAbismoEntity.class, anchor.finalBossFloorPos(), 180.0D,
                 b -> b.isAlive() && (b.isInAnyCinematic() || (b.getTarget() != null && b.getTarget().isAlive()))
@@ -112,7 +103,7 @@ public final class CisternaHordeManager {
 
         int connectedPlayers = Math.max(1, server.getPlayerManager().getPlayerList().size());
 
-        // 3. Hordas progresivas al bajar por la espiral subterránea (9 niveles desde baseY-14 hasta BOTTOM_Y+14)
+        // Sección auxiliar
         int topCheckY = anchor.baseY() - 14;
         int bottomCheckY = CisternaPiece.BOTTOM_Y + 14;
         int span = Math.max(24, topCheckY - bottomCheckY);
@@ -133,7 +124,7 @@ public final class CisternaHordeManager {
             }
         }
 
-        // 4. Patrullas escasas en el bosque de la superficie y jugadoras en la cancha
+        // Patrullas escasas en el bosque de la superficie y jugadoras en la cancha
         surfacePatrolTick++;
         if (surfacePatrolTick >= 4) {
             surfacePatrolTick = 0;
@@ -215,7 +206,7 @@ public final class CisternaHordeManager {
             }
         }
 
-        // Aparición rara de Betito en niveles 3-4 (10%), garantizada desde el nivel 5 en adelante (tiers 4-8)
+        // Sección auxiliar
         int betitosDesired = 0;
         if (tier >= 6) {
             betitosDesired = 1 + (connectedPlayers >= 3 ? 1 : 0);
@@ -361,10 +352,10 @@ public final class CisternaHordeManager {
             return false; // No en la cancha ni gradas
         }
         if (dx >= -58 && dx <= -50 && Math.abs(dz) <= 5) {
-            return false; // No dentro de la caseta de bombeo
+            return false;
         }
         if (Math.abs(dx + 5) <= 3 && Math.abs(dz - 38) <= 3) {
-            return false; // No sobre el plinto del Waystone de entrada
+            return false;
         }
         return true;
     }

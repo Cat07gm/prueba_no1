@@ -9,10 +9,7 @@ import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.util.math.MathHelper;
 
-/**
- * Modelo humano ligero (64x64 UVs de jugador con capa exterior incluida) para Israelitas y Netanyahu.
- * Reutiliza la geometría nativa de Biped/Player sin overhead de huesos adicionales.
- */
+/** Componente de renderizado en cliente. */
 public class IsraelitaHumanModel extends BipedEntityModel<IsraelitaRenderState> {
 
     public IsraelitaHumanModel(ModelPart root) {

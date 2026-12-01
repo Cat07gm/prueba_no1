@@ -89,7 +89,7 @@ public abstract class LogoDrawerMixin {
         int scarletMain = withAlpha(EncyclopediaTheme.SCARLET_MAIN, alphaByte);
         int scarletBright = withAlpha(EncyclopediaTheme.SCARLET_BRIGHT, alphaByte);
 
-        // 5x5 scarlet-and-gold clasp gem
+        // Sección auxiliar
         context.fill(gemX + 1, gemY + 1, gemX + 6, gemY + 6, shadowColor);
         context.fill(gemX, gemY, gemX + 5, gemY + 5, woodDark);
         context.fill(gemX + 1, gemY + 1, gemX + 4, gemY + 4, goldMain);

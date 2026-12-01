@@ -16,10 +16,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Mecánica global del mundo: cualquier jugador que caiga al vacío en cualquier dimensión
- * reaparece automáticamente cayendo desde lo alto del cielo del Overworld.
- */
+/** Gestión de estado y lógica del sistema. */
 public final class VoidSkyRescueManager {
 
     public static final double VOID_RESCUE_DEPTH_BELOW_BOTTOM = 32.0D;
@@ -35,9 +32,7 @@ public final class VoidSkyRescueManager {
         LAST_RESCUE_TICK.clear();
     }
 
-    /**
-     * Revisa cada tick a todos los jugadores vivos (no espectadores) y rescata a quienes caen al vacío.
-     */
+    /** Ejecuta la actualización periódica. */
     public static void tickServer(MinecraftServer server) {
         if (server == null) {
             return;
@@ -53,7 +48,7 @@ public final class VoidSkyRescueManager {
             if (player.getY() >= world.getBottomY() - VOID_RESCUE_DEPTH_BELOW_BOTTOM) {
                 continue;
             }
-            // Dentro de La Cisterna se respeta primero el rescate local a la entrada de la dungeon (-8 bloques).
+            // Definición de bloques
             if (world.getRegistryKey() == World.OVERWORLD
                     && player.getY() >= world.getBottomY() - CISTERNA_PRIORITY_DEPTH
                     && CisternaStructure.isPosInCisterna(world, player.getBlockPos())
@@ -64,9 +59,7 @@ public final class VoidSkyRescueManager {
         }
     }
 
-    /**
-     * Teletransporta naturalmente al jugador desde el vacío hacia lo alto del cielo del Overworld.
-     */
+    /** Método auxiliar del módulo. */
     public static boolean rescueToOverworldSky(ServerPlayerEntity player) {
         if (player == null || !player.isAlive() || player.isSpectator() || player.getServer() == null) {
             return false;
@@ -111,7 +104,7 @@ public final class VoidSkyRescueManager {
         player.stopRiding();
         player.fallDistance = 0.0F;
         player.teleport(overworld, safeX, skyY, safeZ, Set.of(), player.getYaw(), player.getPitch(), true);
-        // Reiniciar distancia de caída tras cambiar de dimensión para comenzar la caída natural desde el cielo.
+        // Sección auxiliar
         player.onLanding();
         player.fallDistance = 0.0F;
         player.setVelocity(keepVx, startVy, keepVz);

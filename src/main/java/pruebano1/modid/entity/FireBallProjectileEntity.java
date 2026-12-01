@@ -25,12 +25,7 @@ import pruebano1.modid.world.DrafteaCasinoManager;
 
 import java.util.List;
 
-/**
- * Proyectil arrojadizo "FireBall":
- * - Se obtiene matando Ghasts o Blazes.
- * - Causa muy poco daño directo (2.0F = 1 corazón) y una explosión mínima no destructiva (1.65 bloques, 1.5F daño),
- *   prendiendo fuego a los objetivos alcanzados.
- */
+/** Entidad personalizada del mod. */
 public class FireBallProjectileEntity extends ThrownItemEntity implements FlyingItemEntity {
 
     private static final DustParticleEffect HEAT_EMBER_DUST = new DustParticleEffect(0xFF6A00, 0.9F);

@@ -8,10 +8,7 @@ import pruebano1.modid.ModBlocks;
 
 import java.util.concurrent.CompletableFuture;
 
-/**
- * Generador de Tags de Bloques (con qué herramienta se pica y qué nivel de pico requiere).
- * Crea los archivos JSON en data/minecraft/tags/block/.
- */
+/** Módulo principal e implementación del sistema. */
 public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 
     public ModBlockTagProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registriesFuture) {
@@ -52,11 +49,11 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 .add(ModBlocks.ANTI_ERROR_CORE)
                 .add(ModBlocks.ANTI_CORRUPTED_VOID);
 
-        // La Mesa Draftea Diaz es de madera: se rompe rápido con hacha
+        // Sección auxiliar
         getOrCreateTagBuilder(BlockTags.AXE_MINEABLE)
                 .add(ModBlocks.MESA_DRAFTEA_DIAZ);
 
-        // Bloques que requieren al menos pico de hierro (o puedes usar NEEDS_DIAMOND_TOOL)
+        // Definición de bloques
         getOrCreateTagBuilder(BlockTags.NEEDS_IRON_TOOL)
                 .add(ModBlocks.SCARLET_ORE)
                 .add(ModBlocks.DEEPSLATE_SCARLET_ORE)
@@ -73,7 +70,6 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 .add(ModBlocks.ASTRALITA_ORE)
                 .add(ModBlocks.ASTRALITA_CROMICA_BLOCK);
 
-        // Bloques que el Wither y el Ender Dragon no pueden destruir (como la Bedrock)
         getOrCreateTagBuilder(BlockTags.WITHER_IMMUNE)
                 .add(ModBlocks.DRAFTEA)
                 .add(ModBlocks.JEFRI_MAILBOX)

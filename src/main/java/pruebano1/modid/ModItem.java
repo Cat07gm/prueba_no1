@@ -39,17 +39,23 @@ import pruebano1.modid.item.AnoritaTridentItem;
 import pruebano1.modid.item.AstralitaCromicaArmorItem;
 import pruebano1.modid.item.AstralitaCromicaSwordItem;
 import pruebano1.modid.item.BienestarCardItem;
+import pruebano1.modid.item.BotiquinTacticoItem;
 import pruebano1.modid.item.BraceletHelper;
+import pruebano1.modid.item.CajaMisteriosaDrafteaItem;
+import pruebano1.modid.item.CapsulaRetornoItem;
 import pruebano1.modid.item.CisternaProjectileAmmoItem;
 import pruebano1.modid.item.CosmeticWearableItem;
+import pruebano1.modid.item.GanchoImpulsoItem;
 import pruebano1.modid.item.HeatBraceletItem;
 import pruebano1.modid.item.JotwilsScarletArmorItem;
 import pruebano1.modid.item.JotwilsScarletSwordItem;
 import pruebano1.modid.item.MegafonoItem;
+import pruebano1.modid.item.RadarEstructurasItem;
 import pruebano1.modid.item.RefinedBraceletItem;
 import pruebano1.modid.item.RefinedScarletArmorItem;
 import pruebano1.modid.item.SalarioImperialArmorItem;
 import pruebano1.modid.item.ShotDeYakultItem;
+import pruebano1.modid.item.TeclatotemItem;
 import pruebano1.modid.item.TerryBackpackItem;
 import pruebano1.modid.item.TerryBackpackTier;
 import pruebano1.modid.item.TokenFornaitItem;
@@ -61,34 +67,33 @@ import java.util.List;
 
 public class ModItem {
 
-    //Llave y creación del Lingote y Mineral en Bruto de Escarlata
+    // Sección auxiliar
     public static final RegistryKey<Item> RAW_SCARLET_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "raw_scarlet"));
     public static final Item RAW_SCARLET = new Item(new Item.Settings().registryKey(RAW_SCARLET_KEY));
 
     public static final RegistryKey<Item> SCARLET_INGOT_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "scarlet_ingot"));
     public static final Item SCARLET_INGOT = new Item(new Item.Settings().registryKey(SCARLET_INGOT_KEY));
 
-    //Llaves para las Herramientas y Armas
+    // Definición de bloques
     public static final RegistryKey<Item> SCARLET_SWORD_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "scarlet_sword"));
     public static final RegistryKey<Item> SCARLET_PICKAXE_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "scarlet_pickaxe"));
     public static final RegistryKey<Item> SCARLET_AXE_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "scarlet_axe"));
     public static final RegistryKey<Item> SCARLET_SHOVEL_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "scarlet_shovel"));
     public static final RegistryKey<Item> SCARLET_HOE_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "scarlet_hoe"));
 
-    //Creación de las Herramientas
+    // Creación de las Herramientas
     public static final Item SCARLET_SWORD = new SwordItem(ModToolMaterials.SCARLET, 3, -2.4F, new Item.Settings().registryKey(SCARLET_SWORD_KEY));
     public static final Item SCARLET_PICKAXE = new PickaxeItem(ModToolMaterials.SCARLET, 1, -2.8F, new Item.Settings().registryKey(SCARLET_PICKAXE_KEY));
     public static final Item SCARLET_AXE = new AxeItem(ModToolMaterials.SCARLET, 5.0F, -3.0F, new Item.Settings().registryKey(SCARLET_AXE_KEY));
     public static final Item SCARLET_SHOVEL = new ShovelItem(ModToolMaterials.SCARLET, 1.5F, -3.0F, new Item.Settings().registryKey(SCARLET_SHOVEL_KEY));
     public static final Item SCARLET_HOE = new HoeItem(ModToolMaterials.SCARLET, -3.0F, 0.0F, new Item.Settings().registryKey(SCARLET_HOE_KEY));
 
-    //ARMADURA SCARLET Llaves de Registro
+    // Definición de objetos
     public static final RegistryKey<Item> SCARLET_HELMET_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "scarlet_helmet"));
     public static final RegistryKey<Item> SCARLET_CHESTPLATE_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "scarlet_chestplate"));
     public static final RegistryKey<Item> SCARLET_LEGGINGS_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "scarlet_leggings"));
     public static final RegistryKey<Item> SCARLET_BOOTS_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "scarlet_boots"));
 
-    //ARMADURA SCARLET Creación de las 4 piezas
     public static final Item SCARLET_HELMET = new ArmorItem(
             ModArmorMaterials.SCARLET,
             EquipmentType.HELMET,
@@ -110,9 +115,7 @@ public class ModItem {
             new Item.Settings().registryKey(SCARLET_BOOTS_KEY)
     );
 
-    // =========================================================================
-    // ESCARLATA JOTWILS (Temática de Calor — Counter de José Torres / Jhoseph towers)
-    // =========================================================================
+    // Sección auxiliar
     public static final RegistryKey<Item> FIRE_BALL_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "fire_ball")
@@ -225,9 +228,7 @@ public class ModItem {
             new Item.Settings().registryKey(JOTWILS_SCARLET_BOOTS_KEY).rarity(Rarity.RARE).fireproof()
     );
 
-    // =========================================================================
-    // ESCARLATA REFINADA (Siguiente nivel tras Escarlata y Netherita)
-    // =========================================================================
+    // Sección auxiliar
     public static final RegistryKey<Item> REFINED_SCARLET_INGOT_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet_ingot")
@@ -328,7 +329,7 @@ public class ModItem {
             new Item.Settings().registryKey(REFINED_SCARLET_BOOTS_KEY).rarity(Rarity.RARE).fireproof()
     );
 
-    //SCARTY (Scarlet + Elytra): Llave y Creación
+    // Sección auxiliar
     public static final RegistryKey<Item> SCARTY_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "scarty"));
 
     public static final Item SCARTY = new Item(
@@ -336,10 +337,9 @@ public class ModItem {
                     .registryKey(SCARTY_KEY)
                     .maxDamage(532)
                     .rarity(Rarity.RARE)
-                    .repairable(ModToolMaterials.SCARLET_REPAIR) // Se repara con Lingote de Escarlata
-                    //Permite planear exactamente como una Elytra convencional y usar cohetes
+                    .repairable(ModToolMaterials.SCARLET_REPAIR)
+                    // Permite planear exactamente como una Elytra convencional y usar cohetes
                     .component(DataComponentTypes.GLIDER, Unit.INSTANCE)
-                    //Se equipa en el pecho y muestra las alas 3D scarty
                     .component(
                             DataComponentTypes.EQUIPPABLE,
                             EquippableComponent.builder(EquipmentSlot.CHEST)
@@ -348,10 +348,10 @@ public class ModItem {
                                     .damageOnHurt(true)
                                     .build()
                     )
-                    //Atributos especiales al llevarla equipada en el pecho
+                    // Atributos especiales al llevarla equipada en el pecho
                     .attributeModifiers(
                             AttributeModifiersComponent.builder()
-                                    //Protección de una pechera de hierro (+6 de Armadura)
+                                    // Protección de una pechera de hierro (+6 de Armadura)
                                     .add(
                                             EntityAttributes.ARMOR,
                                             new EntityAttributeModifier(
@@ -361,7 +361,7 @@ public class ModItem {
                                             ),
                                             AttributeModifierSlot.CHEST
                                     )
-                                    //+10% más de daño a los ataques
+                                    // +10% más de daño a los ataques
                                     .add(
                                             EntityAttributes.ATTACK_DAMAGE,
                                             new EntityAttributeModifier(
@@ -371,7 +371,7 @@ public class ModItem {
                                             ),
                                             AttributeModifierSlot.CHEST
                                     )
-                                    //Resistencia al daño por caída (-75% de daño recibido al caer)
+                                    // Resistencia al daño por caída (-75% de daño recibido al caer)
                                     .add(
                                             EntityAttributes.FALL_DAMAGE_MULTIPLIER,
                                             new EntityAttributeModifier(
@@ -381,7 +381,7 @@ public class ModItem {
                                             ),
                                             AttributeModifierSlot.CHEST
                                     )
-                                    //+4 bloques extra de caída segura sin recibir nada de daño
+                                    // +4 bloques extra de caída segura sin recibir nada de daño
                                     .add(
                                             EntityAttributes.SAFE_FALL_DISTANCE,
                                             new EntityAttributeModifier(
@@ -395,7 +395,7 @@ public class ModItem {
                     )
     );
 
-    //BRAZALETES DE ESCARLATA (Común, Dorado, Calor y Refinado — cooldown compartido 25s, 100 usos)
+    // Sección auxiliar
     public static final RegistryKey<Item> SCARLET_BRACELET_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "scarlet_bracelet")
@@ -413,7 +413,6 @@ public class ModItem {
             Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet_bracelet")
     );
 
-    //Versión 1 Cura 4 corazones (8.0F), Cooldown 25s, 100 usos, reparable con lingote Scarlet y sin encantar
     public static final Item SCARLET_BRACELET = new ScarletBraceletItem(
             8.0F,
             BraceletHelper.SHARED_COOLDOWN_SECONDS,
@@ -424,7 +423,6 @@ public class ModItem {
                     .repairable(ModToolMaterials.SCARLET_REPAIR)
     );
 
-    //Versión 2 Dorada Cura 6 corazones (12.0F), Prisa Minera I (10s), Cooldown 25s, 100 usos, reparable y sin encantar
     public static final Item GOLDEN_SCARLET_BRACELET = new ScarletBraceletItem(
             12.0F,
             BraceletHelper.SHARED_COOLDOWN_SECONDS,
@@ -436,7 +434,7 @@ public class ModItem {
                     .repairable(ModToolMaterials.SCARLET_REPAIR)
     );
 
-    //Brazalete de calor (Etapa 2): Quema enemigos 5x5 (6s) y da Resistencia al Fuego (5s)
+    // Fase 2
     public static final Item HEAT_BRACELET = new HeatBraceletItem(
             new Item.Settings()
                     .registryKey(HEAT_BRACELET_KEY)
@@ -446,7 +444,7 @@ public class ModItem {
                     .repairable(ModToolMaterials.JOTWILS_SCARLET_REPAIR)
     );
 
-    //Brazalete Refinado (Etapa 3, Herrería): Empuja y hace 15 de daño instantáneo en 5x5
+    // Fase 3
     public static final Item REFINED_SCARLET_BRACELET = new RefinedBraceletItem(
             new Item.Settings()
                     .registryKey(REFINED_SCARLET_BRACELET_KEY)
@@ -456,7 +454,7 @@ public class ModItem {
                     .repairable(ModToolMaterials.REFINED_SCARLET_REPAIR)
     );
 
-    //MOCHILAS TERRY (Viajero: Blanca 5, Cian 9, Morada 14, Dorada / Lon Terry 18)
+    // Sección auxiliar
     public static final RegistryKey<Item> TERRY_BACKPACK_WHITE_KEY = RegistryKey.of(
             RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "terry_backpack_white"));
     public static final RegistryKey<Item> TERRY_BACKPACK_CYAN_KEY = RegistryKey.of(
@@ -500,16 +498,16 @@ public class ModItem {
                     .component(DataComponentTypes.CONTAINER, ContainerComponent.DEFAULT)
     );
 
-    //TÓTEMS PERSONALIZADOS Solo en Creativo
+    // TÓTEMS PERSONALIZADOS Solo en Creativo
     public static final RegistryKey<Item> NAZITOTEM_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "nazitotem"));
     public static final RegistryKey<Item> ISRATOTEM_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "isratotem"));
     public static final RegistryKey<Item> CUACKTOTEM_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "cuacktotem"));
+    public static final RegistryKey<Item> SIXTOTEM_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "sixtotem"));
+    public static final RegistryKey<Item> TECLATOTEM_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "teclatotem"));
     public static final RegistryKey<Item> LONTOTEM_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "lontotem"));
 
-    //                                                   NAZITOTEM
-    //1 segundo = 20 ticks, se multiplica en status effects - 0 amplifier es 1(ej. regeneracion 1).
-    //Regeneración II (5s = 100 ticks), Resistencia I (10s), Resistencia al Fuego (10s),
-    //Caída Lenta (10s) y Fuerza II (35s)
+    // Sección auxiliar
+    // Caída Lenta (10s) y Fuerza II (35s)
     public static final Item NAZITOTEM = new Item(
             new Item.Settings()
                     .registryKey(NAZITOTEM_KEY)
@@ -530,9 +528,7 @@ public class ModItem {
                     )
     );
 
-    //                                      ISRATOTEM
-    //Efectos del tótem tradicional (Regeneración II 45s, Resistencia al Fuego 40s) +
-    //Absorción de 5 corazones (10.0F (2.0F = 1 corazón)) + Caida lenta por 8 segundos (160) Levitación I por 5 segundos (100 ticks).
+    // Definición de objetos
     public static final Item ISRATOTEM = new Item(
             new Item.Settings()
                     .registryKey(ISRATOTEM_KEY)
@@ -553,9 +549,7 @@ public class ModItem {
                     )
     );
 
-    //                                      CUACKTOTEM (Etapa III)
-    //Entre Isratotem y Lontotem: 3 corazones de vida al activar + 8 corazones de Absorción (25s) +
-    //Regen II (60s), Resistencia I (15s), Velocidad I (20s), Res. Fuego (60s), Caída Lenta (12s) y Gracia del Delfín (20s).
+    // Sección auxiliar
     public static final Item CUACKTOTEM = new Item(
             new Item.Settings()
                     .registryKey(CUACKTOTEM_KEY)
@@ -578,9 +572,57 @@ public class ModItem {
                     )
     );
 
-    //                                                    LONTOTEM (el mas god)
-    //El doble que el totem tradicional (Regeneración II 90s, Resistencia al Fuego 80s, Absorción de 8 corazones por 15 segundos)  +
-    //Velocidad I por 25 segundos + Visión Nocturna por 1 minuto + luminiscencia por 15 segundos tambien.
+    public static final Item SIXTOTEM = new Item(
+            new Item.Settings()
+                    .registryKey(SIXTOTEM_KEY)
+                    .maxCount(1)
+                    .rarity(Rarity.EPIC)
+                    .fireproof()
+                    .component(
+                            DataComponentTypes.DEATH_PROTECTION,
+                            new DeathProtectionComponent(List.of(
+                                    ClearAllEffectsConsumeEffect.INSTANCE,
+                                    new ApplyEffectsConsumeEffect(List.of(
+                                            new StatusEffectInstance(StatusEffects.REGENERATION, 75 * 20, 1),
+                                            new StatusEffectInstance(StatusEffects.RESISTANCE, 20 * 20, 1),
+                                            new StatusEffectInstance(StatusEffects.STRENGTH, 30 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.SPEED, 35 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 90 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.ABSORPTION, 40 * 20, 4),
+                                            new StatusEffectInstance(StatusEffects.WATER_BREATHING, 60 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.DOLPHINS_GRACE, 30 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.NIGHT_VISION, 60 * 20, 0)
+                                    ))
+                            ))
+                    )
+    );
+
+    // Sección auxiliar
+    public static final Item TECLATOTEM = new TeclatotemItem(
+            new Item.Settings()
+                    .registryKey(TECLATOTEM_KEY)
+                    .maxCount(1)
+                    .rarity(Rarity.EPIC)
+                    .fireproof()
+                    .component(
+                            DataComponentTypes.DEATH_PROTECTION,
+                            new DeathProtectionComponent(List.of(
+                                    ClearAllEffectsConsumeEffect.INSTANCE,
+                                    new ApplyEffectsConsumeEffect(List.of(
+                                            new StatusEffectInstance(StatusEffects.REGENERATION, 80 * 20, 1),
+                                            new StatusEffectInstance(StatusEffects.RESISTANCE, 25 * 20, 1),
+                                            new StatusEffectInstance(StatusEffects.STRENGTH, 35 * 20, 1),
+                                            new StatusEffectInstance(StatusEffects.SPEED, 35 * 20, 1),
+                                            new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 120 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.ABSORPTION, 45 * 20, 4),
+                                            new StatusEffectInstance(StatusEffects.NIGHT_VISION, 75 * 20, 0)
+                                    ))
+                            ))
+                    )
+    );
+
+    // LONTOTEM (el mas god)
+    // Definición de objetos
     public static final Item LONTOTEM = new Item(
             new Item.Settings()
                     .registryKey(LONTOTEM_KEY)
@@ -604,7 +646,7 @@ public class ModItem {
                     )
     );
 
-    //ORDEN DE ARRESTO (Trofeo del Mini Jefe Pi Didi para invocar al jefe final de la dungeon)
+    // Control de aparición y oleadas
     public static final RegistryKey<Item> ARREST_WARRANT_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "arrest_warrant")
@@ -616,7 +658,6 @@ public class ModItem {
                     .rarity(Rarity.RARE)
     );
 
-    //PERMISO PARA PORTAR ARMAS (Sello azul para invocar a Charlie Kirk en el Buzón de la Casa Blanca)
     public static final RegistryKey<Item> GUN_PERMIT_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "gun_permit")
@@ -628,7 +669,7 @@ public class ModItem {
                     .rarity(Rarity.RARE)
     );
 
-    //ACORDEON DE JOSÉ TORRES (Drop de Jefri penstein al ser derrotado; sólo ítem, sirve para invocar a José Torres en el Cassete de Podcast)
+    // Configuración de botín
     public static final RegistryKey<Item> JOSE_TORRES_ACCORDION_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "jose_torres_accordion")
@@ -640,7 +681,7 @@ public class ModItem {
                     .rarity(Rarity.EPIC)
     );
 
-    //TONY COIN (Moneda para jugar en la máquina Draftea)
+    // Sección auxiliar
     public static final RegistryKey<Item> TONY_COIN_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "tony_coin")
@@ -652,7 +693,7 @@ public class ModItem {
                     .rarity(Rarity.UNCOMMON)
     );
 
-    //HUEVO GENERADOR DE PI DIDI (Para invocarlo desde Creativo)
+    // HUEVO GENERADOR DE PI DIDI (Para invocarlo desde Creativo)
     public static final RegistryKey<Item> PI_DIDI_SPAWN_EGG_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "pi_didi_spawn_egg")
@@ -662,7 +703,7 @@ public class ModItem {
             new Item.Settings().registryKey(PI_DIDI_SPAWN_EGG_KEY)
     );
 
-    //HUEVO GENERADOR DE YOSTIN BIBER (Secuaz de la Dungeon Isla Epstein)
+    // HUEVO GENERADOR DE YOSTIN BIBER (Secuaz de la Dungeon Isla Epstein)
     public static final RegistryKey<Item> YOSTIN_BIBER_SPAWN_EGG_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "yostin_biber_spawn_egg")
@@ -672,7 +713,6 @@ public class ModItem {
             new Item.Settings().registryKey(YOSTIN_BIBER_SPAWN_EGG_KEY)
     );
 
-    //HUEVO GENERADOR DE VITOR JUGO (Secuaz flotante de la Dungeon Isla Epstein)
     public static final RegistryKey<Item> VITOR_JUGO_SPAWN_EGG_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "vitor_jugo_spawn_egg")
@@ -682,16 +722,17 @@ public class ModItem {
             new Item.Settings().registryKey(VITOR_JUGO_SPAWN_EGG_KEY)
     );
 
-    //MARIJUANA (Drop de Vitor Jugo, por ahora sin utilidad)
+    // Configuración de botín
     public static final RegistryKey<Item> MARIJUANA_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "marijuana")
     );
-    public static final Item MARIJUANA = new Item(
-            new Item.Settings().registryKey(MARIJUANA_KEY)
+    public static final Item MARIJUANA = new net.minecraft.item.BlockItem(
+            ModBlocks.MARIJUANA_CROP,
+            new Item.Settings().registryKey(MARIJUANA_KEY).useItemPrefixedTranslationKey()
     );
 
-    //HUEVO GENERADOR DE FER OVILLA (Francotiradora de la Dungeon Isla Epstein)
+    // Sección auxiliar
     public static final RegistryKey<Item> FER_OVILLA_SPAWN_EGG_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "fer_ovilla_spawn_egg")
@@ -701,7 +742,6 @@ public class ModItem {
             new Item.Settings().registryKey(FER_OVILLA_SPAWN_EGG_KEY)
     );
 
-    //PLÁTANO (Drop comestible de Fer Ovilla: restaura 2 muslitos y medio de hambre)
     public static final RegistryKey<Item> BANANA_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "banana")
@@ -712,7 +752,7 @@ public class ModItem {
                     .food(new FoodComponent.Builder().nutrition(5).saturationModifier(0.6F).build())
     );
 
-    //HUEVO GENERADOR DE VALENTINA PRIETA (Secuaz de la Dungeon Isla Epstein)
+    // HUEVO GENERADOR DE VALENTINA PRIETA (Secuaz de la Dungeon Isla Epstein)
     public static final RegistryKey<Item> VALENTINA_PRIETA_SPAWN_EGG_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "valentina_prieta_spawn_egg")
@@ -722,7 +762,6 @@ public class ModItem {
             new Item.Settings().registryKey(VALENTINA_PRIETA_SPAWN_EGG_KEY)
     );
 
-    //HUEVO GENERADOR DE JEFRI PENSTEIN (Jefe Final de la Dungeon Isla Penstein)
     public static final RegistryKey<Item> JEFRI_PENSTEIN_SPAWN_EGG_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "jefri_penstein_spawn_egg")
@@ -732,7 +771,7 @@ public class ModItem {
             new Item.Settings().registryKey(JEFRI_PENSTEIN_SPAWN_EGG_KEY)
     );
 
-    //HUEVO GENERADOR DE JOSÉ TORRES (Boss José Torres / Fase 2 Jhoseph towers)
+    // Fase 2
     public static final RegistryKey<Item> JOSE_TORRES_SPAWN_EGG_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "jose_torres_spawn_egg")
@@ -742,7 +781,7 @@ public class ModItem {
             new Item.Settings().registryKey(JOSE_TORRES_SPAWN_EGG_KEY)
     );
 
-    // HUEVO GENERADOR DE TONY FASE 1 (Bartender fijo de sudadera verde del Casino Draftea Tony Diaz)
+    // Fase 1
     public static final RegistryKey<Item> TONY_FASE1_SPAWN_EGG_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "tony_fase1_spawn_egg")
@@ -752,7 +791,6 @@ public class ModItem {
             new Item.Settings().registryKey(TONY_FASE1_SPAWN_EGG_KEY)
     );
 
-    // HUEVO GENERADOR DE TONY FASE 2 (Cliente de sudadera blanca del Casino Draftea Tony Diaz)
     public static final RegistryKey<Item> TONY_FASE2_SPAWN_EGG_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "tony_fase2_spawn_egg")
@@ -762,7 +800,7 @@ public class ModItem {
             new Item.Settings().registryKey(TONY_FASE2_SPAWN_EGG_KEY)
     );
 
-    // HUEVO GENERADOR DE TONY FASE 3 (Guardia de sudadera negra del Casino Draftea Tony Diaz)
+    // Fase 3
     public static final RegistryKey<Item> TONY_FASE3_SPAWN_EGG_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "tony_fase3_spawn_egg")
@@ -772,7 +810,7 @@ public class ModItem {
             new Item.Settings().registryKey(TONY_FASE3_SPAWN_EGG_KEY)
     );
 
-    // HUEVO GENERADOR DE CHARLIE KIRK (Jefe de la Dungeon La Casa Blanca)
+    // Sección auxiliar
     public static final RegistryKey<Item> CHARLIE_KIRK_SPAWN_EGG_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "charlie_kirk_spawn_egg")
@@ -782,7 +820,6 @@ public class ModItem {
             new Item.Settings().registryKey(CHARLIE_KIRK_SPAWN_EGG_KEY)
     );
 
-    // PROYECTILES Y HUEVOS GENERADORES DE LA SEGURIDAD DE LA CASA BLANCA (SERVICIO SECRETO)
     public static final RegistryKey<Item> GUARD_BULLET_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "guard_bullet")
@@ -826,7 +863,7 @@ public class ModItem {
             new Item.Settings().registryKey(WHITE_HOUSE_GUARD_BAZOOKA_SPAWN_EGG_KEY)
     );
 
-    //TOALLA KOTEX (Proyectil tipo flecha de Jefri penstein y usable con Arco/Ballesta o lanzándola con la mano)
+    // Lógica de combate y habilidades
     public static final RegistryKey<Item> TOALLA_KOTEX_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "toalla_kotex")
@@ -835,7 +872,7 @@ public class ModItem {
             new Item.Settings().registryKey(TOALLA_KOTEX_KEY)
     );
 
-    // HUEVO GENERADOR DE PIBBLE (Primer Aliado / Guía en el Lobby)
+    // Progresión y eventos
     public static final RegistryKey<Item> PIBBLE_SPAWN_EGG_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "pibble_spawn_egg")
@@ -845,7 +882,6 @@ public class ModItem {
             new Item.Settings().registryKey(PIBBLE_SPAWN_EGG_KEY)
     );
 
-    // HUEVO GENERADOR DE VALII UWU (NPC hada miniatura)
     public static final RegistryKey<Item> VALII_UWU_SPAWN_EGG_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "valii_uwu_spawn_egg")
@@ -900,7 +936,7 @@ public class ModItem {
             new Item.Settings().registryKey(AMLO_ALLY_SPAWN_EGG_KEY)
     );
 
-    // HUEVO GENERADOR DE DONALD TRUMP (Subjefe de La Casa Blanca)
+    // Sección auxiliar
     public static final RegistryKey<Item> DONALD_TRUMP_SPAWN_EGG_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "donald_trump_spawn_egg")
@@ -910,7 +946,26 @@ public class ModItem {
             new Item.Settings().registryKey(DONALD_TRUMP_SPAWN_EGG_KEY)
     );
 
-    // LUPA DE INVESTIGACIÓN PARA DESCUBRIMIENTO ANTICIPADO EN ENCICLOPEDIA
+    public static final RegistryKey<Item> HIPLER_SPAWN_EGG_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "hipler_spawn_egg")
+    );
+    public static final Item HIPLER_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.HIPLER,
+            new Item.Settings().registryKey(HIPLER_SPAWN_EGG_KEY)
+    );
+
+    // Configuración de botín
+    public static final RegistryKey<Item> DISCO_DE_PLATINO_KEY = itemKey("disco_de_platino");
+    public static final Item DISCO_DE_PLATINO = new Item(
+            new Item.Settings()
+                    .registryKey(DISCO_DE_PLATINO_KEY)
+                    .maxCount(1)
+                    .rarity(Rarity.EPIC)
+                    .fireproof()
+    );
+
+    // Progresión y eventos
     public static final RegistryKey<Item> LUPA_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "lupa")
@@ -919,7 +974,7 @@ public class ModItem {
             new Item.Settings().registryKey(LUPA_KEY).maxCount(1).rarity(Rarity.UNCOMMON)
     );
 
-    //BOLA DE HIELO (Proyectil de José Torres / Jhoseph towers en "La Bola de Hielo Ráfaga" y arrojadizo por el jugador)
+    // Lógica de combate y habilidades
     public static final RegistryKey<Item> ICE_BALL_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "ice_ball")
@@ -931,7 +986,7 @@ public class ModItem {
                     .rarity(Rarity.UNCOMMON)
     );
 
-    // OBJETOS DE TROLEO LIGERO DEL CASINO DRAFTEA
+    // Definición de objetos
     public static final RegistryKey<Item> SHOT_DE_YAKULT_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "shot_de_yakult")
@@ -963,8 +1018,6 @@ public class ModItem {
     public static final Item MEGAFONO = new MegafonoItem(
             new Item.Settings().registryKey(MEGAFONO_KEY).maxCount(1).maxDamage(3).rarity(Rarity.UNCOMMON)
     );
-
-    // ==================== ÍTEMS DE LA CISTERNA (ETAPA V) ====================
 
     public static final RegistryKey<Item> ABYSS_SCROLL_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
@@ -1097,8 +1150,6 @@ public class ModItem {
             new Item.Settings().registryKey(BETITO_SPAWN_EGG_KEY)
     );
 
-    // ==================== LA CASA DE JOSÉ TORRES (ETAPA II) ====================
-
     public static final RegistryKey<Item> MANGO_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "mango")
@@ -1221,9 +1272,6 @@ public class ModItem {
             new Item.Settings().registryKey(GRUPO_FIRME_SPAWN_EGG_KEY)
     );
 
-    // =========================================================================
-    // PALACIO NACIONAL (ETAPA IV)
-    // =========================================================================
     public static final RegistryKey<Item> CABECITA_DE_ALGODON_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "cabecita_de_algodon")
@@ -1365,9 +1413,6 @@ public class ModItem {
         );
     }
 
-    // =========================================================================
-    // ETAPA IV — PALACIO NACIONAL & SALARIO IMPERIAL
-    // =========================================================================
     public static final RegistryKey<Item> DOLAR_ESTADOUNIDENSE_KEY = itemKey("dolar_estadounidense");
     public static final Item DOLAR_ESTADOUNIDENSE = new Item(
             new Item.Settings().registryKey(DOLAR_ESTADOUNIDENSE_KEY).maxCount(64).rarity(Rarity.UNCOMMON)
@@ -1445,9 +1490,6 @@ public class ModItem {
             new Item.Settings().registryKey(SALARIO_IMPERIAL_BOOTS_KEY).rarity(Rarity.RARE).fireproof()
     );
 
-    // =========================================================================
-    // ETAPA V — LA CISTERNA & ANORITA
-    // =========================================================================
     public static final RegistryKey<Item> RAW_ANORITA_KEY = itemKey("raw_anorita");
     public static final Item RAW_ANORITA = new Item(
             new Item.Settings().registryKey(RAW_ANORITA_KEY).rarity(Rarity.RARE).fireproof()
@@ -1536,9 +1578,6 @@ public class ModItem {
             new Item.Settings().registryKey(ANORITA_BOOTS_KEY).rarity(Rarity.EPIC).fireproof()
     );
 
-    // =========================================================================
-    // ETAPA VI — ASTRALITA CRÓMICA (PRE ANTI-LON TERRY)
-    // =========================================================================
     public static final RegistryKey<Item> FULGURITA_ELECTRICA_KEY = itemKey("fulgurita_electrica");
     public static final Item FULGURITA_ELECTRICA = new Item(
             new Item.Settings().registryKey(FULGURITA_ELECTRICA_KEY).rarity(Rarity.RARE).fireproof()
@@ -1606,9 +1645,6 @@ public class ModItem {
             new Item.Settings().registryKey(ASTRALITA_CROMICA_BOOTS_KEY).rarity(Rarity.EPIC).fireproof()
     );
 
-    // =========================================================================
-    // COMIDAS DE ETAPA Y VARIANTES DORADAS (ETAPAS I - VI)
-    // =========================================================================
     public static final RegistryKey<Item> BANANA_JADE_VOLCANICA_KEY = itemKey("banana_jade_volcanica");
     public static final Item BANANA_JADE_VOLCANICA = new Item(
             new Item.Settings().registryKey(BANANA_JADE_VOLCANICA_KEY).rarity(Rarity.EPIC).fireproof().food(
@@ -1730,9 +1766,184 @@ public class ModItem {
             )
     );
 
-    // =========================================================================
-    // HUEVOS GENERADORES DE PRISIONEROS DE LA CASA BLANCA
-    // =========================================================================
+    // Definición de objetos
+    public static final RegistryKey<Item> AGUA_DE_COCO_KEY = itemKey("agua_de_coco");
+    public static final Item AGUA_DE_COCO = new Item(
+            new Item.Settings().registryKey(AGUA_DE_COCO_KEY).maxCount(16).food(
+                    new FoodComponent.Builder().nutrition(4).saturationModifier(0.6F).alwaysEdible().build(),
+                    ConsumableComponents.drink().consumeSeconds(1.5F).consumeEffect(new ApplyEffectsConsumeEffect(
+                            new StatusEffectInstance(StatusEffects.REGENERATION, 5 * 20, 0)
+                    )).build()
+            )
+    );
+
+    public static final RegistryKey<Item> AGUACATE_KEY = itemKey("aguacate");
+    public static final Item AGUACATE = new Item(
+            new Item.Settings().registryKey(AGUACATE_KEY).food(
+                    new FoodComponent.Builder().nutrition(5).saturationModifier(0.75F).build(),
+                    ConsumableComponents.food().build()
+            )
+    );
+
+    public static final RegistryKey<Item> LIMON_KEY = itemKey("limon");
+    public static final Item LIMON = new Item(
+            new Item.Settings().registryKey(LIMON_KEY).food(
+                    new FoodComponent.Builder().nutrition(3).saturationModifier(0.45F).build(),
+                    ConsumableComponents.food().consumeEffect(new ApplyEffectsConsumeEffect(
+                            new StatusEffectInstance(StatusEffects.SPEED, 8 * 20, 0)
+                    )).build()
+            )
+    );
+
+    public static final RegistryKey<Item> HOTDOG_VIKINGO_KEY = itemKey("hotdog_vikingo");
+    public static final Item HOTDOG_VIKINGO = new Item(
+            new Item.Settings().registryKey(HOTDOG_VIKINGO_KEY).food(
+                    new FoodComponent.Builder().nutrition(8).saturationModifier(0.85F).build(),
+                    ConsumableComponents.food().build()
+            )
+    );
+
+    public static final RegistryKey<Item> PAPAS_FRITAS_KEY = itemKey("papas_fritas");
+    public static final Item PAPAS_FRITAS = new Item(
+            new Item.Settings().registryKey(PAPAS_FRITAS_KEY).food(
+                    new FoodComponent.Builder().nutrition(6).saturationModifier(0.7F).build(),
+                    ConsumableComponents.food().build()
+            )
+    );
+
+    public static final RegistryKey<Item> REBANADA_PIZZA_KEY = itemKey("rebanada_pizza");
+    public static final Item REBANADA_PIZZA = new Item(
+            new Item.Settings().registryKey(REBANADA_PIZZA_KEY).food(
+                    new FoodComponent.Builder().nutrition(7).saturationModifier(0.8F).build(),
+                    ConsumableComponents.food().build()
+            )
+    );
+
+    public static final RegistryKey<Item> GALLETA_RELLENA_KEY = itemKey("galleta_rellena");
+    public static final Item GALLETA_RELLENA = new Item(
+            new Item.Settings().registryKey(GALLETA_RELLENA_KEY).food(
+                    new FoodComponent.Builder().nutrition(5).saturationModifier(0.65F).build(),
+                    ConsumableComponents.food().build()
+            )
+    );
+
+    public static final RegistryKey<Item> DONA_GLASEADA_KEY = itemKey("dona_glaseada");
+    public static final Item DONA_GLASEADA = new Item(
+            new Item.Settings().registryKey(DONA_GLASEADA_KEY).food(
+                    new FoodComponent.Builder().nutrition(6).saturationModifier(0.7F).build(),
+                    ConsumableComponents.food().consumeEffect(new ApplyEffectsConsumeEffect(
+                            new StatusEffectInstance(StatusEffects.HASTE, 15 * 20, 0)
+                    )).build()
+            )
+    );
+
+    public static final RegistryKey<Item> SOPA_MARUCHAN_KEY = itemKey("sopa_maruchan");
+    public static final Item SOPA_MARUCHAN = new Item(
+            new Item.Settings().registryKey(SOPA_MARUCHAN_KEY).maxCount(16).food(
+                    new FoodComponent.Builder().nutrition(8).saturationModifier(0.8F).build(),
+                    ConsumableComponents.food().consumeEffect(new ApplyEffectsConsumeEffect(
+                            new StatusEffectInstance(StatusEffects.REGENERATION, 4 * 20, 0)
+                    )).build()
+            )
+    );
+
+    public static final RegistryKey<Item> CAFE_ANDATTI_KEY = itemKey("cafe_andatti");
+    public static final Item CAFE_ANDATTI = new Item(
+            new Item.Settings().registryKey(CAFE_ANDATTI_KEY).maxCount(16).rarity(Rarity.UNCOMMON).food(
+                    new FoodComponent.Builder().nutrition(4).saturationModifier(0.5F).alwaysEdible().build(),
+                    ConsumableComponents.drink().consumeSeconds(1.5F).consumeEffect(new ApplyEffectsConsumeEffect(List.of(
+                            new StatusEffectInstance(StatusEffects.HASTE, 30 * 20, 1),
+                            new StatusEffectInstance(StatusEffects.SPEED, 30 * 20, 0),
+                            new StatusEffectInstance(StatusEffects.NIGHT_VISION, 30 * 20, 0)
+                    ))).build()
+            )
+    );
+
+    public static final RegistryKey<Item> REFRESCO_LATA_KEY = itemKey("refresco_lata");
+    public static final Item REFRESCO_LATA = new Item(
+            new Item.Settings().registryKey(REFRESCO_LATA_KEY).maxCount(16).food(
+                    new FoodComponent.Builder().nutrition(5).saturationModifier(0.6F).alwaysEdible().build(),
+                    ConsumableComponents.drink().consumeSeconds(1.4F).consumeEffect(new ApplyEffectsConsumeEffect(
+                            new StatusEffectInstance(StatusEffects.SPEED, 25 * 20, 0)
+                    )).build()
+            )
+    );
+
+    public static final RegistryKey<Item> BROCHETA_ASADA_KEY = itemKey("brocheta_asada");
+    public static final Item BROCHETA_ASADA = new Item(
+            new Item.Settings().registryKey(BROCHETA_ASADA_KEY).food(
+                    new FoodComponent.Builder().nutrition(9).saturationModifier(0.9F).build(),
+                    ConsumableComponents.food().build()
+            )
+    );
+
+    public static final RegistryKey<Item> TACO_CARNE_ASADA_KEY = itemKey("taco_carne_asada");
+    public static final Item TACO_CARNE_ASADA = new Item(
+            new Item.Settings().registryKey(TACO_CARNE_ASADA_KEY).rarity(Rarity.UNCOMMON).food(
+                    new FoodComponent.Builder().nutrition(10).saturationModifier(1.0F).build(),
+                    ConsumableComponents.food().consumeEffect(new ApplyEffectsConsumeEffect(
+                            new StatusEffectInstance(StatusEffects.STRENGTH, 20 * 20, 0)
+                    )).build()
+            )
+    );
+
+    public static final RegistryKey<Item> MANZANA_ESMERALDA_KEY = itemKey("manzana_esmeralda");
+    public static final Item MANZANA_ESMERALDA = new Item(
+            new Item.Settings().registryKey(MANZANA_ESMERALDA_KEY).rarity(Rarity.RARE).food(
+                    new FoodComponent.Builder().nutrition(8).saturationModifier(1.2F).alwaysEdible().build(),
+                    ConsumableComponents.food().consumeEffect(new ApplyEffectsConsumeEffect(List.of(
+                            new StatusEffectInstance(StatusEffects.REGENERATION, 8 * 20, 1),
+                            new StatusEffectInstance(StatusEffects.ABSORPTION, 120 * 20, 1),
+                            new StatusEffectInstance(StatusEffects.LUCK, 180 * 20, 0)
+                    ))).build()
+            )
+    );
+
+    public static final RegistryKey<Item> BOTIQUIN_TACTICO_KEY = itemKey("botiquin_tactico");
+    public static final Item BOTIQUIN_TACTICO = new BotiquinTacticoItem(
+            new Item.Settings().registryKey(BOTIQUIN_TACTICO_KEY).maxCount(8).rarity(Rarity.UNCOMMON)
+    );
+
+    public static final RegistryKey<Item> CAPSULA_RETORNO_KEY = itemKey("capsula_retorno");
+    public static final Item CAPSULA_RETORNO = new CapsulaRetornoItem(
+            new Item.Settings().registryKey(CAPSULA_RETORNO_KEY).maxCount(8).rarity(Rarity.RARE)
+    );
+
+    public static final RegistryKey<Item> GANCHO_IMPULSO_KEY = itemKey("gancho_impulso");
+    public static final Item GANCHO_IMPULSO = new GanchoImpulsoItem(
+            new Item.Settings().registryKey(GANCHO_IMPULSO_KEY).maxDamage(64).rarity(Rarity.RARE)
+    );
+
+    public static final RegistryKey<Item> RADAR_ESTRUCTURAS_KEY = itemKey("radar_estructuras");
+    public static final Item RADAR_ESTRUCTURAS = new RadarEstructurasItem(
+            new Item.Settings().registryKey(RADAR_ESTRUCTURAS_KEY).maxCount(1).rarity(Rarity.RARE)
+    );
+
+    public static final RegistryKey<Item> CAJA_MISTERIOSA_DRAFTEA_KEY = itemKey("caja_misteriosa_draftea");
+    public static final Item CAJA_MISTERIOSA_DRAFTEA = new CajaMisteriosaDrafteaItem(
+            new Item.Settings().registryKey(CAJA_MISTERIOSA_DRAFTEA_KEY).maxCount(16).rarity(Rarity.EPIC)
+    );
+
+    public static final RegistryKey<Item> EXPEDIENTE_CIFRADO_MAZI_KEY = itemKey("expediente_cifrado_mazi");
+    public static final Item EXPEDIENTE_CIFRADO_MAZI = new Item(
+            new Item.Settings().registryKey(EXPEDIENTE_CIFRADO_MAZI_KEY).maxCount(16).rarity(Rarity.UNCOMMON)
+    );
+
+    public static final RegistryKey<Item> CREDENCIAL_DIPLOMATICA_KEY = itemKey("credencial_diplomatica");
+    public static final Item CREDENCIAL_DIPLOMATICA = new Item(
+            new Item.Settings().registryKey(CREDENCIAL_DIPLOMATICA_KEY).maxCount(16).rarity(Rarity.RARE)
+    );
+
+    public static final RegistryKey<Item> KIT_TUNEO_MOTO_KEY = itemKey("kit_tuneo_moto");
+    public static final Item KIT_TUNEO_MOTO = new Item(
+            new Item.Settings().registryKey(KIT_TUNEO_MOTO_KEY).maxCount(16).rarity(Rarity.RARE)
+    );
+
+    public static final RegistryKey<Item> CAJERO_OXXO_SPAWN_EGG_KEY = itemKey("cajero_oxxo_spawn_egg");
+    public static final Item CAJERO_OXXO_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.CAJERO_OXXO, new Item.Settings().registryKey(CAJERO_OXXO_SPAWN_EGG_KEY)
+    );
+
     public static final RegistryKey<Item> CHAPITO_SPAWN_EGG_KEY = itemKey("chapito_spawn_egg");
     public static final Item CHAPITO_SPAWN_EGG = new SpawnEggItem(
             ModEntities.CHAPITO, new Item.Settings().registryKey(CHAPITO_SPAWN_EGG_KEY)
@@ -1754,7 +1965,7 @@ public class ModItem {
             new Item.Settings().registryKey(ANTI_LON_TERRY_SPAWN_EGG_KEY).rarity(Rarity.EPIC).fireproof()
     );
 
-    // MÁSCARA DECORATIVA DE LON TERRY (Etapa VI — Fin del End / Misión Diaria rara)
+    // Progresión y eventos
     public static final RegistryKey<Item> LON_TERRY_MASK_KEY = itemKey("lon_terry_mask");
     public static final Item LON_TERRY_MASK = new CosmeticWearableItem(
             new Item.Settings()
@@ -1778,7 +1989,7 @@ public class ModItem {
         }
     };
 
-    // LOS 6 OBJETOS ESPECIALES (Sello TOP 1 de Reynosa Tamaulipas) Y EL TÍTULO TOP 1 EQUIPABLE
+    // Definición de objetos
     private static Item.Settings top1ObjectSettings(RegistryKey<Item> key) {
         return new Item.Settings()
                 .registryKey(key)
@@ -1863,7 +2074,7 @@ public class ModItem {
                     )
     );
 
-    //Método ayudante de registro
+    // Método ayudante de registro
     private static Item registerItem(RegistryKey<Item> key, Item item) {
         return Registry.register(Registries.ITEM, key, item);
     }
@@ -1880,13 +2091,12 @@ public class ModItem {
         registerItem(SCARLET_SHOVEL_KEY, SCARLET_SHOVEL);
         registerItem(SCARLET_HOE_KEY, SCARLET_HOE);
 
-        //ARMADURA SCARLET 3. Registrar en la base de datos
+        // Definición de objetos
         registerItem(SCARLET_HELMET_KEY, SCARLET_HELMET);
         registerItem(SCARLET_CHESTPLATE_KEY, SCARLET_CHESTPLATE);
         registerItem(SCARLET_LEGGINGS_KEY, SCARLET_LEGGINGS);
         registerItem(SCARLET_BOOTS_KEY, SCARLET_BOOTS);
 
-        // Escarlata Jotwils (FireBall, Diamante de calor, Plantilla Jotwils, Herramientas y Armadura)
         registerItem(FIRE_BALL_KEY, FIRE_BALL);
         registerItem(HEAT_DIAMOND_KEY, HEAT_DIAMOND);
         registerItem(JOTWILS_UPGRADE_SMITHING_TEMPLATE_KEY, JOTWILS_UPGRADE_SMITHING_TEMPLATE);
@@ -1900,7 +2110,6 @@ public class ModItem {
         registerItem(JOTWILS_SCARLET_LEGGINGS_KEY, JOTWILS_SCARLET_LEGGINGS);
         registerItem(JOTWILS_SCARLET_BOOTS_KEY, JOTWILS_SCARLET_BOOTS);
 
-        // Escarlata Refinada (Lingote, Plantilla, Herramientas y Armadura)
         registerItem(REFINED_SCARLET_INGOT_KEY, REFINED_SCARLET_INGOT);
         registerItem(REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE_KEY, REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE);
         registerItem(REFINED_SCARLET_SWORD_KEY, REFINED_SCARLET_SWORD);
@@ -1913,28 +2122,29 @@ public class ModItem {
         registerItem(REFINED_SCARLET_LEGGINGS_KEY, REFINED_SCARLET_LEGGINGS);
         registerItem(REFINED_SCARLET_BOOTS_KEY, REFINED_SCARLET_BOOTS);
 
-        //Registrar Scarty (Elytra Scarlet)
+        // Sección auxiliar
         registerItem(SCARTY_KEY, SCARTY);
 
-        //Registrar Brazaletes de Escarlata (Común, Dorado, Calor y Refinado)
         registerItem(SCARLET_BRACELET_KEY, SCARLET_BRACELET);
         registerItem(GOLDEN_SCARLET_BRACELET_KEY, GOLDEN_SCARLET_BRACELET);
         registerItem(HEAT_BRACELET_KEY, HEAT_BRACELET);
         registerItem(REFINED_SCARLET_BRACELET_KEY, REFINED_SCARLET_BRACELET);
 
-        //Registrar Mochilas Terry
+        // Registrar Mochilas Terry
         registerItem(TERRY_BACKPACK_WHITE_KEY, TERRY_BACKPACK_WHITE);
         registerItem(TERRY_BACKPACK_CYAN_KEY, TERRY_BACKPACK_CYAN);
         registerItem(TERRY_BACKPACK_PURPLE_KEY, TERRY_BACKPACK_PURPLE);
         registerItem(TERRY_BACKPACK_GOLD_KEY, TERRY_BACKPACK_GOLD);
 
-        //Registrar los 4 Tótems personalizados
+        // Registrar Tótems personalizados
         registerItem(NAZITOTEM_KEY, NAZITOTEM);
         registerItem(ISRATOTEM_KEY, ISRATOTEM);
         registerItem(CUACKTOTEM_KEY, CUACKTOTEM);
+        registerItem(SIXTOTEM_KEY, SIXTOTEM);
+        registerItem(TECLATOTEM_KEY, TECLATOTEM);
         registerItem(LONTOTEM_KEY, LONTOTEM);
 
-        //Registrar Orden de Arresto y Huevos Generadores
+        // Registrar Orden de Arresto y Huevos Generadores
         registerItem(ARREST_WARRANT_KEY, ARREST_WARRANT);
         registerItem(GUN_PERMIT_KEY, GUN_PERMIT);
         registerItem(JOSE_TORRES_ACCORDION_KEY, JOSE_TORRES_ACCORDION);
@@ -2067,6 +2277,28 @@ public class ModItem {
         registerItem(COCA_COLA_3L_KEY, COCA_COLA_3L);
         registerItem(GOLDEN_COCA_COLA_3L_KEY, GOLDEN_COCA_COLA_3L);
         registerItem(PIZZA_CROMICA_KEY, PIZZA_CROMICA);
+        registerItem(AGUA_DE_COCO_KEY, AGUA_DE_COCO);
+        registerItem(AGUACATE_KEY, AGUACATE);
+        registerItem(LIMON_KEY, LIMON);
+        registerItem(HOTDOG_VIKINGO_KEY, HOTDOG_VIKINGO);
+        registerItem(PAPAS_FRITAS_KEY, PAPAS_FRITAS);
+        registerItem(REBANADA_PIZZA_KEY, REBANADA_PIZZA);
+        registerItem(GALLETA_RELLENA_KEY, GALLETA_RELLENA);
+        registerItem(DONA_GLASEADA_KEY, DONA_GLASEADA);
+        registerItem(SOPA_MARUCHAN_KEY, SOPA_MARUCHAN);
+        registerItem(CAFE_ANDATTI_KEY, CAFE_ANDATTI);
+        registerItem(REFRESCO_LATA_KEY, REFRESCO_LATA);
+        registerItem(BROCHETA_ASADA_KEY, BROCHETA_ASADA);
+        registerItem(TACO_CARNE_ASADA_KEY, TACO_CARNE_ASADA);
+        registerItem(MANZANA_ESMERALDA_KEY, MANZANA_ESMERALDA);
+        registerItem(BOTIQUIN_TACTICO_KEY, BOTIQUIN_TACTICO);
+        registerItem(CAPSULA_RETORNO_KEY, CAPSULA_RETORNO);
+        registerItem(GANCHO_IMPULSO_KEY, GANCHO_IMPULSO);
+        registerItem(RADAR_ESTRUCTURAS_KEY, RADAR_ESTRUCTURAS);
+        registerItem(CAJA_MISTERIOSA_DRAFTEA_KEY, CAJA_MISTERIOSA_DRAFTEA);
+        registerItem(EXPEDIENTE_CIFRADO_MAZI_KEY, EXPEDIENTE_CIFRADO_MAZI);
+        registerItem(CREDENCIAL_DIPLOMATICA_KEY, CREDENCIAL_DIPLOMATICA);
+        registerItem(KIT_TUNEO_MOTO_KEY, KIT_TUNEO_MOTO);
 
         registerItem(CHAPITO_SPAWN_EGG_KEY, CHAPITO_SPAWN_EGG);
         registerItem(MADURO_SPAWN_EGG_KEY, MADURO_SPAWN_EGG);
@@ -2080,8 +2312,11 @@ public class ModItem {
         registerItem(SIXSEVEN_KEY, SIXSEVEN);
         registerItem(TOKEN_PIRATA_KEY, TOKEN_PIRATA);
         registerItem(TITULO_TOP1_REYNOSA_KEY, TITULO_TOP1_REYNOSA);
+        registerItem(DISCO_DE_PLATINO_KEY, DISCO_DE_PLATINO);
+        registerItem(HIPLER_SPAWN_EGG_KEY, HIPLER_SPAWN_EGG);
+        registerItem(CAJERO_OXXO_SPAWN_EGG_KEY, CAJERO_OXXO_SPAWN_EGG);
 
-        //PestaÃ±a Ingredientes
+        // PestaÃ±a Ingredientes
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> {
             entries.add(RAW_SCARLET);
             entries.add(SCARLET_INGOT);
@@ -2116,7 +2351,7 @@ public class ModItem {
             entries.add(ABYSS_SCROLL);
         });
 
-        //PestaÃ±a Comida y Bebida
+        // PestaÃ±a Comida y Bebida
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.FOOD_AND_DRINK).register(entries -> {
             entries.add(BANANA);
             entries.add(BANANA_JADE_VOLCANICA);
@@ -2132,9 +2367,23 @@ public class ModItem {
             entries.add(GOLDEN_COCA_COLA_3L);
             entries.add(PIZZA_CROMICA);
             entries.add(SHOT_DE_YAKULT);
+            entries.add(AGUA_DE_COCO);
+            entries.add(AGUACATE);
+            entries.add(LIMON);
+            entries.add(HOTDOG_VIKINGO);
+            entries.add(PAPAS_FRITAS);
+            entries.add(REBANADA_PIZZA);
+            entries.add(GALLETA_RELLENA);
+            entries.add(DONA_GLASEADA);
+            entries.add(SOPA_MARUCHAN);
+            entries.add(CAFE_ANDATTI);
+            entries.add(REFRESCO_LATA);
+            entries.add(BROCHETA_ASADA);
+            entries.add(TACO_CARNE_ASADA);
+            entries.add(MANZANA_ESMERALDA);
         });
 
-        //PestaÃ±a Huevos Generadores (Spawn Eggs) ordenados por etapa
+        // PestaÃ±a Huevos Generadores (Spawn Eggs) ordenados por etapa
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.SPAWN_EGGS).register(entries -> {
             entries.add(PIBBLE_SPAWN_EGG);
             entries.add(VALII_UWU_SPAWN_EGG);
@@ -2178,12 +2427,14 @@ public class ModItem {
             entries.add(CISTERNA_HOODED_BLOATED_SPAWN_EGG);
             entries.add(FEMINISTA_SPAWN_EGG);
             entries.add(TONY_FASE1_SPAWN_EGG);
+            entries.add(HIPLER_SPAWN_EGG);
+            entries.add(CAJERO_OXXO_SPAWN_EGG);
             entries.add(TONY_FASE2_SPAWN_EGG);
             entries.add(TONY_FASE3_SPAWN_EGG);
             entries.add(ANTI_LON_TERRY_SPAWN_EGG);
         });
 
-        //PestaÃ±a Combate
+        // PestaÃ±a Combate
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries -> {
             entries.add(SCARLET_SWORD);
             entries.add(JOTWILS_SCARLET_SWORD);
@@ -2225,6 +2476,8 @@ public class ModItem {
             entries.add(NAZITOTEM);
             entries.add(ISRATOTEM);
             entries.add(CUACKTOTEM);
+            entries.add(SIXTOTEM);
+            entries.add(TECLATOTEM);
             entries.add(LONTOTEM);
             entries.add(TOALLA_KOTEX);
             entries.add(ICE_BALL);
@@ -2236,7 +2489,7 @@ public class ModItem {
             entries.add(SOCCER_BALL);
         });
 
-        //PestaÃ±a Herramientas
+        // PestaÃ±a Herramientas
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(entries -> {
             entries.add(SCARLET_PICKAXE);
             entries.add(SCARLET_AXE);
@@ -2275,6 +2528,14 @@ public class ModItem {
             entries.add(TERRY_BACKPACK_CYAN);
             entries.add(TERRY_BACKPACK_PURPLE);
             entries.add(TERRY_BACKPACK_GOLD);
+            entries.add(BOTIQUIN_TACTICO);
+            entries.add(CAPSULA_RETORNO);
+            entries.add(GANCHO_IMPULSO);
+            entries.add(RADAR_ESTRUCTURAS);
+            entries.add(CAJA_MISTERIOSA_DRAFTEA);
+            entries.add(EXPEDIENTE_CIFRADO_MAZI);
+            entries.add(CREDENCIAL_DIPLOMATICA);
+            entries.add(KIT_TUNEO_MOTO);
         });
     }
 }

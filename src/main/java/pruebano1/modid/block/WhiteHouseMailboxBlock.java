@@ -31,12 +31,7 @@ import pruebano1.modid.world.CasaBlancaStructure;
 
 import java.util.List;
 
-/**
- * Bloque indestructible de invocación: "Buzón de la Casa Blanca".
- * Ubicado en la entrada exterior de la dungeon "La Casa Blanca".
- * Al depositar el "Permiso para portar armas", invoca a Charlie Kirk dentro de la
- * Gran Zona Principal de Conferencias esperando a que el jugador entre a enfrentarlo.
- */
+/** Bloque o entidad de bloque personalizada. */
 public class WhiteHouseMailboxBlock extends HorizontalFacingBlock {
 
     public static final MapCodec<WhiteHouseMailboxBlock> CODEC = createCodec(WhiteHouseMailboxBlock::new);
@@ -141,7 +136,7 @@ public class WhiteHouseMailboxBlock extends HorizontalFacingBlock {
 
                 if (anchor != null) {
                     BlockPos stagePos = anchor.conferenceStageSpawnPos();
-                    // Asegurar que el chunk del Salón Principal de Conferencias esté cargado antes de spawnear
+                    // Mantenimiento periódico de chunks
                     serverWorld.getChunk(stagePos.getX() >> 4, stagePos.getZ() >> 4);
                     double spawnX = stagePos.getX() + 0.5D;
                     double spawnY = stagePos.getY();

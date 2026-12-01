@@ -10,10 +10,7 @@ import net.minecraft.util.math.MathHelper;
 import pruebano1.modid.ModSounds;
 import pruebano1.modid.Prueba_no1;
 
-/**
- * Video/GIF a pantalla completa de muerte del jugador ("TERRY PAPEADO") con transición difuminada
- * de entrada (fade-in) y salida (fade-out), acompañado del audio para todos los jugadores.
- */
+/** Interfaz gráfica y superposición en cliente. */
 public class PlayerDeathKoOverlay {
 
     private static final int FRAME_COUNT = 80;
@@ -28,10 +25,10 @@ public class PlayerDeathKoOverlay {
         }
     }
 
-    // Duración total: 110 ticks (5.5 segundos, sincronizado con el audio de Terry Papeado)
+    // Comunicación de red
     public static final int TOTAL_DURATION_TICKS = 110;
-    private static final float FADE_IN_TICKS = 16.0F;  // 0.8s de transición difuminada al aparecer
-    private static final float FADE_OUT_TICKS = 22.0F; // 1.1s de transición difuminada al desaparecer
+    private static final float FADE_IN_TICKS = 16.0F;
+    private static final float FADE_OUT_TICKS = 22.0F;
 
     private static int ticksRemaining = 0;
     private static int localRespawnLockTicks = 0;
@@ -94,7 +91,7 @@ public class PlayerDeathKoOverlay {
         // Seleccionar el fotograma actual del video (0 a 79)
         int frameIndex = MathHelper.clamp((int) (progress * FRAME_COUNT), 0, FRAME_COUNT - 1);
 
-        // Calcular opacidad (alpha) para la transición difuminada al aparecer y al desaparecer
+        // Sección auxiliar
         float alpha = 1.0F;
         if (elapsed < FADE_IN_TICKS) {
             alpha = MathHelper.clamp(elapsed / FADE_IN_TICKS, 0.0F, 1.0F);
@@ -105,7 +102,7 @@ public class PlayerDeathKoOverlay {
         int alphaByte = MathHelper.clamp((int) (alpha * 255.0F), 0, 255);
         int color = (alphaByte << 24) | 0x00FFFFFF;
 
-        // Dibujar el fotograma del video cubriendo toda la pantalla con la opacidad difuminada
+        // Renderizado e interfaz
         context.drawTexture(
                 RenderLayer::getGuiTextured,
                 FRAMES[frameIndex],

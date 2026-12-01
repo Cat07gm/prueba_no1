@@ -15,22 +15,19 @@ import pruebano1.modid.network.CasinoMusicControlPayload;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Interfaz del DJ Controller: lista de canciones del casino, botón para detener y control de volumen.
- * Todo lo que se elige aquí se manda al servidor, que lo reparte a todos los jugadores.
- */
+/** Interfaz gráfica y superposición en cliente. */
 public class DjControllerScreen extends Screen {
 
     private static final int PANEL_WIDTH = 260;
     private static final int ROW_HEIGHT = 22;
     private static final int BUTTON_WIDTH = 230;
 
-    // Colores Draftea (morado, negro y blanco)
+    // Sección auxiliar
     private static final int COLOR_PANEL = 0xEE0B0B0D;
     private static final int COLOR_BORDER = 0xFF9B5CFF;
     private static final int COLOR_HEADER = 0xFF2A1450;
     private static final Text STATUS_OUTSIDE = Text.literal("Estás fuera del casino: aquí no se escucha").formatted(Formatting.RED);
-    private static final Text STATUS_PLAYING = Text.literal("Sonando en todo el casino").formatted(Formatting.GRAY);
+    private static final Text STATUS_PLAYING = Text.literal("Sonando en ciclo continuo por todo el casino").formatted(Formatting.GRAY);
     private static final Text STATUS_SILENT = Text.literal("Sin música").formatted(Formatting.GRAY);
 
     private final BlockPos controllerPos;
@@ -65,11 +62,11 @@ public class DjControllerScreen extends Screen {
         }
         int songs = CasinoSongs.SONGS.size();
 
-        // Cuántas canciones caben por página según el alto de la ventana (entre 3 y 8)
+        // Sección auxiliar
         int fixedHeight = 34 + 8 + ROW_HEIGHT + 12 + ROW_HEIGHT * 2 + 8;
         int perPage = MathHelper.clamp((this.height - 16 - fixedHeight - ROW_HEIGHT) / ROW_HEIGHT, 3, 8);
         if (songs <= perPage + 1) {
-            perPage = songs; // Si caben todas (o sobra solo una), sin páginas
+            perPage = songs;
         }
         int pages = Math.max(1, (songs + perPage - 1) / perPage);
         if (page < 0) {
@@ -82,13 +79,13 @@ public class DjControllerScreen extends Screen {
         int shown = Math.min(perPage, songs - first);
         boolean paged = pages > 1;
 
-        // Título + canciones (+ fila de páginas) + detener + volumen + botones de volumen + márgenes
+        // Gestión de audio
         panelHeight = fixedHeight + perPage * ROW_HEIGHT + (paged ? ROW_HEIGHT : 0);
         panelTop = Math.max(8, (this.height - panelHeight) / 2);
         int x = (this.width - BUTTON_WIDTH) / 2;
         int y = panelTop + 34;
 
-        // 1. Una fila por canción de esta página
+        // Una fila por canción de esta página
         for (int i = 0; i < shown; i++) {
             final int index = first + i;
             ButtonWidget button = ButtonWidget.builder(Text.empty(), b -> send(CasinoMusicControlPayload.ACTION_PLAY, index, 0))
@@ -98,9 +95,9 @@ public class DjControllerScreen extends Screen {
             songIndexes.add(index);
             y += ROW_HEIGHT;
         }
-        y += (perPage - shown) * ROW_HEIGHT; // Mantener el panel del mismo tamaño en la última página
+        y += (perPage - shown) * ROW_HEIGHT;
 
-        // 1b. Cambiar de página
+        // Cambiar de página
         if (paged) {
             final int lastPage = pages - 1;
             int arrowWidth = 40;
@@ -121,7 +118,7 @@ public class DjControllerScreen extends Screen {
             pageLabel = null;
         }
 
-        // 2. Detener
+        // Detener
         y += 8;
         addDrawableChild(ButtonWidget.builder(
                         Text.literal("■ Detener música").formatted(Formatting.RED),
@@ -131,7 +128,7 @@ public class DjControllerScreen extends Screen {
         statusTextY = y + ROW_HEIGHT + 1;
         y += ROW_HEIGHT + 12;
 
-        // 3. Volumen: deslizador + botones rápidos
+        // Volumen: deslizador + botones rápidos
         int volume = CasinoMusicClient.getVolume();
         lastSentVolume = volume;
         volumeSlider = addDrawableChild(new VolumeSlider(x, y, BUTTON_WIDTH, 20, volume));
@@ -235,7 +232,7 @@ public class DjControllerScreen extends Screen {
 
     @Override
     public boolean shouldPause() {
-        return false; // Que la música y el juego sigan mientras se elige
+        return false;
     }
 
     /** Deslizador de volumen 0-100%. Manda el valor al servidor mientras se mueve. */
