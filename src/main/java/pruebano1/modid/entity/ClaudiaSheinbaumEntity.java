@@ -634,8 +634,8 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
                 this.getBoundingBox().expand(120.0D),
                 m -> m.isAlive() && m.getCommandTags().contains(CLAUDIA_SUMMON_TAG)
         ).size();
-        int perPlayerCount = 3 + Math.min(3, this.scaledExtraPlayers);
-        int maxTotalSummons = Math.max(6, activePlayers.size() * (perPlayerCount * 2));
+        int perPlayerCount = activePlayers.size() >= 3 ? 2 : 3;
+        int maxTotalSummons = Math.min(12, Math.max(6, 4 + activePlayers.size() * 2));
         int remainingBudget = Math.max(0, maxTotalSummons - existingSummons);
 
         for (ServerPlayerEntity player : activePlayers) {
@@ -767,8 +767,8 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
                         SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 1.6F, 1.0F);
 
                 int extra = this.scaledExtraPlayers;
-                this.dropStack(serverWorld, new ItemStack(ModItem.TECLATOTEM, 1));
-                this.dropStack(serverWorld, new ItemStack(ModItem.LONTOTEM, 1));
+                this.dropStack(serverWorld, new ItemStack(ModItem.TECLATOTEM, 1 + extra / 2));
+                this.dropStack(serverWorld, new ItemStack(ModItem.LONTOTEM, 1 + (extra + 1) / 2));
                 this.dropStack(serverWorld, new ItemStack(ModItem.SOCCER_BALL, 1));
                 this.dropStack(serverWorld, new ItemStack(ModItem.ANORITA_UPGRADE_SMITHING_TEMPLATE, 1 + extra));
                 this.dropStack(serverWorld, new ItemStack(ModItem.REFINED_SCARLET_INGOT, 8 + this.random.nextInt(5) + 4 * extra));

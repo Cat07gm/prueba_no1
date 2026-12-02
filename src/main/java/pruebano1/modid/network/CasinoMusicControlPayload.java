@@ -15,6 +15,7 @@ public record CasinoMusicControlPayload(BlockPos controllerPos, int action, int 
     public static final int ACTION_PLAY = 0;
     public static final int ACTION_STOP = 1;
     public static final int ACTION_VOLUME = 2;
+    public static final int ACTION_AUTO_ADVANCE = 3;
 
     public static final CustomPayload.Id<CasinoMusicControlPayload> ID = new CustomPayload.Id<>(
             Identifier.of(Prueba_no1.MOD_ID, "casino_music_control")

@@ -5,7 +5,10 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.inventory.EnderChestInventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -16,8 +19,11 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
+import pruebano1.modid.ModBlocks;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.ModSounds;
+import pruebano1.modid.entity.TonyFase1Entity;
+import pruebano1.modid.item.MarijuanaFoodHelper;
 import pruebano1.modid.item.Top1SpecialItemHelper;
 import pruebano1.modid.network.StoryDialoguePayload;
 import pruebano1.modid.world.DungeonProgressionState.DungeonStage;
@@ -27,12 +33,15 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
-/** Gestión de estado y lógica del sistema. */
+/** Gestión central de diálogos narrativos, escenas grupales y progresión conversacional. */
 public final class StoryDialogueManager {
 
-    private static final double GROUP_PROXIMITY_RADIUS = 32.0D;
+    private static final double GROUP_PROXIMITY_RADIUS = 36.0D;
     private static final Map<String, List<StoryDialoguePayload.DialogueLine>> LAST_UNLOCKED_LINES = new HashMap<>();
+    private static final Map<UUID, Long> ACTIVE_STORY_BOX_UNTIL_TICK = new ConcurrentHashMap<>();
 
     private static int pendingStarterLupaTicks = -1;
     private static int pendingZioxRescueTeleportTicks = -1;
@@ -46,11 +55,123 @@ public final class StoryDialogueManager {
 
     public static void clearServerCaches() {
         LAST_UNLOCKED_LINES.clear();
+        ACTIVE_STORY_BOX_UNTIL_TICK.clear();
+        cancelPendingTimers();
+    }
+
+    public static void markPlayerInStoryBox(@Nullable ServerPlayerEntity player, int durationTicks) {
+        if (player == null || player.getServer() == null || player.getServer().getOverworld() == null) {
+            return;
+        }
+        long until = player.getServer().getOverworld().getTime() + Math.max(20, durationTicks);
+        ACTIVE_STORY_BOX_UNTIL_TICK.merge(player.getUuid(), until, Math::max);
+    }
+
+    public static void markAllPlayersInStoryBox(@Nullable MinecraftServer server, int durationTicks) {
+        if (server == null || server.getOverworld() == null) {
+            return;
+        }
+        long until = server.getOverworld().getTime() + Math.max(20, durationTicks);
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            ACTIVE_STORY_BOX_UNTIL_TICK.merge(p.getUuid(), until, Math::max);
+        }
+    }
+
+    public static boolean isPlayerInStoryBox(@Nullable ServerPlayerEntity player) {
+        if (player == null || player.getServer() == null || player.getServer().getOverworld() == null) {
+            return false;
+        }
+        long now = player.getServer().getOverworld().getTime();
+        return now < ACTIVE_STORY_BOX_UNTIL_TICK.getOrDefault(player.getUuid(), 0L);
+    }
+
+    public static boolean isNpcIntroducedForMenu(@Nullable StoryProgressionState story, String npcKey) {
+        if (story == null || npcKey == null) {
+            return true;
+        }
+        if (story.hasNpcBeenTalkedTo(npcKey)) {
+            return true;
+        }
+        int ord = story.getCurrentStep().ordinal();
+        return switch (npcKey) {
+            case "pibble" -> ord > StoryStep.TALK_PIBBLE_INTRO.ordinal();
+            case "valii_uwu" -> ord > StoryStep.TALK_VALII_INTRO.ordinal();
+            case "roque" -> ord > StoryStep.TALK_ROQUE_INTRO.ordinal();
+            case "guardia_tony" -> ord > StoryStep.TALK_GUARDIA_TONY_QUEST.ordinal();
+            case "churrumais" -> ord > StoryStep.FIND_CHURRUMAIS.ordinal();
+            case "ziox" -> story.isZioxRescued() || ord > StoryStep.RESCUE_ZIOX_ISLA.ordinal();
+            case "charlie_kirk_ally" -> ord > StoryStep.RECRUIT_CHARLIE_KIRK.ordinal();
+            case "amlo_ally" -> ord > StoryStep.RECRUIT_AMLO_POST_CLAUDIA.ordinal();
+            default -> true;
+        };
+    }
+
+    public static boolean shouldRunStoryOrBlockMenu(
+            ServerPlayerEntity clicker,
+            Entity npc,
+            String npcKey,
+            String displayName
+    ) {
+        if (isPlayerInStoryBox(clicker)) {
+            return true;
+        }
+        if (("pibble".equals(npcKey) && isStarterLupaPending())
+                || ("ziox".equals(npcKey) && isZioxRescueTeleportPending())) {
+            return true;
+        }
+        MinecraftServer server = clicker.getServer();
+        StoryProgressionState story = server != null ? StoryProgressionState.get(server) : null;
+        if (story != null) {
+            StoryStep current = story.getCurrentStep();
+            if (current.expectsNpcDialogue() && current.getExpectedNpcKey().equals(npcKey)) {
+                tryHandleNpcDialogue(clicker, npc, npcKey, displayName);
+                return true;
+            }
+            if (!isNpcIntroducedForMenu(story, npcKey)) {
+                tryHandleNpcDialogue(clicker, npc, npcKey, displayName);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static void playProgressiveNpcChatFromMenu(
+            ServerPlayerEntity clicker,
+            Entity npc,
+            String npcKey
+    ) {
+        MinecraftServer server = clicker.getServer();
+        StoryProgressionState story = server != null ? StoryProgressionState.get(server) : null;
+        if (server == null || story == null) {
+            return;
+        }
+        playContextualChat(server, story, clicker, npc, npcKey);
+    }
+
+    public static void cancelPendingTimers() {
         pendingStarterLupaTicks = -1;
         pendingZioxRescueTeleportTicks = -1;
         pendingZioxOriginWorld = null;
         pendingZioxOriginChunkX = 0;
         pendingZioxOriginChunkZ = 0;
+    }
+
+    public static boolean triggerStepDialogueForAdmin(MinecraftServer server, ServerPlayerEntity admin) {
+        StoryProgressionState story = StoryProgressionState.get(server);
+        if (story == null || admin == null) {
+            return false;
+        }
+        StoryStep current = story.getCurrentStep();
+        if (!current.expectsNpcDialogue()) {
+            return false;
+        }
+        LivingEntity npc = StoryNpcManager.findNpcByKey(server, current.getExpectedNpcKey());
+        if (npc == null || !npc.isAlive() || npc.getWorld() != admin.getServerWorld()
+                || npc.squaredDistanceTo(admin) > 64.0D * 64.0D) {
+            return false;
+        }
+        executeCurrentStepDialogue(server, story, current, npc, current.getExpectedNpcKey(), admin);
+        return true;
     }
 
     public static boolean isStarterLupaPending() {
@@ -143,7 +264,7 @@ public final class StoryDialogueManager {
         }
     }
 
-    /** Procesa el evento o acción solicitada. */
+    /** Procesa la interacción principal o secundaria de diálogo con un NPC de historia. */
     public static boolean tryHandleNpcDialogue(
             ServerPlayerEntity clicker,
             Entity npc,
@@ -161,78 +282,275 @@ public final class StoryDialogueManager {
 
         StoryStep current = story.getCurrentStep();
 
-        // Progresión y eventos
         if (current.expectsNpcDialogue() && current.getExpectedNpcKey().equals(npcKey)) {
             if (current == StoryStep.RETURN_CHURRUMAIS_TONY
-                    && !StoryNpcManager.isChurrumaisNearNpc(server, npc, 30.0D)) {
+                    && !StoryNpcManager.isChurrumaisNearNpc(server, npc, 32.0D)) {
                 clicker.playSoundToPlayer(SoundEvents.ENTITY_VILLAGER_NO, SoundCategory.NEUTRAL, 0.85F, 0.92F);
                 clicker.sendMessage(
-                        Text.literal("Todavía no traes a Churrumais aquí a Draftea. Búscalo en la aldea del mapa y tráelo cargado (con Carry On) o caminando hasta acá.")
+                        Text.literal("Todavía no traen a Churrumais aquí a Draftea. Búsquenlo en la aldea del mapa y tráiganlo cargado (Carry On) o caminando en equipo.")
                                 .formatted(Formatting.YELLOW),
                         false
                 );
                 clicker.sendMessage(
-                        Text.literal("Trae a Churrumais al casino Draftea primero").formatted(Formatting.GOLD),
+                        Text.literal("Traigan a Churrumais al casino Draftea primero").formatted(Formatting.GOLD),
                         true
                 );
                 return true;
             }
-            if (current == StoryStep.RECOVER_MAZI_DOSSIER && !hasInventoryItem(clicker, ModItem.EXPEDIENTE_CIFRADO_MAZI)) {
+            if (current == StoryStep.STOCK_URBAN_SUPPLIES && !(clicker.isCreative() && clicker.hasPermissionLevel(2))) {
+                boolean hasBow = hasTeamInventoryItemNear(server, npc, ModItem.SCARLET_BOW);
+                boolean hasBracelet = hasTeamAnyItemNear(
+                        server,
+                        npc,
+                        ModItem.SCARLET_BRACELET,
+                        ModItem.GOLDEN_SCARLET_BRACELET,
+                        ModItem.HEAT_BRACELET,
+                        ModItem.REFINED_SCARLET_BRACELET,
+                        ModItem.SALARIO_IMPERIAL_BRACELET,
+                        ModItem.ANORITA_BRACELET,
+                        ModItem.ASTRALITA_CROMICA_BRACELET
+                );
+                if (!hasBow || !hasBracelet) {
+                    clicker.playSoundToPlayer(SoundEvents.ENTITY_VILLAGER_NO, SoundCategory.NEUTRAL, 0.85F, 0.92F);
+                    clicker.sendMessage(
+                            Text.literal("Antes de caerle a las bases mazis, junten entre todos mínimo 1 Arco Corto Escarlata (3 Lingotes de Escarlata y 3 de cuerda) y 1 Brazalete de Escarlata (7 Lingotes de Escarlata y 1 Diamante). No se los quitan.")
+                                    .formatted(Formatting.YELLOW),
+                            false
+                    );
+                    clicker.sendMessage(Text.literal("Traigan Arco Corto Escarlata y 1 Brazalete de Escarlata").formatted(Formatting.GOLD), true);
+                    return true;
+                }
+            }
+            if (current == StoryStep.RECOVER_MAZI_DOSSIER
+                    && !(clicker.isCreative() && clicker.hasPermissionLevel(2))
+                    && !hasTeamInventoryItemNear(server, npc, ModItem.EXPEDIENTE_CIFRADO_MAZI)) {
                 clicker.playSoundToPlayer(SoundEvents.ENTITY_VILLAGER_NO, SoundCategory.NEUTRAL, 0.85F, 0.92F);
                 clicker.sendMessage(
-                        Text.literal("Todavía no traes el Expediente Cifrado Mazi. Asalten una Base Militar Mazi (cofres o capitán) o bajen a Hipler para sacarlo.")
+                        Text.literal("Todavía nadie del grupo trae el Expediente Cifrado Mazi. Usen el Radar de Estructuras o salgan a buscar una Base Militar Mazi para sacarlo de los cofres o de algún capitán, o bajen a Hipler.")
                                 .formatted(Formatting.YELLOW),
                         false
                 );
-                clicker.sendMessage(Text.literal("Necesitas un Expediente Cifrado Mazi").formatted(Formatting.GOLD), true);
+                clicker.sendMessage(Text.literal("Ocupan un Expediente Cifrado Mazi en el equipo").formatted(Formatting.GOLD), true);
                 return true;
             }
-            if (current == StoryStep.INTERCEPT_MAZI_COMMANDER && !hasInventoryItem(clicker, ModItem.CREDENCIAL_DIPLOMATICA)) {
+            if (current == StoryStep.TALK_TONY_KOTEX_INTEL && !(clicker.isCreative() && clicker.hasPermissionLevel(2))) {
+                boolean hasKotexOrPass = isStageDefeated(server, DungeonStage.CASA_JOSE_TORRES)
+                        || hasTeamAnyItemNear(server, npc, ModItem.TOALLA_KOTEX, ModItem.GTA6_FISICO)
+                        || hasTeamJotwilsOrBetterNear(server, npc);
+                if (!hasKotexOrPass) {
+                    notifyMissingRequirement(
+                            clicker,
+                            "La Baliza Terry apuntó hacia la Mansión de Hielo de José Torres, pero Guardia Tony necesita ver al menos 1 Toalla Kotex que soltó Jefri Penstein (Netanyahu pide 8 para el mapa). No se consume.",
+                            "Traigan al menos 1 Toalla Kotex de Jefri para Guardia Tony"
+                    );
+                    return true;
+                }
+            }
+            if (current == StoryStep.CHECK_JOTWILS_THERMAL_GEAR && !(clicker.isCreative() && clicker.hasPermissionLevel(2))) {
+                boolean hasThermal = isStageDefeated(server, DungeonStage.CASA_JOSE_TORRES)
+                        || hasTeamAnyItemNear(server, npc, ModItem.HEAT_DIAMOND, ModItem.HEAT_BRACELET)
+                        || hasTeamJotwilsOrBetterNear(server, npc);
+                if (!hasThermal) {
+                    notifyMissingRequirement(
+                            clicker,
+                            "El frío de la Mansión de Hielo congela el equipo normal: forjen un Diamante Térmico, Brazalete de Calor o alguna pieza/arco Escarlata Jotwils (con la Plantilla Jotwils) y muéstrenselo a Valii Uwu. No se consume.",
+                            "Forjen Diamante Térmico, Brazalete o equipo Escarlata Jotwils"
+                    );
+                    return true;
+                }
+            }
+            if (current == StoryStep.FORGE_SQUAD_MIONLIR
+                    && !(clicker.isCreative() && clicker.hasPermissionLevel(2))
+                    && !hasTeamInventoryItemNear(server, npc, ModItem.MIONLIR)) {
+                notifyMissingRequirement(
+                        clicker,
+                        "Todavía nadie trae el martillo Mionlir. Fórjenlo en la Mesa de Crafteo con 4 Bloques de Hierro, 1 Bloque de Esmeralda y 2 de Pizarra Profunda Rocosa. No se consume.",
+                        "Forjen primero el martillo Mionlir para el equipo"
+                );
+                return true;
+            }
+            if (current == StoryStep.INTERCEPT_MAZI_COMMANDER
+                    && !(clicker.isCreative() && clicker.hasPermissionLevel(2))
+                    && !hasTeamInventoryItemNear(server, npc, ModItem.CREDENCIAL_DIPLOMATICA)) {
+                notifyMissingRequirement(
+                        clicker,
+                        "Todavía falta la Credencial Diplomática Mazi en el grupo. Sáquenla tumbando a Hipler en una raid o saqueando bóvedas de Bases Militares Mazis.",
+                        "Ocupan la Credencial Diplomática Mazi"
+                );
+                return true;
+            }
+            if (current == StoryStep.FORGE_REFINED_SCARLET_GEAR
+                    && !(clicker.isCreative() && clicker.hasPermissionLevel(2))
+                    && !isStageDefeated(server, DungeonStage.CASA_BLANCA)
+                    && !hasTeamRefinedScarletOrBetterNear(server, npc)) {
+                notifyMissingRequirement(
+                        clicker,
+                        "Las ráfagas de Trump y las torretas de La Casa Blanca perforan el equipo Jotwils: refinen Escarlata en Lingote, Arma o Armadura de Escarlata Refinado (o superior) y muéstrenselo a Ziox. No se consume.",
+                        "Traigan lingote, arma o armadura de Escarlata Refinado"
+                );
+                return true;
+            }
+            if (current == StoryStep.PREPARE_COMBAT_RATIONS_ROQUE && !(clicker.isCreative() && clicker.hasPermissionLevel(2))) {
+                boolean hasRations = hasTeamInfusedOrGoldenFoodNear(server, npc);
+                boolean hasMedkitOrPermit = isStageDefeated(server, DungeonStage.CASA_BLANCA)
+                        || hasTeamAnyItemNear(server, npc, ModItem.BOTIQUIN_TACTICO, ModItem.GUN_PERMIT);
+                if (!hasRations || !hasMedkitOrPermit) {
+                    notifyMissingRequirement(
+                            clicker,
+                            "Roque dice que nadie entra a La Casa Blanca con hambre: traigan entre el grupo comida infusionada con Marihuana (o comida dorada del mod) y un Botiquín del Fri Fayer. No se consumen.",
+                            "Traigan comida infusionada/dorada + Botiquín del Fri Fayer"
+                    );
+                    return true;
+                }
+            }
+            if (current == StoryStep.SMUGGLE_MADURO_CONTRABAND && !(clicker.isCreative() && clicker.hasPermissionLevel(2))) {
+                boolean hasMaduroDeal = isStageDefeated(server, DungeonStage.PALACIO_NACIONAL)
+                        || hasTeamAnyItemNear(server, npc, ModItem.SALARIADO_MINIMO, ModItem.PRESIDENTIAL_SNIPER_BOW)
+                        || hasTeamSalarioImperialOrBetterNear(server, npc);
+                if (!hasMaduroDeal) {
+                    notifyMissingRequirement(
+                            clicker,
+                            "Bajen a las celdas bajo La Casa Blanca, negocien divisas con Nicolás Maduro para conseguir Salariado Mínimo o el Arco Táctico Presidencial y muéstrenselo a Charlie Kirk. No se consume.",
+                            "Consigan Salariado Mínimo o Arco Presidencial con Maduro"
+                    );
+                    return true;
+                }
+            }
+            if (current == StoryStep.FORGE_IMPERIAL_ARSENAL
+                    && !(clicker.isCreative() && clicker.hasPermissionLevel(2))
+                    && !isStageDefeated(server, DungeonStage.PALACIO_NACIONAL)
+                    && !hasTeamSalarioImperialOrBetterNear(server, npc)) {
+                notifyMissingRequirement(
+                        clicker,
+                        "Antes de marchar al Palacio Nacional, minen Jade Volcánico y forjen al menos 1 lingote, arma, arco o pieza de Salario Imperial para mostrárselo a Roque. No se consume.",
+                        "Forjen equipo o lingote de Salario Imperial"
+                );
+                return true;
+            }
+            if (current == StoryStep.FORGE_ANORITA_ALLOY_VALII
+                    && !(clicker.isCreative() && clicker.hasPermissionLevel(2))
+                    && !isStageDefeated(server, DungeonStage.CISTERNA)
+                    && !hasTeamAnyItemNear(server, npc, ModItem.RAW_ANORITA)
+                    && !hasTeamAnoritaOrBetterNear(server, npc)) {
+                notifyMissingRequirement(
+                        clicker,
+                        "Antes de bajar al abismo, minen Anorita Cruda en capas profundas o fúndanla en Lingotes de Anorita y muéstrenle una muestra a Valii Uwu. No se consume.",
+                        "Muestren Anorita Cruda o Lingote de Anorita a Valii Uwu"
+                );
+                return true;
+            }
+            if (current == StoryStep.STOCK_CISTERNA_UTILITIES_TONY && !(clicker.isCreative() && clicker.hasPermissionLevel(2))) {
+                boolean hasHook = hasTeamInventoryItemNear(server, npc, ModItem.GANCHO_IMPULSO)
+                        || countTeamInventoryItemNear(server, npc, Items.ENDER_PEARL) >= 4
+                        || hasTeamInventoryItemNear(server, npc, ModItem.ANORITA_TRIDENT);
+                boolean hasSupply = hasTeamAnyItemNear(server, npc, ModItem.BOTIQUIN_TACTICO, ModItem.MOLOTOV_COCKTAIL);
+                if (!isStageDefeated(server, DungeonStage.CISTERNA) && (!hasHook || !hasSupply)) {
+                    notifyMissingRequirement(
+                            clicker,
+                            "La espiral de La Cisterna requiere movilidad: junten un Gancho de Impulso (premio muy raro en Máquinas Draftea), 4 Perlas de Ender o un Tridente de Anorita, además de un Botiquín del Fri Fayer o Cóctel Molotov para Guardia Tony. No se consumen.",
+                            "Traigan Gancho / 4 Perlas / Tridente + Botiquín o Molotov"
+                    );
+                    return true;
+                }
+            }
+            if (current == StoryStep.CHECK_CISTERNA_ARMOR_CHARLIE
+                    && !(clicker.isCreative() && clicker.hasPermissionLevel(2))
+                    && !isStageDefeated(server, DungeonStage.CISTERNA)
+                    && !hasTeamCraftedAnoritaOrBetterNear(server, npc)) {
+                notifyMissingRequirement(
+                        clicker,
+                        "Con lingotes crudos no aguantan la presión abisal: forjen al menos 1 arma, tridente, arco sónico, brazalete o pieza de armadura de Anorita (o Astralita Crómica) y muéstrenselo a Charlie Kirk. No se consume.",
+                        "Forjen arma, tridente o armadura de Anorita"
+                );
+                return true;
+            }
+            if (current == StoryStep.PREPARE_ABYSSAL_EXPEDITION && !(clicker.isCreative() && clicker.hasPermissionLevel(2))) {
+                boolean hasAnorita = hasTeamAnoritaOrBetterNear(server, npc);
+                boolean hasUtility = hasTeamAnyItemNear(server, npc, ModItem.GANCHO_IMPULSO, ModItem.BOTIQUIN_TACTICO, ModItem.MOLOTOV_COCKTAIL);
+                if (!isStageDefeated(server, DungeonStage.CISTERNA) && (!hasAnorita || !hasUtility)) {
+                    notifyMissingRequirement(
+                            clicker,
+                            "Para bajar a La Cisterna ocupan traer entre el grupo mínimo un lingote o pieza de Anorita junto con un Botiquín del Fri Fayer, Cóctel Molotov o Gancho de Impulso. No se consumen.",
+                            "Traigan Anorita + Botiquín, Molotov o Gancho"
+                    );
+                    return true;
+                }
+            }
+            if (current == StoryStep.CHECK_SCARTY_AND_CROMICA_ROQUE && !(clicker.isCreative() && clicker.hasPermissionLevel(2))) {
+                boolean hasWingsOrHook = hasTeamAnyItemNear(server, npc, ModItem.SCARTY, ModItem.GANCHO_IMPULSO);
+                boolean hasCromica = hasTeamCromicaNear(server, npc);
+                if (!isStageDefeated(server, DungeonStage.ANTI_LON_TERRY) && (!hasWingsOrHook || !hasCromica)) {
+                    notifyMissingRequirement(
+                            clicker,
+                            "El puente hacia Anti Lon Terry cruza sobre el vacío del End: forjen lingote/equipo de Astralita Crómica y unas Alas Scarty (o Gancho de Impulso) para enseñárselos a Roque. No se consumen.",
+                            "Traigan Astralita Crómica + Alas Scarty (o Gancho)"
+                    );
+                    return true;
+                }
+            }
+            if (current == StoryStep.TALK_ZIOX_PRE_ZONA_ANTI
+                    && !(clicker.isCreative() && clicker.hasPermissionLevel(2))
+                    && !hasTeamInventoryItemNear(server, npc, ModItem.ASTRALITA_ANTI_BOW)) {
                 clicker.playSoundToPlayer(SoundEvents.ENTITY_VILLAGER_NO, SoundCategory.NEUTRAL, 0.85F, 0.92F);
                 clicker.sendMessage(
-                        Text.literal("Falta la Credencial Diplomática Mazi. Consíguela con Hipler en una raid o en bóvedas de Bases Militares Mazis.")
-                                .formatted(Formatting.YELLOW),
+                        Text.literal("Para romper el Campo de Fuerza de Anti Lon Terry, primero transmuten el Arco Abisal de Anorita en el Altar de Ecos Anti con 2 Astralita Crómica y 1 Fulgurita Eléctrica para sacar el Arco Crómico Rompebarreras. No se consume.")
+                                .formatted(Formatting.LIGHT_PURPLE),
                         false
                 );
-                clicker.sendMessage(Text.literal("Necesitas la Credencial Diplomática Mazi").formatted(Formatting.GOLD), true);
+                clicker.sendMessage(Text.literal("Ocupan forjar el Arco Crómico Rompebarreras en el Altar Anti").formatted(Formatting.AQUA), true);
                 return true;
             }
             if (!checkGroupProximityOrNotify(server, clicker, npc, npcDisplayName)) {
                 return true;
             }
             if (current == StoryStep.RECOVER_MAZI_DOSSIER) {
-                consumeInventoryItem(clicker, ModItem.EXPEDIENTE_CIFRADO_MAZI, 1);
+                consumeTeamInventoryItemNear(server, clicker, npc, ModItem.EXPEDIENTE_CIFRADO_MAZI, 1);
             } else if (current == StoryStep.INTERCEPT_MAZI_COMMANDER) {
-                consumeInventoryItem(clicker, ModItem.CREDENCIAL_DIPLOMATICA, 1);
+                consumeTeamInventoryItemNear(server, clicker, npc, ModItem.CREDENCIAL_DIPLOMATICA, 1);
             }
-            executeCurrentStepDialogue(server, story, current, npc, npcKey);
+            executeCurrentStepDialogue(server, story, current, npc, npcKey, clicker);
             return true;
         }
 
-        // Progresión y eventos
         if (story.hasNpcBeenTalkedTo(npcKey)) {
             if (("pibble".equals(npcKey) && isStarterLupaPending())
                     || ("ziox".equals(npcKey) && isZioxRescueTeleportPending())) {
                 return true;
             }
-            if ("guardia_tony".equals(npcKey) && current == StoryStep.FIND_CHURRUMAIS) {
-                StoryNpcManager.ensurePlayerHasChurrumaisMap(server, clicker, npc.getBlockPos());
-            }
-            List<StoryDialoguePayload.DialogueLine> cached = resolveLatestUnlockedLines(story, npcKey, npc.getId());
-            if (!cached.isEmpty()) {
-                clicker.getServerWorld().playSound(
-                        null, npc.getX(), npc.getY(), npc.getZ(),
-                        ModSounds.PIBBLE_TALK, SoundCategory.NEUTRAL, 0.65F, 1.0F
-                );
-                // Sección auxiliar
-                ServerPlayNetworking.send(clicker, new StoryDialoguePayload(cached, true, true));
+            if (playContextualChat(server, story, clicker, npc, npcKey)) {
                 return true;
             }
         }
 
-        // Actualización periódica
         sendOutOfOrderBlock(server, clicker, npc, npcDisplayName, current);
         return true;
+    }
+
+    private static boolean playContextualChat(
+            MinecraftServer server,
+            StoryProgressionState story,
+            ServerPlayerEntity clicker,
+            Entity npc,
+            String npcKey
+    ) {
+        StoryStep current = story.getCurrentStep();
+        if ("guardia_tony".equals(npcKey) && current == StoryStep.FIND_CHURRUMAIS) {
+            StoryNpcManager.ensurePlayerHasChurrumaisMap(server, clicker, npc.getBlockPos());
+        }
+        if ("guardia_tony".equals(npcKey) && story.isChurrumaisReturned()) {
+            StoryNpcManager.ensurePlayerClaimedChurrumaisReward(clicker, story);
+        }
+        List<StoryDialoguePayload.DialogueLine> contextual = buildProgressiveChatForNpc(server, story, npcKey, npc.getId());
+        if (!contextual.isEmpty()) {
+            clicker.getServerWorld().playSound(
+                    null, npc.getX(), npc.getY(), npc.getZ(),
+                    ModSounds.PIBBLE_TALK, SoundCategory.NEUTRAL, 0.65F, 1.0F
+            );
+            ServerPlayNetworking.send(clicker, new StoryDialoguePayload(contextual, true, true));
+            NpcAmbientTipsManager.markDialogueBusy(clicker, Math.max(160, computeTotalDialogueTicks(contextual, 10)));
+            return true;
+        }
+        return false;
     }
 
     public static boolean checkGroupProximityOrNotify(
@@ -241,6 +559,9 @@ public final class StoryDialogueManager {
             Entity npc,
             String npcDisplayName
     ) {
+        if (clicker.isCreative() && clicker.hasPermissionLevel(2)) {
+            return true;
+        }
         List<ServerPlayerEntity> missing = new ArrayList<>();
         ServerWorld npcWorld = npc.getWorld() instanceof ServerWorld sw ? sw : clicker.getServerWorld();
         double maxSq = GROUP_PROXIMITY_RADIUS * GROUP_PROXIMITY_RADIUS;
@@ -266,21 +587,23 @@ public final class StoryDialogueManager {
 
         clicker.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.MASTER, 0.85F, 0.75F);
         clicker.sendMessage(
-                Text.literal("Para hablar con " + npcDisplayName + " tienen que estar cerca todos Los MoMos. Faltan: ")
+                Text.literal("Para hablar con " + npcDisplayName + " tienen que estar reunidos todos Los MoMos (~" + (int) GROUP_PROXIMITY_RADIUS + "m). Faltan: ")
                         .formatted(Formatting.YELLOW)
                         .append(Text.literal(names.toString()).formatted(Formatting.GOLD)),
                 false
         );
         clicker.sendMessage(
-                Text.literal("Faltan MoMos cerca: " + names).formatted(Formatting.YELLOW),
+                Text.literal("Reúnanse todos Los MoMos, faltan: " + names).formatted(Formatting.YELLOW),
                 true
         );
         for (ServerPlayerEntity absent : missing) {
             absent.sendMessage(
-                    Text.literal(clicker.getName().getString() + " te está esperando para hablar con " + npcDisplayName + ".")
+                    Text.literal("Historia: " + clicker.getName().getString() + " y el grupo te esperan con "
+                                    + npcDisplayName + " (X " + npc.getBlockX() + ", Z " + npc.getBlockZ() + ").")
                             .formatted(Formatting.AQUA),
                     false
             );
+            absent.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), SoundCategory.MASTER, 0.65F, 1.15F);
         }
         return false;
     }
@@ -295,12 +618,12 @@ public final class StoryDialogueManager {
         clicker.playSoundToPlayer(SoundEvents.ENTITY_VILLAGER_NO, SoundCategory.NEUTRAL, 0.85F, 0.92F);
         String msgText;
         if (current.expectsNpcDialogue()) {
-            msgText = "Aún no puedes platicar con " + clickedName + ". Primero hablen con "
-                    + current.getTargetName() + " (" + current.getLocationHint() + "). Presiona [J] para ver el objetivo.";
+            msgText = "Aún no toca platicar con " + clickedName + ". Primero júntense con "
+                    + current.getTargetName() + " (" + current.getLocationHint() + "). Pícale a la J para ver qué sigue.";
             highlightExpectedNpcNear(server, clicker, current.getExpectedNpcKey());
         } else {
-            msgText = "Aún no toca platicar con " + clickedName + ". Objetivo actual: "
-                    + current.getShortTitle() + " en " + current.getLocationHint() + ". Presiona [J] para más detalle.";
+            msgText = "Aún no toca platicar con " + clickedName + ". Lo que sigue para el grupo es: "
+                    + current.getShortTitle() + " en " + current.getLocationHint() + ". Pícale a la J para ver más.";
         }
 
         clicker.sendMessage(Text.literal(msgText).formatted(Formatting.RED), false);
@@ -326,9 +649,21 @@ public final class StoryDialogueManager {
             StoryProgressionState story,
             StoryStep step,
             Entity npc,
-            String npcKey
+            String npcKey,
+            @Nullable ServerPlayerEntity actor
     ) {
-        List<StoryDialoguePayload.DialogueLine> lines = buildLinesForStep(step, npc.getId(), story);
+        if (step != StoryStep.RESCUE_ZIOX_ISLA
+                && step != StoryStep.RECRUIT_CHARLIE_KIRK
+                && step != StoryStep.RECRUIT_AMLO_POST_CLAUDIA
+                && ("pibble".equals(npcKey)
+                || "valii_uwu".equals(npcKey)
+                || "roque".equals(npcKey)
+                || "ziox".equals(npcKey)
+                || "charlie_kirk_ally".equals(npcKey)
+                || "amlo_ally".equals(npcKey))) {
+            StoryNpcManager.bringIdleRecruitedAlliesToLobby(server);
+        }
+        List<StoryDialoguePayload.DialogueLine> lines = buildLinesForStep(server, step, npc, story);
         if (lines.isEmpty()) {
             return;
         }
@@ -340,7 +675,7 @@ public final class StoryDialogueManager {
             DungeonProgressionState.recordNpcDiscoveredForTeam(server, discoveredEntityEntryId);
         }
         story.advanceIfAt(step);
-        applySideEffectsAfterStep(server, story, step, npc, lines);
+        applySideEffectsAfterStep(server, story, step, npc, lines, actor);
         StoryProgressionState.broadcastToAll(server);
 
         if (npc.getWorld() instanceof ServerWorld sw) {
@@ -352,6 +687,7 @@ public final class StoryDialogueManager {
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             ServerPlayNetworking.send(p, payload);
         }
+        markAllPlayersInStoryBox(server, computeTotalDialogueTicks(lines, 0));
         int busyTicks = Math.max(240, computeTotalDialogueTicks(lines, 20));
         NpcAmbientTipsManager.markDialogueBusyForAll(server, busyTicks);
     }
@@ -374,7 +710,197 @@ public final class StoryDialogueManager {
         };
     }
 
-    private static boolean hasInventoryItem(ServerPlayerEntity player, net.minecraft.item.Item item) {
+    private static boolean hasTeamInventoryItemNear(MinecraftServer server, Entity npc, Item item) {
+        double maxSq = (GROUP_PROXIMITY_RADIUS + 8.0D) * (GROUP_PROXIMITY_RADIUS + 8.0D);
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            if (p.isSpectator() || !p.isAlive() || p.getWorld() != npc.getWorld()) {
+                continue;
+            }
+            if (p.squaredDistanceTo(npc) <= maxSq && hasInventoryItem(p, item)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isStageDefeated(MinecraftServer server, DungeonStage stage) {
+        DungeonProgressionState dp = DungeonProgressionState.get(server);
+        return dp != null && dp.isDungeonCompleted(stage);
+    }
+
+    private static void notifyMissingRequirement(ServerPlayerEntity clicker, String chatMsg, String overlayMsg) {
+        clicker.playSoundToPlayer(SoundEvents.ENTITY_VILLAGER_NO, SoundCategory.NEUTRAL, 0.85F, 0.92F);
+        clicker.sendMessage(Text.literal(chatMsg).formatted(Formatting.YELLOW), false);
+        clicker.sendMessage(Text.literal(overlayMsg).formatted(Formatting.GOLD), true);
+    }
+
+    private static boolean hasTeamJotwilsOrBetterNear(MinecraftServer server, Entity npc) {
+        return hasTeamAnyItemNear(server, npc,
+                ModItem.JOTWILS_ACOUSTIC_BOW,
+                ModItem.JOTWILS_SCARLET_SWORD,
+                ModItem.JOTWILS_SCARLET_PICKAXE,
+                ModItem.JOTWILS_SCARLET_AXE,
+                ModItem.JOTWILS_SCARLET_SHOVEL,
+                ModItem.JOTWILS_SCARLET_HOE,
+                ModItem.JOTWILS_SCARLET_HELMET,
+                ModItem.JOTWILS_SCARLET_CHESTPLATE,
+                ModItem.JOTWILS_SCARLET_LEGGINGS,
+                ModItem.JOTWILS_SCARLET_BOOTS)
+                || hasTeamRefinedScarletOrBetterNear(server, npc);
+    }
+
+    private static boolean hasTeamRefinedScarletOrBetterNear(MinecraftServer server, Entity npc) {
+        return hasTeamAnyItemNear(server, npc,
+                ModItem.REFINED_SCARLET_INGOT,
+                ModBlocks.REFINED_SCARLET_BLOCK.asItem(),
+                ModItem.REFINED_SCARLET_SWORD,
+                ModItem.REFINED_SCARLET_PICKAXE,
+                ModItem.REFINED_SCARLET_AXE,
+                ModItem.REFINED_SCARLET_SHOVEL,
+                ModItem.REFINED_SCARLET_HOE,
+                ModItem.REFINED_SCARLET_HELMET,
+                ModItem.REFINED_SCARLET_CHESTPLATE,
+                ModItem.REFINED_SCARLET_LEGGINGS,
+                ModItem.REFINED_SCARLET_BOOTS,
+                ModItem.REFINED_SCARLET_BRACELET)
+                || hasTeamSalarioImperialOrBetterNear(server, npc);
+    }
+
+    private static boolean hasTeamSalarioImperialOrBetterNear(MinecraftServer server, Entity npc) {
+        return hasTeamAnyItemNear(server, npc,
+                ModItem.SALARIO_IMPERIAL_INGOT,
+                ModBlocks.SALARIO_IMPERIAL_BLOCK.asItem(),
+                ModItem.SALARIO_IMPERIAL_SWORD,
+                ModItem.SALARIO_IMPERIAL_PICKAXE,
+                ModItem.SALARIO_IMPERIAL_AXE,
+                ModItem.SALARIO_IMPERIAL_SHOVEL,
+                ModItem.SALARIO_IMPERIAL_HOE,
+                ModItem.SALARIO_IMPERIAL_BOW,
+                ModItem.SALARIO_IMPERIAL_HELMET,
+                ModItem.SALARIO_IMPERIAL_CHESTPLATE,
+                ModItem.SALARIO_IMPERIAL_LEGGINGS,
+                ModItem.SALARIO_IMPERIAL_BOOTS,
+                ModItem.SALARIO_IMPERIAL_BRACELET)
+                || hasTeamAnoritaOrBetterNear(server, npc);
+    }
+
+    private static boolean hasTeamAnoritaOrBetterNear(MinecraftServer server, Entity npc) {
+        return hasTeamAnyItemNear(server, npc,
+                ModItem.ANORITA_INGOT,
+                ModBlocks.ANORITA_BLOCK.asItem())
+                || hasTeamCraftedAnoritaOrBetterNear(server, npc);
+    }
+
+    private static boolean hasTeamCraftedAnoritaOrBetterNear(MinecraftServer server, Entity npc) {
+        return hasTeamAnyItemNear(server, npc,
+                ModItem.ANORITA_SWORD,
+                ModItem.ANORITA_PICKAXE,
+                ModItem.ANORITA_AXE,
+                ModItem.ANORITA_SHOVEL,
+                ModItem.ANORITA_HOE,
+                ModItem.ANORITA_TRIDENT,
+                ModItem.ANORITA_SONIC_BOW,
+                ModItem.ANORITA_HELMET,
+                ModItem.ANORITA_CHESTPLATE,
+                ModItem.ANORITA_LEGGINGS,
+                ModItem.ANORITA_BOOTS,
+                ModItem.ANORITA_BRACELET)
+                || hasTeamCromicaNear(server, npc);
+    }
+
+    private static boolean hasTeamCromicaNear(MinecraftServer server, Entity npc) {
+        return hasTeamAnyItemNear(server, npc,
+                ModItem.ASTRALITA_CROMICA_INGOT,
+                ModBlocks.ASTRALITA_CROMICA_BLOCK.asItem(),
+                ModItem.ASTRALITA_CROMICA_SWORD,
+                ModItem.ASTRALITA_CROMICA_PICKAXE,
+                ModItem.ASTRALITA_CROMICA_AXE,
+                ModItem.ASTRALITA_CROMICA_SHOVEL,
+                ModItem.ASTRALITA_CROMICA_HOE,
+                ModItem.ASTRALITA_CROMICA_HELMET,
+                ModItem.ASTRALITA_CROMICA_CHESTPLATE,
+                ModItem.ASTRALITA_CROMICA_LEGGINGS,
+                ModItem.ASTRALITA_CROMICA_BOOTS,
+                ModItem.ASTRALITA_CROMICA_BRACELET,
+                ModItem.ASTRALITA_ANTI_BOW);
+    }
+
+    private static boolean hasTeamInfusedOrGoldenFoodNear(MinecraftServer server, Entity npc) {
+        double maxSq = (GROUP_PROXIMITY_RADIUS + 8.0D) * (GROUP_PROXIMITY_RADIUS + 8.0D);
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            if (p.isSpectator() || !p.isAlive() || p.getWorld() != npc.getWorld() || p.squaredDistanceTo(npc) > maxSq) {
+                continue;
+            }
+            for (int i = 0; i < p.getInventory().size(); i++) {
+                ItemStack st = p.getInventory().getStack(i);
+                if (st.isEmpty()) {
+                    continue;
+                }
+                if (MarijuanaFoodHelper.isMarijuanaInfused(st)
+                        || st.isOf(ModItem.GOLDEN_HAMBURGUESA)
+                        || st.isOf(ModItem.GOLDEN_MANGO)
+                        || st.isOf(ModItem.GOLDEN_CHOCOLATE_DEL_BIENESTAR)
+                        || st.isOf(ModItem.GOLDEN_COCA_COLA_3L)
+                        || st.isOf(ModItem.GOLDEN_KILO_DE_TORTILLAS)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasTeamAnyItemNear(MinecraftServer server, Entity npc, Item... items) {
+        for (Item item : items) {
+            if (hasTeamInventoryItemNear(server, npc, item)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static int countTeamInventoryItemNear(MinecraftServer server, Entity npc, Item item) {
+        int total = 0;
+        double maxSq = (GROUP_PROXIMITY_RADIUS + 8.0D) * (GROUP_PROXIMITY_RADIUS + 8.0D);
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            if (p.isSpectator() || !p.isAlive() || p.getWorld() != npc.getWorld()) {
+                continue;
+            }
+            if (p.squaredDistanceTo(npc) <= maxSq) {
+                for (int i = 0; i < p.getInventory().size(); i++) {
+                    ItemStack st = p.getInventory().getStack(i);
+                    if (!st.isEmpty() && st.isOf(item)) {
+                        total += st.getCount();
+                    }
+                }
+            }
+        }
+        return total;
+    }
+
+    private static void consumeTeamInventoryItemNear(
+            MinecraftServer server,
+            ServerPlayerEntity preferred,
+            Entity npc,
+            Item item,
+            int count
+    ) {
+        int rem = consumeInventoryItem(preferred, item, count);
+        if (rem <= 0) {
+            return;
+        }
+        double maxSq = (GROUP_PROXIMITY_RADIUS + 8.0D) * (GROUP_PROXIMITY_RADIUS + 8.0D);
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            if (rem <= 0) break;
+            if (p == preferred || p.isSpectator() || !p.isAlive() || p.getWorld() != npc.getWorld()) {
+                continue;
+            }
+            if (p.squaredDistanceTo(npc) <= maxSq) {
+                rem = consumeInventoryItem(p, item, rem);
+            }
+        }
+    }
+
+    private static boolean hasInventoryItem(ServerPlayerEntity player, Item item) {
         for (int i = 0; i < player.getInventory().size(); i++) {
             ItemStack st = player.getInventory().getStack(i);
             if (!st.isEmpty() && st.isOf(item)) {
@@ -384,7 +910,7 @@ public final class StoryDialogueManager {
         return false;
     }
 
-    private static void consumeInventoryItem(ServerPlayerEntity player, net.minecraft.item.Item item, int count) {
+    private static int consumeInventoryItem(ServerPlayerEntity player, Item item, int count) {
         int rem = count;
         for (int i = 0; i < player.getInventory().size() && rem > 0; i++) {
             ItemStack st = player.getInventory().getStack(i);
@@ -397,8 +923,11 @@ public final class StoryDialogueManager {
                 rem -= take;
             }
         }
-        player.getInventory().markDirty();
-        player.currentScreenHandler.sendContentUpdates();
+        if (rem < count) {
+            player.getInventory().markDirty();
+            player.currentScreenHandler.sendContentUpdates();
+        }
+        return rem;
     }
 
     private static void applySideEffectsAfterStep(
@@ -406,7 +935,8 @@ public final class StoryDialogueManager {
             StoryProgressionState story,
             StoryStep step,
             Entity npc,
-            List<StoryDialoguePayload.DialogueLine> lines
+            List<StoryDialoguePayload.DialogueLine> lines,
+            @Nullable ServerPlayerEntity actor
     ) {
         switch (step) {
             case TALK_PIBBLE_INTRO -> {
@@ -418,6 +948,12 @@ public final class StoryDialogueManager {
                 if (step == StoryStep.RETURN_CHURRUMAIS_TONY) {
                     story.markChurrumaisReturned();
                     StoryNpcManager.onChurrumaisReturnedToDraftea(server, npc);
+                }
+            }
+            case STOCK_URBAN_SUPPLIES -> {
+                DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.ISLA_PENSTEIN);
+                if (actor != null && !actor.isSpectator()) {
+                    giveOrDrop(actor, new ItemStack(ModItem.RADAR_ESTRUCTURAS, 1));
                 }
             }
             case RECOVER_MAZI_DOSSIER -> DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.ISLA_PENSTEIN);
@@ -443,23 +979,153 @@ public final class StoryDialogueManager {
                 pendingZioxRescueTeleportTicks = computeTotalDialogueTicks(lines, 10);
                 DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.CASA_JOSE_TORRES);
             }
-            case INTERCEPT_MAZI_COMMANDER -> {
+            case TALK_ZIOX_LOBBY_ARRIVAL, TALK_VALII_NETHER_HEAT ->
+                    DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.CASA_JOSE_TORRES);
+            case TALK_TONY_KOTEX_INTEL -> {
+                NetanyahuDungeonMapState mapState = NetanyahuDungeonMapState.get(server);
+                if (mapState != null) {
+                    mapState.onStageMapRedeemed(DungeonStage.ISLA_PENSTEIN);
+                }
+                DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.CASA_JOSE_TORRES);
+                giveSquadSupply(server, new ItemStack(ModItem.CAFE_ANDATTI, 2), new ItemStack(ModItem.TONY_COIN, 8));
+            }
+            case CHECK_JOTWILS_THERMAL_GEAR -> {
+                DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.CASA_JOSE_TORRES);
+                giveSquadSupply(server, new ItemStack(ModItem.GOLDEN_MANGO, 2));
+            }
+            case FORGE_SQUAD_MIONLIR, TALK_ZIOX_POST_JOSE ->
+                    DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.CASA_JOSE_TORRES);
+            case TALK_TONY_WHITE_HOUSE_TIPS -> {
                 DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.CASA_BLANCA);
+                giveSquadSupply(server, new ItemStack(ModItem.MARIJUANA, 4));
             }
-            case RECRUIT_CHARLIE_KIRK -> {
-                story.unlockCharlie(npc.getUuid());
+            case INTERCEPT_MAZI_COMMANDER ->
+                    DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.CASA_BLANCA);
+            case FORGE_REFINED_SCARLET_GEAR -> {
+                DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.CASA_BLANCA);
+                giveSquadSupply(server, new ItemStack(ModItem.BOTIQUIN_TACTICO, 2));
+            }
+            case PREPARE_COMBAT_RATIONS_ROQUE ->
+                    DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.CASA_BLANCA);
+            case RECRUIT_CHARLIE_KIRK ->
+                    story.unlockCharlie(npc.getUuid());
+            case TALK_LOBBY_POST_CASA_BLANCA ->
+                    DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.PALACIO_NACIONAL);
+            case SMUGGLE_MADURO_CONTRABAND -> {
                 DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.PALACIO_NACIONAL);
+                giveSquadSupply(server, new ItemStack(ModItem.GOLDEN_HAMBURGUESA, 2));
             }
-            case RECRUIT_AMLO_POST_CLAUDIA -> {
-                story.unlockAmlo(npc.getUuid());
+            case FORGE_IMPERIAL_ARSENAL ->
+                    DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.PALACIO_NACIONAL);
+            case TALK_TONY_PALACIO_BRIEFING -> {
+                DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.PALACIO_NACIONAL);
+                giveSquadSupply(server, new ItemStack(ModItem.TACO_CARNE_ASADA, 3));
+            }
+            case RECRUIT_AMLO_POST_CLAUDIA ->
+                    story.unlockAmlo(npc.getUuid());
+            case TALK_ROQUE_MOTO_REUNION, TALK_ZIOX_CISTERNA_TRAIL, FORGE_ANORITA_ALLOY_VALII, CHECK_CISTERNA_ARMOR_CHARLIE ->
+                    DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.CISTERNA);
+            case STOCK_CISTERNA_UTILITIES_TONY -> {
                 DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.CISTERNA);
+                giveSquadSupply(server, new ItemStack(ModItem.MOLOTOV_COCKTAIL, 4));
             }
-            case TALK_ZIOX_PRE_ZONA_ANTI -> {
+            case PREPARE_ABYSSAL_EXPEDITION -> {
+                DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.CISTERNA);
+                giveSquadSupply(server, new ItemStack(ModItem.GOLDEN_CHOCOLATE_DEL_BIENESTAR, 1));
+            }
+            case TALK_PIBBLE_POST_DEBANI ->
+                    grantBreachStabilizerKitToSquad(server, story, actor);
+            case TALK_ZIOX_ASTRAL_FORGE, TALK_ZIOX_PRE_ZONA_ANTI ->
+                    DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.ANTI_LON_TERRY);
+            case CHECK_SCARTY_AND_CROMICA_ROQUE -> {
                 DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.ANTI_LON_TERRY);
+                giveSquadSupply(server, new ItemStack(ModItem.COCA_COLA_3L, 2));
+            }
+            case TALK_PIBBLE_EPILOGUE -> {
+                if (server.getOverworld() != null) {
+                    for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+                        p.playSoundToPlayer(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 0.95F, 1.05F);
+                        giveOrDrop(p, new ItemStack(ModItem.TONY_COIN, 32));
+                        giveOrDrop(p, new ItemStack(ModItem.GOLDEN_HAMBURGUESA, 4));
+                    }
+                }
             }
             default -> {
             }
         }
+    }
+
+    private static void giveSquadSupply(MinecraftServer server, ItemStack... stacks) {
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            if (p.isSpectator() || !p.isAlive()) {
+                continue;
+            }
+            for (ItemStack template : stacks) {
+                if (!template.isEmpty()) {
+                    giveOrDrop(p, template.copy());
+                }
+            }
+            p.playSoundToPlayer(SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 0.75F, 1.15F);
+        }
+    }
+
+    private static void grantBreachStabilizerKitToSquad(
+            MinecraftServer server,
+            StoryProgressionState story,
+            @Nullable ServerPlayerEntity actor
+    ) {
+        if (story.isBreachKitGranted()) {
+            return;
+        }
+        story.markBreachKitGranted();
+        List<ServerPlayerEntity> online = server.getPlayerManager().getPlayerList().stream()
+                .filter(p -> !p.isSpectator() && p.isAlive())
+                .toList();
+        if (online.isEmpty()) {
+            return;
+        }
+        // Repartir 4 bloques de Brecha Glitch en el equipo + botiquines tácticos para los ~4 jugadores
+        ServerPlayerEntity leader = (actor != null && !actor.isSpectator()) ? actor : online.get(0);
+        giveOrDrop(leader, new ItemStack(ModBlocks.BRECHA_GLITCH.asItem(), 4));
+        for (ServerPlayerEntity p : online) {
+            giveOrDrop(p, new ItemStack(ModItem.BOTIQUIN_TACTICO, 2));
+            p.playSoundToPlayer(SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 0.85F, 1.1F);
+            p.sendMessage(
+                    Text.literal("Acto IV: Pibble y Ziox le pasaron 4 Bloques de Brecha Glitch al grupo y 2 Botiquines del Fri Fayer a cada uno.")
+                            .formatted(Formatting.LIGHT_PURPLE),
+                    false
+            );
+        }
+    }
+
+    private static void giveOrDrop(ServerPlayerEntity player, ItemStack stack) {
+        if (!player.getInventory().insertStack(stack)) {
+            player.dropItem(stack, false);
+        }
+    }
+
+    private static int resolveCastId(@Nullable MinecraftServer server, @Nullable Entity anchorNpc, String castKey, int fallbackId) {
+        if (server == null || anchorNpc == null) {
+            return fallbackId;
+        }
+        if ("bartender_tony".equals(castKey) && anchorNpc.getWorld() instanceof ServerWorld sw) {
+            List<TonyFase1Entity> bars = sw.getEntitiesByClass(
+                    TonyFase1Entity.class,
+                    anchorNpc.getBoundingBox().expand(40.0D),
+                    Entity::isAlive
+            );
+            if (!bars.isEmpty()) {
+                return bars.get(0).getId();
+            }
+            return fallbackId;
+        }
+        LivingEntity found = StoryNpcManager.findNpcByKey(server, castKey);
+        if (found != null && found.isAlive()
+                && found.getWorld() == anchorNpc.getWorld()
+                && found.squaredDistanceTo(anchorNpc) <= 48.0D * 48.0D) {
+            return found.getId();
+        }
+        return fallbackId;
     }
 
     public static List<StoryDialoguePayload.DialogueLine> resolveLatestUnlockedLines(
@@ -467,136 +1133,118 @@ public final class StoryDialogueManager {
             String npcKey,
             int entityId
     ) {
-        List<StoryDialoguePayload.DialogueLine> raw = LAST_UNLOCKED_LINES.get(npcKey);
-        if (raw != null && !raw.isEmpty()) {
-            List<StoryDialoguePayload.DialogueLine> rebound = new ArrayList<>(raw.size());
-            for (StoryDialoguePayload.DialogueLine l : raw) {
-                rebound.add(new StoryDialoguePayload.DialogueLine(l.speakerName(), l.text(), entityId, l.durationTicks()));
-            }
-            return rebound;
-        }
-        // Persistencia y estado
-        StoryStep fallbackStep = switch (npcKey) {
-            case "pibble" -> StoryStep.TALK_PIBBLE_INTRO;
-            case "valii_uwu" -> StoryStep.TALK_VALII_INTRO;
-            case "roque" -> (story.hasObjectOrCompletedMoto() ? StoryStep.COMPLETED : StoryStep.TALK_ROQUE_INTRO);
-            case "guardia_tony" -> {
-                if (story.getCurrentStep().ordinal() > StoryStep.RECOVER_MAZI_DOSSIER.ordinal()) yield StoryStep.RECOVER_MAZI_DOSSIER;
-                yield story.isChurrumaisReturned() ? StoryStep.RETURN_CHURRUMAIS_TONY : StoryStep.TALK_GUARDIA_TONY_QUEST;
-            }
-            case "churrumais" -> StoryStep.FIND_CHURRUMAIS;
-            case "ziox" -> {
-                if (story.getCurrentStep().ordinal() > StoryStep.TALK_ZIOX_PRE_ZONA_ANTI.ordinal()) yield StoryStep.TALK_ZIOX_PRE_ZONA_ANTI;
-                if (story.getCurrentStep().ordinal() > StoryStep.INTERCEPT_MAZI_COMMANDER.ordinal()) yield StoryStep.INTERCEPT_MAZI_COMMANDER;
-                if (story.getCurrentStep().ordinal() > StoryStep.TALK_ZIOX_POST_JOSE.ordinal()) yield StoryStep.TALK_ZIOX_POST_JOSE;
-                yield StoryStep.RESCUE_ZIOX_ISLA;
-            }
-            case "charlie_kirk_ally" -> StoryStep.RECRUIT_CHARLIE_KIRK;
-            case "amlo_ally" -> StoryStep.RECRUIT_AMLO_POST_CLAUDIA;
-            default -> null;
-        };
-        if (fallbackStep == null) {
-            return List.of();
-        }
-        return buildLinesForStep(fallbackStep, entityId, story);
+        return buildProgressiveChatForNpc(null, story, npcKey, entityId);
     }
 
-    private static List<StoryDialoguePayload.DialogueLine> buildLinesForStep(
-            StoryStep step,
-            int npcId,
-            StoryProgressionState story
+    /** Conversaciones dinámicas entre misiones según el acto actual de la historia. */
+    public static List<StoryDialoguePayload.DialogueLine> buildProgressiveChatForNpc(
+            @Nullable MinecraftServer server,
+            StoryProgressionState story,
+            String npcKey,
+            int npcId
     ) {
-        List<StoryDialoguePayload.DialogueLine> list = new ArrayList<>();
-        switch (step) {
-            case TALK_PIBBLE_INTRO -> {
-                addLine(list, "Pibble", npcId, "Que onda chavales, al fin llegaron. Soy Pibble y por ahora soy de los pocos de este lado que no les van a soltar un tiro en cuanto los vean.");
-                addLine(list, "Pibble", npcId, "Últimamente el mundo anda bien raro con eso que llaman Efecto Terry. Se está glitcheando todo por partes y aparecen estructuras donde antes no había nada. Alchile yo no le sé mucho a por qué pasa, nomás se nota que cada vez está peor.");
-                addLine(list, "Pibble", npcId, "Por lo pronto ya les marqué el primer expediente y ahí les va una Lupa a cada uno para que escaneen cosas; con la tecla G abren la Enciclopedia y con la tecla J ven qué toca hacer en la historia.");
-                addLine(list, "Pibble", npcId, "Antes de lanzarse a lo loco, platiquen primero con Valii Uwu aquí al lado para que les eche la mano cuando salgan a explorar.");
-            }
-            case TALK_VALII_INTRO -> {
-                addLine(list, "Valii Uwu", npcId, "Que onda MoMos, soy Valii Uwu. Yo los puedo acompañar cuando salgan, nomás me piden que los siga y voy tirando paro con curación y magia.");
-                addLine(list, "Valii Uwu", npcId, "Si me llegan a bajar en pelea no se agüiten, reaparezco acá arriba en la Torre del Lobby.");
-                addLine(list, "Valii Uwu", npcId, "Hablen con Roque también aquí en la azotea antes de bajar, anda todo agüitado porque le bajaron su moto y trae una marca rara.");
-            }
-            case TALK_ROQUE_INTRO -> {
-                addLine(list, "Roque", npcId, "Que onda we, qué bueno que ya andan por aquí. Ando bien encabronado porque me volaron mi moto y alchile no la suelto ni de pedo.");
-                addLine(list, "Roque", npcId, "Lo último que supe antes de que se desapareciera es que tenía grabada una marca rara, un sello que decía TOP 1 de Reynosa Tamaulipas. Ni idea de para qué sirve ese rollo, pero varios pesados de afuera andan tras cosas con ese mismo sello.");
-                addLine(list, "Roque", npcId, "Antes de salir a buscar nada, bajen al casino Draftea Tony Diaz que está enfrente y hablen con Guardia Tony, él trae más chisme de qué anda pasando cerca de la aldea.");
-            }
-            case TALK_GUARDIA_TONY_QUEST -> {
-                addLine(list, "Guardia Tony", npcId, "Qué rollo MoMos. Bienvenidos a Draftea Tony Diaz, nomás no hagan desmadre aquí adentro porque todo está protegido.");
-                addLine(list, "Guardia Tony", npcId, "Oigan, aprovechando que van saliendo para el mundo, háganme un paro. Se me perdió mi perro Churrumais y se me hace que agarró camino hacia una aldea israelita.");
-                addLine(list, "Guardia Tony", npcId, "Ahí les va un mapa a cada uno con la ubicación exacta de esa aldea para que no anden dando vueltas. Búsquenlo allá y tráiganmelo cargado o caminando, y de paso chequen los mapas de dungeons con Netanyahu.");
-            }
-            case FIND_CHURRUMAIS -> {
-                addLine(list, "Churrumais", npcId, "Guau... que onda we. Ya sé que me veo todo jodido arrastrando las patas de atrás, ps ya que, así ando tirando barrio desde que me salí del casino.");
-                addLine(list, "Churrumais", npcId, "Ya que andan aquí con los israelitas, pregúntenle a Netanyahu por el mapa de Isla Penstein, ese don guarda todos los mapas de las dungeons que van saliendo.");
-                addLine(list, "Churrumais", npcId, "Dicen que en esa isla está Jefri Penstein encerrando gente y rodeado de un chingo de Niños armados hasta los dientes. A ver si me llevan de regreso con Tony al casino para que deje de chillar.");
-            }
-            case RETURN_CHURRUMAIS_TONY -> {
-                addLine(list, "Guardia Tony", npcId, "Ah, sí lo trajeron... nombre, muchas gracias, la neta hubiera preferido que lo dejaran allá tirado en la aldea pero ps ya ni modo, aquí está su recompensa por el mandado.");
-                addLine(list, "Guardia Tony", npcId, "Antes de lanzarse directo al mar, calibren su Enciclopedia usando la Lupa en 3 cosas nuevas del mundo (palmeras, tiendas OXXO, aldeanos o minerales de Escarlata). Cada quien sube su propio % de Exploración con buffs personales.");
-                addLine(list, "Guardia Tony", npcId, "Ya que calibren la Lupa (3/3), asalten una Base Militar Mazi para sacarle el Expediente Cifrado Mazi a sus cofres o capitanes y me lo traen aquí a Draftea para ubicar bien Isla Penstein.");
-            }
-            case RECOVER_MAZI_DOSSIER -> {
-                addLine(list, "Guardia Tony", npcId, "¡Órale, sí sacaron el Expediente Cifrado Mazi! Dejen le pego una revisada rápida a estas coordenadas...");
-                addLine(list, "Guardia Tony", npcId, "Ya quedó amarrado: los mazis estaban moviendo suministros rumbo a Isla Penstein. Vayan con Netanyahu en una aldea israelita por el mapa, equipen armadura de Escarlata y bajen a Jefri Penstein por Milofans.");
-            }
-            case RESCUE_ZIOX_ISLA -> {
-                addLine(list, "Ziox", npcId, "Chavales... paro ahí, no me disparen. Soy Ziox, el hermano mayor de Lon Terry. Ese enfermo de Jefri Penstein me tenía encerrado aquí en la isla junto con la demás gente.");
-                addLine(list, "Ziox", npcId, "Muchas gracias por tumbarlo, la neta pensé que ya no la libraba. Eso que agarraron de él es Milofans, y por lo visto sí trae el sello del TOP 1 de Reynosa Tamaulipas.");
-                addLine(list, "Ziox", npcId, "Escuchen bien porque esto ya está más denso de lo que Pibble piensa: el Efecto Terry viene de Anti Lon Terry, una versión glitcheada que busca juntar seis objetos con ese sello para coronarse TOP 1 de Reynosa Tamaulipas.");
-                addLine(list, "Ziox", npcId, "Como la azotea del Lobby está bien apretada y no cabe ni madres ahí, vámonos a terreno abierto (a más de 80 bloques del Lobby y de Draftea), crafteen la Baliza Rastreadora de Terry sobre una base metálica 3x3 y actívenla para fijar la señal de José Torres.");
-            }
-            case TALK_ZIOX_POST_JOSE -> {
-                addLine(list, "Ziox", npcId, "Ggs chavales, ya cayó José Torres y aseguraron el GTA6 en físico. Ya van dos de seis.");
-                addLine(list, "Ziox", npcId, "Pero todavía nos falta paso libre hacia la Casa Blanca: los mazis cerraron las rutas diplomáticas.");
-                addLine(list, "Ziox", npcId, "Consigan una Credencial Diplomática Mazi tumbándose al líder Hipler al final de una raid o saqueando la bóveda de una Base Militar Mazi, y tráiganmela aquí al Lobby.");
-            }
-            case INTERCEPT_MAZI_COMMANDER -> {
-                addLine(list, "Ziox", npcId, "¡A huevo! Con esta Credencial Diplomática Mazi ya tenemos paso limpio hacia La Casa Blanca.");
-                addLine(list, "Ziox", npcId, "Láncense con Netanyahu en las aldeas israelitas por el mapa de La Casa Blanca, pasen su Permiso para portar armas y túmbense a Charlie Kirk y Donald Trump por Pormhub.");
-            }
-            case RECRUIT_CHARLIE_KIRK -> {
-                addLine(list, "Charlie Kirk", npcId, "Tranquilos weyes, ya bájense el arma. Aguántala un segundo, ya estuvo bueno de cotorreo.");
-                addLine(list, "Charlie Kirk", npcId, "Vi que ustedes traen paro firme con los israelitas de las aldeas y que también se andan dando en la madre contra los mazis. La neta tenemos los mismos aliados y los mismos enemigos, así que mejor me paso de su lado.");
-                addLine(list, "Charlie Kirk", npcId, "Ahí les queda el Pormhub que guardaba, ya llevan tres objetos del TOP 1 de Reynosa Tamaulipas. Si ocupan respaldo nomás háblenme y los sigo, paseo por la zona o me regreso a la Torre del Lobby.");
-                addLine(list, "Charlie Kirk", npcId, "Para lo que sigue láncense con Netanyahu en alguna aldea israelita y pídanle el mapa de El Palacio Nacional, dicen que allá andan moviendo otra pieza fuerte.");
-            }
-            case RECRUIT_AMLO_POST_CLAUDIA -> {
-                addLine(list, "AMLO", npcId, "Que onda mis MoMos, nombre, ni crean que me morí allá en el Zócalo, nomás me hice pato un rato porque ya vi cómo se puso el desmadre con Claudia.");
-                addLine(list, "AMLO", npcId, "Me enteré de que ya recuperaron la Moto de Roque y que ahora van en camino a La Cisterna para buscar a Debani. Como buen presidente no me puedo hacer wey sabiendo que van para allá, así que me apunto con ustedes para ayudarlos.");
-                addLine(list, "AMLO", npcId, "Vayan por el mapa de La Cisterna con Netanyahu en una aldea israelita. Yo aquí ando para cuando quieran que los acompañe o me quede cuidando el Lobby.");
-            }
-            case TALK_ZIOX_PRE_ZONA_ANTI -> {
-                addLine(list, "Ziox", npcId, "A ver chavales, siéntense tantito porque ya sellaron las 3 Brechas Glitch y tenemos cinco de seis objetos: Milofans, GTA6 en físico, Pormhub, la Moto de Roque y el Sixseven.");
-                addLine(list, "Ziox", npcId, "El último que falta es el Token Pirata, y ese lo tiene directo Anti Lon Terry en Zona Anti, allá por las islas del End, acompañado de los Ecos Modo Anti de los jefes pasados.");
-                addLine(list, "Ziox", npcId, "Ya que vamos para Zona Anti y la arena está suspendida sobre el vacío, ármense las Alas Scarty si quieren moverse sin regarla en los saltos y revisen el mapa de Zona Anti con Netanyahu en las aldeas israelitas.");
-                addLine(list, "Ziox", npcId, "Yo voy con ustedes hasta la arena. Ya nos la debemos desde Isla Penstein, así que no se rajen.");
-            }
-            case COMPLETED -> {
-                if (story.getCollectedObjectIds().contains(Top1SpecialItemHelper.KEY_MOTO_DE_ROQUE)) {
-                    addLine(list, "Roque", npcId, "Ahuevo we, ya me regresó la moto y con el desmadre resuelto. Ggs chavales, alchile sí quedaron como TOP 1 de Reynosa Tamaulipas.");
+        String entryId = resolveProgressiveChatEntryId(story, npcKey);
+        if (entryId == null) {
+            return List.of();
+        }
+        List<StoryDialogueRegistry.StoredLine> stored = StoryDialogueRegistry.getLines(entryId);
+        List<StoryDialoguePayload.DialogueLine> list = new ArrayList<>(stored.size());
+        for (StoryDialogueRegistry.StoredLine line : stored) {
+            int speakerEntityId = npcId;
+            if (server != null) {
+                String castKey = StoryDialogueRegistry.resolveSpeakerKey(line.speaker());
+                if (!castKey.isEmpty() && !castKey.equals(npcKey)) {
+                    LivingEntity other = StoryNpcManager.findNpcByKey(server, castKey);
+                    if (other != null && other.isAlive()) {
+                        speakerEntityId = other.getId();
+                    }
                 }
             }
-            default -> {
-            }
+            addLine(list, line.speaker(), speakerEntityId, line.text());
         }
         return list;
     }
 
-    /** Procesa el evento o acción solicitada. */
+    @Nullable
+    private static String resolveProgressiveChatEntryId(StoryProgressionState story, String npcKey) {
+        if (story == null || npcKey == null) {
+            return null;
+        }
+        int ord = story.getCurrentStep().ordinal();
+        return switch (npcKey) {
+            case "pibble" -> {
+                if (ord <= StoryStep.RECOVER_MAZI_DOSSIER.ordinal()) yield "chat:pibble_1";
+                if (ord <= StoryStep.TALK_ZIOX_POST_JOSE.ordinal()) yield "chat:pibble_2";
+                if (ord <= StoryStep.TALK_LOBBY_POST_CASA_BLANCA.ordinal()) yield "chat:pibble_3";
+                if (ord <= StoryStep.TALK_ROQUE_MOTO_REUNION.ordinal()) yield "chat:pibble_4";
+                if (ord <= StoryStep.ZONA_ANTI_FINALE.ordinal()) yield "chat:pibble_5";
+                yield "chat:pibble_6";
+            }
+            case "valii_uwu" -> {
+                if (ord <= StoryStep.DEFEAT_JEFRI_PENSTEIN.ordinal()) yield "chat:valii_1";
+                if (ord <= StoryStep.DEFEAT_CHARLIE_KIRK.ordinal()) yield "chat:valii_2";
+                if (ord <= StoryStep.DEFEAT_DEBANI.ordinal()) yield "chat:valii_3";
+                yield "chat:valii_4";
+            }
+            case "roque" -> {
+                if (story.hasObjectOrCompletedMoto()) yield "chat:roque_moto";
+                if (ord <= StoryStep.DEFEAT_JEFRI_PENSTEIN.ordinal()) yield "chat:roque_1";
+                yield "chat:roque_2";
+            }
+            case "guardia_tony" -> {
+                if (!story.isChurrumaisReturned()) yield "chat:guardia_tony_1";
+                if (ord <= StoryStep.DEFEAT_JEFRI_PENSTEIN.ordinal()) yield "chat:guardia_tony_2";
+                yield "chat:guardia_tony_3";
+            }
+            case "churrumais" -> story.isChurrumaisReturned() ? "chat:churrumais_2" : "chat:churrumais_1";
+            case "ziox" -> {
+                if (ord <= StoryStep.DEFEAT_JOSE_TORRES.ordinal()) yield "chat:ziox_1";
+                if (ord <= StoryStep.RECRUIT_CHARLIE_KIRK.ordinal()) yield "chat:ziox_2";
+                if (ord <= StoryStep.RECRUIT_AMLO_POST_CLAUDIA.ordinal()) yield "chat:ziox_3";
+                if (ord <= StoryStep.SEAL_GLITCH_BREACHES.ordinal()) yield "chat:ziox_4";
+                yield "chat:ziox_5";
+            }
+            case "charlie_kirk_ally" ->
+                    ord <= StoryStep.RECRUIT_AMLO_POST_CLAUDIA.ordinal() ? "chat:charlie_1" : "chat:charlie_2";
+            case "amlo_ally" ->
+                    ord <= StoryStep.DEFEAT_DEBANI.ordinal() ? "chat:amlo_1" : "chat:amlo_2";
+            default -> null;
+        };
+    }
+
+    private static List<StoryDialoguePayload.DialogueLine> buildLinesForStep(
+            @Nullable MinecraftServer server,
+            StoryStep step,
+            Entity npc,
+            StoryProgressionState story
+    ) {
+        int npcId = npc.getId();
+        String expectedKey = step.getExpectedNpcKey();
+        List<StoryDialogueRegistry.StoredLine> stored = StoryDialogueRegistry.getLines("step:" + step.getId());
+        List<StoryDialoguePayload.DialogueLine> list = new ArrayList<>(stored.size());
+        for (StoryDialogueRegistry.StoredLine line : stored) {
+            String castKey = StoryDialogueRegistry.resolveSpeakerKey(line.speaker());
+            int speakerId = (!castKey.isEmpty() && !castKey.equals(expectedKey))
+                    ? resolveCastId(server, npc, castKey, npcId)
+                    : npcId;
+            addLine(list, line.speaker(), speakerId, line.text());
+        }
+        return list;
+    }
+
+    /** Escena dramática en la explanada de Zona Anti antes del sacrificio de Ziox. */
     public static int playZonaAntiIntroScene(
             MinecraftServer server,
             int zioxEntityId,
             int antiBossEntityId
     ) {
-        List<StoryDialoguePayload.DialogueLine> lines = new ArrayList<>();
-        addLine(lines, "Ziox", zioxEntityId, "Ahí está el cabrón... mira nomás cómo tiene todo el lugar glitcheado.");
-        addLine(lines, "Anti Lon Terry", antiBossEntityId, "Hasta que caen, Los MoMos. Qué buen paro me hicieron paseando cinco piezas del TOP 1 de Reynosa Tamaulipas por todo el mapa, porque aquí yo ya traigo el Token Pirata.");
-        addLine(lines, "Ziox", zioxEntityId, "Pérame tantito, no te vas a pasar de lanza así nomás...");
-        addLine(lines, "Anti Lon Terry", antiBossEntityId, "Tú siempre de metiche, carnal. Qué sarra verte aquí todavía.");
+        List<StoryDialogueRegistry.StoredLine> stored = StoryDialogueRegistry.getLines("scene:zona_anti_intro");
+        List<StoryDialoguePayload.DialogueLine> lines = new ArrayList<>(stored.size());
+        for (StoryDialogueRegistry.StoredLine line : stored) {
+            String castKey = StoryDialogueRegistry.resolveSpeakerKey(line.speaker());
+            int id = "anti_boss".equals(castKey) ? antiBossEntityId : zioxEntityId;
+            addLine(lines, line.speaker(), id, line.text());
+        }
 
         int totalTicks = 0;
         for (StoryDialoguePayload.DialogueLine l : lines) {
@@ -607,10 +1255,14 @@ public final class StoryDialogueManager {
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             ServerPlayNetworking.send(p, payload);
         }
+        NpcAmbientTipsManager.markDialogueBusyForAll(server, totalTicks + 60);
         return totalTicks;
     }
 
     public static void broadcastLineGroup(MinecraftServer server, String speakerName, int speakerEntityId, String text, boolean focusCamera) {
+        if (server == null) {
+            return;
+        }
         int dur = StoryDialoguePayload.computeReadTicks(text);
         StoryDialoguePayload payload = new StoryDialoguePayload(
                 List.of(new StoryDialoguePayload.DialogueLine(speakerName, text, speakerEntityId, dur)),
@@ -619,6 +1271,24 @@ public final class StoryDialogueManager {
         );
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             ServerPlayNetworking.send(p, payload);
+        }
+        NpcAmbientTipsManager.markDialogueBusyForAll(server, dur + 40);
+    }
+
+    public static void broadcastArenaDialogue(ServerWorld world, Entity speaker, String speakerName, String text, double radius) {
+        if (world == null || speaker == null || text == null || text.isEmpty()) {
+            return;
+        }
+        int dur = StoryDialoguePayload.computeReadTicks(text);
+        StoryDialoguePayload payload = new StoryDialoguePayload(
+                List.of(new StoryDialoguePayload.DialogueLine(speakerName, text, speaker.getId(), dur)),
+                false,
+                true
+        );
+        double maxSq = radius * radius;
+        for (ServerPlayerEntity p : world.getPlayers(pl -> pl.squaredDistanceTo(speaker) <= maxSq)) {
+            ServerPlayNetworking.send(p, payload);
+            NpcAmbientTipsManager.markDialogueBusy(p, dur + 40);
         }
     }
 
@@ -670,6 +1340,7 @@ public final class StoryDialogueManager {
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             ServerPlayNetworking.send(p, payload);
         }
+        markAllPlayersInStoryBox(server, computeTotalDialogueTicks(dialogueLines, 0));
         NpcAmbientTipsManager.markDialogueBusyForAll(server, Math.max(200, dialogueLines.size() * 150));
         speakerNpc.getWorld().playSound(
                 null,
@@ -750,7 +1421,7 @@ public final class StoryDialogueManager {
             }
             player.playSoundToPlayer(SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 0.75F, 1.15F);
             player.sendMessage(
-                    Text.literal("Pibble te dio una Lupa. Mantén clic derecho sobre bloques, ítems o mobs para registrarlos en tu Enciclopedia [G].")
+                    Text.literal("Pibble te dio una Lupa. Mantén clic derecho sobre bloques, ítems o mobs para guardarlos en tu Enciclopedia con la tecla G.")
                             .formatted(Formatting.GOLD),
                     false
             );
@@ -762,11 +1433,20 @@ public final class StoryDialogueManager {
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             for (int i = 0; i < p.getInventory().size(); i++) {
                 ItemStack st = p.getInventory().getStack(i);
-                if (st.isOf(ModItem.MILOFANS) || st.isOf(ModItem.GTA6_FISICO) || st.isOf(ModItem.PORMHUB)
-                        || st.isOf(ModItem.MOTO_DE_ROQUE) || st.isOf(ModItem.SIXSEVEN)) {
+                if (isConfiscatableTop1Relic(st)) {
                     String key = Top1SpecialItemHelper.getSpecialObjectKey(st);
                     story.recordSpecialObject(key);
                     p.getInventory().setStack(i, ItemStack.EMPTY);
+                    modified = true;
+                }
+            }
+            EnderChestInventory ender = p.getEnderChestInventory();
+            for (int i = 0; i < ender.size(); i++) {
+                ItemStack st = ender.getStack(i);
+                if (isConfiscatableTop1Relic(st)) {
+                    String key = Top1SpecialItemHelper.getSpecialObjectKey(st);
+                    story.recordSpecialObject(key);
+                    ender.setStack(i, ItemStack.EMPTY);
                     modified = true;
                 }
             }
@@ -775,5 +1455,13 @@ public final class StoryDialogueManager {
             story.setObjectsTakenByAnti(true);
             StoryProgressionState.broadcastToAll(server);
         }
+    }
+
+    private static boolean isConfiscatableTop1Relic(ItemStack st) {
+        return st.isOf(ModItem.MILOFANS)
+                || st.isOf(ModItem.GTA6_FISICO)
+                || st.isOf(ModItem.PORMHUB)
+                || st.isOf(ModItem.MOTO_DE_ROQUE)
+                || st.isOf(ModItem.SIXSEVEN);
     }
 }

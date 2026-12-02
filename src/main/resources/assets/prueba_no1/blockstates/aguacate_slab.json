@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "prueba_no1:block/aguacate_slab"
+    },
+    "type=double": {
+      "model": "prueba_no1:block/aguacate_planks"
+    },
+    "type=top": {
+      "model": "prueba_no1:block/aguacate_slab_top"
+    }
+  }
+}

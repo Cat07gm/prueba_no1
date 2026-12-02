@@ -16,7 +16,8 @@ public record PibbleOpenMenuPayload(
         boolean lobbyAvailable,
         boolean introCompleted,
         int allyLevel,
-        long rescueCooldownSeconds
+        long rescueCooldownSeconds,
+        long aidCooldownSeconds
 ) implements CustomPayload {
 
     public static final CustomPayload.Id<PibbleOpenMenuPayload> ID = new CustomPayload.Id<>(
@@ -37,6 +38,7 @@ public record PibbleOpenMenuPayload(
         buf.writeBoolean(p.introCompleted());
         buf.writeVarInt(p.allyLevel());
         buf.writeVarLong(p.rescueCooldownSeconds());
+        buf.writeVarLong(p.aidCooldownSeconds());
     }
 
     private static PibbleOpenMenuPayload read(RegistryByteBuf buf) {
@@ -48,6 +50,7 @@ public record PibbleOpenMenuPayload(
                 buf.readBoolean(),
                 buf.readBoolean(),
                 buf.readVarInt(),
+                buf.readVarLong(),
                 buf.readVarLong()
         );
     }

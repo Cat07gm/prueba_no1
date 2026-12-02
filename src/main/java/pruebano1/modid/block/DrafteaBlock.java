@@ -122,6 +122,9 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
         DoubleBlockHalf half = state.get(HALF);
         boolean towardsPartner = (half == DoubleBlockHalf.LOWER) == (direction == Direction.UP);
         if (direction.getAxis() == Direction.Axis.Y && towardsPartner) {
+            if (neighborState.isOf(Blocks.VOID_AIR)) {
+                return state;
+            }
             // Si la otra mitad desapareció, esta también se quita
             if (!neighborState.isOf(this) || neighborState.get(HALF) == half) {
                 return Blocks.AIR.getDefaultState();
@@ -273,7 +276,8 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
         }
 
         // Fin del giro: soltar premio
-        Block.dropStack(world, pos, front, reward.toStack());
+        ItemStack rewardStack = reward.toStack();
+        Block.dropStack(world, pos, front, rewardStack);
 
         world.playSound(null, pos, ModSounds.DRAFTEA_WIN, SoundCategory.BLOCKS, 1.0F, 1.0F);
         world.spawnParticles(new DustParticleEffect(0x9B5CFF, 1.2F),
@@ -281,6 +285,23 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
                 pos.getY() + 1.4D,
                 pos.getZ() + 0.5D + front.getOffsetZ() * 0.6D,
                 20, 0.4D, 0.4D, 0.4D, 0.0D);
+
+        if (reward.isRarePrize()) {
+            world.playSound(null, pos, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.BLOCKS, 0.85F, 1.2F);
+            world.spawnParticles(ParticleTypes.TOTEM_OF_UNDYING,
+                    pos.getX() + 0.5D + front.getOffsetX() * 0.6D,
+                    pos.getY() + 1.5D,
+                    pos.getZ() + 0.5D + front.getOffsetZ() * 0.6D,
+                    28, 0.45D, 0.45D, 0.45D, 0.12D);
+            PlayerEntity winner = world.getClosestPlayer(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 8.0D, false);
+            if (winner != null) {
+                winner.sendMessage(
+                        Text.literal("¡PREMIO MUY RARO DRAFTEA! Ganaste: ").formatted(Formatting.GOLD)
+                                .append(rewardStack.getName().copy().formatted(Formatting.AQUA)),
+                        false
+                );
+            }
+        }
     }
 
     // Pantalla (entidad de bloque)

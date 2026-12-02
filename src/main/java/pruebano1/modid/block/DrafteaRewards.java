@@ -15,20 +15,30 @@ public final class DrafteaRewards {
         public ItemStack toStack() {
             return new ItemStack(item, count);
         }
+
+        public boolean isRarePrize() {
+            return this.weight <= 10;
+        }
     }
 
     public static final List<Reward> REWARDS = List.of(
-            // ítem                       cantidad  peso (%)
-            new Reward(Items.EXPERIENCE_BOTTLE,    8,        20),
-            new Reward(Items.IRON_INGOT,           8,        20),
-            new Reward(Items.STRING,               8,        20),
-            new Reward(Items.GOLD_INGOT,           5,        15),
-            new Reward(Items.DIAMOND,              2,         5),
-            new Reward(Items.GOLDEN_APPLE,         1,         5),
-            new Reward(ModItem.SHOT_DE_YAKULT,     1,         4),
-            new Reward(ModItem.TOKEN_FORNAIT,      2,         4),
-            new Reward(ModItem.ANEXADOR,           1,         4),
-            new Reward(ModItem.MEGAFONO,           1,         3)
+            // ítem                             cantidad  peso (total 1000)
+            new Reward(Items.EXPERIENCE_BOTTLE,        6,        248),
+            new Reward(Items.IRON_INGOT,               6,        222),
+            new Reward(Items.STRING,                   8,        214),
+            new Reward(Items.GOLD_INGOT,               4,        150),
+            new Reward(Items.GOLDEN_APPLE,             1,         55),
+            new Reward(Items.DIAMOND,                  2,         45),
+            // Premios muy raros de habilidades y efectos especiales (66/1000 del pozo)
+            new Reward(ModItem.SHOT_DE_YAKULT,         1,         10),
+            new Reward(ModItem.TOKEN_FORNAIT,          2,         10),
+            new Reward(ModItem.MEGAFONO,               1,          8),
+            new Reward(ModItem.BOTIQUIN_TACTICO,       1,          8),
+            new Reward(ModItem.ANEXADOR,               1,          7),
+            new Reward(ModItem.MANZANA_ESMERALDA,      1,          6),
+            new Reward(ModItem.RADAR_ESTRUCTURAS,      1,          6),
+            new Reward(ModItem.CAPSULA_RETORNO,        1,          6),
+            new Reward(ModItem.GANCHO_IMPULSO,         1,          5)
     );
 
     /** Probabilidad (%) de que la casa gane y la máquina no suelte nada. */

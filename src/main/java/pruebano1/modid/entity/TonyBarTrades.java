@@ -35,7 +35,6 @@ public final class TonyBarTrades {
         offers.add(sell(2, new ItemStack(ModItem.BROCHETA_ASADA, 2)));
         offers.add(sell(2, new ItemStack(ModItem.SOPA_MARUCHAN, 2)));
         offers.add(sell(3, new ItemStack(ModItem.TACO_CARNE_ASADA, 2)));
-        offers.add(sell(10, new ItemStack(ModItem.MANZANA_ESMERALDA, 1)));
         // Bebidas
         offers.add(sell(1, new ItemStack(ModItem.REFRESCO_LATA, 2)));
         offers.add(sell(3, new ItemStack(ModItem.CAFE_ANDATTI, 2)));
@@ -48,18 +47,8 @@ public final class TonyBarTrades {
         // Fuerza II (1:30 min)
         offers.add(sell(5, named(PotionContentsComponent.createStack(Items.POTION, Potions.STRONG_STRENGTH),
                 "Shot del Tony", Formatting.RED)));
-        // Suministros de Aventura y Encargos
-        offers.add(sell(5, new ItemStack(ModItem.BOTIQUIN_TACTICO, 1)));
-        offers.add(sell(6, new ItemStack(ModItem.CAPSULA_RETORNO, 1)));
-        offers.add(sell(8, new ItemStack(ModItem.CAJA_MISTERIOSA_DRAFTEA, 1)));
-        offers.add(sell(10, new ItemStack(ModItem.RADAR_ESTRUCTURAS, 1)));
-        offers.add(sell(12, new ItemStack(ModItem.GANCHO_IMPULSO, 1)));
+        // Encargo especial de Roque (objeto pasivo de misión, sin habilidad activa)
         offers.add(sell(16, new ItemStack(ModItem.KIT_TUNEO_MOTO, 1)));
-        // Troleo ligero del Casino
-        offers.add(sell(3, new ItemStack(ModItem.SHOT_DE_YAKULT, 1)));
-        offers.add(sell(4, new ItemStack(ModItem.TOKEN_FORNAIT, 2)));
-        offers.add(sell(5, new ItemStack(ModItem.MEGAFONO, 1)));
-        offers.add(sell(6, new ItemStack(ModItem.ANEXADOR, 1)));
         return offers;
     }
 

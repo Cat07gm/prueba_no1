@@ -1,11 +1,15 @@
 package pruebano1.modid.world;
 
 import net.minecraft.block.*;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.block.enums.BedPart;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.block.enums.SlabType;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
@@ -18,10 +22,15 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import pruebano1.modid.ModBlocks;
+import pruebano1.modid.ModItem;
 import pruebano1.modid.block.CasinoSofaBlock;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /** Generación y estructura del mundo. */
 public class CasaBlancaPiece extends StructurePiece {
@@ -160,6 +169,10 @@ public class CasaBlancaPiece extends StructurePiece {
             int chunkZ,
             CasaBlancaStructure.WhiteHouseAnchor anchor
     ) {
+        WorldChunk existingChunk = world.getChunkManager().getWorldChunk(chunkX, chunkZ);
+        if (existingChunk == null) {
+            return;
+        }
         int minX = chunkX << 4;
         int minZ = chunkZ << 4;
         BlockBox chunkBox = new BlockBox(
@@ -170,6 +183,26 @@ public class CasaBlancaPiece extends StructurePiece {
                 world.getTopYInclusive(),
                 minZ + 15
         );
+
+        Map<BlockPos, NbtCompound> preservedContainers = new HashMap<>();
+        for (Map.Entry<BlockPos, BlockEntity> entry : existingChunk.getBlockEntities().entrySet()) {
+            BlockPos bePos = entry.getKey();
+            BlockEntity be = entry.getValue();
+            if (!chunkBox.contains(bePos) || !(be instanceof LootableContainerBlockEntity)) {
+                continue;
+            }
+            if (IslaPensteinCustomEdits.isVanillaLootContainer(be)) {
+                continue;
+            }
+            NbtCompound savedNbt = be.createNbtWithIdentifyingData(world.getRegistryManager());
+            boolean hasCustomLootTable = savedNbt.contains("LootTable", NbtElement.STRING_TYPE);
+            boolean hasItems = savedNbt.contains("Items", NbtElement.LIST_TYPE)
+                    && !savedNbt.getList("Items", NbtElement.COMPOUND_TYPE).isEmpty();
+            if (hasCustomLootTable || hasItems) {
+                preservedContainers.put(bePos.toImmutable(), savedNbt);
+            }
+        }
+
         generateChunkForWhiteHouse(
                 world,
                 chunkBox,
@@ -181,6 +214,18 @@ public class CasaBlancaPiece extends StructurePiece {
                 false
         );
         postCleanWhiteHouseChunk(world, chunkBox, anchor.centerX(), anchor.baseY(), anchor.centerZ());
+
+        for (Map.Entry<BlockPos, NbtCompound> entry : preservedContainers.entrySet()) {
+            BlockPos savedPos = entry.getKey();
+            BlockEntity restoredBe = existingChunk.getBlockEntity(savedPos);
+            if (restoredBe == null) {
+                restoredBe = world.getBlockEntity(savedPos);
+            }
+            if (restoredBe instanceof LootableContainerBlockEntity) {
+                restoredBe.read(entry.getValue(), world.getRegistryManager());
+                restoredBe.markDirty();
+            }
+        }
     }
 
     public static double getEffectiveEstateDistance(int dx, int dz) {
@@ -803,7 +848,7 @@ public class CasaBlancaPiece extends StructurePiece {
     private static void buildPresidentialLimousine(StructureWorldAccess world, BlockBox chunkBox, int lx, int by, int lz) {
         BlockState black = Blocks.BLACK_CONCRETE.getDefaultState();
         BlockState darkGlass = Blocks.TINTED_GLASS.getDefaultState();
-        BlockState wheel = Blocks.COAL_BLOCK.getDefaultState();
+        BlockState wheel = Blocks.POLISHED_BLACKSTONE.getDefaultState();
 
         fillBox(world, chunkBox, lx - 2, by, lz - 6, lx + 2, by, lz + 6, black);
         fillBox(world, chunkBox, lx - 2, by + 1, lz - 3, lx + 2, by + 1, lz + 4, darkGlass);
@@ -1790,6 +1835,7 @@ public class CasaBlancaPiece extends StructurePiece {
         fillBox(world, chunkBox, centerX + 100, baseY + 1, centerZ - 21, centerX + 106, baseY + 1, centerZ - 17, quartz);
         setBlock(world, chunkBox, centerX + 102, baseY + 1, centerZ - 21, Blocks.SMOKER.getDefaultState().with(SmokerBlock.FACING, Direction.SOUTH));
         setBlock(world, chunkBox, centerX + 104, baseY + 1, centerZ - 21, Blocks.BARREL.getDefaultState().with(BarrelBlock.FACING, Direction.SOUTH));
+        stockWhiteHouseBarrel(world, chunkBox, new BlockPos(centerX + 104, baseY + 1, centerZ - 21), world.getRandom());
         setBlock(world, chunkBox, centerX + 87, baseY + 7, centerZ - 12, lanternHang);
 
         // Escaleras al 2.º piso del Ala Este
@@ -2014,6 +2060,7 @@ public class CasaBlancaPiece extends StructurePiece {
 
         setBlock(world, chunkBox, cx - sx, floorY, cz - sz,
                 Blocks.BARREL.getDefaultState().with(BarrelBlock.FACING, facing));
+        stockWhiteHouseBarrel(world, chunkBox, new BlockPos(cx - sx, floorY, cz - sz), world.getRandom());
         setBlock(world, chunkBox, cx - sx, floorY + 1, cz - sz, Blocks.LANTERN.getDefaultState());
 
         setBlock(world, chunkBox, cx, floorY, cz, Blocks.DARK_OAK_PLANKS.getDefaultState());
@@ -2686,5 +2733,38 @@ public class CasaBlancaPiece extends StructurePiece {
                 || st.isOf(Blocks.COARSE_DIRT)
                 || st.isOf(Blocks.ROOTED_DIRT)
                 || st.isOf(Blocks.MUD);
+    }
+
+    public static void stockWhiteHouseBarrel(
+            StructureWorldAccess world,
+            BlockBox chunkBox,
+            BlockPos pos,
+            Random random
+    ) {
+        if (!chunkBox.contains(pos)) {
+            return;
+        }
+        if (world.getBlockEntity(pos) instanceof LootableContainerBlockEntity container
+                && container.getLootTable() == null
+                && container.isEmpty()
+                && container.size() >= 27) {
+            Random roll = random != null ? random : Random.create(pos.asLong() ^ 0x57484252L);
+            container.setStack(13, new ItemStack(
+                    roll.nextBoolean() ? ModItem.HAMBURGUESA : ModItem.HOTDOG_VIKINGO,
+                    1 + roll.nextInt(2)
+            ));
+            container.setStack(11, new ItemStack(
+                    roll.nextBoolean() ? ModItem.CAFE_ANDATTI : ModItem.DONA_GLASEADA,
+                    1 + roll.nextInt(2)
+            ));
+            container.setStack(15, new ItemStack(ModItem.DOLAR_ESTADOUNIDENSE, 2 + roll.nextInt(3)));
+            if (roll.nextBoolean()) {
+                container.setStack(4, new ItemStack(ModItem.GUARD_BULLET, 4 + roll.nextInt(6)));
+            }
+            if (roll.nextInt(3) == 0) {
+                container.setStack(22, new ItemStack(ModItem.BOTIQUIN_TACTICO, 1));
+            }
+            container.markDirty();
+        }
     }
 }

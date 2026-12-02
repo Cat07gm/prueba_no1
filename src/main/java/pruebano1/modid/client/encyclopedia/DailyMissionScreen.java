@@ -1,5 +1,6 @@
 package pruebano1.modid.client.encyclopedia;
 
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.sound.PositionedSoundInstance;
@@ -13,6 +14,7 @@ import org.lwjgl.glfw.GLFW;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.Prueba_no1Client;
 import pruebano1.modid.client.ClientDailyMissionState;
+import pruebano1.modid.network.DailyMissionJokeCompletePayload;
 import pruebano1.modid.world.DailyMissionCatalog;
 import pruebano1.modid.world.DailyMissionCatalog.DailyMissionDef;
 
@@ -39,6 +41,8 @@ public class DailyMissionScreen extends Screen {
     private int rewardScroll = 0;
     private int rewardMaxScroll = 0;
     private float animTimeSec = 0.0F;
+    private int jokeBtnX, jokeBtnY, jokeBtnW, jokeBtnH;
+    private boolean jokeBtnVisible = false;
 
     @Nullable
     private ItemStack hoveredRewardStack = null;
@@ -125,8 +129,8 @@ public class DailyMissionScreen extends Screen {
 
     private void renderTopBar(DrawContext context, int mouseX, int mouseY) {
         EncyclopediaTheme.drawScaledItem(context, this.maskStack, winX + 22, winY + 17.0F, 1.05F);
-        context.drawTextWithShadow(this.textRenderer, Text.translatable("gui.prueba_no1.daily_mission.title"),
-                winX + 36, winY + 11, EncyclopediaTheme.GOLD_BRIGHT);
+        context.drawText(this.textRenderer, Text.translatable("gui.prueba_no1.daily_mission.title"),
+                winX + 36, winY + 11, EncyclopediaTheme.GOLD_BRIGHT, false);
 
         boolean hoverClose = isOver(mouseX, mouseY, closeBtnX, closeBtnY, closeBtnW, closeBtnH);
         EncyclopediaTheme.drawMinecraftButton(context, closeBtnX, closeBtnY, closeBtnW, closeBtnH, hoverClose, EncyclopediaTheme.ButtonStyle.WOOD);
@@ -134,11 +138,12 @@ public class DailyMissionScreen extends Screen {
         EncyclopediaTheme.drawCenteredScaledText(
                 context, this.textRenderer, closeLabel,
                 closeBtnX + closeBtnW / 2.0F, closeBtnY + 5.0F, 0.90F,
-                hoverClose ? EncyclopediaTheme.GOLD_BRIGHT : EncyclopediaTheme.CREAM_PRIMARY, true
+                hoverClose ? EncyclopediaTheme.GOLD_BRIGHT : EncyclopediaTheme.CREAM_PRIMARY, false
         );
     }
 
     private void renderLeftMissionPage(DrawContext context, int mouseX, int mouseY) {
+        this.jokeBtnVisible = false;
         int px = leftX + 12;
         int py = leftY + 10;
         int pw = leftW - 24;
@@ -147,9 +152,10 @@ public class DailyMissionScreen extends Screen {
                 px, py, EncyclopediaTheme.INK_TITLE, false);
         context.fill(px, py + 11, px + pw, py + 12, EncyclopediaTheme.PARCHMENT_RULE);
 
-        // Selector de pestaña dual: Diaria Real Grande | Cada 5 Días Mediana
+        // Selector de pestaña dual: Misión Diaria | Cada 5 Días
         boolean hoverD = isOver(mouseX, mouseY, tabDailyX, tabDailyY, tabDailyW, tabDailyH);
         boolean hoverF = isOver(mouseX, mouseY, tabFiveX, tabFiveY, tabFiveW, tabFiveH);
+        boolean darkDailyTab = ClientDailyMissionState.isDailyReadyToClaim() || !viewingFiveDay;
         EncyclopediaTheme.drawMinecraftButton(
                 context, tabDailyX, tabDailyY, tabDailyW, tabDailyH,
                 hoverD || !viewingFiveDay,
@@ -159,11 +165,12 @@ public class DailyMissionScreen extends Screen {
         );
         EncyclopediaTheme.drawCenteredScaledText(
                 context, this.textRenderer,
-                (ClientDailyMissionState.isDailyReadyToClaim() ? "★ " : "") + "Diaria Real (Grande)",
+                (ClientDailyMissionState.isDailyReadyToClaim() ? "★ " : "") + "Misión Diaria",
                 tabDailyX + tabDailyW / 2.0F, tabDailyY + 5.0F, 0.78F,
-                !viewingFiveDay ? EncyclopediaTheme.GOLD_BRIGHT : EncyclopediaTheme.INK_TITLE, !viewingFiveDay
+                !viewingFiveDay ? EncyclopediaTheme.GOLD_BRIGHT : (darkDailyTab ? EncyclopediaTheme.CREAM_PRIMARY : EncyclopediaTheme.INK_TITLE), false
         );
 
+        boolean darkFiveTab = ClientDailyMissionState.isFiveDayReadyToClaim() || viewingFiveDay;
         EncyclopediaTheme.drawMinecraftButton(
                 context, tabFiveX, tabFiveY, tabFiveW, tabFiveH,
                 hoverF || viewingFiveDay,
@@ -173,9 +180,9 @@ public class DailyMissionScreen extends Screen {
         );
         EncyclopediaTheme.drawCenteredScaledText(
                 context, this.textRenderer,
-                (ClientDailyMissionState.isFiveDayReadyToClaim() ? "★ " : "") + "Cada 5 Días (Media)",
+                (ClientDailyMissionState.isFiveDayReadyToClaim() ? "★ " : "") + "Cada 5 Días",
                 tabFiveX + tabFiveW / 2.0F, tabFiveY + 5.0F, 0.78F,
-                viewingFiveDay ? EncyclopediaTheme.GOLD_BRIGHT : EncyclopediaTheme.INK_TITLE, viewingFiveDay
+                viewingFiveDay ? EncyclopediaTheme.GOLD_BRIGHT : (darkFiveTab ? EncyclopediaTheme.CREAM_PRIMARY : EncyclopediaTheme.INK_TITLE), false
         );
 
         boolean active = viewingFiveDay ? ClientDailyMissionState.isFiveDayActive() : ClientDailyMissionState.isActive();
@@ -195,7 +202,7 @@ public class DailyMissionScreen extends Screen {
         context.fill(px, badgeY, px + pw, badgeY + 16, 0xFFDEC9A4);
         context.drawBorder(px, badgeY, pw, 16, EncyclopediaTheme.PARCHMENT_BORDER);
         context.drawText(this.textRenderer, cycleBadge, px + 6, badgeY + 4, EncyclopediaTheme.INK_BODY, false);
-        String tierTag = viewingFiveDay ? "Automática 5D" : "Automática Real";
+        String tierTag = viewingFiveDay ? "Cada 5 Días" : "Diaria";
         int tagW = this.textRenderer.getWidth(tierTag);
         context.drawText(this.textRenderer, tierTag, px + pw - tagW - 6, badgeY + 4, EncyclopediaTheme.INK_MUTED, false);
 
@@ -215,6 +222,7 @@ public class DailyMissionScreen extends Screen {
         }
 
         DailyMissionDef def = DailyMissionCatalog.byId(missionId);
+        boolean isJoke = def != null && def.isJoke() && !claimed;
         ItemStack iconStack = def != null ? def.createIconStack() : this.maskStack;
         Text missionTitle = def != null ? Text.translatable(def.titleKey()) : Text.literal(missionId);
         Text missionDesc = def != null
@@ -227,7 +235,7 @@ public class DailyMissionScreen extends Screen {
 
         int tx = px + 50;
         int tw = pw - 56;
-        context.drawTextWithShadow(this.textRenderer, missionTitle, tx, curY + 9, EncyclopediaTheme.GOLD_BRIGHT);
+        context.drawText(this.textRenderer, missionTitle, tx, curY + 9, EncyclopediaTheme.GOLD_BRIGHT, false);
         List<OrderedText> descLines = this.textRenderer.wrapLines(missionDesc, Math.max(60, tw));
         int dly = curY + 22;
         for (int i = 0; i < Math.min(2, descLines.size()); i++) {
@@ -259,20 +267,44 @@ public class DailyMissionScreen extends Screen {
         context.fill(px, curY, px + pw, curY + cardH, cardBg);
         context.drawBorder(px, curY, pw, cardH, cardBorder);
 
-        Text statusHead = claimed
-                ? Text.translatable("gui.prueba_no1.daily_mission.status_claimed")
-                : (ready
-                        ? Text.translatable("gui.prueba_no1.daily_mission.status_ready")
-                        : Text.translatable("gui.prueba_no1.daily_mission.status_active"));
-        int headColor = claimed || ready ? 0xFF125A26 : EncyclopediaTheme.INK_SCARLET;
-        context.drawText(this.textRenderer, statusHead, px + 8, curY + 7, headColor, false);
+        if (isJoke) {
+            Text statusHead = Text.translatable("gui.prueba_no1.daily_mission.joke_status");
+            context.drawText(this.textRenderer, statusHead, px + 8, curY + 7, EncyclopediaTheme.INK_SCARLET, false);
+            Text detailText = Text.translatable("gui.prueba_no1.daily_mission.joke_hint");
+            int afterDetailY = drawWrappedParchmentText(context, detailText, px + 8, curY + 20, pw - 16, EncyclopediaTheme.INK_BODY);
 
-        Text detailText = claimed
-                ? Text.translatable("gui.prueba_no1.daily_mission.claimed_hint")
-                : (ready
-                        ? Text.translatable("gui.prueba_no1.daily_mission.ready_hint")
-                        : Text.translatable("gui.prueba_no1.daily_mission.lobby_hint"));
-        drawWrappedParchmentText(context, detailText, px + 8, curY + 20, pw - 16, EncyclopediaTheme.INK_BODY);
+            this.jokeBtnW = Math.min(pw - 16, 176);
+            this.jokeBtnH = 22;
+            this.jokeBtnX = px + (pw - this.jokeBtnW) / 2;
+            this.jokeBtnY = Math.max(afterDetailY + 4, curY + cardH - this.jokeBtnH - 8);
+            this.jokeBtnVisible = true;
+            boolean hoverJoke = isOver(mouseX, mouseY, this.jokeBtnX, this.jokeBtnY, this.jokeBtnW, this.jokeBtnH);
+            EncyclopediaTheme.drawMinecraftButton(
+                    context, this.jokeBtnX, this.jokeBtnY, this.jokeBtnW, this.jokeBtnH,
+                    hoverJoke, EncyclopediaTheme.ButtonStyle.EMERALD
+            );
+            EncyclopediaTheme.drawCenteredScaledText(
+                    context, this.textRenderer,
+                    Text.translatable("gui.prueba_no1.daily_mission.joke_button").getString(),
+                    this.jokeBtnX + this.jokeBtnW / 2.0F, this.jokeBtnY + 7.0F, 0.88F,
+                    hoverJoke ? EncyclopediaTheme.GOLD_BRIGHT : EncyclopediaTheme.CREAM_PRIMARY, false
+            );
+        } else {
+            Text statusHead = claimed
+                    ? Text.translatable("gui.prueba_no1.daily_mission.status_claimed")
+                    : (ready
+                            ? Text.translatable("gui.prueba_no1.daily_mission.status_ready")
+                            : Text.translatable("gui.prueba_no1.daily_mission.status_active"));
+            int headColor = claimed || ready ? 0xFF125A26 : EncyclopediaTheme.INK_SCARLET;
+            context.drawText(this.textRenderer, statusHead, px + 8, curY + 7, headColor, false);
+
+            Text detailText = claimed
+                    ? Text.translatable("gui.prueba_no1.daily_mission.claimed_hint")
+                    : (ready
+                            ? Text.translatable("gui.prueba_no1.daily_mission.ready_hint")
+                            : Text.translatable("gui.prueba_no1.daily_mission.lobby_hint"));
+            drawWrappedParchmentText(context, detailText, px + 8, curY + 20, pw - 16, EncyclopediaTheme.INK_BODY);
+        }
     }
 
     private void renderRightRewardPage(DrawContext context, int mouseX, int mouseY) {
@@ -293,7 +325,7 @@ public class DailyMissionScreen extends Screen {
             float floatY = MathHelper.sin(this.animTimeSec * 2.4F) * 2.5F;
             EncyclopediaTheme.drawScaledItem(context, this.maskStack, px + pw / 2.0F, curY + 34.0F + floatY, 2.1F, true);
             EncyclopediaTheme.drawCenteredScaledText(context, this.textRenderer, "???",
-                    px + pw / 2.0F, curY + 52.0F, 1.15F, EncyclopediaTheme.GOLD_BRIGHT, true);
+                    px + pw / 2.0F, curY + 52.0F, 1.15F, EncyclopediaTheme.GOLD_BRIGHT, false);
             curY += 80;
 
             int slotSize = 26;
@@ -328,7 +360,7 @@ public class DailyMissionScreen extends Screen {
         context.drawBorder(px, curY, pw, 18, EncyclopediaTheme.EMERALD_MAIN);
         EncyclopediaTheme.drawCenteredScaledText(context, this.textRenderer,
                 Text.translatable("gui.prueba_no1.daily_mission.revealed_banner").getString(),
-                px + pw / 2.0F, curY + 5.0F, 0.92F, EncyclopediaTheme.GOLD_BRIGHT, true);
+                px + pw / 2.0F, curY + 5.0F, 0.92F, EncyclopediaTheme.GOLD_BRIGHT, false);
         curY += 24;
 
         int listTop = curY;
@@ -366,7 +398,7 @@ public class DailyMissionScreen extends Screen {
             int textX = sx + slotSize + 6;
             int nameY = rowH == 30 ? ry + 5 : ry + 3;
             int qtyY = rowH == 30 ? ry + 17 : ry + 13;
-            Text itemName = stack.getName();
+            String itemName = stack.getName().getString();
             context.drawText(this.textRenderer, itemName, textX, nameY, EncyclopediaTheme.INK_TITLE, false);
             String qtyLabel = "Cantidad: x" + stack.getCount();
             context.drawText(this.textRenderer, qtyLabel, textX, qtyY, EncyclopediaTheme.INK_MUTED, false);
@@ -378,9 +410,9 @@ public class DailyMissionScreen extends Screen {
 
     private void renderBottomBar(DrawContext context) {
         int barY = winY + winH - bottomBarH + 1;
-        context.drawTextWithShadow(this.textRenderer,
+        context.drawText(this.textRenderer,
                 Text.literal("[H] / [ESC] Cerrar   ·   Reclama ambas misiones en la Torre ADN del Lobby"),
-                winX + 14, barY + 4, EncyclopediaTheme.CREAM_SECONDARY);
+                winX + 14, barY + 4, EncyclopediaTheme.CREAM_SECONDARY, false);
     }
 
     private int drawWrappedParchmentText(DrawContext context, Text text, int x, int y, int width, int color) {
@@ -395,6 +427,13 @@ public class DailyMissionScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            if (this.jokeBtnVisible && isOver(mouseX, mouseY, this.jokeBtnX, this.jokeBtnY, this.jokeBtnW, this.jokeBtnH)) {
+                if (this.client != null) {
+                    this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F));
+                }
+                ClientPlayNetworking.send(new DailyMissionJokeCompletePayload(this.viewingFiveDay));
+                return true;
+            }
             if (isOver(mouseX, mouseY, closeBtnX, closeBtnY, closeBtnW, closeBtnH)) {
                 if (this.client != null) {
                     this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ITEM_BOOK_PAGE_TURN, 1.0F));

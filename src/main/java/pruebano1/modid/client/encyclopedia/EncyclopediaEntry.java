@@ -205,8 +205,32 @@ public final class EncyclopediaEntry {
             float defaultYawDeg,
             float defaultPitchDeg,
             boolean supportsDevilMode,
-            @Nullable String phase2Label
+            @Nullable String phase2Label,
+            boolean shadowPreview
     ) {
+        public EntityPreviewConfig(
+                Supplier<? extends EntityType<? extends LivingEntity>> entityTypeSupplier,
+                float showcaseScale,
+                float gridScale,
+                float offsetY,
+                float defaultYawDeg,
+                float defaultPitchDeg,
+                boolean supportsDevilMode,
+                @Nullable String phase2Label
+        ) {
+            this(
+                    entityTypeSupplier,
+                    showcaseScale,
+                    gridScale,
+                    offsetY,
+                    defaultYawDeg,
+                    defaultPitchDeg,
+                    supportsDevilMode,
+                    phase2Label,
+                    false
+            );
+        }
+
         public EntityPreviewConfig(
                 Supplier<? extends EntityType<? extends LivingEntity>> entityTypeSupplier,
                 float showcaseScale,
@@ -224,7 +248,29 @@ public final class EncyclopediaEntry {
                     defaultYawDeg,
                     defaultPitchDeg,
                     supportsDevilMode,
-                    supportsDevilMode ? "Modo Diablo" : null
+                    supportsDevilMode ? "Modo Diablo" : null,
+                    false
+            );
+        }
+
+        public static EntityPreviewConfig shadow(
+                Supplier<? extends EntityType<? extends LivingEntity>> entityTypeSupplier,
+                float showcaseScale,
+                float gridScale,
+                float offsetY,
+                float defaultYawDeg,
+                float defaultPitchDeg
+        ) {
+            return new EntityPreviewConfig(
+                    entityTypeSupplier,
+                    showcaseScale,
+                    gridScale,
+                    offsetY,
+                    defaultYawDeg,
+                    defaultPitchDeg,
+                    false,
+                    null,
+                    true
             );
         }
     }

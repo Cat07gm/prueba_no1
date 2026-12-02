@@ -92,14 +92,20 @@ public class WhiteHouseMailboxBlock extends HorizontalFacingBlock {
                 return ActionResult.SUCCESS;
             }
 
+            pruebano1.modid.world.StoryProgressionState story = pruebano1.modid.world.StoryProgressionState.get(serverWorld.getServer());
+            pruebano1.modid.world.DungeonProgressionState prog = pruebano1.modid.world.DungeonProgressionState.get(serverWorld.getServer());
+            boolean retryUnlocked = story != null
+                    && story.isBossAltarUnlocked("charlie_kirk")
+                    && (prog == null || !prog.isDungeonCompleted(pruebano1.modid.world.DungeonProgressionState.DungeonStage.CASA_BLANCA));
+
             ItemStack held = player.getMainHandStack();
             boolean hasPermit = held.isOf(ModItem.GUN_PERMIT) || player.getOffHandStack().isOf(ModItem.GUN_PERMIT);
-            if (!hasPermit) {
+            if (!hasPermit && !retryUnlocked) {
                 world.playSound(null, pos, SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 0.9F, 0.85F);
                 player.sendMessage(
                         Text.literal("Buzón de la Casa Blanca: ")
                                 .formatted(Formatting.BLUE)
-                                .append(Text.literal("Necesitas depositar el 'Permiso para portar armas' para invocar a Charlie Kirk.")
+                                .append(Text.literal("Necesitas depositar el 'Permiso para portar armas' (botín de José Torres) para invocar a Charlie Kirk.")
                                         .formatted(Formatting.AQUA)),
                         true
                 );
@@ -119,12 +125,15 @@ public class WhiteHouseMailboxBlock extends HorizontalFacingBlock {
                 return ActionResult.SUCCESS;
             }
 
-            if (!player.isCreative()) {
+            if (hasPermit && !retryUnlocked && !player.isCreative()) {
                 if (held.isOf(ModItem.GUN_PERMIT)) {
                     held.decrement(1);
                 } else {
                     player.getOffHandStack().decrement(1);
                 }
+            }
+            if (story != null) {
+                story.markBossAltarUnlocked("charlie_kirk");
             }
 
             CharlieKirkEntity boss = ModEntities.CHARLIE_KIRK.create(serverWorld, SpawnReason.EVENT);

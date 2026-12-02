@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/button_pressed",
+  "textures": {
+    "texture": "prueba_no1:block/aguacate_planks"
+  }
+}

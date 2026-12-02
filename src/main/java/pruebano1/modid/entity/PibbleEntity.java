@@ -47,6 +47,7 @@ public class PibbleEntity extends PathAwareEntity implements GeoEntity {
     public static final int MODE_LOBBY_WAIT = 0;
     public static final int MODE_FOLLOW = 1;
     public static final int MODE_STAY = 2;
+    public static final int MODE_WANDER = 3;
 
     private static final TrackedData<Integer> MODE = DataTracker.registerData(
             PibbleEntity.class, TrackedDataHandlerRegistry.INTEGER
@@ -68,6 +69,10 @@ public class PibbleEntity extends PathAwareEntity implements GeoEntity {
     private float anchorYaw;
     private boolean uniqueWorldGuide = false;
     private final BeeFollowHelper.State beeFollowState = new BeeFollowHelper.State();
+    @Nullable
+    private Vec3d wanderTarget;
+    private int wanderWaitTicks = 0;
+    private int wanderFlightTicks = 0;
 
     public PibbleEntity(EntityType<? extends PathAwareEntity> entityType, World world) {
         super(entityType, world);
@@ -103,7 +108,7 @@ public class PibbleEntity extends PathAwareEntity implements GeoEntity {
     }
 
     public void setMode(int mode) {
-        int clamped = (mode < MODE_LOBBY_WAIT || mode > MODE_STAY) ? MODE_LOBBY_WAIT : mode;
+        int clamped = (mode < MODE_LOBBY_WAIT || mode > MODE_WANDER) ? MODE_LOBBY_WAIT : mode;
         this.dataTracker.set(MODE, clamped);
     }
 
@@ -132,6 +137,9 @@ public class PibbleEntity extends PathAwareEntity implements GeoEntity {
             this.dataTracker.set(FOLLOWED_UUID, Optional.empty());
             this.dataTracker.set(FOLLOWED_NAME, "");
         }
+        this.wanderTarget = null;
+        this.wanderWaitTicks = 0;
+        this.wanderFlightTicks = 0;
         this.beeFollowState.reset();
         this.setVelocity(Vec3d.ZERO);
         this.refreshPositionAndAngles(pos.x, pos.y, pos.z, yaw, 0.0F);
@@ -147,6 +155,7 @@ public class PibbleEntity extends PathAwareEntity implements GeoEntity {
         this.dataTracker.set(FOLLOWED_UUID, Optional.of(player.getUuid()));
         this.dataTracker.set(FOLLOWED_NAME, player.getName().getString());
         this.anchorPos = null;
+        this.wanderTarget = null;
         this.beeFollowState.reset();
         this.setPersistent();
     }
@@ -157,7 +166,21 @@ public class PibbleEntity extends PathAwareEntity implements GeoEntity {
         this.setMode(MODE_STAY);
         this.dataTracker.set(FOLLOWED_UUID, Optional.empty());
         this.dataTracker.set(FOLLOWED_NAME, "");
+        this.wanderTarget = null;
         this.setVelocity(Vec3d.ZERO);
+        this.beeFollowState.reset();
+        this.setPersistent();
+    }
+
+    public void startWandering() {
+        this.anchorPos = this.getPos();
+        this.anchorYaw = this.getYaw();
+        this.setMode(MODE_WANDER);
+        this.dataTracker.set(FOLLOWED_UUID, Optional.empty());
+        this.dataTracker.set(FOLLOWED_NAME, "");
+        this.wanderTarget = null;
+        this.wanderWaitTicks = 8;
+        this.wanderFlightTicks = 0;
         this.beeFollowState.reset();
         this.setPersistent();
     }
@@ -176,6 +199,8 @@ public class PibbleEntity extends PathAwareEntity implements GeoEntity {
         int mode = this.getMode();
         if (mode == MODE_FOLLOW) {
             tickFollowMode(world);
+        } else if (mode == MODE_WANDER) {
+            tickWanderMode(world);
         } else {
             tickHoverMode(world);
         }
@@ -183,6 +208,87 @@ public class PibbleEntity extends PathAwareEntity implements GeoEntity {
         if (this.uniqueWorldGuide) {
             PibbleManager.updateTrackedLocation(world, this);
         }
+    }
+
+    private void tickWanderMode(ServerWorld world) {
+        if (this.anchorPos == null) {
+            this.anchorPos = this.getPos();
+            this.anchorYaw = this.getYaw();
+        }
+        if (this.squaredDistanceTo(this.anchorPos) > 28.0D * 28.0D) {
+            this.setVelocity(Vec3d.ZERO);
+            this.refreshPositionAfterTeleport(this.anchorPos.x, this.anchorPos.y, this.anchorPos.z);
+            this.wanderTarget = null;
+            this.wanderWaitTicks = 20;
+            this.wanderFlightTicks = 0;
+            return;
+        }
+        if (this.wanderWaitTicks > 0) {
+            this.wanderWaitTicks--;
+            double phase = (this.age + (this.getId() * 17)) * 0.11D;
+            Vec3d curVel = this.getVelocity();
+            this.setVelocity(curVel.x * 0.78D, Math.sin(phase) * 0.010D, curVel.z * 0.78D);
+            PlayerEntity nearest = findNearestVisiblePlayer(world, 12.0D);
+            if (nearest != null) {
+                faceTargetSmoothly(nearest, 14.0F);
+            }
+            if (this.wanderWaitTicks == 0) {
+                this.wanderTarget = pickWanderPoint(world, this.anchorPos);
+                this.wanderFlightTicks = 0;
+            }
+            return;
+        }
+        if (this.wanderTarget == null) {
+            this.wanderTarget = pickWanderPoint(world, this.anchorPos);
+            this.wanderFlightTicks = 0;
+        }
+        this.wanderFlightTicks++;
+        Vec3d delta = this.wanderTarget.subtract(this.getPos());
+        double dist = delta.length();
+        if (dist <= 0.55D || this.wanderFlightTicks > 90 || (this.horizontalCollision && this.wanderFlightTicks > 18)) {
+            this.wanderTarget = null;
+            this.wanderWaitTicks = 28 + this.random.nextInt(48);
+            return;
+        }
+        double speed = MathHelper.clamp(dist * 0.14D, 0.08D, 0.30D);
+        Vec3d desiredVel = delta.normalize().multiply(speed);
+        if (this.horizontalCollision) {
+            desiredVel = new Vec3d(desiredVel.x, Math.max(desiredVel.y, 0.12D), desiredVel.z);
+        }
+        this.setVelocity(this.getVelocity().lerp(desiredVel, 0.18D));
+        Vec3d vel = this.getVelocity();
+        if (vel.horizontalLengthSquared() > 0.0016D) {
+            float travelYaw = (float) (MathHelper.atan2(vel.z, vel.x) * (180.0D / Math.PI)) - 90.0F;
+            applyLookRotation(stepYaw(this.getYaw(), travelYaw, 14.0F), 0.0F);
+        }
+    }
+
+    private Vec3d pickWanderPoint(ServerWorld world, Vec3d anchor) {
+        int startY = MathHelper.floor(anchor.y + 2.0D);
+        for (int attempt = 0; attempt < 10; attempt++) {
+            double angle = this.random.nextDouble() * MathHelper.TAU;
+            double radius = 1.8D + this.random.nextDouble() * 4.2D;
+            double wx = anchor.x + Math.cos(angle) * radius;
+            double wz = anchor.z + Math.sin(angle) * radius;
+            int bx = MathHelper.floor(wx);
+            int bz = MathHelper.floor(wz);
+            Integer groundY = null;
+            for (int y = startY; y >= startY - 5; y--) {
+                BlockPos check = new BlockPos(bx, y, bz);
+                if (!world.getBlockState(check).getCollisionShape(world, check).isEmpty()) {
+                    groundY = y + 1;
+                    break;
+                }
+            }
+            double wy = (groundY != null)
+                    ? groundY + 0.9D + this.random.nextDouble() * 1.1D
+                    : anchor.y + (-0.6D + this.random.nextDouble() * 1.8D);
+            BlockPos airPos = BlockPos.ofFloored(wx, wy, wz);
+            if (BeeFollowHelper.isFreeAirSpot(world, wx, wy, wz) && world.getFluidState(airPos).isEmpty()) {
+                return new Vec3d(wx, wy, wz);
+            }
+        }
+        return anchor.add(0.0D, 0.25D, 0.0D);
     }
 
     private void tickFollowMode(ServerWorld world) {

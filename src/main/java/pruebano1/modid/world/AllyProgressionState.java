@@ -34,6 +34,7 @@ public class AllyProgressionState extends PersistentState {
         public final List<ItemStack> lootStacks = new ArrayList<>();
         public int phase = 0;
         public int timerTicks = 0;
+        public boolean pendingGroundScan = false;
 
         public RescueMissionRecord(UUID playerUuid, String allyKey, String deathDimId,
                                    double deathX, double deathY, double deathZ,
@@ -63,6 +64,7 @@ public class AllyProgressionState extends PersistentState {
             tag.putDouble("DeathZ", this.deathZ);
             tag.putInt("Phase", this.phase);
             tag.putInt("TimerTicks", this.timerTicks);
+            tag.putBoolean("PendingGroundScan", this.pendingGroundScan);
             NbtList list = new NbtList();
             for (ItemStack s : this.lootStacks) {
                 if (s != null && !s.isEmpty()) {
@@ -97,6 +99,7 @@ public class AllyProgressionState extends PersistentState {
             RescueMissionRecord rec = new RescueMissionRecord(playerUuid, allyKey, dim, dx, dy, dz, items);
             rec.phase = tag.getInt("Phase");
             rec.timerTicks = tag.getInt("TimerTicks");
+            rec.pendingGroundScan = tag.getBoolean("PendingGroundScan");
             return rec;
         }
     }
@@ -112,6 +115,8 @@ public class AllyProgressionState extends PersistentState {
     private final Map<String, Integer> allyXp = new HashMap<>();
     private long pibbleRescueCooldownUntilTick = 0L;
     private long valiiRescueCooldownUntilTick = 0L;
+    private final Map<UUID, Long> playerPibbleCooldownUntil = new HashMap<>();
+    private final Map<UUID, Long> playerValiiCooldownUntil = new HashMap<>();
     private final List<RescueMissionRecord> rescueMissions = new ArrayList<>();
 
     public AllyProgressionState() {
@@ -142,11 +147,29 @@ public class AllyProgressionState extends PersistentState {
         }
         state.pibbleRescueCooldownUntilTick = Math.max(0L, nbt.getLong("PibbleRescueCooldownUntil"));
         state.valiiRescueCooldownUntilTick = Math.max(0L, nbt.getLong("ValiiRescueCooldownUntil"));
+        if (nbt.contains("PlayerPibbleCooldowns", NbtElement.COMPOUND_TYPE)) {
+            NbtCompound pc = nbt.getCompound("PlayerPibbleCooldowns");
+            for (String key : pc.getKeys()) {
+                try {
+                    state.playerPibbleCooldownUntil.put(UUID.fromString(key), Math.max(0L, pc.getLong(key)));
+                } catch (IllegalArgumentException ignored) {
+                }
+            }
+        }
+        if (nbt.contains("PlayerValiiCooldowns", NbtElement.COMPOUND_TYPE)) {
+            NbtCompound vc = nbt.getCompound("PlayerValiiCooldowns");
+            for (String key : vc.getKeys()) {
+                try {
+                    state.playerValiiCooldownUntil.put(UUID.fromString(key), Math.max(0L, vc.getLong(key)));
+                } catch (IllegalArgumentException ignored) {
+                }
+            }
+        }
         if (nbt.contains("RescueMissions", NbtElement.LIST_TYPE)) {
             NbtList list = nbt.getList("RescueMissions", NbtElement.COMPOUND_TYPE);
             for (int i = 0; i < list.size(); i++) {
                 RescueMissionRecord rec = RescueMissionRecord.fromNbt(list.getCompound(i), registries);
-                if (rec != null && !rec.lootStacks.isEmpty()) {
+                if (rec != null && (!rec.lootStacks.isEmpty() || rec.pendingGroundScan)) {
                     state.rescueMissions.add(rec);
                 }
             }
@@ -176,6 +199,18 @@ public class AllyProgressionState extends PersistentState {
 
         nbt.putLong("PibbleRescueCooldownUntil", this.pibbleRescueCooldownUntilTick);
         nbt.putLong("ValiiRescueCooldownUntil", this.valiiRescueCooldownUntilTick);
+
+        NbtCompound ppc = new NbtCompound();
+        for (Map.Entry<UUID, Long> e : this.playerPibbleCooldownUntil.entrySet()) {
+            ppc.putLong(e.getKey().toString(), e.getValue());
+        }
+        nbt.put("PlayerPibbleCooldowns", ppc);
+
+        NbtCompound pvc = new NbtCompound();
+        for (Map.Entry<UUID, Long> e : this.playerValiiCooldownUntil.entrySet()) {
+            pvc.putLong(e.getKey().toString(), e.getValue());
+        }
+        nbt.put("PlayerValiiCooldowns", pvc);
 
         NbtList list = new NbtList();
         for (RescueMissionRecord rec : this.rescueMissions) {
@@ -245,6 +280,21 @@ public class AllyProgressionState extends PersistentState {
 
     public synchronized void setValiiRescueCooldownUntilTick(long tick) {
         this.valiiRescueCooldownUntilTick = Math.max(0L, tick);
+        this.markDirty();
+    }
+
+    public synchronized long getPlayerRescueCooldownUntil(UUID playerUuid, boolean pibble) {
+        if (playerUuid == null) {
+            return pibble ? this.pibbleRescueCooldownUntilTick : this.valiiRescueCooldownUntilTick;
+        }
+        return (pibble ? this.playerPibbleCooldownUntil : this.playerValiiCooldownUntil).getOrDefault(playerUuid, 0L);
+    }
+
+    public synchronized void setPlayerRescueCooldownUntil(UUID playerUuid, boolean pibble, long tick) {
+        if (playerUuid == null) {
+            return;
+        }
+        (pibble ? this.playerPibbleCooldownUntil : this.playerValiiCooldownUntil).put(playerUuid, Math.max(0L, tick));
         this.markDirty();
     }
 

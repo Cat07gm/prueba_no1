@@ -1,5 +1,8 @@
 package pruebano1.modid.world;
 
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -16,7 +19,9 @@ import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.noise.NoiseConfig;
 import org.jetbrains.annotations.Nullable;
+import pruebano1.modid.ModBlocks;
 import pruebano1.modid.Prueba_no1;
+import pruebano1.modid.block.MesaDrafteaDiazBlock;
 import pruebano1.modid.entity.ModEntities;
 import pruebano1.modid.entity.TonyCasinoNpcEntity;
 import pruebano1.modid.entity.TonyFase1Entity;
@@ -25,6 +30,7 @@ import pruebano1.modid.entity.TonyFase3Entity;
 import pruebano1.modid.network.CasinoBoundsPayload;
 
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -135,8 +141,8 @@ public final class DrafteaCasinoManager {
             SERVER_ANCHORS.put(server, anchor);
         }
 
-        if (!state.isPlaced()) {
-            Set<Long> alreadyBuilt = GENERATED_CHUNKS_IN_SESSION.get(server);
+        boolean wasAlreadyPlaced = state.isPlaced();
+        if (!wasAlreadyPlaced) {
             int placedMissing = 0;
 
             for (int dxChunk = -CHUNK_RADIUS; dxChunk <= CHUNK_RADIUS; dxChunk++) {
@@ -145,12 +151,16 @@ public final class DrafteaCasinoManager {
                     int cz = anchor.startChunkZ() + dzChunk;
                     long chunkKey = ChunkPos.toLong(cx, cz);
 
-                    if (alreadyBuilt != null && alreadyBuilt.contains(chunkKey)) {
+                    if (isChunkGeneratedInSession(server, chunkKey)) {
                         continue;
                     }
 
                     // Mantenimiento periódico de chunks
                     overworld.getChunk(cx, cz);
+                    if (isChunkGeneratedInSession(server, chunkKey)) {
+                        continue;
+                    }
+
                     int minX = cx << 4;
                     int minZ = cz << 4;
                     BlockBox chunkBox = new BlockBox(
@@ -195,6 +205,19 @@ public final class DrafteaCasinoManager {
             ensureRouletteTablesPlaced(overworld, anchor);
             state.markRoulettePlaced();
         }
+
+        if (!wasAlreadyPlaced || state.getStructureRepairVersion() < DrafteaCasinoWorldState.CURRENT_STRUCTURE_REPAIR_VERSION) {
+            repairCasinoTablesAndCleanDrops(overworld, anchor, true);
+            state.markStructureRepaired(DrafteaCasinoWorldState.CURRENT_STRUCTURE_REPAIR_VERSION);
+        }
+    }
+
+    private static boolean isChunkGeneratedInSession(@Nullable MinecraftServer server, long chunkKey) {
+        if (server == null) {
+            return false;
+        }
+        Set<Long> generated = GENERATED_CHUNKS_IN_SESSION.get(server);
+        return generated != null && generated.contains(chunkKey);
     }
 
     private static void ensureRouletteTablesPlaced(ServerWorld overworld, CasinoAnchor anchor) {
@@ -202,16 +225,111 @@ public final class DrafteaCasinoManager {
         BlockPos wingRoulette = new BlockPos(anchor.centerX() + 29, anchor.baseY() + 1, anchor.centerZ() + 1);
         overworld.getChunk(centerRoulette.getX() >> 4, centerRoulette.getZ() >> 4);
         overworld.getChunk(wingRoulette.getX() >> 4, wingRoulette.getZ() >> 4);
+        int flags = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS;
         overworld.setBlockState(
                 centerRoulette,
-                pruebano1.modid.ModBlocks.RULETA_TODO_O_NADA.getDefaultState()
-                        .with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, Direction.SOUTH)
+                ModBlocks.RULETA_TODO_O_NADA.getDefaultState()
+                        .with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, Direction.SOUTH),
+                flags
         );
         overworld.setBlockState(
                 wingRoulette,
-                pruebano1.modid.ModBlocks.RULETA_TODO_O_NADA.getDefaultState()
-                        .with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, Direction.WEST)
+                ModBlocks.RULETA_TODO_O_NADA.getDefaultState()
+                        .with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, Direction.WEST),
+                flags
         );
+    }
+
+    /** Verifica mesas partidas entre chunks y limpia drops sueltos heredados al llegar al casino. */
+    public static void onPlayerArriveAtCasino(ServerWorld overworld) {
+        if (overworld == null || overworld.getRegistryKey() != World.OVERWORLD) {
+            return;
+        }
+        CasinoAnchor anchor = getAnchor(overworld.getServer());
+        if (anchor == null) {
+            return;
+        }
+        DrafteaCasinoWorldState state = DrafteaCasinoWorldState.get(overworld);
+        if (state.getArrivalCleanupVersion() < DrafteaCasinoWorldState.CURRENT_STRUCTURE_REPAIR_VERSION) {
+            repairCasinoTablesAndCleanDrops(overworld, anchor, true);
+            state.markArrivalCleaned(DrafteaCasinoWorldState.CURRENT_STRUCTURE_REPAIR_VERSION);
+            return;
+        }
+        int borderX = anchor.centerX() + 23;
+        int cy = anchor.baseY() + 1;
+        for (int dz : new int[]{-4, 5}) {
+            int centerX = anchor.centerX() + 24;
+            int centerZ = anchor.centerZ() + dz;
+            if (!overworld.isChunkLoaded(borderX >> 4, centerZ >> 4)
+                    || !overworld.isChunkLoaded(centerX >> 4, centerZ >> 4)) {
+                continue;
+            }
+            BlockPos borderPos = new BlockPos(borderX, cy, centerZ);
+            BlockPos centerPos = new BlockPos(centerX, cy, centerZ);
+            BlockState centerState = overworld.getBlockState(centerPos);
+            BlockState borderState = overworld.getBlockState(borderPos);
+            if ((centerState.isOf(ModBlocks.MESA_DRAFTEA_DIAZ) && !borderState.isOf(ModBlocks.MESA_DRAFTEA_DIAZ))
+                    || (borderState.isOf(ModBlocks.MESA_DRAFTEA_DIAZ) && !centerState.isOf(ModBlocks.MESA_DRAFTEA_DIAZ))) {
+                repairCasinoTablesAndCleanDrops(overworld, anchor, false);
+                return;
+            }
+        }
+    }
+
+    /** Reconstruye las mesas completas del casino y limpia entidades de ítems huérfanos si se solicita. */
+    public static int repairCasinoTablesAndCleanDrops(ServerWorld overworld, CasinoAnchor anchor, boolean purgeUnownedDrops) {
+        if (overworld == null || anchor == null) {
+            return 0;
+        }
+        int minChunk = purgeUnownedDrops ? -CHUNK_RADIUS : -2;
+        int maxChunkX = purgeUnownedDrops ? CHUNK_RADIUS : 3;
+        int minChunkZ = purgeUnownedDrops ? -CHUNK_RADIUS : -2;
+        int maxChunkZ = purgeUnownedDrops ? CHUNK_RADIUS : 2;
+        for (int dxChunk = minChunk; dxChunk <= maxChunkX; dxChunk++) {
+            for (int dzChunk = minChunkZ; dzChunk <= maxChunkZ; dzChunk++) {
+                overworld.getChunk(anchor.startChunkX() + dxChunk, anchor.startChunkZ() + dzChunk);
+            }
+        }
+
+        int savedTables = DrafteaCasinoCustomEdits.restoreSavedMultiBlockTables(overworld, anchor);
+        Set<BlockPos> repairedCenters = new HashSet<>();
+        BlockPos.Mutable pos = new BlockPos.Mutable();
+        for (int relY : new int[]{1, 10}) {
+            int wy = anchor.baseY() + relY;
+            for (int dx = -35; dx <= 35; dx++) {
+                int wx = anchor.centerX() + dx;
+                for (int dz = -30; dz <= 22; dz++) {
+                    int wz = anchor.centerZ() + dz;
+                    pos.set(wx, wy, wz);
+                    BlockState st = overworld.getBlockState(pos);
+                    if (!st.isOf(ModBlocks.MESA_DRAFTEA_DIAZ)) {
+                        continue;
+                    }
+                    BlockPos center = MesaDrafteaDiazBlock.getTableCenter(pos, st).toImmutable();
+                    if (repairedCenters.add(center)) {
+                        MesaDrafteaDiazBlock.placeCompleteTable(
+                                overworld,
+                                center,
+                                st.get(MesaDrafteaDiazBlock.FACING)
+                        );
+                    }
+                }
+            }
+        }
+
+        if (purgeUnownedDrops) {
+            Box searchBox = Box.from(anchor.protectedBox()).expand(2.0D);
+            List<ItemEntity> strayDrops = overworld.getEntitiesByClass(
+                    ItemEntity.class,
+                    searchBox,
+                    item -> item.isAlive() && item.getOwner() == null
+            );
+            for (ItemEntity drop : strayDrops) {
+                drop.discard();
+            }
+        }
+
+        return Math.max(savedTables, repairedCenters.size());
     }
 
     public static void clearServerCaches(MinecraftServer server) {

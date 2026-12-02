@@ -16,10 +16,14 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.entity.ChapitoEntity;
 import pruebano1.modid.entity.MaduroEntity;
 import pruebano1.modid.entity.ModEntities;
 import pruebano1.modid.entity.WhiteHousePrisonerEntity;
+
+import java.util.List;
+import java.util.UUID;
 
 /** Gestión de estado y lógica del sistema. */
 public final class WhiteHousePrisonManager {
@@ -45,6 +49,7 @@ public final class WhiteHousePrisonManager {
         }
 
         CasaBlancaWorldState state = CasaBlancaWorldState.get(overworld);
+        StoryProgressionState story = StoryProgressionState.get(overworld.getServer());
         boolean firstUnlock = !state.arePrisonsSpawned();
 
         int floorY = anchor.baseY();
@@ -56,13 +61,20 @@ public final class WhiteHousePrisonManager {
         buildPrisonCell(overworld, eastCenterX, floorY, cellCenterZ);
 
         Box westBox = createCellBox(westCenterX, floorY, cellCenterZ);
-        if (overworld.getEntitiesByClass(ChapitoEntity.class, westBox, Entity::isAlive).isEmpty()) {
+        ChapitoEntity loadedChapito = findLoadedChapito(overworld, westBox, story != null ? story.getChapitoUuid() : null);
+        if (loadedChapito != null) {
+            if (story != null && (!story.isChapitoSpawned() || story.getChapitoUuid() == null || story.isChapitoPendingRespawn())) {
+                story.setChapitoUuid(loadedChapito.getUuid());
+            }
+        } else if (story == null || !story.isChapitoSpawned() || story.getChapitoUuid() == null || story.isChapitoPendingRespawn()) {
             ChapitoEntity chapito = ModEntities.CHAPITO.create(overworld, SpawnReason.EVENT);
             if (chapito != null) {
                 chapito.refreshPositionAndAngles(westCenterX + 0.5D, floorY + 1.0D, cellCenterZ + 0.5D, 0.0F, 0.0F);
                 chapito.setHeadYaw(0.0F);
                 chapito.setBodyYaw(0.0F);
-                overworld.spawnEntity(chapito);
+                if (overworld.spawnEntity(chapito) && story != null) {
+                    story.setChapitoUuid(chapito.getUuid());
+                }
             }
         }
 
@@ -77,17 +89,20 @@ public final class WhiteHousePrisonManager {
             }
         }
 
-        if (overworld.getEntitiesByClass(
-                WhiteHousePrisonerEntity.class,
-                eastBox,
-                e -> e.isAlive() && e.getKind() == WhiteHousePrisonerEntity.Kind.PI_DIDI
-        ).isEmpty()) {
+        WhiteHousePrisonerEntity loadedPiDidi = findLoadedPiDidi(overworld, eastBox, story != null ? story.getPiDidiUuid() : null);
+        if (loadedPiDidi != null) {
+            if (story != null && (!story.isPiDidiSpawned() || story.getPiDidiUuid() == null || story.isPiDidiPendingRespawn())) {
+                story.setPiDidiUuid(loadedPiDidi.getUuid());
+            }
+        } else if (story == null || !story.isPiDidiSpawned() || story.getPiDidiUuid() == null || story.isPiDidiPendingRespawn()) {
             WhiteHousePrisonerEntity piDidi = ModEntities.PI_DIDI_PRISIONERO.create(overworld, SpawnReason.EVENT);
             if (piDidi != null) {
                 piDidi.refreshPositionAndAngles(eastCenterX + 1.2D, floorY + 1.0D, cellCenterZ - 0.3D, 0.0F, 0.0F);
                 piDidi.setHeadYaw(0.0F);
                 piDidi.setBodyYaw(0.0F);
-                overworld.spawnEntity(piDidi);
+                if (overworld.spawnEntity(piDidi) && story != null) {
+                    story.setPiDidiUuid(piDidi.getUuid());
+                }
             }
         }
 
@@ -138,6 +153,64 @@ public final class WhiteHousePrisonManager {
         int eastCenterX = anchor.centerX() + CELL_OFFSET_X;
         return Math.abs(pos.getX() - westCenterX) <= HALF_SPAN
                 || Math.abs(pos.getX() - eastCenterX) <= HALF_SPAN;
+    }
+
+    @Nullable
+    private static ChapitoEntity findLoadedChapito(ServerWorld overworld, Box fallbackBox, @Nullable UUID canonicalUuid) {
+        if (canonicalUuid != null) {
+            for (ServerWorld sw : overworld.getServer().getWorlds()) {
+                Entity byUuid = sw.getEntity(canonicalUuid);
+                if (byUuid instanceof ChapitoEntity c && c.isAlive()) {
+                    return c;
+                }
+            }
+        }
+        List<ChapitoEntity> local = overworld.getEntitiesByClass(ChapitoEntity.class, fallbackBox, Entity::isAlive);
+        if (!local.isEmpty()) {
+            return local.get(0);
+        }
+        Box worldBox = new Box(-30_000_000.0D, -2048.0D, -30_000_000.0D, 30_000_000.0D, 2048.0D, 30_000_000.0D);
+        for (ServerWorld sw : overworld.getServer().getWorlds()) {
+            List<ChapitoEntity> found = sw.getEntitiesByClass(ChapitoEntity.class, worldBox, Entity::isAlive);
+            if (!found.isEmpty()) {
+                return found.get(0);
+            }
+        }
+        return null;
+    }
+
+    @Nullable
+    private static WhiteHousePrisonerEntity findLoadedPiDidi(ServerWorld overworld, Box fallbackBox, @Nullable UUID canonicalUuid) {
+        if (canonicalUuid != null) {
+            for (ServerWorld sw : overworld.getServer().getWorlds()) {
+                Entity byUuid = sw.getEntity(canonicalUuid);
+                if (byUuid instanceof WhiteHousePrisonerEntity p
+                        && p.isAlive()
+                        && p.getKind() == WhiteHousePrisonerEntity.Kind.PI_DIDI) {
+                    return p;
+                }
+            }
+        }
+        List<WhiteHousePrisonerEntity> local = overworld.getEntitiesByClass(
+                WhiteHousePrisonerEntity.class,
+                fallbackBox,
+                e -> e.isAlive() && e.getKind() == WhiteHousePrisonerEntity.Kind.PI_DIDI
+        );
+        if (!local.isEmpty()) {
+            return local.get(0);
+        }
+        Box worldBox = new Box(-30_000_000.0D, -2048.0D, -30_000_000.0D, 30_000_000.0D, 2048.0D, 30_000_000.0D);
+        for (ServerWorld sw : overworld.getServer().getWorlds()) {
+            List<WhiteHousePrisonerEntity> found = sw.getEntitiesByClass(
+                    WhiteHousePrisonerEntity.class,
+                    worldBox,
+                    e -> e.isAlive() && e.getKind() == WhiteHousePrisonerEntity.Kind.PI_DIDI
+            );
+            if (!found.isEmpty()) {
+                return found.get(0);
+            }
+        }
+        return null;
     }
 
     private static Box createCellBox(int centerX, int floorY, int centerZ) {

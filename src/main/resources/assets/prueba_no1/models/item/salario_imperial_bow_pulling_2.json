@@ -1,0 +1,7 @@
+{
+  "parent": "prueba_no1:item/salario_imperial_bow",
+  "textures": {
+    "layer0": "prueba_no1:item/salario_imperial_bow_pulling_2",
+    "layer1": "prueba_no1:item/salario_imperial_bow_pulling_2_glow"
+  }
+}

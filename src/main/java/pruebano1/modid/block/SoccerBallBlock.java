@@ -88,14 +88,21 @@ public class SoccerBallBlock extends Block {
         }
 
         CisternaWorldState cState = CisternaWorldState.get(serverWorld);
-        if (cState.isHatchRevealed()) {
+        DungeonProgressionState prog = DungeonProgressionState.get(serverWorld.getServer());
+        pruebano1.modid.world.StoryProgressionState story = pruebano1.modid.world.StoryProgressionState.get(serverWorld.getServer());
+        boolean cisternaDone = prog != null && prog.isDungeonCompleted(DungeonProgressionState.DungeonStage.CISTERNA);
+        boolean debaniReady = story != null && story.isBossAltarUnlocked("debani");
+        boolean anyPlayerHasScroll = serverWorld.getServer().getPlayerManager().getPlayerList().stream()
+                .anyMatch(sp -> sp.getInventory().contains(new ItemStack(pruebano1.modid.ModItem.ABYSS_SCROLL)));
+        boolean needsReplacementScroll = !cisternaDone && !debaniReady && !anyPlayerHasScroll;
+
+        if (cState.isHatchRevealed() && !needsReplacementScroll) {
             return;
         }
-        DungeonProgressionState prog = DungeonProgressionState.get(serverWorld.getServer());
         boolean ninaDefeated = prog != null && prog.isMiniBossDefeated("entity_nina_fubolita");
         boolean bossAlive = ActiveBossTracker.hasServerBoss(
                 serverWorld, NinaFubolitaEntity.class, anchor.fieldCenterPos(), 150.0D, NinaFubolitaEntity::isAlive);
-        if (ninaDefeated || bossAlive) {
+        if (bossAlive || (ninaDefeated && !needsReplacementScroll)) {
             if (!cState.isNinaSummoned()) {
                 cState.setNinaSummoned(true);
             }

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "prueba_no1:item/astralita_anti_bow",
+    "layer1": "prueba_no1:item/astralita_anti_bow_glow"
+  }
+}

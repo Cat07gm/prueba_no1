@@ -249,6 +249,7 @@ public final class LupaAnalysisHelper {
         register(map, ModItem.SALARIO_IMPERIAL_CHESTPLATE, "salario_imperial_chestplate", "Pechera de Salario Imperial");
         register(map, ModItem.SALARIO_IMPERIAL_LEGGINGS, "salario_imperial_leggings", "Grebas de Salario Imperial");
         register(map, ModItem.SALARIO_IMPERIAL_BOOTS, "salario_imperial_boots", "Botas de Salario Imperial");
+        register(map, ModItem.SALARIO_IMPERIAL_BRACELET, "salario_imperial_bracelet", "Brazalete de Salario Imperial");
 
         register(map, ModBlocks.ANORITA_ORE.asItem(), "anorita_ore", "Mena de Anorita");
         register(map, ModItem.RAW_ANORITA, "raw_anorita", "Anorita en Bruto");
@@ -265,6 +266,7 @@ public final class LupaAnalysisHelper {
         register(map, ModItem.ANORITA_CHESTPLATE, "anorita_chestplate", "Pechera de Anorita");
         register(map, ModItem.ANORITA_LEGGINGS, "anorita_leggings", "Grebas de Anorita");
         register(map, ModItem.ANORITA_BOOTS, "anorita_boots", "Botas de Anorita");
+        register(map, ModItem.ANORITA_BRACELET, "anorita_bracelet", "Brazalete Sónico de Anorita");
 
         register(map, ModItem.RESIDUO_BETITO, "residuo_betito", "Residuo de Betito");
         register(map, ModItem.ESENCIA_BUSCADORA, "esencia_buscadora", "Esencia Buscadora");
@@ -288,6 +290,7 @@ public final class LupaAnalysisHelper {
         register(map, ModItem.ASTRALITA_CROMICA_CHESTPLATE, "astralita_cromica_chestplate", "Pechera de Astralita Crómica");
         register(map, ModItem.ASTRALITA_CROMICA_LEGGINGS, "astralita_cromica_leggings", "Grebas de Astralita Crómica");
         register(map, ModItem.ASTRALITA_CROMICA_BOOTS, "astralita_cromica_boots", "Botas de Astralita Crómica");
+        register(map, ModItem.ASTRALITA_CROMICA_BRACELET, "astralita_cromica_bracelet", "Brazalete Crómico Astral");
 
         register(map, ModItem.BANANA_JADE_VOLCANICA, "banana_jade_volcanica", "Banana de Jade Volcánica");
         register(map, ModItem.PIZZA_CROMICA, "pizza_cromica", "Pizza Crómica");
@@ -312,6 +315,7 @@ public final class LupaAnalysisHelper {
         register(map, ModItem.AMLO_ALLY_SPAWN_EGG, "entity_amlo_ally", "AMLO (Aliado)");
         register(map, ModItem.LON_TERRY_MASK, "lon_terry_mask", "Máscara de Lon Terry");
         register(map, ModItem.ANTI_LON_TERRY_SPAWN_EGG, "entity_anti_lon_terry", "Anti Lon Terry");
+        register(map, ModItem.END_WHALE_SPAWN_EGG, "entity_end_whale", "Ballena del End");
 
         register(map, ModItem.MILOFANS, "milofans", "Milofans");
         register(map, ModItem.GTA6_FISICO, "gta6_fisico", "GTA6 en físico");
@@ -332,15 +336,36 @@ public final class LupaAnalysisHelper {
         register(map, ModBlocks.ALTAR_ECOS_ANTI.asItem(), "altar_ecos_anti", "Altar de Ecos Anti");
         register(map, ModItem.CAJERO_OXXO_SPAWN_EGG, "entity_cajero_oxxo", "Cajero del OXXO");
 
-        register(map, ModBlocks.PALM_LOG.asItem(), "palm_log", "Tronco de Palmera");
-        register(map, ModBlocks.PALM_PLANKS.asItem(), "palm_planks", "Tablones de Palmera");
+        registerWoodFamilyTargets(map, "palm_log", "Tronco de Palmera", "palm_planks", "Tablones de Palmera",
+                new Block[]{ModBlocks.PALM_LOG, ModBlocks.STRIPPED_PALM_LOG, ModBlocks.PALM_WOOD, ModBlocks.STRIPPED_PALM_WOOD},
+                new Block[]{ModBlocks.PALM_PLANKS, ModBlocks.PALM_STAIRS, ModBlocks.PALM_SLAB, ModBlocks.PALM_FENCE,
+                        ModBlocks.PALM_FENCE_GATE, ModBlocks.PALM_DOOR, ModBlocks.PALM_TRAPDOOR,
+                        ModBlocks.PALM_PRESSURE_PLATE, ModBlocks.PALM_BUTTON});
         register(map, ModBlocks.PALM_LEAVES.asItem(), "palm_leaves", "Hojas de Palmera");
         register(map, ModBlocks.PALM_SAPLING.asItem(), "palm_sapling", "Brote de Palmera");
         register(map, ModBlocks.COCONUT_BLOCK.asItem(), "coconut_block", "Coco Colgante");
+
+        registerWoodFamilyTargets(map, "mango_log", "Tronco de Mango", "mango_planks", "Tablones de Mango",
+                new Block[]{ModBlocks.MANGO_LOG, ModBlocks.STRIPPED_MANGO_LOG, ModBlocks.MANGO_WOOD, ModBlocks.STRIPPED_MANGO_WOOD},
+                new Block[]{ModBlocks.MANGO_PLANKS, ModBlocks.MANGO_STAIRS, ModBlocks.MANGO_SLAB, ModBlocks.MANGO_FENCE,
+                        ModBlocks.MANGO_FENCE_GATE, ModBlocks.MANGO_DOOR, ModBlocks.MANGO_TRAPDOOR,
+                        ModBlocks.MANGO_PRESSURE_PLATE, ModBlocks.MANGO_BUTTON});
         register(map, ModBlocks.MANGO_LEAVES.asItem(), "mango_leaves", "Hojas de Árbol de Mango");
         register(map, ModBlocks.MANGO_SAPLING.asItem(), "mango_sapling", "Brote de Mango");
+
+        registerWoodFamilyTargets(map, "banana_log", "Tronco de Platanero", "banana_planks", "Tablones de Platanero",
+                new Block[]{ModBlocks.BANANA_LOG, ModBlocks.STRIPPED_BANANA_LOG, ModBlocks.BANANA_WOOD, ModBlocks.STRIPPED_BANANA_WOOD},
+                new Block[]{ModBlocks.BANANA_PLANKS, ModBlocks.BANANA_STAIRS, ModBlocks.BANANA_SLAB, ModBlocks.BANANA_FENCE,
+                        ModBlocks.BANANA_FENCE_GATE, ModBlocks.BANANA_DOOR, ModBlocks.BANANA_TRAPDOOR,
+                        ModBlocks.BANANA_PRESSURE_PLATE, ModBlocks.BANANA_BUTTON});
         register(map, ModBlocks.BANANA_LEAVES.asItem(), "banana_leaves", "Hojas de Platanero");
         register(map, ModBlocks.BANANA_SAPLING.asItem(), "banana_sapling", "Brote de Platanero");
+
+        registerWoodFamilyTargets(map, "aguacate_log", "Tronco de Aguacate", "aguacate_planks", "Tablones de Aguacate",
+                new Block[]{ModBlocks.AGUACATE_LOG, ModBlocks.STRIPPED_AGUACATE_LOG, ModBlocks.AGUACATE_WOOD, ModBlocks.STRIPPED_AGUACATE_WOOD},
+                new Block[]{ModBlocks.AGUACATE_PLANKS, ModBlocks.AGUACATE_STAIRS, ModBlocks.AGUACATE_SLAB, ModBlocks.AGUACATE_FENCE,
+                        ModBlocks.AGUACATE_FENCE_GATE, ModBlocks.AGUACATE_DOOR, ModBlocks.AGUACATE_TRAPDOOR,
+                        ModBlocks.AGUACATE_PRESSURE_PLATE, ModBlocks.AGUACATE_BUTTON});
         register(map, ModBlocks.AGUACATE_LEAVES.asItem(), "aguacate_leaves", "Hojas de Aguacate y Limón");
         register(map, ModBlocks.AGUACATE_SAPLING.asItem(), "aguacate_sapling", "Brote de Aguacate");
 
@@ -359,11 +384,19 @@ public final class LupaAnalysisHelper {
         register(map, ModItem.TACO_CARNE_ASADA, "taco_carne_asada", "Taco de Carne Asada");
         register(map, ModItem.MANZANA_ESMERALDA, "manzana_esmeralda", "Manzana Esmeralda");
 
-        register(map, ModItem.BOTIQUIN_TACTICO, "botiquin_tactico", "Botiquín Táctico");
+        register(map, ModItem.BOTIQUIN_TACTICO, "botiquin_tactico", "Botiquín del Fri Fayer");
         register(map, ModItem.CAPSULA_RETORNO, "capsula_retorno", "Cápsula de Retorno");
         register(map, ModItem.GANCHO_IMPULSO, "gancho_impulso", "Gancho de Impulso");
         register(map, ModItem.RADAR_ESTRUCTURAS, "radar_estructuras", "Radar de Estructuras");
         register(map, ModItem.CAJA_MISTERIOSA_DRAFTEA, "caja_misteriosa_draftea", "Caja Misteriosa Draftea");
+
+        register(map, ModItem.MIONLIR, "mionlir", "Mionlir");
+        register(map, ModItem.SCARLET_BOW, "scarlet_bow", "Arco Corto Escarlata");
+        register(map, ModItem.JOTWILS_ACOUSTIC_BOW, "jotwils_acoustic_bow", "Arco Acústico del Podcast");
+        register(map, ModItem.PRESIDENTIAL_SNIPER_BOW, "presidential_sniper_bow", "Arco Táctico Presidencial");
+        register(map, ModItem.SALARIO_IMPERIAL_BOW, "salario_imperial_bow", "Arco de Salario Imperial");
+        register(map, ModItem.ANORITA_SONIC_BOW, "anorita_sonic_bow", "Arco Abisal de Anorita");
+        register(map, ModItem.ASTRALITA_ANTI_BOW, "astralita_anti_bow", "Arco Crómico Rompebarreras");
 
         itemTargets = map;
         return itemTargets;
@@ -372,6 +405,27 @@ public final class LupaAnalysisHelper {
     private static void register(Map<Item, AnalysisEntryMeta> map, Item item, String id, String name) {
         if (item != null) {
             map.put(item, new AnalysisEntryMeta(id, name));
+        }
+    }
+
+    private static void registerWoodFamilyTargets(
+            Map<Item, AnalysisEntryMeta> map,
+            String logEntryId,
+            String logEntryName,
+            String planksEntryId,
+            String planksEntryName,
+            Block[] logBlocks,
+            Block[] plankBlocks
+    ) {
+        for (Block b : logBlocks) {
+            if (b != null) {
+                register(map, b.asItem(), logEntryId, logEntryName);
+            }
+        }
+        for (Block b : plankBlocks) {
+            if (b != null) {
+                register(map, b.asItem(), planksEntryId, planksEntryName);
+            }
         }
     }
 
@@ -448,7 +502,14 @@ public final class LupaAnalysisHelper {
     @Nullable
     private static AnalysisEntryMeta resolveEntityMeta(Entity entity) {
         if (ArmandoElOrdenManager.isShadowMob(entity)) {
-            return new AnalysisEntryMeta("entity_armando_shadow", "Sombra de Armando el Orden");
+            ArmandoElOrdenManager.ShadowMobKind kind = ArmandoElOrdenManager.ShadowMobKind.fromEntityType(entity.getType());
+            if (kind != null) {
+                return new AnalysisEntryMeta(kind.getEntryId(), kind.getDisplayName());
+            }
+            return new AnalysisEntryMeta(
+                    ArmandoElOrdenManager.ShadowMobKind.ZOMBIE.getEntryId(),
+                    ArmandoElOrdenManager.ShadowMobKind.ZOMBIE.getDisplayName()
+            );
         }
         if (entity instanceof pruebano1.modid.entity.CajeroOxxoEntity) {
             return new AnalysisEntryMeta("entity_cajero_oxxo", "Cajero del OXXO");
@@ -581,6 +642,9 @@ public final class LupaAnalysisHelper {
         if (entity instanceof AntiLonTerryEntity) {
             return new AnalysisEntryMeta("entity_anti_lon_terry", "Anti Lon Terry");
         }
+        if (entity instanceof pruebano1.modid.entity.EndWhaleEntity) {
+            return new AnalysisEntryMeta("entity_end_whale", "Ballena del End");
+        }
         if (entity instanceof AbyssalWaterBoltEntity) {
             return new AnalysisEntryMeta("abyssal_water_bolt", "Esfera de Presión Subacuática");
         }
@@ -698,6 +762,9 @@ public final class LupaAnalysisHelper {
         if (DrafteaCasinoManager.isInSafeZone(world, pos)) {
             return new AnalysisEntryMeta("draftea_tony_diaz", "Casino Draftea Tony Diaz");
         }
+        if (LobbyTowerManager.isProtected(world, pos)) {
+            return new AnalysisEntryMeta("lobby_tower", "Torre ADN del Lobby");
+        }
         if (IslaPensteinStructure.isPosOnIsland(world, pos)) {
             return new AnalysisEntryMeta("isla_penstein", "Isla Penstein");
         }
@@ -725,13 +792,28 @@ public final class LupaAnalysisHelper {
             return new AnalysisEntryMeta("oxxo_store", "Tienda OXXO");
         }
         net.minecraft.structure.StructureStart maziStart = accessor.getStructureContaining(pos, ModTags.MAZI_MILITARY_BASES);
+        if (maziStart != null && maziStart.hasChildren()) {
+            if (maziStart.getStructure() instanceof MaziMilitaryBaseStructure mmbs) {
+                return switch (mmbs.getVariant()) {
+                    case 1 -> new AnalysisEntryMeta("mazi_watchtower_base", "Torre Vigía Blindada Mazi");
+                    case 2 -> new AnalysisEntryMeta("mazi_armored_barracks", "Cuartel Blindado Mazi");
+                    case 3 -> new AnalysisEntryMeta("mazi_mercancia_depot", "Depósito y Búnker de Mercancía");
+                    default -> new AnalysisEntryMeta("mazi_military_bases", "Bases Militares Mazis");
+                };
+            }
+            return new AnalysisEntryMeta("mazi_military_bases", "Bases Militares Mazis");
+        }
         boolean isPillagerOutpost = world.getRegistryManager()
                 .getOrThrow(net.minecraft.registry.RegistryKeys.STRUCTURE)
                 .getOptional(net.minecraft.world.gen.structure.StructureKeys.PILLAGER_OUTPOST)
                 .map(entry -> accessor.getStructureContaining(pos, entry.value()).hasChildren())
                 .orElse(false);
-        if ((maziStart != null && maziStart.hasChildren()) || isPillagerOutpost) {
+        if (isPillagerOutpost) {
             return new AnalysisEntryMeta("mazi_military_bases", "Bases Militares Mazis");
+        }
+        net.minecraft.structure.StructureStart villageStart = accessor.getStructureContaining(pos, net.minecraft.registry.tag.StructureTags.VILLAGE);
+        if (villageStart != null && villageStart.hasChildren()) {
+            return new AnalysisEntryMeta("aldeas_israelitas", "Aldeas Israelitas");
         }
         return null;
     }

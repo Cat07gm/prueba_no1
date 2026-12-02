@@ -45,31 +45,43 @@ import java.util.Map;
 /** Gestión de estado y lógica del sistema. */
 public final class EncyclopediaRegistry {
 
-    private static List<EncyclopediaEntry> entries;
-    private static Map<String, EncyclopediaEntry> byId;
-    private static Map<net.minecraft.item.Item, EncyclopediaEntry> byItem;
+    private static volatile List<EncyclopediaEntry> entries;
+    private static volatile Map<String, EncyclopediaEntry> byId;
+    private static volatile Map<net.minecraft.item.Item, EncyclopediaEntry> byItem;
 
     private EncyclopediaRegistry() {
     }
 
-    public static synchronized List<EncyclopediaEntry> getEntries() {
+    public static List<EncyclopediaEntry> getEntries() {
+        List<EncyclopediaEntry> cached = entries;
+        if (cached != null) {
+            return cached;
+        }
         ensureInitialized();
         return entries;
     }
 
     @Nullable
-    public static synchronized EncyclopediaEntry getById(@Nullable String id) {
+    public static EncyclopediaEntry getById(@Nullable String id) {
         if (id == null) {
             return null;
+        }
+        Map<String, EncyclopediaEntry> map = byId;
+        if (map != null) {
+            return map.get(id);
         }
         ensureInitialized();
         return byId.get(id);
     }
 
     @Nullable
-    public static synchronized EncyclopediaEntry getByItem(@Nullable net.minecraft.item.Item item) {
+    public static EncyclopediaEntry getByItem(@Nullable net.minecraft.item.Item item) {
         if (item == null || item == Items.AIR) {
             return null;
+        }
+        Map<net.minecraft.item.Item, EncyclopediaEntry> map = byItem;
+        if (map != null) {
+            return map.get(item);
         }
         ensureInitialized();
         return byItem.get(item);
@@ -84,7 +96,10 @@ public final class EncyclopediaRegistry {
                 boolean showInExploration = category == EncyclopediaCategory.EXPLORATION
                         && entry.getCategory() == EncyclopediaCategory.EXPLORATION
                         && query.isEmpty();
-                if (!showInExploration) {
+                boolean showInStructures = category == EncyclopediaCategory.STRUCTURES
+                        && entry.belongsTo(EncyclopediaCategory.STRUCTURES)
+                        && query.isEmpty();
+                if (!showInExploration && !showInStructures) {
                     continue;
                 }
             }
@@ -95,7 +110,7 @@ public final class EncyclopediaRegistry {
         return result;
     }
 
-    private static void ensureInitialized() {
+    private static synchronized void ensureInitialized() {
         if (entries != null) {
             return;
         }
@@ -114,7 +129,7 @@ public final class EncyclopediaRegistry {
         StoryEncyclopediaEntries.registerAll(list);
         ExplorationEncyclopediaEntries.registerAll(list);
 
-        // Sección auxiliar
+        // Ordena todas las entradas por etapa de progresión
         list.sort((a, b) -> Integer.compare(stageSortRank(a.getStage()), stageSortRank(b.getStage())));
 
         Map<String, EncyclopediaEntry> map = new LinkedHashMap<>();
@@ -131,9 +146,10 @@ public final class EncyclopediaRegistry {
                 }
             }
         }
-        entries = Collections.unmodifiableList(list);
         byId = Collections.unmodifiableMap(map);
         byItem = Collections.unmodifiableMap(itemMap);
+        entries = Collections.unmodifiableList(list);
+        ClientDungeonProgression.invalidateCodexCache();
     }
 
     private static int stageSortRank(@Nullable DungeonStage stage) {
@@ -149,7 +165,7 @@ public final class EncyclopediaRegistry {
                 .description("Trozo carmesí obtenido al picar Mena de Escarlata bajo tierra. Fúndelo en un Horno o Alto Horno para conseguir Lingotes de Escarlata.")
                 .mystery(
                         "Mineral rojizo recién extraído de las cuevas que debe fundirse antes de forjar herramientas.",
-                        "Pica Mena de Escarlata bajo tierra con pico de hierro o examínalo con la Lupa."
+                        "Pica Mena de Escarlata bajo tierra con pico de diamante o examínalo con la Lupa."
                 )
                 .stats(
                         new StatInfo("Uso principal", "Fundir en Lingote de Escarlata", EncyclopediaEntry.GOLD_STAT_COLOR),
@@ -213,15 +229,15 @@ public final class EncyclopediaRegistry {
                 )
                 .stats(
                         new StatInfo("Altura recomendada", "Nivel 0 a 16", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new StatInfo("Herramienta mínima", "Pico de Hierro")
+                        new StatInfo("Herramienta mínima", "Pico de Diamante")
                 )
                 .drops(
                         DropInfo.link(ModItem.RAW_SCARLET, "Escarlata en Bruto", "Suelta unidades extra con Fortuna", "raw_scarlet")
                 )
                 .obtaining(ObtainingMethod.info(
                         "Minería",
-                        SlotRef.of(Items.IRON_PICKAXE),
-                        "Búscalo en cuevas y minas entre las capas 0 y 16. Necesitas al menos un Pico de Hierro."
+                        SlotRef.of(Items.DIAMOND_PICKAXE),
+                        "Búscalo en cuevas y minas entre las capas 0 y 16. Necesitas al menos un Pico de Diamante."
                 ))
                 .keywords("ore mena piedra mineral picar raw scarlet")
                 .build());
@@ -238,15 +254,15 @@ public final class EncyclopediaRegistry {
                 )
                 .stats(
                         new StatInfo("Altura recomendada", "Nivel menos 64 a menos 1", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new StatInfo("Herramienta mínima", "Pico de Hierro")
+                        new StatInfo("Herramienta mínima", "Pico de Diamante")
                 )
                 .drops(
                         DropInfo.link(ModItem.RAW_SCARLET, "Escarlata en Bruto", "Suelta unidades extra con Fortuna", "raw_scarlet")
                 )
                 .obtaining(ObtainingMethod.info(
                         "Minería profunda",
-                        SlotRef.of(Items.IRON_PICKAXE),
-                        "Encuéntralo en profundidades de pizarra entre menos 64 y menos 1. Requiere Pico de Hierro o superior."
+                        SlotRef.of(Items.DIAMOND_PICKAXE),
+                        "Encuéntralo en profundidades de pizarra entre menos 64 y menos 1. Requiere Pico de Diamante o superior."
                 ))
                 .keywords("deepslate ore mena pizarra profunda raw scarlet")
                 .build());
@@ -1344,6 +1360,7 @@ public final class EncyclopediaRegistry {
                         "Solo se puede forjar en la Mesa de Herrería usando el Brazalete de Escarlata común."
                 ))
                 .related("scarlet_bracelet", "Ver Brazalete Común")
+                .related("salario_imperial_bracelet", "Ver Brazalete de Salario Imperial")
                 .keywords("brazalete refined bracelet refinado herreria empuje knockback quince")
                 .build());
 
@@ -1450,21 +1467,22 @@ public final class EncyclopediaRegistry {
 
     private static void registerTotems(List<EncyclopediaEntry> list) {
         list.add(EncyclopediaEntry.builder("nazitotem", "Nazitotem")
-                .type("Tótem Especial")
+                .type("Tótem Especial · Nivel 1")
                 .category(EncyclopediaCategory.TOTEMS)
                 .stage(null)
                 .icon(ModItem.NAZITOTEM)
-                .description("Tótem especial que evita que mueras cuando lo llevas en la mano o en el bolsillo.")
+                .description("Tótem básico para aguantar los primeros sustos cuando lo traes en la mano o en el bolsillo. Al salvarte de un golpe mortal te deja al menos en dos corazones, suma cuatro corazones dorados por 15 seg y activa Regeneración II, Fuerza I, Resistencia I, Resistencia al Fuego y Caída Lenta.")
                 .mystery(
                         "Tótem capaz de frenar una caída mortal en cualquier punto del viaje.",
                         "Explora Isla Penstein o analízalo mediante la Lupa."
                 )
                 .stats(
-                        new StatInfo("Protección", "Evita una muerte"),
+                        new StatInfo("Curación al activar", "Mínimo 2 corazones", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Escudo extra", "4 corazones dorados (15s)", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Uso", "Manos o ranura de bolsillo")
                 )
                 .effectsSupplier(() -> buildDeathProtectionEffects(ModItem.NAZITOTEM, List.of(
-                        new EffectInfo("Segunda Oportunidad", "Se consume automáticamente ante un golpe mortal.", EncyclopediaEntry.RED_STAT_COLOR)
+                        new EffectInfo("Segunda Oportunidad", "Te salva con 2 corazones, 4 corazones dorados y Fuerza I para responder el golpe.", EncyclopediaEntry.RED_STAT_COLOR)
                 )))
                 .obtaining(ObtainingMethod.info(
                         "Cómo conseguirlo",
@@ -1475,21 +1493,22 @@ public final class EncyclopediaRegistry {
                 .build());
 
         list.add(EncyclopediaEntry.builder("isratotem", "Isratotem")
-                .type("Tótem Protector")
+                .type("Tótem Protector · Nivel 2")
                 .category(EncyclopediaCategory.TOTEMS)
                 .stage(null)
                 .icon(ModItem.ISRATOTEM)
-                .description("Tótem protector que te salva de morir y otorga cinco corazones dorados extra de protección.")
+                .description("Tótem protector ligado a los mercaderes israelitas. Si recibes daño letal te deja al menos en tres corazones, mete seis corazones dorados por 25 seg y activa Regeneración II, Resistencia I, Resistencia al Fuego, Levitación breve y Caída Lenta para sacarte de un apuro.")
                 .mystery(
                         "Tótem con escudo de absorción ligado a ciertos mercaderes de la isla.",
                         "Alíate en Isla Penstein o regístralo desde el inicio con la Lupa."
                 )
                 .stats(
-                        new StatInfo("Escudo extra", "Cinco corazones dorados", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Curación al activar", "Mínimo 3 corazones", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Escudo extra", "6 corazones dorados (25s)", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Uso", "Manos o ranura de bolsillo")
                 )
                 .effectsSupplier(() -> buildDeathProtectionEffects(ModItem.ISRATOTEM, List.of(
-                        new EffectInfo("Escudo Dorado", "Garantiza cinco corazones de Absorción justo al revivir.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                        new EffectInfo("Escudo de Escape", "Restaura al menos 3 corazones, suma 6 corazones dorados y aplica Levitación breve (3s) con Caída Lenta.", EncyclopediaEntry.GOLD_STAT_COLOR)
                 )))
                 .obtaining(ObtainingMethod.info(
                         "Cómo conseguirlo",
@@ -1500,30 +1519,30 @@ public final class EncyclopediaRegistry {
                 .build());
 
         list.add(EncyclopediaEntry.builder("cuacktotem", "Cuacktotem")
-                .type("Tótem Dorado de Pato · Etapa III")
+                .type("Tótem Dorado de Pato · Etapa II")
                 .category(EncyclopediaCategory.TOTEMS)
-                .stage(DungeonStage.CASA_BLANCA)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModItem.CUACKTOTEM)
-                .description("Tótem dorado con forma de pato situado entre el Isratotem y el Lontotem. Al salvarte de un golpe letal restaura tres corazones de vida, otorga ocho corazones dorados de absorción y activa Regeneración II, Resistencia I, Velocidad I, Resistencia al Fuego, Caída Lenta y Gracia del Delfín.")
+                .description("Tótem dorado con forma de pato escondido en La Casa de José Torres. Al salvarte de un golpe mortal te deja al menos en cuatro corazones, otorga ocho corazones dorados de absorción por 30 seg y activa Regeneración II, Resistencia I, Velocidad I, Resistencia al Fuego, Caída Lenta y Gracia del Delfín.")
                 .mystery(
                         "Tótem dorado de etapa intermedia oculto en la segunda gran mansión.",
                         "Encuentra los dos ejemplares en cofres de La Casa de José Torres, vence al jefe o escanéalo con la Lupa."
                 )
                 .stats(
-                        new StatInfo("Curación al activar", "Tres corazones", EncyclopediaEntry.GREEN_STAT_COLOR),
-                        new StatInfo("Escudo extra", "Ocho corazones dorados", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Curación al activar", "Mínimo 4 corazones", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Escudo extra", "8 corazones dorados (30s)", EncyclopediaEntry.GOLD_STAT_COLOR),
                         new StatInfo("Uso", "Manos o ranura de bolsillo")
                 )
                 .effectsSupplier(() -> buildDeathProtectionEffects(ModItem.CUACKTOTEM, List.of(
-                        new EffectInfo("Bendición del Pato", "Restaura tres corazones, otorga ocho corazones de Absorción y agiliza el combate y el nado.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                        new EffectInfo("Bendición del Pato", "Restaura al menos 4 corazones, suma 8 corazones de Absorción y da Velocidad I con Gracia del Delfín.", EncyclopediaEntry.GOLD_STAT_COLOR)
                 )))
                 .obtaining(ObtainingMethod.info(
                         "Casa de José Torres",
                         SlotRef.link(ModItem.CUACKTOTEM, "casa_jose_torres"),
                         "Aparecen dos ejemplares garantizados en cofres de La Casa de José Torres y un tercero al derrotar a José Torres."
                 ))
-                .keywords("totem cuacktotem pato casa jose torres etapa 3 absorcion")
+                .keywords("totem cuacktotem pato casa jose torres etapa 2 absorcion")
                 .build());
 
         list.add(EncyclopediaEntry.builder("sixtotem", "Sixtotem")
@@ -1532,18 +1551,18 @@ public final class EncyclopediaRegistry {
                 .stage(DungeonStage.CISTERNA)
                 .rarity(EncyclopediaRarity.EPIC)
                 .icon(ModItem.SIXTOTEM)
-                .description("Tótem dorado en forma de 6 guardado en La Cisterna. Al salvarte de un golpe mortal te deja en seis corazones de vida, mete diez corazones dorados de absorción y activa Regeneración II, Resistencia II, Fuerza I, Velocidad I, Resistencia al Fuego, Respiración Acuática, Gracia del Delfín y Visión Nocturna.")
+                .description("Tótem dorado en forma de 6 guardado en La Cisterna. Al evitar la muerte te recupera al 50 por ciento de tu vida máxima (mínimo 6 corazones), suma doce corazones dorados por 50 seg y mete Regeneración II, Resistencia II, Fuerza II, Velocidad II y movilidad acuática completa.")
                 .mystery(
                         "Un tótem dorado en forma de 6 escondido en lo profundo de La Cisterna.",
                         "Vence a La Niña Futbolista o a Debani en La Cisterna, o analízalo con la Lupa."
                 )
                 .stats(
-                        new StatInfo("Curación al activar", "Seis corazones", EncyclopediaEntry.GREEN_STAT_COLOR),
-                        new StatInfo("Escudo extra", "Diez corazones dorados", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Curación al activar", "50% vida máx. (mín. 6 corazones)", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Escudo extra", "12 corazones dorados (50s)", EncyclopediaEntry.GOLD_STAT_COLOR),
                         new StatInfo("Uso", "Manos o ranura de bolsillo")
                 )
                 .effectsSupplier(() -> buildDeathProtectionEffects(ModItem.SIXTOTEM, List.of(
-                        new EffectInfo("Bendición del Seis", "Restaura seis corazones, otorga diez corazones de Absorción y da respiración y movilidad acuática para sobrevivir en La Cisterna.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                        new EffectInfo("Bendición del Seis", "Recupera 50% de vida máxima (mínimo 6 corazones), suma 12 corazones de Absorción y da Respiración Acuática con Gracia del Delfín para La Cisterna.", EncyclopediaEntry.GOLD_STAT_COLOR)
                 )))
                 .obtaining(ObtainingMethod.info(
                         "La Cisterna",
@@ -1555,30 +1574,31 @@ public final class EncyclopediaRegistry {
                 .build());
 
         list.add(EncyclopediaEntry.builder("lontotem", "Lontotem")
-                .type("Tótem Supremo")
+                .type("Tótem Supremo · El Más Fuerte")
                 .category(EncyclopediaCategory.TOTEMS)
                 .stage(DungeonStage.ANTI_LON_TERRY)
                 .rarity(EncyclopediaRarity.EPIC)
                 .icon(ModItem.LONTOTEM)
-                .description("El tótem definitivo para resistir contra Anti Lon Terry. Si recibes un golpe letal, restaura la mitad de tu vida máxima, otorga doce corazones dorados de escudo y desata Regeneración III, Resistencia II, Fuerza II y Velocidad II.")
+                .description("La reliquia más fuerte del mod y el seguro definitivo contra Anti Lon Terry. Si recibes un golpe letal restaura el 100 por ciento de tu vida máxima, otorga dieciséis corazones dorados por 75 seg, aplica Regeneración III, Resistencia III, Fuerza III y Velocidad II, apaga el fuego, recarga el aire, da 2.5 seg de gracia y suelta una Onda de Choque Suprema que avienta lejos a los enemigos cercanos.")
                 .mystery(
                         "Seguro de vida definitivo reservado para la etapa final de Anti Lon Terry.",
                         "Alcanza la etapa de Anti Lon Terry o escanea un ejemplar con la Lupa."
                 )
                 .stats(
-                        new StatInfo("Escudo máximo", "Doce corazones dorados", EncyclopediaEntry.PURPLE_STAT_COLOR),
-                        new StatInfo("Curación al activar", "Mitad de tu vida máxima", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Curación al activar", "100% de tu vida máxima", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Escudo supremo", "16 corazones dorados (75s)", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new StatInfo("Defensa extra", "Onda de choque (6 blq.) y 2.5s gracia", EncyclopediaEntry.GOLD_STAT_COLOR),
                         new StatInfo("Uso", "Manos o ranura de bolsillo")
                 )
                 .effectsSupplier(() -> buildDeathProtectionEffects(ModItem.LONTOTEM, List.of(
-                        new EffectInfo("Resurrección Suprema", "Restaura la mitad de tu vida máxima, otorga doce corazones de Absorción y desata fuerza, defensa y velocidad.", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                        new EffectInfo("Onda de Choque Suprema", "Llena tu vida al 100%, suma 16 corazones de Absorción, apaga el fuego, recarga el oxígeno, extiende la invulnerabilidad a 2.5s y empuja enemigos a 6 bloques.", EncyclopediaEntry.PURPLE_STAT_COLOR)
                 )))
                 .obtaining(ObtainingMethod.info(
                         "Reliquia Final",
                         SlotRef.link(ModItem.LONTOTEM, "lontotem"),
                         "Tesoro supremo entregado por jefes principales para resistir el combate contra Anti Lon Terry."
                 ))
-                .keywords("totem lontotem epico doble vida anti lon terry")
+                .keywords("totem lontotem epico doble vida supremo mas fuerte onda choque anti lon terry")
                 .build());
     }
 
@@ -1803,18 +1823,28 @@ public final class EncyclopediaRegistry {
                 .category(EncyclopediaCategory.BLOCKS, EncyclopediaCategory.MISC)
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModBlocks.DRAFTEA)
-                .description("Inserta un Tony Coin haciendo clic derecho para ponerla a girar y llevarte recompensas al azar... o regalar tus coins a la casa.")
+                .description("Inserta un Tony Coin haciendo clic derecho para ponerla a girar y llevarte premios clásicos... o tentar suerte por un objeto con habilidad muy raro.")
                 .stats(
                         new StatInfo("Costo por giro", "1 Tony Coin", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new StatInfo("Premio", "No Garantizado al girar", EncyclopediaEntry.GREEN_STAT_COLOR)
+                        new StatInfo("Casa gana", "25% por tirada", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Premios muy raros", "Habilidades del mod (<1%)", EncyclopediaEntry.CYAN_STAT_COLOR)
                 )
                 .drops(
-                        DropInfo.of(Items.EXPERIENCE_BOTTLE, "Frasco de Experiencia", "x8 (25%)"),
-                        DropInfo.of(Items.IRON_INGOT, "Lingote de Hierro", "x8 (25%)"),
-                        DropInfo.of(Items.STRING, "Hilo", "x8 (25%)"),
-                        DropInfo.of(Items.GOLD_INGOT, "Lingote de Oro", "x5 (15%)"),
-                        DropInfo.of(Items.DIAMOND, "Diamante", "x2 (5%)"),
-                        DropInfo.of(Items.GOLDEN_APPLE, "Manzana Dorada", "x1 (5%)")
+                        DropInfo.of(Items.EXPERIENCE_BOTTLE, "Frasco de Experiencia", "x6 (Común)"),
+                        DropInfo.of(Items.IRON_INGOT, "Lingote de Hierro", "x6 (Común)"),
+                        DropInfo.of(Items.STRING, "Hilo", "x8 (Común)"),
+                        DropInfo.of(Items.GOLD_INGOT, "Lingote de Oro", "x4 (Común)"),
+                        DropInfo.of(Items.GOLDEN_APPLE, "Manzana Dorada", "x1 (Poco común)"),
+                        DropInfo.of(Items.DIAMOND, "Diamante", "x2 (Poco común)"),
+                        DropInfo.link(ModItem.GANCHO_IMPULSO, "Gancho de Impulso", "x1 (Premio muy raro)", "gancho_impulso"),
+                        DropInfo.link(ModItem.CAPSULA_RETORNO, "Cápsula de Retorno", "x1 (Premio muy raro)", "capsula_retorno"),
+                        DropInfo.link(ModItem.RADAR_ESTRUCTURAS, "Radar de Estructuras", "x1 (Premio muy raro)", "radar_estructuras"),
+                        DropInfo.link(ModItem.BOTIQUIN_TACTICO, "Botiquín del Fri Fayer", "x1 (Premio muy raro)", "botiquin_tactico"),
+                        DropInfo.link(ModItem.MANZANA_ESMERALDA, "Manzana Esmeralda", "x1 (Premio muy raro)", "manzana_esmeralda"),
+                        DropInfo.link(ModItem.ANEXADOR, "Anexador", "x1 (Premio muy raro)", "anexador"),
+                        DropInfo.link(ModItem.MEGAFONO, "Megáfono", "x1 (Premio muy raro)", "megafono"),
+                        DropInfo.link(ModItem.SHOT_DE_YAKULT, "Shot de Yakult", "x1 (Premio muy raro)", "shot_de_yakult"),
+                        DropInfo.link(ModItem.TOKEN_FORNAIT, "Token Fornait", "x2 (Premio muy raro)", "token_fornait")
                 )
                 .obtaining(ObtainingMethod.info(
                         "Cómo usarla",
@@ -1822,7 +1852,7 @@ public final class EncyclopediaRegistry {
                         "Ten un Tony Coin en la mano y haz clic derecho en la máquina."
                 ))
                 .related("tony_coin", "Ver Tony Coin")
-                .keywords("draftea casino tragamonedas maquina premio")
+                .keywords("draftea casino tragamonedas maquina premio gancho capsula radar")
                 .build());
 
         list.add(EncyclopediaEntry.builder("draftea_light", "Luz Morada Draftea")
@@ -3057,7 +3087,7 @@ public final class EncyclopediaRegistry {
                 .icon(ModItem.BETITO_VOMIT)
                 .entityPreview(new EntityPreviewConfig(
                         () -> ModEntities.BETITO,
-                        38.0F, 12.0F, 0.78F, 22.0F, 8.0F, false
+                        38.0F, 12.0F, 1.05F, 22.0F, 8.0F, false
                 ))
                 .description("Versión colosal que no puede volar ni nadar y permanece hundida en el fondo de La Cisterna. Escupe vómito tóxico a gran distancia y al tocarte libera una onda que activa tótems en área sin dañar tu armadura.")
                 .mystery(
@@ -3946,10 +3976,10 @@ public final class EncyclopediaRegistry {
                 )
                 .obtaining(ObtainingMethod.info(
                         "Cómo conseguirlo",
-                        SlotRef.link(ModItem.TONY_COIN, "entity_tony_fase1"),
-                        "Vendido por Tony en el Lounge Bar del casino y en premios de las máquinas Draftea."
+                        SlotRef.link(ModBlocks.DRAFTEA, "draftea"),
+                        "Premio muy raro en las Máquinas Draftea y Mesa Draftea Diaz (retirado de la venta directa en el Bar)."
                 ))
-                .related("entity_tony_fase1", "Ver Bartender Tony")
+                .related("draftea", "Ver Máquina Draftea")
                 .keywords("shot yakult bebida casino troleo chiquito gigante mareo")
                 .build());
 
@@ -3966,10 +3996,10 @@ public final class EncyclopediaRegistry {
                 )
                 .obtaining(ObtainingMethod.info(
                         "Cómo conseguirlo",
-                        SlotRef.link(ModItem.TONY_COIN, "entity_tony_fase1"),
-                        "A la venta en el bar de Tony o como premio raro en las mesas del casino."
+                        SlotRef.link(ModBlocks.DRAFTEA, "draftea"),
+                        "Premio muy raro en las Máquinas Draftea y Mesa Draftea Diaz (ya no se vende en el Bar)."
                 ))
-                .related("entity_tony_fase1", "Ver Bartender Tony")
+                .related("draftea", "Ver Máquina Draftea")
                 .keywords("anexador anexado inmovilizar troleo broma casino")
                 .build());
 
@@ -3986,8 +4016,8 @@ public final class EncyclopediaRegistry {
                 )
                 .obtaining(ObtainingMethod.info(
                         "Cómo conseguirlo",
-                        SlotRef.link(ModItem.TONY_COIN, "entity_tony_fase1"),
-                        "Disponible en el Lounge Bar por Tony Coins y en premios de las máquinas Draftea."
+                        SlotRef.link(ModBlocks.DRAFTEA, "draftea"),
+                        "Premio muy raro en las Máquinas Draftea y Mesa Draftea Diaz (ya no se vende en el Bar)."
                 ))
                 .related("draftea", "Ver Máquina Draftea")
                 .keywords("token fornait pavos trampa confeti troleo casino")
@@ -4006,10 +4036,10 @@ public final class EncyclopediaRegistry {
                 )
                 .obtaining(ObtainingMethod.info(
                         "Cómo conseguirlo",
-                        SlotRef.link(ModItem.TONY_COIN, "entity_tony_fase1"),
-                        "Se compra en el Lounge Bar de Tony o sale como premio en la Draftea."
+                        SlotRef.link(ModBlocks.DRAFTEA, "draftea"),
+                        "Premio muy raro en las Máquinas Draftea y Mesa Draftea Diaz (ya no se vende en el Bar)."
                 ))
-                .related("entity_tony_fase1", "Ver Bartender Tony")
+                .related("draftea", "Ver Máquina Draftea")
                 .keywords("megafono bocina altavoz 3 usos anuncio troleo casino")
                 .build());
 
@@ -4219,12 +4249,79 @@ public final class EncyclopediaRegistry {
                 .keywords("isla penstein estructura dungeon oceano mansion jefri pi didi como vencer")
                 .build());
 
+        list.add(EncyclopediaEntry.builder("lobby_tower", "Torre ADN del Lobby")
+                .type("Estructura Única · Santuario Principal")
+                .category(EncyclopediaCategory.STRUCTURES)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModBlocks.DEATH_MURAL)
+                .description("Torre espiral de doble hélice en el spawn inicial de Los MoMos, rodeada por una plaza circular protegida. Dentro nadie recibe daño ni se pueden romper bloques; su azotea funciona como base central de aliados, Mural de Muertes y Waystone principal.")
+                .stats(
+                        new StatInfo("Aparición", "1 única vez en el spawn", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Protección", "Bloques indestructibles y sin daño", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Waystone", "Lobby Principal (Azotea)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Altura", "Azotea a +58 bloques", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                )
+                .structureContents(
+                        StructureFeatureInfo.link(
+                                "Azotea Principal y Aliados",
+                                "Reúne a Pibble, Valii Uwu y Roque desde el comienzo, y más adelante recibe a Ziox y a tus aliados reclutados (Charlie Kirk y AMLO).",
+                                ModItem.PIBBLE_SPAWN_EGG,
+                                "entity_pibble"
+                        ),
+                        StructureFeatureInfo.link(
+                                "Mural y Podio de Muertes",
+                                "Tótem interactivo en el costado oeste de la azotea que registra las papeadas del equipo y corona con su cabeza al jugador con más muertes.",
+                                ModBlocks.DEATH_MURAL,
+                                "death_mural"
+                        ),
+                        StructureFeatureInfo.of(
+                                "Santuario de Misiones Diarias",
+                                "Afuera de la entrada sur espera la Máscara flotante para consultar o reclamar la Misión Diaria y la Misión de cada 5 días.",
+                                ModItem.LON_TERRY_MASK
+                        ),
+                        StructureFeatureInfo.of(
+                                "Escalinata de Doble Hélice",
+                                "Núcleo central con cascadas e iluminación cálida que conecta la plaza inferior con el techo principal de la torre.",
+                                Blocks.STONE_BRICKS
+                        )
+                )
+                .structureSteps(
+                        StructureStepInfo.link(
+                                1,
+                                "Inicia la historia en la azotea",
+                                "Al aparecer en el mundo, sube o reaparece junto al Waystone 'Lobby Principal' y habla con Pibble y Valii Uwu para recibir la guía inicial y la Lupa.",
+                                ModItem.LUPA,
+                                "lupa"
+                        ),
+                        StructureStepInfo.link(
+                                2,
+                                "Consulta a tus aliados entre etapas",
+                                "Regresa entre dungeons para hablar con Roque, entregar objetos clave a Ziox, mejorar la afinidad de tus aliados o revisar el Mural de Muertes.",
+                                ModBlocks.DEATH_MURAL,
+                                "death_mural"
+                        ),
+                        StructureStepInfo.of(
+                                3,
+                                "Reclama Misiones Diarias en la entrada sur",
+                                "Baja al exterior sur de la torre e interactúa con la Máscara de Lon Terry flotante para revisar el progreso de tus misiones.",
+                                ModItem.LON_TERRY_MASK
+                        )
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Cómo llegar",
+                        SlotRef.link(ModBlocks.DEATH_MURAL, "death_mural"),
+                        "Se genera automáticamente en el spawn inicial del Overworld y cuenta con el Waystone 'Lobby Principal' para volver en cualquier momento."
+                ))
+                .related("entity_pibble", "Ver Pibble")
+                .keywords("lobby torre adn santuario spawn azotea pibble valii roque ziox mural muertes misiones diarias")
+                .build());
+
         list.add(EncyclopediaEntry.builder("draftea_tony_diaz", "Casino Draftea Tony Diaz")
-                .type("Estructura Única · Zona Segura")
+                .type("Estructura Única · Hub Social y Zona Segura")
                 .category(EncyclopediaCategory.STRUCTURES)
                 .rarity(EncyclopediaRarity.EPIC)
                 .icon(ModBlocks.CASINO_LIGHT)
-                .description("Monumental casino único que se genera cerca del spawn inicial. Dentro ningún jugador recibe daño y el recinto está protegido contra destrucción (Zona Segura).")
+                .description("Monumental casino y hub social que se genera cerca del spawn inicial. Dentro ningún jugador recibe daño y el recinto está protegido contra destrucción (Zona Segura).")
                 .stats(
                         new StatInfo("Aparición", "1 única vez cerca del spawn", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Protección", "Bloques indestructibles", EncyclopediaEntry.GREEN_STAT_COLOR),
@@ -4239,22 +4336,28 @@ public final class EncyclopediaRegistry {
                                 "draftea"
                         ),
                         StructureFeatureInfo.link(
+                                "Ruleta de Todo o Nada",
+                                "Mesa giratoria de apuestas individuales al 50% o Bote PvP entre amigos dentro del salón.",
+                                ModBlocks.RULETA_TODO_O_NADA,
+                                "ruleta_todo_o_nada"
+                        ),
+                        StructureFeatureInfo.link(
+                                "Cabina DJ con Música en Ciclo",
+                                "Escenario superior equipado con tornamesas, mezcladora y controlador DJ con lista de pistas en ciclo automático.",
+                                ModBlocks.DJ_TURNTABLE,
+                                "entity_tony_fase1"
+                        ),
+                        StructureFeatureInfo.link(
+                                "Lounge Bar y Contratos Sociales",
+                                "Tony atiende la barra vendiendo comidas, bebidas del bar y el Kit de Tuneo, además de contratos sociales (Shift + clic). Los objetos con habilidades ahora son premios muy raros de las máquinas Draftea.",
+                                ModItem.CAJA_MISTERIOSA_DRAFTEA,
+                                "caja_misteriosa_draftea"
+                        ),
+                        StructureFeatureInfo.link(
                                 "Letrero Neón y Luces del Casino",
                                 "Fachada escalonada iluminada con luces animadas de casino y bloques de luz morada Draftea en arcos, coronas y marquesina.",
                                 ModBlocks.CASINO_LIGHT,
                                 "casino_light"
-                        ),
-                        StructureFeatureInfo.link(
-                                "Mesas de Blackjack, Bar y Mezzanine VIP",
-                                "Ala este con mesas de juego, zona norte con barra de bar y escalinatas hacia el balcón VIP y escenario musical del segundo piso.",
-                                ModBlocks.DRAFTEA_LIGHT,
-                                "draftea_light"
-                        ),
-                        StructureFeatureInfo.link(
-                                "Refugio Seguro de Jugadores",
-                                "Al cruzar la entrada recibes invulnerabilidad completa contra todo daño mientras juegas o convives con el resto de Los MoMos.",
-                                ModItem.TONY_COIN,
-                                "tony_coin"
                         )
                 )
                 .structureSteps(
@@ -4267,8 +4370,8 @@ public final class EncyclopediaRegistry {
                         ),
                         StructureStepInfo.link(
                                 2,
-                                "Entra y juega tus Tony Coins",
-                                "Al entrar aparecerá el subtítulo 'Draftea Tony Diaz'. No podrás romper ni colocar bloques en supervivencia, pero sí podrás usar el waystone y serás invulnerable mientras usas las máquinas Draftea.",
+                                "Juega, apuesta y toma contratos sociales",
+                                "Al entrar aparecerá el subtítulo 'Draftea Tony Diaz'. Habla con Tony o Guardia Tony para abrir tiendas, contratos (Shift + clic) y partidas en Ruleta o Draftea.",
                                 ModItem.TONY_COIN,
                                 "tony_coin"
                         ),
@@ -4280,7 +4383,281 @@ public final class EncyclopediaRegistry {
                         )
                 )
                 .related("draftea", "Ver Máquina Draftea")
-                .keywords("casino draftea tony diaz estructura spawn seguro invulnerable tragamonedas")
+                .keywords("casino draftea tony diaz estructura hub social dj musica bar contratos caja misteriosa spawn seguro")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("aldeas_israelitas", "Aldeas Israelitas")
+                .type("Asentamientos del Overworld · Comercio e Historia")
+                .category(EncyclopediaCategory.STRUCTURES)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModBlocks.PRIME_MINISTER_CARTOGRAPHY_TABLE)
+                .description("Aldeas remodeladas del Overworld con seis paletas arquitectónicas de piedra caliza, arenisca, pizarra y terracota, además de alumbrado urbano mejorado. Aquí viven los Israelitas, trabaja el Primer Ministro Netanyahu en su mesa especial y se libran los asaltos (Raids) encabezados por Hipler.")
+                .stats(
+                        new StatInfo("Estilos", "6 paletas arquitectónicas", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Población", "Israelitas y Netanyahu", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Cartografía", "Mapas de las 6 Dungeons", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Peligro", "Raids con Hipler en oleada final", EncyclopediaEntry.RED_STAT_COLOR)
+                )
+                .structureContents(
+                        StructureFeatureInfo.link(
+                                "Cartografía de Netanyahu",
+                                "En la plaza central se instala la Mesa del Primer Ministro junto a Netanyahu, quien vende en orden los mapas de cada gran dungeon y el Isratotem.",
+                                ModBlocks.PRIME_MINISTER_CARTOGRAPHY_TABLE,
+                                "entity_netanyahu"
+                        ),
+                        StructureFeatureInfo.link(
+                                "Calles, Fachadas y Alumbrado Urbano",
+                                "Caminos renovados con postes de iluminación, jardines y casas históricas protegidas contra patrullas hostiles.",
+                                Items.EMERALD,
+                                "entity_israelita"
+                        ),
+                        StructureFeatureInfo.link(
+                                "Churrumais Perdido (Primera Aldea)",
+                                "En la primera aldea israelita descubierta tras hablar con Guardia Tony aparece Churrumais para guiarlo de vuelta a Draftea.",
+                                ModItem.CHURRUMAIS_SPAWN_EGG,
+                                "entity_churrumais"
+                        ),
+                        StructureFeatureInfo.link(
+                                "Raids y Defensas contra Hipler",
+                                "Al iniciar una raid en la aldea deberás repeler a los soldados Mazis hasta derrotar a Hipler y recuperar el Disco de Platino.",
+                                ModItem.HIPLER_SPAWN_EGG,
+                                "entity_hipler"
+                        )
+                )
+                .structureSteps(
+                        StructureStepInfo.link(
+                                1,
+                                "Localiza una aldea y protege a sus habitantes",
+                                "Explora el Overworld hasta encontrar una aldea israelita, analiza a un poblador con tu Lupa y marca el sitio cerca del Waystone más próximo.",
+                                Items.EMERALD,
+                                "entity_israelita"
+                        ),
+                        StructureStepInfo.link(
+                                2,
+                                "Compra mapas de Dungeon con Netanyahu",
+                                "Usa la Mesa de Cartografía del Primer Ministro para localizar al instante cada etapa de la historia.",
+                                ModBlocks.PRIME_MINISTER_CARTOGRAPHY_TABLE,
+                                "entity_netanyahu"
+                        ),
+                        StructureStepInfo.link(
+                                3,
+                                "Sobrevive al asalto final de Hipler",
+                                "Si provocas una Raid con Mal Presagio, defiende las calles de la aldea hasta vencer a Hipler y reclamar su botín.",
+                                ModItem.DISCO_DE_PLATINO,
+                                "disco_de_platino"
+                        )
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Generación Natural",
+                        SlotRef.link(ModBlocks.PRIME_MINISTER_CARTOGRAPHY_TABLE, "prime_minister_cartography_table"),
+                        "Aparecen en biomas de aldeas de todo el Overworld con remodelación automática."
+                ))
+                .related("entity_netanyahu", "Ver Netanyahu")
+                .keywords("aldea israelita netanyahu cartografia mapa churrumais hipler raid iluminacion estructura")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("mazi_watchtower_base", "Torre Vigía Blindada Mazi")
+                .type("Base Militar Mazi · Variante Atalaya")
+                .category(EncyclopediaCategory.STRUCTURES)
+                .stage(null)
+                .hiddenUntilDiscovered()
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(Items.POLISHED_BLACKSTONE_BRICKS)
+                .description("Fortín Mazi dominado por una atalaya central de 16 bloques de altura con aspillera triple, escalera interior hasta la plataforma almenada y estandarte rojo superior. Incluye puesto de guardia oeste y caseta blindada este con 6 bloques de Mercancía.")
+                .mystery(
+                        "Atalaya alta de concreto gris y pizarra con mirador almenado y caseta de carga lateral.",
+                        "Localiza una base con el Radar de Estructuras o explora el fortín y apúntale con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Altura torre", "16 bloques + mástil", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Mercancía", "6 bloques en caseta este", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Guarnición", "Mazis, Mazisdores y Evoker", EncyclopediaEntry.RED_STAT_COLOR)
+                )
+                .structureContents(
+                        StructureFeatureInfo.link(
+                                "Atalaya Central de 3 Niveles",
+                                "Torre cuadrada de concreto gris y ladrillo de pizarra con hendiduras de disparo, plataforma superior y capitán ballestero en la azotea.",
+                                Items.CROSSBOW,
+                                "entity_mazi_pillager"
+                        ),
+                        StructureFeatureInfo.link(
+                                "Caseta Blindada de Alijo (Este)",
+                                "Anexo con rejas de hierro, cofre de botín militar y una pila de 6 bloques de Mercancía.",
+                                ModBlocks.MERCANCIA,
+                                "mercancia"
+                        ),
+                        StructureFeatureInfo.link(
+                                "Garita Oeste y Perímetro Amurallado",
+                                "Muros exteriores de pizarra con sacos de tierra y caseta de vigilancia oeste.",
+                                ModItem.EXPEDIENTE_CIFRADO_MAZI,
+                                "expediente_cifrado_mazi"
+                        )
+                )
+                .structureSteps(
+                        StructureStepInfo.link(
+                                1,
+                                "Ubica la torre con el Radar de Estructuras",
+                                "Cambia el Radar a modo Bases Mazis (Shift + clic derecho) y acércate cubriéndote de los tiradores de la cima.",
+                                ModItem.RADAR_ESTRUCTURAS,
+                                "radar_estructuras"
+                        ),
+                        StructureStepInfo.link(
+                                2,
+                                "Despeja la atalaya y la caseta este",
+                                "Neutraliza al capitán en lo alto y al Evoker de guardia antes de abrir el cofre de mando y recoger la Mercancía.",
+                                ModBlocks.MERCANCIA,
+                                "mercancia"
+                        )
+                )
+                .drops(
+                        DropInfo.link(ModBlocks.MERCANCIA, "Mercancía", "6 bloques apilados en la caseta este", "mercancia"),
+                        DropInfo.link(ModItem.BOTIQUIN_TACTICO, "Botiquín del Fri Fayer", "2 garantizados por base en cofres", "botiquin_tactico"),
+                        DropInfo.link(ModItem.EXPEDIENTE_CIFRADO_MAZI, "Expediente Cifrado Mazi", "30% de probabilidad por base en cofre", "expediente_cifrado_mazi")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Generación Natural",
+                        SlotRef.link(ModItem.RADAR_ESTRUCTURAS, "radar_estructuras"),
+                        "Se genera en el Overworld dentro del conjunto de Bases Militares Mazis."
+                ))
+                .related("mazi_military_bases", "Ver Bases Militares Mazis")
+                .keywords("torre vigia blindada mazi atalaya estructura base militar mercancia expediente")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("mazi_armored_barracks", "Cuartel Blindado Mazi")
+                .type("Base Militar Mazi · Variante Dos Alas")
+                .category(EncyclopediaCategory.STRUCTURES)
+                .stage(null)
+                .hiddenUntilDiscovered()
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(Items.DEEPSLATE_TILES)
+                .description("Complejo militar amurallado dividido en dos grandes alas: dormitorio de tropa al oeste con literas y campo de tiro en el patio central, y sala de mando blindada al este con techo almenado y bóveda interior repleta de Mercancía.")
+                .mystery(
+                        "Guarnición fortificada de dos edificios enfrentados con patio de tiro central.",
+                        "Explora biomas abiertos o usa el Radar de Estructuras y registra el complejo con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Perímetro", "33 x 31 bloques", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Mercancía", "7 bloques en bóveda este", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Guarnición", "Oficiales, tiradores y Evoker", EncyclopediaEntry.RED_STAT_COLOR)
+                )
+                .structureContents(
+                        StructureFeatureInfo.link(
+                                "Ala Este: Sala de Mando y Bóveda",
+                                "Edificio de ladrillo de pizarra con escalera al techo parapeteado, muro divisor de barrotes, cofre de mando y 7 bloques de Mercancía.",
+                                ModBlocks.MERCANCIA,
+                                "mercancia"
+                        ),
+                        StructureFeatureInfo.link(
+                                "Ala Oeste: Dormitorio y Armería",
+                                "Barracón de concreto gris con cuatro literas militares, cofre de suministros y guardia cuerpo a cuerpo.",
+                                Items.IRON_AXE,
+                                "entity_mazi_vindicator"
+                        ),
+                        StructureFeatureInfo.link(
+                                "Patio Táctico y Documentos",
+                                "Pasillo central rojo con blanco de entrenamiento donde sus cofres pueden guardar el Expediente Cifrado o la Credencial Diplomática.",
+                                ModItem.CREDENCIAL_DIPLOMATICA,
+                                "credencial_diplomatica"
+                        )
+                )
+                .structureSteps(
+                        StructureStepInfo.link(
+                                1,
+                                "Asegura el patio y los techos",
+                                "Elimina primero al capitán de la azotea del Ala Este para evitar fuego cruzado al entrar al patio.",
+                                Items.CROSSBOW,
+                                "entity_mazi_pillager"
+                        ),
+                        StructureStepInfo.link(
+                                2,
+                                "Asalta la bóveda del Ala Este",
+                                "Limpia la sala de mando, cruza la abertura hacia la bóveda norte y recoge los 7 bloques de Mercancía y el cofre de mando.",
+                                ModBlocks.MERCANCIA,
+                                "mercancia"
+                        )
+                )
+                .drops(
+                        DropInfo.link(ModBlocks.MERCANCIA, "Mercancía", "7 bloques en la bóveda del Ala Este", "mercancia"),
+                        DropInfo.link(ModItem.BOTIQUIN_TACTICO, "Botiquín del Fri Fayer", "2 garantizados por base en cofres", "botiquin_tactico"),
+                        DropInfo.link(ModItem.EXPEDIENTE_CIFRADO_MAZI, "Expediente Cifrado Mazi", "30% de probabilidad por base en cofre", "expediente_cifrado_mazi"),
+                        DropInfo.link(ModItem.CREDENCIAL_DIPLOMATICA, "Credencial Diplomática", "Botín raro en cofres de bóveda", "credencial_diplomatica")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Generación Natural",
+                        SlotRef.link(ModItem.RADAR_ESTRUCTURAS, "radar_estructuras"),
+                        "Se genera en biomas de superficie del Overworld dentro del conjunto de Bases Militares Mazis."
+                ))
+                .related("mazi_military_bases", "Ver Bases Militares Mazis")
+                .keywords("cuartel blindado mazi dos alas estructura boveda mercancia credencial expediente")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("mazi_mercancia_depot", "Depósito y Búnker de Mercancía")
+                .type("Base Militar Mazi · Variante Búnker")
+                .category(EncyclopediaCategory.STRUCTURES)
+                .stage(null)
+                .hiddenUntilDiscovered()
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(Items.BARREL)
+                .description("Patio logístico mazi con un camión de carga estacionado, puesto de vigilancia noroeste y almacén conectado por escalinatas de pizarra a un búnker subterráneo custodiado por un Mazi Inmortal con Nazitotem.")
+                .mystery(
+                        "Patio amurallado con camión militar verde y acceso hacia un búnker enterrado.",
+                        "Encuéntralo con el Radar de Estructuras y analízalo directamente con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Niveles", "Patio exterior + Búnker (-4)", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new StatInfo("Mercancía", "Hasta 10 bloques en total", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Custodio", "Mazi Inmortal en el sótano", EncyclopediaEntry.RED_STAT_COLOR)
+                )
+                .structureContents(
+                        StructureFeatureInfo.link(
+                                "Camión Militar de Carga",
+                                "Vehículo verde estacionado en el patio oeste con cabina acristalada y 3 bloques de Mercancía en su plataforma trasera.",
+                                ModBlocks.MERCANCIA,
+                                "mercancia"
+                        ),
+                        StructureFeatureInfo.link(
+                                "Búnker Subterráneo Blindado",
+                                "Escalinata descendente desde el almacén hacia una cámara enterrada de concreto gris con 6 bloques de Mercancía, cofre y Mazi Inmortal.",
+                                ModItem.NAZITOTEM,
+                                "nazitotem"
+                        ),
+                        StructureFeatureInfo.link(
+                                "Almacén Superior y Garita Noroeste",
+                                "Caseta con barroteado de hierro, cofre exterior, tirador elevado y bloque adicional de Mercancía en recepción.",
+                                ModItem.CREDENCIAL_DIPLOMATICA,
+                                "credencial_diplomatica"
+                        )
+                )
+                .structureSteps(
+                        StructureStepInfo.link(
+                                1,
+                                "Captura el patio y el camión",
+                                "Despeja a los guardias de la garita noroeste y del patio para recoger los primeros 3 bloques de Mercancía del camión.",
+                                ModBlocks.MERCANCIA,
+                                "mercancia"
+                        ),
+                        StructureStepInfo.link(
+                                2,
+                                "Desciende al búnker contra el Mazi Inmortal",
+                                "Entra al almacén noreste, baja con cuidado por la escalinata al sótano y vence al Mazi Inmortal para reclamar el Nazitotem y los 6 bloques enterrados.",
+                                ModItem.NAZITOTEM,
+                                "nazitotem"
+                        )
+                )
+                .drops(
+                        DropInfo.link(ModBlocks.MERCANCIA, "Mercancía", "3 en camión + 1 arriba + 6 en búnker", "mercancia"),
+                        DropInfo.link(ModItem.BOTIQUIN_TACTICO, "Botiquín del Fri Fayer", "2 garantizados por base en cofres", "botiquin_tactico"),
+                        DropInfo.link(ModItem.EXPEDIENTE_CIFRADO_MAZI, "Expediente Cifrado Mazi", "30% de probabilidad por base en cofre", "expediente_cifrado_mazi"),
+                        DropInfo.link(ModItem.NAZITOTEM, "Nazitotem", "Portado por el Mazi Inmortal", "nazitotem"),
+                        DropInfo.link(ModItem.CREDENCIAL_DIPLOMATICA, "Credencial Diplomática", "En cofres de depósito/búnker", "credencial_diplomatica")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Generación Natural",
+                        SlotRef.link(ModItem.RADAR_ESTRUCTURAS, "radar_estructuras"),
+                        "Se genera en el Overworld como la variante logística más rica en Mercancía de las Bases Mazis."
+                ))
+                .related("mazi_military_bases", "Ver Bases Militares Mazis")
+                .keywords("deposito bunker mercancia camion mazi inmortal nazitotem estructura base militar")
                 .build());
 
         list.add(EncyclopediaEntry.builder("casa_jose_torres", "Casa de José Torres")
@@ -4663,7 +5040,7 @@ public final class EncyclopediaRegistry {
         return effects;
     }
 
-    private static List<EffectInfo> buildDeathProtectionEffects(ItemConvertible item, List<EffectInfo> extraEffects) {
+    static List<EffectInfo> buildDeathProtectionEffects(ItemConvertible item, List<EffectInfo> extraEffects) {
         ItemStack stack = new ItemStack(item);
         List<EffectInfo> effects = new ArrayList<>();
         DeathProtectionComponent protection = stack.get(DataComponentTypes.DEATH_PROTECTION);

@@ -9,27 +9,29 @@ import net.minecraft.util.Formatting;
 import pruebano1.modid.entity.ValiiUwuEntity;
 import pruebano1.modid.network.ValiiUwuActionPayload;
 import pruebano1.modid.network.ValiiUwuOpenMenuPayload;
+import pruebano1.modid.world.NpcDialogueScripts;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Interfaz gráfica y superposición en cliente. */
+/** Interfaz lateral izquierda para interactuar con Valii Uwu. */
 public class ValiiUwuInteractionScreen extends Screen {
 
-    private record MenuButtonSpec(Text label, int action) {
+    private record MenuButtonSpec(Text label, int action, boolean active) {
     }
 
-    private static final int PANEL_WIDTH = 176;
-    private static final int BUTTON_WIDTH = 156;
+    private static final int PANEL_WIDTH = 198;
+    private static final int BUTTON_WIDTH = 178;
     private static final int BUTTON_HEIGHT = 18;
-    private static final int ROW_GAP = 22;
+    private static final int ROW_GAP = 21;
 
     private static final int COLOR_BG = 0xCC0D1117;
     private static final int COLOR_HEADER = 0xDD241422;
     private static final int COLOR_BORDER = 0xFFF7B7CD;
 
     private final ValiiUwuOpenMenuPayload data;
+    private boolean showingTopics = false;
 
     private int panelX;
     private int panelY;
@@ -46,62 +48,150 @@ public class ValiiUwuInteractionScreen extends Screen {
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        if (PibbleDialogueOverlay.isDialogueBoxActive()) {
+            this.close();
+        }
+    }
+
+    @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-        // Sección auxiliar
     }
 
     @Override
     protected void init() {
+        List<NpcDialogueScripts.TopicOption> topics = NpcDialogueScripts.getTopicsForNpc("valii_uwu");
         List<MenuButtonSpec> actionButtons = new ArrayList<>();
-        actionButtons.add(new MenuButtonSpec(
-                Text.literal("Platicar").formatted(Formatting.GOLD),
-                ValiiUwuActionPayload.ACTION_TALK
-        ));
-        if (!this.data.followingViewer()) {
+        if (!this.showingTopics) {
             actionButtons.add(new MenuButtonSpec(
-                    Text.literal("Sígueme").formatted(Formatting.AQUA),
-                    ValiiUwuActionPayload.ACTION_FOLLOW
+                    Text.literal("💬 Plática actual").formatted(Formatting.GOLD),
+                    ValiiUwuActionPayload.ACTION_TALK,
+                    true
             ));
-        }
-        if (this.data.mode() != ValiiUwuEntity.MODE_WANDER) {
             actionButtons.add(new MenuButtonSpec(
-                    Text.literal("Pasear por el área").formatted(Formatting.GREEN),
-                    ValiiUwuActionPayload.ACTION_WANDER
+                    Text.literal("📜 Elegir conversación ▸").formatted(Formatting.AQUA),
+                    -1,
+                    true
             ));
-        }
-        if (this.data.followingViewer() || this.data.mode() != ValiiUwuEntity.MODE_STAY) {
-            actionButtons.add(new MenuButtonSpec(
-                    Text.literal("Esperar aquí").formatted(Formatting.YELLOW),
-                    ValiiUwuActionPayload.ACTION_STAY
-            ));
-        }
-        actionButtons.add(new MenuButtonSpec(
-                Text.literal("Volver al Lobby").formatted(Formatting.LIGHT_PURPLE),
-                ValiiUwuActionPayload.ACTION_RETURN_LOBBY
-        ));
 
-        int lv = Math.max(1, this.data.allyLevel());
-        if (lv < 5) {
+            int lv = Math.max(1, this.data.allyLevel());
+            if (lv < 2) {
+                actionButtons.add(new MenuButtonSpec(
+                        Text.literal("🔒 Recoger Loot (Nv. 2)").formatted(Formatting.DARK_GRAY),
+                        ValiiUwuActionPayload.ACTION_RECOVER_LOOT,
+                        false
+                ));
+            } else if (this.data.rescueCooldownSeconds() > 0L) {
+                long min = (this.data.rescueCooldownSeconds() + 59L) / 60L;
+                actionButtons.add(new MenuButtonSpec(
+                        Text.literal("⏳ Rescate (" + min + "m)").formatted(Formatting.GRAY),
+                        ValiiUwuActionPayload.ACTION_RECOVER_LOOT,
+                        false
+                ));
+            } else {
+                actionButtons.add(new MenuButtonSpec(
+                        Text.literal("🎒 Recoger Loot Perdido").formatted(Formatting.LIGHT_PURPLE),
+                        ValiiUwuActionPayload.ACTION_RECOVER_LOOT,
+                        true
+                ));
+            }
+
+            if (this.data.aidCooldownSeconds() > 0L) {
+                actionButtons.add(new MenuButtonSpec(
+                        Text.literal("⏳ Bendición UwU (" + formatAidCd(this.data.aidCooldownSeconds()) + ")").formatted(Formatting.GRAY),
+                        ValiiUwuActionPayload.ACTION_FAIRY_BLESSING,
+                        false
+                ));
+            } else {
+                actionButtons.add(new MenuButtonSpec(
+                        Text.literal("✨ Bendición UwU").formatted(Formatting.LIGHT_PURPLE),
+                        ValiiUwuActionPayload.ACTION_FAIRY_BLESSING,
+                        true
+                ));
+            }
+
+            if (!this.data.followingViewer()) {
+                actionButtons.add(new MenuButtonSpec(
+                        Text.literal("Sígueme").formatted(Formatting.AQUA),
+                        ValiiUwuActionPayload.ACTION_FOLLOW,
+                        true
+                ));
+            }
+            if (this.data.mode() != ValiiUwuEntity.MODE_WANDER) {
+                actionButtons.add(new MenuButtonSpec(
+                        Text.literal("Pasear por el área").formatted(Formatting.GREEN),
+                        ValiiUwuActionPayload.ACTION_WANDER,
+                        true
+                ));
+            }
+            if (this.data.followingViewer() || this.data.mode() != ValiiUwuEntity.MODE_STAY) {
+                actionButtons.add(new MenuButtonSpec(
+                        Text.literal("Esperar aquí").formatted(Formatting.YELLOW),
+                        ValiiUwuActionPayload.ACTION_STAY,
+                        true
+                ));
+            }
             actionButtons.add(new MenuButtonSpec(
-                    Text.literal("Subir Nivel (" + (4 * lv) + " Coins)").formatted(Formatting.GREEN),
-                    ValiiUwuActionPayload.ACTION_UPGRADE_LEVEL
+                    Text.literal("Volver al Lobby").formatted(Formatting.LIGHT_PURPLE),
+                    ValiiUwuActionPayload.ACTION_RETURN_LOBBY,
+                    true
             ));
+
+            if (lv >= 5) {
+                actionButtons.add(new MenuButtonSpec(
+                        Text.literal("Nivel Máx. (Nv. 5)").formatted(Formatting.GOLD),
+                        ValiiUwuActionPayload.ACTION_UPGRADE_LEVEL,
+                        false
+                ));
+            } else {
+                actionButtons.add(new MenuButtonSpec(
+                        Text.literal("Subir Nivel (" + (4 * lv) + " Coins)").formatted(Formatting.GREEN),
+                        ValiiUwuActionPayload.ACTION_UPGRADE_LEVEL,
+                        true
+                ));
+            }
         }
 
-        int buttonCount = actionButtons.size() + 1;
+        int buttonCount = this.showingTopics ? (topics.size() + 1) : (actionButtons.size() + 1);
         int headerH = 34;
         this.panelHeight = headerH + 8 + buttonCount * ROW_GAP + 6;
-        this.panelX = Math.max(12, this.width - PANEL_WIDTH - 16);
-        this.panelY = Math.max(12, (this.height - this.panelHeight) / 2);
+        this.panelX = 16;
+        this.panelY = Math.max(8, (this.height - this.panelHeight) / 2);
 
         int bx = this.panelX + (PANEL_WIDTH - BUTTON_WIDTH) / 2;
         int by = this.panelY + headerH + 8;
 
+        if (this.showingTopics) {
+            for (NpcDialogueScripts.TopicOption topic : topics) {
+                addDrawableChild(ButtonWidget.builder(Text.literal("💬 " + topic.label()).formatted(Formatting.AQUA), b -> {
+                    sendAction(ValiiUwuActionPayload.ACTION_START_TOPIC, topic.id());
+                    this.close();
+                }).dimensions(bx, by, BUTTON_WIDTH, BUTTON_HEIGHT).build());
+                by += ROW_GAP;
+            }
+            addDrawableChild(ButtonWidget.builder(
+                    Text.literal("↩ Volver").formatted(Formatting.GRAY),
+                    b -> {
+                        this.showingTopics = false;
+                        this.clearAndInit();
+                    }
+            ).dimensions(bx, by, BUTTON_WIDTH, BUTTON_HEIGHT).build());
+            return;
+        }
+
         for (MenuButtonSpec spec : actionButtons) {
-            addDrawableChild(ButtonWidget.builder(spec.label(), b -> {
-                sendAction(spec.action());
+            ButtonWidget btn = ButtonWidget.builder(spec.label(), b -> {
+                if (spec.action() == -1) {
+                    this.showingTopics = true;
+                    this.clearAndInit();
+                    return;
+                }
+                sendAction(spec.action(), "");
                 this.close();
-            }).dimensions(bx, by, BUTTON_WIDTH, BUTTON_HEIGHT).build());
+            }).dimensions(bx, by, BUTTON_WIDTH, BUTTON_HEIGHT).build();
+            btn.active = spec.active();
+            addDrawableChild(btn);
             by += ROW_GAP;
         }
 
@@ -111,8 +201,12 @@ public class ValiiUwuInteractionScreen extends Screen {
         ).dimensions(bx, by, BUTTON_WIDTH, BUTTON_HEIGHT).build());
     }
 
-    private void sendAction(int action) {
-        ClientPlayNetworking.send(new ValiiUwuActionPayload(this.data.entityId(), action));
+    private void sendAction(int action, String topicId) {
+        ClientPlayNetworking.send(new ValiiUwuActionPayload(this.data.entityId(), action, topicId));
+    }
+
+    private static String formatAidCd(long sec) {
+        return sec >= 60L ? ((sec + 59L) / 60L) + "m" : (sec + "s");
     }
 
     @Override
@@ -135,9 +229,10 @@ public class ValiiUwuInteractionScreen extends Screen {
                 0xFFFFE6F0
         );
 
+        String subtitle = this.showingTopics ? "Elige una conversación" : (resolveStatusText() + " · ♥ " + formatHearts());
         context.drawCenteredTextWithShadow(
                 this.textRenderer,
-                Text.literal(resolveStatusText() + " · ♥ " + formatHearts()).formatted(Formatting.GRAY),
+                Text.literal(subtitle).formatted(Formatting.GRAY),
                 x0 + PANEL_WIDTH / 2,
                 y0 + 20,
                 0xFFCCCCCC
@@ -155,11 +250,11 @@ public class ValiiUwuInteractionScreen extends Screen {
     private String resolveStatusText() {
         String rescueTag;
         if (this.data.allyLevel() < 2) {
-            rescueTag = "Resc:Nv2";
+            rescueTag = "Loot: Nv2";
         } else if (this.data.rescueCooldownSeconds() > 0L) {
             rescueTag = ((this.data.rescueCooldownSeconds() + 59L) / 60L) + "m";
         } else {
-            rescueTag = "Rescate✔";
+            rescueTag = "Loot✔";
         }
         if (this.data.followingViewer()) {
             return "Siguiendo · " + rescueTag;

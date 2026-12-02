@@ -335,7 +335,7 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
                 continue;
             }
             // Mantener libre el corredor del Gran Puente y el Cubo de Entrada #0
-            if (isNearSegment(candidateX, candidateZ, cx + ux * 68.0D, cz + uz * 68.0D, anchor.islandX(), anchor.islandZ(), pad + 11.0D)) {
+            if (isNearSegment(candidateX, candidateZ, cx + ux * 68.0D, cz + uz * 68.0D, anchor.islandX(), anchor.islandZ(), pad + 16.0D)) {
                 continue;
             }
             // Mantener despejado todo el recorrido de los cubos del parkour
@@ -561,6 +561,9 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
             }
         }
 
+        // Aplicar ediciones personalizadas guardadas de Zona Anti antes del Waystone
+        AntiLonTerryDungeonCustomEdits.applyCustomChunkIfPresent(world, chunkBox, anchor);
+
         // Waystone en el cabezal del puente si el chunk corresponde
         BlockPos wayPos = anchor.bridgeWaystonePos();
         if (wayPos.getX() >= chunkMinX && wayPos.getX() <= chunkMaxX
@@ -634,44 +637,153 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
         int ix = anchor.islandX();
         int iy = anchor.islandY();
         int iz = anchor.islandZ();
-        int radius = anchor.artificialIsland() ? 16 : 9;
+        int radius = anchor.artificialIsland() ? 19 : 15;
         if (ix + radius < chunkMinX || ix - radius > chunkMaxX || iz + radius < chunkMinZ || iz - radius > chunkMaxZ) {
             return;
         }
 
+        double ux = anchor.bridgeDirX();
+        double uz = anchor.bridgeDirZ();
+        double px = -uz;
+        double pz = ux;
+        BlockPos wayPos = anchor.bridgeWaystonePos();
+
         BlockState endStone = Blocks.END_STONE.getDefaultState();
         BlockState bricks = Blocks.END_STONE_BRICKS.getDefaultState();
         BlockState purpurPillar = Blocks.PURPUR_PILLAR.getDefaultState();
+        BlockState quartz = Blocks.SMOOTH_QUARTZ.getDefaultState();
+        BlockState blackstone = Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState();
+        BlockState chiseledBlackstone = Blocks.CHISELED_POLISHED_BLACKSTONE.getDefaultState();
+        BlockState blackstoneWall = Blocks.POLISHED_BLACKSTONE_BRICK_WALL.getDefaultState();
+        BlockState cryingObsidian = Blocks.CRYING_OBSIDIAN.getDefaultState();
+        BlockState froglight = Blocks.PEARLESCENT_FROGLIGHT.getDefaultState();
+        BlockState verdantFroglight = Blocks.VERDANT_FROGLIGHT.getDefaultState();
+        BlockState seaLantern = Blocks.SEA_LANTERN.getDefaultState();
+        BlockState endRodUp = Blocks.END_ROD.getDefaultState().with(EndRodBlock.FACING, Direction.UP);
         BlockState air = Blocks.AIR.getDefaultState();
 
         for (int x = Math.max(chunkMinX, ix - radius); x <= Math.min(chunkMaxX, ix + radius); x++) {
             for (int z = Math.max(chunkMinZ, iz - radius); z <= Math.min(chunkMaxZ, iz + radius); z++) {
-                int ax = Math.abs(x - ix);
-                int az = Math.abs(z - iz);
-                double dist = Math.hypot(ax, az);
+                double dx = (x + 0.5D) - (ix + 0.5D);
+                double dz = (z + 0.5D) - (iz + 0.5D);
+                double dist = Math.hypot(dx, dz);
+                double alongIsl = dx * ux + dz * uz;
+                double latIsl = dx * px + dz * pz;
+                double absLat = Math.abs(latIsl);
+                double wayDist = Math.hypot(x - wayPos.getX(), z - wayPos.getZ());
+                boolean nearWaystone = wayDist <= 2.4D;
 
-                if (anchor.artificialIsland() && dist <= 15.0D) {
-                    int depth = Math.max(1, (int) Math.round(7.0D * (1.0D - dist / 15.5D)));
+                if (anchor.artificialIsland() && dist <= 18.0D) {
+                    int depth = Math.max(1, (int) Math.round(9.0D * (1.0D - dist / 18.5D)));
                     for (int y = iy - depth; y <= iy - 1; y++) {
-                        setDungeonBlock(world, targetChunk, mutable.set(x, y, z), endStone, overwriteExisting);
+                        BlockState sub = (y == iy - 1 && dist <= 13.5D && dist > 11.2D) ? blackstone : endStone;
+                        setDungeonBlock(world, targetChunk, mutable.set(x, y, z), sub, overwriteExisting);
                     }
-                    setDungeonBlock(world, targetChunk, mutable.set(x, iy, z), endStone, overwriteExisting);
+                    if (dist > 12.5D) {
+                        setDungeonBlock(world, targetChunk, mutable.set(x, iy, z), endStone, overwriteExisting);
+                    }
                 }
 
-                // Plaza nivelada de entrada 13x13 sobre el borde de la isla del End
-                if (ax <= 6 && az <= 6) {
-                    boolean rim = (ax == 6 || az == 6);
-                    setDungeonBlock(world, targetChunk, mutable.set(x, iy - 1, z), endStone, overwriteExisting);
-                    setDungeonBlock(world, targetChunk, mutable.set(x, iy, z), rim ? purpurPillar : bricks, overwriteExisting);
-                    for (int y = iy + 1; y <= iy + 8; y++) {
+                // Plaza circular/octogonal monumental de llegada (radio 12.5 + esquinas de torres)
+                boolean isPylonZone = alongIsl >= -10.8D && alongIsl <= -7.8D && absLat >= 5.2D && absLat <= 7.2D;
+                if (dist <= 12.5D || isPylonZone) {
+                    setDungeonBlock(
+                            world,
+                            targetChunk,
+                            mutable.set(x, iy - 1, z),
+                            (isPylonZone || dist >= 10.2D) ? blackstone : endStone,
+                            overwriteExisting
+                    );
+                    for (int y = iy + 1; y <= iy + 11; y++) {
                         setDungeonBlock(world, targetChunk, mutable.set(x, y, z), air, overwriteExisting);
                     }
-                    // Pilares de iluminación en las 4 esquinas de la plaza del puente
-                    if (ax == 6 && az == 6) {
-                        setDungeonBlock(world, targetChunk, mutable.set(x, iy + 1, z), purpurPillar, overwriteExisting);
-                        setDungeonBlock(world, targetChunk, mutable.set(x, iy + 2, z), purpurPillar, overwriteExisting);
-                        setDungeonBlock(world, targetChunk, mutable.set(x, iy + 3, z),
-                                Blocks.END_ROD.getDefaultState().with(EndRodBlock.FACING, Direction.UP), overwriteExisting);
+
+                    BlockState floorState;
+                    if (nearWaystone) {
+                        floorState = wayDist <= 1.1D ? chiseledBlackstone : purpurPillar;
+                    } else if (isPylonZone && dist > 12.5D) {
+                        floorState = blackstone;
+                    } else if (dist <= 3.2D) {
+                        if (dist <= 1.1D) {
+                            floorState = froglight;
+                        } else if (dist <= 2.2D) {
+                            floorState = cryingObsidian;
+                        } else {
+                            floorState = chiseledBlackstone;
+                        }
+                    } else if (dist <= 9.2D) {
+                        boolean mainAxis = Math.abs(alongIsl) <= 1.25D || absLat <= 1.25D;
+                        boolean diagAxis = Math.abs(Math.abs(alongIsl) - absLat) <= 1.15D;
+                        if (mainAxis) {
+                            floorState = quartz;
+                        } else if (diagAxis) {
+                            floorState = purpurPillar;
+                        } else {
+                            floorState = bricks;
+                        }
+                    } else {
+                        boolean lanternRing = dist >= 9.6D && dist <= 10.8D && (Math.abs(alongIsl) <= 1.2D || absLat <= 1.2D);
+                        floorState = lanternRing ? seaLantern : blackstone;
+                    }
+                    setDungeonBlock(world, targetChunk, mutable.set(x, iy, z), floorState, overwriteExisting);
+
+                    if (nearWaystone) {
+                        continue;
+                    }
+
+                    // Parapeto perimetral dejando accesos amplios hacia el puente y hacia la isla
+                    boolean bridgeGateGap = alongIsl < -3.5D && absLat <= 5.5D;
+                    boolean islandExitGap = alongIsl > 4.0D && absLat <= 5.8D;
+
+                    if (isPylonZone) {
+                        double pylonLocalAlong = Math.abs(alongIsl + 9.3D);
+                        double pylonLocalLat = Math.abs(absLat - 6.2D);
+                        boolean innerCore = pylonLocalAlong <= 0.65D && pylonLocalLat <= 0.65D;
+                        for (int h = 1; h <= 9; h++) {
+                            BlockState mat;
+                            if (h <= 2) {
+                                mat = (h == 1 && !innerCore) ? cryingObsidian : blackstone;
+                            } else if (h == 3 || h == 7) {
+                                mat = innerCore ? froglight : quartz;
+                            } else if (h <= 6) {
+                                mat = innerCore ? purpurPillar : (pylonLocalAlong > 0.95D ? quartz : blackstone);
+                            } else {
+                                mat = blackstone;
+                            }
+                            setDungeonBlock(world, targetChunk, mutable.set(x, iy + h, z), mat, overwriteExisting);
+                        }
+                        if (innerCore) {
+                            setDungeonBlock(world, targetChunk, mutable.set(x, iy + 10, z), froglight, overwriteExisting);
+                            setDungeonBlock(world, targetChunk, mutable.set(x, iy + 11, z), endRodUp, overwriteExisting);
+                        }
+                    } else if (dist >= 11.2D && dist <= 12.35D && !bridgeGateGap && !islandExitGap) {
+                        boolean post = Math.abs(Math.abs(alongIsl) - absLat) <= 0.95D
+                                || (Math.abs(alongIsl) <= 6.2D && Math.abs(alongIsl) >= 5.1D && alongIsl > 0.0D);
+                        if (post) {
+                            setDungeonBlock(world, targetChunk, mutable.set(x, iy + 1, z), blackstone, overwriteExisting);
+                            setDungeonBlock(world, targetChunk, mutable.set(x, iy + 2, z), verdantFroglight, overwriteExisting);
+                            setDungeonBlock(world, targetChunk, mutable.set(x, iy + 3, z), endRodUp, overwriteExisting);
+                        } else {
+                            setDungeonBlock(world, targetChunk, mutable.set(x, iy + 1, z), blackstoneWall, overwriteExisting);
+                        }
+                    }
+
+                    // Arco superior conectando ambas torres sobre el umbral del puente
+                    if (alongIsl >= -10.3D && alongIsl <= -8.3D && absLat <= 5.3D) {
+                        double normLat = absLat / 5.4D;
+                        int archBottomY = iy + 7 + (int) Math.round((1.0D - normLat * normLat) * 2.2D);
+                        int archTopY = archBottomY + 2;
+                        for (int ay = archBottomY; ay <= archTopY; ay++) {
+                            BlockState archMat;
+                            if (absLat <= 1.2D) {
+                                archMat = (ay == archBottomY) ? froglight : cryingObsidian;
+                            } else if (ay == archTopY) {
+                                archMat = quartz;
+                            } else {
+                                archMat = blackstone;
+                            }
+                            setDungeonBlock(world, targetChunk, mutable.set(x, ay, z), archMat, overwriteExisting);
+                        }
                     }
                 }
             }
@@ -703,14 +815,30 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
 
         double startY = anchor.islandY();
         double endY = anchor.baseY() + 3.0D;
+        BlockPos wayPos = anchor.bridgeWaystonePos();
+        CubeSpec entryCube = layout.entryCube();
+        double entryHalf = entryCube.size() * 0.5D + 0.5D;
 
         BlockState deck = Blocks.END_STONE_BRICKS.getDefaultState();
         BlockState curb = Blocks.PURPUR_PILLAR.getDefaultState();
-        BlockState wall = Blocks.END_STONE_BRICK_WALL.getDefaultState();
-        BlockState rod = Blocks.END_ROD.getDefaultState().with(EndRodBlock.FACING, Direction.UP);
+        BlockState quartz = Blocks.SMOOTH_QUARTZ.getDefaultState();
+        BlockState blackstone = Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState();
+        BlockState wall = Blocks.POLISHED_BLACKSTONE_BRICK_WALL.getDefaultState();
+        BlockState cryingObsidian = Blocks.CRYING_OBSIDIAN.getDefaultState();
+        BlockState amethyst = Blocks.AMETHYST_BLOCK.getDefaultState();
+        BlockState froglight = Blocks.PEARLESCENT_FROGLIGHT.getDefaultState();
+        BlockState verdantFroglight = Blocks.VERDANT_FROGLIGHT.getDefaultState();
+        BlockState seaLantern = Blocks.SEA_LANTERN.getDefaultState();
+        BlockState cyanGlass = Blocks.CYAN_STAINED_GLASS.getDefaultState();
+        BlockState magentaGlass = Blocks.MAGENTA_STAINED_GLASS.getDefaultState();
+        BlockState chain = Blocks.CHAIN.getDefaultState();
+        BlockState rodUp = Blocks.END_ROD.getDefaultState().with(EndRodBlock.FACING, Direction.UP);
+        BlockState rodDown = Blocks.END_ROD.getDefaultState().with(EndRodBlock.FACING, Direction.DOWN);
         BlockState air = Blocks.AIR.getDefaultState();
 
-        // Mantenimiento periódico de chunks
+        double midS = minS + span * 0.5D;
+        double midSpanHalf = 7.0D;
+
         for (int x = chunkMinX; x <= chunkMaxX; x++) {
             for (int z = chunkMinZ; z <= chunkMaxZ; z++) {
                 double rx = (x + 0.5D) - cx;
@@ -720,29 +848,264 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
                     continue;
                 }
                 double lat = Math.abs(rx * px + rz * pz);
-                if (lat > 3.7D) {
+                if (lat > 10.6D) {
                     continue;
                 }
 
-                double prog = MathHelper.clamp((s - minS) / span, 0.0D, 1.0D);
-                double arch = Math.sin(prog * Math.PI) * 3.5D;
-                int deckY = (int) Math.round(MathHelper.lerp(prog, endY, startY) + arch);
-
-                boolean isCurb = lat >= 2.65D;
-                setDungeonBlock(world, targetChunk, mutable.set(x, deckY - 1, z), isCurb ? curb : deck, overwriteExisting);
-                setDungeonBlock(world, targetChunk, mutable.set(x, deckY, z), isCurb ? curb : deck, overwriteExisting);
-                for (int y = deckY + 1; y <= deckY + 6; y++) {
-                    setDungeonBlock(world, targetChunk, mutable.set(x, y, z), air, overwriteExisting);
+                double wayDist = Math.hypot(x - wayPos.getX(), z - wayPos.getZ());
+                if (wayDist <= 2.4D) {
+                    continue;
                 }
 
-                if (lat >= 3.05D && prog > 0.03D && prog < 0.97D) {
-                    int stepIdx = (int) Math.round(s);
-                    boolean onGrid = Math.abs(s - stepIdx) <= 0.52D;
-                    if (onGrid && Math.floorMod(stepIdx, 10) == 0) {
-                        setDungeonBlock(world, targetChunk, mutable.set(x, deckY + 1, z), deck, overwriteExisting);
-                        setDungeonBlock(world, targetChunk, mutable.set(x, deckY + 2, z), rod, overwriteExisting);
+                double rxIsl = (x + 0.5D) - (anchor.islandX() + 0.5D);
+                double rzIsl = (z + 0.5D) - (anchor.islandZ() + 0.5D);
+                double distToIsl = Math.hypot(rxIsl, rzIsl);
+                double alongIsl = rxIsl * ux + rzIsl * uz;
+                boolean isIslandPylonZone = alongIsl >= -10.8D && alongIsl <= -7.8D && lat >= 5.2D && lat <= 7.2D;
+                if (isIslandPylonZone) {
+                    continue;
+                }
+                boolean insideIslandPlaza = distToIsl <= 12.5D;
+                boolean nearEntryCube = Math.abs((x + 0.5D) - entryCube.cx()) <= entryHalf
+                        && Math.abs((z + 0.5D) - entryCube.cz()) <= entryHalf;
+
+                double prog = MathHelper.clamp((s - minS) / span, 0.0D, 1.0D);
+                double arch = Math.sin(prog * Math.PI) * 4.0D;
+                int deckY = (int) Math.round(MathHelper.lerp(prog, endY, startY) + arch);
+                int stepIdx = (int) Math.round(s);
+
+                double distFromMid = Math.abs(s - midS);
+                boolean inMidWindow = distFromMid <= midSpanHalf;
+                double rotundaMaxLat = inMidWindow ? (5.6D + 3.2D * (1.0D - distFromMid / midSpanHalf)) : 0.0D;
+                boolean onRotunda = inMidWindow && lat <= rotundaMaxLat && !insideIslandPlaza && !nearEntryCube;
+
+                if (overwriteExisting && !insideIslandPlaza && !nearEntryCube) {
+                    int clearBottom = Math.max(2, deckY - 12);
+                    int clearTop = Math.min(140, deckY + 13);
+                    for (int y = clearBottom; y <= clearTop; y++) {
+                        setDungeonBlock(world, targetChunk, mutable.set(x, y, z), air, true);
+                    }
+                }
+
+                // Tramo final entrando bajo el portal de la isla como escalinata continua sin tapar los pilones
+                if (insideIslandPlaza) {
+                    boolean beforePortal = alongIsl < -10.8D;
+                    double maxPlazaWidth = beforePortal ? 5.15D : 3.55D;
+                    if (lat <= maxPlazaWidth && s <= maxS - 0.5D) {
+                        int floorY = Math.max(anchor.islandY(), deckY);
+                        for (int y = anchor.islandY(); y < floorY - 1; y++) {
+                            setDungeonBlock(world, targetChunk, mutable.set(x, y, z), blackstone, overwriteExisting);
+                        }
+                        BlockState topState;
+                        BlockState underState;
+                        if (lat <= 0.85D) {
+                            topState = Math.floorMod(stepIdx, 12) < 6 ? cyanGlass : magentaGlass;
+                            underState = Math.floorMod(stepIdx, 4) == 0 ? froglight : seaLantern;
+                        } else if (lat <= 3.55D) {
+                            topState = Math.floorMod(stepIdx, 8) == 0 ? quartz : deck;
+                            underState = deck;
+                        } else if (lat <= 4.65D) {
+                            topState = curb;
+                            underState = cryingObsidian;
+                        } else {
+                            topState = blackstone;
+                            underState = blackstone;
+                        }
+                        if (floorY > anchor.islandY() || lat <= 0.85D) {
+                            setDungeonBlock(world, targetChunk, mutable.set(x, floorY - 1, z), underState, overwriteExisting);
+                        }
+                        setDungeonBlock(world, targetChunk, mutable.set(x, floorY, z), topState, overwriteExisting);
+                        if (beforePortal && lat > 4.65D) {
+                            setDungeonBlock(world, targetChunk, mutable.set(x, floorY + 1, z), wall, overwriteExisting);
+                        }
+                    }
+                    continue;
+                }
+
+                // Calzada ensanchada y Mirador Central
+                if (lat <= 5.55D || onRotunda) {
+                    boolean isBalconyInterior = onRotunda && lat <= rotundaMaxLat - 1.05D;
+                    boolean isBalconyRim = onRotunda && !isBalconyInterior;
+                    boolean clearHeadroom = onRotunda ? isBalconyInterior : (lat <= 4.65D);
+
+                    if (clearHeadroom) {
+                        for (int y = deckY + 1; y <= deckY + 7; y++) {
+                            setDungeonBlock(world, targetChunk, mutable.set(x, y, z), air, overwriteExisting);
+                        }
+                    }
+
+                    BlockState topState;
+                    BlockState underState;
+                    if (lat <= 0.85D) {
+                        topState = Math.floorMod(stepIdx, 12) < 6 ? cyanGlass : magentaGlass;
+                        int mod4 = Math.floorMod(stepIdx, 4);
+                        underState = mod4 == 0 ? froglight : (mod4 == 2 ? seaLantern : cryingObsidian);
+                    } else if (lat <= 3.55D) {
+                        boolean rib = Math.floorMod(stepIdx, 8) == 0;
+                        topState = rib ? quartz : (Math.floorMod(stepIdx, 8) == 4 ? blackstone : deck);
+                        underState = rib ? blackstone : deck;
+                    } else if (lat <= 4.65D) {
+                        boolean accent = Math.floorMod(stepIdx, 4) == 0;
+                        topState = accent ? blackstone : curb;
+                        underState = accent ? cryingObsidian : amethyst;
+                    } else if (isBalconyInterior) {
+                        boolean pattern = (Math.floorMod(stepIdx, 4) == 0) || (Math.abs(lat - 6.6D) <= 0.55D);
+                        topState = (distFromMid <= 1.15D && Math.abs(lat - 6.6D) <= 0.8D)
+                                ? verdantFroglight
+                                : (pattern ? quartz : blackstone);
+                        underState = blackstone;
                     } else {
+                        boolean trim = Math.floorMod(stepIdx, 8) == 0;
+                        topState = trim ? cryingObsidian : blackstone;
+                        underState = blackstone;
+                    }
+
+                    setDungeonBlock(world, targetChunk, mutable.set(x, deckY - 1, z), underState, overwriteExisting);
+                    setDungeonBlock(world, targetChunk, mutable.set(x, deckY, z), topState, overwriteExisting);
+
+                    // Pretiles y obeliscos de cristal del Mirador Central
+                    if (isBalconyRim || (!onRotunda && lat > 4.65D && lat <= 5.55D)) {
                         setDungeonBlock(world, targetChunk, mutable.set(x, deckY + 1, z), wall, overwriteExisting);
+                    }
+                    if (onRotunda && !nearEntryCube) {
+                        boolean wingObelisk = Math.abs(distFromMid - 2.6D) <= 0.65D
+                                && lat >= rotundaMaxLat - 1.35D && lat <= rotundaMaxLat - 0.15D;
+                        if (wingObelisk) {
+                            setDungeonBlock(world, targetChunk, mutable.set(x, deckY + 1, z), cryingObsidian, overwriteExisting);
+                            setDungeonBlock(world, targetChunk, mutable.set(x, deckY + 2, z), amethyst, overwriteExisting);
+                            setDungeonBlock(world, targetChunk, mutable.set(x, deckY + 3, z), froglight, overwriteExisting);
+                            setDungeonBlock(world, targetChunk, mutable.set(x, deckY + 4, z), rodUp, overwriteExisting);
+                        }
+                    }
+
+                    // Quilla inferior y arcos bajo los bordillos
+                    if (lat <= 1.35D) {
+                        setDungeonBlock(world, targetChunk, mutable.set(x, deckY - 2, z), blackstone, overwriteExisting);
+                        setDungeonBlock(
+                                world,
+                                targetChunk,
+                                mutable.set(x, deckY - 3, z),
+                                Math.floorMod(stepIdx, 6) == 0 ? froglight : blackstone,
+                                overwriteExisting
+                        );
+                    }
+                    if (lat >= 3.7D && lat <= 4.7D && !onRotunda) {
+                        double subWave = Math.floorMod(stepIdx, 16) / 16.0D;
+                        int underArchBottom = deckY - 2 - (int) Math.round(2.0D * Math.pow(Math.cos(subWave * Math.PI), 2.0D));
+                        for (int y = underArchBottom; y <= deckY - 2; y++) {
+                            setDungeonBlock(
+                                    world,
+                                    targetChunk,
+                                    mutable.set(x, y, z),
+                                    y == underArchBottom && subWave < 0.12D ? curb : blackstone,
+                                    overwriteExisting
+                            );
+                        }
+                    }
+                    if (onRotunda && lat <= rotundaMaxLat - 1.5D) {
+                        double cradleNorm = MathHelper.clamp(lat / Math.max(2.0D, rotundaMaxLat - 1.5D), 0.0D, 1.0D);
+                        int cradleBottom = deckY - 2 - (int) Math.round((1.0D - cradleNorm) * 4.0D * Math.max(0.0D, 1.0D - distFromMid / midSpanHalf));
+                        for (int y = cradleBottom; y <= deckY - 2; y++) {
+                            BlockState cradleMat = (y == cradleBottom && distFromMid <= 0.9D && lat <= 0.9D)
+                                    ? froglight
+                                    : (y == cradleBottom + 1 && distFromMid <= 1.4D && lat <= 1.4D ? cryingObsidian : blackstone);
+                            setDungeonBlock(world, targetChunk, mutable.set(x, y, z), cradleMat, overwriteExisting);
+                        }
+                        if (distFromMid <= 0.65D && lat <= 0.65D) {
+                            setDungeonBlock(world, targetChunk, mutable.set(x, deckY - 7, z), rodDown, overwriteExisting);
+                        }
+                    }
+                }
+
+                // Estaciones monumentales cada 16 bloques: costilla + obelisco inferior + arco superior con farol
+                double nearestStation = Math.round(s / 16.0D) * 16.0D;
+                double stationDelta = Math.abs(s - nearestStation);
+                boolean onArchStation = stationDelta <= 1.15D && prog >= 0.08D && prog <= 0.92D && !onRotunda && !nearEntryCube;
+                if (onArchStation) {
+                    // Costilla inferior + obelisco invertido al vacío
+                    if (lat <= 5.4D) {
+                        double latNorm = lat / 5.4D;
+                        int ribDepth = 2 + (int) Math.round((1.0D - latNorm * latNorm) * 3.0D);
+                        if (lat <= 1.05D) {
+                            ribDepth = 9;
+                        }
+                        int ribBottom = deckY - ribDepth;
+                        for (int y = ribBottom; y <= deckY - 2; y++) {
+                            BlockState ribMat;
+                            if (lat <= 1.05D && y == deckY - 9) {
+                                ribMat = froglight;
+                            } else if (lat <= 1.05D && y == deckY - 8) {
+                                ribMat = cryingObsidian;
+                            } else if (y == ribBottom) {
+                                ribMat = quartz;
+                            } else {
+                                ribMat = blackstone;
+                            }
+                            setDungeonBlock(world, targetChunk, mutable.set(x, y, z), ribMat, overwriteExisting);
+                        }
+                        if (stationDelta <= 0.65D && lat <= 0.65D) {
+                            setDungeonBlock(world, targetChunk, mutable.set(x, deckY - 10, z), rodDown, overwriteExisting);
+                        }
+                    }
+
+                    // Contrafuertes laterales y arco superior monumental
+                    if (lat >= 4.7D && lat <= 6.6D) {
+                        boolean isInnerShaft = lat <= 5.7D;
+                        for (int h = 0; h <= 7; h++) {
+                            BlockState pillarMat;
+                            if (h == 3 || h == 6) {
+                                pillarMat = isInnerShaft ? froglight : cryingObsidian;
+                            } else if (h == 5) {
+                                pillarMat = quartz;
+                            } else {
+                                pillarMat = isInnerShaft ? curb : blackstone;
+                            }
+                            setDungeonBlock(world, targetChunk, mutable.set(x, deckY + h, z), pillarMat, overwriteExisting);
+                        }
+                    }
+                    if (lat <= 6.2D) {
+                        double normLat = MathHelper.clamp(lat / 6.2D, 0.0D, 1.0D);
+                        int vaultBottomY = deckY + 9 - (int) Math.round(normLat * normLat * 3.0D);
+                        int vaultTopY = vaultBottomY + 2;
+                        for (int y = vaultBottomY; y <= vaultTopY; y++) {
+                            BlockState archMat;
+                            if (lat <= 1.15D) {
+                                archMat = y == vaultTopY ? quartz : cryingObsidian;
+                            } else if (y == vaultTopY) {
+                                archMat = quartz;
+                            } else {
+                                archMat = blackstone;
+                            }
+                            setDungeonBlock(world, targetChunk, mutable.set(x, y, z), archMat, overwriteExisting);
+                        }
+                        if (lat <= 1.15D) {
+                            setDungeonBlock(world, targetChunk, mutable.set(x, deckY + 12, z), cryingObsidian, overwriteExisting);
+                        }
+                        if (stationDelta <= 0.68D && lat <= 0.68D) {
+                            setDungeonBlock(world, targetChunk, mutable.set(x, deckY + 13, z), rodUp, overwriteExisting);
+                            setDungeonBlock(world, targetChunk, mutable.set(x, deckY + 8, z), chain, overwriteExisting);
+                            int stationIdx = (int) Math.round(nearestStation / 16.0D);
+                            setDungeonBlock(
+                                    world,
+                                    targetChunk,
+                                    mutable.set(x, deckY + 7, z),
+                                    Math.floorMod(stationIdx, 2) == 0 ? seaLantern : froglight,
+                                    overwriteExisting
+                            );
+                        }
+                    }
+                }
+
+                // Prismas flotantes de energía Anti en los costados entre arcos
+                if (!onRotunda && !nearEntryCube && prog >= 0.14D && prog <= 0.86D) {
+                    double midArchDelta = s - (Math.floor(s / 16.0D) * 16.0D + 8.0D);
+                    if (Math.hypot(midArchDelta, lat - 8.9D) <= 0.78D) {
+                        BlockState prismLamp = Math.floorMod(stepIdx, 32) < 16 ? froglight : verdantFroglight;
+                        setDungeonBlock(world, targetChunk, mutable.set(x, deckY + 2, z), rodDown, overwriteExisting);
+                        setDungeonBlock(world, targetChunk, mutable.set(x, deckY + 3, z), cryingObsidian, overwriteExisting);
+                        setDungeonBlock(world, targetChunk, mutable.set(x, deckY + 4, z), amethyst, overwriteExisting);
+                        setDungeonBlock(world, targetChunk, mutable.set(x, deckY + 5, z), prismLamp, overwriteExisting);
+                        setDungeonBlock(world, targetChunk, mutable.set(x, deckY + 6, z), rodUp, overwriteExisting);
                     }
                 }
             }
@@ -777,12 +1140,21 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
         double half = cube.size() * 0.5D;
 
         if (cube.style() == CubeStyle.ENTRY_MONOLITH) {
-            // Sección auxiliar
+            // Monolito abovedado de entrada al puente y transición al parkour
             AntiLonTerryDungeonStructure.AntiArenaAnchor anchor = layout.anchor();
             double ux = Math.cos(layout.entryAngle());
             double uz = Math.sin(layout.entryAngle());
             double px = -uz;
             double pz = ux;
+            BlockState blackstone = Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState();
+            BlockState endStoneBricks = Blocks.END_STONE_BRICKS.getDefaultState();
+            BlockState purpurPillar = Blocks.PURPUR_PILLAR.getDefaultState();
+            BlockState purpurBlock = Blocks.PURPUR_BLOCK.getDefaultState();
+            BlockState cryingObsidian = Blocks.CRYING_OBSIDIAN.getDefaultState();
+            BlockState froglight = Blocks.PEARLESCENT_FROGLIGHT.getDefaultState();
+            BlockState seaLantern = Blocks.SEA_LANTERN.getDefaultState();
+            BlockState cyanGlass = Blocks.CYAN_STAINED_GLASS.getDefaultState();
+            BlockState magentaGlass = Blocks.MAGENTA_STAINED_GLASS.getDefaultState();
 
             for (int x = x0; x <= x1; x++) {
                 for (int z = z0; z <= z1; z++) {
@@ -793,28 +1165,74 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
                     }
                     double along = dx * ux + dz * uz;
                     double across = Math.abs(dx * px + dz * pz);
+                    int floorBridgeY = anchor.baseY() + 3;
+                    int stepRise = 0;
+                    if (along <= 4.0D) {
+                        stepRise = MathHelper.clamp((int) Math.floor((4.5D - along) / 3.0D), 0, 3);
+                    }
+                    int localFloorY = floorBridgeY + stepRise;
+                    int vaultTopY = Math.max(localFloorY + 5, anchor.baseY() + 12 - (int) Math.round((across * across) * 0.16D));
+                    int alongStep = (int) Math.round(along);
+                    boolean portalThreshold = Math.abs(along) >= half - 1.6D;
 
                     for (int y = y0; y <= y1; y++) {
                         double dy = (y + 0.5D) - cube.cy();
                         if (Math.abs(dy) > half) {
                             continue;
                         }
-                        int floorBridgeY = anchor.baseY() + 3;
-                        // Definición de bloques
-                        int stepRise = 0;
-                        if (along <= 4.0D) {
-                            stepRise = MathHelper.clamp((int) Math.floor((4.5D - along) / 3.0D), 0, 3);
-                        }
-                        int localFloorY = floorBridgeY + stepRise;
-                        boolean insideCorridor = across <= 3.6D && y > localFloorY && y <= anchor.baseY() + 11;
-                        if (insideCorridor && y <= anchor.baseY() + 6 && y > localFloorY) {
+                        boolean insideCorridor = across <= 4.4D && y > localFloorY && y <= vaultTopY;
+                        if (insideCorridor) {
                             setDungeonBlock(world, targetChunk, mutable.set(x, y, z), air, overwriteExisting);
-                        } else if (insideCorridor && along > -2.0D && y <= anchor.baseY() + 8) {
-                            setDungeonBlock(world, targetChunk, mutable.set(x, y, z), air, overwriteExisting);
-                        } else if (!insideCorridor || y <= localFloorY || y >= anchor.baseY() + 11) {
-                            setDungeonBlock(world, targetChunk, mutable.set(x, y, z), mat, overwriteExisting);
+                        } else if (y == localFloorY && across <= 4.4D) {
+                            BlockState floorMat;
+                            if (across <= 0.85D) {
+                                floorMat = Math.floorMod(alongStep, 4) < 2 ? cyanGlass : magentaGlass;
+                            } else if (across <= 2.8D) {
+                                floorMat = Math.floorMod(alongStep, 4) == 0 ? mat : endStoneBricks;
+                            } else {
+                                floorMat = blackstone;
+                            }
+                            setDungeonBlock(world, targetChunk, mutable.set(x, y, z), floorMat, overwriteExisting);
+                        } else if (y == localFloorY - 1 && across <= 0.85D) {
+                            setDungeonBlock(
+                                    world,
+                                    targetChunk,
+                                    mutable.set(x, y, z),
+                                    Math.floorMod(alongStep, 2) == 0 ? seaLantern : froglight,
+                                    overwriteExisting
+                            );
                         } else {
-                            setDungeonBlock(world, targetChunk, mutable.set(x, y, z), air, overwriteExisting);
+                            int edgeAxes = (Math.abs(dx) >= half - 1.6D ? 1 : 0)
+                                    + (Math.abs(dy) >= half - 1.6D ? 1 : 0)
+                                    + (Math.abs(dz) >= half - 1.6D ? 1 : 0);
+                            boolean portalJamb = portalThreshold
+                                    && across > 4.2D && across <= 6.2D
+                                    && y >= localFloorY && y <= anchor.baseY() + 12;
+                            boolean portalLintel = portalThreshold
+                                    && across <= 6.2D
+                                    && y > vaultTopY && y <= anchor.baseY() + 13;
+                            boolean interiorRib = !portalThreshold
+                                    && (Math.abs(along) <= 0.85D || Math.abs(Math.abs(along) - 4.5D) <= 0.85D)
+                                    && across >= 3.8D && across <= 5.4D
+                                    && y > localFloorY && y <= anchor.baseY() + 12;
+
+                            BlockState blockMat;
+                            if (edgeAxes >= 3) {
+                                blockMat = cryingObsidian;
+                            } else if (edgeAxes == 2) {
+                                blockMat = blackstone;
+                            } else if (portalJamb || portalLintel) {
+                                boolean beaconCorner = (across >= 4.5D && across <= 5.6D && y == localFloorY + 4)
+                                        || (across <= 1.2D && y == vaultTopY + 1);
+                                blockMat = beaconCorner ? froglight : cryingObsidian;
+                            } else if (interiorRib) {
+                                blockMat = (y == localFloorY + 3 || y == anchor.baseY() + 10) ? froglight : purpurPillar;
+                            } else if (Math.floorMod(y, 4) == 0) {
+                                blockMat = purpurBlock;
+                            } else {
+                                blockMat = mat;
+                            }
+                            setDungeonBlock(world, targetChunk, mutable.set(x, y, z), blockMat, overwriteExisting);
                         }
                     }
                 }

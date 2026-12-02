@@ -417,15 +417,15 @@ public class CharlieKirkAllyEntity extends PathAwareEntity implements GeoEntity 
         }
         if (player instanceof ServerPlayerEntity serverPlayer) {
             DungeonProgressionState.recordEntityDiscoveredForPlayer(serverPlayer, "entity_charlie_kirk_ally");
-            StoryProgressionState story = StoryProgressionState.get(serverPlayer.getServer());
-            if (story != null && (!story.hasNpcBeenTalkedTo("charlie_kirk_ally")
-                    || story.getCurrentStep() == StoryStep.RECRUIT_CHARLIE_KIRK)) {
-                StoryDialogueManager.tryHandleNpcDialogue(serverPlayer, this, "charlie_kirk_ally", "Charlie Kirk");
+            if (StoryDialogueManager.shouldRunStoryOrBlockMenu(serverPlayer, this, "charlie_kirk_ally", "Charlie Kirk")) {
                 return ActionResult.SUCCESS;
             }
             boolean followingViewer = this.getMode() == ValiiUwuEntity.MODE_FOLLOW
                     && serverPlayer.getUuid().equals(this.getFollowedUuid());
             int allyLevel = pruebano1.modid.world.AllyProgressionManager.getAllyLevel(serverPlayer.getServer(), "charlie_kirk_ally");
+            long aidCooldownSec = pruebano1.modid.world.AllyProgressionManager.getAidCooldownSecondsRemaining(
+                    serverPlayer.getServer(), serverPlayer.getUuid(), "charlie_kirk_ally"
+            );
             ServerPlayNetworking.send(serverPlayer, new CompanionMenuPayload(
                     this.getId(),
                     "charlie_kirk_ally",
@@ -436,7 +436,8 @@ public class CharlieKirkAllyEntity extends PathAwareEntity implements GeoEntity 
                     this.getHealth(),
                     this.getMaxHealth(),
                     0x4DA6FF,
-                    allyLevel
+                    allyLevel,
+                    aidCooldownSec
             ));
         }
         return ActionResult.SUCCESS;

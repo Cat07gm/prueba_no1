@@ -302,6 +302,34 @@ public class ModSounds {
             SoundEvent.of(ANTI_LON_TERRY_DEFEAT_CINEMATIC_ID)
     );
 
+    public static final Identifier END_WHALE_SONG_ID = Identifier.of(Prueba_no1.MOD_ID, "end_whale_song");
+    public static final SoundEvent END_WHALE_SONG = Registry.register(
+            Registries.SOUND_EVENT,
+            END_WHALE_SONG_ID,
+            SoundEvent.of(END_WHALE_SONG_ID, 460.0F)
+    );
+
+    public static final Identifier END_WHALE_DEEP_CALL_ID = Identifier.of(Prueba_no1.MOD_ID, "end_whale_deep_call");
+    public static final SoundEvent END_WHALE_DEEP_CALL = Registry.register(
+            Registries.SOUND_EVENT,
+            END_WHALE_DEEP_CALL_ID,
+            SoundEvent.of(END_WHALE_DEEP_CALL_ID, 460.0F)
+    );
+
+    public static final Identifier END_WHALE_VOID_ECHO_ID = Identifier.of(Prueba_no1.MOD_ID, "end_whale_void_echo");
+    public static final SoundEvent END_WHALE_VOID_ECHO = Registry.register(
+            Registries.SOUND_EVENT,
+            END_WHALE_VOID_ECHO_ID,
+            SoundEvent.of(END_WHALE_VOID_ECHO_ID, 460.0F)
+    );
+
+    public static final Identifier END_WHALE_MEGALOPHOBIA_RUMBLE_ID = Identifier.of(Prueba_no1.MOD_ID, "end_whale_megalophobia_rumble");
+    public static final SoundEvent END_WHALE_MEGALOPHOBIA_RUMBLE = Registry.register(
+            Registries.SOUND_EVENT,
+            END_WHALE_MEGALOPHOBIA_RUMBLE_ID,
+            SoundEvent.of(END_WHALE_MEGALOPHOBIA_RUMBLE_ID, 460.0F)
+    );
+
     public static void registerModSounds() {
         Prueba_no1.LOGGER.info("Registrando sonidos personalizados para " + Prueba_no1.MOD_ID);
     }

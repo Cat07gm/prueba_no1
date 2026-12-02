@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  A",
+    " C ",
+    "S  "
+  ],
+  "key": {
+    "A": "prueba_no1:aguacate",
+    "C": "minecraft:cooked_beef",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "prueba_no1:brocheta_asada",
+    "count": 2
+  }
+}

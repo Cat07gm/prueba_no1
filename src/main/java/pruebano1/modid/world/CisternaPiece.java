@@ -571,7 +571,7 @@ public class CisternaPiece extends StructurePiece {
                 }
             }
         }
-        setBlock(world, chunkBox, centerX - 54, baseY + 1, centerZ, Blocks.LAPIS_BLOCK.getDefaultState());
+        setBlock(world, chunkBox, centerX - 54, baseY + 1, centerZ, Blocks.BLUE_GLAZED_TERRACOTTA.getDefaultState());
         setBlock(world, chunkBox, centerX - 54, baseY + 2, centerZ, seaLantern);
         for (int px = centerX - 50; px <= centerX - 42; px++) {
             setBlock(world, chunkBox, px, baseY + 1, centerZ, Blocks.QUARTZ_PILLAR.getDefaultState());
@@ -848,7 +848,7 @@ public class CisternaPiece extends StructurePiece {
         BlockState cyanTerracotta = Blocks.CYAN_TERRACOTTA.getDefaultState();
         BlockState darkPrismarine = Blocks.DARK_PRISMARINE.getDefaultState();
         BlockState prismarineBricks = Blocks.PRISMARINE_BRICKS.getDefaultState();
-        BlockState lapis = Blocks.LAPIS_BLOCK.getDefaultState();
+        BlockState lapis = Blocks.BLUE_GLAZED_TERRACOTTA.getDefaultState();
         BlockState blueGlass = Blocks.BLUE_STAINED_GLASS.getDefaultState();
         BlockState quartzPillar = Blocks.QUARTZ_PILLAR.getDefaultState();
         BlockState seaLantern = Blocks.SEA_LANTERN.getDefaultState();

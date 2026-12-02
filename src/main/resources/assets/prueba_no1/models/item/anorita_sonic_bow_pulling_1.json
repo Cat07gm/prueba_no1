@@ -1,0 +1,7 @@
+{
+  "parent": "prueba_no1:item/anorita_sonic_bow",
+  "textures": {
+    "layer0": "prueba_no1:item/anorita_sonic_bow_pulling_1",
+    "layer1": "prueba_no1:item/anorita_sonic_bow_pulling_1_glow"
+  }
+}

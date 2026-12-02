@@ -1,5 +1,6 @@
 package pruebano1.modid.client;
 
+import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.network.ArmandoEventSyncPayload;
 import pruebano1.modid.network.ArmandoShadowEntitySyncPayload;
 
@@ -11,6 +12,8 @@ public final class ArmandoElOrdenClient {
 
     private static volatile boolean active = false;
     private static final Set<Integer> SHADOW_ENTITY_IDS = ConcurrentHashMap.newKeySet();
+    @Nullable
+    private static Boolean previewShadowOverride = null;
 
     private ArmandoElOrdenClient() {
     }
@@ -45,8 +48,17 @@ public final class ArmandoElOrdenClient {
         return SHADOW_ENTITY_IDS.contains(entityId);
     }
 
+    public static void setPreviewShadowOverride(@Nullable Boolean override) {
+        previewShadowOverride = override;
+    }
+
+    public static boolean resolveShadowForRender(int entityId) {
+        return previewShadowOverride != null ? previewShadowOverride : SHADOW_ENTITY_IDS.contains(entityId);
+    }
+
     public static void reset() {
         active = false;
         SHADOW_ENTITY_IDS.clear();
+        previewShadowOverride = null;
     }
 }

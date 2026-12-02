@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "prueba_no1:palm_pressure_plate",
+    "prueba_no1:mango_pressure_plate",
+    "prueba_no1:banana_pressure_plate",
+    "prueba_no1:aguacate_pressure_plate"
+  ]
+}

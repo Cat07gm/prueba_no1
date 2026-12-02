@@ -70,12 +70,17 @@ public class MaziStructureProcessor extends StructureProcessor {
     }
 
     private static @Nullable Block computeReplacement(Block block) {
-        // Limpieza de entidades
-        if (block == Blocks.DIAMOND_BLOCK) {
+        // Limpieza de entidades y bloques minerales
+        if (block == Blocks.DIAMOND_BLOCK || block == Blocks.IRON_BLOCK || block == Blocks.COAL_BLOCK
+                || block == Blocks.NETHERITE_BLOCK) {
             return Blocks.POLISHED_BLACKSTONE;
         }
-        if (block == Blocks.LAPIS_BLOCK) {
-            return Blocks.GRAY_TERRACOTTA;
+        if (block == Blocks.LAPIS_BLOCK || block == Blocks.GOLD_BLOCK || block == Blocks.EMERALD_BLOCK
+                || block == Blocks.REDSTONE_BLOCK || block == Blocks.COPPER_BLOCK
+                || block == Blocks.AMETHYST_BLOCK
+                || block == Blocks.RAW_IRON_BLOCK || block == Blocks.RAW_GOLD_BLOCK
+                || block == Blocks.RAW_COPPER_BLOCK) {
+            return Blocks.GRAY_CONCRETE;
         }
         if (block == Blocks.OBSIDIAN || block == Blocks.CRYING_OBSIDIAN) {
             return Blocks.POLISHED_DEEPSLATE;

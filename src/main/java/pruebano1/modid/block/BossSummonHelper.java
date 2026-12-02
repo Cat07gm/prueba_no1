@@ -50,19 +50,22 @@ public final class BossSummonHelper {
             double fallbackDistance,
             Predicate<BlockPos> dungeonAreaCheck
     ) {
+        if (caller instanceof ServerPlayerEntity sp && sp.isCreative() && sp.hasPermissionLevel(2)) {
+            return true;
+        }
         boolean altarInsideDungeon = dungeonAreaCheck.test(altarPos);
         List<ServerPlayerEntity> allPlayers = serverWorld.getServer().getPlayerManager().getPlayerList();
         List<String> missingNames = new ArrayList<>();
+        List<ServerPlayerEntity> missingPlayers = new ArrayList<>();
         int presentCount = 0;
         int totalEligible = 0;
 
         for (ServerPlayerEntity p : allPlayers) {
-            if (p.isSpectator()) {
+            if (p.isSpectator() || !p.isAlive()) {
                 continue;
             }
             totalEligible++;
             boolean sameWorld = p.getServerWorld() == serverWorld;
-            // Sección auxiliar
             boolean inPlace = sameWorld && (altarInsideDungeon
                     ? dungeonAreaCheck.test(p.getBlockPos())
                     : p.getBlockPos().isWithinDistance(altarPos, fallbackDistance));
@@ -70,6 +73,7 @@ public final class BossSummonHelper {
                 presentCount++;
             } else {
                 missingNames.add(p.getName().getString());
+                missingPlayers.add(p);
             }
         }
 
@@ -88,6 +92,16 @@ public final class BossSummonHelper {
                             ).formatted(Formatting.YELLOW)),
                     false
             );
+            for (ServerPlayerEntity absent : missingPlayers) {
+                absent.sendMessage(
+                        Text.literal("[Jefe] " + caller.getName().getString() + " y el escuadrón te esperan en "
+                                        + placeLabel + " (X " + altarPos.getX() + ", Z " + altarPos.getZ()
+                                        + ") para invocar a " + bossDisplayName + ".")
+                                .formatted(Formatting.AQUA),
+                        false
+                );
+                absent.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), SoundCategory.MASTER, 0.65F, 1.15F);
+            }
             return false;
         }
         return true;

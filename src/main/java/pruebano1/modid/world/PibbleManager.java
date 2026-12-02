@@ -12,6 +12,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -206,6 +207,34 @@ public final class PibbleManager {
     public static void onEntityLoaded(Entity entity) {
         if (entity instanceof PibbleEntity pibble) {
             LOADED_PIBBLES.add(pibble);
+            if (pibble.getWorld() instanceof ServerWorld world && !world.isClient()) {
+                MinecraftServer server = world.getServer();
+                if (server != null) {
+                    server.execute(() -> enforceSingletonOnLoad(server, pibble));
+                }
+            }
+        }
+    }
+
+    private static void enforceSingletonOnLoad(MinecraftServer server, PibbleEntity loaded) {
+        if (!loaded.isAlive() || loaded.isRemoved()) {
+            return;
+        }
+        ServerWorld overworld = server.getOverworld();
+        if (overworld == null) {
+            return;
+        }
+        LobbyTowerWorldState state = LobbyTowerWorldState.get(overworld);
+        if (state.isDisabled()) {
+            return;
+        }
+        UUID trackedUuid = state.getPibbleUuid();
+        if (state.isPibbleSpawned() && trackedUuid != null) {
+            if (!loaded.getUuid().equals(trackedUuid)) {
+                loaded.discard();
+            } else {
+                loaded.setUniqueWorldGuide(true);
+            }
         }
     }
 
@@ -233,25 +262,24 @@ public final class PibbleManager {
         DungeonProgressionState.recordEntityDiscoveredForPlayer(player, "entity_pibble");
         MinecraftServer server = player.getServer();
         StoryProgressionState story = StoryProgressionState.get(server);
-        if (story != null && (!story.hasNpcBeenTalkedTo("pibble")
-                || story.getCurrentStep() == StoryProgressionState.StoryStep.TALK_PIBBLE_INTRO)) {
-            if (StoryDialogueManager.tryHandleNpcDialogue(player, pibble, "pibble", "Pibble")) {
-                if (story.hasNpcBeenTalkedTo("pibble") && server != null && server.getOverworld() != null) {
-                    LobbyTowerWorldState.get(server.getOverworld()).markIntroRead(player.getUuid());
-                }
-                return;
+        if (StoryDialogueManager.shouldRunStoryOrBlockMenu(player, pibble, "pibble", "Pibble")) {
+            if (story != null && story.hasNpcBeenTalkedTo("pibble") && server != null && server.getOverworld() != null) {
+                LobbyTowerWorldState.get(server.getOverworld()).markIntroRead(player.getUuid());
             }
+            return;
         }
         boolean lobbyAvailable = LobbyTowerManager.getAnchor(server) != null;
+        boolean hasPendingPibbleStep = story != null && "pibble".equals(story.getCurrentStep().getExpectedNpcKey());
         boolean introCompleted = false;
-        if (server != null && server.getOverworld() != null) {
+        if (!hasPendingPibbleStep && server != null && server.getOverworld() != null) {
             introCompleted = LobbyTowerWorldState.get(server.getOverworld()).hasReadIntro(player.getUuid())
                     || (story != null && story.hasNpcBeenTalkedTo("pibble"));
         }
         boolean followingViewer = pibble.getMode() == PibbleEntity.MODE_FOLLOW
                 && player.getUuid().equals(pibble.getFollowedUuid());
         int allyLevel = AllyProgressionManager.getAllyLevel(server, "pibble");
-        long cooldownSec = AllyProgressionManager.getRescueCooldownTicksRemaining(server, "pibble") / 20L;
+        long cooldownSec = AllyProgressionManager.getRescueCooldownTicksRemainingForPlayer(server, player.getUuid(), "pibble") / 20L;
+        long aidCooldownSec = AllyProgressionManager.getAidCooldownSecondsRemaining(server, player.getUuid(), "pibble");
         ServerPlayNetworking.send(player, new PibbleOpenMenuPayload(
                 pibble.getId(),
                 pibble.getMode(),
@@ -260,7 +288,8 @@ public final class PibbleManager {
                 lobbyAvailable,
                 introCompleted,
                 allyLevel,
-                cooldownSec
+                cooldownSec,
+                aidCooldownSec
         ));
     }
 
@@ -271,6 +300,9 @@ public final class PibbleManager {
             return;
         }
         if (player.squaredDistanceTo(pibble) > 12.0D * 12.0D) {
+            return;
+        }
+        if (StoryDialogueManager.isPlayerInStoryBox(player)) {
             return;
         }
 
@@ -300,6 +332,18 @@ public final class PibbleManager {
                         true
                 );
             }
+            case PibbleActionPayload.ACTION_WANDER -> {
+                pibble.startWandering();
+                if (pibble.isUniqueWorldGuide()) {
+                    updateTrackedLocation(world, pibble);
+                }
+                world.playSound(null, pibble.getX(), pibble.getY(), pibble.getZ(),
+                        ModSounds.PIBBLE_INTERACT, SoundCategory.NEUTRAL, 0.7F, 1.05F);
+                player.sendMessage(
+                        Text.literal("Pibble paseará por el área.").formatted(Formatting.GREEN),
+                        true
+                );
+            }
             case PibbleActionPayload.ACTION_RETURN_LOBBY -> {
                 if (returnToLobby(pibble, server)) {
                     player.sendMessage(
@@ -308,15 +352,12 @@ public final class PibbleManager {
                     );
                 }
             }
+            case PibbleActionPayload.ACTION_TALK_CURRENT -> {
+                StoryDialogueManager.playProgressiveNpcChatFromMenu(player, pibble, "pibble");
+            }
             case PibbleActionPayload.ACTION_START_DIALOGUE -> {
                 if (PibbleDialogues.ID_INTRO.equals(payload.dialogueId())) {
-                    StoryDialogueManager.tryHandleNpcDialogue(player, pibble, "pibble", "Pibble");
-                    if (server != null && server.getOverworld() != null) {
-                        StoryProgressionState story = StoryProgressionState.get(server);
-                        if (story != null && story.hasNpcBeenTalkedTo("pibble")) {
-                            LobbyTowerWorldState.get(server.getOverworld()).markIntroRead(player.getUuid());
-                        }
-                    }
+                    StoryDialogueManager.playProgressiveNpcChatFromMenu(player, pibble, "pibble");
                     return;
                 }
                 PibbleDialogues.DialogueScript script = PibbleDialogues.resolveScript(server, payload.dialogueId());
@@ -332,6 +373,12 @@ public final class PibbleManager {
             }
             case PibbleActionPayload.ACTION_UPGRADE_LEVEL -> {
                 AllyProgressionManager.tryUpgradeAllyByMenu(player, pibble, "pibble", "Pibble");
+            }
+            case PibbleActionPayload.ACTION_RECOVER_LOOT -> {
+                AllyProgressionManager.tryManualRecoverLostLoot(player, pibble, "pibble", "Pibble");
+            }
+            case PibbleActionPayload.ACTION_GUIDE_KIT -> {
+                NpcDialogueScripts.executeNpcAid(player, pibble, "pibble");
             }
             default -> {
             }
@@ -386,12 +433,20 @@ public final class PibbleManager {
             return false;
         }
         ServerWorld overworld = server.getOverworld();
-        LobbyTowerManager.LobbyAnchor anchor = LobbyTowerManager.getAnchor(server);
-        if (overworld == null || anchor == null) {
+        if (overworld == null) {
             return false;
         }
-        Vec3d home = anchor.pibbleHomePos();
-        float yaw = computeYawTowardSpawn(home, anchor);
+        LobbyTowerManager.LobbyAnchor anchor = LobbyTowerManager.getAnchor(server);
+        Vec3d home;
+        float yaw;
+        if (anchor != null) {
+            home = anchor.pibbleHomePos();
+            yaw = computeYawTowardSpawn(home, anchor);
+        } else {
+            BlockPos spawn = overworld.getSpawnPos();
+            home = new Vec3d(spawn.getX() + 1.5D, spawn.getY() + 2.0D, spawn.getZ() + 1.5D);
+            yaw = 0.0F;
+        }
         overworld.getChunk(MathHelper.floor(home.x) >> 4, MathHelper.floor(home.z) >> 4);
 
         if (pibble.getWorld() != overworld) {

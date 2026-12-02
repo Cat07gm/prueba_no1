@@ -1,11 +1,8 @@
 {
   "replace": false,
   "values": [
-    "prueba_no1:refined_scarlet_block",
-    "prueba_no1:salario_imperial_block",
-    "prueba_no1:anorita_ore",
-    "prueba_no1:anorita_block",
-    "prueba_no1:astralita_ore",
-    "prueba_no1:astralita_cromica_block"
+    "prueba_no1:scarlet_ore",
+    "prueba_no1:deepslate_scarlet_ore",
+    "prueba_no1:scarlet_block"
   ]
 }

@@ -31,6 +31,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.inventory.PlayerPocketSlotAccess;
 import pruebano1.modid.item.AstralitaCromicaArmorItem;
+import pruebano1.modid.item.TotemEffectsHelper;
 import pruebano1.modid.network.PocketTotemPopPayload;
 import pruebano1.modid.world.DownedStateManager;
 
@@ -42,9 +43,6 @@ public abstract class TotemUseMixin extends Entity {
 
     @Shadow
     public abstract void setHealth(float health);
-
-    @Shadow
-    public abstract void setAbsorptionAmount(float absorptionAmount);
 
     @Unique
     private ItemStack pruebaNo1$consumedTotem = ItemStack.EMPTY;
@@ -127,22 +125,8 @@ public abstract class TotemUseMixin extends Entity {
         ItemStack totemStack = this.pruebaNo1$consumedTotem;
         this.pruebaNo1$consumedTotem = ItemStack.EMPTY;
 
-        // Ajustar corazones exactos de absorción según el tótem personalizado
-        if (totemStack.isOf(ModItem.ISRATOTEM)) {
-            this.setAbsorptionAmount(10.0F);
-        } else if (totemStack.isOf(ModItem.CUACKTOTEM)) {
-            this.setHealth(Math.max(6.0F, ((LivingEntity) (Object) this).getHealth()));
-            this.setAbsorptionAmount(16.0F);
-        } else if (totemStack.isOf(ModItem.SIXTOTEM)) {
-            this.setHealth(Math.max(12.0F, ((LivingEntity) (Object) this).getHealth()));
-            this.setAbsorptionAmount(20.0F);
-        } else if (totemStack.isOf(ModItem.TECLATOTEM)) {
-            this.setHealth(Math.max(12.0F, ((LivingEntity) (Object) this).getMaxHealth() * 0.55F));
-            this.setAbsorptionAmount(22.0F);
-        } else if (totemStack.isOf(ModItem.LONTOTEM)) {
-            this.setHealth(Math.max(10.0F, ((LivingEntity) (Object) this).getMaxHealth() * 0.5F));
-            this.setAbsorptionAmount(24.0F);
-        }
+        // Ajustar curación, absorción y bonos según el tótem personalizado
+        TotemEffectsHelper.applyCustomTotemBonuses((LivingEntity) (Object) this, totemStack);
 
         // Anuncio en el chat y sonido global de explosión en el servidor
         if (this.getWorld() instanceof ServerWorld serverWorld) {

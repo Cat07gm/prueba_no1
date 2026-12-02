@@ -950,9 +950,25 @@ public class ModEntities {
                     .build(ANTI_LON_TERRY_KEY)
     );
 
+    public static final RegistryKey<EntityType<?>> END_WHALE_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "end_whale")
+    );
+    public static final EntityType<EndWhaleEntity> END_WHALE = Registry.register(
+            Registries.ENTITY_TYPE,
+            END_WHALE_KEY,
+            EntityType.Builder.create(EndWhaleEntity::new, SpawnGroup.AMBIENT)
+                    .dimensions(22.0F, 12.0F)
+                    .makeFireImmune()
+                    .maxTrackingRange(64)
+                    .trackingTickInterval(2)
+                    .build(END_WHALE_KEY)
+    );
+
     public static void registerModEntities() {
         Prueba_no1.LOGGER.info("Registrando entidades para " + Prueba_no1.MOD_ID);
         FabricDefaultAttributeRegistry.register(ANTI_LON_TERRY, AntiLonTerryEntity.createAntiLonTerryAttributes());
+        FabricDefaultAttributeRegistry.register(END_WHALE, EndWhaleEntity.createEndWhaleAttributes());
         FabricDefaultAttributeRegistry.register(CHAPITO, ChapitoEntity.createChapitoAttributes());
         FabricDefaultAttributeRegistry.register(MADURO, MaduroEntity.createMaduroAttributes());
         FabricDefaultAttributeRegistry.register(PI_DIDI_PRISIONERO, WhiteHousePrisonerEntity.createPrisonerAttributes());

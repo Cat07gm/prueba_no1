@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_right_open",
+  "textures": {
+    "bottom": "prueba_no1:block/mango_door_bottom",
+    "top": "prueba_no1:block/mango_door_top"
+  }
+}

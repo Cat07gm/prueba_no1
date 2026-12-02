@@ -10,6 +10,7 @@ import net.minecraft.util.Identifier;
 import pruebano1.modid.effect.ChromaticShieldStatusEffect;
 import pruebano1.modid.effect.EpsteinStatusEffect;
 import pruebano1.modid.effect.JeJeStatusEffect;
+import pruebano1.modid.effect.RedsStatusEffect;
 
 public class ModEffects {
 
@@ -35,6 +36,12 @@ public class ModEffects {
                             5.0D,
                             EntityAttributeModifier.Operation.ADD_VALUE
                     )
+    );
+
+    public static final RegistryEntry<StatusEffect> EFECTO_REDS = Registry.registerReference(
+            Registries.STATUS_EFFECT,
+            Identifier.of(Prueba_no1.MOD_ID, "efecto_reds"),
+            new RedsStatusEffect()
     );
 
     public static void registerModEffects() {

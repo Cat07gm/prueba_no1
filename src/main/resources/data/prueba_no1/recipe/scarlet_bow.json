@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " SX",
+    "S X",
+    " SX"
+  ],
+  "key": {
+    "S": "prueba_no1:scarlet_ingot",
+    "X": "minecraft:string"
+  },
+  "result": {
+    "id": "prueba_no1:scarlet_bow",
+    "count": 1
+  }
+}

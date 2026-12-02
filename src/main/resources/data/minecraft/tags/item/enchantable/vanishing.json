@@ -1,6 +1,13 @@
 {
   "replace": false,
   "values": [
-    "prueba_no1:anorita_trident"
+    "prueba_no1:mionlir",
+    "prueba_no1:anorita_trident",
+    "prueba_no1:scarlet_bow",
+    "prueba_no1:jotwils_acoustic_bow",
+    "prueba_no1:presidential_sniper_bow",
+    "prueba_no1:salario_imperial_bow",
+    "prueba_no1:anorita_sonic_bow",
+    "prueba_no1:astralita_anti_bow"
   ]
 }

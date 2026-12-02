@@ -1,12 +1,24 @@
 package pruebano1.modid;
 
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
+import net.fabricmc.fabric.api.registry.StrippableBlockRegistry;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockSetType;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.ButtonBlock;
+import net.minecraft.block.DoorBlock;
+import net.minecraft.block.FenceBlock;
+import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.PillarBlock;
+import net.minecraft.block.PressurePlateBlock;
+import net.minecraft.block.SlabBlock;
+import net.minecraft.block.StairsBlock;
+import net.minecraft.block.TrapdoorBlock;
+import net.minecraft.block.WoodType;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
@@ -17,6 +29,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
+import net.minecraft.util.math.Direction;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.util.shape.VoxelShapes;
 import pruebano1.modid.block.AltarEcosAntiBlock;
@@ -31,6 +44,8 @@ import pruebano1.modid.block.CasinoBarStoolBlock;
 import pruebano1.modid.block.CoconutBlock;
 import pruebano1.modid.block.ExploreSaplingBlock;
 import pruebano1.modid.block.FruitLeavesBlock;
+import pruebano1.modid.block.PalmLeavesBlock;
+import pruebano1.modid.block.PalmLogBlock;
 import pruebano1.modid.block.TalloCoralinoAstralBlock;
 import pruebano1.modid.block.CasinoChairBlock;
 import pruebano1.modid.block.CasinoDecorBlock;
@@ -65,7 +80,7 @@ public class ModBlocks {
     public static final Block SCARLET_ORE = new Block(AbstractBlock.Settings.create()
             .registryKey(SCARLET_ORE_KEY)
             .requiresTool()
-            .strength(3.0f, 3.0f));
+            .strength(3.0f, 1200.0f));
 
     private static Block registerBlock(RegistryKey<Block> blockKey, RegistryKey<Item> itemKey, Block block) {
         Registry.register(Registries.BLOCK, blockKey, block);
@@ -79,7 +94,7 @@ public class ModBlocks {
     public static final Block DEEPSLATE_SCARLET_ORE = new Block(AbstractBlock.Settings.create()
             .registryKey(DEEPSLATE_SCARLET_ORE_KEY)
             .requiresTool()
-            .strength(4.5f, 3.0f));
+            .strength(4.5f, 1200.0f));
 
     public static final RegistryKey<Block> SCARLET_BLOCK_KEY = RegistryKey.of(RegistryKeys.BLOCK, Identifier.of(Prueba_no1.MOD_ID, "scarlet_block"));
     public static final RegistryKey<Item> SCARLET_BLOCK_ITEM_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "scarlet_block"));
@@ -538,7 +553,7 @@ public class ModBlocks {
             .registryKey(JADE_VOLCANICO_ORE_KEY)
             .mapColor(MapColor.EMERALD_GREEN)
             .requiresTool()
-            .strength(3.8f, 4.0f)
+            .strength(3.8f, 1200.0f)
             .luminance(state -> 5)
             .sounds(BlockSoundGroup.STONE));
 
@@ -548,7 +563,7 @@ public class ModBlocks {
             .registryKey(DEEPSLATE_JADE_VOLCANICO_ORE_KEY)
             .mapColor(MapColor.EMERALD_GREEN)
             .requiresTool()
-            .strength(5.0f, 4.5f)
+            .strength(5.0f, 1200.0f)
             .luminance(state -> 5)
             .sounds(BlockSoundGroup.DEEPSLATE));
 
@@ -568,7 +583,7 @@ public class ModBlocks {
             .registryKey(ANORITA_ORE_KEY)
             .mapColor(MapColor.PURPLE)
             .requiresTool()
-            .strength(5.5f, 6.0f)
+            .strength(5.5f, 1200.0f)
             .luminance(state -> 8)
             .sounds(BlockSoundGroup.AMETHYST_CLUSTER));
 
@@ -588,7 +603,7 @@ public class ModBlocks {
             .registryKey(FULGURITE_BLOCK_KEY)
             .mapColor(MapColor.LIGHT_BLUE)
             .requiresTool()
-            .strength(3.2f, 5.0f)
+            .strength(3.2f, 1200.0f)
             .luminance(state -> 10)
             .sounds(BlockSoundGroup.GLASS));
 
@@ -598,7 +613,7 @@ public class ModBlocks {
             .registryKey(ASTRALITA_ORE_KEY)
             .mapColor(MapColor.WHITE_GRAY)
             .requiresTool()
-            .strength(6.5f, 9.0f)
+            .strength(6.5f, 1200.0f)
             .luminance(state -> 12)
             .sounds(BlockSoundGroup.AMETHYST_CLUSTER));
 
@@ -697,7 +712,7 @@ public class ModBlocks {
     // Definición de bloques
     public static final RegistryKey<Block> PALM_LOG_KEY = blockKey("palm_log");
     public static final RegistryKey<Item> PALM_LOG_ITEM_KEY = itemKey("palm_log");
-    public static final Block PALM_LOG = new PillarBlock(AbstractBlock.Settings.create()
+    public static final Block PALM_LOG = new PalmLogBlock(AbstractBlock.Settings.create()
             .registryKey(PALM_LOG_KEY)
             .mapColor(MapColor.SPRUCE_BROWN)
             .strength(2.0f)
@@ -715,7 +730,7 @@ public class ModBlocks {
 
     public static final RegistryKey<Block> PALM_LEAVES_KEY = blockKey("palm_leaves");
     public static final RegistryKey<Item> PALM_LEAVES_ITEM_KEY = itemKey("palm_leaves");
-    public static final Block PALM_LEAVES = new LeavesBlock(AbstractBlock.Settings.create()
+    public static final Block PALM_LEAVES = new PalmLeavesBlock(AbstractBlock.Settings.create()
             .registryKey(PALM_LEAVES_KEY)
             .mapColor(MapColor.DARK_GREEN)
             .strength(0.2f)
@@ -861,6 +876,173 @@ public class ModBlocks {
             .luminance(state -> 11)
             .sounds(BlockSoundGroup.NETHERITE));
 
+    // Familias completas de madera estilo vanilla (Palmera, Mango, Platanero y Aguacate)
+    private static Block createPalmPillarBlock(String id, MapColor topColor, MapColor sideColor) {
+        return new PalmLogBlock(AbstractBlock.Settings.create()
+                .registryKey(blockKey(id))
+                .mapColor(state -> state.get(PillarBlock.AXIS) == Direction.Axis.Y ? topColor : sideColor)
+                .strength(2.0f)
+                .burnable()
+                .sounds(BlockSoundGroup.WOOD));
+    }
+
+    private static Block createWoodPillarBlock(String id, MapColor topColor, MapColor sideColor) {
+        return new PillarBlock(AbstractBlock.Settings.create()
+                .registryKey(blockKey(id))
+                .mapColor(state -> state.get(PillarBlock.AXIS) == Direction.Axis.Y ? topColor : sideColor)
+                .strength(2.0f)
+                .burnable()
+                .sounds(BlockSoundGroup.WOOD));
+    }
+
+    private static Block createPlanksBlock(String id, MapColor color) {
+        return new Block(AbstractBlock.Settings.create()
+                .registryKey(blockKey(id))
+                .mapColor(color)
+                .strength(2.0f, 3.0f)
+                .burnable()
+                .sounds(BlockSoundGroup.WOOD));
+    }
+
+    private static Block createWoodenStairsBlock(String id, Block basePlanks, MapColor color) {
+        return new StairsBlock(basePlanks.getDefaultState(), AbstractBlock.Settings.create()
+                .registryKey(blockKey(id))
+                .mapColor(color)
+                .strength(2.0f, 3.0f)
+                .burnable()
+                .sounds(BlockSoundGroup.WOOD)) {};
+    }
+
+    private static Block createWoodenSlabBlock(String id, MapColor color) {
+        return new SlabBlock(AbstractBlock.Settings.create()
+                .registryKey(blockKey(id))
+                .mapColor(color)
+                .strength(2.0f, 3.0f)
+                .burnable()
+                .sounds(BlockSoundGroup.WOOD));
+    }
+
+    private static Block createWoodenFenceBlock(String id, MapColor color) {
+        return new FenceBlock(AbstractBlock.Settings.create()
+                .registryKey(blockKey(id))
+                .mapColor(color)
+                .strength(2.0f, 3.0f)
+                .burnable()
+                .sounds(BlockSoundGroup.WOOD));
+    }
+
+    private static Block createWoodenFenceGateBlock(String id, MapColor color) {
+        return new FenceGateBlock(WoodType.OAK, AbstractBlock.Settings.create()
+                .registryKey(blockKey(id))
+                .mapColor(color)
+                .strength(2.0f, 3.0f)
+                .burnable()
+                .sounds(BlockSoundGroup.WOOD));
+    }
+
+    private static Block createWoodenDoorBlock(String id, MapColor color) {
+        return new DoorBlock(BlockSetType.OAK, AbstractBlock.Settings.create()
+                .registryKey(blockKey(id))
+                .mapColor(color)
+                .strength(3.0f)
+                .nonOpaque()
+                .burnable()
+                .pistonBehavior(PistonBehavior.DESTROY)
+                .sounds(BlockSoundGroup.WOOD)) {};
+    }
+
+    private static Block createWoodenTrapdoorBlock(String id, MapColor color) {
+        return new TrapdoorBlock(BlockSetType.OAK, AbstractBlock.Settings.create()
+                .registryKey(blockKey(id))
+                .mapColor(color)
+                .strength(3.0f)
+                .nonOpaque()
+                .burnable()
+                .sounds(BlockSoundGroup.WOOD)) {};
+    }
+
+    private static Block createWoodenPressurePlateBlock(String id, MapColor color) {
+        return new PressurePlateBlock(BlockSetType.OAK, AbstractBlock.Settings.create()
+                .registryKey(blockKey(id))
+                .mapColor(color)
+                .noCollision()
+                .strength(0.5f)
+                .burnable()
+                .pistonBehavior(PistonBehavior.DESTROY)
+                .sounds(BlockSoundGroup.WOOD)) {};
+    }
+
+    private static Block createWoodenButtonBlock(String id) {
+        return new ButtonBlock(BlockSetType.OAK, 30, AbstractBlock.Settings.create()
+                .registryKey(blockKey(id))
+                .noCollision()
+                .strength(0.5f)
+                .pistonBehavior(PistonBehavior.DESTROY)
+                .sounds(BlockSoundGroup.WOOD)) {};
+    }
+
+    // Variantes restantes de Palmera
+    public static final Block STRIPPED_PALM_LOG = createPalmPillarBlock("stripped_palm_log", MapColor.OAK_TAN, MapColor.OAK_TAN);
+    public static final Block PALM_WOOD = createPalmPillarBlock("palm_wood", MapColor.SPRUCE_BROWN, MapColor.SPRUCE_BROWN);
+    public static final Block STRIPPED_PALM_WOOD = createPalmPillarBlock("stripped_palm_wood", MapColor.OAK_TAN, MapColor.OAK_TAN);
+    public static final Block PALM_STAIRS = createWoodenStairsBlock("palm_stairs", PALM_PLANKS, MapColor.OAK_TAN);
+    public static final Block PALM_SLAB = createWoodenSlabBlock("palm_slab", MapColor.OAK_TAN);
+    public static final Block PALM_FENCE = createWoodenFenceBlock("palm_fence", MapColor.OAK_TAN);
+    public static final Block PALM_FENCE_GATE = createWoodenFenceGateBlock("palm_fence_gate", MapColor.OAK_TAN);
+    public static final Block PALM_DOOR = createWoodenDoorBlock("palm_door", MapColor.OAK_TAN);
+    public static final Block PALM_TRAPDOOR = createWoodenTrapdoorBlock("palm_trapdoor", MapColor.OAK_TAN);
+    public static final Block PALM_PRESSURE_PLATE = createWoodenPressurePlateBlock("palm_pressure_plate", MapColor.OAK_TAN);
+    public static final Block PALM_BUTTON = createWoodenButtonBlock("palm_button");
+
+    // Familia completa de Mango
+    public static final Block MANGO_LOG = createWoodPillarBlock("mango_log", MapColor.TERRACOTTA_ORANGE, MapColor.SPRUCE_BROWN);
+    public static final Block STRIPPED_MANGO_LOG = createWoodPillarBlock("stripped_mango_log", MapColor.TERRACOTTA_ORANGE, MapColor.TERRACOTTA_ORANGE);
+    public static final Block MANGO_WOOD = createWoodPillarBlock("mango_wood", MapColor.SPRUCE_BROWN, MapColor.SPRUCE_BROWN);
+    public static final Block STRIPPED_MANGO_WOOD = createWoodPillarBlock("stripped_mango_wood", MapColor.TERRACOTTA_ORANGE, MapColor.TERRACOTTA_ORANGE);
+    public static final Block MANGO_PLANKS = createPlanksBlock("mango_planks", MapColor.TERRACOTTA_ORANGE);
+    public static final Block MANGO_STAIRS = createWoodenStairsBlock("mango_stairs", MANGO_PLANKS, MapColor.TERRACOTTA_ORANGE);
+    public static final Block MANGO_SLAB = createWoodenSlabBlock("mango_slab", MapColor.TERRACOTTA_ORANGE);
+    public static final Block MANGO_FENCE = createWoodenFenceBlock("mango_fence", MapColor.TERRACOTTA_ORANGE);
+    public static final Block MANGO_FENCE_GATE = createWoodenFenceGateBlock("mango_fence_gate", MapColor.TERRACOTTA_ORANGE);
+    public static final Block MANGO_DOOR = createWoodenDoorBlock("mango_door", MapColor.TERRACOTTA_ORANGE);
+    public static final Block MANGO_TRAPDOOR = createWoodenTrapdoorBlock("mango_trapdoor", MapColor.TERRACOTTA_ORANGE);
+    public static final Block MANGO_PRESSURE_PLATE = createWoodenPressurePlateBlock("mango_pressure_plate", MapColor.TERRACOTTA_ORANGE);
+    public static final Block MANGO_BUTTON = createWoodenButtonBlock("mango_button");
+
+    // Familia completa de Platanero (Banana)
+    public static final Block BANANA_LOG = createWoodPillarBlock("banana_log", MapColor.PALE_YELLOW, MapColor.PALE_GREEN);
+    public static final Block STRIPPED_BANANA_LOG = createWoodPillarBlock("stripped_banana_log", MapColor.PALE_YELLOW, MapColor.PALE_YELLOW);
+    public static final Block BANANA_WOOD = createWoodPillarBlock("banana_wood", MapColor.PALE_GREEN, MapColor.PALE_GREEN);
+    public static final Block STRIPPED_BANANA_WOOD = createWoodPillarBlock("stripped_banana_wood", MapColor.PALE_YELLOW, MapColor.PALE_YELLOW);
+    public static final Block BANANA_PLANKS = createPlanksBlock("banana_planks", MapColor.PALE_YELLOW);
+    public static final Block BANANA_STAIRS = createWoodenStairsBlock("banana_stairs", BANANA_PLANKS, MapColor.PALE_YELLOW);
+    public static final Block BANANA_SLAB = createWoodenSlabBlock("banana_slab", MapColor.PALE_YELLOW);
+    public static final Block BANANA_FENCE = createWoodenFenceBlock("banana_fence", MapColor.PALE_YELLOW);
+    public static final Block BANANA_FENCE_GATE = createWoodenFenceGateBlock("banana_fence_gate", MapColor.PALE_YELLOW);
+    public static final Block BANANA_DOOR = createWoodenDoorBlock("banana_door", MapColor.PALE_YELLOW);
+    public static final Block BANANA_TRAPDOOR = createWoodenTrapdoorBlock("banana_trapdoor", MapColor.PALE_YELLOW);
+    public static final Block BANANA_PRESSURE_PLATE = createWoodenPressurePlateBlock("banana_pressure_plate", MapColor.PALE_YELLOW);
+    public static final Block BANANA_BUTTON = createWoodenButtonBlock("banana_button");
+
+    // Familia completa de Aguacate
+    public static final Block AGUACATE_LOG = createWoodPillarBlock("aguacate_log", MapColor.BROWN, MapColor.TERRACOTTA_BROWN);
+    public static final Block STRIPPED_AGUACATE_LOG = createWoodPillarBlock("stripped_aguacate_log", MapColor.BROWN, MapColor.BROWN);
+    public static final Block AGUACATE_WOOD = createWoodPillarBlock("aguacate_wood", MapColor.TERRACOTTA_BROWN, MapColor.TERRACOTTA_BROWN);
+    public static final Block STRIPPED_AGUACATE_WOOD = createWoodPillarBlock("stripped_aguacate_wood", MapColor.BROWN, MapColor.BROWN);
+    public static final Block AGUACATE_PLANKS = createPlanksBlock("aguacate_planks", MapColor.BROWN);
+    public static final Block AGUACATE_STAIRS = createWoodenStairsBlock("aguacate_stairs", AGUACATE_PLANKS, MapColor.BROWN);
+    public static final Block AGUACATE_SLAB = createWoodenSlabBlock("aguacate_slab", MapColor.BROWN);
+    public static final Block AGUACATE_FENCE = createWoodenFenceBlock("aguacate_fence", MapColor.BROWN);
+    public static final Block AGUACATE_FENCE_GATE = createWoodenFenceGateBlock("aguacate_fence_gate", MapColor.BROWN);
+    public static final Block AGUACATE_DOOR = createWoodenDoorBlock("aguacate_door", MapColor.BROWN);
+    public static final Block AGUACATE_TRAPDOOR = createWoodenTrapdoorBlock("aguacate_trapdoor", MapColor.BROWN);
+    public static final Block AGUACATE_PRESSURE_PLATE = createWoodenPressurePlateBlock("aguacate_pressure_plate", MapColor.BROWN);
+    public static final Block AGUACATE_BUTTON = createWoodenButtonBlock("aguacate_button");
+
+    private static void registerWoodVariant(String id, Block block) {
+        registerBlock(blockKey(id), itemKey(id), block);
+    }
+
     private static void registerAntiBlock(RegistryKey<Block> blockKey, RegistryKey<Item> itemKey, Block block) {
         Registry.register(Registries.BLOCK, blockKey, block);
         Registry.register(
@@ -952,19 +1134,104 @@ public class ModBlocks {
         registerBlock(MERCANCIA_KEY, MERCANCIA_ITEM_KEY, MERCANCIA);
         Registry.register(Registries.BLOCK, MARIJUANA_CROP_KEY, MARIJUANA_CROP);
         registerBlock(PALM_LOG_KEY, PALM_LOG_ITEM_KEY, PALM_LOG);
+        registerWoodVariant("stripped_palm_log", STRIPPED_PALM_LOG);
+        registerWoodVariant("palm_wood", PALM_WOOD);
+        registerWoodVariant("stripped_palm_wood", STRIPPED_PALM_WOOD);
         registerBlock(PALM_PLANKS_KEY, PALM_PLANKS_ITEM_KEY, PALM_PLANKS);
+        registerWoodVariant("palm_stairs", PALM_STAIRS);
+        registerWoodVariant("palm_slab", PALM_SLAB);
+        registerWoodVariant("palm_fence", PALM_FENCE);
+        registerWoodVariant("palm_fence_gate", PALM_FENCE_GATE);
+        registerWoodVariant("palm_door", PALM_DOOR);
+        registerWoodVariant("palm_trapdoor", PALM_TRAPDOOR);
+        registerWoodVariant("palm_pressure_plate", PALM_PRESSURE_PLATE);
+        registerWoodVariant("palm_button", PALM_BUTTON);
         registerBlock(PALM_LEAVES_KEY, PALM_LEAVES_ITEM_KEY, PALM_LEAVES);
         registerBlock(PALM_SAPLING_KEY, PALM_SAPLING_ITEM_KEY, PALM_SAPLING);
         registerBlock(COCONUT_BLOCK_KEY, COCONUT_BLOCK_ITEM_KEY, COCONUT_BLOCK);
+
+        registerWoodVariant("mango_log", MANGO_LOG);
+        registerWoodVariant("stripped_mango_log", STRIPPED_MANGO_LOG);
+        registerWoodVariant("mango_wood", MANGO_WOOD);
+        registerWoodVariant("stripped_mango_wood", STRIPPED_MANGO_WOOD);
+        registerWoodVariant("mango_planks", MANGO_PLANKS);
+        registerWoodVariant("mango_stairs", MANGO_STAIRS);
+        registerWoodVariant("mango_slab", MANGO_SLAB);
+        registerWoodVariant("mango_fence", MANGO_FENCE);
+        registerWoodVariant("mango_fence_gate", MANGO_FENCE_GATE);
+        registerWoodVariant("mango_door", MANGO_DOOR);
+        registerWoodVariant("mango_trapdoor", MANGO_TRAPDOOR);
+        registerWoodVariant("mango_pressure_plate", MANGO_PRESSURE_PLATE);
+        registerWoodVariant("mango_button", MANGO_BUTTON);
         registerBlock(MANGO_LEAVES_KEY, MANGO_LEAVES_ITEM_KEY, MANGO_LEAVES);
         registerBlock(MANGO_SAPLING_KEY, MANGO_SAPLING_ITEM_KEY, MANGO_SAPLING);
+
+        registerWoodVariant("banana_log", BANANA_LOG);
+        registerWoodVariant("stripped_banana_log", STRIPPED_BANANA_LOG);
+        registerWoodVariant("banana_wood", BANANA_WOOD);
+        registerWoodVariant("stripped_banana_wood", STRIPPED_BANANA_WOOD);
+        registerWoodVariant("banana_planks", BANANA_PLANKS);
+        registerWoodVariant("banana_stairs", BANANA_STAIRS);
+        registerWoodVariant("banana_slab", BANANA_SLAB);
+        registerWoodVariant("banana_fence", BANANA_FENCE);
+        registerWoodVariant("banana_fence_gate", BANANA_FENCE_GATE);
+        registerWoodVariant("banana_door", BANANA_DOOR);
+        registerWoodVariant("banana_trapdoor", BANANA_TRAPDOOR);
+        registerWoodVariant("banana_pressure_plate", BANANA_PRESSURE_PLATE);
+        registerWoodVariant("banana_button", BANANA_BUTTON);
         registerBlock(BANANA_LEAVES_KEY, BANANA_LEAVES_ITEM_KEY, BANANA_LEAVES);
         registerBlock(BANANA_SAPLING_KEY, BANANA_SAPLING_ITEM_KEY, BANANA_SAPLING);
+
+        registerWoodVariant("aguacate_log", AGUACATE_LOG);
+        registerWoodVariant("stripped_aguacate_log", STRIPPED_AGUACATE_LOG);
+        registerWoodVariant("aguacate_wood", AGUACATE_WOOD);
+        registerWoodVariant("stripped_aguacate_wood", STRIPPED_AGUACATE_WOOD);
+        registerWoodVariant("aguacate_planks", AGUACATE_PLANKS);
+        registerWoodVariant("aguacate_stairs", AGUACATE_STAIRS);
+        registerWoodVariant("aguacate_slab", AGUACATE_SLAB);
+        registerWoodVariant("aguacate_fence", AGUACATE_FENCE);
+        registerWoodVariant("aguacate_fence_gate", AGUACATE_FENCE_GATE);
+        registerWoodVariant("aguacate_door", AGUACATE_DOOR);
+        registerWoodVariant("aguacate_trapdoor", AGUACATE_TRAPDOOR);
+        registerWoodVariant("aguacate_pressure_plate", AGUACATE_PRESSURE_PLATE);
+        registerWoodVariant("aguacate_button", AGUACATE_BUTTON);
         registerBlock(AGUACATE_LEAVES_KEY, AGUACATE_LEAVES_ITEM_KEY, AGUACATE_LEAVES);
         registerBlock(AGUACATE_SAPLING_KEY, AGUACATE_SAPLING_ITEM_KEY, AGUACATE_SAPLING);
+
         registerProgressionBlock(BALIZA_TERRY_KEY, BALIZA_TERRY_ITEM_KEY, BALIZA_TERRY, Rarity.RARE, false);
         registerProgressionBlock(BRECHA_GLITCH_KEY, BRECHA_GLITCH_ITEM_KEY, BRECHA_GLITCH, Rarity.EPIC, true);
         registerProgressionBlock(ALTAR_ECOS_ANTI_KEY, ALTAR_ECOS_ANTI_ITEM_KEY, ALTAR_ECOS_ANTI, Rarity.EPIC, true);
+
+        // Descortezado con hacha e inflamabilidad estilo vanilla
+        StrippableBlockRegistry.register(PALM_LOG, STRIPPED_PALM_LOG);
+        StrippableBlockRegistry.register(PALM_WOOD, STRIPPED_PALM_WOOD);
+        StrippableBlockRegistry.register(MANGO_LOG, STRIPPED_MANGO_LOG);
+        StrippableBlockRegistry.register(MANGO_WOOD, STRIPPED_MANGO_WOOD);
+        StrippableBlockRegistry.register(BANANA_LOG, STRIPPED_BANANA_LOG);
+        StrippableBlockRegistry.register(BANANA_WOOD, STRIPPED_BANANA_WOOD);
+        StrippableBlockRegistry.register(AGUACATE_LOG, STRIPPED_AGUACATE_LOG);
+        StrippableBlockRegistry.register(AGUACATE_WOOD, STRIPPED_AGUACATE_WOOD);
+
+        FlammableBlockRegistry flammable = FlammableBlockRegistry.getDefaultInstance();
+        for (Block logOrWood : new Block[]{
+                PALM_LOG, STRIPPED_PALM_LOG, PALM_WOOD, STRIPPED_PALM_WOOD,
+                MANGO_LOG, STRIPPED_MANGO_LOG, MANGO_WOOD, STRIPPED_MANGO_WOOD,
+                BANANA_LOG, STRIPPED_BANANA_LOG, BANANA_WOOD, STRIPPED_BANANA_WOOD,
+                AGUACATE_LOG, STRIPPED_AGUACATE_LOG, AGUACATE_WOOD, STRIPPED_AGUACATE_WOOD
+        }) {
+            flammable.add(logOrWood, 5, 5);
+        }
+        for (Block plankVariant : new Block[]{
+                PALM_PLANKS, PALM_STAIRS, PALM_SLAB, PALM_FENCE, PALM_FENCE_GATE,
+                MANGO_PLANKS, MANGO_STAIRS, MANGO_SLAB, MANGO_FENCE, MANGO_FENCE_GATE,
+                BANANA_PLANKS, BANANA_STAIRS, BANANA_SLAB, BANANA_FENCE, BANANA_FENCE_GATE,
+                AGUACATE_PLANKS, AGUACATE_STAIRS, AGUACATE_SLAB, AGUACATE_FENCE, AGUACATE_FENCE_GATE
+        }) {
+            flammable.add(plankVariant, 5, 20);
+        }
+        for (Block leaf : new Block[]{PALM_LEAVES, MANGO_LEAVES, BANANA_LEAVES, AGUACATE_LEAVES}) {
+            flammable.add(leaf, 30, 60);
+        }
 
         // Inyectar al inventario del creativo ordenado por categoría
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.NATURAL).register(entries -> {
@@ -982,10 +1249,13 @@ public class ModBlocks {
             entries.add(PALM_LEAVES);
             entries.add(PALM_SAPLING);
             entries.add(COCONUT_BLOCK);
+            entries.add(MANGO_LOG);
             entries.add(MANGO_LEAVES);
             entries.add(MANGO_SAPLING);
+            entries.add(BANANA_LOG);
             entries.add(BANANA_LEAVES);
             entries.add(BANANA_SAPLING);
+            entries.add(AGUACATE_LOG);
             entries.add(AGUACATE_LEAVES);
             entries.add(AGUACATE_SAPLING);
         });
@@ -1029,8 +1299,63 @@ public class ModBlocks {
             entries.add(FULGURITE_BLOCK);
             entries.add(ASTRALITA_CROMICA_BLOCK);
             entries.add(MERCANCIA);
+
             entries.add(PALM_LOG);
+            entries.add(PALM_WOOD);
+            entries.add(STRIPPED_PALM_LOG);
+            entries.add(STRIPPED_PALM_WOOD);
             entries.add(PALM_PLANKS);
+            entries.add(PALM_STAIRS);
+            entries.add(PALM_SLAB);
+            entries.add(PALM_FENCE);
+            entries.add(PALM_FENCE_GATE);
+            entries.add(PALM_DOOR);
+            entries.add(PALM_TRAPDOOR);
+            entries.add(PALM_PRESSURE_PLATE);
+            entries.add(PALM_BUTTON);
+
+            entries.add(MANGO_LOG);
+            entries.add(MANGO_WOOD);
+            entries.add(STRIPPED_MANGO_LOG);
+            entries.add(STRIPPED_MANGO_WOOD);
+            entries.add(MANGO_PLANKS);
+            entries.add(MANGO_STAIRS);
+            entries.add(MANGO_SLAB);
+            entries.add(MANGO_FENCE);
+            entries.add(MANGO_FENCE_GATE);
+            entries.add(MANGO_DOOR);
+            entries.add(MANGO_TRAPDOOR);
+            entries.add(MANGO_PRESSURE_PLATE);
+            entries.add(MANGO_BUTTON);
+
+            entries.add(BANANA_LOG);
+            entries.add(BANANA_WOOD);
+            entries.add(STRIPPED_BANANA_LOG);
+            entries.add(STRIPPED_BANANA_WOOD);
+            entries.add(BANANA_PLANKS);
+            entries.add(BANANA_STAIRS);
+            entries.add(BANANA_SLAB);
+            entries.add(BANANA_FENCE);
+            entries.add(BANANA_FENCE_GATE);
+            entries.add(BANANA_DOOR);
+            entries.add(BANANA_TRAPDOOR);
+            entries.add(BANANA_PRESSURE_PLATE);
+            entries.add(BANANA_BUTTON);
+
+            entries.add(AGUACATE_LOG);
+            entries.add(AGUACATE_WOOD);
+            entries.add(STRIPPED_AGUACATE_LOG);
+            entries.add(STRIPPED_AGUACATE_WOOD);
+            entries.add(AGUACATE_PLANKS);
+            entries.add(AGUACATE_STAIRS);
+            entries.add(AGUACATE_SLAB);
+            entries.add(AGUACATE_FENCE);
+            entries.add(AGUACATE_FENCE_GATE);
+            entries.add(AGUACATE_DOOR);
+            entries.add(AGUACATE_TRAPDOOR);
+            entries.add(AGUACATE_PRESSURE_PLATE);
+            entries.add(AGUACATE_BUTTON);
+
             entries.add(CASINO_LIGHT);
             entries.add(DRAFTEA_LIGHT);
             entries.add(ANTI_GLITCH_BLOCK);

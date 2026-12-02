@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:cocoa_beans",
+    "minecraft:cocoa_beans",
+    "minecraft:sugar",
+    "minecraft:glowstone_dust"
+  ],
+  "result": {
+    "id": "prueba_no1:cafe_andatti",
+    "count": 1
+  }
+}

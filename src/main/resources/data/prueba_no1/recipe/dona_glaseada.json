@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    "WEW",
+    " W "
+  ],
+  "key": {
+    "S": "minecraft:sugar",
+    "W": "minecraft:wheat",
+    "E": "minecraft:egg"
+  },
+  "result": {
+    "id": "prueba_no1:dona_glaseada",
+    "count": 2
+  }
+}

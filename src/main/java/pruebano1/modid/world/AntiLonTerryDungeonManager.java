@@ -56,11 +56,13 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class AntiLonTerryDungeonManager {
 
     private static final Set<UUID> PLAYERS_IN_DUNGEON_AREA = ConcurrentHashMap.newKeySet();
+    private static final java.util.Map<UUID, Long> ZONA_ANTI_WAIT_WARN_UNTIL = new ConcurrentHashMap<>();
     private static final DustParticleEffect GOLD_BARRIER_DUST = new DustParticleEffect(0xFFD666, 1.35F);
 
     private static volatile boolean clientPresent = false;
     private static volatile int clientCenterX = 0;
     private static volatile int clientCenterZ = 0;
+    private static volatile boolean arenaChunksForced = false;
 
     private AntiLonTerryDungeonManager() {
     }
@@ -77,6 +79,8 @@ public final class AntiLonTerryDungeonManager {
 
     public static void clearServerCaches() {
         PLAYERS_IN_DUNGEON_AREA.clear();
+        ZONA_ANTI_WAIT_WARN_UNTIL.clear();
+        arenaChunksForced = false;
         AntiLonTerryDungeonStructure.clearCaches();
         AntiLonTerryDungeonWorldState.clearCache();
     }
@@ -246,7 +250,13 @@ public final class AntiLonTerryDungeonManager {
             return;
         }
 
+        boolean encounterActive = !state.isBossDefeated()
+                && stage != AntiLonTerryDungeonWorldState.STAGE_IDLE
+                && stage != AntiLonTerryDungeonWorldState.STAGE_DEFEATED;
+        setArenaChunksForced(endWorld, anchor, encounterActive);
+
         boolean stateChanged = false;
+        boolean runEndChunkMaintenance = (server.getTicks() % 20 == 0);
         int upgradedThisTick = 0;
 
         for (ServerPlayerEntity player : endPlayers) {
@@ -255,12 +265,14 @@ public final class AntiLonTerryDungeonManager {
             double dz = player.getZ() - (anchor.centerZ() + 0.5D);
             double distSq = dx * dx + dz * dz;
 
-            if (distSq <= 265.0D * 265.0D && upgradedThisTick < 10) {
+            if (runEndChunkMaintenance && distSq <= 265.0D * 265.0D && upgradedThisTick < 3) {
                 upgradedThisTick += upgradeNearbyChunks(
-                        endWorld, anchor, state, player.getChunkPos().x, player.getChunkPos().z, 10 - upgradedThisTick
+                        endWorld, anchor, state, player.getChunkPos().x, player.getChunkPos().z, 3 - upgradedThisTick
                 );
             }
-            ensureBridgeWaystone(endWorld, anchor);
+            if (runEndChunkMaintenance) {
+                ensureBridgeWaystone(endWorld, anchor);
+            }
 
             if (distSq <= 198.0D * 198.0D) {
                 if (PLAYERS_IN_DUNGEON_AREA.add(pid)) {
@@ -284,6 +296,9 @@ public final class AntiLonTerryDungeonManager {
                     && AntiLonTerryDungeonStructure.isPosOnEsplanade(anchor, player.getX(), player.getY(), player.getZ())) {
                 stage = state.getEncounterStage();
                 if (stage == AntiLonTerryDungeonWorldState.STAGE_IDLE) {
+                    if (!state.isIntroPlayed() && !areAllSquadPlayersInZonaAntiOrWarn(server, endWorld, anchor, player)) {
+                        continue;
+                    }
                     beginEncounterFromIdle(server, endWorld, anchor, state, player);
                     stateChanged = true;
                 } else if (state.isBarrierActive() && state.addTrappedPlayer(pid)) {
@@ -386,6 +401,53 @@ public final class AntiLonTerryDungeonManager {
         }
     }
 
+    private static boolean areAllSquadPlayersInZonaAntiOrWarn(
+            MinecraftServer server,
+            ServerWorld endWorld,
+            AntiLonTerryDungeonStructure.AntiArenaAnchor anchor,
+            ServerPlayerEntity triggerPlayer
+    ) {
+        if (triggerPlayer.isCreative() && triggerPlayer.hasPermissionLevel(2)) {
+            return true;
+        }
+        List<ServerPlayerEntity> missing = new ArrayList<>();
+        double maxSq = 235.0D * 235.0D;
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            if (p.isSpectator() || !p.isAlive()) {
+                continue;
+            }
+            double dx = p.getX() - (anchor.centerX() + 0.5D);
+            double dz = p.getZ() - (anchor.centerZ() + 0.5D);
+            if (p.getServerWorld() != endWorld || (dx * dx + dz * dz) > maxSq) {
+                missing.add(p);
+            }
+        }
+        if (missing.isEmpty()) {
+            return true;
+        }
+        long now = endWorld.getTime();
+        long cooldown = ZONA_ANTI_WAIT_WARN_UNTIL.getOrDefault(triggerPlayer.getUuid(), 0L);
+        if (now >= cooldown) {
+            ZONA_ANTI_WAIT_WARN_UNTIL.put(triggerPlayer.getUuid(), now + 80L);
+            String names = missing.stream().map(p -> p.getName().getString()).reduce((a, b) -> a + ", " + b).orElse("");
+            triggerPlayer.sendMessage(
+                    Text.literal("[Zona Anti] Esperando a todo el escuadrón en Zona Anti antes del duelo final. Faltan: ")
+                            .formatted(Formatting.LIGHT_PURPLE)
+                            .append(Text.literal(names).formatted(Formatting.GOLD)),
+                    false
+            );
+            for (ServerPlayerEntity absent : missing) {
+                absent.sendMessage(
+                        Text.literal("[Zona Anti] " + triggerPlayer.getName().getString()
+                                        + " ya llegó a la explanada de Zona Anti en el End y los espera para iniciar el final.")
+                                .formatted(Formatting.AQUA),
+                        false
+                );
+            }
+        }
+        return false;
+    }
+
     private static void beginEncounterFromIdle(
             MinecraftServer server,
             ServerWorld endWorld,
@@ -395,9 +457,28 @@ public final class AntiLonTerryDungeonManager {
     ) {
         state.setBarrierActive(true);
         placeBarrierShell(endWorld, anchor);
+        BlockPos entrySpot = anchor.parkourEndTpPos();
+        double yawDx = (anchor.centerX() + 0.5D) - (entrySpot.getX() + 0.5D);
+        double yawDz = (anchor.centerZ() + 0.5D) - (entrySpot.getZ() + 0.5D);
+        float entryYaw = (float) (MathHelper.atan2(yawDz, yawDx) * (180.0D / Math.PI)) - 90.0F;
+
+        int squadIdx = 0;
         for (ServerPlayerEntity p : endWorld.getPlayers()) {
-            if (!p.isSpectator() && p.isAlive()
-                    && AntiLonTerryDungeonStructure.isPosOnEsplanade(anchor, p.getX(), p.getY(), p.getZ())) {
+            if (p.isSpectator() || !p.isAlive()) {
+                continue;
+            }
+            double dx = p.getX() - (anchor.centerX() + 0.5D);
+            double dz = p.getZ() - (anchor.centerZ() + 0.5D);
+            boolean onEsplanade = AntiLonTerryDungeonStructure.isPosOnEsplanade(anchor, p.getX(), p.getY(), p.getZ());
+            if (!onEsplanade && !state.isIntroPlayed() && (dx * dx + dz * dz) <= 235.0D * 235.0D) {
+                double lateral = ((squadIdx % 4) - 1.5D) * 1.4D;
+                p.fallDistance = 0.0F;
+                p.teleport(endWorld, entrySpot.getX() + 0.5D + lateral, entrySpot.getY(), entrySpot.getZ() + 0.5D, Set.of(), entryYaw, 0.0F, true);
+                p.setVelocity(Vec3d.ZERO);
+                onEsplanade = true;
+                squadIdx++;
+            }
+            if (onEsplanade) {
                 state.addTrappedPlayer(p.getUuid());
             }
         }
@@ -414,7 +495,7 @@ public final class AntiLonTerryDungeonManager {
             AntiLonTerryEntity boss = spawnDungeonBoss(endWorld, anchor, true);
             state.setBossSpawned(boss != null);
 
-            BlockPos zioxSpot = new BlockPos(anchor.centerX() - 3, anchor.baseY() + 1, anchor.centerZ() + 8);
+            BlockPos zioxSpot = new BlockPos(anchor.centerX(), anchor.baseY() + 1, anchor.centerZ() + 11);
             Vec3d bossPos = boss != null ? boss.getPos() : Vec3d.ofCenter(anchor.bossSpawnPos());
             ZioxEntity ziox = StoryNpcManager.spawnZioxForZonaAntiIntro(endWorld, zioxSpot, bossPos);
             int zioxId = ziox != null ? ziox.getId() : -1;
@@ -463,7 +544,7 @@ public final class AntiLonTerryDungeonManager {
         StoryNpcManager.killZioxInZonaAntiIntro(endWorld, ziox, boss);
 
         if (boss != null) {
-            boss.setIntroFrozen(false);
+            boss.finishCinematicForAdminSkip(endWorld);
         } else {
             spawnDungeonBoss(endWorld, anchor, false);
         }
@@ -490,7 +571,7 @@ public final class AntiLonTerryDungeonManager {
                 server,
                 "Anti Lon Terry",
                 boss.getId(),
-                "Antes de seguir conmigo encárguense de los clones Anti de los antiguos portadores.",
+                "A ver si muy vrgs con los clones Anti de los antiguos portadores antes de seguir conmigo.",
                 false
         );
         boss.suspendForDungeonWave(world);
@@ -517,7 +598,7 @@ public final class AntiLonTerryDungeonManager {
                 server,
                 "Anti Lon Terry",
                 boss.getId(),
-                "Todavía faltan los últimos dos clones Anti. A ver si salen vivos de estos.",
+                "Todavía les faltan los otros dos clones Anti, a ver si salen vivos de estos juntos.",
                 false
         );
         boss.suspendForDungeonWave(world);
@@ -576,6 +657,7 @@ public final class AntiLonTerryDungeonManager {
             AntiLonTerryDungeonStructure.AntiArenaAnchor anchor,
             AntiLonTerryDungeonWorldState state
     ) {
+        setArenaChunksForced(endWorld, anchor, true);
         boolean toPhase2 = state.getEncounterStage() == AntiLonTerryDungeonWorldState.STAGE_REST1;
         state.setRestTicksRemaining(0);
         state.setBarrierActive(true);
@@ -673,9 +755,28 @@ public final class AntiLonTerryDungeonManager {
 
     @Nullable
     private static AntiLonTerryEntity findArenaBoss(ServerWorld endWorld, AntiLonTerryDungeonStructure.AntiArenaAnchor anchor) {
-        net.minecraft.util.math.Box box = createArenaCheckBox(anchor, 72.0D);
+        setArenaChunksForced(endWorld, anchor, true);
+        net.minecraft.util.math.Box box = createArenaCheckBox(anchor, 85.0D);
         List<AntiLonTerryEntity> list = endWorld.getEntitiesByClass(AntiLonTerryEntity.class, box, Entity::isAlive);
-        return list.isEmpty() ? null : list.get(0);
+        if (list.isEmpty()) {
+            return null;
+        }
+        AntiLonTerryEntity primary = list.get(0);
+        for (AntiLonTerryEntity candidate : list) {
+            if (candidate.isDungeonControlled()) {
+                primary = candidate;
+                break;
+            }
+        }
+        if (list.size() > 1) {
+            for (AntiLonTerryEntity candidate : list) {
+                if (candidate != primary) {
+                    candidate.endColossalAndGrabCleanly(endWorld);
+                    candidate.discard();
+                }
+            }
+        }
+        return primary;
     }
 
     @Nullable
@@ -785,9 +886,8 @@ public final class AntiLonTerryDungeonManager {
         if (state.isBossDefeated()) {
             return;
         }
-        net.minecraft.util.math.Box box = createArenaCheckBox(anchor, 64.0D);
-        List<AntiLonTerryEntity> existing = endWorld.getEntitiesByClass(AntiLonTerryEntity.class, box, Entity::isAlive);
-        if (!existing.isEmpty()) {
+        AntiLonTerryEntity existing = findArenaBoss(endWorld, anchor);
+        if (existing != null) {
             state.setBossSpawned(true);
             return;
         }
@@ -845,6 +945,7 @@ public final class AntiLonTerryDungeonManager {
         state.clearTrappedPlayers();
         clearBarrierShell(world, anchor);
         discardArenaAntiClones(world, anchor);
+        setArenaChunksForced(world, anchor, false);
 
         world.playSound(null, anchor.centerX() + 0.5D, anchor.baseY() + 2.0D, anchor.centerZ() + 0.5D,
                 SoundEvents.BLOCK_BEACON_DEACTIVATE, SoundCategory.MASTER, 1.8F, 1.1F);
@@ -870,6 +971,7 @@ public final class AntiLonTerryDungeonManager {
         state.setEncounterStage(AntiLonTerryDungeonWorldState.STAGE_IDLE);
         state.setIntroTicksRemaining(0);
         state.clearTrappedPlayers();
+        setArenaChunksForced(endWorld, anchor, false);
     }
 
     public static void resetFullDungeonEncounter(MinecraftServer server) {
@@ -882,13 +984,14 @@ public final class AntiLonTerryDungeonManager {
                 ? AntiLonTerryDungeonStructure.getOrResolveUniqueAnchor(endWorld)
                 : null;
         if (endWorld != null && anchor != null) {
-            net.minecraft.util.math.Box box = createArenaCheckBox(anchor, 64.0D);
+            net.minecraft.util.math.Box box = createArenaCheckBox(anchor, 85.0D);
             for (AntiLonTerryEntity boss : endWorld.getEntitiesByClass(AntiLonTerryEntity.class, box, Entity::isAlive)) {
                 boss.endColossalAndGrabCleanly(endWorld);
                 boss.discard();
             }
             discardArenaAntiClones(endWorld, anchor);
             clearBarrierShell(endWorld, anchor);
+            setArenaChunksForced(endWorld, anchor, false);
         }
         state.setBarrierActive(false);
         state.setBossSpawned(false);
@@ -900,6 +1003,48 @@ public final class AntiLonTerryDungeonManager {
         state.setCheckpointStage(0);
         state.clearTrappedPlayers();
         broadcastState(server);
+    }
+
+    public static String skipCurrentWaitOrWaveForAdmin(@Nullable MinecraftServer server) {
+        if (server == null) {
+            return "Servidor no disponible.";
+        }
+        ServerWorld endWorld = server.getWorld(World.END);
+        if (endWorld == null) {
+            return "No se encontró la dimensión del End.";
+        }
+        AntiLonTerryDungeonWorldState state = AntiLonTerryDungeonWorldState.get(server);
+        AntiLonTerryDungeonStructure.AntiArenaAnchor anchor = AntiLonTerryDungeonStructure.getOrResolveUniqueAnchor(endWorld);
+        if (anchor == null) {
+            return "No se encontró el ancla de Zona Anti.";
+        }
+        int stage = state.getEncounterStage();
+        if (stage == AntiLonTerryDungeonWorldState.STAGE_INTRO) {
+            finishZonaAntiIntro(server, endWorld, anchor, state);
+            broadcastState(server);
+            return "Intro de Zona Anti saltada (Fase 1 iniciada).";
+        }
+        if (stage == AntiLonTerryDungeonWorldState.STAGE_REST1
+                || stage == AntiLonTerryDungeonWorldState.STAGE_REST2) {
+            int nextNum = stage == AntiLonTerryDungeonWorldState.STAGE_REST1 ? 2 : 3;
+            finishRestAndStartNextPhase(endWorld, anchor, state);
+            return "Descanso de 8 minutos saltado (Fase " + nextNum + " iniciada).";
+        }
+        if (stage == AntiLonTerryDungeonWorldState.STAGE_WAVE1_CLONES
+                || stage == AntiLonTerryDungeonWorldState.STAGE_WAVE2_CLONES) {
+            net.minecraft.util.math.Box box = createArenaCheckBox(anchor, 96.0D);
+            for (LivingEntity e : endWorld.getEntitiesByClass(LivingEntity.class, box,
+                    ent -> ent.isAlive() && isAntiClone(ent))) {
+                e.discard();
+            }
+            advanceFromCloneWaveToRest(endWorld, anchor, state);
+            finishRestAndStartNextPhase(endWorld, anchor, state);
+            return "Oleada Anti y descanso saltados hacia la siguiente fase.";
+        }
+        if (state.isBossDefeated() || stage == AntiLonTerryDungeonWorldState.STAGE_DEFEATED) {
+            return "Anti Lon Terry ya fue derrotado (usa Reiniciar Historia o /antilonterry reiniciar para repetir).";
+        }
+        return "No hay intro, oleada de clones ni descanso activo en Zona Anti (fase actual: " + stage + ").";
     }
 
     public static void placeBarrierShell(ServerWorld endWorld, AntiLonTerryDungeonStructure.AntiArenaAnchor anchor) {
@@ -1036,6 +1181,27 @@ public final class AntiLonTerryDungeonManager {
                 anchor.baseY() + AntiLonTerryDungeonPiece.BARRIER_HEIGHT + 16.0D,
                 anchor.centerZ() + hs + 1.0D
         );
+    }
+
+    private static void setArenaChunksForced(
+            ServerWorld endWorld,
+            AntiLonTerryDungeonStructure.AntiArenaAnchor anchor,
+            boolean forced
+    ) {
+        if (endWorld == null || anchor == null || arenaChunksForced == forced) {
+            return;
+        }
+        int cx = anchor.centerX() >> 4;
+        int cz = anchor.centerZ() >> 4;
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                endWorld.setChunkForced(cx + dx, cz + dz, forced);
+                if (forced) {
+                    endWorld.getChunk(cx + dx, cz + dz);
+                }
+            }
+        }
+        arenaChunksForced = forced;
     }
 
     public static void forceLoadAndUpgradeAround(ServerWorld endWorld, AntiLonTerryDungeonStructure.AntiArenaAnchor anchor, BlockPos centerPos) {

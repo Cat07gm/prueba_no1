@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RMR",
+    "WWW"
+  ],
+  "key": {
+    "R": "minecraft:beetroot",
+    "M": "minecraft:cooked_porkchop",
+    "W": "minecraft:wheat"
+  },
+  "result": {
+    "id": "prueba_no1:rebanada_pizza",
+    "count": 3
+  }
+}

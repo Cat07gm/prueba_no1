@@ -59,6 +59,7 @@ import pruebano1.modid.ModBlocks;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.ModParticles;
 import pruebano1.modid.ModSounds;
+import pruebano1.modid.item.DungeonBowItem;
 import pruebano1.modid.item.Top1SpecialItemHelper;
 import pruebano1.modid.network.AntiColossalAttackPayload;
 import pruebano1.modid.network.AntiGlitchWavePayload;
@@ -67,6 +68,7 @@ import pruebano1.modid.world.AntiLonTerryDungeonPiece;
 import pruebano1.modid.world.AntiLonTerryDungeonStructure;
 import pruebano1.modid.world.DungeonProgressionState;
 import pruebano1.modid.world.StoryDialogueManager;
+import pruebano1.modid.world.StoryDialogueRegistry;
 import pruebano1.modid.world.StoryNpcManager;
 import pruebano1.modid.world.StoryProgressionState;
 import pruebano1.modid.world.StoryProgressionState.StoryStep;
@@ -80,6 +82,8 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -102,6 +106,10 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
     public static final int SPECIAL_ERROR_PILLARS = 4;
     public static final int SPECIAL_COLOSSAL_CRUSH = 5;
     public static final int SPECIAL_HAND_GRAB = 6;
+    public static final int SPECIAL_VOID_VORTEX_SLASH = 7;
+    public static final int SPECIAL_PHANTOM_CLONE_AMBUSH = 8;
+    public static final int SPECIAL_CHROMATIC_LASER_SWEEP = 9;
+    public static final int SPECIAL_REYNOSA_METEOR_RINGS = 10;
 
     public static final int COLOSSAL_CRUSH_TOTAL_TICKS = 76;
     public static final int COLOSSAL_SLAM_TICK = 48;
@@ -145,6 +153,10 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
     private static final RawAnimation CINEMATIC_CROWN_EQUIP_ANIM = RawAnimation.begin().thenPlay("cinematic_crown_equip");
     private static final RawAnimation CINEMATIC_DEATH_COLLAPSE_ANIM = RawAnimation.begin().thenPlay("cinematic_death_collapse");
     private static final RawAnimation CINEMATIC_DEATH_ASCEND_ANIM = RawAnimation.begin().thenLoop("cinematic_death_ascend");
+    private static final RawAnimation VOID_SPIN_SLASH_ANIM = RawAnimation.begin().thenPlay("void_spin_slash");
+    private static final RawAnimation PHANTOM_SUMMON_ANIM = RawAnimation.begin().thenPlay("phantom_summon");
+    private static final RawAnimation CHROMATIC_BEAM_CAST_ANIM = RawAnimation.begin().thenPlay("chromatic_beam_cast");
+    private static final RawAnimation SKY_JUDGMENT_ANIM = RawAnimation.begin().thenPlay("sky_judgment");
 
     public static final int SCENE_NONE = 0;
     public static final int SCENE_ZONA_ANTI_INTRO = 1;
@@ -155,14 +167,14 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
     public static final int SCENE_PHASE3_ASCENSION = 6;
     public static final int SCENE_FINAL_DEFEAT = 7;
 
-    public static final int ZONA_ANTI_INTRO_DURATION_TICKS = 680;
+    public static final int ZONA_ANTI_INTRO_DURATION_TICKS = 1160;
     public static final int SPAWN_SHORT_DURATION_TICKS = 115;
-    public static final int PHASE1_DEFEAT_DURATION_TICKS = 260;
-    public static final int PHASE2_RETURN_DURATION_TICKS = 110;
-    public static final int PHASE2_DEFEAT_DURATION_TICKS = 260;
-    public static final int PHASE3_ASCENSION_DURATION_TICKS = 400;
-    public static final int FINAL_DEFEAT_DISINTEGRATE_TICK = 365;
-    public static final int FINAL_DEFEAT_TOTAL_TICKS = 560;
+    public static final int PHASE1_DEFEAT_DURATION_TICKS = 330;
+    public static final int PHASE2_RETURN_DURATION_TICKS = 190;
+    public static final int PHASE2_DEFEAT_DURATION_TICKS = 330;
+    public static final int PHASE3_ASCENSION_DURATION_TICKS = 560;
+    public static final int FINAL_DEFEAT_DISINTEGRATE_TICK = 500;
+    public static final int FINAL_DEFEAT_TOTAL_TICKS = 740;
 
     public static final int MUSIC_NONE = 0;
     public static final int MUSIC_INTRO = 1;
@@ -173,6 +185,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
     private static final DustParticleEffect CYAN_GLITCH_DUST = new DustParticleEffect(0x00F5FF, 1.35F);
     private static final DustParticleEffect PURPLE_GLITCH_DUST = new DustParticleEffect(0x9D1EFF, 1.45F);
     private static final DustParticleEffect GOLD_REYNOSA_DUST = new DustParticleEffect(0xF5B942, 1.50F);
+    private static final DustParticleEffect CRIMSON_SLASH_DUST = new DustParticleEffect(0xFF2848, 1.45F);
 
     private static final TrackedData<Integer> PHASE = DataTracker.registerData(
             AntiLonTerryEntity.class, TrackedDataHandlerRegistry.INTEGER
@@ -235,7 +248,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
             AntiLonTerryEntity.class, TrackedDataHandlerRegistry.BLOCK_POS
     );
 
-    public static final int DISINTEGRATION_DURATION_TICKS = 80;
+    public static final int DISINTEGRATION_DURATION_TICKS = 110;
 
     private static final class GlitchOrb {
         Vec3d pos;
@@ -263,6 +276,27 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
             this.x = x;
             this.y = y;
             this.z = z;
+            this.damage = damage;
+        }
+    }
+
+    private static final class ShockwaveRing {
+        final double x;
+        final double y;
+        final double z;
+        double radius;
+        final double maxRadius;
+        final double speedPerTick;
+        final float damage;
+        final Set<UUID> hitPlayers = new HashSet<>();
+
+        ShockwaveRing(double x, double y, double z, double startRadius, double maxRadius, double speedPerTick, float damage) {
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.radius = startRadius;
+            this.maxRadius = maxRadius;
+            this.speedPerTick = speedPerTick;
             this.damage = damage;
         }
     }
@@ -315,10 +349,12 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
     private long lastTapWorldTick = -1L;
     private int tapsInCurrentTick = 0;
 
-    // Fase 3
+    // Fase 3 y ataques avanzados
     private boolean arenaAnchorLocked = false;
     private int phase3TeleportCooldown = 160;
-    private final Set<UUID> handledHandProjectiles = new HashSet<>();
+    private final Map<UUID, Long> handledProjExpiry = new HashMap<>();
+    private int lastPhase3ProjHitTick = -100;
+    private boolean applyingManualColossalHit = false;
     private boolean dungeonControlled = false;
     private boolean finalRewardsDropped = false;
     private boolean awaitingPhase2Cinematic = false;
@@ -327,6 +363,13 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
 
     private final List<GlitchOrb> activeOrbs = new ArrayList<>();
     private final List<ErrorPillar> activePillars = new ArrayList<>();
+    private final List<ShockwaveRing> activeShockwaveRings = new ArrayList<>();
+    private final List<Vec3d> phantomSpotPositions = new ArrayList<>(4);
+    private boolean phantomAmbushInterrupted = false;
+    private final double[] meteorTargetX = new double[3];
+    private final double[] meteorTargetZ = new double[3];
+    private final boolean[] meteorLocked = new boolean[3];
+    private final Map<UUID, Integer> laserLastHitByPlayer = new HashMap<>();
 
     public AntiLonTerryEntity(EntityType<? extends HostileEntity> entityType, World world) {
         super(entityType, world);
@@ -371,18 +414,18 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
     protected EntityDimensions getBaseDimensions(EntityPose pose) {
         if (!this.isClientPreview() && this.getPhase() >= 3) {
             float s = Math.max(1.0F, this.getScaleFactor());
-            return EntityDimensions.fixed(22.0F / s, 28.0F / s);
+            return EntityDimensions.fixed(22.0F / s, 38.0F / s);
         }
         return super.getBaseDimensions(pose);
     }
 
     public static DefaultAttributeContainer.Builder createAntiLonTerryAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.MAX_HEALTH, 2400.0D)
+                .add(EntityAttributes.MAX_HEALTH, 4200.0D)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.33D)
-                .add(EntityAttributes.ATTACK_DAMAGE, 14.0D)
-                .add(EntityAttributes.ARMOR, 12.0D)
-                .add(EntityAttributes.ARMOR_TOUGHNESS, 4.0D)
+                .add(EntityAttributes.ATTACK_DAMAGE, 15.0D)
+                .add(EntityAttributes.ARMOR, 15.0D)
+                .add(EntityAttributes.ARMOR_TOUGHNESS, 6.0D)
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, 0.80D)
                 .add(EntityAttributes.FOLLOW_RANGE, ARENA_RANGE)
                 .add(EntityAttributes.STEP_HEIGHT, 1.2D)
@@ -504,7 +547,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
     }
 
     public boolean isRenderingCenterPhase3Ascension() {
-        return this.getCinematicScene() == SCENE_PHASE3_ASCENSION && this.getCinematicTick() < 250;
+        return this.getCinematicScene() == SCENE_PHASE3_ASCENSION && this.getCinematicTick() < 360;
     }
 
     public int getDesiredMusicTrack() {
@@ -534,6 +577,19 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         return ZONA_ANTI_INTRO_DURATION_TICKS;
     }
 
+    public void finishCinematicForAdminSkip(ServerWorld world) {
+        this.dataTracker.set(CINEMATIC_SCENE, SCENE_NONE);
+        this.dataTracker.set(CINEMATIC_TICK, 0);
+        this.dataTracker.set(ZIOX_ACTOR_ID, -1);
+        this.dataTracker.set(INTRO_FROZEN, false);
+        this.dataTracker.set(VANISHED, false);
+        this.setInvisible(false);
+        this.setNoGravity(false);
+        if (this.arenaCenterX != 0.0D || this.arenaCenterZ != 0.0D) {
+            this.teleport(world, this.arenaCenterX, this.arenaBaseY, this.arenaCenterZ, Set.of(), 0.0F, 0.0F, false);
+        }
+    }
+
     public void startCinematic(ServerWorld world, int scene) {
         if (world == null || scene == SCENE_NONE) {
             return;
@@ -549,6 +605,11 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         this.endSpecial();
         this.activeOrbs.clear();
         this.activePillars.clear();
+        this.activeShockwaveRings.clear();
+        this.phantomSpotPositions.clear();
+        this.phantomAmbushInterrupted = false;
+        Arrays.fill(this.meteorLocked, false);
+        this.laserLastHitByPlayer.clear();
         this.slamWaveActive = false;
         this.dataTracker.set(TRANSITION_TICKS, 0);
         this.dataTracker.set(GLITCH_TYPE, GLITCH_NONE);
@@ -578,7 +639,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                 this.teleport(world, this.arenaCenterX, this.arenaBaseY, this.arenaCenterZ, Set.of(), 0.0F, 0.0F, false);
                 this.setBodyYaw(0.0F);
                 this.setHeadYaw(0.0F);
-                this.dataTracker.set(CINEMATIC_TICK, 100);
+                this.dataTracker.set(CINEMATIC_TICK, 135);
             }
             this.dataTracker.set(CINEMATIC_SCENE, SCENE_FINAL_DEFEAT);
             return;
@@ -657,33 +718,48 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         }
     }
 
+    private void broadcastIntroLine(MinecraftServer server, int lineIndex, int speakerId, String fallbackSpeaker, String fallbackText) {
+        if (server == null) {
+            return;
+        }
+        List<StoryDialogueRegistry.StoredLine> stored = StoryDialogueRegistry.getLines("scene:zona_anti_intro");
+        String speaker = fallbackSpeaker;
+        String text = fallbackText;
+        if (lineIndex >= 0 && lineIndex < stored.size()) {
+            speaker = stored.get(lineIndex).speaker();
+            text = stored.get(lineIndex).text();
+        }
+        StoryDialogueManager.broadcastLineGroup(server, speaker, speakerId, text, false);
+    }
+
     private void tickZonaAntiIntroCinematic(ServerWorld world, int t) {
         MinecraftServer server = world.getServer();
+        Entity ze = world.getEntityById(this.getZioxActorId());
+        ZioxEntity ziox = ze instanceof ZioxEntity z && z.isAlive() ? z : null;
+
         if (t == 1) {
             spawnCosmeticBolt(world, this.getX(), this.getY(), this.getZ());
             world.playSound(null, this.getX(), this.getY(), this.getZ(),
-                    ModSounds.ANTI_LON_TERRY_GLITCH, SoundCategory.HOSTILE, 1.7F, 0.85F);
-            spawnGlitchBurst(world, this.getX(), this.getBodyY(0.5D), this.getZ(), 24);
-        } else if (t == 12 && server != null) {
-            StoryDialogueManager.broadcastLineGroup(
-                    server,
-                    "Ziox",
-                    this.getZioxActorId(),
-                    "Ahí está el cabrón... mira nomás cómo tiene todo el lugar glitcheado.",
-                    false
-            );
-        } else if (t == 105 && server != null) {
-            StoryDialogueManager.broadcastLineGroup(
-                    server,
-                    "Anti Lon Terry",
-                    this.getId(),
-                    "Hasta que caen, Los MoMos. Qué buen paro me hicieron paseando cinco piezas del TOP 1 de Reynosa Tamaulipas por todo el mapa, porque aquí yo ya traigo el Token Pirata.",
-                    false
-            );
-        } else if (t == 225) {
+                    ModSounds.ANTI_LON_TERRY_GLITCH, SoundCategory.HOSTILE, 1.8F, 0.85F);
+            spawnGlitchBurst(world, this.getX(), this.getBodyY(0.5D), this.getZ(), 26);
+        } else if (t == 35) {
+            broadcastIntroLine(server, 0, this.getZioxActorId(), "Ziox",
+                    "Ahí está el cabrón... háganse tantito atrás MoMos, mira nomás cómo tiene todo el núcleo del End glitcheado.");
+        } else if (t == 155) {
+            broadcastIntroLine(server, 1, this.getId(), "Anti Lon Terry",
+                    "Hasta que caen, Los MoMos. Qué buen paro me hicieron paseando cinco piezas del TOP 1 de Reynosa Tamaulipas por todo el mapa, porque aquí yo ya traigo el Token Pirata.");
+        } else if (t == 235) {
+            broadcastIntroLine(server, 2, this.getId(), "Anti Lon Terry",
+                    "Con las seis juntas me los voy a chingar a todos y yo quedo como el único TOP 1 de Reynosa Tamaulipas.");
+            world.playSound(null, this.getX(), this.getY(), this.getZ(),
+                    SoundEvents.BLOCK_BEACON_AMBIENT, SoundCategory.HOSTILE, 1.6F, 0.72F);
+        } else if (t == 315) {
             world.playSound(null, this.getX(), this.getY(), this.getZ(),
                     SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.HOSTILE, 1.8F, 0.65F);
-        } else if (t == 235 && server != null) {
+        } else if (t == 325) {
+            broadcastIntroLine(server, 3, this.getId(), "Anti Lon Terry",
+                    "Suéltense de sus baratijas, pendejos... esas reliquias nunca fueron suyas, ¡ahora vienen directo al vacío!");
+        } else if (t == 345 && server != null) {
             StoryProgressionState story = StoryProgressionState.get(server);
             if (story != null) {
                 StoryDialogueManager.confiscateFiveObjectsFromPlayers(server, story);
@@ -692,56 +768,109 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
             world.playSound(null, this.getX(), this.getY(), this.getZ(),
                     ModSounds.ANTI_GLITCH_IMPACT, SoundCategory.HOSTILE, 2.0F, 0.72F);
             spawnGlitchBurst(world, this.getX(), this.getBodyY(0.7D), this.getZ(), 32);
-        } else if (t == 360 && server != null) {
-            StoryDialogueManager.broadcastLineGroup(
-                    server,
-                    "Ziox",
-                    this.getZioxActorId(),
-                    "Pérame tantito, no te vas a pasar de lanza así nomás...",
-                    false
-            );
-        } else if (t == 445 && server != null) {
-            StoryDialogueManager.broadcastLineGroup(
-                    server,
-                    "Anti Lon Terry",
-                    this.getId(),
-                    "Tú siempre de metiche, carnal. Qué sarra verte aquí todavía.",
-                    false
-            );
-        } else if (t == 532) {
-            Entity ze = world.getEntityById(this.getZioxActorId());
-            Vec3d zp = ze != null
-                    ? ze.getPos()
-                    : new Vec3d(this.arenaCenterX - 3.0D, this.arenaBaseY, this.arenaCenterZ + 8.0D);
-            double sx = zp.x + 1.5D;
-            double sz = zp.z - 1.6D;
-            float slashYaw = MathHelper.wrapDegrees(
-                    (float) (MathHelper.atan2(zp.z - sz, zp.x - sx) * (180.0D / Math.PI)) - 90.0F
-            );
-            this.teleport(world, sx, zp.y, sz, Set.of(), slashYaw, 0.0F, false);
-            this.setBodyYaw(slashYaw);
-            this.setHeadYaw(slashYaw);
-            world.playSound(null, sx, zp.y, sz,
-                    ModSounds.ANTI_LON_TERRY_GLITCH, SoundCategory.HOSTILE, 1.8F, 1.2F);
-            spawnGlitchBurst(world, sx, zp.y + 1.0D, sz, 20);
-        } else if (t == 550) {
-            Entity ze = world.getEntityById(this.getZioxActorId());
-            if (ze instanceof ZioxEntity ziox && ziox.isAlive()) {
-                spawnCosmeticBolt(world, ziox.getX(), ziox.getY(), ziox.getZ());
-                StoryNpcManager.killZioxInZonaAntiIntro(world, ziox, this);
+        } else if (t == 455) {
+            if (ziox != null) {
+                ziox.setCinematicPose(ZioxEntity.POSE_GUARD);
+                ziox.refreshPositionAndAngles(this.arenaCenterX, this.arenaBaseY, this.arenaCenterZ + 11.5D, 180.0F, 0.0F);
+                ziox.setBodyYaw(180.0F);
+                ziox.setHeadYaw(180.0F);
             }
+            broadcastIntroLine(server, 4, this.getZioxActorId(), "Ziox",
+                    "Pérame tantito cabrón, ya encerraste a mi hermano en el vacío una vez, no te vas a pasar de lanza así nomás con ellos.");
+        } else if (t == 525) {
+            broadcastIntroLine(server, 5, this.getZioxActorId(), "Ziox",
+                    "¡No se queden parados, MoMos! ¡Yo le rompo el escudo primero— prepárense para partirle la madre entre todos!");
+        } else if (t == 625) {
+            if (ziox != null) {
+                ziox.setCinematicPose(ZioxEntity.POSE_CHARGE);
+            }
+            world.playSound(null, this.arenaCenterX, this.arenaBaseY, this.arenaCenterZ + 11.0D,
+                    SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.PLAYERS, 1.5F, 0.85F);
+        } else if (t == 635) {
+            this.teleport(world, this.arenaCenterX, this.arenaBaseY, this.arenaCenterZ + 2.0D, Set.of(), 0.0F, 0.0F, false);
+            this.setBodyYaw(0.0F);
+            this.setHeadYaw(0.0F);
             world.playSound(null, this.getX(), this.getY(), this.getZ(),
-                    ModSounds.ANTI_GLITCH_IMPACT, SoundCategory.HOSTILE, 2.0F, 0.7F);
-        } else if (t == 588) {
+                    ModSounds.ANTI_LON_TERRY_GLITCH, SoundCategory.HOSTILE, 1.8F, 1.2F);
+            spawnGlitchBurst(world, this.getX(), this.getY() + 1.1D, this.getZ(), 20);
+        } else if (t == 670) {
+            spawnCosmeticBolt(world, this.arenaCenterX, this.arenaBaseY, this.arenaCenterZ + 5.2D);
+            world.playSound(null, this.arenaCenterX, this.arenaBaseY + 1.0D, this.arenaCenterZ + 5.2D,
+                    SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, SoundCategory.HOSTILE, 2.0F, 0.78F);
+            world.playSound(null, this.arenaCenterX, this.arenaBaseY + 1.0D, this.arenaCenterZ + 5.2D,
+                    SoundEvents.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.HOSTILE, 1.9F, 0.90F);
+            world.playSound(null, this.arenaCenterX, this.arenaBaseY + 1.0D, this.arenaCenterZ + 5.2D,
+                    ModSounds.ANTI_GLITCH_IMPACT, SoundCategory.HOSTILE, 2.1F, 0.68F);
+            world.spawnParticles(CRIMSON_SLASH_DUST, this.arenaCenterX, this.arenaBaseY + 1.35D, this.arenaCenterZ + 5.2D,
+                    26, 0.9D, 0.9D, 0.9D, 0.05D);
+            world.spawnParticles(PURPLE_GLITCH_DUST, this.arenaCenterX, this.arenaBaseY + 1.35D, this.arenaCenterZ + 5.2D,
+                    20, 0.8D, 0.8D, 0.8D, 0.05D);
+        } else if (t == 682) {
+            broadcastIntroLine(server, 6, this.getId(), "Anti Lon Terry",
+                    "Tú siempre de metiche, carnal. Qué sarra ver que ni muriendo entiendes quién manda aquí.");
+        } else if (t == 694) {
+            if (ziox != null) {
+                ziox.setCinematicPose(ZioxEntity.POSE_KNEEL);
+            }
+        } else if (t == 745) {
+            broadcastIntroLine(server, 7, this.getZioxActorId(), "Ziox",
+                    "Agh... perdón cabrones... este pinche corte sí me caló hasta el hueso... no alcancé a bajarle el núcleo.");
+        } else if (t == 830) {
+            broadcastIntroLine(server, 8, this.getZioxActorId(), "Ziox",
+                    "Díganle a Pibble... a Valii y a Roque... que cumplieron. Recuperen las piezas, salven a mi hermano... y quédense con Reynosa...");
+        } else if (t == 915) {
+            if (ziox != null) {
+                ziox.setCinematicPose(ZioxEntity.POSE_FALL);
+            }
             this.teleport(world, this.arenaCenterX, this.arenaBaseY, this.arenaCenterZ, Set.of(), 0.0F, 0.0F, false);
             this.setBodyYaw(0.0F);
             this.setHeadYaw(0.0F);
+        } else if (t == 965) {
+            StoryNpcManager.handleZioxZonaAntiSacrifice(world, ziox, this);
+        } else if (t == 1040) {
             world.playSound(null, this.arenaCenterX, this.arenaBaseY, this.arenaCenterZ,
                     SoundEvents.ENTITY_WITHER_AMBIENT, SoundCategory.HOSTILE, 1.9F, 0.68F);
+        } else if (t == 1055) {
+            broadcastIntroLine(server, 9, this.getId(), "Anti Lon Terry",
+                    "Qué pinche escena tan patética... Ahora sí se quedan encerrados conmigo aquí en Zona Anti. ¡Que empiece su funeral!");
+        } else if (t == 1070) {
+            triggerArenaGlitchWave(world, true);
+            spawnGlitchBurst(world, this.arenaCenterX, this.arenaBaseY + 1.4D, this.arenaCenterZ, 28);
+            world.playSound(null, this.arenaCenterX, this.arenaBaseY + 1.4D, this.arenaCenterZ,
+                    ModSounds.ANTI_GLITCH_WAVE, SoundCategory.HOSTILE, 1.8F, 0.90F);
         }
 
-        if (t >= 588 && t < ZONA_ANTI_INTRO_DURATION_TICKS) {
-            double floatProgress = MathHelper.clamp((t - 588) / 36.0D, 0.0D, 1.0D);
+        // Coreografía de posición para Ziox durante carga, retroceso e hincado
+        if (ziox != null) {
+            if (t >= 625 && t <= 668) {
+                double u = MathHelper.clamp((t - 625) / 43.0D, 0.0D, 1.0D);
+                double zz = MathHelper.lerp(u, this.arenaCenterZ + 11.5D, this.arenaCenterZ + 4.2D);
+                ziox.refreshPositionAndAngles(this.arenaCenterX, this.arenaBaseY, zz, 180.0F, 0.0F);
+                ziox.setBodyYaw(180.0F);
+                ziox.setHeadYaw(180.0F);
+                if (t % 3 == 0) {
+                    world.spawnParticles(ParticleTypes.END_ROD, ziox.getX(), ziox.getY() + 0.9D, zz, 2, 0.2D, 0.3D, 0.2D, 0.02D);
+                    world.spawnParticles(ParticleTypes.FLAME, ziox.getX(), ziox.getY() + 0.5D, zz, 2, 0.18D, 0.2D, 0.18D, 0.01D);
+                }
+            } else if (t >= 671 && t <= 694) {
+                double u = MathHelper.clamp((t - 671) / 23.0D, 0.0D, 1.0D);
+                double zz = MathHelper.lerp(u, this.arenaCenterZ + 4.2D, this.arenaCenterZ + 7.2D);
+                ziox.refreshPositionAndAngles(this.arenaCenterX, this.arenaBaseY, zz, 180.0F, 0.0F);
+                ziox.setBodyYaw(180.0F);
+                ziox.setHeadYaw(180.0F);
+            } else if (t > 694 && t < 965) {
+                ziox.refreshPositionAndAngles(this.arenaCenterX, this.arenaBaseY, this.arenaCenterZ + 7.2D, 180.0F, 0.0F);
+                ziox.setBodyYaw(180.0F);
+                ziox.setHeadYaw(180.0F);
+                if (t % 8 == 0) {
+                    world.spawnParticles(GOLD_REYNOSA_DUST, ziox.getX(), ziox.getY() + 0.7D, ziox.getZ(), 2, 0.3D, 0.3D, 0.3D, 0.01D);
+                    world.spawnParticles(CRIMSON_SLASH_DUST, ziox.getX(), ziox.getY() + 0.5D, ziox.getZ(), 2, 0.25D, 0.25D, 0.25D, 0.01D);
+                }
+            }
+        }
+
+        if (t >= 1040 && t < ZONA_ANTI_INTRO_DURATION_TICKS) {
+            double floatProgress = MathHelper.clamp((t - 1040) / 48.0D, 0.0D, 1.0D);
             double targetY = this.arenaBaseY + (1.0D - Math.pow(1.0D - floatProgress, 2.0D)) * 1.4D;
             this.setNoGravity(true);
             this.refreshPositionAndAngles(this.arenaCenterX, targetY, this.arenaCenterZ, 0.0F, 0.0F);
@@ -775,47 +904,52 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
             world.playSound(null, this.arenaCenterX, this.arenaBaseY, this.arenaCenterZ,
                     ModSounds.ANTI_GLITCH_IMPACT, SoundCategory.HOSTILE, 2.0F, 0.72F);
             spawnGlitchBurst(world, this.arenaCenterX, this.getBodyY(0.5D), this.arenaCenterZ, 30);
-        } else if (t == 15 && server != null) {
+        } else if (t == 18 && server != null) {
             StoryDialogueManager.broadcastLineGroup(
                     server,
                     "Anti Lon Terry",
                     this.getId(),
                     phase1
-                            ? "¿Creen que con ese rasguño se me acaba el corrido? Aguántense el código roto..."
-                            : "¡Puro error de sistema! Ni entre todos me tumban la señal...",
+                            ? "Nambe, ni se emocionen tan rápido. Con ese rasguño ni me hacen cosquillas, aguántense el código roto..."
+                            : "Ps ya aguantaron más de lo que pensé, pero ni entre todos me tumban la señal todavía...",
                     false
             );
-        } else if (t == 100) {
+        } else if (t == 130) {
             this.setNoGravity(true);
             world.playSound(null, this.arenaCenterX, this.arenaBaseY, this.arenaCenterZ,
                     SoundEvents.ENTITY_WITHER_AMBIENT, SoundCategory.HOSTILE, 1.8F, 0.65F);
-        } else if (t == 135 && server != null) {
+        } else if (t == 165 && server != null) {
             StoryDialogueManager.broadcastLineGroup(
                     server,
                     "Anti Lon Terry",
                     this.getId(),
                     phase1
-                            ? "¡Salgan, copias chafas! Enséñenles quién manda en Zona Anti."
-                            : "¡Segunda oleada! A ver si siguen tan bravos cuando el server se parta.",
+                            ? "Primero límpiense a los clones Anti de los antiguos portadores si de verdad se sienten tan vrgs."
+                            : "Todavía faltan otros dos clones, a ver si siguen tan vrgs cuando se les avienten juntos.",
                     false
             );
         }
 
-        if (t >= 100 && t < 250) {
-            double u = MathHelper.clamp((t - 100) / 50.0D, 0.0D, 1.0D);
-            double lift = this.arenaBaseY + u * 2.4D;
+        if (t > 1 && t < 130 && t % 8 == 0) {
+            world.spawnParticles(PURPLE_GLITCH_DUST, this.arenaCenterX, this.arenaBaseY + 1.0D, this.arenaCenterZ,
+                    6, 0.7D, 0.6D, 0.7D, 0.03D);
+        }
+
+        if (t >= 130 && t < 315) {
+            double u = MathHelper.clamp((t - 130) / 60.0D, 0.0D, 1.0D);
+            double lift = this.arenaBaseY + u * 2.8D;
             this.refreshPositionAndAngles(this.arenaCenterX, lift, this.arenaCenterZ, 0.0F, 0.0F);
         }
 
-        if (t == 155 || t == 175 || t == 195 || t == 215 || t == 235) {
-            double angle = ((t - 155) / 20.0D) * (Math.PI * 0.5D) + (phase1 ? 0.4D : 1.1D);
+        if (t == 190 || t == 215 || t == 240 || t == 265 || t == 290) {
+            double angle = ((t - 190) / 25.0D) * (Math.PI * 0.5D) + (phase1 ? 0.4D : 1.1D);
             double rx = this.arenaCenterX + Math.cos(angle) * 14.0D;
             double rz = this.arenaCenterZ + Math.sin(angle) * 14.0D;
             spawnCosmeticBolt(world, rx, this.arenaBaseY, rz);
             spawnGlitchBurst(world, rx, this.arenaBaseY + 1.2D, rz, 18);
         }
 
-        if (t == 250) {
+        if (t == 315) {
             world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER,
                     this.arenaCenterX, this.arenaBaseY + 2.5D, this.arenaCenterZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
             world.playSound(null, this.arenaCenterX, this.arenaBaseY + 2.0D, this.arenaCenterZ,
@@ -840,23 +974,30 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
 
     private void tickPhase2ReturnCinematic(ServerWorld world, int t) {
         MinecraftServer server = world.getServer();
-        if (t <= 35) {
-            double p = t / 35.0D;
+        if (t == 1 || t == 18 || t == 34) {
+            double ang = t * 0.35D;
+            spawnCosmeticBolt(world, this.arenaCenterX + Math.cos(ang) * 9.0D, this.arenaBaseY, this.arenaCenterZ + Math.sin(ang) * 9.0D);
+        }
+        if (t <= 55) {
+            double p = t / 55.0D;
             double y = this.arenaBaseY + 14.0D * (1.0D - p * p);
             double s = MathHelper.lerp(p, PHASE_1_SCALE, PHASE_2_SCALE);
             this.setAttributeScale(s);
             this.refreshPositionAndAngles(this.arenaCenterX, y, this.arenaCenterZ, 0.0F, 0.0F);
+            if (t % 5 == 0) {
+                spawnGlitchBurst(world, this.arenaCenterX, y + 1.0D, this.arenaCenterZ, 8);
+            }
         }
-        if (t == 20 && server != null) {
+        if (t == 28 && server != null) {
             StoryDialogueManager.broadcastLineGroup(
                     server,
                     "Anti Lon Terry",
                     this.getId(),
-                    "Ya estuvo bueno de calentar el parche... ahora sí se vienen los madrazos de verdad.",
+                    "Ya estuvo bueno de calentar weyes... ahora sí se vienen los madrazos de verdad.",
                     false
             );
         }
-        if (t == 35) {
+        if (t == 55) {
             this.setNoGravity(false);
             this.setAttributeScale(PHASE_2_SCALE);
             this.refreshPositionAndAngles(this.arenaCenterX, this.arenaBaseY, this.arenaCenterZ, 0.0F, 0.0F);
@@ -865,6 +1006,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                     this.arenaCenterX, this.arenaBaseY + 1.5D, this.arenaCenterZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
             world.playSound(null, this.arenaCenterX, this.arenaBaseY, this.arenaCenterZ,
                     ModSounds.ANTI_GLITCH_IMPACT, SoundCategory.HOSTILE, 2.2F, 0.68F);
+            triggerArenaGlitchWave(world, true);
         }
         if (t >= PHASE2_RETURN_DURATION_TICKS) {
             this.setAttributeScale(PHASE_2_SCALE);
@@ -874,31 +1016,34 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
 
     private void tickPhase3AscensionCinematic(ServerWorld world, int t) {
         MinecraftServer server = world.getServer();
-        if (t < 180) {
-            double u = MathHelper.clamp(t / 180.0D, 0.0D, 1.0D);
-            double y = this.arenaBaseY + 1.5D + u * 4.5D;
+        if (t < 275) {
+            double u = MathHelper.clamp(t / 275.0D, 0.0D, 1.0D);
+            double y = this.arenaBaseY + 1.5D + u * 5.2D;
             this.refreshPositionAndAngles(this.arenaCenterX, y, this.arenaCenterZ, 0.0F, 0.0F);
         }
-        if (t == 20 && server != null) {
+        if (t == 25 && server != null) {
             StoryDialogueManager.broadcastLineGroup(
                     server,
                     "Anti Lon Terry",
                     this.getId(),
-                    "Se acabó el juego, MoMos. Cinco piezas robadas más el Token Pirata...",
-                    false
-            );
-        } else if (t == 160 && server != null) {
-            StoryDialogueManager.broadcastLineGroup(
-                    server,
-                    "Anti Lon Terry",
-                    this.getId(),
-                    "¡Con el TOP 1 de Reynosa Tamaulipas en mis manos, yo soy el dueño de este mundo!",
+                    "Ya junté los seis. Cinco piezas robadas más mi Token Pirata...",
                     false
             );
         } else if (t == 180) {
             world.playSound(null, this.arenaCenterX, this.arenaBaseY + 6.0D, this.arenaCenterZ,
                     SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.HOSTILE, 2.0F, 0.78F);
-        } else if (t == 250) {
+        } else if (t == 220 && server != null) {
+            StoryDialogueManager.broadcastLineGroup(
+                    server,
+                    "Anti Lon Terry",
+                    this.getId(),
+                    "Ahora sí vénganse de a uno o todos juntos, porque de aquí salgo como el único TOP 1 de Reynosa Tamaulipas.",
+                    false
+            );
+        } else if (t == 275) {
+            world.playSound(null, this.arenaCenterX, this.arenaBaseY + 7.0D, this.arenaCenterZ,
+                    SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, SoundCategory.HOSTILE, 2.0F, 0.72F);
+        } else if (t == 360) {
             int side = this.random.nextInt(4);
             this.dataTracker.set(PHASE3_SIDE, side);
             this.arenaAnchorLocked = true;
@@ -911,13 +1056,19 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                     SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.HOSTILE, 2.2F, 0.65F);
             world.playSound(null, this.arenaCenterX, this.arenaBaseY + 4.0D, this.arenaCenterZ,
                     ModSounds.ANTI_GLITCH_IMPACT, SoundCategory.HOSTILE, 2.2F, 0.62F);
-        } else if (t == 280 || t == 320 || t == 360) {
+        } else if (t == 395 || t == 440 || t == 485 || t == 525) {
             world.playSound(null, this.arenaCenterX, this.arenaBaseY + 6.0D, this.arenaCenterZ,
                     SoundEvents.ENTITY_IRON_GOLEM_STEP, SoundCategory.HOSTILE, 2.2F, 0.52F);
         }
 
-        if (t % 8 == 0 && t < 250) {
-            spawnGlitchBurst(world, this.arenaCenterX, this.arenaBaseY + 5.5D, this.arenaCenterZ, 12);
+        if (t >= 225) {
+            this.dataTracker.set(PHASE3_TICKS, t - 224);
+        }
+        if (t >= 360 && t % 10 == 0) {
+            this.broadcastPhase3Presence(world);
+        }
+        if (t % 8 == 0 && t < 360) {
+            spawnGlitchBurst(world, this.arenaCenterX, this.arenaBaseY + 6.0D, this.arenaCenterZ, 12);
         }
 
         if (t >= PHASE3_ASCENSION_DURATION_TICKS) {
@@ -929,16 +1080,19 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
 
     private void tickFinalDefeatCinematic(ServerWorld world, int t) {
         MinecraftServer server = world.getServer();
-        if (t == 15 && server != null) {
+        if (t == 18 && server != null) {
             StoryDialogueManager.broadcastLineGroup(
                     server,
                     "Anti Lon Terry",
                     this.getId(),
-                    "No... ¿cómo pudimos...? ¡Mi señal... el Token... se está borrando todo...!",
+                    "No mamen... cómo vergas me tumbaron... mi señal... el Token... se está borrando todo...",
                     false
             );
         }
-        if (t < 100 && t % 14 == 4 && this.getPhase3Side() >= 0) {
+        if (t < 135 && this.getPhase3Side() >= 0 && t % 10 == 1) {
+            this.broadcastPhase3Presence(world);
+        }
+        if (t < 135 && t % 14 == 4 && this.getPhase3Side() >= 0) {
             double dist = Math.max(20.0D, this.arenaHalfSpan + 13.5D);
             int side = this.getPhase3Side();
             double ox = switch (side) {
@@ -955,7 +1109,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
             world.playSound(null, this.arenaCenterX, this.arenaBaseY + 6.0D, this.arenaCenterZ,
                     ModSounds.ANTI_LON_TERRY_GLITCH, SoundCategory.HOSTILE, 1.9F, 0.68F);
         }
-        if (t == 100) {
+        if (t == 135) {
             this.dataTracker.set(PHASE3_SIDE, -1);
             this.broadcastForceClearColossal(world);
             this.dataTracker.set(VANISHED, false);
@@ -970,17 +1124,23 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
             world.playSound(null, this.arenaCenterX, this.arenaBaseY + 1.0D, this.arenaCenterZ,
                     SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.HOSTILE, 2.2F, 0.65F);
         }
-        if (t > 100 && t < 260 && t % 6 == 0) {
+        if (t > 135 && t < 340 && t % 6 == 0) {
             spawnGlitchBurst(world, this.arenaCenterX, this.arenaBaseY + 1.4D, this.arenaCenterZ, 14);
         }
         if (t == 260) {
+            for (ServerPlayerEntity p : world.getPlayers(sp ->
+                    sp.squaredDistanceTo(this.arenaCenterX, this.arenaBaseY, this.arenaCenterZ) <= 165.0D * 165.0D)) {
+                p.sendMessage(Text.literal("✦ Ziox... finalmente cerramos el Efecto Terry ✦").formatted(Formatting.GOLD), true);
+            }
+        }
+        if (t == 340) {
             this.setNoGravity(true);
             world.playSound(null, this.arenaCenterX, this.arenaBaseY + 2.0D, this.arenaCenterZ,
                     SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.HOSTILE, 2.0F, 0.55F);
         }
-        if (t >= 260 && t < FINAL_DEFEAT_DISINTEGRATE_TICK) {
-            double u = (t - 260) / (double) (FINAL_DEFEAT_DISINTEGRATE_TICK - 260);
-            this.refreshPositionAndAngles(this.arenaCenterX, this.arenaBaseY + u * 3.2D, this.arenaCenterZ, 0.0F, 0.0F);
+        if (t >= 340 && t < FINAL_DEFEAT_DISINTEGRATE_TICK) {
+            double u = (t - 340) / (double) (FINAL_DEFEAT_DISINTEGRATE_TICK - 340);
+            this.refreshPositionAndAngles(this.arenaCenterX, this.arenaBaseY + u * 3.6D, this.arenaCenterZ, 0.0F, 0.0F);
         }
         if (t >= FINAL_DEFEAT_DISINTEGRATE_TICK && !this.isDisintegrating()) {
             this.startDisintegration(world);
@@ -1046,6 +1206,11 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         this.setVelocity(Vec3d.ZERO);
         this.activeOrbs.clear();
         this.activePillars.clear();
+        this.activeShockwaveRings.clear();
+        this.phantomSpotPositions.clear();
+        this.phantomAmbushInterrupted = false;
+        Arrays.fill(this.meteorLocked, false);
+        this.laserLastHitByPlayer.clear();
         this.slamWaveActive = false;
         this.bossBar.setVisible(false);
         endSpecial();
@@ -1063,6 +1228,8 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         this.setNoGravity(false);
         this.bossBar.setVisible(true);
         applyAttributeBase(EntityAttributes.SCALE, PHASE_2_SCALE);
+        applyAttributeBase(EntityAttributes.MOVEMENT_SPEED, 0.355D);
+        applyAttributeBase(EntityAttributes.ATTACK_DAMAGE, 18.0D);
         applyAttributeBase(EntityAttributes.STEP_HEIGHT, 2.2D);
         applyAttributeBase(EntityAttributes.KNOCKBACK_RESISTANCE, 0.95D);
         this.calculateDimensions();
@@ -1255,6 +1422,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         tickActiveOrbs(world);
         tickActivePillars(world);
         tickSlamWave(world);
+        tickShockwaveRings(world);
         tickActiveHandGrab(world);
 
         if (this.getTransitionTicks() > 0) {
@@ -1285,7 +1453,11 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         if (target == null) {
             this.dataTracker.set(MOVING, false);
             this.getNavigation().stop();
-            if (this.dataTracker.get(ACTIVE_SPECIAL) != SPECIAL_NONE) {
+            int curSpec = this.dataTracker.get(ACTIVE_SPECIAL);
+            if (curSpec != SPECIAL_NONE) {
+                if (curSpec == SPECIAL_CHROMATIC_LASER_SWEEP) {
+                    broadcastClearSpecial(world);
+                }
                 endSpecial();
             }
             return;
@@ -1334,6 +1506,8 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         this.getNavigation().stop();
         this.triggerAnim("actionController", "phase_transition");
 
+        applyAttributeBase(EntityAttributes.MOVEMENT_SPEED, 0.355D);
+        applyAttributeBase(EntityAttributes.ATTACK_DAMAGE, 18.0D);
         applyAttributeBase(EntityAttributes.STEP_HEIGHT, 2.2D);
         applyAttributeBase(EntityAttributes.KNOCKBACK_RESISTANCE, 0.95D);
         syncBossBarForPhase(2);
@@ -1353,6 +1527,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
 
     private void beginPhase3Transition(ServerWorld world) {
         resolveArenaCenterForSpecial(world);
+        this.dataTracker.set(CINEMATIC_ANCHOR, BlockPos.ofFloored(this.arenaCenterX, this.arenaBaseY, this.arenaCenterZ));
         this.dataTracker.set(PHASE, 3);
         this.dataTracker.set(TRANSITION_TICKS, 1);
         this.dataTracker.set(PHASE3_TICKS, 0);
@@ -1388,8 +1563,8 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         triggerArenaGlitchWave(world, true);
         broadcastPhase3Presence(world);
         broadcastPhaseMessage(world,
-                Text.literal("#1 Reynosa Tamaulipas ").formatted(Formatting.GOLD, Formatting.BOLD)
-                        .append(Text.literal("— ¡Anti Lon Terry crece al tamaño colosal fuera de la explanada! Solo puedes dañarlo a distancia.")
+                Text.literal("#1 Reynosa Tamaulipas: ").formatted(Formatting.GOLD, Formatting.BOLD)
+                        .append(Text.literal("Anti Lon Terry creció al tamaño colosal fuera de la explanada. Solo le puedes pegar a distancia.")
                                 .formatted(Formatting.AQUA)));
     }
 
@@ -1480,6 +1655,10 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                         this.triggerAnim("actionController", "glitch_barrage");
                 case SPECIAL_GIANT_SLAM, SPECIAL_COLOSSAL_CRUSH ->
                         this.triggerAnim("actionController", "giant_slam");
+                case SPECIAL_VOID_VORTEX_SLASH -> this.triggerAnim("actionController", "void_spin_slash");
+                case SPECIAL_PHANTOM_CLONE_AMBUSH -> this.triggerAnim("actionController", "phantom_summon");
+                case SPECIAL_CHROMATIC_LASER_SWEEP -> this.triggerAnim("actionController", "chromatic_beam_cast");
+                case SPECIAL_REYNOSA_METEOR_RINGS -> this.triggerAnim("actionController", "sky_judgment");
                 default -> {
                 }
             }
@@ -1497,6 +1676,10 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
             case SPECIAL_ERROR_PILLARS -> runErrorPillars(world);
             case SPECIAL_COLOSSAL_CRUSH -> runColossalCrush(world);
             case SPECIAL_HAND_GRAB -> runHandGrabSummon(world);
+            case SPECIAL_VOID_VORTEX_SLASH -> runVoidVortexSlash(world);
+            case SPECIAL_PHANTOM_CLONE_AMBUSH -> runPhantomCloneAmbush(world);
+            case SPECIAL_CHROMATIC_LASER_SWEEP -> runChromaticLaserSweep(world, target);
+            case SPECIAL_REYNOSA_METEOR_RINGS -> runReynosaMeteorRings(world);
             default -> endSpecial();
         }
     }
@@ -1510,6 +1693,10 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
             List<Integer> p3Pool = new ArrayList<>();
             p3Pool.add(SPECIAL_GLITCH_BARRAGE);
             p3Pool.add(SPECIAL_ERROR_PILLARS);
+            p3Pool.add(SPECIAL_CHROMATIC_LASER_SWEEP);
+            p3Pool.add(SPECIAL_CHROMATIC_LASER_SWEEP);
+            p3Pool.add(SPECIAL_REYNOSA_METEOR_RINGS);
+            p3Pool.add(SPECIAL_REYNOSA_METEOR_RINGS);
             if (this.colossalCrushCooldown <= 0 && hasFreeGrabState) {
                 p3Pool.add(SPECIAL_COLOSSAL_CRUSH);
                 p3Pool.add(SPECIAL_COLOSSAL_CRUSH);
@@ -1518,7 +1705,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                 p3Pool.add(SPECIAL_HAND_GRAB);
                 p3Pool.add(SPECIAL_HAND_GRAB);
             }
-            p3Pool.remove(Integer.valueOf(this.lastSpecialUsed));
+            p3Pool.removeIf(id -> id == this.lastSpecialUsed);
             if (p3Pool.isEmpty()) {
                 return SPECIAL_GLITCH_BARRAGE;
             }
@@ -1528,9 +1715,13 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         List<Integer> pool = new ArrayList<>();
         pool.add(SPECIAL_BLINK_STRIKE);
         pool.add(SPECIAL_GLITCH_BARRAGE);
+        pool.add(SPECIAL_VOID_VORTEX_SLASH);
+        pool.add(SPECIAL_PHANTOM_CLONE_AMBUSH);
         if (phase >= 2) {
             pool.add(SPECIAL_GIANT_SLAM);
             pool.add(SPECIAL_ERROR_PILLARS);
+            pool.add(SPECIAL_CHROMATIC_LASER_SWEEP);
+            pool.add(SPECIAL_REYNOSA_METEOR_RINGS);
             if (distSq > 10.0D * 10.0D) {
                 pool.add(SPECIAL_GLITCH_BARRAGE);
             }
@@ -1549,7 +1740,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                 pool.add(SPECIAL_HAND_GRAB);
             }
         }
-        pool.remove(Integer.valueOf(this.lastSpecialUsed));
+        pool.removeIf(id -> id == this.lastSpecialUsed);
         if (pool.isEmpty()) {
             return SPECIAL_BLINK_STRIKE;
         }
@@ -1679,6 +1870,434 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
             endSpecial();
             this.specialCooldown = baseSpecialCooldown();
         }
+    }
+
+    private void runVoidVortexSlash(ServerWorld world) {
+        if (this.specialTicks == 1) {
+            resolveArenaCenterForSpecial(world);
+            world.playSound(null, this.getX(), this.getY(), this.getZ(),
+                    SoundEvents.ENTITY_WARDEN_SONIC_CHARGE, SoundCategory.HOSTILE, 1.5F, 1.05F);
+            spawnGlitchBurst(world, this.getX(), this.getBodyY(0.5D), this.getZ(), 20);
+        }
+
+        if (this.specialTicks >= 2 && this.specialTicks <= 14) {
+            // Atracción gravitacional y anillo de advertencia (radio 7.0)
+            for (ServerPlayerEntity player : world.getPlayers(p ->
+                    BossScalingHelper.isValidCombatPlayer(p)
+                            && !this.isGrabbedPlayer(p)
+                            && p.squaredDistanceTo(this) <= 16.5D * 16.5D)) {
+                Vec3d pull = new Vec3d(this.getX() - player.getX(), 0.0D, this.getZ() - player.getZ());
+                if (pull.lengthSquared() > 1.2D * 1.2D) {
+                    player.addVelocity(pull.normalize().multiply(0.085D));
+                    if (this.specialTicks % 2 == 0) {
+                        player.networkHandler.sendPacket(new EntityVelocityUpdateS2CPacket(player));
+                    }
+                }
+            }
+            if (this.specialTicks % 2 == 0) {
+                for (int i = 0; i < 16; i++) {
+                    double a = i * (Math.PI * 2.0D / 16.0D) + this.specialTicks * 0.2D;
+                    world.spawnParticles(ParticleTypes.PORTAL,
+                            this.getX() + Math.cos(a) * 7.0D,
+                            this.getY() + 0.35D,
+                            this.getZ() + Math.sin(a) * 7.0D,
+                            1, 0.05D, 0.12D, 0.05D, 0.01D);
+                }
+            }
+        }
+
+        if (this.specialTicks == 15 || this.specialTicks == 23) {
+            float slashDmg = (this.getPhase() >= 2 ? 17.5F : 14.0F)
+                    * BossScalingHelper.totalSpecialDamageMultiplier(this, this.scaledExtraPlayers);
+            double rSq = 7.2D * 7.2D;
+            boolean pushOut = (this.specialTicks == 23);
+            for (ServerPlayerEntity player : world.getPlayers(p ->
+                    BossScalingHelper.isValidCombatPlayer(p)
+                            && !this.isGrabbedPlayer(p)
+                            && p.squaredDistanceTo(this) <= rSq)) {
+                player.damage(world, world.getDamageSources().mobAttack(this), slashDmg);
+                if (pushOut) {
+                    player.takeKnockback(1.05D, this.getX() - player.getX(), this.getZ() - player.getZ());
+                    player.addVelocity(0.0D, 0.36D, 0.0D);
+                    player.networkHandler.sendPacket(new EntityVelocityUpdateS2CPacket(player));
+                }
+            }
+            for (int i = 0; i < 20; i++) {
+                double a = i * (Math.PI * 2.0D / 20.0D);
+                world.spawnParticles(CYAN_GLITCH_DUST, this.getX() + Math.cos(a) * 4.8D, this.getBodyY(0.45D), this.getZ() + Math.sin(a) * 4.8D,
+                        2, 0.2D, 0.2D, 0.2D, 0.04D);
+                world.spawnParticles(PURPLE_GLITCH_DUST, this.getX() + Math.cos(a) * 6.5D, this.getBodyY(0.45D), this.getZ() + Math.sin(a) * 6.5D,
+                        2, 0.2D, 0.2D, 0.2D, 0.04D);
+            }
+            world.playSound(null, this.getX(), this.getY(), this.getZ(),
+                    SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.HOSTILE, 1.8F, 0.72F + (pushOut ? 0.18F : 0.0F));
+            world.playSound(null, this.getX(), this.getY(), this.getZ(),
+                    ModSounds.ANTI_GLITCH_IMPACT, SoundCategory.HOSTILE, 1.5F, 1.05F);
+        }
+
+        if (this.specialTicks == 23) {
+            // 8 orbes rasantes en espiral saliendo hacia el suelo
+            float orbDmg = (this.getPhase() >= 2 ? 12.5F : 10.0F)
+                    * BossScalingHelper.totalSpecialDamageMultiplier(this, this.scaledExtraPlayers);
+            double baseAngle = this.random.nextDouble() * Math.PI * 2.0D;
+            for (int i = 0; i < 8; i++) {
+                double ang = baseAngle + i * (Math.PI * 2.0D / 8.0D);
+                Vec3d vel = new Vec3d(Math.cos(ang), 0.0D, Math.sin(ang)).multiply(0.78D);
+                this.activeOrbs.add(new GlitchOrb(new Vec3d(this.getX(), this.getY() + 0.9D, this.getZ()), vel, 42, orbDmg));
+            }
+            triggerArenaGlitchWave(world, false);
+        }
+
+        if (this.specialTicks >= 36) {
+            endSpecial();
+            this.specialCooldown = baseSpecialCooldown();
+        }
+    }
+
+    private void runPhantomCloneAmbush(ServerWorld world) {
+        if (this.specialTicks == 1) {
+            resolveArenaCenterForSpecial(world);
+            this.phantomAmbushInterrupted = false;
+            this.phantomSpotPositions.clear();
+            int realIdx = this.random.nextInt(4);
+            double ringR = Math.min(14.0D, Math.max(8.0D, this.arenaHalfSpan - 5.0D));
+            Vec3d[] cardinals = new Vec3d[4];
+            for (int i = 0; i < 4; i++) {
+                double a = i * (Math.PI * 0.5D);
+                double sx = this.arenaCenterX + Math.cos(a) * ringR;
+                double sz = this.arenaCenterZ + Math.sin(a) * ringR;
+                double sy = resolveSurfaceY(world, sx, this.arenaBaseY, sz);
+                cardinals[i] = new Vec3d(sx, sy, sz);
+            }
+            // Índice 0 siempre es el jefe real; 1..3 son los espejismos morados
+            this.phantomSpotPositions.add(cardinals[realIdx]);
+            for (int i = 1; i < 4; i++) {
+                this.phantomSpotPositions.add(cardinals[(realIdx + i) % 4]);
+            }
+            Vec3d realPos = this.phantomSpotPositions.get(0);
+            float faceYaw = MathHelper.wrapDegrees((float) (MathHelper.atan2(
+                    this.arenaCenterZ - realPos.z, this.arenaCenterX - realPos.x) * (180.0D / Math.PI)) - 90.0F);
+            this.requestTeleport(realPos.x, realPos.y, realPos.z);
+            this.setBodyYaw(faceYaw);
+            this.setHeadYaw(faceYaw);
+            spawnGlitchBurst(world, realPos.x, realPos.y + 1.2D, realPos.z, 24);
+            world.playSound(null, this.arenaCenterX, this.arenaBaseY + 1.5D, this.arenaCenterZ,
+                    ModSounds.ANTI_LON_TERRY_GLITCH, SoundCategory.HOSTILE, 1.8F, 1.15F);
+            for (ServerPlayerEntity p : world.getPlayers(sp -> sp.squaredDistanceTo(this.arenaCenterX, this.arenaBaseY, this.arenaCenterZ) <= 95.0D * 95.0D)) {
+                p.sendMessage(
+                        Text.literal("✦ ¡Espejismos Fantasma! ¡Golpea al Anti Lon Terry que brilla en DORADO para interrumpirlo! ✦")
+                                .formatted(Formatting.GOLD),
+                        true
+                );
+            }
+        }
+
+        if (this.phantomAmbushInterrupted) {
+            this.phantomSpotPositions.clear();
+            endSpecial();
+            return;
+        }
+
+        if (this.specialTicks >= 2 && this.specialTicks <= 26 && this.specialTicks % 2 == 0) {
+            if (!this.phantomSpotPositions.isEmpty()) {
+                // El jefe real brilla intensamente con chispas doradas
+                Vec3d real = this.phantomSpotPositions.get(0);
+                world.spawnParticles(ParticleTypes.TOTEM_OF_UNDYING, real.x, real.y + 1.4D, real.z, 7, 0.45D, 0.8D, 0.45D, 0.06D);
+                world.spawnParticles(ParticleTypes.END_ROD, real.x, real.y + 1.5D, real.z, 4, 0.35D, 0.7D, 0.35D, 0.03D);
+                world.spawnParticles(GOLD_REYNOSA_DUST, real.x, real.y + 1.2D, real.z, 5, 0.45D, 0.7D, 0.45D, 0.02D);
+                // Los 3 espejismos se ven morados con línea de mira al centro
+                for (int i = 1; i < this.phantomSpotPositions.size(); i++) {
+                    Vec3d dec = this.phantomSpotPositions.get(i);
+                    world.spawnParticles(ParticleTypes.WITCH, dec.x, dec.y + 1.3D, dec.z, 6, 0.4D, 0.85D, 0.4D, 0.02D);
+                    world.spawnParticles(ParticleTypes.PORTAL, dec.x, dec.y + 1.2D, dec.z, 6, 0.35D, 0.7D, 0.35D, 0.03D);
+                    world.spawnParticles(PURPLE_GLITCH_DUST, dec.x, dec.y + 1.3D, dec.z, 5, 0.4D, 0.85D, 0.4D, 0.02D);
+                    for (int s = 1; s <= 4; s++) {
+                        double frac = s / 5.0D;
+                        double lx = MathHelper.lerp(frac, dec.x, this.arenaCenterX);
+                        double lz = MathHelper.lerp(frac, dec.z, this.arenaCenterZ);
+                        world.spawnParticles(PURPLE_GLITCH_DUST, lx, this.arenaBaseY + 0.9D, lz, 1, 0.04D, 0.04D, 0.04D, 0.0D);
+                    }
+                }
+            }
+        }
+
+        if (this.specialTicks >= 27 && this.specialTicks <= 35 && this.specialTicks % 2 == 1) {
+            if (this.specialTicks == 27) {
+                world.playSound(null, this.arenaCenterX, this.arenaBaseY + 1.5D, this.arenaCenterZ,
+                        SoundEvents.ENTITY_GUARDIAN_ATTACK, SoundCategory.HOSTILE, 1.9F, 0.75F);
+                world.playSound(null, this.arenaCenterX, this.arenaBaseY + 1.5D, this.arenaCenterZ,
+                        ModSounds.ANTI_GLITCH_IMPACT, SoundCategory.HOSTILE, 1.8F, 0.85F);
+            }
+            float beamDmg = (this.getPhase() >= 2 ? 15.0F : 12.0F)
+                    * BossScalingHelper.totalSpecialDamageMultiplier(this, this.scaledExtraPlayers);
+            Vec3d centerVec = new Vec3d(this.arenaCenterX, this.arenaBaseY + 1.1D, this.arenaCenterZ);
+            for (Vec3d spot : this.phantomSpotPositions) {
+                Vec3d beamOrigin = new Vec3d(spot.x, this.arenaBaseY + 1.1D, spot.z);
+                for (int k = 0; k <= 10; k++) {
+                    double u = k / 10.0D;
+                    double bx = MathHelper.lerp(u, beamOrigin.x, centerVec.x);
+                    double bz = MathHelper.lerp(u, beamOrigin.z, centerVec.z);
+                    world.spawnParticles(CRIMSON_SLASH_DUST, bx, this.arenaBaseY + 1.05D, bz, 2, 0.08D, 0.08D, 0.08D, 0.01D);
+                    world.spawnParticles(CYAN_GLITCH_DUST, bx, this.arenaBaseY + 1.05D, bz, 1, 0.08D, 0.08D, 0.08D, 0.01D);
+                }
+                for (ServerPlayerEntity player : world.getPlayers(p ->
+                        BossScalingHelper.isValidCombatPlayer(p) && !this.isGrabbedPlayer(p))) {
+                    if (player.getY() <= this.arenaBaseY + 2.4D && player.getY() >= this.arenaBaseY - 1.5D) {
+                        double dSqXZ = distanceSqPointToSegment2D(player.getX(), player.getZ(), beamOrigin.x, beamOrigin.z, centerVec.x, centerVec.z);
+                        if (dSqXZ <= 1.55D * 1.55D) {
+                            player.damage(world, world.getDamageSources().indirectMagic(this, this), beamDmg);
+                        }
+                    }
+                }
+            }
+        }
+
+        if (this.specialTicks >= 46) {
+            this.phantomSpotPositions.clear();
+            endSpecial();
+            this.specialCooldown = baseSpecialCooldown();
+        }
+    }
+
+    private void runChromaticLaserSweep(ServerWorld world, LivingEntity target) {
+        if (this.specialTicks == 1) {
+            resolveArenaCenterForSpecial(world);
+            this.laserLastHitByPlayer.clear();
+            double margin = Math.max(8.0D, this.arenaHalfSpan - 3.0D);
+
+            double dirX;
+            double dirZ;
+            if (this.getPhase() >= 3) {
+                Vec3d sidePos = computePhase3SidePos(this.dataTracker.get(PHASE3_SIDE));
+                dirX = this.arenaCenterX - sidePos.x;
+                dirZ = this.arenaCenterZ - sidePos.z;
+            } else {
+                dirX = target.getX() - this.getX();
+                dirZ = target.getZ() - this.getZ();
+            }
+            double len = Math.hypot(dirX, dirZ);
+            if (len < 0.1D) {
+                dirX = 0.0D;
+                dirZ = 1.0D;
+            } else {
+                dirX /= len;
+                dirZ /= len;
+            }
+            double perpX = -dirZ;
+            double perpZ = dirX;
+            double sweepDepth = (this.getPhase() >= 3) ? margin * 0.45D : Math.min(margin * 0.85D, Math.max(4.0D, Math.hypot(target.getX() - this.arenaCenterX, target.getZ() - this.arenaCenterZ) + 4.0D));
+            double midX = (this.getPhase() >= 3) ? this.arenaCenterX - dirX * (margin * 0.25D) : MathHelper.clamp(target.getX(), this.arenaCenterX - margin * 0.6D, this.arenaCenterX + margin * 0.6D);
+            double midZ = (this.getPhase() >= 3) ? this.arenaCenterZ - dirZ * (margin * 0.25D) : MathHelper.clamp(target.getZ(), this.arenaCenterZ - margin * 0.6D, this.arenaCenterZ + margin * 0.6D);
+            double sweepSpan = Math.min(23.0D, margin);
+            boolean flip = this.random.nextBoolean();
+            double sign = flip ? -1.0D : 1.0D;
+
+            this.leftTargetX = MathHelper.clamp(midX - perpX * sweepSpan * sign + dirX * sweepDepth * 0.2D, this.arenaCenterX - margin, this.arenaCenterX + margin);
+            this.leftTargetZ = MathHelper.clamp(midZ - perpZ * sweepSpan * sign + dirZ * sweepDepth * 0.2D, this.arenaCenterZ - margin, this.arenaCenterZ + margin);
+            this.leftTargetY = this.arenaBaseY;
+            this.rightTargetX = MathHelper.clamp(midX + perpX * sweepSpan * sign + dirX * sweepDepth * 0.2D, this.arenaCenterX - margin, this.arenaCenterX + margin);
+            this.rightTargetZ = MathHelper.clamp(midZ + perpZ * sweepSpan * sign + dirZ * sweepDepth * 0.2D, this.arenaCenterZ - margin, this.arenaCenterZ + margin);
+            this.rightTargetY = this.arenaBaseY;
+
+            world.playSound(null, this.arenaCenterX, this.arenaBaseY + 2.0D, this.arenaCenterZ,
+                    SoundEvents.ENTITY_WARDEN_SONIC_CHARGE, SoundCategory.HOSTILE, 1.8F, 0.88F);
+            world.playSound(null, this.arenaCenterX, this.arenaBaseY + 2.0D, this.arenaCenterZ,
+                    ModSounds.ANTI_GLITCH_WAVE, SoundCategory.HOSTILE, 1.7F, 1.15F);
+            broadcastColossalState(world, AntiColossalAttackPayload.MODE_LASER_SWEEP, 1, 76);
+
+            for (ServerPlayerEntity p : world.getPlayers(sp -> sp.squaredDistanceTo(this.arenaCenterX, this.arenaBaseY, this.arenaCenterZ) <= 105.0D * 105.0D)) {
+                p.sendMessage(
+                        Text.literal("⚠ ¡Láser Crómico Rasante! ¡Salta o planea con Alas Scarty! ⚠")
+                                .formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD),
+                        true
+                );
+            }
+            return;
+        }
+
+        if (this.specialTicks < 26) {
+            if (this.specialTicks % 4 == 0) {
+                broadcastColossalState(world, AntiColossalAttackPayload.MODE_LASER_SWEEP, this.specialTicks, 76);
+            }
+        } else if (this.specialTicks <= 74) {
+            if (this.specialTicks == 26) {
+                world.playSound(null, this.arenaCenterX, this.arenaBaseY + 2.0D, this.arenaCenterZ,
+                        SoundEvents.ENTITY_GUARDIAN_ATTACK, SoundCategory.HOSTILE, 2.0F, 0.65F);
+                world.playSound(null, this.arenaCenterX, this.arenaBaseY + 2.0D, this.arenaCenterZ,
+                        SoundEvents.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.HOSTILE, 1.6F, 1.25F);
+            }
+            if (this.specialTicks % 2 == 0) {
+                broadcastColossalState(world, AntiColossalAttackPayload.MODE_LASER_SWEEP, this.specialTicks, 76);
+            }
+            double sweepFrac = MathHelper.clamp((this.specialTicks - 26) / 48.0D, 0.0D, 1.0D);
+            double ix = MathHelper.lerp(sweepFrac, this.leftTargetX, this.rightTargetX);
+            double iz = MathHelper.lerp(sweepFrac, this.leftTargetZ, this.rightTargetZ);
+            Vec3d beamEnd = new Vec3d(ix, this.arenaBaseY + 0.45D, iz);
+            Vec3d beamOrigin = computeLaserSweepOrigin();
+
+            if (this.specialTicks % 2 == 0) {
+                world.spawnParticles(GOLD_REYNOSA_DUST, ix, this.arenaBaseY + 0.55D, iz, 4, 0.35D, 0.25D, 0.35D, 0.04D);
+                world.spawnParticles(CYAN_GLITCH_DUST, ix, this.arenaBaseY + 0.55D, iz, 4, 0.35D, 0.25D, 0.35D, 0.04D);
+            }
+
+            float laserDmg = (this.getPhase() >= 3 ? 21.0F : 17.0F)
+                    * BossScalingHelper.totalSpecialDamageMultiplier(this, this.scaledExtraPlayers);
+            for (ServerPlayerEntity player : world.getPlayers(p ->
+                    BossScalingHelper.isValidCombatPlayer(p) && !this.isGrabbedPlayer(p))) {
+                // Saltar eleva +1.25 bloques por encima de arenaBaseY, evadiendo limpio el barrido
+                if (player.getY() >= this.arenaBaseY + 0.90D || player.getY() < this.arenaBaseY - 1.5D) {
+                    continue;
+                }
+                int lastHit = this.laserLastHitByPlayer.getOrDefault(player.getUuid(), -100);
+                if (this.specialTicks - lastHit < 10) {
+                    continue;
+                }
+                double distImpactXZ = Math.hypot(player.getX() - beamEnd.x, player.getZ() - beamEnd.z);
+                double distBeam3DSq = distanceSqPointToSegment3D(player.getX(), player.getY() + 0.45D, player.getZ(), beamOrigin, beamEnd);
+                if (distImpactXZ <= 1.65D || distBeam3DSq <= 1.25D * 1.25D) {
+                    this.laserLastHitByPlayer.put(player.getUuid(), this.specialTicks);
+                    player.damage(world, world.getDamageSources().indirectMagic(this, this), laserDmg);
+                    player.setOnFireFor(2.0F);
+                    player.addVelocity(0.0D, 0.38D, 0.0D);
+                    player.networkHandler.sendPacket(new EntityVelocityUpdateS2CPacket(player));
+                }
+            }
+        }
+
+        if (this.specialTicks >= 76) {
+            broadcastClearSpecial(world);
+            endSpecial();
+            this.specialCooldown = baseSpecialCooldown();
+        }
+    }
+
+    private Vec3d computeLaserSweepOrigin() {
+        if (this.getPhase() >= 3) {
+            double dist = this.arenaHalfSpan + 13.5D;
+            double sideX = this.arenaCenterX;
+            double sideZ = this.arenaCenterZ;
+            switch (this.dataTracker.get(PHASE3_SIDE)) {
+                case SIDE_SOUTH -> sideZ += dist;
+                case SIDE_WEST -> sideX -= dist;
+                case SIDE_EAST -> sideX += dist;
+                default -> sideZ -= dist;
+            }
+            double inX = this.arenaCenterX - sideX;
+            double inZ = this.arenaCenterZ - sideZ;
+            double inLen = Math.max(1.0D, Math.hypot(inX, inZ));
+            return new Vec3d(sideX + (inX / inLen) * 14.5D, this.arenaBaseY + 14.5D, sideZ + (inZ / inLen) * 14.5D);
+        }
+        return new Vec3d(this.getX(), this.getY() + 1.65D * Math.max(1.0D, this.getScale()), this.getZ());
+    }
+
+    private void runReynosaMeteorRings(ServerWorld world) {
+        if (this.specialTicks == 1) {
+            resolveArenaCenterForSpecial(world);
+            Arrays.fill(this.meteorLocked, false);
+        }
+
+        int[] lockTicks = {8, 30, 52};
+        int[] impactTicks = {30, 52, 74};
+        List<ServerPlayerEntity> candidates = world.getPlayers(p ->
+                BossScalingHelper.isValidCombatPlayer(p)
+                        && !this.isGrabbedPlayer(p)
+                        && p.squaredDistanceTo(this.arenaCenterX, this.arenaBaseY, this.arenaCenterZ) <= 95.0D * 95.0D);
+
+        for (int m = 0; m < 3; m++) {
+            if (this.specialTicks == lockTicks[m]) {
+                double margin = Math.max(5.0D, this.arenaHalfSpan - 3.5D);
+                double tx = this.arenaCenterX + (this.random.nextDouble() - 0.5D) * margin * 1.4D;
+                double tz = this.arenaCenterZ + (this.random.nextDouble() - 0.5D) * margin * 1.4D;
+                if (!candidates.isEmpty()) {
+                    ServerPlayerEntity chosen = candidates.get(m % candidates.size());
+                    tx = MathHelper.clamp(chosen.getX() + (this.random.nextDouble() - 0.5D) * 2.5D,
+                            this.arenaCenterX - margin, this.arenaCenterX + margin);
+                    tz = MathHelper.clamp(chosen.getZ() + (this.random.nextDouble() - 0.5D) * 2.5D,
+                            this.arenaCenterZ - margin, this.arenaCenterZ + margin);
+                }
+                this.meteorTargetX[m] = tx;
+                this.meteorTargetZ[m] = tz;
+                this.meteorLocked[m] = true;
+                world.playSound(null, tx, this.arenaBaseY + 1.0D, tz,
+                        SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.HOSTILE, 1.5F, 0.85F + m * 0.15F);
+            }
+
+            if (this.meteorLocked[m] && this.specialTicks > lockTicks[m] && this.specialTicks < impactTicks[m]) {
+                double tx = this.meteorTargetX[m];
+                double tz = this.meteorTargetZ[m];
+                double progress = (this.specialTicks - lockTicks[m]) / 22.0D;
+                if (this.specialTicks % 2 == 0) {
+                    for (int k = 0; k < 12; k++) {
+                        double a = k * (Math.PI * 2.0D / 12.0D);
+                        world.spawnParticles(CRIMSON_SLASH_DUST,
+                                tx + Math.cos(a) * 4.0D, this.arenaBaseY + 0.18D, tz + Math.sin(a) * 4.0D,
+                                1, 0.02D, 0.02D, 0.02D, 0.0D);
+                    }
+                    double cometY = this.arenaBaseY + (1.0D - progress) * 24.0D;
+                    world.spawnParticles(ModParticles.ASTRALITA_STAR, tx, cometY, tz, 4, 0.3D, 0.5D, 0.3D, 0.02D);
+                    world.spawnParticles(GOLD_REYNOSA_DUST, tx, cometY, tz, 4, 0.3D, 0.5D, 0.3D, 0.02D);
+                }
+            }
+
+            if (this.meteorLocked[m] && this.specialTicks == impactTicks[m]) {
+                this.meteorLocked[m] = false;
+                double tx = this.meteorTargetX[m];
+                double tz = this.meteorTargetZ[m];
+                spawnCosmeticBolt(world, tx, this.arenaBaseY, tz);
+                world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, tx, this.arenaBaseY + 0.5D, tz, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                spawnGlitchBurst(world, tx, this.arenaBaseY + 1.0D, tz, 22);
+                world.playSound(null, tx, this.arenaBaseY + 1.0D, tz,
+                        SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.HOSTILE, 1.8F, 0.78F);
+
+                float meteorDmg = (this.getPhase() >= 3 ? 21.0F : 17.5F)
+                        * BossScalingHelper.totalSpecialDamageMultiplier(this, this.scaledExtraPlayers);
+                for (ServerPlayerEntity player : world.getPlayers(p ->
+                        BossScalingHelper.isValidCombatPlayer(p) && !this.isGrabbedPlayer(p))) {
+                    if (Math.hypot(player.getX() - tx, player.getZ() - tz) <= 4.2D && Math.abs(player.getY() - this.arenaBaseY) <= 4.0D) {
+                        player.damage(world, world.getDamageSources().indirectMagic(this, this), meteorDmg);
+                        player.addVelocity(0.0D, 0.45D, 0.0D);
+                        player.networkHandler.sendPacket(new EntityVelocityUpdateS2CPacket(player));
+                    }
+                }
+                float ringDmg = (this.getPhase() >= 3 ? 16.0F : 13.0F)
+                        * BossScalingHelper.totalSpecialDamageMultiplier(this, this.scaledExtraPlayers);
+                this.activeShockwaveRings.add(new ShockwaveRing(tx, this.arenaBaseY, tz, 2.5D, 24.0D, 0.78D, ringDmg));
+            }
+        }
+
+        if (this.specialTicks >= 96) {
+            Arrays.fill(this.meteorLocked, false);
+            endSpecial();
+            this.specialCooldown = baseSpecialCooldown();
+        }
+    }
+
+    private static double distanceSqPointToSegment2D(double px, double pz, double ax, double az, double bx, double bz) {
+        double vx = bx - ax;
+        double vz = bz - az;
+        double lenSq = vx * vx + vz * vz;
+        if (lenSq < 1.0E-6D) {
+            return (px - ax) * (px - ax) + (pz - az) * (pz - az);
+        }
+        double t = MathHelper.clamp(((px - ax) * vx + (pz - az) * vz) / lenSq, 0.0D, 1.0D);
+        double cx = ax + vx * t;
+        double cz = az + vz * t;
+        return (px - cx) * (px - cx) + (pz - cz) * (pz - cz);
+    }
+
+    private static double distanceSqPointToSegment3D(double px, double py, double pz, Vec3d a, Vec3d b) {
+        double vx = b.x - a.x;
+        double vy = b.y - a.y;
+        double vz = b.z - a.z;
+        double lenSq = vx * vx + vy * vy + vz * vz;
+        if (lenSq < 1.0E-6D) {
+            return (px - a.x) * (px - a.x) + (py - a.y) * (py - a.y) + (pz - a.z) * (pz - a.z);
+        }
+        double t = MathHelper.clamp(((px - a.x) * vx + (py - a.y) * vy + (pz - a.z) * vz) / lenSq, 0.0D, 1.0D);
+        double cx = a.x + vx * t;
+        double cy = a.y + vy * t;
+        double cz = a.z + vz * t;
+        return (px - cx) * (px - cx) + (py - cy) * (py - cy) + (pz - cz) * (pz - cz);
     }
 
     private void runColossalCrush(ServerWorld world) {
@@ -1952,7 +2571,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 50, 0, false, false, true));
         player.setVelocity(0.0D, 0.28D, 0.0D);
         player.networkHandler.sendPacket(new EntityVelocityUpdateS2CPacket(player));
-        player.sendMessage(Text.literal("¡Te zafaste del agarre de Anti Lon Terry!").formatted(Formatting.AQUA, Formatting.BOLD), true);
+        player.sendMessage(Text.literal("Te safaste del agarre de Anti Lon Terry").formatted(Formatting.AQUA, Formatting.BOLD), true);
 
         world.playSound(null, this.activeGrabPos.x, this.activeGrabPos.y, this.activeGrabPos.z,
                 SoundEvents.BLOCK_GLASS_BREAK, SoundCategory.HOSTILE, 1.5F, 0.75F);
@@ -1970,7 +2589,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
 
         player.setNoGravity(false);
         player.fallDistance = 0.0F;
-        player.sendMessage(Text.literal("¡La mano de Anti Lon Terry te apretó hasta aplastarte!").formatted(Formatting.RED, Formatting.BOLD), true);
+        player.sendMessage(Text.literal("La mano de Anti Lon Terry te aplastó").formatted(Formatting.RED, Formatting.BOLD), true);
 
         world.playSound(null, this.activeGrabPos.x, this.activeGrabPos.y, this.activeGrabPos.z,
                 ModSounds.ANTI_HAND_CRUNCH, SoundCategory.HOSTILE, 1.9F, 0.95F);
@@ -2098,14 +2717,16 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         this.getNavigation().stop();
         snapBossToPhase3Side(world, side);
 
-        if (this.age % 80 == 0 && this.handledHandProjectiles.size() > 64) {
-            this.handledHandProjectiles.clear();
-        }
-        if (this.dataTracker.get(ACTIVE_SPECIAL) != SPECIAL_COLOSSAL_CRUSH) {
-            checkPhase3SideHandProjectileHits(world, side);
+        if (this.age % 80 == 0 && !this.handledProjExpiry.isEmpty()) {
+            long now = world.getTime();
+            this.handledProjExpiry.entrySet().removeIf(entry -> entry.getValue() < now);
         }
 
         int tpTicks = this.dataTracker.get(PHASE3_TELEPORT_TICKS);
+        if (this.getCinematicScene() == SCENE_NONE && !(tpTicks >= 6 && tpTicks <= 13)) {
+            checkPhase3ColossalProjectileHits(world, side);
+        }
+
         if (tpTicks > 0) {
             int nextTp = tpTicks + 1;
             if (nextTp == 10) {
@@ -2148,6 +2769,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
 
         if (this.age % 5 == 0
                 && this.dataTracker.get(ACTIVE_SPECIAL) != SPECIAL_COLOSSAL_CRUSH
+                && this.dataTracker.get(ACTIVE_SPECIAL) != SPECIAL_CHROMATIC_LASER_SWEEP
                 && this.activeGrabPlayerUuid == null
                 && this.activeGrabAftermathTicks == 0) {
             broadcastPhase3Presence(world);
@@ -2166,7 +2788,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
 
     private Vec3d computePhase3SidePos(int side) {
         double dist = this.arenaHalfSpan + 13.5D;
-        double y = this.arenaBaseY - 4.0D;
+        double y = this.arenaBaseY;
         return switch (side) {
             case SIDE_SOUTH -> new Vec3d(this.arenaCenterX, y, this.arenaCenterZ + dist);
             case SIDE_WEST -> new Vec3d(this.arenaCenterX - dist, y, this.arenaCenterZ);
@@ -2178,8 +2800,8 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
     private static float getSideInwardYaw(int side) {
         return switch (side) {
             case SIDE_SOUTH -> 180.0F;
-            case SIDE_WEST -> -90.0F;
-            case SIDE_EAST -> 90.0F;
+            case SIDE_WEST -> 90.0F;
+            case SIDE_EAST -> -90.0F;
             default -> 0.0F;
         };
     }
@@ -2209,52 +2831,178 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         };
     }
 
-    private void checkPhase3SideHandProjectileHits(ServerWorld world, int side) {
-        float yawRad = (float) Math.toRadians(getSideInwardYaw(side));
-        double sin = Math.sin(yawRad);
-        double cos = Math.cos(yawRad);
-        double fwdX = -sin;
-        double fwdZ = cos;
-        double rightX = -cos;
-        double rightZ = -sin;
+    private void checkPhase3ColossalProjectileHits(ServerWorld world, int side) {
+        Vec3d sidePos = computePhase3SidePos(side);
+        double sideX = sidePos.x;
+        double baseY = this.arenaBaseY;
+        double sideZ = sidePos.z;
 
-        double handY = this.arenaBaseY + 6.5D;
-        double torsoX = this.getX();
-        double torsoZ = this.getZ();
+        double inX = this.arenaCenterX - sideX;
+        double inZ = this.arenaCenterZ - sideZ;
+        double inLen = Math.max(1.0D, Math.hypot(inX, inZ));
+        inX /= inLen;
+        inZ /= inLen;
+        double latX = -inZ;
+        double latZ = inX;
 
-        for (int s = -1; s <= 1; s += 2) {
-            double hx = torsoX + rightX * (s * 18.5D) + fwdX * 7.5D;
-            double hz = torsoZ + rightZ * (s * 18.5D) + fwdZ * 7.5D;
-            Box handBox = new Box(hx - 5.2D, handY - 4.2D, hz - 5.2D,
-                    hx + 5.2D, handY + 5.0D, hz + 5.2D);
-            List<ProjectileEntity> projectiles = world.getEntitiesByClass(
-                    ProjectileEntity.class,
-                    handBox,
-                    p -> p.isAlive() && p.age >= 1 && p.getOwner() instanceof PlayerEntity
-            );
-            for (ProjectileEntity proj : projectiles) {
-                if (!this.handledHandProjectiles.add(proj.getUuid())) {
-                    continue;
-                }
-                if (proj.isOnGround() || proj.getVelocity().lengthSquared() < 0.008D) {
-                    continue;
-                }
-                Entity owner = proj.getOwner();
-                float dmg = 12.0F;
-                if (proj instanceof PersistentProjectileEntity ppe) {
-                    dmg = (float) Math.max(5.0D, ppe.getDamage() * Math.max(1.0D, ppe.getVelocity().length()) * 1.45D);
-                }
-                DamageSource src = world.getDamageSources().thrown(proj, owner != null ? owner : proj);
-                if (this.damage(world, src, dmg)) {
-                    world.playSound(null, proj.getX(), proj.getY(), proj.getZ(),
-                            ModSounds.ANTI_GLITCH_IMPACT, SoundCategory.HOSTILE, 1.35F, 1.15F);
-                    spawnGlitchBurst(world, proj.getX(), proj.getY(), proj.getZ(), 12);
-                    if (proj instanceof TridentEntity || proj instanceof AnoritaTridentEntity) {
-                        proj.setVelocity(proj.getVelocity().multiply(-0.35D, 0.25D, -0.35D));
-                    } else {
-                        proj.discard();
-                    }
-                }
+        // Cajas 3D alineadas exactamente con AntiColossalAttackRenderer
+        Box headBox = new Box(
+                sideX - 11.5D, baseY + 14.5D, sideZ - 11.5D,
+                sideX + 11.5D, baseY + 37.5D, sideZ + 11.5D
+        );
+        double torsoHalfX = Math.abs(latX) * 10.5D + Math.abs(inX) * 6.0D;
+        double torsoHalfZ = Math.abs(latZ) * 10.5D + Math.abs(inZ) * 6.0D;
+        Box torsoBox = new Box(
+                sideX - torsoHalfX, baseY - 9.0D, sideZ - torsoHalfZ,
+                sideX + torsoHalfX, baseY + 17.0D, sideZ + torsoHalfZ
+        );
+
+        int activeSpec = this.dataTracker.get(ACTIVE_SPECIAL);
+        boolean hasRestingArms = activeSpec != SPECIAL_COLOSSAL_CRUSH && activeSpec != SPECIAL_CHROMATIC_LASER_SWEEP;
+        Box leftArmBox = null;
+        Box rightArmBox = null;
+        if (hasRestingArms) {
+            double lx = sideX + latX * 16.3D + inX * 5.0D;
+            double lz = sideZ + latZ * 16.3D + inZ * 5.0D;
+            double rx = sideX - latX * 16.3D + inX * 5.0D;
+            double rz = sideZ - latZ * 16.3D + inZ * 5.0D;
+            leftArmBox = new Box(lx - 6.2D, baseY - 2.0D, lz - 6.2D, lx + 6.2D, baseY + 23.0D, lz + 6.2D);
+            rightArmBox = new Box(rx - 6.2D, baseY - 2.0D, rz - 6.2D, rx + 6.2D, baseY + 23.0D, rz + 6.2D);
+        }
+
+        Box crushLeftBox = null;
+        Box crushRightBox = null;
+        if (activeSpec == SPECIAL_COLOSSAL_CRUSH && this.specialTicks >= 8) {
+            float t = this.specialTicks;
+            double handOffset;
+            if (t < 37.0F) handOffset = 16.5D;
+            else if (t < 43.0F) handOffset = 18.5D;
+            else if (t < 58.0F) handOffset = 0.08D;
+            else handOffset = Math.min(9.0D, (t - 58.0F) * 0.52D);
+            double ly = this.leftTargetY + handOffset;
+            double ry = this.rightTargetY + handOffset;
+            crushLeftBox = new Box(this.leftTargetX - 6.0D, ly, this.leftTargetZ - 6.0D,
+                    this.leftTargetX + 6.0D, ly + 28.0D, this.leftTargetZ + 6.0D);
+            crushRightBox = new Box(this.rightTargetX - 6.0D, ry, this.rightTargetZ - 6.0D,
+                    this.rightTargetX + 6.0D, ry + 28.0D, this.rightTargetZ + 6.0D);
+        }
+
+        // Búsqueda amplia independiente de secciones de chunk (corrige proyectiles altos hacia torso/cabeza)
+        Box arenaQuery = new Box(
+                this.arenaCenterX - this.arenaHalfSpan - 32.0D,
+                baseY - 14.0D,
+                this.arenaCenterZ - this.arenaHalfSpan - 32.0D,
+                this.arenaCenterX + this.arenaHalfSpan + 32.0D,
+                baseY + 48.0D,
+                this.arenaCenterZ + this.arenaHalfSpan + 32.0D
+        );
+        List<ProjectileEntity> projectiles = world.getEntitiesByClass(
+                ProjectileEntity.class,
+                arenaQuery,
+                p -> p.isAlive()
+                        && !p.isRemoved()
+                        && p.getOwner() != this
+                        && (p.getOwner() instanceof PlayerEntity)
+                        && !(p instanceof PersistentProjectileEntity ppe && ppe.isOnGround())
+                        && p.getVelocity().lengthSquared() >= 0.008D
+        );
+
+        long now = world.getTime();
+        for (ProjectileEntity proj : projectiles) {
+            UUID projId = proj.getUuid();
+            Long prevExp = this.handledProjExpiry.get(projId);
+            if (prevExp != null && prevExp >= now) {
+                continue;
+            }
+            Vec3d prev = new Vec3d(proj.prevX, proj.prevY, proj.prevZ);
+            Vec3d cur = proj.getPos();
+            Vec3d next = cur.add(proj.getVelocity());
+
+            boolean headshot = hitsSweptBox(headBox, prev, cur, next);
+            boolean bodyHit = headshot
+                    || hitsSweptBox(torsoBox, prev, cur, next)
+                    || (leftArmBox != null && hitsSweptBox(leftArmBox, prev, cur, next))
+                    || (rightArmBox != null && hitsSweptBox(rightArmBox, prev, cur, next))
+                    || (crushLeftBox != null && hitsSweptBox(crushLeftBox, prev, cur, next))
+                    || (crushRightBox != null && hitsSweptBox(crushRightBox, prev, cur, next));
+
+            if (!bodyHit) {
+                continue;
+            }
+            this.handledProjExpiry.put(projId, now + 100L);
+            applyColossalProjectileImpact(world, proj, headshot);
+        }
+    }
+
+    private static boolean hitsSweptBox(Box box, Vec3d prev, Vec3d cur, Vec3d next) {
+        Box expanded = box.expand(0.65D);
+        return expanded.contains(prev)
+                || expanded.contains(cur)
+                || expanded.raycast(prev, next).isPresent();
+    }
+
+    private void applyColossalProjectileImpact(ServerWorld world, ProjectileEntity proj, boolean headshot) {
+        Entity owner = proj.getOwner();
+        PersistentProjectileEntity ppe = proj instanceof PersistentProjectileEntity pp ? pp : null;
+
+        double dmg = 12.0D;
+        DungeonBowItem usedBow = null;
+        if (ppe != null) {
+            double speed = Math.max(1.2D, ppe.getVelocity().length());
+            dmg = ppe.getDamage() * speed;
+            if (ppe.isCritical()) {
+                dmg *= 1.25D;
+            }
+            ItemStack weapon = ppe.getWeaponStack();
+            if (weapon != null && weapon.getItem() instanceof DungeonBowItem bow) {
+                usedBow = bow;
+                dmg *= bow.getTargetDamageMultiplier(ppe, this);
+            }
+        }
+        if (headshot) {
+            dmg *= 1.30D;
+        }
+        float finalDmg = (float) Math.max(4.0D, dmg);
+
+        DamageSource src = ppe != null
+                ? world.getDamageSources().arrow(ppe, owner != null ? owner : ppe)
+                : world.getDamageSources().thrown(proj, owner != null ? owner : proj);
+
+        // Permite impactos casi simultáneos de varios jugadores sin perder flechas por i-frames
+        if (this.age - this.lastPhase3ProjHitTick >= 3) {
+            this.timeUntilRegen = 0;
+        }
+
+        boolean damaged;
+        this.applyingManualColossalHit = true;
+        try {
+            damaged = this.damage(world, src, finalDmg);
+        } finally {
+            this.applyingManualColossalHit = false;
+        }
+
+        if (damaged) {
+            this.lastPhase3ProjHitTick = this.age;
+            if (usedBow != null && ppe != null) {
+                usedBow.onArrowHitLiving(world, ppe, this);
+            }
+            if (headshot) {
+                world.spawnParticles(ParticleTypes.CRIT, proj.getX(), proj.getY(), proj.getZ(),
+                        16, 0.45D, 0.45D, 0.45D, 0.14D);
+                world.spawnParticles(ParticleTypes.END_ROD, proj.getX(), proj.getY(), proj.getZ(),
+                        10, 0.35D, 0.35D, 0.35D, 0.08D);
+                world.playSound(null, proj.getX(), proj.getY(), proj.getZ(),
+                        SoundEvents.BLOCK_AMETHYST_CLUSTER_HIT, SoundCategory.HOSTILE, 1.55F, 1.55F);
+            } else {
+                world.playSound(null, proj.getX(), proj.getY(), proj.getZ(),
+                        ModSounds.ANTI_GLITCH_IMPACT, SoundCategory.HOSTILE, 1.35F, 1.15F);
+            }
+            spawnGlitchBurst(world, proj.getX(), proj.getY(), proj.getZ(), headshot ? 16 : 12);
+
+            if (proj instanceof TridentEntity || proj instanceof AnoritaTridentEntity) {
+                proj.setVelocity(proj.getVelocity().multiply(-0.35D, 0.25D, -0.35D));
+            } else if (ppe == null || ppe.getPierceLevel() <= 0) {
+                proj.discard();
             }
         }
     }
@@ -2461,6 +3209,41 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         }
     }
 
+    private void tickShockwaveRings(ServerWorld world) {
+        if (this.activeShockwaveRings.isEmpty()) {
+            return;
+        }
+        Iterator<ShockwaveRing> it = this.activeShockwaveRings.iterator();
+        while (it.hasNext()) {
+            ShockwaveRing ring = it.next();
+            ring.radius += ring.speedPerTick;
+            int pts = Math.max(18, (int) Math.round(ring.radius * 3.0D));
+            for (int i = 0; i < pts; i++) {
+                double a = i * (Math.PI * 2.0D / pts);
+                double px = ring.x + Math.cos(a) * ring.radius;
+                double pz = ring.z + Math.sin(a) * ring.radius;
+                world.spawnParticles((i & 1) == 0 ? GOLD_REYNOSA_DUST : CYAN_GLITCH_DUST,
+                        px, ring.y + 0.35D, pz, 1, 0.04D, 0.05D, 0.04D, 0.0D);
+            }
+            for (ServerPlayerEntity player : world.getPlayers(p ->
+                    BossScalingHelper.isValidCombatPlayer(p) && !this.isGrabbedPlayer(p))) {
+                if (ring.hitPlayers.contains(player.getUuid())) {
+                    continue;
+                }
+                double d = Math.hypot(player.getX() - ring.x, player.getZ() - ring.z);
+                if (Math.abs(d - ring.radius) <= 1.15D && player.getY() < ring.y + 0.90D && player.getY() >= ring.y - 1.5D) {
+                    ring.hitPlayers.add(player.getUuid());
+                    player.damage(world, world.getDamageSources().indirectMagic(this, this), ring.damage);
+                    player.addVelocity(0.0D, 0.42D, 0.0D);
+                    player.networkHandler.sendPacket(new EntityVelocityUpdateS2CPacket(player));
+                }
+            }
+            if (ring.radius >= ring.maxRadius) {
+                it.remove();
+            }
+        }
+    }
+
     private int baseSpecialCooldown() {
         return switch (this.getPhase()) {
             case 3 -> 48;
@@ -2472,6 +3255,10 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
     private void endSpecial() {
         this.dataTracker.set(ACTIVE_SPECIAL, SPECIAL_NONE);
         this.specialTicks = 0;
+        this.phantomSpotPositions.clear();
+        this.phantomAmbushInterrupted = false;
+        Arrays.fill(this.meteorLocked, false);
+        this.laserLastHitByPlayer.clear();
     }
 
     @Nullable
@@ -2557,11 +3344,48 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                         SoundEvents.ITEM_SHIELD_BLOCK, SoundCategory.HOSTILE, 1.2F, 0.80F);
                 if (source.getAttacker() instanceof ServerPlayerEntity sp) {
                     sp.sendMessage(
-                            Text.literal("¡En la 3.ª etapa solo puedes dañarlo a distancia!").formatted(Formatting.AQUA, Formatting.BOLD),
+                            Text.literal("En la tercera fase solo le puedes pegar a distancia").formatted(Formatting.AQUA, Formatting.BOLD),
                             true
                     );
                 }
                 return false;
+            }
+            if (!this.applyingManualColossalHit && source.getSource() instanceof ProjectileEntity proj) {
+                long now = world.getTime();
+                Long prevExp = this.handledProjExpiry.put(proj.getUuid(), now + 100L);
+                if (prevExp != null && prevExp >= now) {
+                    return false;
+                }
+            }
+            if (!this.applyingManualColossalHit && this.age - this.lastPhase3ProjHitTick >= 3) {
+                this.timeUntilRegen = 0;
+            }
+        }
+        // Ventana de contraataque / interrupción en Espejismos Fantasma
+        if (this.getPhase() < 3
+                && this.dataTracker.get(ACTIVE_SPECIAL) == SPECIAL_PHANTOM_CLONE_AMBUSH
+                && !this.phantomAmbushInterrupted
+                && this.specialTicks >= 2
+                && this.specialTicks <= 26
+                && attacker instanceof PlayerEntity
+                && amount >= 4.0F) {
+            this.phantomAmbushInterrupted = true;
+            this.endSpecial();
+            this.specialCooldown = baseSpecialCooldown() + 30;
+            this.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 55, 3, false, true, true));
+            amount += 35.0F;
+            world.playSound(null, this.getX(), this.getY(), this.getZ(),
+                    SoundEvents.BLOCK_ANVIL_LAND, SoundCategory.HOSTILE, 1.8F, 0.75F);
+            world.playSound(null, this.getX(), this.getY(), this.getZ(),
+                    SoundEvents.ITEM_TOTEM_USE, SoundCategory.HOSTILE, 1.3F, 1.15F);
+            world.spawnParticles(ParticleTypes.TOTEM_OF_UNDYING, this.getX(), this.getBodyY(0.6D), this.getZ(),
+                    32, 0.75D, 0.9D, 0.75D, 0.12D);
+            for (ServerPlayerEntity p : world.getPlayers(sp -> sp.squaredDistanceTo(this) <= 95.0D * 95.0D)) {
+                p.sendMessage(
+                        Text.literal("✦ ¡Espejismo interrumpido! ¡Anti Lon Terry queda expuesto (+35 daño)! ✦")
+                                .formatted(Formatting.GOLD, Formatting.BOLD),
+                        true
+                );
             }
         }
         if (!source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY) && this.getHealth() - amount <= 0.0F) {
@@ -2667,7 +3491,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                     Text.literal("Anti Lon Terry desintegrado").formatted(Formatting.AQUA, Formatting.BOLD)
             ));
             player.networkHandler.sendPacket(new SubtitleS2CPacket(
-                    Text.literal("Título TOP 1 de Reynosa Tamaulipas recuperado").formatted(Formatting.GOLD)
+                    Text.literal("Por Ziox y Los MoMos · Título TOP 1 de Reynosa Tamaulipas").formatted(Formatting.GOLD)
             ));
         }
 
@@ -2677,7 +3501,28 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         double dropZ = this.arenaCenterZ;
 
         int extra = this.scaledExtraPlayers;
-        spawnCenteredRelicDrop(serverWorld, new ItemStack(ModItem.TITULO_TOP1_REYNOSA, 1), dropX, dropY + 0.15D, dropZ, true);
+        List<ServerPlayerEntity> squadWinners = serverWorld.getServer() != null
+                ? serverWorld.getServer().getPlayerManager().getPlayerList().stream()
+                        .filter(p -> !p.isSpectator())
+                        .toList()
+                : List.of();
+        if (squadWinners.size() > 1) {
+            for (ServerPlayerEntity winner : squadWinners) {
+                ItemStack personalCrown = new ItemStack(ModItem.TITULO_TOP1_REYNOSA, 1);
+                if (!winner.getInventory().insertStack(personalCrown)) {
+                    spawnCenteredRelicDrop(serverWorld, personalCrown, dropX, dropY + 0.15D, dropZ, true);
+                } else {
+                    winner.sendMessage(
+                            Text.literal("Recibiste tu Corona del Título TOP 1 de Reynosa Tamaulipas")
+                                    .formatted(Formatting.GOLD, Formatting.BOLD),
+                            false
+                    );
+                }
+            }
+        } else {
+            spawnCenteredRelicDrop(serverWorld, new ItemStack(ModItem.TITULO_TOP1_REYNOSA, 1), dropX, dropY + 0.15D, dropZ, true);
+        }
+
         ItemStack[] sixObjects = new ItemStack[]{
                 new ItemStack(ModItem.MILOFANS, 1),
                 new ItemStack(ModItem.GTA6_FISICO, 1),
@@ -2691,10 +3536,12 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
             spawnCenteredRelicDrop(serverWorld, sixObjects[i], dropX + Math.cos(ang) * 1.35D, dropY, dropZ + Math.sin(ang) * 1.35D, true);
         }
 
-        spawnCenteredRelicDrop(serverWorld, new ItemStack(ModItem.LONTOTEM, 1), dropX, dropY, dropZ, false);
-        spawnCenteredRelicDrop(serverWorld, new ItemStack(ModItem.ASTRALITA_CROMICA_INGOT, 4 + this.random.nextInt(5) + 2 * extra), dropX, dropY, dropZ, false);
-        spawnCenteredRelicDrop(serverWorld, new ItemStack(ModBlocks.ANTI_ERROR_CORE, 2 + this.random.nextInt(3)), dropX, dropY, dropZ, false);
-        spawnCenteredRelicDrop(serverWorld, new ItemStack(ModItem.TONY_COIN, 20 + this.random.nextInt(13) + 8 * extra), dropX, dropY, dropZ, false);
+        spawnCenteredRelicDrop(serverWorld, new ItemStack(ModItem.LONTOTEM, 1 + extra), dropX, dropY, dropZ, false);
+        spawnCenteredRelicDrop(serverWorld, new ItemStack(ModItem.ASTRALITA_CROMICA_INGOT, 4 + this.random.nextInt(5) + 3 * extra), dropX, dropY, dropZ, false);
+        spawnCenteredRelicDrop(serverWorld, new ItemStack(ModBlocks.ANTI_ERROR_CORE, 2 + this.random.nextInt(3) + extra), dropX, dropY, dropZ, false);
+        spawnCenteredRelicDrop(serverWorld, new ItemStack(ModItem.TONY_COIN, 20 + this.random.nextInt(13) + 10 * extra), dropX, dropY, dropZ, false);
+        net.minecraft.entity.ExperienceOrbEntity.spawn(serverWorld, this.getPos(), 5000 + 1200 * extra);
+        pruebano1.modid.world.AllyProgressionManager.awardCombatXpNearby(serverWorld, this.getPos(), 64.0D, 60);
 
         StoryProgressionState story = StoryProgressionState.get(serverWorld.getServer());
         if (story != null) {
@@ -2706,8 +3553,16 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
             story.recordSpecialObject(Top1SpecialItemHelper.KEY_TOKEN_PIRATA);
             story.setObjectsTakenByAnti(false);
             story.setTop1TitleObtained(true);
-            story.setCurrentStep(StoryStep.COMPLETED);
+            story.setCurrentStep(StoryStep.TALK_PIBBLE_EPILOGUE);
             StoryProgressionState.broadcastToAll(serverWorld.getServer());
+        }
+        if (serverWorld.getServer() != null) {
+            Text epilogueMsg = Text.literal("Epílogo: ").formatted(Formatting.GOLD)
+                    .append(Text.literal("Ganaron Los MoMos. Regresen juntos a la azotea del Lobby y hablen con Pibble para cerrar la historia.")
+                            .formatted(Formatting.AQUA));
+            for (ServerPlayerEntity sp : serverWorld.getServer().getPlayerManager().getPlayerList()) {
+                sp.sendMessage(epilogueMsg, false);
+            }
         }
         DungeonProgressionState.recordBossDefeated(serverWorld, DungeonProgressionState.DungeonStage.ANTI_LON_TERRY);
         AntiLonTerryDungeonManager.onBossDefeatedInDungeon(serverWorld, this);
@@ -2738,7 +3593,13 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
     private boolean isRangedPhase3Damage(DamageSource source) {
         if (source.isIn(DamageTypeTags.IS_PROJECTILE)
                 || source.getSource() instanceof ProjectileEntity
-                || source.isIn(DamageTypeTags.IS_EXPLOSION)) {
+                || source.isIn(DamageTypeTags.IS_EXPLOSION)
+                || source.isOf(DamageTypes.INDIRECT_MAGIC)
+                || source.isOf(DamageTypes.MAGIC)
+                || source.isOf(DamageTypes.ARROW)
+                || source.isOf(DamageTypes.TRIDENT)
+                || source.isOf(DamageTypes.FIREWORKS)
+                || source.isOf(DamageTypes.THROWN)) {
             return true;
         }
         Entity attacker = source.getAttacker();
@@ -2910,6 +3771,10 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                         .triggerableAnim("glitch_barrage", GLITCH_BARRAGE_ANIM)
                         .triggerableAnim("giant_slam", GIANT_SLAM_ANIM)
                         .triggerableAnim("phase_transition", PHASE_TRANSITION_ANIM)
+                        .triggerableAnim("void_spin_slash", VOID_SPIN_SLASH_ANIM)
+                        .triggerableAnim("phantom_summon", PHANTOM_SUMMON_ANIM)
+                        .triggerableAnim("chromatic_beam_cast", CHROMATIC_BEAM_CAST_ANIM)
+                        .triggerableAnim("sky_judgment", SKY_JUDGMENT_ANIM)
         );
 
         controllers.add(new AnimationController<>(this, "cinematicController", 3, state -> {
@@ -2920,26 +3785,27 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
             int t = this.getCinematicTick();
             return switch (scene) {
                 case SCENE_ZONA_ANTI_INTRO -> {
-                    if (t < 110) yield state.setAndContinue(CINEMATIC_SPAWN_INTRO_ANIM);
-                    if (t < 225) yield state.setAndContinue(IDLE_ANIM);
-                    if (t < 365) yield state.setAndContinue(CINEMATIC_CONFISCATE_ANIM);
-                    if (t < 532) yield state.setAndContinue(IDLE_ANIM);
-                    if (t < 588) yield state.setAndContinue(CINEMATIC_EXECUTE_SLASH_ANIM);
+                    if (t < 150) yield state.setAndContinue(CINEMATIC_SPAWN_INTRO_ANIM);
+                    if (t < 300) yield state.setAndContinue(IDLE_ANIM);
+                    if (t < 470) yield state.setAndContinue(CINEMATIC_CONFISCATE_ANIM);
+                    if (t < 635) yield state.setAndContinue(IDLE_ANIM);
+                    if (t < 705) yield state.setAndContinue(CINEMATIC_EXECUTE_SLASH_ANIM);
+                    if (t < 1040) yield state.setAndContinue(IDLE_ANIM);
                     yield state.setAndContinue(CINEMATIC_RISE_LAUGH_ANIM);
                 }
                 case SCENE_SPAWN_SHORT -> state.setAndContinue(CINEMATIC_SPAWN_INTRO_ANIM);
                 case SCENE_PHASE1_DEFEAT, SCENE_PHASE2_DEFEAT ->
-                        t < 100 ? state.setAndContinue(CINEMATIC_KNEEL_OVERLOAD_ANIM)
+                        t < 130 ? state.setAndContinue(CINEMATIC_KNEEL_OVERLOAD_ANIM)
                                 : state.setAndContinue(CINEMATIC_RISE_LAUGH_ANIM);
                 case SCENE_PHASE2_RETURN ->
-                        t < 82 ? state.setAndContinue(CINEMATIC_METEOR_ARRIVAL_ANIM)
+                        t < 120 ? state.setAndContinue(CINEMATIC_METEOR_ARRIVAL_ANIM)
                                 : state.setAndContinue(IDLE_ANIM);
                 case SCENE_PHASE3_ASCENSION ->
-                        t < 180 ? state.setAndContinue(CINEMATIC_ASCENSION_FLOAT_ANIM)
+                        t < 275 ? state.setAndContinue(CINEMATIC_ASCENSION_FLOAT_ANIM)
                                 : state.setAndContinue(CINEMATIC_CROWN_EQUIP_ANIM);
                 case SCENE_FINAL_DEFEAT -> {
-                    if (t < 100) yield state.setAndContinue(IDLE_ANIM);
-                    if (t < 260) yield state.setAndContinue(CINEMATIC_DEATH_COLLAPSE_ANIM);
+                    if (t < 135) yield state.setAndContinue(IDLE_ANIM);
+                    if (t < 340) yield state.setAndContinue(CINEMATIC_DEATH_COLLAPSE_ANIM);
                     yield state.setAndContinue(CINEMATIC_DEATH_ASCEND_ANIM);
                 }
                 default -> PlayState.STOP;

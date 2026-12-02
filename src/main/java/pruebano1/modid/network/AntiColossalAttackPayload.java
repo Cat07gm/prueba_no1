@@ -42,6 +42,7 @@ public record AntiColossalAttackPayload(
     public static final int MODE_COLOSSAL_CRUSH = 1;
     public static final int MODE_HAND_GRAB = 2;
     public static final int MODE_PHASE3_PRESENCE = 3;
+    public static final int MODE_LASER_SWEEP = 4;
 
     public static final int GRAB_OUTCOME_HOLDING = 0;
     public static final int GRAB_OUTCOME_ESCAPED = 1;

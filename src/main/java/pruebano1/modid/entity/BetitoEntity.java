@@ -293,6 +293,9 @@ public class BetitoEntity extends HostileEntity implements GeoEntity {
         if (this.getWorld() instanceof ServerWorld serverWorld) {
             if (this.depthTier >= 4 || !CisternaStructure.isPosInCisterna(serverWorld, this.getBlockPos())) {
                 this.dropStack(serverWorld, new ItemStack(ModItem.RESIDUO_BETITO, 1 + this.random.nextInt(2)));
+                if (this.random.nextFloat() < 0.35F) {
+                    this.dropStack(serverWorld, new ItemStack(ModItem.ANORITA_SONIC_BOW));
+                }
             }
             if (this.random.nextFloat() < 0.45F) {
                 this.dropStack(serverWorld, new ItemStack(ModItem.KILO_DE_TORTILLAS, 1 + this.random.nextInt(2)));

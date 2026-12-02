@@ -15,21 +15,21 @@ public final class CasinoSongs {
     }
 
     public static final List<Song> SONGS = List.of(
-            song("brazino_777", "Brazino 777 El Juego De Esta Era - CruzXO", 2829),
-            song("ebb_tide", "Ebb Tide", 3728),
-            song("glide_with_me", "Glide with me - David Luong", 3615),
-            song("hit_the_road_jack", "Hit The Road Jack - Ray Charles", 2454),
-            song("voy_buscando", "Voy Buscando un Travesti - Cionibe", 4978),
-            song("amor_prohibido", "Amor Prohibido - Nabogordo", 3258),
-            song("amores_lejanos", "Amores Lejanos - Hombres G, Enanitos Verdes", 5349),
-            song("gospel", "Gospel", 3753),
-            song("lo_mejor_siempre_se_demora", "Lo Mejor Siempre Se Demora - Yeyo", 3864),
-            song("m_extrana", "M Extraña - Uzielito Mix", 4666),
-            song("pa_k", "PA K - Marc Seguí", 4446),
-            song("pilates", "Pilates - Aria Bela", 3306),
-            song("something_about_us", "Something About Us - Daft Punk", 4662),
-            song("ultimate_battle", "Ultimate Battle - Laura Shigihara", 2595),
-            song("demasiado_fanfarron", "Demasiado Fanfarrón", 4588)
+            song("brazino_777", "Brazino 777 El Juego De Esta Era - CruzXO", 2827),
+            song("ebb_tide", "Ebb Tide", 3726),
+            song("glide_with_me", "Glide with me - David Luong", 3613),
+            song("hit_the_road_jack", "Hit The Road Jack - Ray Charles", 2452),
+            song("voy_buscando", "Voy Buscando un Travesti - Cionibe", 4976),
+            song("amor_prohibido", "Amor Prohibido - Nabogordo", 3256),
+            song("amores_lejanos", "Amores Lejanos - Hombres G, Enanitos Verdes", 5347),
+            song("gospel", "Gospel", 3751),
+            song("lo_mejor_siempre_se_demora", "Lo Mejor Siempre Se Demora - Yeyo", 3862),
+            song("m_extrana", "M Extraña - Uzielito Mix", 4664),
+            song("pa_k", "PA K - Marc Seguí", 4444),
+            song("pilates", "Pilates - Aria Bela", 3304),
+            song("something_about_us", "Something About Us - Daft Punk", 4660),
+            song("ultimate_battle", "Ultimate Battle - Laura Shigihara", 2593),
+            song("demasiado_fanfarron", "Demasiado Fanfarrón", 4586)
     );
 
     private CasinoSongs() {

@@ -17,6 +17,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Position;
 import net.minecraft.world.World;
+import pruebano1.modid.ModItem;
 import pruebano1.modid.entity.BienestarCardProjectileEntity;
 
 import java.util.List;
@@ -64,11 +65,24 @@ public class BienestarCardItem extends Item implements ProjectileItem {
     }
 
     public ProjectileEntity createBowProjectile(World world, LivingEntity shooter, ItemStack ammoStack, boolean critical) {
+        return createBowProjectile(world, shooter, ItemStack.EMPTY, ammoStack, critical);
+    }
+
+    public ProjectileEntity createBowProjectile(
+            World world,
+            LivingEntity shooter,
+            ItemStack weaponStack,
+            ItemStack ammoStack,
+            boolean critical
+    ) {
+        float multiplier = (weaponStack != null && (weaponStack.isOf(ModItem.SALARIO_IMPERIAL_BOW) || weaponStack.isOf(ModItem.ASTRALITA_ANTI_BOW)))
+                ? 1.35F
+                : 1.0F;
         return new BienestarCardProjectileEntity(
                 world,
                 shooter,
                 ammoStack.copyWithCount(1),
-                critical ? 18.5F : 14.5F
+                (critical ? 18.5F : 14.5F) * multiplier
         );
     }
 

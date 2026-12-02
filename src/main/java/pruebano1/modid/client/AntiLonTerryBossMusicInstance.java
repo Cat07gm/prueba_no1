@@ -11,8 +11,8 @@ import pruebano1.modid.entity.AntiLonTerryEntity;
 /** Instancia de música para secuencias y combate del jefe. */
 public class AntiLonTerryBossMusicInstance extends MovingSoundInstance {
 
-    private static final int INTRO_MAX_TICKS = 700;
-    private static final int DEFEAT_MAX_TICKS = 580;
+    private static final int INTRO_MAX_TICKS = AntiLonTerryEntity.ZONA_ANTI_INTRO_DURATION_TICKS + 60;
+    private static final int DEFEAT_MAX_TICKS = AntiLonTerryEntity.FINAL_DEFEAT_TOTAL_TICKS + 60;
 
     private final int trackType;
     private int ticksPlayed = 0;
@@ -23,7 +23,7 @@ public class AntiLonTerryBossMusicInstance extends MovingSoundInstance {
         this.trackType = trackType;
         this.attenuationType = SoundInstance.AttenuationType.NONE;
         this.relative = true;
-        this.repeat = (trackType == AntiLonTerryEntity.MUSIC_BOSS || trackType == AntiLonTerryEntity.MUSIC_PHASE3);
+        this.repeat = true;
         this.repeatDelay = 0;
         this.volume = 0.90F;
         this.pitch = 1.0F;

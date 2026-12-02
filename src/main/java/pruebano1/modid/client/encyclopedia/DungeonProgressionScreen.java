@@ -279,7 +279,7 @@ public class DungeonProgressionScreen extends Screen {
                     "entity_anti_lon_terry",
                     false, null, 4, 54,
                     "Zona Anti",
-                    "Anti Lon Terry (3 Fases · 1200 Corazones)",
+                    "Anti Lon Terry (3 Fases · 2100 Corazones)",
                     "Sexta y última dungeon en las islas exteriores del End: una explanada gigante rodeada por cubos flotantes de arte moderno y sellada por un campo de fuerza unidireccional.",
                     "Viaja a las islas exteriores del End tras vencer a Debani, cruza el gran puente hacia el cubo colosal, supera el parkour de cubos y entra a la explanada central.",
                     "Entrar a la Explanada (Campo de Fuerza)",
@@ -601,9 +601,11 @@ public class DungeonProgressionScreen extends Screen {
         if (autoRotateBoss3D && !draggingBossStage) {
             previewYawDeg = (previewYawDeg + 1.2F) % 360.0F;
         }
-        for (LivingEntity cached : entityCache.values()) {
-            if (cached != null) {
-                cached.age++;
+        ProgressionNode node = NODES.get(MathHelper.clamp(selectedNodeIndex, 0, NODES.size() - 1));
+        if (node.bossEntitySupplier() != null && client != null && client.world != null) {
+            LivingEntity selectedEntity = entityCache.get(node.bossEntitySupplier().get());
+            if (selectedEntity != null) {
+                selectedEntity.age++;
             }
         }
     }
@@ -697,7 +699,7 @@ public class DungeonProgressionScreen extends Screen {
     private void renderTopHeader(DrawContext context, int mouseX, int mouseY) {
         EncyclopediaTheme.drawScaledItem(context, this.headerSwordIcon, winX + 22, winY + 17.0F, 1.05F);
         Text title = Text.literal("PROGRESIÓN DE DUNGEONS");
-        context.drawTextWithShadow(this.textRenderer, title, winX + 36, winY + 11, EncyclopediaTheme.GOLD_BRIGHT);
+        context.drawText(this.textRenderer, title, winX + 36, winY + 11, EncyclopediaTheme.GOLD_BRIGHT, false);
 
         int completed = ClientDungeonProgression.getCompletedCount();
         int total = ClientDungeonProgression.getTotalImplementedDungeons();
@@ -713,7 +715,7 @@ public class DungeonProgressionScreen extends Screen {
         EncyclopediaTheme.drawCenteredScaledText(
                 context, this.textRenderer, "Centrar",
                 centerBtnX + centerBtnW / 2.0F, centerBtnY + 5.0F, 0.90F,
-                hoverCenter ? EncyclopediaTheme.GOLD_BRIGHT : EncyclopediaTheme.CREAM_PRIMARY, true
+                hoverCenter ? EncyclopediaTheme.GOLD_BRIGHT : EncyclopediaTheme.CREAM_PRIMARY, false
         );
 
         // Botón Volver a Enciclopedia
@@ -731,7 +733,7 @@ public class DungeonProgressionScreen extends Screen {
         EncyclopediaTheme.drawCenteredScaledText(
                 context, this.textRenderer, "× Cerrar",
                 closeBtnX + closeBtnW / 2.0F, closeBtnY + 5.0F, 0.92F,
-                0xFFFFFFFF, true
+                0xFFFFFFFF, false
         );
     }
 
@@ -833,7 +835,7 @@ public class DungeonProgressionScreen extends Screen {
                 context.drawBorder(pillX, pillY, pillW, 12, pillBorder);
                 EncyclopediaTheme.drawCenteredScaledText(
                         context, this.textRenderer, displayTitle,
-                        cx, pillY + 2.5F, titleScale, pillText, selected
+                        cx, pillY + 2.5F, titleScale, pillText, false
                 );
 
                 // Insignia de estado en la esquina inferior derecha del marco
@@ -1128,7 +1130,8 @@ public class DungeonProgressionScreen extends Screen {
                                 bossDiscovered ? previewYawDeg : 22.0F,
                                 bossDiscovered ? previewPitchDeg : 8.0F,
                                 entity,
-                                !bossDiscovered
+                                !bossDiscovered,
+                                Math.max(42.0F, stageH - 18.0F)
                         );
                     }
                 }
@@ -1209,7 +1212,7 @@ public class DungeonProgressionScreen extends Screen {
                     context, this.textRenderer,
                     btnText,
                     guideBtnX + guideBtnW / 2.0F, guideBtnY + 7.0F, 0.90F,
-                    0xFFFFFFFF, true
+                    0xFFFFFFFF, false
             );
         } else {
             EncyclopediaTheme.drawMinecraftButton(context, guideBtnX, guideBtnY, guideBtnW, guideBtnH, false, ButtonStyle.WOOD);
@@ -1258,7 +1261,7 @@ public class DungeonProgressionScreen extends Screen {
 
         context.fill(x, y, x + w, y + h, bg);
         context.drawBorder(x, y, w, h, border);
-        EncyclopediaTheme.drawCenteredScaledText(context, this.textRenderer, text, x + w / 2.0F, y + 5.0F, 0.85F, textColor, true);
+        EncyclopediaTheme.drawCenteredScaledText(context, this.textRenderer, text, x + w / 2.0F, y + 5.0F, 0.85F, textColor, false);
         return y + h;
     }
 
@@ -1327,7 +1330,7 @@ public class DungeonProgressionScreen extends Screen {
         }
         EncyclopediaTheme.drawCenteredScaledText(
                 context, this.textRenderer, hints,
-                winX + winW / 2.0F, fy + 3.0F, 0.84F, EncyclopediaTheme.CREAM_SECONDARY, true
+                winX + winW / 2.0F, fy + 3.0F, 0.84F, EncyclopediaTheme.CREAM_SECONDARY, false
         );
     }
 

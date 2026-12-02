@@ -65,7 +65,9 @@ import pruebano1.modid.network.PrankClientStatePayload;
 import pruebano1.modid.network.ReviveHoldPayload;
 import pruebano1.modid.network.RuletaActionPayload;
 import pruebano1.modid.network.RuletaOpenPayload;
+import pruebano1.modid.network.StoryAdminActionPayload;
 import pruebano1.modid.world.CasinoPrankManager;
+import pruebano1.modid.world.StoryAdminTestManager;
 import pruebano1.modid.world.DeathMuralState;
 import pruebano1.modid.world.DeathRespawnLockManager;
 import pruebano1.modid.world.DownedStateManager;
@@ -134,6 +136,7 @@ import pruebano1.modid.network.AntiGrabTapPayload;
 import pruebano1.modid.network.AstralitaSpikeChargePayload;
 import pruebano1.modid.network.CompanionActionPayload;
 import pruebano1.modid.network.CompanionMenuPayload;
+import pruebano1.modid.network.DailyMissionJokeCompletePayload;
 import pruebano1.modid.network.DailyMissionSyncPayload;
 import pruebano1.modid.network.StoryDialoguePayload;
 import pruebano1.modid.network.StoryProgressionSyncPayload;
@@ -272,19 +275,42 @@ public class Prueba_no1 implements ModInitializer {
 				} else if (LootTables.PILLAGER_OUTPOST_CHEST.equals(key)) {
 					LootPool.Builder dossierPool = LootPool.builder()
 							.rolls(ConstantLootNumberProvider.create(1.0F))
+							.conditionally(RandomChanceLootCondition.builder(0.30F))
 							.with(ItemEntry.builder(ModItem.EXPEDIENTE_CIFRADO_MAZI)
 									.apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F))));
 					tableBuilder.pool(dossierPool);
 
 					LootPool.Builder credPool = LootPool.builder()
 							.rolls(ConstantLootNumberProvider.create(1.0F))
-							.conditionally(RandomChanceLootCondition.builder(0.50F))
+							.conditionally(RandomChanceLootCondition.builder(0.12F))
 							.with(ItemEntry.builder(ModItem.CREDENCIAL_DIPLOMATICA)
 									.apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F))));
 					tableBuilder.pool(credPool);
+				} else if (isIsraelitaVillageHouseChest(key)) {
+					LootPool.Builder harvestPool = LootPool.builder()
+							.rolls(ConstantLootNumberProvider.create(1.0F))
+							.conditionally(RandomChanceLootCondition.builder(0.35F))
+							.with(ItemEntry.builder(ModItem.MANGO)
+									.apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 2.0F))))
+							.with(ItemEntry.builder(ModItem.BANANA)
+									.apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 2.0F))))
+							.with(ItemEntry.builder(ModItem.AGUACATE)
+									.apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 2.0F))))
+							.with(ItemEntry.builder(ModItem.LIMON)
+									.apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 2.0F))));
+					tableBuilder.pool(harvestPool);
+
+					LootPool.Builder villageCoinPool = LootPool.builder()
+							.rolls(ConstantLootNumberProvider.create(1.0F))
+							.conditionally(RandomChanceLootCondition.builder(0.18F))
+							.with(ItemEntry.builder(ModItem.TONY_COIN)
+									.apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F))));
+					tableBuilder.pool(villageCoinPool);
 				}
 			}
-			appendWorldChestTonyCoinPool(key.getValue(), tableBuilder);
+			if (!isIsraelitaVillageHouseChest(key)) {
+				appendWorldChestTonyCoinPool(key.getValue(), tableBuilder);
+			}
 		});
 
 		// Registrar paquetes de red del mod
@@ -346,6 +372,10 @@ public class Prueba_no1 implements ModInitializer {
 				pruebano1.modid.network.DungeonProgressionPayload.CODEC
 		);
 		PayloadTypeRegistry.playS2C().register(DailyMissionSyncPayload.ID, DailyMissionSyncPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(DailyMissionJokeCompletePayload.ID, DailyMissionJokeCompletePayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(DailyMissionJokeCompletePayload.ID, (payload, context) ->
+				context.server().execute(() -> DailyMissionManager.handleJokeCompletePacket(context.player(), payload.fiveDay()))
+		);
 		PayloadTypeRegistry.playS2C().register(PibbleOpenMenuPayload.ID, PibbleOpenMenuPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(PibbleDialoguePayload.ID, PibbleDialoguePayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(PibbleActionPayload.ID, PibbleActionPayload.CODEC);
@@ -361,6 +391,20 @@ public class Prueba_no1 implements ModInitializer {
 		PayloadTypeRegistry.playS2C().register(StoryProgressionSyncPayload.ID, StoryProgressionSyncPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(CompanionMenuPayload.ID, CompanionMenuPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(
+				pruebano1.modid.network.StoryNpcMenuPayload.ID,
+				pruebano1.modid.network.StoryNpcMenuPayload.CODEC
+		);
+		PayloadTypeRegistry.playC2S().register(
+				pruebano1.modid.network.StoryNpcActionPayload.ID,
+				pruebano1.modid.network.StoryNpcActionPayload.CODEC
+		);
+		ServerPlayNetworking.registerGlobalReceiver(
+				pruebano1.modid.network.StoryNpcActionPayload.ID,
+				(payload, context) -> context.server().execute(() ->
+						pruebano1.modid.world.StoryNpcMenuManager.handleAction(context.player(), payload)
+				)
+		);
+		PayloadTypeRegistry.playS2C().register(
 				pruebano1.modid.network.ArmandoEventSyncPayload.ID,
 				pruebano1.modid.network.ArmandoEventSyncPayload.CODEC
 		);
@@ -368,9 +412,32 @@ public class Prueba_no1 implements ModInitializer {
 				pruebano1.modid.network.ArmandoShadowEntitySyncPayload.ID,
 				pruebano1.modid.network.ArmandoShadowEntitySyncPayload.CODEC
 		);
+		PayloadTypeRegistry.playS2C().register(
+				pruebano1.modid.network.NocheRedsSyncPayload.ID,
+				pruebano1.modid.network.NocheRedsSyncPayload.CODEC
+		);
+		pruebano1.modid.world.ArmandoElOrdenManager.registerEvents();
+		pruebano1.modid.world.OreProgressionHelper.register();
 		PayloadTypeRegistry.playC2S().register(CompanionActionPayload.ID, CompanionActionPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(CompanionActionPayload.ID, (payload, context) ->
 				context.server().execute(() -> StoryNpcManager.handleCompanionAction(context.player(), payload))
+		);
+		PayloadTypeRegistry.playC2S().register(StoryAdminActionPayload.ID, StoryAdminActionPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(StoryAdminActionPayload.ID, (payload, context) ->
+				context.server().execute(() -> StoryAdminTestManager.handlePayload(context.player(), payload))
+		);
+		PayloadTypeRegistry.playS2C().register(
+				pruebano1.modid.network.StoryDialogueEditorSyncPayload.ID,
+				pruebano1.modid.network.StoryDialogueEditorSyncPayload.CODEC
+		);
+		PayloadTypeRegistry.playC2S().register(
+				pruebano1.modid.network.StoryDialogueAdminPayload.ID,
+				pruebano1.modid.network.StoryDialogueAdminPayload.CODEC
+		);
+		ServerPlayNetworking.registerGlobalReceiver(
+				pruebano1.modid.network.StoryDialogueAdminPayload.ID,
+				(payload, context) -> context.server().execute(() ->
+						pruebano1.modid.world.StoryDialogueRegistry.handleAdminPayload(context.player(), payload))
 		);
 		ServerPlayNetworking.registerGlobalReceiver(ReviveHoldPayload.ID, (payload, context) ->
 				context.server().execute(() -> DownedStateManager.handleReviveHoldPacket(context.player(), payload))
@@ -419,6 +486,7 @@ public class Prueba_no1 implements ModInitializer {
 			}
 			AntiLonTerryDungeonManager.syncToPlayer(joined);
 			pruebano1.modid.world.ArmandoElOrdenManager.onPlayerJoin(joined);
+			pruebano1.modid.world.NocheRedsManager.onPlayerJoin(joined);
 			pruebano1.modid.entity.AntiLonTerryEntity.restoreGravityIfNotGrabbed(joined);
 		});
 		net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents.START_TRACKING.register((trackedEntity, trackingPlayer) ->
@@ -458,6 +526,10 @@ public class Prueba_no1 implements ModInitializer {
 		CasaBlancaCustomEdits.ensureLoaded();
 		PalacioNacionalCustomEdits.ensureLoaded();
 		CisternaCustomEdits.ensureLoaded();
+		pruebano1.modid.world.AntiLonTerryDungeonCustomEdits.ensureLoaded();
+		pruebano1.modid.world.ModernEstablishmentCustomEdits.ensureLoaded();
+		pruebano1.modid.world.MaziMilitaryBaseCustomEdits.ensureLoaded();
+		pruebano1.modid.world.StoryDialogueRegistry.ensureLoaded();
 		pruebano1.modid.world.DrafteaCasinoProtection.registerServer();
 		pruebano1.modid.compat.WaystonesIntegration.registerIfLoaded();
 
@@ -480,11 +552,22 @@ public class Prueba_no1 implements ModInitializer {
 		PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) ->
 				DailyMissionManager.onBlockBroken(world, player, pos, state)
 		);
-		AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) ->
-				(!world.isClient() && DownedStateManager.isDowned(player)) ? ActionResult.FAIL : ActionResult.PASS
-		);
-		UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
+		AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
 			if (!world.isClient() && DownedStateManager.isDowned(player)) {
+				return ActionResult.FAIL;
+			}
+			ItemStack held = player.getStackInHand(hand);
+			if (held.isOf(ModItem.MIONLIR)
+					&& !player.isSpectator()
+					&& pruebano1.modid.item.MionlirItem.isEligibleTeammate(player, entity)
+					&& entity instanceof LivingEntity livingTarget) {
+				return pruebano1.modid.item.MionlirItem.tryRepairTeammateArmor(world, player, livingTarget, hand, held);
+			}
+			return ActionResult.PASS;
+		});
+		UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
+			if (!world.isClient() && (DownedStateManager.isDowned(player)
+					|| DownedStateManager.isRevivingAnyTeammate(player))) {
 				return ActionResult.FAIL;
 			}
 			if (!world.isClient()
@@ -517,10 +600,37 @@ public class Prueba_no1 implements ModInitializer {
 					}
 				}
 			}
+			if (!world.isClient()
+					&& world instanceof ServerWorld sw
+					&& sw.getRegistryKey() == World.OVERWORLD
+					&& (sw.getBlockState(hitResult.getBlockPos()).isOf(Blocks.CHEST)
+						|| sw.getBlockState(hitResult.getBlockPos()).isOf(Blocks.BARREL))
+					&& CasaBlancaStructure.isPosInCasaBlanca(sw, hitResult.getBlockPos())) {
+				CasaBlancaStructure.WhiteHouseAnchor blancaAnchor = CasaBlancaStructure.getOrResolveUniqueAnchor(sw);
+				if (blancaAnchor != null) {
+					CasaBlancaWorldState blancaState = CasaBlancaWorldState.get(sw);
+					BlockPos clickedPos = hitResult.getBlockPos();
+					boolean clickedChest = sw.getBlockState(clickedPos).isOf(Blocks.CHEST);
+					if (sw.getBlockEntity(clickedPos) instanceof LootableContainerBlockEntity container) {
+						CasaBlancaCustomEdits.stockExistingWorldChestIfNeeded(sw, blancaAnchor, blancaState, clickedPos, container);
+					}
+					if (clickedChest) {
+						for (net.minecraft.util.math.Direction dir : net.minecraft.util.math.Direction.Type.HORIZONTAL) {
+							BlockPos adjPos = clickedPos.offset(dir);
+							if (isWorldChunkReady(sw, adjPos.getX() >> 4, adjPos.getZ() >> 4)
+									&& sw.getBlockState(adjPos).isOf(Blocks.CHEST)
+									&& sw.getBlockEntity(adjPos) instanceof LootableContainerBlockEntity adjChest) {
+								CasaBlancaCustomEdits.stockExistingWorldChestIfNeeded(sw, blancaAnchor, blancaState, adjPos, adjChest);
+							}
+						}
+					}
+				}
+			}
 			return ActionResult.PASS;
 		});
 		UseItemCallback.EVENT.register((player, world, hand) -> {
-			if (!world.isClient() && DownedStateManager.isDowned(player)) {
+			if (!world.isClient() && (DownedStateManager.isDowned(player)
+					|| DownedStateManager.isRevivingAnyTeammate(player))) {
 				return ActionResult.FAIL;
 			}
 			if (!world.isClient()
@@ -715,11 +825,15 @@ public class Prueba_no1 implements ModInitializer {
 			ActiveBossTracker.onServerLoad(entity);
 			pruebano1.modid.world.WorldDayDifficultyManager.onEntityLoad(entity, world);
 			pruebano1.modid.world.ArmandoElOrdenManager.onEntityLoaded(entity, world);
+			pruebano1.modid.world.NocheRedsManager.onEntityLoaded(entity, world);
 			ValiiUwuManager.onEntityLoaded(entity, world);
 			PibbleManager.onEntityLoaded(entity);
+			StoryNpcManager.onEntityLoaded(entity, world);
+			pruebano1.modid.world.EndWhaleSpawnManager.onEntityLoaded(entity, world);
 			if (entity instanceof FallingBlockEntity falling
 					&& falling.getBlockState().getBlock() instanceof FallingBlock
-					&& IslaPensteinStructure.isPosInIslandOceanPerimeter(world, falling.getBlockPos())) {
+					&& (IslaPensteinStructure.isPosInIslandOceanPerimeter(world, falling.getBlockPos())
+					|| pruebano1.modid.world.DrafteaCasinoManager.isProtectedBlock(world, falling.getBlockPos()))) {
 				world.getServer().execute(() -> {
 					if (!falling.isRemoved()) {
 						falling.discard();
@@ -728,8 +842,11 @@ public class Prueba_no1 implements ModInitializer {
 			}
 			if (entity instanceof ItemEntity itemEntity && itemEntity.getOwner() == null) {
 				ItemStack stack = itemEntity.getStack();
-				if ((stack.isOf(Items.KELP) || stack.isOf(Items.SEAGRASS))
-						&& IslaPensteinStructure.isPosInIslandOceanPerimeter(world, itemEntity.getBlockPos())) {
+				boolean removeIslaTrash = (stack.isOf(Items.KELP) || stack.isOf(Items.SEAGRASS))
+						&& IslaPensteinStructure.isPosInIslandOceanPerimeter(world, itemEntity.getBlockPos());
+				boolean removeCasinoStrayDrop = pruebano1.modid.world.DrafteaCasinoManager.isProtectedBlock(world, itemEntity.getBlockPos())
+						&& !world.isPlayerInRange(itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), 28.0D);
+				if (removeIslaTrash || removeCasinoStrayDrop) {
 					world.getServer().execute(() -> {
 						if (!itemEntity.isRemoved()) {
 							itemEntity.discard();
@@ -780,6 +897,8 @@ public class Prueba_no1 implements ModInitializer {
 			ActiveBossTracker.onServerUnload(entity);
 			PibbleManager.onEntityUnloaded(entity);
 			ValiiUwuManager.onEntityUnloaded(entity);
+			StoryNpcManager.onEntityUnloaded(entity);
+			pruebano1.modid.world.EndWhaleSpawnManager.onEntityUnloaded(entity);
 		});
 
 		// Registro de eventos y contenido del servidor
@@ -792,9 +911,12 @@ public class Prueba_no1 implements ModInitializer {
 				if (damageSource.getAttacker() instanceof ServerPlayerEntity
 						&& entity instanceof net.minecraft.entity.raid.RaiderEntity raider
 						&& !(entity instanceof pruebano1.modid.entity.HiplerEntity)) {
+					DungeonProgressionState progState = DungeonProgressionState.get(bossWorld.getServer());
+					boolean etapa3Unlocked = progState != null
+							&& progState.isDungeonCompleted(DungeonProgressionState.DungeonStage.CASA_JOSE_TORRES);
 					if (raider.isPatrolLeader()) {
 						raider.dropStack(bossWorld, new ItemStack(ModItem.EXPEDIENTE_CIFRADO_MAZI, 1));
-						if (bossWorld.random.nextFloat() < 0.45F) {
+						if (etapa3Unlocked && bossWorld.random.nextFloat() < 0.30F) {
 							raider.dropStack(bossWorld, new ItemStack(ModItem.CREDENCIAL_DIPLOMATICA, 1));
 						}
 					} else if (raider instanceof net.minecraft.entity.mob.VindicatorEntity
@@ -802,7 +924,7 @@ public class Prueba_no1 implements ModInitializer {
 						if (bossWorld.random.nextFloat() < 0.25F) {
 							raider.dropStack(bossWorld, new ItemStack(ModItem.EXPEDIENTE_CIFRADO_MAZI, 1));
 						}
-						if (bossWorld.random.nextFloat() < 0.20F) {
+						if (etapa3Unlocked && bossWorld.random.nextFloat() < 0.20F) {
 							raider.dropStack(bossWorld, new ItemStack(ModItem.CREDENCIAL_DIPLOMATICA, 1));
 						}
 					}
@@ -912,11 +1034,14 @@ public class Prueba_no1 implements ModInitializer {
 			StoryNpcManager.tick(server);
 			StoryDialogueManager.tickServer(server);
 			pruebano1.modid.world.NpcAmbientTipsManager.tickServer(server);
-			if (server.getTicks() % 20 == 0) {
+			if (server.getTicks() % 40 == 0) {
 				StoryProgressionState story = StoryProgressionState.get(server);
 				if (story != null) {
 					story.scanOnlinePlayersForSpecialObjects(server);
 				}
+			}
+			if (server.getTicks() % 40 == 0) {
+				pruebano1.modid.compat.WaystonesIntegration.syncTeamActivatedWaystones(server);
 			}
 			DownedStateManager.tick(server);
 			CasinoPrankManager.tick(server);
@@ -925,14 +1050,17 @@ public class Prueba_no1 implements ModInitializer {
 			DeathRespawnLockManager.tick(server);
 			pruebano1.modid.world.WorldDayDifficultyManager.tickServer(server);
 			pruebano1.modid.world.ArmandoElOrdenManager.tickServer(server);
+			pruebano1.modid.world.NocheRedsManager.tickServer(server);
 			AntiGlitchWaveManager.tickServer(server);
 			AntiLonTerryDungeonManager.tickServer(server);
+			pruebano1.modid.world.EndWhaleSpawnManager.tickServer(server);
 			VoidSkyRescueManager.tickServer(server);
 			AstralitaSpikeChargeManager.tickServer(server);
 			DailyMissionManager.tickServer(server);
 			pruebano1.modid.world.CasaJoseTorresHordeManager.tickServer(server);
+			pruebano1.modid.world.CasaBlancaHordeManager.tickServer(server);
 			islandTitleCheckTimer++;
-			if (islandTitleCheckTimer < 15) {
+			if (islandTitleCheckTimer < 20) {
 				return;
 			}
 			islandTitleCheckTimer = 0;
@@ -1171,11 +1299,11 @@ public class Prueba_no1 implements ModInitializer {
 						&& world == overworld
 						&& whiteHouseAnchor != null
 						&& whiteHouseState != null
-						&& upgradedCasaBlancaChunksThisCycle < 6) {
+						&& upgradedCasaBlancaChunksThisCycle < 2) {
 					double ddx = player.getX() - (whiteHouseAnchor.centerX() + 0.5D);
 					double ddz = player.getZ() - (whiteHouseAnchor.centerZ() + 0.5D);
 					if (ddx * ddx + ddz * ddz <= 260.0D * 260.0D) {
-						int budget = 6 - upgradedCasaBlancaChunksThisCycle;
+						int budget = 2 - upgradedCasaBlancaChunksThisCycle;
 						upgradedCasaBlancaChunksThisCycle += upgradeNearbyCasaBlancaChunks(
 								world,
 								whiteHouseAnchor,
@@ -1191,11 +1319,11 @@ public class Prueba_no1 implements ModInitializer {
 						&& world == overworld
 						&& joseAnchor != null
 						&& joseState != null
-						&& upgradedCasaJoseTorresChunksThisCycle < 8) {
+						&& upgradedCasaJoseTorresChunksThisCycle < 3) {
 					double ddx = player.getX() - (joseAnchor.centerX() + 0.5D);
 					double ddz = player.getZ() - (joseAnchor.centerZ() + 0.5D);
 					if (ddx * ddx + ddz * ddz <= 300.0D * 300.0D) {
-						int budget = 8 - upgradedCasaJoseTorresChunksThisCycle;
+						int budget = 3 - upgradedCasaJoseTorresChunksThisCycle;
 						upgradedCasaJoseTorresChunksThisCycle += upgradeNearbyCasaJoseTorresChunks(
 								world,
 								joseAnchor,
@@ -1212,11 +1340,11 @@ public class Prueba_no1 implements ModInitializer {
 						&& world == overworld
 						&& palacioAnchor != null
 						&& palacioState != null
-						&& upgradedPalacioNacionalChunksThisCycle < 6) {
+						&& upgradedPalacioNacionalChunksThisCycle < 2) {
 					double ddx = player.getX() - (palacioAnchor.centerX() + 0.5D);
 					double ddz = player.getZ() - (palacioAnchor.centerZ() + 0.5D);
 					if (ddx * ddx + ddz * ddz <= 290.0D * 290.0D) {
-						int budget = 6 - upgradedPalacioNacionalChunksThisCycle;
+						int budget = 2 - upgradedPalacioNacionalChunksThisCycle;
 						upgradedPalacioNacionalChunksThisCycle += upgradeNearbyPalacioNacionalChunks(
 								world,
 								palacioAnchor,
@@ -1232,11 +1360,11 @@ public class Prueba_no1 implements ModInitializer {
 						&& world == overworld
 						&& cisternaAnchor != null
 						&& cisternaState != null
-						&& upgradedCisternaChunksThisCycle < 6) {
+						&& upgradedCisternaChunksThisCycle < 2) {
 					double ddx = player.getX() - (cisternaAnchor.centerX() + 0.5D);
 					double ddz = player.getZ() - (cisternaAnchor.centerZ() + 0.5D);
 					if (ddx * ddx + ddz * ddz <= 280.0D * 280.0D) {
-						int budget = 6 - upgradedCisternaChunksThisCycle;
+						int budget = 2 - upgradedCisternaChunksThisCycle;
 						upgradedCisternaChunksThisCycle += upgradeNearbyCisternaChunks(
 								world,
 								cisternaAnchor,
@@ -1252,7 +1380,7 @@ public class Prueba_no1 implements ModInitializer {
 				if (runChunkMaintenance
 						&& world == overworld
 						&& islaState != null
-						&& sanitizedIslaPensteinChunksThisCycle < 10) {
+						&& sanitizedIslaPensteinChunksThisCycle < 3) {
 					ChunkPos nearIsland = IslaPensteinStructure.findIslandStartChunkWithin(
 							overworld.getSeed(),
 							player.getChunkPos().x,
@@ -1282,7 +1410,7 @@ public class Prueba_no1 implements ModInitializer {
 							}
 						}
 						if (validCenter) {
-							int budget = 10 - sanitizedIslaPensteinChunksThisCycle;
+							int budget = 3 - sanitizedIslaPensteinChunksThisCycle;
 							sanitizedIslaPensteinChunksThisCycle += sanitizeNearbyIslaPensteinChunks(
 									overworld,
 									nearIsland,
@@ -1367,6 +1495,9 @@ public class Prueba_no1 implements ModInitializer {
 		// Registro de comandos
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
 			DailyMissionManager.registerCommands(dispatcher);
+			StoryAdminTestManager.registerCommands(dispatcher);
+			pruebano1.modid.world.ArmandoElOrdenManager.registerCommands(dispatcher);
+			pruebano1.modid.world.NocheRedsManager.registerCommands(dispatcher);
 			dispatcher.register(
 					CommandManager.literal("casablanca")
 							.requires(source -> source.hasPermissionLevel(2))
@@ -1463,6 +1594,21 @@ public class Prueba_no1 implements ModInitializer {
 												false
 										);
 										return repaired;
+									})
+							)
+							.then(CommandManager.literal("reiniciarhordas")
+									.executes(ctx -> {
+										ServerWorld overworld = ctx.getSource().getServer().getOverworld();
+										if (overworld == null) {
+											return 0;
+										}
+										pruebano1.modid.world.CasaBlancaHordeManager.resetHordes(overworld);
+										ctx.getSource().sendFeedback(
+												() -> Text.literal("Se han reiniciado las 4 hordas exteriores de La Casa Blanca.")
+														.formatted(Formatting.GREEN),
+												true
+										);
+										return 1;
 									})
 							)
 			);
@@ -1677,6 +1823,12 @@ public class Prueba_no1 implements ModInitializer {
 												false
 										);
 										return repaired;
+									})
+							)
+							.then(CommandManager.literal("tp")
+									.executes(ctx -> {
+										ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+										return StoryAdminTestManager.teleportToNamedPlace(player, "isla_penstein") ? 1 : 0;
 									})
 							)
 			);
@@ -2021,6 +2173,8 @@ public class Prueba_no1 implements ModInitializer {
 										if (overworld != null) {
 											PalacioNacionalWorldState.get(overworld).setAmloSummoned(false);
 											CisternaWorldState.get(overworld).setNinaSummoned(false);
+											pruebano1.modid.world.CasaJoseTorresHordeManager.resetHordes(overworld);
+											pruebano1.modid.world.CasaBlancaHordeManager.resetHordes(overworld);
 										}
 										AntiLonTerryDungeonManager.resetFullDungeonEncounter(ctx.getSource().getServer());
 										ctx.getSource().sendFeedback(
@@ -2030,6 +2184,71 @@ public class Prueba_no1 implements ModInitializer {
 										);
 										return 1;
 									})
+							)
+			);
+
+			dispatcher.register(
+					CommandManager.literal("enciclopedia")
+							.requires(source -> source.hasPermissionLevel(2))
+							.then(CommandManager.literal("desbloquear")
+									.executes(ctx -> {
+										DungeonProgressionState state = DungeonProgressionState.get(ctx.getSource().getServer());
+										if (state == null) {
+											return 0;
+										}
+										ServerPlayerEntity executor = ctx.getSource().getPlayer();
+										if (executor != null) {
+											state.unlockEntireEncyclopediaForPlayer(executor.getUuid());
+											DungeonProgressionState.syncToPlayer(executor);
+											ctx.getSource().sendFeedback(
+													() -> Text.literal("Se desbloqueó toda la Enciclopedia para " + executor.getName().getString() + ".")
+															.formatted(Formatting.GREEN),
+													false
+											);
+										} else {
+											state.unlockEntireEncyclopediaForAll();
+											DungeonProgressionState.broadcastToAll(ctx.getSource().getServer());
+											ctx.getSource().sendFeedback(
+													() -> Text.literal("Se desbloqueó toda la Enciclopedia para todos los jugadores.")
+															.formatted(Formatting.GOLD),
+													true
+											);
+										}
+										return 1;
+									})
+									.then(CommandManager.literal("todos")
+											.executes(ctx -> {
+												DungeonProgressionState state = DungeonProgressionState.get(ctx.getSource().getServer());
+												if (state == null) {
+													return 0;
+												}
+												state.unlockEntireEncyclopediaForAll();
+												DungeonProgressionState.broadcastToAll(ctx.getSource().getServer());
+												ctx.getSource().sendFeedback(
+														() -> Text.literal("Se desbloqueó toda la Enciclopedia para todo el equipo.")
+																.formatted(Formatting.GOLD),
+														true
+												);
+												return 1;
+											})
+									)
+									.then(CommandManager.argument("jugador", net.minecraft.command.argument.EntityArgumentType.player())
+											.executes(ctx -> {
+												DungeonProgressionState state = DungeonProgressionState.get(ctx.getSource().getServer());
+												if (state == null) {
+													return 0;
+												}
+												ServerPlayerEntity target = net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "jugador");
+												state.unlockEntireEncyclopediaForPlayer(target.getUuid());
+												DungeonProgressionState.syncToPlayer(target);
+												ctx.getSource().sendFeedback(
+														() -> Text.literal("Se desbloqueó toda la Enciclopedia para " + target.getName().getString() + ".")
+																.formatted(Formatting.GREEN),
+														true
+												);
+												return 1;
+											})
+									)
 							)
 			);
 			dispatcher.register(
@@ -2180,8 +2399,325 @@ public class Prueba_no1 implements ModInitializer {
 										return 1;
 									})
 							)
+							.then(CommandManager.literal("guardar")
+									.executes(ctx -> {
+										ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+										int chunks = pruebano1.modid.world.AntiLonTerryDungeonCustomEdits.saveFromPlayer(player, 6);
+										if (chunks > 0) {
+											player.sendMessage(
+													Text.literal("Guardados " + chunks + " chunks de tus construcciones en Zona Anti.")
+															.formatted(Formatting.LIGHT_PURPLE),
+													false
+											);
+										}
+										return chunks;
+									})
+									.then(CommandManager.argument("radio_chunks", IntegerArgumentType.integer(1, AntiLonTerryDungeonStructure.CHUNK_RADIUS))
+											.executes(ctx -> {
+												ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+												int r = IntegerArgumentType.getInteger(ctx, "radio_chunks");
+												int chunks = pruebano1.modid.world.AntiLonTerryDungeonCustomEdits.saveFromPlayer(player, r);
+												if (chunks > 0) {
+													player.sendMessage(
+															Text.literal("Guardados " + chunks + " chunks (radio " + r + ") de Zona Anti.")
+																	.formatted(Formatting.LIGHT_PURPLE),
+															false
+													);
+												}
+												return chunks;
+											})
+									)
+							)
+							.then(CommandManager.literal("limpiar")
+									.executes(ctx -> {
+										pruebano1.modid.world.AntiLonTerryDungeonCustomEdits.clearAllSavedEdits();
+										ctx.getSource().sendFeedback(
+												() -> Text.literal("Se borraron los cambios personalizados; Zona Anti volverá a su diseño base.")
+														.formatted(Formatting.YELLOW),
+												true
+										);
+										return 1;
+									})
+							)
 			);
+			registerEstablishmentCommand(dispatcher, "oxxo", 0);
+			registerEstablishmentCommand(dispatcher, "taqueria", 1);
+			registerMaziBaseCommand(dispatcher);
 		});
+	}
+
+	private static void registerEstablishmentCommand(
+			com.mojang.brigadier.CommandDispatcher<net.minecraft.server.command.ServerCommandSource> dispatcher,
+			String literalName,
+			int variant
+	) {
+		String label = pruebano1.modid.world.ModernEstablishmentCustomEdits.labelForVariant(variant);
+		Identifier structId = Identifier.of(MOD_ID, variant == 1 ? "taqueria_urbana" : "oxxo_store");
+		dispatcher.register(
+				CommandManager.literal(literalName)
+						.requires(source -> source.hasPermissionLevel(2))
+						.then(CommandManager.literal("tp")
+								.executes(ctx -> {
+									ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+									ServerWorld overworld = ctx.getSource().getServer().getOverworld();
+									if (overworld == null) {
+										return 0;
+									}
+									BlockPos foundPos = locateStructureById(overworld, structId, player.getBlockPos(), 100);
+									if (foundPos == null) {
+										player.sendMessage(Text.literal("No se encontró ninguna " + label + " cercana en el Overworld.")
+												.formatted(Formatting.YELLOW), false);
+										return 0;
+									}
+									preloadStructureChunks(overworld, foundPos, 1);
+									pruebano1.modid.world.ModernEstablishmentPiece piece =
+											pruebano1.modid.world.ModernEstablishmentCustomEdits.findNearestPiece(overworld, foundPos, variant, 24);
+									double tpX = piece != null ? piece.getCenterX() + 0.5D : foundPos.getX() + 0.5D;
+									double tpZ = piece != null ? piece.getCenterZ() + (variant == 1 ? 8.5D : 7.5D) : foundPos.getZ() + 0.5D;
+									int tpY = piece != null
+											? piece.getBaseY() + 1
+											: overworld.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) tpX, (int) tpZ);
+									player.teleport(overworld, tpX, tpY, tpZ, Set.of(), 180.0F, 0.0F, true);
+									player.sendMessage(
+											Text.literal("Teletransportado a " + label + " en (" + (int) tpX + ", " + tpY + ", " + (int) tpZ + ").")
+													.formatted(Formatting.GREEN),
+											false
+									);
+									return 1;
+								})
+						)
+						.then(CommandManager.literal("guardar")
+								.executes(ctx -> {
+									ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+									int savedBlocks = pruebano1.modid.world.ModernEstablishmentCustomEdits.saveFromPlayer(player, variant);
+									if (savedBlocks > 0) {
+										player.sendMessage(
+												Text.literal("Plantilla personalizada de " + label + " guardada (" + savedBlocks + " bloques).")
+														.formatted(Formatting.GREEN),
+												false
+										);
+										return 1;
+									}
+									return 0;
+								})
+						)
+						.then(CommandManager.literal("reparar")
+								.executes(ctx -> pruebano1.modid.world.ModernEstablishmentCustomEdits.repairNearest(
+										ctx.getSource().getPlayerOrThrow(), variant) ? 1 : 0)
+						)
+						.then(CommandManager.literal("limpiar")
+								.executes(ctx -> {
+									pruebano1.modid.world.ModernEstablishmentCustomEdits.clearVariant(variant);
+									ctx.getSource().sendFeedback(
+											() -> Text.literal("Se borraron los cambios personalizados de " + label + ".")
+													.formatted(Formatting.YELLOW),
+											true
+									);
+									return 1;
+								})
+						)
+		);
+	}
+
+	private static void registerMaziBaseCommand(
+			com.mojang.brigadier.CommandDispatcher<net.minecraft.server.command.ServerCommandSource> dispatcher
+	) {
+		dispatcher.register(
+				CommandManager.literal("basemazi")
+						.requires(source -> source.hasPermissionLevel(2))
+						.then(CommandManager.literal("tp")
+								.executes(ctx -> teleportToMaziBase(ctx.getSource().getPlayerOrThrow(), null))
+								.then(CommandManager.argument("variante", com.mojang.brigadier.arguments.StringArgumentType.word())
+										.suggests((ctx, builder) -> {
+											builder.suggest("clasica");
+											builder.suggest("torre");
+											builder.suggest("cuartel");
+											builder.suggest("deposito");
+											return builder.buildFuture();
+										})
+										.executes(ctx -> {
+											String raw = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "variante");
+											Integer v = maziVariantFromArg(raw);
+											if (v == null) {
+												ctx.getSource().sendError(Text.literal("Variante desconocida. Usa: clasica, torre, cuartel o deposito."));
+												return 0;
+											}
+											return teleportToMaziBase(ctx.getSource().getPlayerOrThrow(), v);
+										})
+								)
+						)
+						.then(CommandManager.literal("guardar")
+								.executes(ctx -> {
+									ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+									int savedVariant = pruebano1.modid.world.MaziMilitaryBaseCustomEdits.saveFromPlayer(player);
+									if (savedVariant >= 0) {
+										String label = pruebano1.modid.world.MaziMilitaryBaseCustomEdits.labelForVariant(savedVariant);
+										player.sendMessage(
+												Text.literal("Plantilla personalizada guardada para: " + label + ".")
+														.formatted(Formatting.GREEN),
+												false
+										);
+										return 1;
+									}
+									return 0;
+								})
+						)
+						.then(CommandManager.literal("reparar")
+								.executes(ctx -> pruebano1.modid.world.MaziMilitaryBaseCustomEdits.repairNearest(
+										ctx.getSource().getPlayerOrThrow()) ? 1 : 0)
+						)
+						.then(CommandManager.literal("limpiar")
+								.executes(ctx -> {
+									ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+									pruebano1.modid.world.MaziMilitaryBasePiece nearest =
+											pruebano1.modid.world.MaziMilitaryBaseCustomEdits.findNearestPiece(
+													player.getServerWorld(), player.getBlockPos(), null, 36);
+									if (nearest != null) {
+										int v = nearest.getVariant();
+										pruebano1.modid.world.MaziMilitaryBaseCustomEdits.clearVariant(v);
+										String label = pruebano1.modid.world.MaziMilitaryBaseCustomEdits.labelForVariant(v);
+										ctx.getSource().sendFeedback(
+												() -> Text.literal("Se borraron los cambios personalizados de " + label + ".")
+														.formatted(Formatting.YELLOW),
+												true
+										);
+									} else {
+										pruebano1.modid.world.MaziMilitaryBaseCustomEdits.clearAllSavedEdits();
+										ctx.getSource().sendFeedback(
+												() -> Text.literal("Se borraron los cambios personalizados de todas las Bases Militares Mazis.")
+														.formatted(Formatting.YELLOW),
+												true
+										);
+									}
+									return 1;
+								})
+								.then(CommandManager.argument("variante", com.mojang.brigadier.arguments.StringArgumentType.word())
+										.suggests((ctx, builder) -> {
+											builder.suggest("clasica");
+											builder.suggest("torre");
+											builder.suggest("cuartel");
+											builder.suggest("deposito");
+											builder.suggest("todas");
+											return builder.buildFuture();
+										})
+										.executes(ctx -> {
+											String raw = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "variante");
+											if ("todas".equalsIgnoreCase(raw)) {
+												pruebano1.modid.world.MaziMilitaryBaseCustomEdits.clearAllSavedEdits();
+												ctx.getSource().sendFeedback(
+														() -> Text.literal("Se borraron los cambios personalizados de todas las Bases Militares Mazis.")
+																.formatted(Formatting.YELLOW),
+														true
+												);
+												return 1;
+											}
+											Integer v = maziVariantFromArg(raw);
+											if (v == null) {
+												ctx.getSource().sendError(Text.literal("Variante desconocida. Usa: clasica, torre, cuartel, deposito o todas."));
+												return 0;
+											}
+											pruebano1.modid.world.MaziMilitaryBaseCustomEdits.clearVariant(v);
+											String label = pruebano1.modid.world.MaziMilitaryBaseCustomEdits.labelForVariant(v);
+											ctx.getSource().sendFeedback(
+													() -> Text.literal("Se borraron los cambios personalizados de " + label + ".")
+															.formatted(Formatting.YELLOW),
+													true
+											);
+											return 1;
+										})
+								)
+						)
+		);
+	}
+
+	@org.jetbrains.annotations.Nullable
+	private static Integer maziVariantFromArg(String raw) {
+		return switch (raw.toLowerCase(java.util.Locale.ROOT)) {
+			case "clasica", "clásica", "classic" -> 0;
+			case "torre", "watchtower" -> 1;
+			case "cuartel", "barracks" -> 2;
+			case "deposito", "depósito", "depot" -> 3;
+			default -> null;
+		};
+	}
+
+	private static int teleportToMaziBase(
+			ServerPlayerEntity player,
+			@org.jetbrains.annotations.Nullable Integer specificVariant
+	) {
+		if (player.getServer() == null) {
+			return 0;
+		}
+		ServerWorld overworld = player.getServer().getOverworld();
+		if (overworld == null) {
+			return 0;
+		}
+		BlockPos foundPos;
+		if (specificVariant == null) {
+			foundPos = overworld.locateStructure(pruebano1.modid.world.ModTags.MAZI_MILITARY_BASES, player.getBlockPos(), 100, false);
+		} else {
+			Identifier id = switch (specificVariant) {
+				case 1 -> Identifier.of(MOD_ID, "mazi_watchtower_base");
+				case 2 -> Identifier.of(MOD_ID, "mazi_armored_barracks");
+				case 3 -> Identifier.of(MOD_ID, "mazi_mercancia_depot");
+				default -> Identifier.ofVanilla("pillager_outpost");
+			};
+			foundPos = locateStructureById(overworld, id, player.getBlockPos(), 100);
+		}
+		if (foundPos == null) {
+			String desc = specificVariant == null
+					? "ninguna Base Militar Mazi"
+					: pruebano1.modid.world.MaziMilitaryBaseCustomEdits.labelForVariant(specificVariant);
+			player.sendMessage(Text.literal("No se encontró " + desc + " cercana en el Overworld.")
+					.formatted(Formatting.YELLOW), false);
+			return 0;
+		}
+		preloadStructureChunks(overworld, foundPos, 2);
+		pruebano1.modid.world.MaziMilitaryBasePiece piece =
+				pruebano1.modid.world.MaziMilitaryBaseCustomEdits.findNearestPiece(overworld, foundPos, specificVariant, 36);
+		double tpX = piece != null ? piece.getCenterX() + 0.5D : foundPos.getX() + 0.5D;
+		double tpZ = piece != null ? piece.getCenterZ() + 16.5D : foundPos.getZ() + 0.5D;
+		int tpY = piece != null
+				? piece.getBaseY() + 1
+				: overworld.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) tpX, (int) tpZ);
+		player.teleport(overworld, tpX, tpY, tpZ, Set.of(), 180.0F, 0.0F, true);
+		String label = piece != null
+				? pruebano1.modid.world.MaziMilitaryBaseCustomEdits.labelForVariant(piece.getVariant())
+				: "Base Militar Mazi";
+		player.sendMessage(
+				Text.literal("Teletransportado a " + label + " en (" + (int) tpX + ", " + tpY + ", " + (int) tpZ + ").")
+						.formatted(Formatting.GREEN),
+				false
+		);
+		return 1;
+	}
+
+	@org.jetbrains.annotations.Nullable
+	private static BlockPos locateStructureById(ServerWorld world, Identifier structureId, BlockPos origin, int radiusChunks) {
+		net.minecraft.registry.Registry<net.minecraft.world.gen.structure.Structure> registry =
+				world.getRegistryManager().getOrThrow(net.minecraft.registry.RegistryKeys.STRUCTURE);
+		var entryOpt = registry.getEntry(structureId);
+		if (entryOpt.isEmpty()) {
+			return null;
+		}
+		var pair = world.getChunkManager().getChunkGenerator().locateStructure(
+				world,
+				net.minecraft.registry.entry.RegistryEntryList.of(entryOpt.get()),
+				origin,
+				radiusChunks,
+				false
+		);
+		return pair != null ? pair.getFirst() : null;
+	}
+
+	private static void preloadStructureChunks(ServerWorld world, BlockPos center, int chunkRadius) {
+		int cx0 = center.getX() >> 4;
+		int cz0 = center.getZ() >> 4;
+		for (int dx = -chunkRadius; dx <= chunkRadius; dx++) {
+			for (int dz = -chunkRadius; dz <= chunkRadius; dz++) {
+				world.getChunk(cx0 + dx, cz0 + dz);
+			}
+		}
 	}
 
 	private static int sanitizeNearbyIslaPensteinChunks(
@@ -2214,7 +2750,7 @@ public class Prueba_no1 implements ModInitializer {
 		);
 	}
 
-	private static int upgradeNearbyPalacioNacionalChunks(
+	public static int upgradeNearbyPalacioNacionalChunks(
 			ServerWorld overworld,
 			PalacioNacionalStructure.PalaceAnchor anchor,
 			PalacioNacionalWorldState state,
@@ -2241,7 +2777,7 @@ public class Prueba_no1 implements ModInitializer {
 		);
 	}
 
-	private static int upgradeNearbyCisternaChunks(
+	public static int upgradeNearbyCisternaChunks(
 			ServerWorld overworld,
 			CisternaStructure.CisternaAnchor anchor,
 			CisternaWorldState state,
@@ -2268,7 +2804,7 @@ public class Prueba_no1 implements ModInitializer {
 		);
 	}
 
-	private static int upgradeNearbyCasaBlancaChunks(
+	public static int upgradeNearbyCasaBlancaChunks(
 			ServerWorld overworld,
 			CasaBlancaStructure.WhiteHouseAnchor anchor,
 			CasaBlancaWorldState state,
@@ -2295,7 +2831,7 @@ public class Prueba_no1 implements ModInitializer {
 		);
 	}
 
-	private static int upgradeNearbyCasaJoseTorresChunks(
+	public static int upgradeNearbyCasaJoseTorresChunks(
 			ServerWorld overworld,
 			CasaJoseTorresStructure.HouseAnchor anchor,
 			CasaJoseTorresWorldState state,
@@ -2487,6 +3023,9 @@ public class Prueba_no1 implements ModInitializer {
 			CasaBlancaStructure.WhiteHouseAnchor anchor
 	) {
 		if (world.getDifficulty() == Difficulty.PEACEFUL) {
+			return;
+		}
+		if (pruebano1.modid.world.CasaBlancaHordeManager.isEncounterActive()) {
 			return;
 		}
 		boolean charlieInCinematic = ActiveBossTracker.hasServerBoss(
@@ -2758,7 +3297,7 @@ public class Prueba_no1 implements ModInitializer {
 		}
 	}
 
-	private static void ensureCasaJoseWaystone(ServerWorld overworld, CasaJoseTorresStructure.HouseAnchor anchor) {
+	public static void ensureCasaJoseWaystone(ServerWorld overworld, CasaJoseTorresStructure.HouseAnchor anchor) {
 		ensureDungeonWaystoneIfLoaded(
 				overworld,
 				new BlockPos(anchor.centerX() + 10, anchor.baseY() + 1, anchor.centerZ() + 150),
@@ -2767,7 +3306,7 @@ public class Prueba_no1 implements ModInitializer {
 		);
 	}
 
-	private static void ensureCasaBlancaWaystone(ServerWorld overworld, CasaBlancaStructure.WhiteHouseAnchor anchor) {
+	public static void ensureCasaBlancaWaystone(ServerWorld overworld, CasaBlancaStructure.WhiteHouseAnchor anchor) {
 		ensureDungeonWaystoneIfLoaded(
 				overworld,
 				new BlockPos(anchor.centerX() - 10, anchor.baseY() + 1, anchor.centerZ() + 156),
@@ -2776,7 +3315,7 @@ public class Prueba_no1 implements ModInitializer {
 		);
 	}
 
-	private static void ensurePalacioWaystone(ServerWorld overworld, PalacioNacionalStructure.PalaceAnchor anchor) {
+	public static void ensurePalacioWaystone(ServerWorld overworld, PalacioNacionalStructure.PalaceAnchor anchor) {
 		ensureDungeonWaystoneIfLoaded(
 				overworld,
 				new BlockPos(anchor.centerX() + 10, anchor.baseY() + 1, anchor.centerZ() + 162),
@@ -2785,7 +3324,7 @@ public class Prueba_no1 implements ModInitializer {
 		);
 	}
 
-	private static void ensureCisternaWaystones(ServerWorld overworld, CisternaStructure.CisternaAnchor anchor) {
+	public static void ensureCisternaWaystones(ServerWorld overworld, CisternaStructure.CisternaAnchor anchor) {
 		ensureDungeonWaystoneIfLoaded(
 				overworld,
 				anchor.entranceWaystonePos(),
@@ -2836,6 +3375,7 @@ public class Prueba_no1 implements ModInitializer {
 		return isProtectedModBoss(entity)
 				|| entity instanceof PibbleEntity
 				|| entity instanceof ValiiUwuEntity
+				|| entity instanceof pruebano1.modid.entity.EndWhaleEntity
 				|| entity.hasPassengers()
 				|| (entity instanceof TameableEntity tameable && tameable.isTamed());
 	}
@@ -2851,6 +3391,16 @@ public class Prueba_no1 implements ModInitializer {
 				|| entity instanceof pruebano1.modid.entity.AmloEntity
 				|| entity instanceof pruebano1.modid.entity.ClaudiaSheinbaumEntity
 				|| entity instanceof pruebano1.modid.entity.AntiLonTerryEntity;
+	}
+
+	private static boolean isIsraelitaVillageHouseChest(
+			net.minecraft.registry.RegistryKey<net.minecraft.loot.LootTable> key
+	) {
+		return LootTables.VILLAGE_PLAINS_CHEST.equals(key)
+				|| LootTables.VILLAGE_DESERT_HOUSE_CHEST.equals(key)
+				|| LootTables.VILLAGE_SAVANNA_HOUSE_CHEST.equals(key)
+				|| LootTables.VILLAGE_SNOWY_HOUSE_CHEST.equals(key)
+				|| LootTables.VILLAGE_TAIGA_HOUSE_CHEST.equals(key);
 	}
 
 	private static void appendWorldChestTonyCoinPool(
@@ -2981,8 +3531,10 @@ public class Prueba_no1 implements ModInitializer {
 		ServerWorld overworld = server.getOverworld();
 		CasaJoseTorresStructure.HouseAnchor joseAnchor = null;
 		CasaJoseTorresWorldState joseState = null;
+		CasaBlancaStructure.WhiteHouseAnchor blancaAnchor = null;
+		CasaBlancaWorldState blancaState = null;
 		int processed = 0;
-		while (processed < 64) {
+		while (processed < 8) {
 			PendingChunkLootCheck entry = PENDING_OVERWORLD_CHUNK_LOOT_CHECKS.poll();
 			if (entry == null) {
 				break;
@@ -2991,6 +3543,9 @@ public class Prueba_no1 implements ModInitializer {
 			processed++;
 			WorldChunk chunk = entry.chunkRef().get();
 			if (overworld == null || chunk == null || !overworld.isChunkLoaded(entry.chunkX(), entry.chunkZ())) {
+				continue;
+			}
+			if (chunk.getBlockEntities().isEmpty()) {
 				continue;
 			}
 			boolean chunkReady = isWorldChunkReady(overworld, entry.chunkX(), entry.chunkZ());
@@ -3009,22 +3564,44 @@ public class Prueba_no1 implements ModInitializer {
 								overworld.getChunkManager().markForUpdate(bePos);
 							}
 						}
-					} else if (container.getCachedState().isOf(Blocks.CHEST) && container.getLootTable() == null) {
-						if (joseAnchor == null) {
-							joseAnchor = CasaJoseTorresStructure.getOrResolveUniqueAnchor(overworld);
-							if (joseAnchor != null) {
-								joseState = CasaJoseTorresWorldState.get(overworld);
+					} else if ((container.getCachedState().isOf(Blocks.CHEST) || container.getCachedState().isOf(Blocks.BARREL))
+							&& container.getLootTable() == null) {
+						if (container.getCachedState().isOf(Blocks.CHEST)) {
+							if (joseAnchor == null) {
+								joseAnchor = CasaJoseTorresStructure.getOrResolveUniqueAnchor(overworld);
+								if (joseAnchor != null) {
+									joseState = CasaJoseTorresWorldState.get(overworld);
+								}
+							}
+							if (joseAnchor != null
+									&& joseState != null
+									&& Math.abs(entry.chunkX() - joseAnchor.startChunkX()) <= CasaJoseTorresStructure.CHUNK_RADIUS
+									&& Math.abs(entry.chunkZ() - joseAnchor.startChunkZ()) <= CasaJoseTorresStructure.CHUNK_RADIUS) {
+								CasaJoseTorresCustomEdits.stockChestInLoadedChunkIfNeeded(
+										overworld,
+										chunk,
+										joseAnchor,
+										joseState,
+										container.getPos(),
+										container
+								);
 							}
 						}
-						if (joseAnchor != null
-								&& joseState != null
-								&& Math.abs(entry.chunkX() - joseAnchor.startChunkX()) <= CasaJoseTorresStructure.CHUNK_RADIUS
-								&& Math.abs(entry.chunkZ() - joseAnchor.startChunkZ()) <= CasaJoseTorresStructure.CHUNK_RADIUS) {
-							CasaJoseTorresCustomEdits.stockChestInLoadedChunkIfNeeded(
+						if (blancaAnchor == null) {
+							blancaAnchor = CasaBlancaStructure.getOrResolveUniqueAnchor(overworld);
+							if (blancaAnchor != null) {
+								blancaState = CasaBlancaWorldState.get(overworld);
+							}
+						}
+						if (blancaAnchor != null
+								&& blancaState != null
+								&& Math.abs(entry.chunkX() - blancaAnchor.startChunkX()) <= CasaBlancaStructure.CHUNK_RADIUS
+								&& Math.abs(entry.chunkZ() - blancaAnchor.startChunkZ()) <= CasaBlancaStructure.CHUNK_RADIUS) {
+							CasaBlancaCustomEdits.stockChestInLoadedChunkIfNeeded(
 									overworld,
 									chunk,
-									joseAnchor,
-									joseState,
+									blancaAnchor,
+									blancaState,
 									container.getPos(),
 									container
 							);
@@ -3062,6 +3639,7 @@ public class Prueba_no1 implements ModInitializer {
 		}
 		pruebano1.modid.world.CisternaHordeManager.clearServerCaches();
 		pruebano1.modid.world.CasaJoseTorresHordeManager.clearServerCaches();
+		pruebano1.modid.world.CasaBlancaHordeManager.clearServerCaches();
 		pruebano1.modid.world.PibbleManager.clearServerCaches();
 		pruebano1.modid.world.ValiiUwuManager.clearServerCaches();
 		pruebano1.modid.world.DownedStateManager.clearServerCaches();
@@ -3074,6 +3652,7 @@ public class Prueba_no1 implements ModInitializer {
 		pruebano1.modid.world.AllyProgressionManager.clearServerCaches();
 		pruebano1.modid.world.EncyclopediaBuffManager.clearServerCaches();
 		pruebano1.modid.world.ArmandoElOrdenManager.clearServerCaches();
+		pruebano1.modid.world.NocheRedsManager.clearServerCaches();
 		pruebano1.modid.world.StoryActInterludeManager.clearServerCaches();
 		AntiLonTerryDungeonManager.clearServerCaches();
 		pruebano1.modid.entity.AntiLonTerryEntity.clearServerCaches();
@@ -3085,9 +3664,11 @@ public class Prueba_no1 implements ModInitializer {
 		pruebano1.modid.entity.CisternaHoodedEntity.clearServerCaches();
 		pruebano1.modid.item.AnoritaSwordItem.clearServerCaches();
 		pruebano1.modid.item.AstralitaCromicaSwordItem.clearServerCaches();
+		pruebano1.modid.item.DungeonBowItem.clearServerCaches();
 		pruebano1.modid.world.VillageEnhancementFeature.clearServerCaches();
 		StoryDialogueManager.clearServerCaches();
 		StoryNpcManager.clearServerCaches();
+		pruebano1.modid.world.EndWhaleSpawnManager.clearServerCaches();
 	}
 
 	private static void refreshPassiveEffect(

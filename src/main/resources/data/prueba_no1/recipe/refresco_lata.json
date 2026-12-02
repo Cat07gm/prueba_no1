@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " N ",
+    "SLB",
+    " N "
+  ],
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "S": "minecraft:sugar",
+    "L": "prueba_no1:limon",
+    "B": "minecraft:sweet_berries"
+  },
+  "result": {
+    "id": "prueba_no1:refresco_lata",
+    "count": 2
+  }
+}

@@ -65,13 +65,14 @@ public final class BossScalingHelper {
         return best;
     }
 
-    /** Método auxiliar del módulo. */
+    /** Jugadores en pie y activos dentro de la arena para escalar vida y daño justamente. */
     public static List<ServerPlayerEntity> collectArenaPlayers(ServerWorld world, Entity boss, double range) {
         double maxDistSq = range * range;
         return world.getPlayers(p ->
                 p.isAlive()
                         && !p.isSpectator()
                         && !p.isCreative()
+                        && !DownedStateManager.isDowned(p)
                         && boss.squaredDistanceTo(p) <= maxDistSq
         );
     }

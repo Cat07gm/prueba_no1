@@ -15,6 +15,10 @@ public record PibbleActionPayload(int entityId, int action, String dialogueId) i
     public static final int ACTION_RETURN_LOBBY = 2;
     public static final int ACTION_START_DIALOGUE = 3;
     public static final int ACTION_UPGRADE_LEVEL = 4;
+    public static final int ACTION_TALK_CURRENT = 5;
+    public static final int ACTION_WANDER = 6;
+    public static final int ACTION_RECOVER_LOOT = 7;
+    public static final int ACTION_GUIDE_KIT = 8;
 
     public static final CustomPayload.Id<PibbleActionPayload> ID = new CustomPayload.Id<>(
             Identifier.of(Prueba_no1.MOD_ID, "pibble_action")

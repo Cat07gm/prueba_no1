@@ -18,6 +18,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Position;
 import net.minecraft.world.World;
+import pruebano1.modid.ModItem;
 import pruebano1.modid.entity.AbyssalWaterBoltEntity;
 import pruebano1.modid.entity.BetitoVomitEntity;
 import pruebano1.modid.entity.ModEntities;
@@ -101,14 +102,21 @@ public class CisternaProjectileAmmoItem extends Item implements ProjectileItem {
     }
 
     public ProjectileEntity createBowProjectile(World world, LivingEntity shooter, ItemStack weaponStack, ItemStack ammoStack, boolean critical) {
-        return createOwnerProjectile(world, shooter, critical);
+        float multiplier = (weaponStack != null && (weaponStack.isOf(ModItem.ANORITA_SONIC_BOW) || weaponStack.isOf(ModItem.ASTRALITA_ANTI_BOW)))
+                ? 1.30F
+                : 1.0F;
+        return createOwnerProjectile(world, shooter, critical, multiplier);
     }
 
     private ProjectileEntity createOwnerProjectile(World world, LivingEntity owner, boolean critical) {
+        return createOwnerProjectile(world, owner, critical, 1.0F);
+    }
+
+    private ProjectileEntity createOwnerProjectile(World world, LivingEntity owner, boolean critical, float damageMultiplier) {
         return switch (this.kind) {
-            case MOLOTOV -> new MolotovProjectileEntity(world, owner, critical ? 13.0F : 9.5F);
-            case ABYSSAL_BOLT -> new AbyssalWaterBoltEntity(world, owner, critical ? 16.5F : 12.0F);
-            case BETITO_VOMIT -> new BetitoVomitEntity(world, owner, critical ? 12.5F : 9.0F);
+            case MOLOTOV -> new MolotovProjectileEntity(world, owner, (critical ? 13.0F : 9.5F) * damageMultiplier);
+            case ABYSSAL_BOLT -> new AbyssalWaterBoltEntity(world, owner, (critical ? 16.5F : 12.0F) * damageMultiplier);
+            case BETITO_VOMIT -> new BetitoVomitEntity(world, owner, (critical ? 12.5F : 9.0F) * damageMultiplier);
         };
     }
 

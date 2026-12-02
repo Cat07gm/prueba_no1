@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:wheat",
+    "minecraft:wheat",
+    "minecraft:cooked_beef",
+    "prueba_no1:aguacate",
+    "prueba_no1:limon"
+  ],
+  "result": {
+    "id": "prueba_no1:taco_carne_asada",
+    "count": 1
+  }
+}

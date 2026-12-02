@@ -986,10 +986,7 @@ public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
         }
         if (player instanceof ServerPlayerEntity serverPlayer) {
             DungeonProgressionState.recordEntityDiscoveredForPlayer(serverPlayer, "entity_valii_uwu");
-            StoryProgressionState story = StoryProgressionState.get(serverPlayer.getServer());
-            if (story != null && (!story.hasNpcBeenTalkedTo("valii_uwu")
-                    || story.getCurrentStep() == StoryProgressionState.StoryStep.TALK_VALII_INTRO)) {
-                StoryDialogueManager.tryHandleNpcDialogue(serverPlayer, this, "valii_uwu", "Valii Uwu");
+            if (StoryDialogueManager.shouldRunStoryOrBlockMenu(serverPlayer, this, "valii_uwu", "Valii Uwu")) {
                 return ActionResult.SUCCESS;
             }
             this.getWorld().playSound(
@@ -1003,7 +1000,10 @@ public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
             boolean followingViewer = this.getMode() == MODE_FOLLOW
                     && serverPlayer.getUuid().equals(this.getFollowedUuid());
             int allyLevel = pruebano1.modid.world.AllyProgressionManager.getAllyLevel(serverPlayer.getServer(), "valii_uwu");
-            long cooldownSec = pruebano1.modid.world.AllyProgressionManager.getRescueCooldownTicksRemaining(serverPlayer.getServer(), "valii_uwu") / 20L;
+            long cooldownSec = pruebano1.modid.world.AllyProgressionManager.getRescueCooldownTicksRemainingForPlayer(
+                    serverPlayer.getServer(), serverPlayer.getUuid(), "valii_uwu") / 20L;
+            long aidCooldownSec = pruebano1.modid.world.AllyProgressionManager.getAidCooldownSecondsRemaining(
+                    serverPlayer.getServer(), serverPlayer.getUuid(), "valii_uwu");
             ServerPlayNetworking.send(serverPlayer, new ValiiUwuOpenMenuPayload(
                     this.getId(),
                     this.getMode(),
@@ -1012,7 +1012,8 @@ public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
                     this.getHealth(),
                     this.getMaxHealth(),
                     allyLevel,
-                    cooldownSec
+                    cooldownSec,
+                    aidCooldownSec
             ));
         }
         return ActionResult.SUCCESS;
@@ -1025,6 +1026,9 @@ public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
             return;
         }
         if (player.squaredDistanceTo(valii) > 12.0D * 12.0D) {
+            return;
+        }
+        if (StoryDialogueManager.isPlayerInStoryBox(player)) {
             return;
         }
 
@@ -1090,10 +1094,19 @@ public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
                 }
             }
             case ValiiUwuActionPayload.ACTION_TALK -> {
-                StoryDialogueManager.tryHandleNpcDialogue(player, valii, "valii_uwu", "Valii Uwu");
+                StoryDialogueManager.playProgressiveNpcChatFromMenu(player, valii, "valii_uwu");
+            }
+            case ValiiUwuActionPayload.ACTION_START_TOPIC -> {
+                pruebano1.modid.world.NpcDialogueScripts.playTopicDialogue(player, valii, "valii_uwu", payload.topicId());
             }
             case ValiiUwuActionPayload.ACTION_UPGRADE_LEVEL -> {
                 pruebano1.modid.world.AllyProgressionManager.tryUpgradeAllyByMenu(player, valii, "valii_uwu", "Valii Uwu");
+            }
+            case ValiiUwuActionPayload.ACTION_RECOVER_LOOT -> {
+                pruebano1.modid.world.AllyProgressionManager.tryManualRecoverLostLoot(player, valii, "valii_uwu", "Valii Uwu");
+            }
+            case ValiiUwuActionPayload.ACTION_FAIRY_BLESSING -> {
+                pruebano1.modid.world.NpcDialogueScripts.executeNpcAid(player, valii, "valii_uwu");
             }
             default -> {
             }

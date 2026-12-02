@@ -77,7 +77,24 @@ public class AntiLonTerryRenderer extends GeoEntityRenderer<AntiLonTerryEntity> 
             return false;
         }
         if (entity.getCinematicScene() == AntiLonTerryEntity.SCENE_PHASE3_ASCENSION) {
-            return entity.getCinematicTick() >= 205;
+            return entity.getCinematicTick() >= 275;
+        }
+        return true;
+    }
+
+    private static boolean shouldShowPhase3TitleBadge(AntiLonTerryEntity entity) {
+        if (entity.getPhase() < 3) {
+            return false;
+        }
+        if (entity.isClientPreview()) {
+            return true;
+        }
+        int scene = entity.getCinematicScene();
+        if (scene == AntiLonTerryEntity.SCENE_PHASE3_ASCENSION) {
+            return entity.getCinematicTick() >= 225;
+        }
+        if (scene == AntiLonTerryEntity.SCENE_FINAL_DEFEAT) {
+            return entity.getCinematicTick() < 345;
         }
         return true;
     }
@@ -317,11 +334,9 @@ public class AntiLonTerryRenderer extends GeoEntityRenderer<AntiLonTerryEntity> 
             }
         }
 
-        boolean hideBadgeOnFinalAscend = animatable.getCinematicScene() == AntiLonTerryEntity.SCENE_FINAL_DEFEAT
-                && animatable.getCinematicTick() >= 265;
-        if (animatable.isAlive() && hasPhase3FormVisuals(animatable)
-                && !hideBadgeOnFinalAscend
-                && (!animatable.isDisintegrating() || animatable.getDisintegrationTicks() < 68)) {
+        if (animatable.isAlive()
+                && shouldShowPhase3TitleBadge(animatable)
+                && (!animatable.isDisintegrating() || animatable.getDisintegrationTicks() < Math.max(68, AntiLonTerryEntity.DISINTEGRATION_DURATION_TICKS - 18))) {
             renderReynosaTitleBadge(poseStack, animatable, bufferSource, partialTick);
         }
     }
@@ -706,11 +721,20 @@ public class AntiLonTerryRenderer extends GeoEntityRenderer<AntiLonTerryEntity> 
             float partialTick
     ) {
         boolean preview = animatable.isClientPreview();
+        int scene = animatable.getCinematicScene();
         float popScale;
-        if (preview) {
+        if (preview || scene == AntiLonTerryEntity.SCENE_FINAL_DEFEAT) {
+            popScale = 1.0F;
+        } else if (scene == AntiLonTerryEntity.SCENE_PHASE3_ASCENSION) {
+            float raw = MathHelper.clamp((animatable.getCinematicTick() + partialTick - 225.0F) / 18.0F, 0.0F, 1.0F);
+            popScale = 1.0F - (1.0F - raw) * (1.0F - raw) * (1.0F - raw);
+            if (popScale <= 0.02F) {
+                return;
+            }
+        } else if (animatable.age > 20 && animatable.getPhase3Ticks() == 0) {
             popScale = 1.0F;
         } else {
-            float raw = MathHelper.clamp((animatable.getPhase3Ticks() + partialTick) / 14.0F, 0.0F, 1.0F);
+            float raw = MathHelper.clamp((Math.max(1, animatable.getPhase3Ticks()) + partialTick) / 14.0F, 0.0F, 1.0F);
             popScale = 1.0F - (1.0F - raw) * (1.0F - raw) * (1.0F - raw);
             if (popScale <= 0.02F) {
                 return;
@@ -720,15 +744,17 @@ public class AntiLonTerryRenderer extends GeoEntityRenderer<AntiLonTerryEntity> 
         double bob = preview ? 0.0D : Math.sin((animatable.age + partialTick) * 0.08F) * 0.05D;
         double badgeY = preview
                 ? (animatable.getHeight() + 0.36D)
-                : (animatable.getHeight() + 0.72D + bob);
+                : (animatable.getHeight() + 0.78D + bob);
 
-        float worldW = (preview ? 1.44F : 2.90F) * popScale;
-        float worldH = (preview ? 0.36F : 0.725F) * popScale;
+        float worldW = (preview ? 1.44F : 3.50F) * popScale;
+        float worldH = (preview ? 0.36F : 0.875F) * popScale;
         float halfW = worldW * 0.5F;
         float halfH = worldH * 0.5F;
 
         int fullLight = LightmapTextureManager.MAX_LIGHT_COORDINATE;
-        VertexConsumer vc = bufferSource.getBuffer(RenderLayer.getText(REYNOSA_BADGE_TEXTURE));
+        RenderLayer mainLayer = RenderLayer.getEntityTranslucent(REYNOSA_BADGE_TEXTURE);
+        RenderLayer glowLayer = RenderLayer.getEntityTranslucentEmissive(REYNOSA_BADGE_TEXTURE, false);
+        float glowZ = preview ? -0.005F : 0.005F;
 
         poseStack.push();
         poseStack.translate(0.0D, badgeY, 0.0D);
@@ -736,32 +762,42 @@ public class AntiLonTerryRenderer extends GeoEntityRenderer<AntiLonTerryEntity> 
             // Cara frontal en el visor 3D (orientada hacia -Z local)
             poseStack.push();
             poseStack.scale(-1.0F, -1.0F, 1.0F);
-            drawBadgeQuad(vc, poseStack.peek().getPositionMatrix(), halfW, halfH, fullLight);
+            drawBadgeQuad(bufferSource.getBuffer(mainLayer), poseStack.peek(), halfW, halfH, 0.0F, 255, fullLight);
+            drawBadgeQuad(bufferSource.getBuffer(glowLayer), poseStack.peek(), halfW, halfH, glowZ, 70, fullLight);
             poseStack.pop();
 
-            // Sección auxiliar
+            // Cara posterior en el visor 3D (orientada hacia +Z local)
             poseStack.push();
             poseStack.scale(1.0F, -1.0F, -1.0F);
-            drawBadgeQuad(vc, poseStack.peek().getPositionMatrix(), halfW, halfH, fullLight);
+            drawBadgeQuad(bufferSource.getBuffer(mainLayer), poseStack.peek(), halfW, halfH, 0.0F, 255, fullLight);
+            drawBadgeQuad(bufferSource.getBuffer(glowLayer), poseStack.peek(), halfW, halfH, glowZ, 70, fullLight);
             poseStack.pop();
         } else {
             poseStack.multiply(this.dispatcher.getRotation());
             poseStack.scale(1.0F, -1.0F, 1.0F);
-            drawBadgeQuad(vc, poseStack.peek().getPositionMatrix(), halfW, halfH, fullLight);
+            drawBadgeQuad(bufferSource.getBuffer(mainLayer), poseStack.peek(), halfW, halfH, 0.0F, 255, fullLight);
+            drawBadgeQuad(bufferSource.getBuffer(glowLayer), poseStack.peek(), halfW, halfH, glowZ, 70, fullLight);
         }
         poseStack.pop();
     }
 
     private static void drawBadgeQuad(
             VertexConsumer vc,
-            Matrix4f matrix,
+            MatrixStack.Entry entry,
             float halfW,
             float halfH,
+            float z,
+            int alpha,
             int fullLight
     ) {
-        vc.vertex(matrix, -halfW, -halfH, 0.0F).color(255, 255, 255, 255).texture(0.0F, 0.0F).light(fullLight);
-        vc.vertex(matrix, -halfW,  halfH, 0.0F).color(255, 255, 255, 255).texture(0.0F, 1.0F).light(fullLight);
-        vc.vertex(matrix,  halfW,  halfH, 0.0F).color(255, 255, 255, 255).texture(1.0F, 1.0F).light(fullLight);
-        vc.vertex(matrix,  halfW, -halfH, 0.0F).color(255, 255, 255, 255).texture(1.0F, 0.0F).light(fullLight);
+        Matrix4f matrix = entry.getPositionMatrix();
+        vc.vertex(matrix, -halfW, -halfH, z).color(255, 255, 255, alpha).texture(0.0F, 0.0F)
+                .overlay(OverlayTexture.DEFAULT_UV).light(fullLight).normal(entry, 0.0F, 1.0F, 0.0F);
+        vc.vertex(matrix, -halfW,  halfH, z).color(255, 255, 255, alpha).texture(0.0F, 1.0F)
+                .overlay(OverlayTexture.DEFAULT_UV).light(fullLight).normal(entry, 0.0F, 1.0F, 0.0F);
+        vc.vertex(matrix,  halfW,  halfH, z).color(255, 255, 255, alpha).texture(1.0F, 1.0F)
+                .overlay(OverlayTexture.DEFAULT_UV).light(fullLight).normal(entry, 0.0F, 1.0F, 0.0F);
+        vc.vertex(matrix,  halfW, -halfH, z).color(255, 255, 255, alpha).texture(1.0F, 0.0F)
+                .overlay(OverlayTexture.DEFAULT_UV).light(fullLight).normal(entry, 0.0F, 1.0F, 0.0F);
     }
 }

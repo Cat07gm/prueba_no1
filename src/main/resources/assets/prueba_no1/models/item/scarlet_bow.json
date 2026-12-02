@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "prueba_no1:item/scarlet_bow"
+  }
+}

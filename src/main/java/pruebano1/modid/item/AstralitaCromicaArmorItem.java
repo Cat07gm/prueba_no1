@@ -70,12 +70,12 @@ public class AstralitaCromicaArmorItem extends ArmorItem {
         entity.equipStack(sacrificedSlot, ItemStack.EMPTY);
 
         ItemStack lonTotemRef = new ItemStack(ModItem.LONTOTEM);
-        entity.setHealth(Math.max(10.0F, entity.getMaxHealth() * 0.5F));
+        entity.setHealth(1.0F);
         DeathProtectionComponent protection = lonTotemRef.get(DataComponentTypes.DEATH_PROTECTION);
         if (protection != null) {
             protection.applyDeathEffects(lonTotemRef, entity);
         }
-        entity.setAbsorptionAmount(24.0F);
+        TotemEffectsHelper.applyCustomTotemBonuses(entity, lonTotemRef);
 
         if (entity instanceof ServerPlayerEntity serverPlayer) {
             serverPlayer.incrementStat(Stats.USED.getOrCreateStat(ModItem.LONTOTEM));

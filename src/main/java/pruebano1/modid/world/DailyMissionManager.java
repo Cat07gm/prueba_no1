@@ -99,6 +99,8 @@ public final class DailyMissionManager {
             new EnchantPick(Enchantments.FEATHER_FALLING, 4)
     );
 
+    private static final float DAILY_JOKE_CHANCE = 0.35F;
+    private static final float FIVE_DAY_JOKE_CHANCE = 0.25F;
     private static final Map<UUID, StatBaseline> STAT_BASELINES = new ConcurrentHashMap<>();
     private static final Map<UUID, Float> DAMAGE_BUFFER = new ConcurrentHashMap<>();
     private static final Map<UUID, StatBaseline> FIVE_DAY_BASELINES = new ConcurrentHashMap<>();
@@ -150,6 +152,15 @@ public final class DailyMissionManager {
                                         ))
                                 )
                         )
+                        .then(CommandManager.literal("broma")
+                                .executes(ctx -> assignJokeMissionAdmin(ctx.getSource(), ctx.getSource().getPlayerOrThrow()))
+                                .then(CommandManager.argument("jugador", EntityArgumentType.player())
+                                        .executes(ctx -> assignJokeMissionAdmin(
+                                                ctx.getSource(),
+                                                EntityArgumentType.getPlayer(ctx, "jugador")
+                                        ))
+                                )
+                        )
         );
     }
 
@@ -185,18 +196,20 @@ public final class DailyMissionManager {
         int idx = 0;
         for (ServerPlayerEntity player : players) {
             PlayerMissionRecord rec = state.getOrCreateRecord(player.getUuid());
-            DailyMissionDef chosen = pickDistinctMissionForPlayer(shuffled, idx, rec.getMissionId(), server.getOverworld().getRandom());
+            DailyMissionDef chosen = pickMissionWithJokeChance(
+                    shuffled, idx, rec.getMissionId(), server.getOverworld().getRandom(), DAILY_JOKE_CHANCE
+            );
             idx++;
             assignMissionToRecord(server, state, player, rec, chosen, nextCycle, 2.15F, false);
             PlayerMissionRecord fiveRec = ensureFiveDayRecord(server, state, player);
             syncToPlayer(player, state, rec, fiveRec, false);
-            player.sendMessage(
-                    Text.literal("[Misión Diaria Grande · " + dateLabel + "] ")
-                            .formatted(Formatting.GOLD)
-                            .append(Text.translatable(chosen.titleKey()).formatted(Formatting.AQUA))
-                            .append(Text.literal(" (" + rec.getTarget() + ")").formatted(Formatting.YELLOW)),
-                    false
-            );
+            net.minecraft.text.MutableText msg = Text.literal("[Misión Diaria · " + dateLabel + "] ")
+                    .formatted(Formatting.GOLD)
+                    .append(Text.translatable(chosen.titleKey()).formatted(Formatting.AQUA));
+            if (!chosen.isJoke()) {
+                msg = msg.append(Text.literal(" (" + rec.getTarget() + ")").formatted(Formatting.YELLOW));
+            }
+            player.sendMessage(msg, false);
             player.playSoundToPlayer(SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.85F, 1.15F);
         }
 
@@ -222,17 +235,19 @@ public final class DailyMissionManager {
             PlayerMissionRecord dailyRec = ensurePlayerRecord(server, state, player);
             PlayerMissionRecord fiveRec = state.getOrCreateFiveDayRecord(player.getUuid());
             String avoid = dailyRec.getMissionId();
-            DailyMissionDef chosen = pickDistinctMissionForPlayer(shuffled, idx, avoid, server.getOverworld().getRandom());
+            DailyMissionDef chosen = pickMissionWithJokeChance(
+                    shuffled, idx, avoid, server.getOverworld().getRandom(), FIVE_DAY_JOKE_CHANCE
+            );
             idx++;
             assignMissionToRecord(server, state, player, fiveRec, chosen, cycleId, 1.15F, true);
             syncToPlayer(player, state, dailyRec, fiveRec, false);
-            player.sendMessage(
-                    Text.literal("[Misión Cada 5 Días · " + label + "] ")
-                            .formatted(Formatting.DARK_AQUA)
-                            .append(Text.translatable(chosen.titleKey()).formatted(Formatting.YELLOW))
-                            .append(Text.literal(" (" + fiveRec.getTarget() + ")").formatted(Formatting.GRAY)),
-                    false
-            );
+            net.minecraft.text.MutableText msg = Text.literal("[Misión Cada 5 Días · " + label + "] ")
+                    .formatted(Formatting.DARK_AQUA)
+                    .append(Text.translatable(chosen.titleKey()).formatted(Formatting.YELLOW));
+            if (!chosen.isJoke()) {
+                msg = msg.append(Text.literal(" (" + fiveRec.getTarget() + ")").formatted(Formatting.GRAY));
+            }
+            player.sendMessage(msg, false);
         }
     }
 
@@ -269,7 +284,8 @@ public final class DailyMissionManager {
         int completedDungeons = countCompletedDungeons(server);
         List<DailyMissionDef> pool = new ArrayList<>(DailyMissionCatalog.eligibleForStageCount(completedDungeons));
         Collections.shuffle(pool, new java.util.Random(targetPlayer.getRandom().nextLong()));
-        DailyMissionDef chosen = pickDistinctMissionForPlayer(pool, 0, rec.getMissionId(), targetPlayer.getRandom());
+        float jokeChance = isJokeMission(rec) ? 0.0F : DAILY_JOKE_CHANCE;
+        DailyMissionDef chosen = pickMissionWithJokeChance(pool, 0, rec.getMissionId(), targetPlayer.getRandom(), jokeChance);
         assignMissionToRecord(server, state, targetPlayer, rec, chosen, state.getActiveCycleId(), 2.15F, false);
         PlayerMissionRecord fiveRec = ensureFiveDayRecord(server, state, targetPlayer);
         syncToPlayer(targetPlayer, state, rec, fiveRec, false);
@@ -289,6 +305,38 @@ public final class DailyMissionManager {
         return 1;
     }
 
+    private static int assignJokeMissionAdmin(ServerCommandSource source, ServerPlayerEntity targetPlayer) {
+        MinecraftServer server = source.getServer();
+        DailyMissionState state = DailyMissionState.get(server);
+        if (state == null) {
+            return 0;
+        }
+        if (state.getActiveCycleId() <= 0) {
+            startNewDailyCycle(server, state, LocalDate.now().toString(), true);
+        }
+        PlayerMissionRecord rec = state.getOrCreateRecord(targetPlayer.getUuid());
+        DailyMissionDef chosen = pickJokeMission(rec.getMissionId(), targetPlayer.getRandom());
+        assignMissionToRecord(server, state, targetPlayer, rec, chosen, state.getActiveCycleId(), 1.0F, false);
+        PlayerMissionRecord fiveRec = ensureFiveDayRecord(server, state, targetPlayer);
+        syncToPlayer(targetPlayer, state, rec, fiveRec, false);
+        targetPlayer.sendMessage(
+                Text.literal("[Misión Diaria] ")
+                        .formatted(Formatting.GOLD)
+                        .append(Text.translatable(chosen.titleKey()).formatted(Formatting.AQUA)),
+                false
+        );
+        targetPlayer.playSoundToPlayer(SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.85F, 1.15F);
+        source.sendFeedback(
+                () -> Text.literal("Misión broma asignada a ")
+                        .append(targetPlayer.getName())
+                        .append(": ")
+                        .append(Text.translatable(chosen.titleKey()))
+                        .formatted(Formatting.GREEN),
+                true
+        );
+        return 1;
+    }
+
     private static int forceCompletePlayerMission(ServerCommandSource source, ServerPlayerEntity targetPlayer) {
         MinecraftServer server = source.getServer();
         DailyMissionState state = DailyMissionState.get(server);
@@ -297,6 +345,17 @@ public final class DailyMissionManager {
             return 0;
         }
         PlayerMissionRecord rec = ensurePlayerRecord(server, state, targetPlayer);
+        if (isJokeMission(rec)) {
+            completeJokeMissionAndReplace(server, state, targetPlayer, false);
+            source.sendFeedback(
+                    () -> Text.literal("Misión broma completada y cambiada a normal para ")
+                            .append(targetPlayer.getName())
+                            .append(".")
+                            .formatted(Formatting.GREEN),
+                    true
+            );
+            return 1;
+        }
         boolean newlyCompleted = !rec.isCompleted();
         rec.setProgress(rec.getTarget());
         rec.setCompleted(true);
@@ -598,10 +657,21 @@ public final class DailyMissionManager {
         PlayerMissionRecord dailyRec = state.getActiveCycleId() > 0 ? ensurePlayerRecord(server, state, player) : null;
         PlayerMissionRecord fiveRec = state.getActiveFiveDayCycleId() > 0 ? ensureFiveDayRecord(server, state, player) : null;
 
-        boolean dailyClaimable = dailyRec != null && dailyRec.isCompleted() && !dailyRec.isClaimed();
-        boolean fiveClaimable = fiveRec != null && fiveRec.isCompleted() && !fiveRec.isClaimed();
+        boolean replacedJoke = false;
+        if (dailyRec != null && isJokeMission(dailyRec)) {
+            replacedJoke |= completeJokeMissionAndReplace(server, state, player, false);
+        }
+        if (fiveRec != null && isJokeMission(fiveRec)) {
+            replacedJoke |= completeJokeMissionAndReplace(server, state, player, true);
+        }
+
+        boolean dailyClaimable = dailyRec != null && !isJokeMission(dailyRec) && dailyRec.isCompleted() && !dailyRec.isClaimed();
+        boolean fiveClaimable = fiveRec != null && !isJokeMission(fiveRec) && fiveRec.isCompleted() && !fiveRec.isClaimed();
 
         if (!dailyClaimable && !fiveClaimable) {
+            if (replacedJoke) {
+                return;
+            }
             if ((dailyRec == null || !dailyRec.isClaimed()) && dailyRec != null && !dailyRec.isCompleted()) {
                 DailyMissionDef def = DailyMissionCatalog.byId(dailyRec.getMissionId());
                 Text title = def != null ? Text.translatable(def.titleKey()) : Text.literal(dailyRec.getMissionId());
@@ -736,7 +806,7 @@ public final class DailyMissionManager {
             int completedDungeons = countCompletedDungeons(server);
             List<DailyMissionDef> pool = new ArrayList<>(DailyMissionCatalog.eligibleForStageCount(completedDungeons));
             Collections.shuffle(pool, new java.util.Random(player.getRandom().nextLong() ^ player.getUuid().getLeastSignificantBits()));
-            DailyMissionDef chosen = pickDistinctMissionForPlayer(pool, 0, rec.getLastMissionId(), player.getRandom());
+            DailyMissionDef chosen = pickMissionWithJokeChance(pool, 0, rec.getLastMissionId(), player.getRandom(), DAILY_JOKE_CHANCE);
             assignMissionToRecord(server, state, player, rec, chosen, cycle, 2.15F, false);
         }
         return rec;
@@ -751,10 +821,124 @@ public final class DailyMissionManager {
             Collections.shuffle(pool, new java.util.Random(player.getRandom().nextLong() ^ (cycle * 31L)));
             PlayerMissionRecord daily = state.getRecords().get(player.getUuid());
             String avoid = daily != null ? daily.getMissionId() : rec.getLastMissionId();
-            DailyMissionDef chosen = pickDistinctMissionForPlayer(pool, 0, avoid, player.getRandom());
+            DailyMissionDef chosen = pickMissionWithJokeChance(pool, 0, avoid, player.getRandom(), FIVE_DAY_JOKE_CHANCE);
             assignMissionToRecord(server, state, player, rec, chosen, cycle, 1.15F, true);
         }
         return rec;
+    }
+
+    public static boolean isJokeMission(@Nullable PlayerMissionRecord rec) {
+        if (rec == null || rec.getMissionId().isEmpty()) {
+            return false;
+        }
+        DailyMissionDef def = DailyMissionCatalog.byId(rec.getMissionId());
+        return def != null && def.isJoke();
+    }
+
+    private static DailyMissionDef pickJokeMission(@Nullable String avoidMissionId, Random random) {
+        List<DailyMissionDef> jokes = DailyMissionCatalog.jokeMissions();
+        if (jokes.isEmpty()) {
+            return DailyMissionCatalog.normalMissions().get(0);
+        }
+        int start = random.nextInt(jokes.size());
+        for (int offset = 0; offset < jokes.size(); offset++) {
+            DailyMissionDef candidate = jokes.get(Math.floorMod(start + offset, jokes.size()));
+            if (avoidMissionId == null || !candidate.id().equals(avoidMissionId) || jokes.size() == 1) {
+                return candidate;
+            }
+        }
+        return jokes.get(start);
+    }
+
+    private static DailyMissionDef pickMissionWithJokeChance(
+            List<DailyMissionDef> normalPool,
+            int preferredIndex,
+            @Nullable String avoidMissionId,
+            Random random,
+            float jokeChance
+    ) {
+        if (jokeChance > 0.0F && random.nextFloat() < jokeChance) {
+            return pickJokeMission(avoidMissionId, random);
+        }
+        return pickDistinctMissionForPlayer(normalPool, preferredIndex, avoidMissionId, random);
+    }
+
+    public static void handleJokeCompletePacket(ServerPlayerEntity player, boolean isFiveDay) {
+        if (player == null || player.isSpectator()) {
+            return;
+        }
+        MinecraftServer server = player.getServer();
+        DailyMissionState state = DailyMissionState.get(server);
+        if (server == null || state == null) {
+            return;
+        }
+        completeJokeMissionAndReplace(server, state, player, isFiveDay);
+    }
+
+    private static boolean completeJokeMissionAndReplace(
+            MinecraftServer server,
+            DailyMissionState state,
+            ServerPlayerEntity player,
+            boolean isFiveDay
+    ) {
+        int cycleId = isFiveDay ? state.getActiveFiveDayCycleId() : state.getActiveCycleId();
+        if (cycleId <= 0) {
+            return false;
+        }
+        PlayerMissionRecord rec = isFiveDay
+                ? ensureFiveDayRecord(server, state, player)
+                : ensurePlayerRecord(server, state, player);
+        DailyMissionDef currentDef = DailyMissionCatalog.byId(rec.getMissionId());
+        if (currentDef == null || !currentDef.isJoke()) {
+            return false;
+        }
+
+        String completedJokeId = currentDef.id();
+        int completedDungeons = countCompletedDungeons(server);
+        List<DailyMissionDef> normals = new ArrayList<>(DailyMissionCatalog.eligibleForStageCount(completedDungeons));
+        Collections.shuffle(normals, new java.util.Random(player.getRandom().nextLong() ^ System.nanoTime()));
+
+        PlayerMissionRecord otherRec = isFiveDay
+                ? state.getRecords().get(player.getUuid())
+                : state.getFiveDayRecords().get(player.getUuid());
+        String avoidOther = otherRec != null ? otherRec.getMissionId() : null;
+        String avoidLast = rec.getLastMissionId();
+
+        DailyMissionDef nextNormal = null;
+        for (DailyMissionDef candidate : normals) {
+            if (!candidate.id().equals(avoidOther) && !candidate.id().equals(avoidLast)) {
+                nextNormal = candidate;
+                break;
+            }
+        }
+        if (nextNormal == null) {
+            nextNormal = pickDistinctMissionForPlayer(normals, 0, avoidOther, player.getRandom());
+        }
+
+        assignMissionToRecord(server, state, player, rec, nextNormal, cycleId, isFiveDay ? 1.15F : 2.15F, isFiveDay);
+        PlayerMissionRecord dailyRec = state.getActiveCycleId() > 0 ? state.getRecords().get(player.getUuid()) : null;
+        PlayerMissionRecord fiveRec = state.getActiveFiveDayCycleId() > 0 ? state.getFiveDayRecords().get(player.getUuid()) : null;
+        syncToPlayer(player, state, dailyRec, fiveRec, false);
+
+        player.playSoundToPlayer(SoundEvents.ENTITY_VILLAGER_CELEBRATE, SoundCategory.PLAYERS, 0.85F, 1.2F);
+        player.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(), SoundCategory.PLAYERS, 0.7F, 1.4F);
+
+        String jokeMsg = switch (completedJokeId) {
+            case "joke_hazte_gei" -> "Ya quedó registrado en el servidor que te hiciste gei. Ahora sí ponte a hacer la de verdad: ";
+            case "joke_milofan" -> "Oficialmente ya eres un milofan más del montón. Ahora sí toca chambear con la real: ";
+            case "joke_ewe_no_nada" -> "Te dije que no era nada we, puro pedo pa hacerte perder el tiempo. Ahí te va la de verdad: ";
+            case "joke_gei" -> "Confirmado por el sistema: gei. Ya en serio, esta sí es tu misión de hoy: ";
+            case "joke_omosapien" -> "Felicidades, ya evolucionaste a omosapien sapien. Ahora sí ponte las pilas con la normal: ";
+            case "joke_ia_modelo" -> "Confirmado: 90% IA y 10% otro modelo de IA. Ahora deja de picar botones y haz la real: ";
+            default -> "Listo, ya te quitaste la broma de encima. Ahora sí va la misión normal: ";
+        };
+        player.sendMessage(
+                Text.literal(jokeMsg).formatted(Formatting.LIGHT_PURPLE)
+                        .append(Text.translatable(nextNormal.titleKey()).formatted(Formatting.AQUA))
+                        .append(Text.literal(" (" + rec.getTarget() + ")").formatted(Formatting.YELLOW)),
+                false
+        );
+        return true;
     }
 
     private static DailyMissionDef pickDistinctMissionForPlayer(
@@ -764,7 +948,7 @@ public final class DailyMissionManager {
             Random random
     ) {
         if (pool.isEmpty()) {
-            return DailyMissionCatalog.all().get(0);
+            return DailyMissionCatalog.normalMissions().get(0);
         }
         DailyMissionDef candidate = pool.get(Math.floorMod(preferredIndex, pool.size()));
         if (avoidMissionId != null && candidate.id().equals(avoidMissionId) && pool.size() > 1) {
@@ -790,10 +974,15 @@ public final class DailyMissionManager {
             boolean isFiveDay
     ) {
         Random random = player.getRandom();
-        int step = Math.max(1, def.step());
-        int span = Math.max(0, (def.maxTarget() - def.minTarget()) / step);
-        int baseRoll = def.minTarget() + random.nextInt(span + 1) * step;
-        int scaledTarget = Math.max(def.minTarget(), Math.round(baseRoll * targetMultiplier));
+        int scaledTarget;
+        if (def.isJoke()) {
+            scaledTarget = 1;
+        } else {
+            int step = Math.max(1, def.step());
+            int span = Math.max(0, (def.maxTarget() - def.minTarget()) / step);
+            int baseRoll = def.minTarget() + random.nextInt(span + 1) * step;
+            scaledTarget = Math.max(def.minTarget(), Math.round(baseRoll * targetMultiplier));
+        }
 
         if (!rec.getMissionId().isEmpty()) {
             rec.setLastMissionId(rec.getMissionId());
@@ -1008,12 +1197,13 @@ public final class DailyMissionManager {
         }
 
         float rarityBoost = isBigDaily ? 1.5F : 0.85F;
-        if (random.nextFloat() < 0.05F * rarityBoost) rewards.add(new ItemStack(ModItem.LONTOTEM));
-        if (random.nextFloat() < 0.05F * rarityBoost) rewards.add(new ItemStack(ModItem.TECLATOTEM));
-        if (random.nextFloat() < 0.052F * rarityBoost) rewards.add(new ItemStack(ModItem.SIXTOTEM));
-        if (random.nextFloat() < 0.055F * rarityBoost) rewards.add(new ItemStack(ModItem.CUACKTOTEM));
-        if (random.nextFloat() < 0.06F * rarityBoost) rewards.add(new ItemStack(ModItem.ISRATOTEM));
-        if (random.nextFloat() < 0.06F * rarityBoost) rewards.add(new ItemStack(ModItem.NAZITOTEM));
+        // Probabilidades escaladas por nivel del tótem (Nv.1 Nazitotem -> Nv.6 Lontotem Supremo)
+        if (random.nextFloat() < 0.045F * rarityBoost) rewards.add(new ItemStack(ModItem.LONTOTEM));
+        if (random.nextFloat() < 0.058F * rarityBoost) rewards.add(new ItemStack(ModItem.SIXTOTEM));
+        if (random.nextFloat() < 0.072F * rarityBoost) rewards.add(new ItemStack(ModItem.TECLATOTEM));
+        if (random.nextFloat() < 0.090F * rarityBoost) rewards.add(new ItemStack(ModItem.CUACKTOTEM));
+        if (random.nextFloat() < 0.110F * rarityBoost) rewards.add(new ItemStack(ModItem.ISRATOTEM));
+        if (random.nextFloat() < 0.130F * rarityBoost) rewards.add(new ItemStack(ModItem.NAZITOTEM));
         if (random.nextFloat() < 0.14F * rarityBoost) {
             ItemStack book = createHighEnchantedBook(server, random);
             if (!book.isEmpty()) {

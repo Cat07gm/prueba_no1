@@ -189,7 +189,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "prueba_no1:hamburguesa",
+          "name": "prueba_no1:taco_carne_asada",
           "weight": 13,
           "functions": [
             {

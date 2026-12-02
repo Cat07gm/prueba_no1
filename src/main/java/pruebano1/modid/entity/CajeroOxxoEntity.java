@@ -44,7 +44,7 @@ public class CajeroOxxoEntity extends PathAwareEntity implements Merchant {
             "En la otra caja te cobran carnal... ah no, está cerrada.",
             "¿Gustas redondear tus centavos? Aceptamos Tony Coins y Esmeraldas.",
             "Ya llegó el café Andatti recién hecho y las Maruchan calientitas.",
-            "Sí hay sistema hoy, aprovecha por Botiquines Tácticos y Cápsulas de Retorno."
+            "Sí hay sistema hoy, lleva tus botanas o cambia Esmeraldas por Tony Coins para probar suerte en Draftea."
     );
 
     @Nullable
@@ -146,7 +146,7 @@ public class CajeroOxxoEntity extends PathAwareEntity implements Merchant {
 
     private static TradeOfferList buildOxxoOffers() {
         TradeOfferList list = new TradeOfferList();
-        list.add(offerCoin(2, new ItemStack(ModItem.CAFE_ANDATTI, 3), 64));
+        list.add(offerCoin(2, new ItemStack(ModItem.CAFE_ANDATTI, 2), 64));
         list.add(offerCoin(2, new ItemStack(ModItem.HOTDOG_VIKINGO, 3), 64));
         list.add(offerCoin(2, new ItemStack(ModItem.SOPA_MARUCHAN, 3), 64));
         list.add(offerCoin(1, new ItemStack(ModItem.REFRESCO_LATA, 4), 64));
@@ -154,12 +154,11 @@ public class CajeroOxxoEntity extends PathAwareEntity implements Merchant {
         list.add(offerCoin(1, new ItemStack(ModItem.DONA_GLASEADA, 4), 64));
         list.add(offerCoin(1, new ItemStack(ModItem.PAPAS_FRITAS, 4), 64));
         list.add(offerCoin(2, new ItemStack(ModItem.REBANADA_PIZZA, 3), 64));
-        list.add(offerCoin(3, new ItemStack(ModItem.BOTIQUIN_TACTICO, 2), 32));
-        list.add(offerCoin(4, new ItemStack(ModItem.RADAR_ESTRUCTURAS, 1), 16));
-        list.add(offerCoin(5, new ItemStack(ModItem.CAPSULA_RETORNO, 1), 16));
-        list.add(offerCoin(6, new ItemStack(ModItem.GANCHO_IMPULSO, 1), 16));
+        list.add(offerCoin(1, new ItemStack(Items.BREAD, 4), 64));
+        list.add(offerCoin(1, new ItemStack(Items.APPLE, 3), 64));
+        list.add(offerCoin(1, new ItemStack(Items.COOKIE, 6), 64));
+        list.add(offerCoin(1, new ItemStack(Items.TORCH, 8), 64));
         list.add(new TradeOffer(new TradedItem(Items.EMERALD, 3), Optional.empty(), new ItemStack(ModItem.TONY_COIN, 2), 64, 0, 0.0F));
-        list.add(new TradeOffer(new TradedItem(Items.EMERALD, 4), Optional.empty(), new ItemStack(ModItem.MANZANA_ESMERALDA, 1), 32, 0, 0.0F));
         return list;
     }
 

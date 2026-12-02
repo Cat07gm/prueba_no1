@@ -20,6 +20,7 @@ import java.util.List;
 public final class PibbleDialogueOverlay {
 
     private static final float SUBTITLE_SCALE = 1.0F;
+    private static final float TIP_SCALE = 0.85F;
     private static final float FADE_IN_TICKS = 4.0F;
     private static final float FADE_OUT_TICKS = 6.0F;
 
@@ -27,6 +28,7 @@ public final class PibbleDialogueOverlay {
     private static List<StoryDialoguePayload.DialogueLine> activeEntries = List.of();
     private static boolean focusCamera = false;
     private static boolean skippable = false;
+    private static boolean ambientTip = false;
     private static int currentLineIndex = 0;
     private static int ticksInLine = 0;
 
@@ -45,11 +47,14 @@ public final class PibbleDialogueOverlay {
             int duration = Math.max(StoryDialoguePayload.computeReadTicks(text), payload.ticksPerLine());
             converted.add(new StoryDialoguePayload.DialogueLine(speaker, text, -1, duration));
         }
-        startStoryDialogue(new StoryDialoguePayload(converted, false, true));
+        startStoryDialogue(new StoryDialoguePayload(converted, false, true, false));
     }
 
     public static void startStoryDialogue(StoryDialoguePayload payload) {
         if (payload == null || payload.lines() == null || payload.lines().isEmpty()) {
+            return;
+        }
+        if (active && !ambientTip && payload.ambientTip()) {
             return;
         }
         if (active && !skippable && payload.skippable()) {
@@ -58,6 +63,7 @@ public final class PibbleDialogueOverlay {
         activeEntries = List.copyOf(payload.lines());
         focusCamera = payload.focusCamera();
         skippable = payload.skippable();
+        ambientTip = payload.ambientTip();
         currentLineIndex = 0;
         ticksInLine = 0;
         active = true;
@@ -69,9 +75,14 @@ public final class PibbleDialogueOverlay {
         activeEntries = List.of();
         focusCamera = false;
         skippable = false;
+        ambientTip = false;
         currentLineIndex = 0;
         ticksInLine = 0;
         StoryDialogueCameraController.clear();
+    }
+
+    public static boolean shouldHideChat() {
+        return active && !ambientTip;
     }
 
     public static boolean isSkippableActive() {
@@ -129,8 +140,12 @@ public final class PibbleDialogueOverlay {
 
     private static void finishAndPrintToChat() {
         List<StoryDialoguePayload.DialogueLine> entries = activeEntries;
+        boolean wasAmbient = ambientTip;
         reset();
 
+        if (wasAmbient) {
+            return;
+        }
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null || client.inGameHud == null || entries.isEmpty()) {
             return;
@@ -147,6 +162,10 @@ public final class PibbleDialogueOverlay {
 
     public static boolean isActive() {
         return active;
+    }
+
+    public static boolean isDialogueBoxActive() {
+        return active && !ambientTip;
     }
 
     public static void render(DrawContext context, float tickDelta) {
@@ -172,6 +191,11 @@ public final class PibbleDialogueOverlay {
         }
         int alphaByte = MathHelper.clamp((int) (alpha * 255.0F), 0, 255);
         if (alphaByte <= 4) {
+            return;
+        }
+
+        if (ambientTip) {
+            renderAmbientTipCard(context, client, entry, alpha, alphaByte, elapsed);
             return;
         }
 
@@ -240,5 +264,76 @@ public final class PibbleDialogueOverlay {
         }
 
         context.getMatrices().pop();
+    }
+
+    private static void renderAmbientTipCard(
+            DrawContext context,
+            MinecraftClient client,
+            StoryDialoguePayload.DialogueLine entry,
+            float alpha,
+            int alphaByte,
+            float elapsed
+    ) {
+        int screenW = context.getScaledWindowWidth();
+        int cardW = Math.min(220, Math.max(150, screenW / 3));
+        int wrapW = Math.max(100, Math.round((cardW - 18) / TIP_SCALE));
+
+        String rawText = entry.text() != null ? entry.text() : "";
+        List<OrderedText> wrapped = client.textRenderer.wrapLines(Text.literal(rawText), wrapW);
+        int lineH = 9;
+        int boxH = 20 + wrapped.size() * lineH;
+
+        float slideT = MathHelper.clamp(elapsed / 10.0F, 0.0F, 1.0F);
+        float eased = 1.0F - (1.0F - slideT) * (1.0F - slideT);
+
+        boolean debugOpen = client.getDebugHud() != null && client.getDebugHud().shouldShowDebugHud();
+        int baseX = debugOpen ? (screenW - cardW - 10) : 10;
+        float startX = debugOpen ? (screenW + 10.0F) : (-cardW - 10.0F);
+        int boxX = Math.round(MathHelper.lerp(eased, startX, (float) baseX));
+        int boxY = debugOpen ? 52 : 10;
+
+        int bgAlpha = MathHelper.clamp((int) (alpha * 210.0F), 0, 255);
+        int borderAlpha = MathHelper.clamp((int) (alpha * 185.0F), 0, 255);
+        int stripeAlpha = MathHelper.clamp((int) (alpha * 240.0F), 0, 255);
+        int bgColor = (bgAlpha << 24) | 0x0D1821;
+        int borderColor = (borderAlpha << 24) | 0x4B6B82;
+        int stripeColor = (stripeAlpha << 24) | 0x38BDF8;
+        int headerColor = (alphaByte << 24) | 0x7DD3FC;
+        int hintColor = (alphaByte << 24) | 0x94A3B8;
+        int bodyColor = (alphaByte << 24) | 0xE6EEF5;
+
+        context.fill(boxX + 1, boxY + 1, boxX + cardW + 1, boxY + boxH + 1, (MathHelper.clamp((int) (alpha * 90.0F), 0, 255) << 24));
+        context.fill(boxX, boxY, boxX + cardW, boxY + boxH, bgColor);
+        context.drawBorder(boxX, boxY, cardW, boxH, borderColor);
+        context.fill(boxX + 1, boxY + 1, boxX + 3, boxY + boxH - 1, stripeColor);
+
+        String speaker = (entry.speakerName() != null && !entry.speakerName().isEmpty())
+                ? entry.speakerName()
+                : "NPC";
+        String headerText = "CONSEJO · " + speaker;
+        String skipText = "[X]";
+        int skipW = Math.round(client.textRenderer.getWidth(skipText) * 0.78F);
+
+        context.getMatrices().push();
+        context.getMatrices().translate(boxX + 7.0F, boxY + 5.0F, 0.0F);
+        context.getMatrices().scale(TIP_SCALE, TIP_SCALE, 1.0F);
+        context.drawText(client.textRenderer, headerText, 0, 0, headerColor, true);
+        context.getMatrices().pop();
+
+        context.getMatrices().push();
+        context.getMatrices().translate(boxX + cardW - skipW - 6.0F, boxY + 5.0F, 0.0F);
+        context.getMatrices().scale(0.78F, 0.78F, 1.0F);
+        context.drawText(client.textRenderer, skipText, 0, 0, hintColor, false);
+        context.getMatrices().pop();
+
+        int ty = boxY + 15;
+        for (OrderedText ot : wrapped) {
+            context.getMatrices().push();
+            context.getMatrices().translate(boxX + 7.0F, (float) ty, 0.0F);
+            context.getMatrices().scale(TIP_SCALE, TIP_SCALE, 1.0F);
+            context.drawText(client.textRenderer, ot, 0, 0, bodyColor, false);
+            context.getMatrices().pop();
+            ty += lineH;
+        }
     }
 }

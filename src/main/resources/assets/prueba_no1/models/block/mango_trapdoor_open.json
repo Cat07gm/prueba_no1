@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/template_trapdoor_open",
+  "textures": {
+    "texture": "prueba_no1:block/mango_trapdoor"
+  }
+}

@@ -14,7 +14,12 @@
     {
       "bonus_rolls": 0.0,
       "conditions": [
-        { "condition": "minecraft:random_chance", "chance": 0.45 }
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "prueba_no1:banana_leaves",
+          "properties": { "ripe": "true" }
+        },
+        { "condition": "minecraft:random_chance", "chance": 0.75 }
       ],
       "entries": [
         { "type": "minecraft:item", "name": "prueba_no1:banana" }

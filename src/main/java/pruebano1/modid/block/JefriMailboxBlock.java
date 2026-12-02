@@ -92,9 +92,15 @@ public class JefriMailboxBlock extends HorizontalFacingBlock {
                 return ActionResult.SUCCESS;
             }
 
+            pruebano1.modid.world.StoryProgressionState story = pruebano1.modid.world.StoryProgressionState.get(serverWorld.getServer());
+            pruebano1.modid.world.DungeonProgressionState prog = pruebano1.modid.world.DungeonProgressionState.get(serverWorld.getServer());
+            boolean retryUnlocked = story != null
+                    && story.isBossAltarUnlocked("jefri")
+                    && (prog == null || !prog.isDungeonCompleted(pruebano1.modid.world.DungeonProgressionState.DungeonStage.ISLA_PENSTEIN));
+
             ItemStack held = player.getMainHandStack();
             boolean hasWarrant = held.isOf(ModItem.ARREST_WARRANT) || player.getOffHandStack().isOf(ModItem.ARREST_WARRANT);
-            if (!hasWarrant) {
+            if (!hasWarrant && !retryUnlocked) {
                 world.playSound(null, pos, SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 0.9F, 0.8F);
                 player.sendMessage(
                         Text.literal(" Buzón de Jefri penstein: ")
@@ -119,12 +125,15 @@ public class JefriMailboxBlock extends HorizontalFacingBlock {
                 return ActionResult.SUCCESS;
             }
 
-            if (!player.isCreative()) {
+            if (hasWarrant && !retryUnlocked && !player.isCreative()) {
                 if (held.isOf(ModItem.ARREST_WARRANT)) {
                     held.decrement(1);
                 } else {
                     player.getOffHandStack().decrement(1);
                 }
+            }
+            if (story != null) {
+                story.markBossAltarUnlocked("jefri");
             }
 
             JefriPensteinEntity boss = ModEntities.JEFRI_PENSTEIN.create(serverWorld, SpawnReason.EVENT);

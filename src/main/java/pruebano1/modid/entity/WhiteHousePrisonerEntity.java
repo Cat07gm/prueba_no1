@@ -8,9 +8,13 @@ import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageTypes;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
@@ -37,8 +41,13 @@ public class WhiteHousePrisonerEntity extends PathAwareEntity implements GeoEnti
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("walk");
 
+    private static final TrackedData<Boolean> MOVING = DataTracker.registerData(
+            WhiteHousePrisonerEntity.class, TrackedDataHandlerRegistry.BOOLEAN
+    );
+
     private final Kind kind;
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+    private final NpcCompanionMotor motor = new NpcCompanionMotor();
     private int dialogueCooldownTicks = 0;
 
     public WhiteHousePrisonerEntity(EntityType<? extends PathAwareEntity> entityType, World world, Kind kind) {
@@ -46,6 +55,16 @@ public class WhiteHousePrisonerEntity extends PathAwareEntity implements GeoEnti
         this.kind = kind;
         this.setPersistent();
         this.experiencePoints = 0;
+    }
+
+    @Override
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(MOVING, false);
+    }
+
+    public NpcCompanionMotor getMotor() {
+        return this.motor;
     }
 
     public static WhiteHousePrisonerEntity createPiDidiPrisoner(EntityType<WhiteHousePrisonerEntity> type, World world) {
@@ -67,7 +86,17 @@ public class WhiteHousePrisonerEntity extends PathAwareEntity implements GeoEnti
     @Override
     protected void initGoals() {
         this.goalSelector.add(0, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
-        this.goalSelector.add(1, new WanderAroundFarGoal(this, 0.42D));
+        this.goalSelector.add(1, new WanderAroundFarGoal(this, 0.42D) {
+            @Override
+            public boolean canStart() {
+                return !WhiteHousePrisonerEntity.this.motor.isActiveOverride() && super.canStart();
+            }
+
+            @Override
+            public boolean shouldContinue() {
+                return !WhiteHousePrisonerEntity.this.motor.isActiveOverride() && super.shouldContinue();
+            }
+        });
         this.goalSelector.add(2, new LookAroundGoal(this));
     }
 
@@ -77,6 +106,11 @@ public class WhiteHousePrisonerEntity extends PathAwareEntity implements GeoEnti
         if (this.dialogueCooldownTicks > 0) {
             this.dialogueCooldownTicks--;
         }
+        if (this.motor.isActiveOverride()) {
+            this.motor.tick(this, world);
+        }
+        boolean moving = this.getVelocity().horizontalLengthSquared() > 0.002D || !this.getNavigation().isIdle();
+        this.dataTracker.set(MOVING, moving);
     }
 
     @Override
@@ -88,9 +122,24 @@ public class WhiteHousePrisonerEntity extends PathAwareEntity implements GeoEnti
             return ActionResult.SUCCESS;
         }
         if (player instanceof ServerPlayerEntity serverPlayer && this.dialogueCooldownTicks <= 0) {
-            this.dialogueCooldownTicks = 20;
+            this.dialogueCooldownTicks = 12;
             pruebano1.modid.world.DungeonProgressionState.recordNpcDiscoveredForPlayer(serverPlayer, "entity_pi_didi_prisionero");
-            pruebano1.modid.world.StorySideQuestManager.handlePiDidiInteract(serverPlayer, this);
+            if (pruebano1.modid.world.StoryDialogueManager.isPlayerInStoryBox(serverPlayer)) {
+                return ActionResult.SUCCESS;
+            }
+            pruebano1.modid.world.StoryProgressionState story =
+                    pruebano1.modid.world.StoryProgressionState.get(serverPlayer.getServer());
+            if (this.kind == Kind.PI_DIDI && (story == null || !story.isPiDidiQuestAccepted())) {
+                pruebano1.modid.world.StorySideQuestManager.handlePiDidiInteract(serverPlayer, this);
+                return ActionResult.SUCCESS;
+            }
+            boolean holdingDisc = serverPlayer.getMainHandStack().isOf(pruebano1.modid.ModItem.DISCO_DE_PLATINO)
+                    || serverPlayer.getOffHandStack().isOf(pruebano1.modid.ModItem.DISCO_DE_PLATINO);
+            if (serverPlayer.isSneaking() || holdingDisc) {
+                pruebano1.modid.world.StorySideQuestManager.handlePiDidiInteract(serverPlayer, this);
+                return ActionResult.SUCCESS;
+            }
+            pruebano1.modid.world.StoryNpcMenuManager.openMenuFor(serverPlayer, this, "pi_didi");
         }
         return ActionResult.SUCCESS;
     }
@@ -129,9 +178,21 @@ public class WhiteHousePrisonerEntity extends PathAwareEntity implements GeoEnti
     }
 
     @Override
+    public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        this.motor.writeNbt(nbt);
+    }
+
+    @Override
+    public void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        this.motor.readNbt(nbt);
+    }
+
+    @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "main_controller", 4, state -> {
-            if (state.isMoving()) {
+            if (this.dataTracker.get(MOVING) || state.isMoving()) {
                 return state.setAndContinue(WALK_ANIM);
             }
             return state.setAndContinue(IDLE_ANIM);

@@ -53,22 +53,79 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
         getOrCreateTagBuilder(BlockTags.AXE_MINEABLE)
                 .add(ModBlocks.MESA_DRAFTEA_DIAZ);
 
-        // Definición de bloques
-        getOrCreateTagBuilder(BlockTags.NEEDS_IRON_TOOL)
-                .add(ModBlocks.SCARLET_ORE)
-                .add(ModBlocks.DEEPSLATE_SCARLET_ORE)
-                .add(ModBlocks.SCARLET_BLOCK)
-                .add(ModBlocks.JADE_VOLCANICO_ORE)
-                .add(ModBlocks.DEEPSLATE_JADE_VOLCANICO_ORE)
-                .add(ModBlocks.FULGURITE_BLOCK);
+        // Progresión estricta de picos: cada mena requiere el pico del material obtenido previamente
+        getOrCreateTagBuilder(BlockTags.NEEDS_IRON_TOOL);
 
         getOrCreateTagBuilder(BlockTags.NEEDS_DIAMOND_TOOL)
-                .add(ModBlocks.REFINED_SCARLET_BLOCK)
-                .add(ModBlocks.SALARIO_IMPERIAL_BLOCK)
+                .add(ModBlocks.SCARLET_ORE)
+                .add(ModBlocks.DEEPSLATE_SCARLET_ORE)
+                .add(ModBlocks.SCARLET_BLOCK);
+
+        getOrCreateTagBuilder(pruebano1.modid.ModToolMaterials.NEEDS_JOTWILS_SCARLET_TOOL)
+                .add(ModBlocks.REFINED_SCARLET_BLOCK);
+
+        getOrCreateTagBuilder(pruebano1.modid.ModToolMaterials.NEEDS_REFINED_SCARLET_TOOL)
+                .add(ModBlocks.JADE_VOLCANICO_ORE)
+                .add(ModBlocks.DEEPSLATE_JADE_VOLCANICO_ORE)
+                .add(ModBlocks.SALARIO_IMPERIAL_BLOCK);
+
+        getOrCreateTagBuilder(pruebano1.modid.ModToolMaterials.NEEDS_SALARIO_IMPERIAL_TOOL)
                 .add(ModBlocks.ANORITA_ORE)
-                .add(ModBlocks.ANORITA_BLOCK)
+                .add(ModBlocks.ANORITA_BLOCK);
+
+        getOrCreateTagBuilder(pruebano1.modid.ModToolMaterials.NEEDS_ANORITA_TOOL)
                 .add(ModBlocks.ASTRALITA_ORE)
+                .add(ModBlocks.FULGURITE_BLOCK)
                 .add(ModBlocks.ASTRALITA_CROMICA_BLOCK);
+
+        getOrCreateTagBuilder(pruebano1.modid.ModToolMaterials.NEEDS_ASTRALITA_CROMICA_TOOL);
+
+        getOrCreateTagBuilder(pruebano1.modid.ModToolMaterials.NEEDS_ABOVE_NETHERITE_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_JOTWILS_SCARLET_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_REFINED_SCARLET_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_SALARIO_IMPERIAL_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_ANORITA_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_ASTRALITA_CROMICA_TOOL);
+
+        getOrCreateTagBuilder(BlockTags.INCORRECT_FOR_WOODEN_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_ABOVE_NETHERITE_TOOL);
+        getOrCreateTagBuilder(BlockTags.INCORRECT_FOR_GOLD_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_ABOVE_NETHERITE_TOOL);
+        getOrCreateTagBuilder(BlockTags.INCORRECT_FOR_STONE_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_ABOVE_NETHERITE_TOOL);
+        getOrCreateTagBuilder(BlockTags.INCORRECT_FOR_IRON_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_ABOVE_NETHERITE_TOOL);
+        getOrCreateTagBuilder(BlockTags.INCORRECT_FOR_DIAMOND_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_ABOVE_NETHERITE_TOOL);
+        getOrCreateTagBuilder(BlockTags.INCORRECT_FOR_NETHERITE_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_ABOVE_NETHERITE_TOOL);
+
+        getOrCreateTagBuilder(pruebano1.modid.ModToolMaterials.INCORRECT_FOR_SCARLET_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_JOTWILS_SCARLET_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_REFINED_SCARLET_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_SALARIO_IMPERIAL_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_ANORITA_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_ASTRALITA_CROMICA_TOOL);
+
+        getOrCreateTagBuilder(pruebano1.modid.ModToolMaterials.INCORRECT_FOR_JOTWILS_SCARLET_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_REFINED_SCARLET_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_SALARIO_IMPERIAL_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_ANORITA_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_ASTRALITA_CROMICA_TOOL);
+
+        getOrCreateTagBuilder(pruebano1.modid.ModToolMaterials.INCORRECT_FOR_REFINED_SCARLET_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_SALARIO_IMPERIAL_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_ANORITA_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_ASTRALITA_CROMICA_TOOL);
+
+        getOrCreateTagBuilder(pruebano1.modid.ModToolMaterials.INCORRECT_FOR_SALARIO_IMPERIAL_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_ANORITA_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_ASTRALITA_CROMICA_TOOL);
+
+        getOrCreateTagBuilder(pruebano1.modid.ModToolMaterials.INCORRECT_FOR_ANORITA_TOOL)
+                .addOptionalTag(pruebano1.modid.ModToolMaterials.NEEDS_ASTRALITA_CROMICA_TOOL);
+
+        getOrCreateTagBuilder(pruebano1.modid.ModToolMaterials.INCORRECT_FOR_ASTRALITA_CROMICA_TOOL);
 
         getOrCreateTagBuilder(BlockTags.WITHER_IMMUNE)
                 .add(ModBlocks.DRAFTEA)

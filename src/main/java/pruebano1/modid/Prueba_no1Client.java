@@ -310,6 +310,7 @@ public class Prueba_no1Client implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.LON_TERRY_MASK_SHRINE, LonTerryMaskShrineRenderer::new);
         EntityRendererRegistry.register(ModEntities.CAJERO_OXXO, pruebano1.modid.client.CajeroOxxoRenderer::new);
         EntityRendererRegistry.register(ModEntities.ANTI_LON_TERRY, AntiLonTerryRenderer::new);
+        EntityRendererRegistry.register(ModEntities.END_WHALE, pruebano1.modid.client.EndWhaleRenderer::new);
         EntityRendererRegistry.register(EntityType.VILLAGER, IsraelitaVillagerRenderer::new);
         EntityRendererRegistry.register(EntityType.PILLAGER, MaziIllagerRenderer::forPillager);
         EntityRendererRegistry.register(EntityType.VINDICATOR, MaziIllagerRenderer::forVindicator);
@@ -331,9 +332,13 @@ public class Prueba_no1Client implements ClientModInitializer {
                 ModBlocks.MARIJUANA_CROP,
                 ModBlocks.VILLAGE_LIGHT_POLE, ModBlocks.VILLAGE_LIGHT_POLE_TOP,
                 ModBlocks.PALM_LEAVES, ModBlocks.PALM_SAPLING, ModBlocks.COCONUT_BLOCK,
+                ModBlocks.PALM_DOOR, ModBlocks.PALM_TRAPDOOR,
                 ModBlocks.MANGO_LEAVES, ModBlocks.MANGO_SAPLING,
+                ModBlocks.MANGO_DOOR, ModBlocks.MANGO_TRAPDOOR,
                 ModBlocks.BANANA_LEAVES, ModBlocks.BANANA_SAPLING,
-                ModBlocks.AGUACATE_LEAVES, ModBlocks.AGUACATE_SAPLING);
+                ModBlocks.BANANA_DOOR, ModBlocks.BANANA_TRAPDOOR,
+                ModBlocks.AGUACATE_LEAVES, ModBlocks.AGUACATE_SAPLING,
+                ModBlocks.AGUACATE_DOOR, ModBlocks.AGUACATE_TRAPDOOR);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(),
                 ModBlocks.JADE_VOLCANICO_ORE,
                 ModBlocks.DEEPSLATE_JADE_VOLCANICO_ORE,
@@ -430,16 +435,27 @@ public class Prueba_no1Client implements ClientModInitializer {
             context.client().execute(() -> ClientDailyMissionState.applyPayload(payload));
         });
         ClientPlayNetworking.registerGlobalReceiver(PibbleOpenMenuPayload.ID, (payload, context) ->
-                context.client().execute(() -> MinecraftClient.getInstance().setScreen(new PibbleInteractionScreen(payload)))
+                context.client().execute(() -> {
+                    if (!PibbleDialogueOverlay.isDialogueBoxActive()) {
+                        MinecraftClient.getInstance().setScreen(new PibbleInteractionScreen(payload));
+                    }
+                })
         );
         ClientPlayNetworking.registerGlobalReceiver(ValiiUwuOpenMenuPayload.ID, (payload, context) ->
-                context.client().execute(() -> MinecraftClient.getInstance().setScreen(new ValiiUwuInteractionScreen(payload)))
+                context.client().execute(() -> {
+                    if (!PibbleDialogueOverlay.isDialogueBoxActive()) {
+                        MinecraftClient.getInstance().setScreen(new ValiiUwuInteractionScreen(payload));
+                    }
+                })
         );
         ClientPlayNetworking.registerGlobalReceiver(PibbleDialoguePayload.ID, (payload, context) ->
                 context.client().execute(() -> PibbleDialogueOverlay.startDialogue(payload))
         );
         ClientPlayNetworking.registerGlobalReceiver(StoryDialoguePayload.ID, (payload, context) ->
                 context.client().execute(() -> PibbleDialogueOverlay.startStoryDialogue(payload))
+        );
+        ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.StoryDialogueEditorSyncPayload.ID, (payload, context) ->
+                context.client().execute(() -> pruebano1.modid.client.StoryDialogueEditorScreen.handleSyncPayload(payload))
         );
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, tooltipContext, tooltipType, lines) -> {
             if (pruebano1.modid.item.MarijuanaFoodHelper.isMarijuanaInfused(stack)) {
@@ -455,13 +471,27 @@ public class Prueba_no1Client implements ClientModInitializer {
                 context.client().execute(() -> ClientStoryProgression.applyPayload(payload))
         );
         ClientPlayNetworking.registerGlobalReceiver(CompanionMenuPayload.ID, (payload, context) ->
-                context.client().execute(() -> MinecraftClient.getInstance().setScreen(new CompanionInteractionScreen(payload)))
+                context.client().execute(() -> {
+                    if (!PibbleDialogueOverlay.isDialogueBoxActive()) {
+                        MinecraftClient.getInstance().setScreen(new CompanionInteractionScreen(payload));
+                    }
+                })
+        );
+        ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.StoryNpcMenuPayload.ID, (payload, context) ->
+                context.client().execute(() -> {
+                    if (!PibbleDialogueOverlay.isDialogueBoxActive()) {
+                        MinecraftClient.getInstance().setScreen(new pruebano1.modid.client.StoryNpcInteractionScreen(payload));
+                    }
+                })
         );
         ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.ArmandoEventSyncPayload.ID, (payload, context) ->
                 context.client().execute(() -> pruebano1.modid.client.ArmandoElOrdenClient.applyEventPayload(payload))
         );
         ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.ArmandoShadowEntitySyncPayload.ID, (payload, context) ->
                 context.client().execute(() -> pruebano1.modid.client.ArmandoElOrdenClient.applyShadowPayload(payload))
+        );
+        ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.NocheRedsSyncPayload.ID, (payload, context) ->
+                context.client().execute(() -> pruebano1.modid.client.NocheRedsClient.applyEventPayload(payload))
         );
         // Gestión de audio
         ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.CasinoMusicStatePayload.ID, (payload, context) ->
@@ -506,6 +536,7 @@ public class Prueba_no1Client implements ClientModInitializer {
                 ClientDailyMissionState.reset();
                 DailyMissionHudOverlay.reset();
                 pruebano1.modid.client.ArmandoElOrdenClient.reset();
+                pruebano1.modid.client.NocheRedsClient.reset();
                 pruebano1.modid.client.PocketTotemClientCache.clear();
                 ActiveBossTracker.clearClient();
                 stopAllBossAudio(client);
@@ -521,7 +552,8 @@ public class Prueba_no1Client implements ClientModInitializer {
         });
 
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
-            if (world.isClient() && DownedStateManager.isDowned(player)) {
+            if (world.isClient() && (DownedStateManager.isDowned(player)
+                    || DownedHudOverlay.isTargetingOrRevivingClient(MinecraftClient.getInstance()))) {
                 return net.minecraft.util.ActionResult.FAIL;
             }
             if (world.isClient() && player.getStackInHand(hand).isOf(ModItem.LUPA)) {
@@ -537,7 +569,11 @@ public class Prueba_no1Client implements ClientModInitializer {
         });
 
         net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
-            if (world.isClient() && DownedStateManager.isDowned(player)) {
+            if (world.isClient() && (DownedStateManager.isDowned(player)
+                    || DownedHudOverlay.isTargetingOrRevivingClient(MinecraftClient.getInstance()))) {
+                return net.minecraft.util.ActionResult.FAIL;
+            }
+            if (world.isClient() && PibbleDialogueOverlay.isDialogueBoxActive() && isStoryOrCompanionNpcEntity(entity)) {
                 return net.minecraft.util.ActionResult.FAIL;
             }
             if (world.isClient() && player.getStackInHand(hand).isOf(ModItem.LUPA)) {
@@ -927,7 +963,7 @@ public class Prueba_no1Client implements ClientModInitializer {
                     client.world,
                     JoseTorresEntity.class,
                     client.player,
-                    64.0D,
+                    96.0D,
                     JoseTorresEntity::isAlive
             );
 
@@ -1014,7 +1050,7 @@ public class Prueba_no1Client implements ClientModInitializer {
                     client.world,
                     JefriPensteinEntity.class,
                     client.player,
-                    64.0D,
+                    96.0D,
                     JefriPensteinEntity::isAlive
             );
 
@@ -1249,8 +1285,10 @@ public class Prueba_no1Client implements ClientModInitializer {
             double rightZ = -MathHelper.sin(yawRad);
             double ang = time + (player.getId() * 1.3D);
 
-            boolean mainHeld = player.getMainHandStack().isOf(ModItem.ASTRALITA_CROMICA_SWORD);
-            boolean offHeld = !mainHeld && player.getOffHandStack().isOf(ModItem.ASTRALITA_CROMICA_SWORD);
+            boolean mainHeld = player.getMainHandStack().isOf(ModItem.ASTRALITA_CROMICA_SWORD)
+                    || player.getMainHandStack().isOf(ModItem.ASTRALITA_ANTI_BOW);
+            boolean offHeld = !mainHeld && (player.getOffHandStack().isOf(ModItem.ASTRALITA_CROMICA_SWORD)
+                    || player.getOffHandStack().isOf(ModItem.ASTRALITA_ANTI_BOW));
             if (mainHeld || offHeld) {
                 double sideSign = mainHeld
                         ? (player.getMainArm() == Arm.RIGHT ? 1.0D : -1.0D)
@@ -1298,5 +1336,18 @@ public class Prueba_no1Client implements ClientModInitializer {
                 );
             }
         }
+    }
+
+    private static boolean isStoryOrCompanionNpcEntity(@Nullable net.minecraft.entity.Entity entity) {
+        return entity instanceof pruebano1.modid.entity.PibbleEntity
+                || entity instanceof pruebano1.modid.entity.ValiiUwuEntity
+                || entity instanceof pruebano1.modid.entity.CharlieKirkAllyEntity
+                || entity instanceof pruebano1.modid.entity.AmloAllyEntity
+                || entity instanceof pruebano1.modid.entity.RoqueEntity
+                || entity instanceof pruebano1.modid.entity.TonyFase3Entity
+                || entity instanceof pruebano1.modid.entity.ChurrumaisEntity
+                || entity instanceof pruebano1.modid.entity.ZioxEntity
+                || entity instanceof pruebano1.modid.entity.ChapitoEntity
+                || entity instanceof pruebano1.modid.entity.WhiteHousePrisonerEntity;
     }
 }

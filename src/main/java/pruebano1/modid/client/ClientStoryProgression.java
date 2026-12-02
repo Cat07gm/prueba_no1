@@ -32,6 +32,9 @@ public final class ClientStoryProgression {
     private static boolean prepQuestAccepted = false;
     private static int prepProgressCount = 0;
     private static boolean prepQuestCompleted = false;
+    private static boolean armandoQuestAccepted = true;
+    private static boolean armandoQuestCompleted = false;
+    private static int antiEchoesDefeated = 0;
 
     private ClientStoryProgression() {
     }
@@ -66,6 +69,9 @@ public final class ClientStoryProgression {
         prepQuestAccepted = payload.prepQuestAccepted();
         prepProgressCount = payload.prepProgressCount();
         prepQuestCompleted = payload.prepQuestCompleted();
+        armandoQuestAccepted = payload.armandoQuestAccepted();
+        armandoQuestCompleted = payload.armandoQuestCompleted();
+        antiEchoesDefeated = payload.antiEchoesDefeated();
     }
 
     public static void reset() {
@@ -92,16 +98,22 @@ public final class ClientStoryProgression {
         prepQuestAccepted = false;
         prepProgressCount = 0;
         prepQuestCompleted = false;
+        armandoQuestAccepted = true;
+        armandoQuestCompleted = false;
+        antiEchoesDefeated = 0;
     }
 
     public static int getLupaInvestigatedCount() { return lupaInvestigatedCount; }
     public static int getSealedGlitchBreaches() { return sealedGlitchBreaches; }
+    public static int getAntiEchoesDefeated() { return antiEchoesDefeated; }
     public static boolean isRoqueQuestAccepted() { return roqueQuestAccepted; }
     public static int getRoqueKitsDelivered() { return roqueKitsDelivered; }
     public static boolean isRoqueQuestCompleted() { return roqueQuestCompleted; }
     public static boolean isPrepQuestAccepted() { return prepQuestAccepted; }
     public static int getPrepProgressCount() { return prepProgressCount; }
     public static boolean isPrepQuestCompleted() { return prepQuestCompleted; }
+    public static boolean isArmandoQuestAccepted() { return armandoQuestAccepted; }
+    public static boolean isArmandoQuestCompleted() { return armandoQuestCompleted; }
 
     public static boolean isChapitoQuestAccepted() {
         return chapitoQuestAccepted;

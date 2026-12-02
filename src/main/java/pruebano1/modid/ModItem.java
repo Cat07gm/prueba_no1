@@ -45,13 +45,19 @@ import pruebano1.modid.item.CajaMisteriosaDrafteaItem;
 import pruebano1.modid.item.CapsulaRetornoItem;
 import pruebano1.modid.item.CisternaProjectileAmmoItem;
 import pruebano1.modid.item.CosmeticWearableItem;
+import pruebano1.modid.item.DungeonBowItem;
 import pruebano1.modid.item.GanchoImpulsoItem;
 import pruebano1.modid.item.HeatBraceletItem;
 import pruebano1.modid.item.JotwilsScarletArmorItem;
 import pruebano1.modid.item.JotwilsScarletSwordItem;
+import pruebano1.modid.item.LonTotemItem;
 import pruebano1.modid.item.MegafonoItem;
+import pruebano1.modid.item.MionlirItem;
 import pruebano1.modid.item.RadarEstructurasItem;
+import pruebano1.modid.item.AnoritaBraceletItem;
+import pruebano1.modid.item.AstralitaCromicaBraceletItem;
 import pruebano1.modid.item.RefinedBraceletItem;
+import pruebano1.modid.item.SalarioImperialBraceletItem;
 import pruebano1.modid.item.RefinedScarletArmorItem;
 import pruebano1.modid.item.SalarioImperialArmorItem;
 import pruebano1.modid.item.ShotDeYakultItem;
@@ -454,6 +460,48 @@ public class ModItem {
                     .repairable(ModToolMaterials.REFINED_SCARLET_REPAIR)
     );
 
+    // Fase 4 (Palacio Nacional)
+    public static final RegistryKey<Item> SALARIO_IMPERIAL_BRACELET_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "salario_imperial_bracelet")
+    );
+    public static final Item SALARIO_IMPERIAL_BRACELET = new SalarioImperialBraceletItem(
+            new Item.Settings()
+                    .registryKey(SALARIO_IMPERIAL_BRACELET_KEY)
+                    .maxDamage(SalarioImperialBraceletItem.MAX_DAMAGE)
+                    .rarity(Rarity.EPIC)
+                    .fireproof()
+                    .repairable(ModToolMaterials.SALARIO_IMPERIAL_REPAIR)
+    );
+
+    // Fase 5 (La Cisterna)
+    public static final RegistryKey<Item> ANORITA_BRACELET_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "anorita_bracelet")
+    );
+    public static final Item ANORITA_BRACELET = new AnoritaBraceletItem(
+            new Item.Settings()
+                    .registryKey(ANORITA_BRACELET_KEY)
+                    .maxDamage(AnoritaBraceletItem.MAX_DAMAGE)
+                    .rarity(Rarity.EPIC)
+                    .fireproof()
+                    .repairable(ModToolMaterials.ANORITA_REPAIR)
+    );
+
+    // Fase 6 (Zona Anti)
+    public static final RegistryKey<Item> ASTRALITA_CROMICA_BRACELET_KEY = RegistryKey.of(
+            RegistryKeys.ITEM,
+            Identifier.of(Prueba_no1.MOD_ID, "astralita_cromica_bracelet")
+    );
+    public static final Item ASTRALITA_CROMICA_BRACELET = new AstralitaCromicaBraceletItem(
+            new Item.Settings()
+                    .registryKey(ASTRALITA_CROMICA_BRACELET_KEY)
+                    .maxDamage(AstralitaCromicaBraceletItem.MAX_DAMAGE)
+                    .rarity(Rarity.EPIC)
+                    .fireproof()
+                    .repairable(ModToolMaterials.ASTRALITA_CROMICA_REPAIR)
+    );
+
     // Sección auxiliar
     public static final RegistryKey<Item> TERRY_BACKPACK_WHITE_KEY = RegistryKey.of(
             RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "terry_backpack_white"));
@@ -506,8 +554,7 @@ public class ModItem {
     public static final RegistryKey<Item> TECLATOTEM_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "teclatotem"));
     public static final RegistryKey<Item> LONTOTEM_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "lontotem"));
 
-    // Sección auxiliar
-    // Caída Lenta (10s) y Fuerza II (35s)
+    // Tier 1: Nazitotem
     public static final Item NAZITOTEM = new Item(
             new Item.Settings()
                     .registryKey(NAZITOTEM_KEY)
@@ -518,17 +565,18 @@ public class ModItem {
                             new DeathProtectionComponent(List.of(
                                     ClearAllEffectsConsumeEffect.INSTANCE,
                                     new ApplyEffectsConsumeEffect(List.of(
-                                            new StatusEffectInstance(StatusEffects.REGENERATION, 5 * 20, 1),
-                                            new StatusEffectInstance(StatusEffects.RESISTANCE, 10 * 20, 0),
-                                            new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 10 * 20, 0),
-                                            new StatusEffectInstance(StatusEffects.SLOW_FALLING, 10 * 20, 0),
-                                            new StatusEffectInstance(StatusEffects.STRENGTH, 35 * 20, 1)
+                                            new StatusEffectInstance(StatusEffects.REGENERATION, 20 * 20, 1),
+                                            new StatusEffectInstance(StatusEffects.RESISTANCE, 12 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.STRENGTH, 25 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 20 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.SLOW_FALLING, 8 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.ABSORPTION, 15 * 20, 1)
                                     ))
                             ))
                     )
     );
 
-    // Definición de objetos
+    // Tier 2: Isratotem
     public static final Item ISRATOTEM = new Item(
             new Item.Settings()
                     .registryKey(ISRATOTEM_KEY)
@@ -539,17 +587,18 @@ public class ModItem {
                             new DeathProtectionComponent(List.of(
                                     ClearAllEffectsConsumeEffect.INSTANCE,
                                     new ApplyEffectsConsumeEffect(List.of(
-                                            new StatusEffectInstance(StatusEffects.REGENERATION, 45 * 20, 1),
+                                            new StatusEffectInstance(StatusEffects.REGENERATION, 35 * 20, 1),
+                                            new StatusEffectInstance(StatusEffects.RESISTANCE, 15 * 20, 0),
                                             new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 40 * 20, 0),
-                                            new StatusEffectInstance(StatusEffects.ABSORPTION, 5 * 20, 2),
-                                            new StatusEffectInstance(StatusEffects.SLOW_FALLING, 8 * 20, 0),
-                                            new StatusEffectInstance(StatusEffects.LEVITATION, 5 * 20, 0)
+                                            new StatusEffectInstance(StatusEffects.ABSORPTION, 25 * 20, 2),
+                                            new StatusEffectInstance(StatusEffects.SLOW_FALLING, 10 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.LEVITATION, 3 * 20, 0)
                                     ))
                             ))
                     )
     );
 
-    // Sección auxiliar
+    // Tier 3: Cuacktotem
     public static final Item CUACKTOTEM = new Item(
             new Item.Settings()
                     .registryKey(CUACKTOTEM_KEY)
@@ -560,18 +609,19 @@ public class ModItem {
                             new DeathProtectionComponent(List.of(
                                     ClearAllEffectsConsumeEffect.INSTANCE,
                                     new ApplyEffectsConsumeEffect(List.of(
-                                            new StatusEffectInstance(StatusEffects.REGENERATION, 60 * 20, 1),
-                                            new StatusEffectInstance(StatusEffects.RESISTANCE, 15 * 20, 0),
-                                            new StatusEffectInstance(StatusEffects.SPEED, 20 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.REGENERATION, 45 * 20, 1),
+                                            new StatusEffectInstance(StatusEffects.RESISTANCE, 20 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.SPEED, 25 * 20, 0),
                                             new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 60 * 20, 0),
-                                            new StatusEffectInstance(StatusEffects.ABSORPTION, 25 * 20, 3),
+                                            new StatusEffectInstance(StatusEffects.ABSORPTION, 30 * 20, 3),
                                             new StatusEffectInstance(StatusEffects.SLOW_FALLING, 12 * 20, 0),
-                                            new StatusEffectInstance(StatusEffects.DOLPHINS_GRACE, 20 * 20, 0)
+                                            new StatusEffectInstance(StatusEffects.DOLPHINS_GRACE, 25 * 20, 0)
                                     ))
                             ))
                     )
     );
 
+    // Tier 5: Sixtotem
     public static final Item SIXTOTEM = new Item(
             new Item.Settings()
                     .registryKey(SIXTOTEM_KEY)
@@ -583,21 +633,21 @@ public class ModItem {
                             new DeathProtectionComponent(List.of(
                                     ClearAllEffectsConsumeEffect.INSTANCE,
                                     new ApplyEffectsConsumeEffect(List.of(
-                                            new StatusEffectInstance(StatusEffects.REGENERATION, 75 * 20, 1),
-                                            new StatusEffectInstance(StatusEffects.RESISTANCE, 20 * 20, 1),
-                                            new StatusEffectInstance(StatusEffects.STRENGTH, 30 * 20, 0),
-                                            new StatusEffectInstance(StatusEffects.SPEED, 35 * 20, 0),
-                                            new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 90 * 20, 0),
-                                            new StatusEffectInstance(StatusEffects.ABSORPTION, 40 * 20, 4),
-                                            new StatusEffectInstance(StatusEffects.WATER_BREATHING, 60 * 20, 0),
-                                            new StatusEffectInstance(StatusEffects.DOLPHINS_GRACE, 30 * 20, 0),
-                                            new StatusEffectInstance(StatusEffects.NIGHT_VISION, 60 * 20, 0)
+                                            new StatusEffectInstance(StatusEffects.REGENERATION, 70 * 20, 1),
+                                            new StatusEffectInstance(StatusEffects.RESISTANCE, 25 * 20, 1),
+                                            new StatusEffectInstance(StatusEffects.STRENGTH, 30 * 20, 1),
+                                            new StatusEffectInstance(StatusEffects.SPEED, 30 * 20, 1),
+                                            new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 120 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.ABSORPTION, 50 * 20, 5),
+                                            new StatusEffectInstance(StatusEffects.WATER_BREATHING, 90 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.DOLPHINS_GRACE, 40 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.NIGHT_VISION, 90 * 20, 0)
                                     ))
                             ))
                     )
     );
 
-    // Sección auxiliar
+    // Tier 4: Teclatotem
     public static final Item TECLATOTEM = new TeclatotemItem(
             new Item.Settings()
                     .registryKey(TECLATOTEM_KEY)
@@ -609,21 +659,20 @@ public class ModItem {
                             new DeathProtectionComponent(List.of(
                                     ClearAllEffectsConsumeEffect.INSTANCE,
                                     new ApplyEffectsConsumeEffect(List.of(
-                                            new StatusEffectInstance(StatusEffects.REGENERATION, 80 * 20, 1),
-                                            new StatusEffectInstance(StatusEffects.RESISTANCE, 25 * 20, 1),
-                                            new StatusEffectInstance(StatusEffects.STRENGTH, 35 * 20, 1),
-                                            new StatusEffectInstance(StatusEffects.SPEED, 35 * 20, 1),
-                                            new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 120 * 20, 0),
-                                            new StatusEffectInstance(StatusEffects.ABSORPTION, 45 * 20, 4),
-                                            new StatusEffectInstance(StatusEffects.NIGHT_VISION, 75 * 20, 0)
+                                            new StatusEffectInstance(StatusEffects.REGENERATION, 55 * 20, 1),
+                                            new StatusEffectInstance(StatusEffects.RESISTANCE, 18 * 20, 1),
+                                            new StatusEffectInstance(StatusEffects.STRENGTH, 30 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.SPEED, 30 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 90 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.ABSORPTION, 40 * 20, 4),
+                                            new StatusEffectInstance(StatusEffects.NIGHT_VISION, 60 * 20, 0)
                                     ))
                             ))
                     )
     );
 
-    // LONTOTEM (el mas god)
-    // Definición de objetos
-    public static final Item LONTOTEM = new Item(
+    // Tier 6: LONTOTEM (el mas fuerte)
+    public static final Item LONTOTEM = new LonTotemItem(
             new Item.Settings()
                     .registryKey(LONTOTEM_KEY)
                     .maxCount(1)
@@ -634,13 +683,15 @@ public class ModItem {
                             new DeathProtectionComponent(List.of(
                                     ClearAllEffectsConsumeEffect.INSTANCE,
                                     new ApplyEffectsConsumeEffect(List.of(
-                                            new StatusEffectInstance(StatusEffects.REGENERATION, 90 * 20, 2),
-                                            new StatusEffectInstance(StatusEffects.RESISTANCE, 35 * 20, 1),
-                                            new StatusEffectInstance(StatusEffects.STRENGTH, 45 * 20, 1),
-                                            new StatusEffectInstance(StatusEffects.SPEED, 45 * 20, 1),
-                                            new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 180 * 20, 0),
-                                            new StatusEffectInstance(StatusEffects.ABSORPTION, 60 * 20, 5),
-                                            new StatusEffectInstance(StatusEffects.NIGHT_VISION, 90 * 20, 0)
+                                            new StatusEffectInstance(StatusEffects.REGENERATION, 120 * 20, 2),
+                                            new StatusEffectInstance(StatusEffects.RESISTANCE, 30 * 20, 2),
+                                            new StatusEffectInstance(StatusEffects.STRENGTH, 60 * 20, 2),
+                                            new StatusEffectInstance(StatusEffects.SPEED, 60 * 20, 1),
+                                            new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 240 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.ABSORPTION, 75 * 20, 7),
+                                            new StatusEffectInstance(StatusEffects.SLOW_FALLING, 15 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.WATER_BREATHING, 120 * 20, 0),
+                                            new StatusEffectInstance(StatusEffects.NIGHT_VISION, 120 * 20, 0)
                                     ))
                             ))
                     )
@@ -1901,7 +1952,14 @@ public class ModItem {
 
     public static final RegistryKey<Item> BOTIQUIN_TACTICO_KEY = itemKey("botiquin_tactico");
     public static final Item BOTIQUIN_TACTICO = new BotiquinTacticoItem(
-            new Item.Settings().registryKey(BOTIQUIN_TACTICO_KEY).maxCount(8).rarity(Rarity.UNCOMMON)
+            new Item.Settings()
+                    .registryKey(BOTIQUIN_TACTICO_KEY)
+                    .maxCount(8)
+                    .rarity(Rarity.UNCOMMON)
+                    .component(
+                            DataComponentTypes.CONSUMABLE,
+                            ConsumableComponents.food().consumeSeconds(1.4F).build()
+                    )
     );
 
     public static final RegistryKey<Item> CAPSULA_RETORNO_KEY = itemKey("capsula_retorno");
@@ -1916,7 +1974,7 @@ public class ModItem {
 
     public static final RegistryKey<Item> RADAR_ESTRUCTURAS_KEY = itemKey("radar_estructuras");
     public static final Item RADAR_ESTRUCTURAS = new RadarEstructurasItem(
-            new Item.Settings().registryKey(RADAR_ESTRUCTURAS_KEY).maxCount(1).rarity(Rarity.RARE)
+            new Item.Settings().registryKey(RADAR_ESTRUCTURAS_KEY).maxCount(1).maxDamage(3).rarity(Rarity.RARE)
     );
 
     public static final RegistryKey<Item> CAJA_MISTERIOSA_DRAFTEA_KEY = itemKey("caja_misteriosa_draftea");
@@ -1963,6 +2021,12 @@ public class ModItem {
     public static final Item ANTI_LON_TERRY_SPAWN_EGG = new SpawnEggItem(
             ModEntities.ANTI_LON_TERRY,
             new Item.Settings().registryKey(ANTI_LON_TERRY_SPAWN_EGG_KEY).rarity(Rarity.EPIC).fireproof()
+    );
+
+    public static final RegistryKey<Item> END_WHALE_SPAWN_EGG_KEY = itemKey("end_whale_spawn_egg");
+    public static final Item END_WHALE_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.END_WHALE,
+            new Item.Settings().registryKey(END_WHALE_SPAWN_EGG_KEY).rarity(Rarity.EPIC)
     );
 
     // Progresión y eventos
@@ -2074,6 +2138,90 @@ public class ModItem {
                     )
     );
 
+    // Martillo de soporte de Etapa II ("Mionlir")
+    public static final RegistryKey<Item> MIONLIR_KEY = itemKey("mionlir");
+    public static final Item MIONLIR = new MionlirItem(
+            new Item.Settings()
+                    .registryKey(MIONLIR_KEY)
+                    .maxDamage(2048)
+                    .rarity(Rarity.RARE)
+                    .enchantable(22)
+                    .repairable(net.minecraft.registry.tag.ItemTags.IRON_TOOL_MATERIALS)
+                    .attributeModifiers(MionlirItem.createAttributeModifiers())
+    );
+
+    // Arcos personalizados por Dungeon (Etapas I - VI)
+    public static final RegistryKey<Item> SCARLET_BOW_KEY = itemKey("scarlet_bow");
+    public static final Item SCARLET_BOW = new DungeonBowItem(
+            DungeonBowItem.Kind.SCARLET,
+            new Item.Settings()
+                    .registryKey(SCARLET_BOW_KEY)
+                    .maxDamage(1100)
+                    .rarity(Rarity.UNCOMMON)
+                    .enchantable(18)
+                    .repairable(ModToolMaterials.SCARLET_REPAIR)
+    );
+
+    public static final RegistryKey<Item> JOTWILS_ACOUSTIC_BOW_KEY = itemKey("jotwils_acoustic_bow");
+    public static final Item JOTWILS_ACOUSTIC_BOW = new DungeonBowItem(
+            DungeonBowItem.Kind.JOTWILS_ACOUSTIC,
+            new Item.Settings()
+                    .registryKey(JOTWILS_ACOUSTIC_BOW_KEY)
+                    .maxDamage(1561)
+                    .rarity(Rarity.RARE)
+                    .fireproof()
+                    .enchantable(20)
+                    .repairable(ModToolMaterials.JOTWILS_SCARLET_REPAIR)
+    );
+
+    public static final RegistryKey<Item> PRESIDENTIAL_SNIPER_BOW_KEY = itemKey("presidential_sniper_bow");
+    public static final Item PRESIDENTIAL_SNIPER_BOW = new DungeonBowItem(
+            DungeonBowItem.Kind.PRESIDENTIAL_SNIPER,
+            new Item.Settings()
+                    .registryKey(PRESIDENTIAL_SNIPER_BOW_KEY)
+                    .maxDamage(2200)
+                    .rarity(Rarity.RARE)
+                    .fireproof()
+                    .enchantable(22)
+                    .repairable(ModToolMaterials.REFINED_SCARLET_REPAIR)
+    );
+
+    public static final RegistryKey<Item> SALARIO_IMPERIAL_BOW_KEY = itemKey("salario_imperial_bow");
+    public static final Item SALARIO_IMPERIAL_BOW = new DungeonBowItem(
+            DungeonBowItem.Kind.SALARIO_IMPERIAL,
+            new Item.Settings()
+                    .registryKey(SALARIO_IMPERIAL_BOW_KEY)
+                    .maxDamage(2900)
+                    .rarity(Rarity.RARE)
+                    .fireproof()
+                    .enchantable(24)
+                    .repairable(ModToolMaterials.SALARIO_IMPERIAL_REPAIR)
+    );
+
+    public static final RegistryKey<Item> ANORITA_SONIC_BOW_KEY = itemKey("anorita_sonic_bow");
+    public static final Item ANORITA_SONIC_BOW = new DungeonBowItem(
+            DungeonBowItem.Kind.ANORITA_SONIC,
+            new Item.Settings()
+                    .registryKey(ANORITA_SONIC_BOW_KEY)
+                    .maxDamage(3600)
+                    .rarity(Rarity.EPIC)
+                    .fireproof()
+                    .enchantable(26)
+                    .repairable(ModToolMaterials.ANORITA_REPAIR)
+    );
+
+    public static final RegistryKey<Item> ASTRALITA_ANTI_BOW_KEY = itemKey("astralita_anti_bow");
+    public static final Item ASTRALITA_ANTI_BOW = new DungeonBowItem(
+            DungeonBowItem.Kind.ASTRALITA_ANTI,
+            new Item.Settings()
+                    .registryKey(ASTRALITA_ANTI_BOW_KEY)
+                    .maxDamage(4600)
+                    .rarity(Rarity.EPIC)
+                    .fireproof()
+                    .enchantable(28)
+                    .repairable(ModToolMaterials.ASTRALITA_CROMICA_REPAIR)
+    );
+
     // Método ayudante de registro
     private static Item registerItem(RegistryKey<Item> key, Item item) {
         return Registry.register(Registries.ITEM, key, item);
@@ -2129,6 +2277,9 @@ public class ModItem {
         registerItem(GOLDEN_SCARLET_BRACELET_KEY, GOLDEN_SCARLET_BRACELET);
         registerItem(HEAT_BRACELET_KEY, HEAT_BRACELET);
         registerItem(REFINED_SCARLET_BRACELET_KEY, REFINED_SCARLET_BRACELET);
+        registerItem(SALARIO_IMPERIAL_BRACELET_KEY, SALARIO_IMPERIAL_BRACELET);
+        registerItem(ANORITA_BRACELET_KEY, ANORITA_BRACELET);
+        registerItem(ASTRALITA_CROMICA_BRACELET_KEY, ASTRALITA_CROMICA_BRACELET);
 
         // Registrar Mochilas Terry
         registerItem(TERRY_BACKPACK_WHITE_KEY, TERRY_BACKPACK_WHITE);
@@ -2304,6 +2455,7 @@ public class ModItem {
         registerItem(MADURO_SPAWN_EGG_KEY, MADURO_SPAWN_EGG);
         registerItem(PI_DIDI_PRISIONERO_SPAWN_EGG_KEY, PI_DIDI_PRISIONERO_SPAWN_EGG);
         registerItem(ANTI_LON_TERRY_SPAWN_EGG_KEY, ANTI_LON_TERRY_SPAWN_EGG);
+        registerItem(END_WHALE_SPAWN_EGG_KEY, END_WHALE_SPAWN_EGG);
         registerItem(LON_TERRY_MASK_KEY, LON_TERRY_MASK);
         registerItem(MILOFANS_KEY, MILOFANS);
         registerItem(GTA6_FISICO_KEY, GTA6_FISICO);
@@ -2315,6 +2467,14 @@ public class ModItem {
         registerItem(DISCO_DE_PLATINO_KEY, DISCO_DE_PLATINO);
         registerItem(HIPLER_SPAWN_EGG_KEY, HIPLER_SPAWN_EGG);
         registerItem(CAJERO_OXXO_SPAWN_EGG_KEY, CAJERO_OXXO_SPAWN_EGG);
+
+        registerItem(MIONLIR_KEY, MIONLIR);
+        registerItem(SCARLET_BOW_KEY, SCARLET_BOW);
+        registerItem(JOTWILS_ACOUSTIC_BOW_KEY, JOTWILS_ACOUSTIC_BOW);
+        registerItem(PRESIDENTIAL_SNIPER_BOW_KEY, PRESIDENTIAL_SNIPER_BOW);
+        registerItem(SALARIO_IMPERIAL_BOW_KEY, SALARIO_IMPERIAL_BOW);
+        registerItem(ANORITA_SONIC_BOW_KEY, ANORITA_SONIC_BOW);
+        registerItem(ASTRALITA_ANTI_BOW_KEY, ASTRALITA_ANTI_BOW);
 
         // PestaÃ±a Ingredientes
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> {
@@ -2432,17 +2592,25 @@ public class ModItem {
             entries.add(TONY_FASE2_SPAWN_EGG);
             entries.add(TONY_FASE3_SPAWN_EGG);
             entries.add(ANTI_LON_TERRY_SPAWN_EGG);
+            entries.add(END_WHALE_SPAWN_EGG);
         });
 
         // PestaÃ±a Combate
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries -> {
             entries.add(SCARLET_SWORD);
+            entries.add(SCARLET_BOW);
             entries.add(JOTWILS_SCARLET_SWORD);
+            entries.add(JOTWILS_ACOUSTIC_BOW);
+            entries.add(MIONLIR);
             entries.add(REFINED_SCARLET_SWORD);
+            entries.add(PRESIDENTIAL_SNIPER_BOW);
             entries.add(SALARIO_IMPERIAL_SWORD);
+            entries.add(SALARIO_IMPERIAL_BOW);
             entries.add(ANORITA_SWORD);
             entries.add(ANORITA_TRIDENT);
+            entries.add(ANORITA_SONIC_BOW);
             entries.add(ASTRALITA_CROMICA_SWORD);
+            entries.add(ASTRALITA_ANTI_BOW);
             entries.add(SCARLET_HELMET);
             entries.add(SCARLET_CHESTPLATE);
             entries.add(SCARLET_LEGGINGS);
@@ -2516,6 +2684,7 @@ public class ModItem {
             entries.add(ASTRALITA_CROMICA_SHOVEL);
             entries.add(ASTRALITA_CROMICA_HOE);
             entries.add(LUPA);
+            entries.add(MIONLIR);
             entries.add(MEGAFONO);
             entries.add(ANEXADOR);
             entries.add(TOKEN_FORNAIT);

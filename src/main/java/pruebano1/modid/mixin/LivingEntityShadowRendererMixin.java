@@ -1,11 +1,15 @@
 package pruebano1.modid.mixin;
 
+import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
+import net.minecraft.client.render.entity.feature.FeatureRendererContext;
+import net.minecraft.client.render.entity.model.EntityModel;
+import net.minecraft.client.render.entity.state.EndermanEntityRenderState;
 import net.minecraft.client.render.entity.state.LivingEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
@@ -38,7 +42,7 @@ public abstract class LivingEntityShadowRendererMixin {
     )
     private void pruebaNo1$captureShadowFlag(LivingEntity entity, LivingEntityRenderState state, float tickDelta, CallbackInfo ci) {
         if (state instanceof LivingEntityShadowRenderStateAccess access) {
-            access.pruebaNo1$setArmandoShadow(ArmandoElOrdenClient.isShadowEntity(entity.getId()));
+            access.pruebaNo1$setArmandoShadow(ArmandoElOrdenClient.resolveShadowForRender(entity.getId()));
         }
     }
 
@@ -60,13 +64,17 @@ public abstract class LivingEntityShadowRendererMixin {
     )
     private void pruebaNo1$hideNonShadowFeatures(LivingEntityRenderState state, CallbackInfoReturnable<Boolean> cir) {
         if (state instanceof LivingEntityShadowRenderStateAccess access && access.pruebaNo1$isArmandoShadow()) {
+            // Conservar EndermanEyesFeatureRenderer para que los Enderman sombríos mantengan sus ojos morados
+            if (state instanceof EndermanEntityRenderState) {
+                return;
+            }
             cir.setReturnValue(false);
         }
     }
 
     @Inject(
             method = "render(Lnet/minecraft/client/render/entity/state/LivingEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V",
-            at = @At("TAIL")
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/util/math/MatrixStack;pop()V")
     )
     private void pruebaNo1$renderGlowingWhiteEyes(
             LivingEntityRenderState state,
@@ -78,40 +86,89 @@ public abstract class LivingEntityShadowRendererMixin {
         if (!(state instanceof LivingEntityShadowRenderStateAccess access) || !access.pruebaNo1$isArmandoShadow()) {
             return;
         }
-        if (state.deathTime > 0.0F || state.invisible) {
+        if (state instanceof EndermanEntityRenderState || state.deathTime > 0.0F || state.invisible) {
             return;
         }
 
-        matrices.push();
-        float eyeY = Math.max(0.25F, state.standingEyeHeight * state.baseScale);
-        float zOff = Math.max(0.22F, state.width * 0.44F + 0.04F);
-        matrices.translate(0.0F, eyeY, 0.0F);
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - (state.bodyYaw + state.yawDegrees)));
-        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-state.pitch));
-        matrices.translate(0.0F, 0.0F, zOff);
+        EntityModel<?> entityModel = ((FeatureRendererContext<?, ?>) (Object) this).getModel();
+        if (entityModel != null) {
+            boolean[] drawn = {false};
+            entityModel.getRootPart().forEachCuboid(matrices, (entry, path, index, cuboid) -> {
+                if (!drawn[0] && index == 0 && (path.equals("/head") || path.endsWith("/head"))) {
+                    drawn[0] = true;
+                    drawEyesOnCuboidFront(vertexConsumers, entry, cuboid);
+                }
+            });
+            if (!drawn[0]) {
+                entityModel.getRootPart().forEachCuboid(matrices, (entry, path, index, cuboid) -> {
+                    if (!drawn[0] && index == 0 && (path.equals("/cube") || path.equals("/body") || path.endsWith("/body"))) {
+                        drawn[0] = true;
+                        drawEyesOnCuboidFront(vertexConsumers, entry, cuboid);
+                    }
+                });
+            }
+            if (drawn[0]) {
+                return;
+            }
+        }
 
+        // Respaldo orientado hacia el frente real (-Z en espacio de modelo)
+        matrices.push();
+        matrices.translate(0.0F, 1.501F - Math.max(0.25F, state.standingEyeHeight), 0.0F);
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(state.yawDegrees));
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(state.pitch));
+        float zFront = -(Math.max(0.22F, state.width * 0.44F + 0.02F));
         MatrixStack.Entry entry = matrices.peek();
         Matrix4f mat = entry.getPositionMatrix();
         VertexConsumer vc = vertexConsumers.getBuffer(RenderLayer.getEyes(ARMANDO_SHADOW_EYES_TEX));
-
-        drawEyeQuad(vc, entry, mat, -0.15F, -0.05F, -0.025F, 0.040F);
-        drawEyeQuad(vc, entry, mat, 0.05F, 0.15F, -0.025F, 0.040F);
+        drawEyeQuad(vc, entry, mat, -0.15F, -0.05F, -0.040F, 0.025F, zFront);
+        drawEyeQuad(vc, entry, mat, 0.05F, 0.15F, -0.040F, 0.025F, zFront);
         matrices.pop();
     }
 
     @Unique
-    private static void drawEyeQuad(VertexConsumer vc, MatrixStack.Entry entry, Matrix4f mat,
-                                    float x0, float x1, float y0, float y1) {
+    private static void drawEyesOnCuboidFront(
+            VertexConsumerProvider vertexConsumers,
+            MatrixStack.Entry entry,
+            ModelPart.Cuboid cuboid
+    ) {
+        float w = Math.max(2.0F, cuboid.maxX - cuboid.minX);
+        float h = Math.max(2.0F, cuboid.maxY - cuboid.minY);
+        float midX = (cuboid.minX + cuboid.maxX) * 0.5F;
+        float cy = cuboid.minY + h * 0.53F;
+        float halfH = Math.max(0.55F, h * 0.085F);
+
+        // En todos los modelos de Minecraft la cara frontal de la cabeza apunta hacia minZ (-Z)
+        float zFront = (cuboid.minZ - 0.12F) / 16.0F;
+        float y0 = (cy - halfH) / 16.0F;
+        float y1 = (cy + halfH) / 16.0F;
+        float leftX0 = (midX - w * 0.34F) / 16.0F;
+        float leftX1 = (midX - w * 0.11F) / 16.0F;
+        float rightX0 = (midX + w * 0.11F) / 16.0F;
+        float rightX1 = (midX + w * 0.34F) / 16.0F;
+
+        Matrix4f mat = entry.getPositionMatrix();
+        VertexConsumer vc = vertexConsumers.getBuffer(RenderLayer.getEyes(ARMANDO_SHADOW_EYES_TEX));
+        drawEyeQuad(vc, entry, mat, leftX0, leftX1, y0, y1, zFront);
+        drawEyeQuad(vc, entry, mat, rightX0, rightX1, y0, y1, zFront);
+    }
+
+    @Unique
+    private static void drawEyeQuad(
+            VertexConsumer vc,
+            MatrixStack.Entry entry,
+            Matrix4f mat,
+            float x0,
+            float x1,
+            float y0,
+            float y1,
+            float z
+    ) {
         int fullLight = LightmapTextureManager.MAX_LIGHT_COORDINATE;
         int overlay = OverlayTexture.DEFAULT_UV;
-        vc.vertex(mat, x0, y0, 0.0F).color(255, 255, 255, 255).texture(0.0F, 1.0F).overlay(overlay).light(fullLight).normal(entry, 0.0F, 0.0F, 1.0F);
-        vc.vertex(mat, x1, y0, 0.0F).color(255, 255, 255, 255).texture(1.0F, 1.0F).overlay(overlay).light(fullLight).normal(entry, 0.0F, 0.0F, 1.0F);
-        vc.vertex(mat, x1, y1, 0.0F).color(255, 255, 255, 255).texture(1.0F, 0.0F).overlay(overlay).light(fullLight).normal(entry, 0.0F, 0.0F, 1.0F);
-        vc.vertex(mat, x0, y1, 0.0F).color(255, 255, 255, 255).texture(0.0F, 0.0F).overlay(overlay).light(fullLight).normal(entry, 0.0F, 0.0F, 1.0F);
-        // Cara trasera por si el modelo apunta en el eje opuesto
-        vc.vertex(mat, x0, y1, 0.0F).color(255, 255, 255, 255).texture(0.0F, 0.0F).overlay(overlay).light(fullLight).normal(entry, 0.0F, 0.0F, -1.0F);
-        vc.vertex(mat, x1, y1, 0.0F).color(255, 255, 255, 255).texture(1.0F, 0.0F).overlay(overlay).light(fullLight).normal(entry, 0.0F, 0.0F, -1.0F);
-        vc.vertex(mat, x1, y0, 0.0F).color(255, 255, 255, 255).texture(1.0F, 1.0F).overlay(overlay).light(fullLight).normal(entry, 0.0F, 0.0F, -1.0F);
-        vc.vertex(mat, x0, y0, 0.0F).color(255, 255, 255, 255).texture(0.0F, 1.0F).overlay(overlay).light(fullLight).normal(entry, 0.0F, 0.0F, -1.0F);
+        vc.vertex(mat, x0, y1, z).color(255, 255, 255, 255).texture(0.0F, 1.0F).overlay(overlay).light(fullLight).normal(entry, 0.0F, 0.0F, -1.0F);
+        vc.vertex(mat, x1, y1, z).color(255, 255, 255, 255).texture(1.0F, 1.0F).overlay(overlay).light(fullLight).normal(entry, 0.0F, 0.0F, -1.0F);
+        vc.vertex(mat, x1, y0, z).color(255, 255, 255, 255).texture(1.0F, 0.0F).overlay(overlay).light(fullLight).normal(entry, 0.0F, 0.0F, -1.0F);
+        vc.vertex(mat, x0, y0, z).color(255, 255, 255, 255).texture(0.0F, 0.0F).overlay(overlay).light(fullLight).normal(entry, 0.0F, 0.0F, -1.0F);
     }
 }

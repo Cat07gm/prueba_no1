@@ -281,9 +281,15 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
             return super.interactMob(player, hand);
         }
 
+        StoryProgressionState story = StoryProgressionState.get(serverWorld.getServer());
+        DungeonProgressionState prog = DungeonProgressionState.get(serverWorld.getServer());
+        boolean retryUnlocked = story != null
+                && story.isBossAltarUnlocked("debani")
+                && (prog == null || !prog.isDungeonCompleted(DungeonProgressionState.DungeonStage.CISTERNA));
+
         ItemStack stack = player.getStackInHand(hand);
         boolean hasScroll = stack.isOf(ModItem.ABYSS_SCROLL) || player.getOffHandStack().isOf(ModItem.ABYSS_SCROLL);
-        if (!hasScroll) {
+        if (!hasScroll && !retryUnlocked) {
             serverWorld.playSound(null, this.getX(), this.getY(), this.getZ(),
                     SoundEvents.BLOCK_BELL_RESONATE, SoundCategory.HOSTILE, 0.8F, 0.55F);
             player.sendMessage(
@@ -307,12 +313,15 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
             return ActionResult.SUCCESS;
         }
 
-        if (!player.isCreative()) {
+        if (hasScroll && !retryUnlocked && !player.isCreative()) {
             if (stack.isOf(ModItem.ABYSS_SCROLL)) {
                 stack.decrement(1);
             } else {
                 player.getOffHandStack().decrement(1);
             }
+        }
+        if (story != null) {
+            story.markBossAltarUnlocked("debani");
         }
 
         // Despejar encapuchados residuales del fondo antes de la cinemática
@@ -990,6 +999,9 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
                 this.dropStack(world, new ItemStack(ModItem.COCA_COLA_3L, 2 + this.random.nextInt(2) + extra));
                 this.dropStack(world, new ItemStack(ModItem.SIXSEVEN, 1));
                 this.dropStack(world, new ItemStack(ModItem.SIXTOTEM, 1 + extra));
+                for (int i = 0; i < 1 + extra; i++) {
+                    this.dropStack(world, new ItemStack(ModItem.ANORITA_SONIC_BOW));
+                }
 
                 StoryProgressionState story = StoryProgressionState.get(world.getServer());
                 if (story != null) {

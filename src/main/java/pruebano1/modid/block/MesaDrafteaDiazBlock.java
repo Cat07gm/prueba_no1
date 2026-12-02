@@ -30,9 +30,11 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
 import org.jetbrains.annotations.Nullable;
+import pruebano1.modid.ModBlocks;
 import pruebano1.modid.ModSounds;
 
 /** Bloque o entidad de bloque personalizada. */
@@ -187,6 +189,9 @@ public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
                                                    BlockPos pos, Direction direction, BlockPos neighborPos,
                                                    BlockState neighborState, Random random) {
         if (direction.getAxis().isHorizontal()) {
+            if (neighborState.isOf(Blocks.VOID_AIR) || !world.isChunkLoaded(neighborPos.getX() >> 4, neighborPos.getZ() >> 4)) {
+                return state;
+            }
             Direction facing = state.get(FACING);
             Direction right = facing.rotateYClockwise();
             int part = state.get(PART);
@@ -201,6 +206,33 @@ public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
             }
         }
         return super.getStateForNeighborUpdate(state, world, tickView, pos, direction, neighborPos, neighborState, random);
+    }
+
+    /** Resuelve el bloque central de una mesa a partir de cualquiera de sus partes. */
+    public static BlockPos getTableCenter(BlockPos pos, BlockState state) {
+        return centerOf(pos, state);
+    }
+
+    /** Coloca o repara las 15 partes de la mesa sin disparar drops ni afectar chunks vecinos. */
+    public static void placeCompleteTable(StructureWorldAccess world, BlockPos centerPos, Direction facing) {
+        if (world == null || centerPos == null) {
+            return;
+        }
+        Direction safeFacing = facing != null && facing.getAxis().isHorizontal() ? facing : Direction.NORTH;
+        int flags = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS;
+        BlockState base = ModBlocks.MESA_DRAFTEA_DIAZ.getDefaultState()
+                .with(FACING, safeFacing)
+                .with(BET, 0)
+                .with(DEAL, 0);
+        for (int x = -HALF_LENGTH; x <= HALF_LENGTH; x++) {
+            for (int z = -HALF_DEPTH; z <= HALF_DEPTH; z++) {
+                BlockPos targetPos = offset(centerPos, safeFacing, x, z);
+                BlockState targetState = base.with(PART, toPart(x, z));
+                if (world.getBlockState(targetPos) != targetState) {
+                    world.setBlockState(targetPos, targetState, flags);
+                }
+            }
+        }
     }
 
     /** Procesa el evento o acción solicitada. */

@@ -33,6 +33,7 @@ final class ProgressionEncyclopediaEntries {
         registerBlocks(list);
         registerTemplates(list);
         registerTierGearSets(list);
+        registerSupportAndDungeonBows(list);
         registerFoodsAndDrinks(list);
         registerPrisonEntities(list);
     }
@@ -116,7 +117,7 @@ final class ProgressionEncyclopediaEntries {
                 .obtaining(ObtainingMethod.info(
                         "Minería profunda",
                         SlotRef.link(ModBlocks.DEEPSLATE_JADE_VOLCANICO_ORE, "deepslate_jade_volcanico_ore"),
-                        "Extraído con pico de hierro o superior. El encantamiento Fortuna aumenta la cantidad obtenida y Toque de Seda conserva la mena intacta."
+                        "Extraído únicamente con Pico de Escarlata Refinada o superior. El encantamiento Fortuna aumenta la cantidad obtenida y Toque de Seda conserva la mena intacta."
                 ))
                 .related("salario_imperial_ingot", "Ver Lingote de Salario Imperial")
                 .keywords("jade volcanico gema esmeralda verde mineria pizarra")
@@ -169,11 +170,11 @@ final class ProgressionEncyclopediaEntries {
                 .description("Cúmulo metálico negro plateado con puntas cristalinas rosa y violeta. Se encuentra en las paredes de geodas de amatista y en las cuevas más bajas antes de llegar a la bedrock.")
                 .mystery(
                         "Mineral sombrío que resuena cerca de cristales de amatista y oscuridad profunda.",
-                        "Pica Mena de Anorita con pico de diamante o superior."
+                        "Pica Mena de Anorita con Pico de Salario Imperial o superior."
                 )
                 .stats(
                         new StatInfo("Ubicación", "Geodas y capas menos 64 a menos 36", EncyclopediaEntry.PURPLE_STAT_COLOR),
-                        new StatInfo("Herramienta mínima", "Pico de diamante", EncyclopediaEntry.CYAN_STAT_COLOR)
+                        new StatInfo("Herramienta mínima", "Pico de etapa previa", EncyclopediaEntry.CYAN_STAT_COLOR)
                 )
                 .obtaining(ObtainingMethod.info(
                         "Geodas y cuevas bajas",
@@ -310,11 +311,11 @@ final class ProgressionEncyclopediaEntries {
                 .description("Drusa plateada con vetas moradas y cian extraída de las Menas de Astralita dispersas por todas las islas del End.")
                 .mystery(
                         "Mineral cósmico enterrado en la piedra de las islas del End.",
-                        "Viaja al End y mina Mena de Astralita con pico de diamante o superior."
+                        "Viaja al End y mina Mena de Astralita con Pico de Anorita o superior."
                 )
                 .stats(
                         new StatInfo("Ubicación", "Islas del End entre capas 12 y 76", EncyclopediaEntry.PURPLE_STAT_COLOR),
-                        new StatInfo("Herramienta mínima", "Pico de diamante", EncyclopediaEntry.CYAN_STAT_COLOR)
+                        new StatInfo("Herramienta mínima", "Pico de etapa previa", EncyclopediaEntry.CYAN_STAT_COLOR)
                 )
                 .obtaining(ObtainingMethod.info(
                         "Minería en el End",
@@ -364,23 +365,23 @@ final class ProgressionEncyclopediaEntries {
         addOreEntry(list, "jade_volcanico_ore", "Mena de Jade Volcánico", DungeonStage.PALACIO_NACIONAL,
                 ModBlocks.JADE_VOLCANICO_ORE,
                 "Veta verde esmeralda con fragmentos azules luminosos en piedra entre las capas menos 64 y menos 12 del Overworld.",
-                "Requiere pico de hierro o superior y suelta Jade Volcánico al picarla. Toque de Seda recoge el bloque.",
-                "Capas menos 64 a menos 12", "Pico de hierro");
+                "Requiere Pico de Escarlata Refinada o superior y suelta Jade Volcánico al picarla. Toque de Seda recoge el bloque.",
+                "Capas menos 64 a menos 12", "Pico de Escarlata Refinada");
         addOreEntry(list, "deepslate_jade_volcanico_ore", "Mena de Jade Volcánico de Pizarra", DungeonStage.PALACIO_NACIONAL,
                 ModBlocks.DEEPSLATE_JADE_VOLCANICO_ORE,
                 "Variante verde esmeralda con destellos azules en pizarra profunda entre las capas menos 64 y menos 12 del Overworld.",
-                "Más resistente al picar que la roca normal, suelta Jade Volcánico escalado con Fortuna.",
-                "Capas menos 64 a menos 12", "Pico de hierro");
+                "Requiere Pico de Escarlata Refinada o superior y suelta Jade Volcánico escalado con Fortuna.",
+                "Capas menos 64 a menos 12", "Pico de Escarlata Refinada");
         addOreEntry(list, "anorita_ore", "Mena de Anorita", DungeonStage.CISTERNA,
                 ModBlocks.ANORITA_ORE,
                 "Cristales oscuros formados dentro de geodas de amatista y cuevas entre menos 64 y menos 36.",
-                "Necesita pico de diamante o superior para soltar Anorita en Bruto sin perderse.",
-                "Geodas y menos 64 a menos 36", "Pico de diamante");
+                "Necesita Pico de Salario Imperial o superior para soltar Anorita en Bruto sin perderse.",
+                "Geodas y menos 64 a menos 36", "Pico de Salario Imperial");
         addOreEntry(list, "astralita_ore", "Mena de Astralita", DungeonStage.ANTI_LON_TERRY,
                 ModBlocks.ASTRALITA_ORE,
-                "Mena plateada generada en la piedra del End entre las alturas 12 y 76.",
-                "Se extrae con pico de diamante o superior y entrega Astralita en Bruto.",
-                "Islas del End 12 a 76", "Pico de diamante");
+                "Mena plateada muy escasa (rareza similar al diamante) generada en la piedra del End entre las alturas 16 y 72, con pocas menas por isla.",
+                "Se extrae únicamente con Pico de Anorita o superior y entrega Astralita en Bruto.",
+                "Islas del End 16 a 72", "Pico de Anorita");
 
         list.add(EncyclopediaEntry.builder("fulgurite_block", "Bloque de Fulgurita")
                 .type("Arena cristalizada por rayo")
@@ -741,6 +742,332 @@ final class ProgressionEncyclopediaEntries {
                         new EffectInfo("Set completo, Salvavidas estelar", "Si recibes un golpe mortal sin tótems en mano, hay 20 por ciento de probabilidad de sacrificar una pieza como un Lontotem adicional.", EncyclopediaEntry.PURPLE_STAT_COLOR)
                 )
         );
+
+        registerStageBracelets(list);
+    }
+
+    private static void registerStageBracelets(List<EncyclopediaEntry> list) {
+        list.add(EncyclopediaEntry.builder("salario_imperial_bracelet", "Brazalete de Salario Imperial")
+                .type("Accesorio táctico grupal · Etapa IV")
+                .category(EncyclopediaCategory.ACCESSORIES)
+                .stage(DungeonStage.PALACIO_NACIONAL)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModItem.SALARIO_IMPERIAL_BRACELET)
+                .description("Evolución del Brazalete Refinado forjada con Salario Imperial tras caer La Casa Blanca. Despliega un Decreto de Bienestar Grupal que restaura cuatro corazones y concede Absorción II y Resistencia a todo el escuadrón cercano, mientras inflige dieciséis de daño mágico y Debilidad a los enemigos.")
+                .mystery(
+                        "Reliquia cooperativa de jade y fragmentos azules diseñada para sostener al escuadrón en El Palacio Nacional.",
+                        "Derrota a Charlie Kirk para desbloquear la cuarta etapa o analízalo con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Apoyo grupal", "4 corazones + Absorción II y Resistencia", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Daño a enemigos", "16 mágico + Debilidad", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Recarga", "Veinticinco segundos compartida", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Usos", "Ciento veinte cargas e ignífugo", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
+                .effects(
+                        new EffectInfo("Decreto de Bienestar", "Cura y blinda simultáneamente al portador, compañeros jugadores y aliados cercanos.", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new EffectInfo("Pulso Imperial", "Golpea y debilita a los enemigos cercanos sin dañar aliados.", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.smithing(
+                        "Mesa de Herrería",
+                        SlotRef.link(ModItem.SALARIO_IMPERIAL_UPGRADE_SMITHING_TEMPLATE, "salario_imperial_upgrade_smithing_template"),
+                        SlotRef.link(ModItem.REFINED_SCARLET_BRACELET, "refined_scarlet_bracelet"),
+                        SlotRef.link(ModItem.SALARIO_IMPERIAL_INGOT, "salario_imperial_ingot"),
+                        SlotRef.of(ModItem.SALARIO_IMPERIAL_BRACELET),
+                        "Mejora un Brazalete Refinado con la Plantilla de Salario Imperial y un Lingote de Salario Imperial."
+                ))
+                .related("refined_scarlet_bracelet", "Ver Brazalete Refinado")
+                .related("anorita_bracelet", "Ver Brazalete Sónico de Anorita")
+                .keywords("brazalete salario imperial apoyo escuadron curacion absorcion palacio nacional")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("anorita_bracelet", "Brazalete Sónico de Anorita")
+                .type("Accesorio de control abisal · Etapa V")
+                .category(EncyclopediaCategory.ACCESSORIES)
+                .stage(DungeonStage.CISTERNA)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModItem.ANORITA_BRACELET)
+                .description("Reliquia acústica de quinta etapa forjada tras vencer a Claudia Sheinbaum. Abre un Vórtice Hidrostático frente a ti que atrae a los enemigos al centro con veinte de daño sónico y Lentitud II, desintegra proyectiles hostiles cercanos y recarga tu oxígeno con Gracia del Delfín.")
+                .mystery(
+                        "Brazalete sónico abisal que agrupa hordas y destruye proyectiles en vuelo.",
+                        "Desbloquea La Cisterna o examínalo con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Vórtice sónico", "20 de daño + atracción y Lentitud II", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new StatInfo("Defensa activa", "Desintegra proyectiles enemigos", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Recarga", "Veinticinco segundos compartida", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Usos", "Ciento cuarenta cargas e ignífugo", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
+                .effects(
+                        new EffectInfo("Implosión Hidrostática", "Agrupa enemigos frente al portador para rematarlos en área y anula proyectiles hostiles.", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new EffectInfo("Impulso Abisal", "Restaura el aire al máximo y otorga Respiración Acuática y Gracia del Delfín.", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.smithing(
+                        "Mesa de Herrería",
+                        SlotRef.link(ModItem.ANORITA_UPGRADE_SMITHING_TEMPLATE, "anorita_upgrade_smithing_template"),
+                        SlotRef.link(ModItem.SALARIO_IMPERIAL_BRACELET, "salario_imperial_bracelet"),
+                        SlotRef.link(ModItem.ANORITA_INGOT, "anorita_ingot"),
+                        SlotRef.of(ModItem.ANORITA_BRACELET),
+                        "Evoluciona el Brazalete de Salario Imperial usando la Plantilla y el Lingote de Anorita."
+                ))
+                .related("salario_imperial_bracelet", "Ver Brazalete de Salario Imperial")
+                .related("astralita_cromica_bracelet", "Ver Brazalete Crómico Astral")
+                .keywords("brazalete anorita sonico vortice proyectiles oxigeno cisterna")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("astralita_cromica_bracelet", "Brazalete Crómico Astral")
+                .type("Accesorio de desfase estelar · Etapa VI")
+                .category(EncyclopediaCategory.ACCESSORIES)
+                .stage(DungeonStage.ANTI_LON_TERRY)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModItem.ASTRALITA_CROMICA_BRACELET)
+                .description("La cúspide de los brazaletes para la batalla final en Zona Anti. Ejecuta un Desfase Crómico de corto alcance respetando muros y barreras, detona una nova estelar de veinticuatro de daño al salir y al llegar, limpia efectos negativos, cura cuatro corazones y activa Escudo Crómico.")
+                .mystery(
+                        "Brazalete alado de platino crómico capaz de desfasar al portador entre estrellas.",
+                        "Derrota a Debani para abrir Zona Anti o analízalo con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Desfase", "Hasta 6.5 bloques + 24 de daño estelar", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new StatInfo("Protección", "4 corazones + Escudo Crómico (12s)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Recarga", "Veinticinco segundos compartida", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Usos", "Ciento ochenta cargas e ignífugo", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
+                .effects(
+                        new EffectInfo("Desfase Estelar", "Avanza instantáneamente dejando una estela crómica y dañando enemigos sin romper barreras.", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new EffectInfo("Égida Crómica", "Purga veneno, wither y ceguera mientras otorga Escudo Crómico y curación rápida.", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.smithing(
+                        "Mesa de Herrería",
+                        SlotRef.link(ModItem.ASTRALITA_CROMICA_UPGRADE_SMITHING_TEMPLATE, "astralita_cromica_upgrade_smithing_template"),
+                        SlotRef.link(ModItem.ANORITA_BRACELET, "anorita_bracelet"),
+                        SlotRef.link(ModItem.ASTRALITA_CROMICA_INGOT, "astralita_cromica_ingot"),
+                        SlotRef.of(ModItem.ASTRALITA_CROMICA_BRACELET),
+                        "Culmina la línea de brazaletes en la Mesa de Herrería con la Plantilla y el Lingote de Astralita Crómica."
+                ))
+                .related("anorita_bracelet", "Ver Brazalete Sónico de Anorita")
+                .keywords("brazalete astralita cromica desfase blink escudo cromico zona anti")
+                .build());
+    }
+
+    private static void registerSupportAndDungeonBows(List<EncyclopediaEntry> list) {
+        list.add(EncyclopediaEntry.builder("mionlir", "Mionlir")
+                .type("Martillo de soporte · Etapa II")
+                .category(EncyclopediaCategory.TOOLS)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.MIONLIR)
+                .description("Martillo pesado de soporte que repara poco a poco con cada clic las cuatro piezas de la armadura completa de un compañero consumiendo un poco de experiencia por cada clic. Ya sé que no se escribe así, pero es mi mod y yo le pongo como yo quiera.")
+                .mystery(
+                        "Martillo pesado con núcleo de esmeralda diseñado para reparar armaduras aliadas en pleno combate.",
+                        "Desbloquea Etapa II rumbo a La Casa de José Torres o analízalo con la Lupa."
+                )
+                .statsSupplier(() -> buildGearStats(ModItem.MIONLIR, List.of(
+                        new StatInfo("Costo por clic", "5 puntos de XP", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Reparación aliada", "6.5% (mín. 26 dur.) en las 4 piezas", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Reparación en yunque", "Lingote de Hierro")
+                )))
+                .effects(
+                        new EffectInfo("Forja de Escuadrón", "Haz clic derecho o izquierdo sobre un compañero para reparar poco a poco casco, peto, grebas y botas al mismo tiempo usando un poco de tu XP sin hacerle daño.", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new EffectInfo("Sello del Autor", "Ya sé que no se escribe así, pero es mi mod y yo le pongo como yo quiera.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.shaped(
+                        "Mesa de Crafteo",
+                        patternGrid("IEI", "ICI", " C ",
+                                'I', SlotRef.of(Items.IRON_BLOCK),
+                                'E', SlotRef.of(Items.EMERALD_BLOCK),
+                                'C', SlotRef.of(Items.COBBLED_DEEPSLATE)),
+                        SlotRef.of(ModItem.MIONLIR),
+                        "Combina cuatro Bloques de Hierro, un Bloque de Esmeralda al centro y dos de Pizarra Profunda Rocosa como mango."
+                ))
+                .related("jotwils_scarlet_chestplate", "Ver Armadura Jotwils")
+                .keywords("mionlir mjolnir martillo reparar armadura companero xp experiencia etapa 2")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("scarlet_bow", "Arco Corto Escarlata")
+                .type("Arma a distancia · Etapa I")
+                .category(EncyclopediaCategory.TOOLS)
+                .stage(DungeonStage.ISLA_PENSTEIN)
+                .rarity(EncyclopediaRarity.UNCOMMON)
+                .icon(ModItem.SCARLET_BOW)
+                .description("Arco recurvo forjado con Lingotes de Escarlata para abrirse paso en Isla Penstein. Su tensado ultracorto permite soltar flechas sangrantes casi al instante y marcar objetivos en la mansión.")
+                .mystery(
+                        "Arco ligero carmesí diseñado para escaramuzas rápidas en Isla Penstein.",
+                        "Pide la misión de Etapa I a Pibble o examínalo con la Lupa."
+                )
+                .statsSupplier(() -> buildGearStats(ModItem.SCARLET_BOW, List.of(
+                        new StatInfo("Tiempo de tensado", "0.75 s (15 ticks)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Velocidad / Daño base", "3.15x · 2.5 base", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Reparación", "Lingote de Escarlata")
+                )))
+                .effects(
+                        new EffectInfo("Contra Isla Penstein", "Inflige +15% de daño contra Jefri Penstein y los enemigos de su isla.", EncyclopediaEntry.RED_STAT_COLOR),
+                        new EffectInfo("Punta Escarlata", "Los tiros críticos aplican Luminiscencia (4 s) e infligen 2 puntos de daño mágico sangrante extra.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.shaped(
+                        "Forja en Mesa de Crafteo",
+                        patternGrid(" IS", "I S", " IS",
+                                'I', SlotRef.link(ModItem.SCARLET_INGOT, "scarlet_ingot"),
+                                'S', SlotRef.of(Items.STRING)),
+                        SlotRef.of(ModItem.SCARLET_BOW),
+                        "Combina tres Lingotes de Escarlata y tres Cuerdas en la Mesa de Crafteo."
+                ))
+                .related("jotwils_acoustic_bow", "Siguiente etapa: Arco Acústico del Podcast")
+                .keywords("arco corto escarlata scarlet bow isla penstein rapido luminiscencia")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("jotwils_acoustic_bow", "Arco Acústico del Podcast")
+                .type("Arma a distancia · Etapa II")
+                .category(EncyclopediaCategory.TOOLS)
+                .stage(DungeonStage.CASA_JOSE_TORRES)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.JOTWILS_ACOUSTIC_BOW)
+                .description("Arco acústico afinado sobre el Micrófono del Estudio mezclando hielo y fuego. Sus flechas térmicas desequilibran a José Torres y cada tercer disparo cargado resuena con un acorde doble gratuito.")
+                .mystery(
+                        "Arco híbrido de hielo y fuego resonado en un estudio de grabación.",
+                        "Desbloquea La Casa de José Torres o examínalo con la Lupa."
+                )
+                .statsSupplier(() -> buildGearStats(ModItem.JOTWILS_ACOUSTIC_BOW, List.of(
+                        new StatInfo("Tiempo de tensado", "0.85 s (17 ticks)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Velocidad / Daño base", "3.35x · 2.9 base", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Reparación", "Diamante de Calor")
+                )))
+                .effects(
+                        new EffectInfo("Choque Térmico y Contragolpe", "+15% de daño contra José Torres y su séquito; los críticos incendian (4 s) y congelan con Lentitud II (3 s).", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new EffectInfo("Bis de Podcast", "Cada tercer disparo con carga completa suelta una flecha armónica adicional sin consumir munición.", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Afinación en Micrófono de Podcast",
+                        SlotRef.link(ModBlocks.PODCAST_MICROPHONE.asItem(), "podcast_microphone"),
+                        "Haz clic derecho sobre un Micrófono de Podcast sosteniendo un Arco Corto Escarlata (o Arco normal) con 4 Bolas de Hielo y 2 Bolas de Fuego. Conserva tus encantamientos."
+                ))
+                .related("scarlet_bow", "Base previa: Arco Corto Escarlata")
+                .related("podcast_microphone", "Ver Micrófono de Podcast")
+                .keywords("arco acustico podcast jotwils microfono jose torres hielo fuego")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("presidential_sniper_bow", "Arco Táctico Presidencial")
+                .type("Arma a distancia · Etapa III")
+                .category(EncyclopediaCategory.TOOLS)
+                .stage(DungeonStage.CASA_BLANCA)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.PRESIDENTIAL_SNIPER_BOW)
+                .description("Arco compuesto de francotirador contrabandeado desde las celdas de La Casa Blanca. Sacrifica cadencia por mira telescópica profunda, trayectoria casi recta y perforación natural de objetivos.")
+                .mystery(
+                        "Arco táctico de largo alcance guardado como contrabando por un prisionero de La Casa Blanca.",
+                        "Derrota a Charlie Kirk para abrir las celdas o examínalo con la Lupa."
+                )
+                .statsSupplier(() -> buildGearStats(ModItem.PRESIDENTIAL_SNIPER_BOW, List.of(
+                        new StatInfo("Tiempo de tensado", "1.15 s (23 ticks)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Velocidad / Daño base", "4.30x · 3.1 base · Perforación +1", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Reparación", "Lingote de Escarlata Refinada")
+                )))
+                .effects(
+                        new EffectInfo("Mira Telescópica y Baja Gravedad", "Aumenta el zoom al apuntar y dispara proyectiles casi rectos capaces de perforar un objetivo adicional.", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new EffectInfo("Tiro de Francotirador", "Inflige +12% contra guardias, Trump y Charlie Kirk, más +25% de daño adicional a 14 bloques o más de distancia.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Contrabando con Maduro",
+                        SlotRef.link(ModItem.MADURO_SPAWN_EGG, "entity_maduro"),
+                        "Derrota a Charlie Kirk en La Casa Blanca y entrégale a Maduro en la celda este 12 Dólares Estadounidenses y 4 Lingotes de Escarlata Refinada."
+                ))
+                .related("salario_imperial_bow", "Siguiente mejora: Arco de Salario Imperial")
+                .related("entity_maduro", "Ver trueques de Maduro")
+                .keywords("arco tactico presidencial sniper casa blanca maduro francotirador")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("salario_imperial_bow", "Arco de Salario Imperial")
+                .type("Arma a distancia · Etapa IV")
+                .category(EncyclopediaCategory.TOOLS)
+                .stage(DungeonStage.PALACIO_NACIONAL)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModItem.SALARIO_IMPERIAL_BOW)
+                .description("Evolución imperial reforzada con Jade Volcánico y aleación presidencial para los patios del Palacio Nacional. Canaliza Tarjetas del Bienestar y detona ondas de jade que fortalecen al portador.")
+                .mystery(
+                        "Arco ceremonial esmeralda forjado en herrería a partir del Arco Táctico Presidencial.",
+                        "Desbloquea El Palacio Nacional o examínalo con la Lupa."
+                )
+                .statsSupplier(() -> buildGearStats(ModItem.SALARIO_IMPERIAL_BOW, List.of(
+                        new StatInfo("Tiempo de tensado", "0.90 s (18 ticks)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Velocidad / Daño base", "3.60x · 3.4 base", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Reparación", "Lingote de Salario Imperial")
+                )))
+                .effects(
+                        new EffectInfo("Sinergia del Bienestar", "Dispara Tarjetas del Banco del Bienestar desde tu inventario con +35% de daño e impacto paralizante.", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new EffectInfo("Onda de Jade Volcánico", "Los críticos detonan fuego y daño mágico en 2.6 bloques y te otorgan Absorción I (6 s) con recarga de 5 s.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.smithing(
+                        "Mesa de Herrería",
+                        SlotRef.link(ModItem.SALARIO_IMPERIAL_UPGRADE_SMITHING_TEMPLATE, "salario_imperial_upgrade_smithing_template"),
+                        SlotRef.link(ModItem.PRESIDENTIAL_SNIPER_BOW, "presidential_sniper_bow"),
+                        SlotRef.link(ModItem.SALARIO_IMPERIAL_INGOT, "salario_imperial_ingot"),
+                        SlotRef.of(ModItem.SALARIO_IMPERIAL_BOW),
+                        "Mejora un Arco Táctico Presidencial en la Mesa de Herrería usando Plantilla y Lingote de Salario Imperial, conservando todos tus encantamientos."
+                ))
+                .related("bienestar_card", "Ver Tarjeta del Bienestar")
+                .related("presidential_sniper_bow", "Base previa: Arco Táctico Presidencial")
+                .keywords("arco salario imperial jade volcanico bienestar palacio nacional herreria")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("anorita_sonic_bow", "Arco Abisal de Anorita")
+                .type("Arma a distancia · Etapa V")
+                .category(EncyclopediaCategory.TOOLS)
+                .stage(DungeonStage.CISTERNA)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModItem.ANORITA_SONIC_BOW)
+                .description("Arco cristalino rescatado de los abismos inundados de La Cisterna. Ignora por completo la fricción del agua, potencia munición abisal y libera pulsos sónicos de Anorita con cada impacto crítico.")
+                .mystery(
+                        "Reliquia sónica capaz de disparar con precisión letal incluso en el fondo de La Cisterna.",
+                        "Llega a La Cisterna o examínalo con la Lupa."
+                )
+                .statsSupplier(() -> buildGearStats(ModItem.ANORITA_SONIC_BOW, List.of(
+                        new StatInfo("Tiempo de tensado", "0.80 s (16 ticks)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Velocidad / Daño base", "3.85x · 3.8 base · Perforación +1", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Reparación", "Lingote de Anorita")
+                )))
+                .effects(
+                        new EffectInfo("Balística Submarina", "Mantiene su trayectoria bajo el agua sin frenado hidrodinámico y potencia en +30% las esferas de Cisterna, cócteles y vómito de Betito.", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new EffectInfo("Pulso Sónico de Anorita", "Los disparos críticos aplican Debilidad I (4 s) y detonan cristales resonantes que infligen 4.0 de daño en área.", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Trofeo de La Cisterna",
+                        SlotRef.link(ModItem.DAMA_DEL_ABISMO_SPAWN_EGG, "entity_dama_del_abismo"),
+                        "Botín garantizado al derrotar a Debani (Dama del Abismo) y 35% de probabilidad al vencer a Betito en las profundidades de La Cisterna."
+                ))
+                .related("astralita_anti_bow", "Siguiente ritual: Arco Crómico Rompebarreras")
+                .related("entity_betito", "Ver Betito")
+                .keywords("arco abisal anorita sonico cisterna submarino agua debani betito")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("astralita_anti_bow", "Arco Crómico Rompebarreras")
+                .type("Arma a distancia · Etapa VI (Final)")
+                .category(EncyclopediaCategory.TOOLS)
+                .stage(DungeonStage.ANTI_LON_TERRY)
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModItem.ASTRALITA_ANTI_BOW)
+                .description("El arco definitivo del mod, transmutado con Astralita Crómica y Fulgurita Eléctrica sobre el Altar de Ecos Anti. Materializa flechas crómicas sin gastar munición, ignora el agua y atraviesa el Campo de Fuerza de Zona Anti.")
+                .mystery(
+                        "Arco estelar capaz de atravesar barreras dimensionales en la batalla final contra Anti Lon Terry.",
+                        "Completa La Cisterna y analiza el Altar de Ecos Anti o este arco con la Lupa."
+                )
+                .statsSupplier(() -> buildGearStats(ModItem.ASTRALITA_ANTI_BOW, List.of(
+                        new StatInfo("Tiempo de tensado", "0.65 s (13 ticks)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Velocidad / Daño base", "4.55x · 4.3 base · Perforación +2", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Reparación", "Lingote de Astralita Crómica")
+                )))
+                .effects(
+                        new EffectInfo("Autosustento y Rompebarreras", "Si no llevas flechas ni munición especial, materializa flechas crómicas propias (e impulsa también munición de Cisterna y Tarjetas del Bienestar).", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new EffectInfo("Perforación Crómica Anti", "Atraviesa el Campo de Fuerza de Fase 3, inflige +25% a enemigos Anti y en críticos ignora 30% de armadura con salva estelar triple.", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Ritual en Altar de Ecos Anti",
+                        SlotRef.link(ModBlocks.ALTAR_ECOS_ANTI.asItem(), "altar_ecos_anti"),
+                        "Tras completar La Cisterna, haz clic derecho con un Arco Abisal de Anorita sobre el Altar de Ecos Anti (o clic derecho sosteniendo Fulgurita Eléctrica) teniendo 2 Lingotes de Astralita Crómica y 1 Fulgurita Eléctrica. Conserva tus encantamientos."
+                ))
+                .related("anorita_sonic_bow", "Base previa: Arco Abisal de Anorita")
+                .related("altar_ecos_anti", "Ver Altar de Ecos Anti")
+                .related("anti_lon_terry_dungeon", "Ver Zona Anti")
+                .keywords("arco cromico astralita anti lon terry rompebarreras altar fulgurita final")
+                .build());
     }
 
     private static void registerTierGearEntries(
@@ -990,7 +1317,7 @@ final class ProgressionEncyclopediaEntries {
                 .description("Máscara blanca con cuernos idéntica al emblema clásico de Lon Terry. Es puramente decorativa para equipar en la cabeza sin otorgar protección ni desgaste, y aparece flotando afuera de la Torre ADN del Lobby para entregar recompensas de misiones diarias.")
                 .mystery(
                         "Reliquia blanca de colección asociada al guardián de las misiones diarias.",
-                        "Puede soltarse en cualquier etapa al reclamar misiones diarias reales (máximo una vez por jugador) o hallarse en cofres de End City."
+                        "Puede soltarse en cualquier etapa al reclamar misiones diarias (máximo una vez por jugador) o hallarse en cofres de End City."
                 )
                 .stats(
                         new StatInfo("Uso", "Cosmético equipable en cabeza", EncyclopediaEntry.CYAN_STAT_COLOR),
@@ -1074,7 +1401,8 @@ final class ProgressionEncyclopediaEntries {
                 )
                 .statsSupplier(() -> buildEntityStats(ModEntities.MADURO, List.of(
                         new StatInfo("Primer trueque", "Un Dólar por un Bolívar", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new StatInfo("Segundo trueque", "Dieciséis Bolívares por Salariado Mínimo", EncyclopediaEntry.CYAN_STAT_COLOR)
+                        new StatInfo("Segundo trueque", "Dieciséis Bolívares por Salariado Mínimo", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Tercer trueque", "12 Dólares y 4 Escarlata Refinada por Arco Presidencial", EncyclopediaEntry.GREEN_STAT_COLOR)
                 )))
                 .obtaining(ObtainingMethod.info(
                         "Celda este de La Casa Blanca",
@@ -1082,6 +1410,7 @@ final class ProgressionEncyclopediaEntries {
                         "Aparece encerrado junto a Pi Didi Prisionero en la esquina noreste de la sala al vencer a Charlie Kirk."
                 ))
                 .related("salariado_minimo", "Ver Salariado Mínimo")
+                .related("presidential_sniper_bow", "Ver Arco Táctico Presidencial")
                 .keywords("maduro prisionero mercader trueque bolivar salariado minimo carcel casa blanca pi didi")
                 .build());
 

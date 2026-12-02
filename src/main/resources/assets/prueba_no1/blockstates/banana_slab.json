@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "prueba_no1:block/banana_slab"
+    },
+    "type=double": {
+      "model": "prueba_no1:block/banana_planks"
+    },
+    "type=top": {
+      "model": "prueba_no1:block/banana_slab_top"
+    }
+  }
+}

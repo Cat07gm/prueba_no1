@@ -60,4 +60,10 @@ public final class WaystonesIntegration {
     public static boolean isUnbreakableWaystone(World world, BlockPos pos) {
         return isLoaded() && WaystonesCompat.isUnbreakableWaystone(world, pos);
     }
+
+    public static void syncTeamActivatedWaystones(net.minecraft.server.MinecraftServer server) {
+        if (isLoaded()) {
+            WaystonesCompat.syncTeamActivatedWaystones(server);
+        }
+    }
 }

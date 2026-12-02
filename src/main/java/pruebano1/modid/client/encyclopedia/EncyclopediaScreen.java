@@ -1,14 +1,18 @@
 package pruebano1.modid.client.encyclopedia;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ConfirmLinkScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.sound.SoundEvents;
@@ -21,6 +25,7 @@ import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.Prueba_no1Client;
+import pruebano1.modid.client.ArmandoElOrdenClient;
 import pruebano1.modid.client.ClientDailyMissionState;
 import pruebano1.modid.client.encyclopedia.EncyclopediaEntry.DropInfo;
 import pruebano1.modid.client.encyclopedia.EncyclopediaEntry.EffectInfo;
@@ -99,6 +104,18 @@ public class EncyclopediaScreen extends Screen {
     private final Map<EncyclopediaCategory, Float> sidebarHoverAnim = new HashMap<>();
     private float itemShowcaseHoverAnim = 0.0F;
 
+    // Cachés por sesión de pantalla para evitar trabajo repetido por frame
+    private final Map<Item, ItemStack> plainStackCache = new HashMap<>();
+    private final Map<Object, List<OrderedText>> cachedWrappedLines = new HashMap<>();
+    @Nullable
+    private String cachedWrapEntryId = null;
+    private int cachedWrapWidth = -1;
+    private boolean cachedWrapLocked = false;
+    private final List<GridSlotDraw> deferredHoveredDraws = new ArrayList<>();
+    private final List<GridItemBatchDraw> batchUnlockedItems = new ArrayList<>();
+    private final List<GridItemBatchDraw> batchLockedItems = new ArrayList<>();
+    private final List<GridSlotDraw> batchEntitySlots = new ArrayList<>();
+
     // Vista previa 3D de entidades
     private final Map<EntityType<?>, LivingEntity> entityCache = new HashMap<>();
     @Nullable
@@ -158,6 +175,16 @@ public class EncyclopediaScreen extends Screen {
     ) {
     }
 
+    private record GridItemBatchDraw(
+            ItemStack stack,
+            float cx,
+            float cy,
+            float scale,
+            int padlockX,
+            int padlockY
+    ) {
+    }
+
     private record GridHeaderLayout(String title, @Nullable DungeonStage stage, int y) {
     }
 
@@ -200,6 +227,9 @@ public class EncyclopediaScreen extends Screen {
         this.searchField.setDrawsBackground(false);
         this.searchField.setEditableColor(EncyclopediaTheme.INK_TITLE);
         this.searchField.setPlaceholder(Text.literal("Buscar en el códice...").withColor(EncyclopediaTheme.INK_MUTED));
+        if ((Object) this.searchField instanceof pruebano1.modid.client.TextFieldShadowAccess access) {
+            access.pruebano1$setTextShadow(false);
+        }
         this.searchField.setText(prevText);
         this.searchField.setChangedListener(text -> {
             this.searchQuery = text;
@@ -277,7 +307,7 @@ public class EncyclopediaScreen extends Screen {
         this.detailH = bodyH;
 
         this.searchBoxX = centerX + 10;
-        this.searchBoxY = centerY + 41;
+        this.searchBoxY = centerY + 47;
         this.searchBoxW = centerW - 20;
         this.searchBoxH = 18;
         this.clearSearchSize = 14;
@@ -392,16 +422,17 @@ public class EncyclopediaScreen extends Screen {
         if (target == null) {
             return;
         }
-        if (target.getCategory() == EncyclopediaCategory.STRUCTURES) {
-            this.selectedCategory = EncyclopediaCategory.STRUCTURES;
-            lastCategory = EncyclopediaCategory.STRUCTURES;
-        } else if (target.getCategory() == EncyclopediaCategory.EXPLORATION) {
-            this.selectedCategory = EncyclopediaCategory.EXPLORATION;
-            lastCategory = EncyclopediaCategory.EXPLORATION;
-        } else if (!target.belongsTo(this.selectedCategory)
-                || !target.matchesQuery(EncyclopediaEntry.normalizeForSearch(this.searchQuery))) {
-            this.selectedCategory = EncyclopediaCategory.ALL;
-            lastCategory = EncyclopediaCategory.ALL;
+        if (!target.belongsTo(this.selectedCategory)) {
+            if (target.belongsTo(EncyclopediaCategory.STRUCTURES)) {
+                this.selectedCategory = EncyclopediaCategory.STRUCTURES;
+                lastCategory = EncyclopediaCategory.STRUCTURES;
+            } else if (target.getCategory() == EncyclopediaCategory.EXPLORATION) {
+                this.selectedCategory = EncyclopediaCategory.EXPLORATION;
+                lastCategory = EncyclopediaCategory.EXPLORATION;
+            } else {
+                this.selectedCategory = EncyclopediaCategory.ALL;
+                lastCategory = EncyclopediaCategory.ALL;
+            }
         }
         if (this.searchField != null && !this.searchQuery.isEmpty()) {
             this.searchQuery = "";
@@ -503,12 +534,16 @@ public class EncyclopediaScreen extends Screen {
     @Override
     public void tick() {
         super.tick();
-        if (autoRotate3D && !draggingStage3D && selectedEntry != null && selectedEntry.isEntityEntry()) {
-            previewYawDeg = (previewYawDeg + 1.15F) % 360.0F;
-        }
-        for (LivingEntity cached : entityCache.values()) {
-            if (cached != null) {
-                cached.age++;
+        if (selectedEntry != null && selectedEntry.isEntityEntry()) {
+            if (autoRotate3D && !draggingStage3D) {
+                previewYawDeg = (previewYawDeg + 1.15F) % 360.0F;
+            }
+            EntityPreviewConfig preview = selectedEntry.getEntityPreview();
+            if (preview != null && client != null && client.world != null) {
+                LivingEntity selectedEntity = entityCache.get(preview.entityTypeSupplier().get());
+                if (selectedEntity != null) {
+                    selectedEntity.age++;
+                }
             }
         }
     }
@@ -517,6 +552,13 @@ public class EncyclopediaScreen extends Screen {
     public void removed() {
         this.entityCache.clear();
         this.cachedEntityWorld = null;
+        this.plainStackCache.clear();
+        this.cachedWrappedLines.clear();
+        this.cachedWrapEntryId = null;
+        this.deferredHoveredDraws.clear();
+        this.batchUnlockedItems.clear();
+        this.batchLockedItems.clear();
+        this.batchEntitySlots.clear();
         com.mojang.blaze3d.systems.RenderSystem.disableScissor();
         com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         super.removed();
@@ -562,7 +604,7 @@ public class EncyclopediaScreen extends Screen {
         EncyclopediaTheme.drawScaledItem(context, this.headerBookIcon, winX + 22, winY + 17.0F, 1.05F);
         Text brandText = Text.literal("LON TERRY");
         int brandX = winX + 35;
-        context.drawTextWithShadow(this.textRenderer, brandText, brandX, winY + 11, EncyclopediaTheme.GOLD_BRIGHT);
+        context.drawText(this.textRenderer, brandText, brandX, winY + 11, EncyclopediaTheme.GOLD_BRIGHT, false);
         int brandW = this.textRenderer.getWidth(brandText);
         String topSub = selectedCategory == EncyclopediaCategory.STRUCTURES
                 ? "· Códice de Estructuras"
@@ -571,7 +613,7 @@ public class EncyclopediaScreen extends Screen {
             context.drawText(this.textRenderer, topSub, brandX + brandW + 6, winY + 11, EncyclopediaTheme.CREAM_SECONDARY, false);
         }
 
-        // Botón destacado: Misiones Diarias (vida real)
+        // Botón destacado: Misiones Diarias
         boolean hoverDaily = isOver(mouseX, mouseY, dailyBtnX, dailyBtnY, dailyBtnW, dailyBtnH);
         boolean dailyReady = ClientDailyMissionState.isReadyToClaim();
         EncyclopediaTheme.drawMinecraftButton(
@@ -579,19 +621,19 @@ public class EncyclopediaScreen extends Screen {
                 hoverDaily, dailyReady ? ButtonStyle.EMERALD : ButtonStyle.PARCHMENT
         );
         String dailyLabel = dailyBtnW >= 120
-                ? (dailyReady ? "¡MISIONES DIARIAS!" : "MISIONES DIARIAS")
-                : (dailyReady ? "¡DIARIAS!" : "DIARIAS");
-        int dailyTextColor = hoverDaily
-                ? EncyclopediaTheme.GOLD_BRIGHT
-                : (dailyReady ? 0xFFFFFFFF : EncyclopediaTheme.INK_TITLE);
+                ? (dailyReady ? "★ MISIONES DIARIAS" : "MISIONES DIARIAS")
+                : (dailyReady ? "★ DIARIAS" : "DIARIAS");
+        int dailyTextColor = dailyReady
+                ? (hoverDaily ? EncyclopediaTheme.GOLD_BRIGHT : 0xFFFFFFFF)
+                : (hoverDaily ? EncyclopediaTheme.INK_SCARLET : EncyclopediaTheme.INK_TITLE);
         EncyclopediaTheme.drawCenteredScaledText(
                 context, this.textRenderer, dailyLabel,
                 dailyBtnX + dailyBtnW / 2.0F, dailyBtnY + 5.0F, 0.84F,
-                dailyTextColor, dailyReady || hoverDaily
+                dailyTextColor, false
         );
         if (hoverDaily) {
             this.pendingTooltipLines = List.of(
-                    Text.literal("Misiones Diarias Reales").formatted(Formatting.GOLD),
+                    Text.literal("Misiones Diarias").formatted(Formatting.GOLD),
                     Text.literal(dailyReady
                             ? "Lista para reclamar afuera de la Torre ADN del Lobby"
                             : "Consulta tu misión diaria actual y tus recompensas").formatted(dailyReady ? Formatting.GREEN : Formatting.YELLOW)
@@ -612,7 +654,7 @@ public class EncyclopediaScreen extends Screen {
         EncyclopediaTheme.drawCenteredScaledText(
                 context, this.textRenderer, progLabel,
                 progressionBtnX + progressionBtnW / 2.0F, progressionBtnY + 5.0F, 0.86F,
-                hoverProg ? EncyclopediaTheme.GOLD_BRIGHT : 0xFFFFFFFF, true
+                hoverProg ? EncyclopediaTheme.GOLD_BRIGHT : 0xFFFFFFFF, false
         );
         if (hoverProg) {
             this.pendingTooltipLines = List.of(
@@ -627,7 +669,7 @@ public class EncyclopediaScreen extends Screen {
         EncyclopediaTheme.drawCenteredScaledText(
                 context, this.textRenderer, "× Cerrar",
                 closeBtnX + closeBtnW / 2.0F, closeBtnY + 5.0F, 0.90F,
-                hoverClose ? EncyclopediaTheme.GOLD_BRIGHT : EncyclopediaTheme.CREAM_PRIMARY, true
+                hoverClose ? EncyclopediaTheme.GOLD_BRIGHT : EncyclopediaTheme.CREAM_PRIMARY, false
         );
     }
 
@@ -677,7 +719,7 @@ public class EncyclopediaScreen extends Screen {
                 hintStr = "[G] Cerrar · [P] Progresión";
             }
         }
-        context.drawTextWithShadow(this.textRenderer, Text.literal(hintStr), winX + 14, barY + 4, EncyclopediaTheme.CREAM_SECONDARY);
+        context.drawText(this.textRenderer, hintStr, winX + 14, barY + 4, EncyclopediaTheme.CREAM_SECONDARY, false);
     }
 
     private void renderSidebar(DrawContext context, int mouseX, int mouseY, float delta) {
@@ -694,7 +736,7 @@ public class EncyclopediaScreen extends Screen {
             EncyclopediaTheme.drawCenteredScaledText(
                     context, this.textRenderer, "»",
                     sidebarX + sidebarW / 2.0F, sidebarY + 6, 0.90F,
-                    hoverToggle ? EncyclopediaTheme.GOLD_BRIGHT : EncyclopediaTheme.CREAM_PRIMARY, true
+                    hoverToggle ? EncyclopediaTheme.GOLD_BRIGHT : EncyclopediaTheme.CREAM_PRIMARY, false
             );
 
             EncyclopediaTheme.drawScaledItem(
@@ -737,7 +779,7 @@ public class EncyclopediaScreen extends Screen {
         EncyclopediaTheme.drawCenteredScaledText(
                 context, this.textRenderer, "« ÍNDICE",
                 sidebarToggleX + sidebarToggleW / 2.0F, sidebarToggleY + 3.5F, 0.78F,
-                hoverToggle ? EncyclopediaTheme.GOLD_BRIGHT : EncyclopediaTheme.CREAM_PRIMARY, true
+                hoverToggle ? EncyclopediaTheme.GOLD_BRIGHT : EncyclopediaTheme.CREAM_PRIMARY, false
         );
         if (hoverToggle) {
             this.pendingTooltipLines = List.of(
@@ -797,7 +839,7 @@ public class EncyclopediaScreen extends Screen {
                         cy + cardH * 0.68F,
                         Math.max(0.54F, labelScale),
                         active ? EncyclopediaTheme.GOLD_BRIGHT : (hover ? EncyclopediaTheme.CREAM_PRIMARY : EncyclopediaTheme.CREAM_SECONDARY),
-                        active
+                        false
                 );
             }
         } finally {
@@ -850,40 +892,56 @@ public class EncyclopediaScreen extends Screen {
             context.drawText(this.textRenderer, countText, centerX + centerW - cw - 10, centerY + 8, EncyclopediaTheme.INK_MUTED, false);
         }
 
-        // Barra clara de progreso individual de descubrimiento y buffs personales
+        // Barra legible de porcentaje individual de progreso del códice y exploración
         int barX = centerX + 10;
-        int barY = centerY + 21;
+        int barY = centerY + 20;
         int barW = centerW - 20;
-        int barH = 15;
+        int barH = 22;
         boolean exploreMode = (selectedCategory == EncyclopediaCategory.EXPLORATION);
         int expDisc = ClientDungeonProgression.getExplorationDiscoveredCount();
         int expTot = ClientDungeonProgression.getExplorationTotalCount();
         int expPct = ClientDungeonProgression.getExplorationPercent();
         int tier = ClientDungeonProgression.getPersonalBuffTier();
-        int barPct = exploreMode ? expPct : ClientDungeonProgression.getCodexPercent();
+        int codexPct = ClientDungeonProgression.getCodexPercent();
+        int codexDisc = ClientDungeonProgression.getCodexDiscoveredCount();
+        int codexTot = ClientDungeonProgression.getCodexTotalCount();
+        int barPct = exploreMode ? expPct : codexPct;
         int fillW = MathHelper.clamp((int) ((barW - 2) * (barPct / 100.0F)), 0, Math.max(0, barW - 2));
 
         context.fill(barX, barY, barX + barW, barY + barH, 0xFF281910);
         if (fillW > 0) {
             int fillColor = exploreMode
-                    ? (tier >= 4 ? EncyclopediaTheme.GOLD_MAIN : EncyclopediaTheme.EMERALD_MAIN)
-                    : (barPct >= 100 ? EncyclopediaTheme.GOLD_MAIN : EncyclopediaTheme.SCARLET_MAIN);
+                    ? (tier >= 4 ? 0xFFA67312 : 0xFF1B7A3B)
+                    : (barPct >= 100 ? 0xFFA67312 : 0xFFA81922);
             context.fill(barX + 1, barY + 1, barX + 1 + fillW, barY + barH - 1, fillColor);
+            context.fill(barX + 1, barY + 1, barX + 1 + fillW, barY + 3, 0x33FFFFFF);
         }
-        context.drawBorder(barX, barY, barW, barH, EncyclopediaTheme.GOLD_DEEP);
-        String barLabel = exploreMode
-                ? ("Exploración: " + expPct + "% (" + expDisc + "/" + expTot + ")" + (tier > 0 ? " · Buff Nv." + tier : " · Usa la Lupa"))
-                : ("Códice: " + ClientDungeonProgression.getCodexPercent() + "% (" + ClientDungeonProgression.getCodexDiscoveredCount() + "/" + ClientDungeonProgression.getCodexTotalCount() + ") · Exp: " + expPct + "%");
-        float barScale = Math.min(0.76F, (barW - 8.0F) / Math.max(1.0F, this.textRenderer.getWidth(barLabel)));
+        context.drawBorder(barX, barY, barW, barH, EncyclopediaTheme.GOLD_MAIN);
+        String barLabel;
+        if (exploreMode) {
+            barLabel = barW >= 255
+                    ? ("Exploración: " + expPct + "% (" + expDisc + "/" + expTot + ")" + (tier > 0 ? " · Buff Nv." + tier : " · Lupa"))
+                    : ("Exploración: " + expPct + "% (" + expDisc + "/" + expTot + ")");
+        } else if (barW >= 275) {
+            barLabel = "Códice: " + codexPct + "% (" + codexDisc + "/" + codexTot + ") · Exp: " + expPct + "%";
+        } else if (barW >= 205) {
+            barLabel = "Códice: " + codexPct + "% (" + codexDisc + "/" + codexTot + ")";
+        } else {
+            barLabel = "Códice: " + codexPct + "%";
+        }
+        float maxBarScale = barW >= 290 ? 1.08F : 1.0F;
+        float fitBarScale = (barW - 12.0F) / Math.max(1.0F, this.textRenderer.getWidth(barLabel));
+        float barScale = MathHelper.clamp(fitBarScale, 0.72F, maxBarScale);
+        float barTextY = barY + (barH - 8.0F * barScale) / 2.0F;
         EncyclopediaTheme.drawCenteredScaledText(
                 context, this.textRenderer, barLabel,
-                barX + barW / 2.0F, barY + 4.0F, Math.max(0.54F, barScale),
-                0xFFFFFFFF, true
+                barX + barW / 2.0F, barTextY, barScale,
+                0xFFFFFFFF, false
         );
         if (isOver(mouseX, mouseY, barX, barY, barW, barH)) {
             this.pendingTooltipLines = List.of(
                     Text.literal("Progreso Individual con la Lupa (" + expPct + "% · " + expDisc + "/" + expTot + ")").formatted(Formatting.GOLD),
-                    Text.literal("Cada jugador sube su propio % al analizar árboles, tiendas, comidas, israelitas y mazis.").formatted(Formatting.GRAY),
+                    Text.literal("Cada jugador sube su propio % al analizar árboles, tiendas, comidas, israelitas, mazis y sombras.").formatted(Formatting.GRAY),
                     Text.literal((expPct >= 25 ? "✓ " : "○ ") + "25%: +1 ♥ Vida Máx. y +4% Velocidad").formatted(expPct >= 25 ? Formatting.GREEN : Formatting.DARK_GRAY),
                     Text.literal((expPct >= 50 ? "✓ " : "○ ") + "50%: +2 ♥ Vida Máx., +6% Vel. y Prisa I").formatted(expPct >= 50 ? Formatting.GREEN : Formatting.DARK_GRAY),
                     Text.literal((expPct >= 75 ? "✓ " : "○ ") + "75%: +3 ♥ Vida Máx., +8% Vel., Prisa I y Suerte I").formatted(expPct >= 75 ? Formatting.GREEN : Formatting.DARK_GRAY),
@@ -928,7 +986,10 @@ public class EncyclopediaScreen extends Screen {
         int slotSize = getSlotSize();
         int gridBottom = gridY + gridH;
         float hoverStep = Math.min(1.0F, delta * 0.45F);
-        List<GridSlotDraw> deferredHoveredDraws = new ArrayList<>();
+        this.deferredHoveredDraws.clear();
+        this.batchUnlockedItems.clear();
+        this.batchLockedItems.clear();
+        this.batchEntitySlots.clear();
 
         context.enableScissor(gridX - 2, gridY - 2, gridX + gridW + 2, gridBottom + 2);
         try {
@@ -966,6 +1027,7 @@ public class EncyclopediaScreen extends Screen {
                 }
             }
 
+            // Paso 1: fondos de todas las ranuras y clasificación para dibujado por lotes
             for (GridSlotLayout slotPos : this.gridSlots) {
                 int sx = slotPos.x();
                 int sy = gridY + slotPos.y() - gridScroll;
@@ -982,23 +1044,127 @@ public class EncyclopediaScreen extends Screen {
                 }
 
                 float prevAnim = gridHoverAnim.getOrDefault(entry.getId(), 0.0F);
-                float hoverAnim = MathHelper.lerp(hoverStep, prevAnim, isHovered ? 1.0F : 0.0F);
-                if (hoverAnim < 0.005F && !isHovered) {
+                float hoverAnim;
+                if (!isHovered && prevAnim == 0.0F) {
                     hoverAnim = 0.0F;
+                } else {
+                    hoverAnim = MathHelper.lerp(hoverStep, prevAnim, isHovered ? 1.0F : 0.0F);
+                    if (hoverAnim < 0.005F && !isHovered) {
+                        hoverAnim = 0.0F;
+                        gridHoverAnim.remove(entry.getId());
+                    } else {
+                        gridHoverAnim.put(entry.getId(), hoverAnim);
+                    }
                 }
-                gridHoverAnim.put(entry.getId(), hoverAnim);
 
                 boolean entryLocked = isEntryLocked(entry);
                 GridSlotDraw slotDraw = new GridSlotDraw(entry, sx, sy, slotSize, hoverAnim, isSelected, entryLocked);
+                drawGridSlotBackground(context, slotDraw);
+
                 if (hoverAnim > 0.01F) {
-                    drawGridSlotBackground(context, slotDraw);
                     deferredHoveredDraws.add(slotDraw);
+                } else if (entry.isEntityEntry()) {
+                    batchEntitySlots.add(slotDraw);
                 } else {
-                    drawGridSlotBackground(context, slotDraw);
-                    drawGridSlotContent(context, slotDraw);
+                    ItemStack iconStack = entry.getIcon();
+                    boolean cyclingItemLocked = !entryLocked
+                            && entry.isDynamicIcon()
+                            && ClientDungeonProgression.isItemSpoilerLocked(iconStack);
+                    boolean silhouette = entryLocked || cyclingItemLocked;
+                    ItemStack drawnStack = cyclingItemLocked ? getPlainStack(iconStack.getItem()) : iconStack;
+                    float cx = sx + slotSize / 2.0F;
+                    float cy = sy + slotSize / 2.0F;
+                    float baseScale = (slotSize - 8) / 16.0F * 0.85F;
+                    GridItemBatchDraw itemDraw = new GridItemBatchDraw(
+                            drawnStack, cx, cy, baseScale, sx + slotSize - 5, sy + slotSize - 5
+                    );
+                    if (silhouette) {
+                        batchLockedItems.add(itemDraw);
+                    } else {
+                        batchUnlockedItems.add(itemDraw);
+                    }
                 }
             }
 
+            // Paso 2: íconos 2D desbloqueados en un solo lote
+            for (GridItemBatchDraw itemDraw : batchUnlockedItems) {
+                EncyclopediaTheme.drawScaledItemDirect(context, itemDraw.stack(), itemDraw.cx(), itemDraw.cy(), itemDraw.scale());
+            }
+
+            // Paso 3: siluetas 2D bloqueadas compartiendo cambio de shader
+            if (!batchLockedItems.isEmpty()) {
+                context.draw();
+                RenderSystem.setShaderColor(0.05F, 0.03F, 0.025F, 1.0F);
+                try {
+                    for (GridItemBatchDraw itemDraw : batchLockedItems) {
+                        EncyclopediaTheme.drawScaledItemDirect(context, itemDraw.stack(), itemDraw.cx(), itemDraw.cy(), itemDraw.scale());
+                    }
+                    context.draw();
+                } finally {
+                    RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+                }
+                for (GridItemBatchDraw itemDraw : batchLockedItems) {
+                    EncyclopediaTheme.drawPixelPadlock(context, itemDraw.padlockX(), itemDraw.padlockY());
+                }
+            }
+
+            // Paso 4: miniaturas 3D de entidades con recorte estricto por ranura para evitar desbordes
+            if (!batchEntitySlots.isEmpty() && client != null && client.world != null) {
+                VertexConsumerProvider.Immediate immediate = client.getBufferBuilders().getEntityVertexConsumers();
+                EntityRenderDispatcher dispatcher = client.getEntityRenderDispatcher();
+                EncyclopediaTheme.beginGridEntityBatch(context);
+                try {
+                    for (GridSlotDraw slot : batchEntitySlots) {
+                        int clipL = Math.max(gridX, slot.x() + 2);
+                        int clipT = Math.max(gridY, slot.y() + 2);
+                        int clipR = Math.min(gridX + gridW, slot.x() + slot.size() - 2);
+                        int clipB = Math.min(gridBottom, slot.y() + slot.size() - 2);
+                        if (clipR <= clipL || clipB <= clipT) {
+                            continue;
+                        }
+                        EntityPreviewConfig preview = slot.entry().getEntityPreview();
+                        if (preview == null) {
+                            continue;
+                        }
+                        LivingEntity entity = getOrCreatePreviewEntity(preview.entityTypeSupplier().get());
+                        if (entity == null) {
+                            continue;
+                        }
+                        configureGridEntityVariant(entity);
+                        float cx = slot.x() + slot.size() / 2.0F;
+                        float cy = slot.y() + slot.size() / 2.0F;
+                        float miniScale = preview.gridScale() * (slot.size() / 34.0F);
+                        float maxEntityBox = Math.max(12.0F, slot.size() - 8.0F);
+                        ArmandoElOrdenClient.setPreviewShadowOverride(preview.shadowPreview() && !slot.spoilerLocked());
+                        context.enableScissor(clipL, clipT, clipR, clipB);
+                        try {
+                            EncyclopediaTheme.renderGridEntityDirect(
+                                    context,
+                                    immediate,
+                                    dispatcher,
+                                    cx,
+                                    cy + 1.5F,
+                                    miniScale,
+                                    preview.offsetY(),
+                                    maxEntityBox,
+                                    maxEntityBox,
+                                    preview.defaultYawDeg(),
+                                    preview.defaultPitchDeg(),
+                                    entity,
+                                    slot.spoilerLocked()
+                            );
+                            immediate.draw();
+                        } finally {
+                            ArmandoElOrdenClient.setPreviewShadowOverride(null);
+                            context.disableScissor();
+                        }
+                    }
+                } finally {
+                    EncyclopediaTheme.endGridEntityBatch(immediate, dispatcher);
+                }
+            }
+
+            // Paso 5: ranuras destacadas bajo el cursor
             for (GridSlotDraw slotDraw : deferredHoveredDraws) {
                 drawGridSlotBackground(context, slotDraw);
                 drawGridSlotContent(context, slotDraw);
@@ -1027,34 +1193,81 @@ public class EncyclopediaScreen extends Screen {
         );
     }
 
+    private static void configureGridEntityVariant(LivingEntity entity) {
+        if (entity instanceof JefriPensteinEntity jefri) {
+            jefri.setClientPreviewDevilMode(false);
+        } else if (entity instanceof JoseTorresEntity jose) {
+            jose.setClientPreviewPhase2(false);
+        } else if (entity instanceof DamaDelAbismoEntity dama) {
+            dama.setClientPreviewPhase2(false);
+        } else if (entity instanceof AntiLonTerryEntity anti) {
+            anti.setClientPreviewPhase(1);
+        }
+    }
+
+    private ItemStack getPlainStack(Item item) {
+        return this.plainStackCache.computeIfAbsent(item, ItemStack::new);
+    }
+
+    private void syncWrapCache(EncyclopediaEntry entry, int wrapWidth, boolean locked) {
+        String entryId = entry.getId();
+        if (!entryId.equals(this.cachedWrapEntryId)
+                || this.cachedWrapWidth != wrapWidth
+                || this.cachedWrapLocked != locked) {
+            this.cachedWrapEntryId = entryId;
+            this.cachedWrapWidth = wrapWidth;
+            this.cachedWrapLocked = locked;
+            this.cachedWrappedLines.clear();
+        }
+    }
+
+    private List<OrderedText> getCachedWrappedLines(Object key, String text, int maxWidth) {
+        return this.cachedWrappedLines.computeIfAbsent(
+                key, k -> this.textRenderer.wrapLines(Text.literal(text), maxWidth)
+        );
+    }
+
+    private List<OrderedText> getCachedWrappedLines(Object key, Text text, int maxWidth) {
+        return this.cachedWrappedLines.computeIfAbsent(
+                key, k -> this.textRenderer.wrapLines(text, maxWidth)
+        );
+    }
+
     private void drawGridSlotContent(DrawContext context, GridSlotDraw slot) {
         float cx = slot.x() + slot.size() / 2.0F;
         float cy = slot.y() + slot.size() / 2.0F;
 
         if (slot.entry().isEntityEntry() && client != null && client.world != null) {
+            int gridBottom = gridY + gridH;
+            int clipL = Math.max(gridX, slot.x() + 2);
+            int clipT = Math.max(gridY, slot.y() + 2);
+            int clipR = Math.min(gridX + gridW, slot.x() + slot.size() - 2);
+            int clipB = Math.min(gridBottom, slot.y() + slot.size() - 2);
+            if (clipR <= clipL || clipB <= clipT) {
+                return;
+            }
             boolean silhouette = slot.spoilerLocked();
             float zoom = silhouette ? 1.0F : (1.0F + 0.26F * slot.hoverAnim());
             EntityPreviewConfig preview = slot.entry().getEntityPreview();
             LivingEntity entity = getOrCreatePreviewEntity(preview.entityTypeSupplier().get());
             if (entity != null) {
-                if (entity instanceof JefriPensteinEntity jefri) {
-                    jefri.setClientPreviewDevilMode(false);
-                } else if (entity instanceof JoseTorresEntity jose) {
-                    jose.setClientPreviewPhase2(false);
-                } else if (entity instanceof DamaDelAbismoEntity dama) {
-                    dama.setClientPreviewPhase2(false);
-                } else if (entity instanceof AntiLonTerryEntity anti) {
-                    anti.setClientPreviewPhase(1);
-                }
+                configureGridEntityVariant(entity);
                 float miniScale = preview.gridScale() * (slot.size() / 34.0F) * zoom;
-                EncyclopediaTheme.renderEntityViewport(
-                        context,
-                        slot.x() + 1, slot.y() + 1, slot.x() + slot.size() - 1, slot.y() + slot.size() - 1,
-                        cx, cy + 2.0F, miniScale,
-                        this.scratchPreviewTranslation.set(0.0F, preview.offsetY(), 0.0F),
-                        preview.defaultYawDeg(), preview.defaultPitchDeg(),
-                        entity, silhouette
-                );
+                float maxEntityBox = Math.max(12.0F, slot.size() - 8.0F);
+                ArmandoElOrdenClient.setPreviewShadowOverride(preview.shadowPreview() && !silhouette);
+                try {
+                    EncyclopediaTheme.renderEntityViewport(
+                            context,
+                            clipL, clipT, clipR, clipB,
+                            cx, cy + 1.5F, miniScale,
+                            this.scratchPreviewTranslation.set(0.0F, preview.offsetY(), 0.0F),
+                            preview.defaultYawDeg(), preview.defaultPitchDeg(),
+                            entity, silhouette,
+                            maxEntityBox
+                    );
+                } finally {
+                    ArmandoElOrdenClient.setPreviewShadowOverride(null);
+                }
             }
         } else {
             ItemStack iconStack = slot.entry().getIcon();
@@ -1062,7 +1275,7 @@ public class EncyclopediaScreen extends Screen {
                     && slot.entry().isDynamicIcon()
                     && ClientDungeonProgression.isItemSpoilerLocked(iconStack);
             boolean silhouette = slot.spoilerLocked() || cyclingItemLocked;
-            ItemStack drawnStack = cyclingItemLocked ? new ItemStack(iconStack.getItem()) : iconStack;
+            ItemStack drawnStack = cyclingItemLocked ? getPlainStack(iconStack.getItem()) : iconStack;
             float zoom = silhouette ? 1.0F : (1.0F + 0.26F * slot.hoverAnim());
             float baseScale = (slot.size() - 8) / 16.0F * 0.85F;
             EncyclopediaTheme.drawScaledItem(context, drawnStack, cx, cy, baseScale * zoom, silhouette);
@@ -1085,8 +1298,10 @@ public class EncyclopediaScreen extends Screen {
             return;
         }
 
-        if (isEntryLocked(selectedEntry)) {
-            if (selectedEntry.getCategory() == EncyclopediaCategory.STRUCTURES) {
+        boolean lockedEntry = isEntryLocked(selectedEntry);
+        syncWrapCache(selectedEntry, detailW, lockedEntry);
+        if (lockedEntry) {
+            if (selectedEntry.getCategory() == EncyclopediaCategory.STRUCTURES && selectedEntry.getStage() != null) {
                 renderSpoilerLockedDetailPage(context, mouseX, mouseY);
                 return;
             }
@@ -1135,8 +1350,8 @@ public class EncyclopediaScreen extends Screen {
             }
             y += 8;
 
-            // Sección auxiliar
-            List<OrderedText> descLines = this.textRenderer.wrapLines(Text.literal(selectedEntry.getDescription()), contentW - 18);
+            // Bloque descriptivo de la ficha
+            List<OrderedText> descLines = getCachedWrappedLines("desc", selectedEntry.getDescription(), contentW - 18);
             int descH = Math.max(24, descLines.size() * 10 + 12);
             EncyclopediaTheme.drawParchmentCard(context, contentX, y, contentW, descH, false, false);
             context.fill(contentX + 1, y + 1, contentX + 4, y + descH - 1, EncyclopediaTheme.SCARLET_MAIN);
@@ -1206,7 +1421,7 @@ public class EncyclopediaScreen extends Screen {
             // Crafteo / Obtención con ranuras clásicas de Minecraft
             List<ObtainingMethod> methods = selectedEntry.getObtainingMethods();
             if (!methods.isEmpty()) {
-                String sectionTitle = selectedEntry.getCategory() == EncyclopediaCategory.STRUCTURES
+                String sectionTitle = selectedEntry.belongsTo(EncyclopediaCategory.STRUCTURES)
                         ? "LOCALIZACIÓN EN EL MUNDO"
                         : "CRAFTEO / OBTENCIÓN";
                 y = drawSectionHeader(context, sectionTitle, contentX, y, contentW);
@@ -1263,7 +1478,7 @@ public class EncyclopediaScreen extends Screen {
         }
 
         int stageY = y + 32;
-        int stageH = MathHelper.clamp((int) (detailH * 0.36F), 112, 152);
+        int stageH = MathHelper.clamp((int) (detailH * 0.38F), 118, 160);
         this.stageBoxW = 0;
 
         context.fill(x, stageY, x + width, stageY + stageH, EncyclopediaTheme.WOOD_OUTER_BORDER);
@@ -1280,16 +1495,24 @@ public class EncyclopediaScreen extends Screen {
                 float dynamicScale = preview.showcaseScale() * (stageH / 128.0F);
                 int clipT = Math.max(viewTop, stageY + 3);
                 int clipB = Math.min(viewBottom, stageY + stageH - 3);
+                float maxEntityPx = Math.max(48.0F, stageH - 34.0F);
+                float entityCenterY = stageY + 14.0F + maxEntityPx / 2.0F;
                 if (clipB > clipT) {
-                    EncyclopediaTheme.renderEntityViewport(
-                            context,
-                            x + 3, clipT, x + width - 3, clipB,
-                            x + width / 2.0F, stageY + stageH / 2.0F + 2.0F,
-                            dynamicScale,
-                            this.scratchPreviewTranslation.set(0.0F, preview.offsetY(), 0.0F),
-                            preview.defaultYawDeg(), preview.defaultPitchDeg(),
-                            entity, true
-                    );
+                    ArmandoElOrdenClient.setPreviewShadowOverride(Boolean.FALSE);
+                    try {
+                        EncyclopediaTheme.renderEntityViewport(
+                                context,
+                                x + 3, clipT, x + width - 3, clipB,
+                                x + width / 2.0F, entityCenterY,
+                                dynamicScale,
+                                this.scratchPreviewTranslation.set(0.0F, preview.offsetY(), 0.0F),
+                                preview.defaultYawDeg(), preview.defaultPitchDeg(),
+                                entity, true,
+                                maxEntityPx
+                        );
+                    } finally {
+                        ArmandoElOrdenClient.setPreviewShadowOverride(null);
+                    }
                 }
             }
         }
@@ -1304,7 +1527,7 @@ public class EncyclopediaScreen extends Screen {
         String hintText = entry.getMysteryHint() != null
                 ? entry.getMysteryHint()
                 : "Todavía no te has cruzado con esta figura en tu recorrido.";
-        List<OrderedText> hintLines = this.textRenderer.wrapLines(Text.literal(hintText), width - 18);
+        List<OrderedText> hintLines = getCachedWrappedLines("hint_entity", hintText, width - 18);
         int hintH = Math.max(24, hintLines.size() * 10 + 12);
         EncyclopediaTheme.drawParchmentCard(context, x, curY, width, hintH, false, false);
         context.fill(x + 1, curY + 1, x + 4, curY + hintH - 1, EncyclopediaTheme.GOLD_DEEP);
@@ -1373,7 +1596,7 @@ public class EncyclopediaScreen extends Screen {
                 : (entry.getStage() != null
                         ? "Elemento vinculado a " + entry.getStage().getDungeonDisplayName() + ". Su ficha completa se abrirá al alcanzar esa etapa."
                         : "Objeto pendiente de análisis en el códice.");
-        List<OrderedText> hintLines = this.textRenderer.wrapLines(Text.literal(hintText), width - 18);
+        List<OrderedText> hintLines = getCachedWrappedLines("hint_item", hintText, width - 18);
         int hintH = Math.max(24, hintLines.size() * 10 + 12);
         EncyclopediaTheme.drawParchmentCard(context, x, curY, width, hintH, false, false);
         context.fill(x + 1, curY + 1, x + 4, curY + hintH - 1, EncyclopediaTheme.GOLD_DEEP);
@@ -1389,12 +1612,17 @@ public class EncyclopediaScreen extends Screen {
                 : (entry.getStage() != null
                         ? "Desbloquea " + entry.getStage().getDungeonDisplayName() + " por misión o progreso de etapa."
                         : "Investígalo en el mundo para registrarlo.");
+        boolean explorationStructure = entry.belongsTo(EncyclopediaCategory.STRUCTURES) && entry.getStage() == null;
         curY = drawSectionHeader(context, "CÓMO DESBLOQUEARLO", x, curY, width);
-        curY = drawMysteryInfoCard(context, "Por progresión de etapa", howToReach, this.mysteryMapIcon, x, curY, width);
+        String firstCardSubtitle = explorationStructure ? "Cómo encontrarla en el mundo" : "Por progresión de etapa";
+        String lupaHint = explorationStructure
+                ? "Acércate a la estructura y apunta a sus bloques con la Lupa manteniendo clic derecho para registrarla en tu Enciclopedia."
+                : "Apunta al bloque u objeto (o sostenlo en la mano secundaria) y mantén clic derecho con la Lupa para revelarlo antes en tu Enciclopedia.";
+        curY = drawMysteryInfoCard(context, firstCardSubtitle, howToReach, this.mysteryMapIcon, x, curY, width);
         curY = drawMysteryInfoCard(
                 context,
                 "Análisis anticipado con Lupa",
-                "Apunta al bloque u objeto (o sostenlo en la mano secundaria) y mantén clic derecho con la Lupa para revelarlo antes en tu Enciclopedia.",
+                lupaHint,
                 this.mysteryLupaIcon,
                 x, curY, width
         );
@@ -1404,7 +1632,7 @@ public class EncyclopediaScreen extends Screen {
     private int drawMysteryInfoCard(DrawContext context, String label, String text, ItemStack icon, int x, int y, int w) {
         int innerPad = 8;
         int slot = 24;
-        List<OrderedText> wrapped = this.textRenderer.wrapLines(Text.literal(text), w - innerPad * 2 - slot - 8);
+        List<OrderedText> wrapped = getCachedWrappedLines("mystery_" + label, text, w - innerPad * 2 - slot - 8);
         int textH = Math.max(slot, wrapped.size() * 9 + 4);
         int cardH = 18 + textH + 8;
         EncyclopediaTheme.drawParchmentCard(context, x, y, w, cardH, false, false);
@@ -1454,7 +1682,7 @@ public class EncyclopediaScreen extends Screen {
             String hint = selectedEntry.getMysteryHint() != null
                     ? selectedEntry.getMysteryHint()
                     : selectedEntry.getDescription();
-            List<OrderedText> hintLines = this.textRenderer.wrapLines(Text.literal(hint), w - 18);
+            List<OrderedText> hintLines = getCachedWrappedLines("hint_struct", hint, w - 18);
             int hintH = Math.max(24, hintLines.size() * 10 + 12);
             EncyclopediaTheme.drawParchmentCard(context, x, y, w, hintH, false, false);
             context.fill(x + 1, y + 1, x + 4, y + hintH - 1, EncyclopediaTheme.SCARLET_MAIN);
@@ -1479,7 +1707,7 @@ public class EncyclopediaScreen extends Screen {
             EncyclopediaTheme.drawMinecraftButton(context, btnX, btnY, btnW, btnH, hover, ButtonStyle.SCARLET_GOLD);
             EncyclopediaTheme.drawCenteredScaledText(
                     context, this.textRenderer, "Ver Mapa de Progresión ->",
-                    btnX + btnW / 2.0F, btnY + 6.0F, 0.90F, 0xFFFFFFFF, true
+                    btnX + btnW / 2.0F, btnY + 6.0F, 0.90F, 0xFFFFFFFF, false
             );
             registerDetailTarget(btnX, btnY, btnW, btnH, this::openDungeonProgressionMap, null, null, viewTop, viewBottom);
             y = btnY + btnH + 8;
@@ -1528,7 +1756,7 @@ public class EncyclopediaScreen extends Screen {
 
         ItemStack showcaseIcon = entry.getIcon();
         boolean itemLocked = entry.isDynamicIcon() && ClientDungeonProgression.isItemSpoilerLocked(showcaseIcon);
-        ItemStack drawnShowcase = itemLocked ? new ItemStack(showcaseIcon.getItem()) : showcaseIcon;
+        ItemStack drawnShowcase = itemLocked ? getPlainStack(showcaseIcon.getItem()) : showcaseIcon;
         float largeScale = MathHelper.clamp(showcaseH * 0.045F, 3.5F, 5.0F) * (itemLocked ? 1.0F : (1.0F + 0.12F * itemShowcaseHoverAnim));
         EncyclopediaTheme.drawScaledItem(context, drawnShowcase, x + width / 2.0F, showcaseY + showcaseH / 2.0F - 1.0F, largeScale, itemLocked);
         if (itemLocked) {
@@ -1568,7 +1796,7 @@ public class EncyclopediaScreen extends Screen {
         }
 
         int stageY = y + 32;
-        int stageH = MathHelper.clamp((int) (detailH * 0.36F), 112, 152);
+        int stageH = MathHelper.clamp((int) (detailH * 0.38F), 118, 160);
         this.stageBoxX = x;
         this.stageBoxY = stageY;
         this.stageBoxW = width;
@@ -1595,15 +1823,27 @@ public class EncyclopediaScreen extends Screen {
                     anti.setClientPreviewPhase(devilMode ? 3 : 1);
                 }
                 float dynamicScale = preview.showcaseScale() * (stageH / 128.0F);
-                EncyclopediaTheme.renderEntityViewport(
-                        context,
-                        x + 3, stageY + 3, x + width - 3, stageY + stageH - 3,
-                        x + width / 2.0F, stageY + stageH / 2.0F + 2.0F,
-                        dynamicScale,
-                        this.scratchPreviewTranslation.set(0.0F, preview.offsetY(), 0.0F),
-                        this.previewYawDeg, this.previewPitchDeg,
-                        entity, false
-                );
+                int clipT = Math.max(viewTop, stageY + 3);
+                int clipB = Math.min(viewBottom, stageY + stageH - 3);
+                float maxEntityPx = Math.max(48.0F, stageH - 34.0F);
+                float entityCenterY = stageY + 14.0F + maxEntityPx / 2.0F;
+                if (clipB > clipT) {
+                    ArmandoElOrdenClient.setPreviewShadowOverride(preview.shadowPreview());
+                    try {
+                        EncyclopediaTheme.renderEntityViewport(
+                                context,
+                                x + 3, clipT, x + width - 3, clipB,
+                                x + width / 2.0F, entityCenterY,
+                                dynamicScale,
+                                this.scratchPreviewTranslation.set(0.0F, preview.offsetY(), 0.0F),
+                                this.previewYawDeg, this.previewPitchDeg,
+                                entity, false,
+                                maxEntityPx
+                        );
+                    } finally {
+                        ArmandoElOrdenClient.setPreviewShadowOverride(null);
+                    }
+                }
             }
         }
 
@@ -1652,7 +1892,7 @@ public class EncyclopediaScreen extends Screen {
             float textScale = Math.min(0.90F, (dw - 8.0F) / Math.max(1, this.textRenderer.getWidth(devilLabel)));
             EncyclopediaTheme.drawCenteredScaledText(
                     context, this.textRenderer, devilLabel,
-                    dx + dw / 2.0F, btnY + 3.5F, textScale, 0xFFFFFFFF, true
+                    dx + dw / 2.0F, btnY + 3.5F, textScale, 0xFFFFFFFF, false
             );
             registerDetailTarget(
                     dx, btnY, dw, dh,
@@ -1693,14 +1933,14 @@ public class EncyclopediaScreen extends Screen {
         EncyclopediaTheme.drawScaledText(context, this.textRenderer, stat.label(), x + 6, y + 4, 0.80F, EncyclopediaTheme.INK_MUTED, false);
         // Sección auxiliar
         context.fill(x + 3, y + 14, x + w - 3, y + h - 3, EncyclopediaTheme.WOOD_DARK);
-        EncyclopediaTheme.drawScaledText(context, this.textRenderer, stat.value(), x + 6, y + 16.5F, 0.86F, stat.valueColor(), true);
+        EncyclopediaTheme.drawScaledText(context, this.textRenderer, stat.value(), x + 6, y + 16.5F, 0.86F, stat.valueColor(), false);
     }
 
     private int drawStructureFeatureCard(
             DrawContext context, StructureFeatureInfo feature,
             int x, int y, int w, int mouseX, int mouseY, int viewTop, int viewBottom
     ) {
-        List<OrderedText> detailLines = this.textRenderer.wrapLines(Text.literal(feature.detail()), w - 38);
+        List<OrderedText> detailLines = getCachedWrappedLines(feature, feature.detail(), w - 38);
         int h = Math.max(30, 18 + detailLines.size() * 9);
         boolean clickable = feature.targetEntryId() != null && !isHiddenEntry(feature.targetEntryId());
         boolean hover = mouseY >= viewTop && mouseY < viewBottom && isOver(mouseX, mouseY, x, y, w, h);
@@ -1739,7 +1979,7 @@ public class EncyclopediaScreen extends Screen {
             int x, int y, int w, int mouseX, int mouseY, int viewTop, int viewBottom
     ) {
         ItemStack icon = step.getIcon();
-        List<OrderedText> lines = this.textRenderer.wrapLines(Text.literal(step.instruction()), w - 42);
+        List<OrderedText> lines = getCachedWrappedLines(step, step.instruction(), w - 42);
         int h = Math.max(icon.isEmpty() ? 32 : 44, 22 + lines.size() * 9);
         boolean clickable = step.targetEntryId() != null && !isHiddenEntry(step.targetEntryId());
         boolean hover = mouseY >= viewTop && mouseY < viewBottom && isOver(mouseX, mouseY, x, y, w, h);
@@ -1753,7 +1993,7 @@ public class EncyclopediaScreen extends Screen {
         context.drawBorder(bx, by, badgeSize, badgeSize, EncyclopediaTheme.GOLD_MAIN);
         EncyclopediaTheme.drawCenteredScaledText(
                 context, this.textRenderer, String.valueOf(step.stepNumber()),
-                bx + badgeSize / 2.0F, by + 3.0F, 0.95F, 0xFFFFFFFF, true
+                bx + badgeSize / 2.0F, by + 3.0F, 0.95F, 0xFFFFFFFF, false
         );
 
         if (!icon.isEmpty()) {
@@ -1778,7 +2018,7 @@ public class EncyclopediaScreen extends Screen {
     }
 
     private int drawEffectCard(DrawContext context, EffectInfo effect, int x, int y, int w) {
-        List<OrderedText> detailLines = this.textRenderer.wrapLines(Text.literal(effect.detail()), w - 16);
+        List<OrderedText> detailLines = getCachedWrappedLines(effect, effect.detail(), w - 16);
         int h = 16 + detailLines.size() * 9;
         EncyclopediaTheme.drawParchmentCard(context, x, y, w, h, false, false);
         context.fill(x + 1, y + 1, x + 4, y + h - 1, effect.accentColor());
@@ -1830,7 +2070,7 @@ public class EncyclopediaScreen extends Screen {
         int innerPad = 8;
         List<OrderedText> noteLines = method.note().isEmpty()
                 ? List.of()
-                : this.textRenderer.wrapLines(Text.literal(method.note()), w - innerPad * 2);
+                : getCachedWrappedLines(method, method.note(), w - innerPad * 2);
 
         if (method.type() == ObtainingType.CRAFTING_SHAPED || method.type() == ObtainingType.CRAFTING_SHAPELESS) {
             int slot = 22;
@@ -1866,13 +2106,15 @@ public class EncyclopediaScreen extends Screen {
                 ItemStack outStack = method.output().getStack();
                 if (!outStack.isEmpty()) {
                     boolean outLocked = method.output().isDynamic() && ClientDungeonProgression.isItemSpoilerLocked(outStack);
-                    Text outName = outLocked
-                            ? Text.literal("??? (Potenciada)")
-                            : outStack.getName();
+                    String outPlain = outLocked
+                            ? "??? (Potenciada)"
+                            : outStack.getName().getString();
                     int outColor = outLocked ? EncyclopediaTheme.INK_MUTED : EncyclopediaTheme.INK_TITLE;
                     int labelX = outX + outSize + 8;
                     int labelMaxW = Math.max(30, x + w - labelX - innerPad);
-                    List<OrderedText> outLines = this.textRenderer.wrapLines(outName, labelMaxW);
+                    List<OrderedText> outLines = method.output().isDynamic()
+                            ? this.textRenderer.wrapLines(Text.literal(outPlain), labelMaxW)
+                            : getCachedWrappedLines("out_" + method.title() + "_" + outPlain, outPlain, labelMaxW);
                     int ly = outY + 4;
                     for (OrderedText ol : outLines) {
                         context.drawText(this.textRenderer, ol, labelX, ly, outColor, false);
@@ -1929,7 +2171,8 @@ public class EncyclopediaScreen extends Screen {
                 int labelX = outX + outSize + 6;
                 int labelMaxW = x + w - labelX - innerPad;
                 if (labelMaxW >= 42) {
-                    List<OrderedText> outLines = this.textRenderer.wrapLines(outStack.getName(), labelMaxW);
+                    String outPlain = outStack.getName().getString();
+                    List<OrderedText> outLines = getCachedWrappedLines("sm_" + outPlain, outPlain, labelMaxW);
                     int ly = outY + 3;
                     for (OrderedText ol : outLines) {
                         context.drawText(this.textRenderer, ol, labelX, ly, EncyclopediaTheme.INK_TITLE, false);
@@ -1961,7 +2204,7 @@ public class EncyclopediaScreen extends Screen {
 
             ItemStack outStack = method.output().getStack();
             if (!outStack.isEmpty()) {
-                context.drawText(this.textRenderer, outStack.getName(), x + innerPad + slot + 66, rowY + 8, EncyclopediaTheme.INK_TITLE, false);
+                context.drawText(this.textRenderer, outStack.getName().getString(), x + innerPad + slot + 66, rowY + 8, EncyclopediaTheme.INK_TITLE, false);
             }
 
             int ny = rowY + slot + 5;
@@ -1973,7 +2216,7 @@ public class EncyclopediaScreen extends Screen {
         }
 
         int slot = 24;
-        List<OrderedText> infoWrapped = this.textRenderer.wrapLines(Text.literal(method.note()), w - innerPad * 2 - slot - 8);
+        List<OrderedText> infoWrapped = getCachedWrappedLines("info_" + method.note(), method.note(), w - innerPad * 2 - slot - 8);
         int textH = Math.max(slot, infoWrapped.size() * 9 + 4);
         int cardH = 18 + textH + 8;
         EncyclopediaTheme.drawParchmentCard(context, x, y, w, cardH, false, false);
@@ -2004,7 +2247,7 @@ public class EncyclopediaScreen extends Screen {
         );
 
         if (!stack.isEmpty()) {
-            ItemStack drawnStack = itemLocked ? new ItemStack(stack.getItem()) : stack;
+            ItemStack drawnStack = itemLocked ? getPlainStack(stack.getItem()) : stack;
             float zoom = (!itemLocked && hover) ? 1.22F : 1.0F;
             EncyclopediaTheme.drawScaledItem(context, drawnStack, x + size / 2.0F, y + size / 2.0F, ((size - 4) / 16.0F) * zoom, itemLocked);
             if (itemLocked) {
@@ -2012,7 +2255,8 @@ public class EncyclopediaScreen extends Screen {
             } else if (stack.getCount() > 1) {
                 String cnt = String.valueOf(stack.getCount());
                 int cw = this.textRenderer.getWidth(cnt);
-                context.drawTextWithShadow(this.textRenderer, cnt, x + size - cw - 1, y + size - 9, 0xFFFFFFFF);
+                context.fill(x + size - cw - 2, y + size - 10, x + size, y + size - 1, 0xCC140B06);
+                context.drawText(this.textRenderer, cnt, x + size - cw - 1, y + size - 9, 0xFFFFFFFF, false);
             }
             if (itemLocked) {
                 registerDetailTarget(
@@ -2044,7 +2288,7 @@ public class EncyclopediaScreen extends Screen {
         context.drawBorder(x, y, w, h, rarity.getBorderColor());
         EncyclopediaTheme.drawCenteredScaledText(
                 context, this.textRenderer, label,
-                x + w / 2.0F, y + 2.5F, 0.85F, rarity.getTextColor(), true
+                x + w / 2.0F, y + 2.5F, 0.85F, rarity.getTextColor(), false
         );
         return w;
     }
@@ -2058,10 +2302,9 @@ public class EncyclopediaScreen extends Screen {
         int h = 14;
         boolean hover = mouseY >= viewTop && mouseY < viewBottom && isOver(mouseX, mouseY, x, y, w, h);
         EncyclopediaTheme.drawMinecraftButton(context, x, y, w, h, hover, style);
-        boolean shadow = (style != ButtonStyle.PARCHMENT);
         EncyclopediaTheme.drawCenteredScaledText(
                 context, this.textRenderer, label,
-                x + w / 2.0F, y + 3.5F, 0.90F, textColor, shadow
+                x + w / 2.0F, y + 3.5F, 0.90F, textColor, false
         );
         registerDetailTarget(x, y, w, h, onClick, null, null, viewTop, viewBottom);
         return w;
@@ -2107,7 +2350,7 @@ public class EncyclopediaScreen extends Screen {
         lines.add(Text.literal(entry.getRarity().getDisplayName() + " · " + entry.getTypeLabel()).withColor(entry.getRarity().getTextColor()));
         if (entry.isEntityEntry()) {
             lines.add(Text.literal("Clic para inspeccionar").formatted(Formatting.AQUA));
-        } else if (entry.getCategory() == EncyclopediaCategory.STRUCTURES) {
+        } else if (entry.belongsTo(EncyclopediaCategory.STRUCTURES)) {
             lines.add(Text.literal("Clic para ver guía y contenido").formatted(Formatting.GOLD));
         }
         context.drawTooltip(this.textRenderer, lines, mouseX, mouseY);

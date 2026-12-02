@@ -84,10 +84,16 @@ public class PodcastCassetteBlock extends HorizontalFacingBlock {
                 return ActionResult.SUCCESS;
             }
 
+            pruebano1.modid.world.StoryProgressionState story = pruebano1.modid.world.StoryProgressionState.get(serverWorld.getServer());
+            pruebano1.modid.world.DungeonProgressionState prog = pruebano1.modid.world.DungeonProgressionState.get(serverWorld.getServer());
+            boolean retryUnlocked = story != null
+                    && story.isBossAltarUnlocked("jose_torres")
+                    && (prog == null || !prog.isDungeonCompleted(pruebano1.modid.world.DungeonProgressionState.DungeonStage.CASA_JOSE_TORRES));
+
             ItemStack held = player.getMainHandStack();
             boolean hasAccordion = held.isOf(ModItem.JOSE_TORRES_ACCORDION)
                     || player.getOffHandStack().isOf(ModItem.JOSE_TORRES_ACCORDION);
-            if (!hasAccordion) {
+            if (!hasAccordion && !retryUnlocked) {
                 world.playSound(null, pos, SoundEvents.BLOCK_DISPENSER_FAIL, SoundCategory.BLOCKS, 0.9F, 1.1F);
                 player.sendMessage(
                         Text.literal("Cassete de Podcast: ")
@@ -112,12 +118,15 @@ public class PodcastCassetteBlock extends HorizontalFacingBlock {
                 return ActionResult.SUCCESS;
             }
 
-            if (!player.isCreative()) {
+            if (hasAccordion && !retryUnlocked && !player.isCreative()) {
                 if (held.isOf(ModItem.JOSE_TORRES_ACCORDION)) {
                     held.decrement(1);
                 } else {
                     player.getOffHandStack().decrement(1);
                 }
+            }
+            if (story != null) {
+                story.markBossAltarUnlocked("jose_torres");
             }
 
             JoseTorresEntity boss = ModEntities.JOSE_TORRES.create(serverWorld, SpawnReason.EVENT);

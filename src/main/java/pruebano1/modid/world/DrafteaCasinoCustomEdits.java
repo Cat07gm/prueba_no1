@@ -20,7 +20,9 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.World;
+import pruebano1.modid.ModBlocks;
 import pruebano1.modid.Prueba_no1;
+import pruebano1.modid.block.MesaDrafteaDiazBlock;
 
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -33,6 +35,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Módulo principal e implementación del sistema. */
 public final class DrafteaCasinoCustomEdits {
+
+    private static final int PLACE_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS;
 
     public static final int MIN_REL_Y = -8;
     public static final int MAX_REL_Y = 44;
@@ -181,22 +185,27 @@ public final class DrafteaCasinoCustomEdits {
         int baseX = chunkX << 4;
         int baseZ = chunkZ << 4;
         BlockPos.Mutable pos = new BlockPos.Mutable();
-        int idx = 0;
 
         for (int lx = 0; lx < 16; lx++) {
             int wx = baseX + lx;
             for (int lz = 0; lz < 16; lz++) {
                 int wz = baseZ + lz;
-                // Sección auxiliar
-                // pegarlo en otro mundo provoca cortes, así que se ignora.
-                boolean insideBuild = isInsideBuildFootprint(wx - centerX, wz - centerZ);
-                for (int relY = MIN_REL_Y; relY <= MAX_REL_Y; relY++) {
-                    int palIndex = data.blockIndices()[idx++];
-                    if (insideBuild && palIndex >= 0 && palIndex < decodedPalette.size()) {
+                if (!isInsideBuildFootprint(wx - centerX, wz - centerZ)) {
+                    continue;
+                }
+                int colBase = (lx * 16 + lz) * Y_COUNT;
+                // Aplicar de arriba hacia abajo para evitar caídas o drops de decoración frágil.
+                for (int relY = MAX_REL_Y; relY >= MIN_REL_Y; relY--) {
+                    int palIndex = data.blockIndices()[colBase + (relY - MIN_REL_Y)];
+                    if (palIndex >= 0 && palIndex < decodedPalette.size()) {
                         BlockState state = decodedPalette.get(palIndex);
                         pos.set(wx, baseY + relY, wz);
-                        if (world.getBlockState(pos) != state) {
-                            world.setBlockState(pos, state, Block.NOTIFY_LISTENERS);
+                        BlockState cur = world.getBlockState(pos);
+                        if (cur != state) {
+                            if (cur.hasBlockEntity()) {
+                                world.getChunk(pos).removeBlockEntity(pos);
+                            }
+                            world.setBlockState(pos, state, PLACE_FLAGS);
                         }
                     }
                 }
@@ -209,21 +218,92 @@ public final class DrafteaCasinoCustomEdits {
                 if (!isInsideBuildFootprint(targetPos.getX() - centerX, targetPos.getZ() - centerZ)) {
                     continue;
                 }
-                BlockEntity be = world.getBlockEntity(targetPos);
-                if (be != null) {
-                    try {
-                        NbtCompound beData = sbe.nbt().copy();
-                        beData.putInt("x", targetPos.getX());
-                        beData.putInt("y", targetPos.getY());
-                        beData.putInt("z", targetPos.getZ());
-                        be.read(beData, world.toServerWorld().getRegistryManager());
+                try {
+                    NbtCompound beData = sbe.nbt().copy();
+                    beData.putInt("x", targetPos.getX());
+                    beData.putInt("y", targetPos.getY());
+                    beData.putInt("z", targetPos.getZ());
+                    BlockEntity be = world.getBlockEntity(targetPos);
+                    if (be != null) {
+                        be.read(beData, world.getRegistryManager());
                         be.markDirty();
-                    } catch (Exception e) {
-                        Prueba_no1.LOGGER.warn("No se pudo restaurar BlockEntity en " + targetPos, e);
+                    } else {
+                        BlockEntity created = BlockEntity.createFromNbt(
+                                targetPos, world.getBlockState(targetPos), beData, world.getRegistryManager()
+                        );
+                        if (created != null) {
+                            world.getChunk(targetPos).setBlockEntity(created);
+                            created.markDirty();
+                        }
+                    }
+                } catch (Exception e) {
+                    Prueba_no1.LOGGER.warn("No se pudo restaurar BlockEntity en " + targetPos, e);
+                }
+            }
+        }
+    }
+
+    /** Verifica y reconstruye mesas multibloque guardadas que cruzan bordes de chunk. */
+    public static int restoreSavedMultiBlockTables(ServerWorld overworld, DrafteaCasinoManager.CasinoAnchor anchor) {
+        if (overworld == null || anchor == null) {
+            return 0;
+        }
+        ensureLoaded();
+        if (SAVED_CHUNKS.isEmpty()) {
+            return 0;
+        }
+        int restored = 0;
+        for (Map.Entry<String, SavedChunkData> entry : SAVED_CHUNKS.entrySet()) {
+            String[] parts = entry.getKey().split("_");
+            if (parts.length != 2) {
+                continue;
+            }
+            int relChunkX;
+            int relChunkZ;
+            try {
+                relChunkX = Integer.parseInt(parts[0]);
+                relChunkZ = Integer.parseInt(parts[1]);
+            } catch (NumberFormatException ignored) {
+                continue;
+            }
+            SavedChunkData data = entry.getValue();
+            List<BlockState> decodedPalette = data.decodedPalette();
+            int chunkWorldX = (anchor.startChunkX() + relChunkX) << 4;
+            int chunkWorldZ = (anchor.startChunkZ() + relChunkZ) << 4;
+            int idx = 0;
+            for (int lx = 0; lx < 16; lx++) {
+                int wx = chunkWorldX + lx;
+                for (int lz = 0; lz < 16; lz++) {
+                    int wz = chunkWorldZ + lz;
+                    for (int relY = MIN_REL_Y; relY <= MAX_REL_Y; relY++) {
+                        int palIndex = data.blockIndices()[idx++];
+                        if (palIndex < 0 || palIndex >= decodedPalette.size()) {
+                            continue;
+                        }
+                        BlockState state = decodedPalette.get(palIndex);
+                        if (!state.isOf(ModBlocks.MESA_DRAFTEA_DIAZ)
+                                || state.get(MesaDrafteaDiazBlock.PART) != MesaDrafteaDiazBlock.CENTER_PART) {
+                            continue;
+                        }
+                        if (!isInsideBuildFootprint(wx - anchor.centerX(), wz - anchor.centerZ())) {
+                            continue;
+                        }
+                        for (int cx = (wx - 2) >> 4; cx <= (wx + 2) >> 4; cx++) {
+                            for (int cz = (wz - 2) >> 4; cz <= (wz + 2) >> 4; cz++) {
+                                overworld.getChunk(cx, cz);
+                            }
+                        }
+                        MesaDrafteaDiazBlock.placeCompleteTable(
+                                overworld,
+                                new BlockPos(wx, anchor.baseY() + relY, wz),
+                                state.get(MesaDrafteaDiazBlock.FACING)
+                        );
+                        restored++;
                     }
                 }
             }
         }
+        return restored;
     }
 
     /** Serializa o carga datos persistentes. */

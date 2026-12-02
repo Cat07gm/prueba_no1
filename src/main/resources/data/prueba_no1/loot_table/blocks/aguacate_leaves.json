@@ -14,7 +14,12 @@
     {
       "bonus_rolls": 0.0,
       "conditions": [
-        { "condition": "minecraft:random_chance", "chance": 0.35 }
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "prueba_no1:aguacate_leaves",
+          "properties": { "ripe": "true" }
+        },
+        { "condition": "minecraft:random_chance", "chance": 0.55 }
       ],
       "entries": [
         { "type": "minecraft:item", "name": "prueba_no1:aguacate" }
@@ -24,7 +29,12 @@
     {
       "bonus_rolls": 0.0,
       "conditions": [
-        { "condition": "minecraft:random_chance", "chance": 0.25 }
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "prueba_no1:aguacate_leaves",
+          "properties": { "ripe": "true" }
+        },
+        { "condition": "minecraft:random_chance", "chance": 0.40 }
       ],
       "entries": [
         { "type": "minecraft:item", "name": "prueba_no1:limon" }

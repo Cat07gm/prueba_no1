@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "prueba_no1:block/banana_planks",
+    "side": "prueba_no1:block/banana_planks",
+    "top": "prueba_no1:block/banana_planks"
+  }
+}

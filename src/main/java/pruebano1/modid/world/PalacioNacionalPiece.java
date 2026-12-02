@@ -489,7 +489,7 @@ public class PalacioNacionalPiece extends StructurePiece {
                     BlockState walkTile = gridLine ? polAndesite : (((dx + dz) & 1) == 0 ? sandstone : cutSandstone);
                     if (inFrontSidewalk && Math.abs(dx) <= 5) {
                         // Alfombra ceremonial de piedra roja y dorada frente a la Puerta Central
-                        walkTile = Math.abs(dx) == 5 ? Blocks.GOLD_BLOCK.getDefaultState() : Blocks.RED_NETHER_BRICKS.getDefaultState();
+                        walkTile = Math.abs(dx) == 5 ? Blocks.YELLOW_CONCRETE.getDefaultState() : Blocks.RED_NETHER_BRICKS.getDefaultState();
                     }
                     setBlock(world, chunkBox, wx, baseY, wz, walkTile);
                     if (dz == -4 && Math.abs(dx) >= 18 && Math.abs(dx) <= 128 && dx % 6 == 0) {
@@ -617,7 +617,7 @@ public class PalacioNacionalPiece extends StructurePiece {
                 return ((mdx * mdx + mdz * mdz) % 5 == 0) ? ochreLight : sandstone;
             }
             if (mDist <= 4.5D) {
-                return mDist <= 1.8D ? Blocks.GOLD_BLOCK.getDefaultState() : Blocks.RED_NETHER_BRICKS.getDefaultState();
+                return mDist <= 1.8D ? Blocks.YELLOW_CONCRETE.getDefaultState() : Blocks.RED_NETHER_BRICKS.getDefaultState();
             }
             // Rayos solares estilo Piedra del Sol
             if ((Math.abs(mdx) <= 1 || Math.abs(mdz) <= 1 || Math.abs(Math.abs(mdx) - Math.abs(mdz)) <= 1) && mDist <= 15.5D) {
@@ -656,8 +656,8 @@ public class PalacioNacionalPiece extends StructurePiece {
         BlockState blackstone = Blocks.POLISHED_BLACKSTONE.getDefaultState();
         BlockState chiseledBlack = Blocks.CHISELED_POLISHED_BLACKSTONE.getDefaultState();
         BlockState quartz = Blocks.SMOOTH_QUARTZ.getDefaultState();
-        BlockState gold = Blocks.GOLD_BLOCK.getDefaultState();
-        BlockState ironBlock = Blocks.IRON_BLOCK.getDefaultState();
+        BlockState gold = Blocks.YELLOW_CONCRETE.getDefaultState();
+        BlockState ironBlock = Blocks.POLISHED_ANDESITE.getDefaultState();
         BlockState wallPole = Blocks.POLISHED_BLACKSTONE_WALL.getDefaultState();
 
         // Pedestal escalonado octagonal de granito negro y mármol
@@ -764,7 +764,7 @@ public class PalacioNacionalPiece extends StructurePiece {
         BlockState cantera = Blocks.SMOOTH_SANDSTONE.getDefaultState();
         BlockState chiluca = Blocks.POLISHED_ANDESITE.getDefaultState();
         BlockState tezontle = Blocks.RED_NETHER_BRICKS.getDefaultState();
-        BlockState gold = Blocks.GOLD_BLOCK.getDefaultState();
+        BlockState gold = Blocks.YELLOW_CONCRETE.getDefaultState();
         Direction bannerDir = isSouthMainGate ? Direction.SOUTH : Direction.NORTH;
         int bannerOffsetZ = isSouthMainGate ? 2 : -2;
 
@@ -903,7 +903,7 @@ public class PalacioNacionalPiece extends StructurePiece {
     }
 
     private static void buildMexicanBus(StructureWorldAccess world, BlockBox chunkBox, int bx, int by, int bz, BlockState bodyColor) {
-        BlockState wheel = Blocks.COAL_BLOCK.getDefaultState();
+        BlockState wheel = Blocks.POLISHED_BLACKSTONE.getDefaultState();
         BlockState glass = Blocks.TINTED_GLASS.getDefaultState();
         fillBox(world, chunkBox, bx - 2, by, bz - 6, bx + 2, by + 1, bz + 6, bodyColor);
         fillBox(world, chunkBox, bx - 2, by + 2, bz - 5, bx + 2, by + 2, bz + 5, glass);
@@ -917,7 +917,7 @@ public class PalacioNacionalPiece extends StructurePiece {
     }
 
     private static void buildCompactCar(StructureWorldAccess world, BlockBox chunkBox, int cx, int cy, int cz, BlockState lower, BlockState roof) {
-        BlockState wheel = Blocks.COAL_BLOCK.getDefaultState();
+        BlockState wheel = Blocks.POLISHED_BLACKSTONE.getDefaultState();
         fillBox(world, chunkBox, cx - 1, cy, cz - 3, cx + 1, cy, cz + 3, lower);
         fillBox(world, chunkBox, cx - 1, cy + 1, cz - 1, cx + 1, cy + 1, cz + 1, Blocks.TINTED_GLASS.getDefaultState());
         fillBox(world, chunkBox, cx - 1, cy + 2, cz - 1, cx + 1, cy + 2, cz + 1, roof);
@@ -1330,8 +1330,8 @@ public class PalacioNacionalPiece extends StructurePiece {
         BlockState chiseled = Blocks.CHISELED_STONE_BRICKS.getDefaultState();
         BlockState pillar = Blocks.QUARTZ_PILLAR.getDefaultState();
         BlockState polDiorite = Blocks.POLISHED_DIORITE.getDefaultState();
-        BlockState gold = Blocks.GOLD_BLOCK.getDefaultState();
-        BlockState rawGold = Blocks.RAW_GOLD_BLOCK.getDefaultState();
+        BlockState gold = Blocks.YELLOW_CONCRETE.getDefaultState();
+        BlockState rawGold = Blocks.YELLOW_TERRACOTTA.getDefaultState();
 
         // Muro monumental de cantera gris chiluca (dx = -11..+11, ry = 1..30)
         fillBox(world, chunkBox, px - 11, baseY + 1, pz - 1, px + 11, baseY + 30, pz, stoneBricks);
@@ -1452,7 +1452,7 @@ public class PalacioNacionalPiece extends StructurePiece {
     ) {
         BlockState chiluca = Blocks.STONE_BRICKS.getDefaultState();
         BlockState pillar = Blocks.QUARTZ_PILLAR.getDefaultState();
-        BlockState gold = Blocks.GOLD_BLOCK.getDefaultState();
+        BlockState gold = Blocks.YELLOW_CONCRETE.getDefaultState();
         BlockState redCarpet = Blocks.RED_CARPET.getDefaultState();
         BlockState yellowCarpet = Blocks.YELLOW_CARPET.getDefaultState();
 
@@ -1528,8 +1528,8 @@ public class PalacioNacionalPiece extends StructurePiece {
                 Blocks.CYAN_TERRACOTTA.getDefaultState(),
                 Blocks.RED_TERRACOTTA.getDefaultState(),
                 Blocks.GREEN_TERRACOTTA.getDefaultState(),
-                Blocks.GOLD_BLOCK.getDefaultState(),
-                Blocks.LAPIS_BLOCK.getDefaultState(),
+                Blocks.YELLOW_CONCRETE.getDefaultState(),
+                Blocks.BLUE_TERRACOTTA.getDefaultState(),
                 Blocks.WHITE_TERRACOTTA.getDefaultState()
         };
         for (int wz = minZ; wz <= maxZ; wz++) {
@@ -1564,7 +1564,7 @@ public class PalacioNacionalPiece extends StructurePiece {
         BlockState cantera = Blocks.SMOOTH_SANDSTONE.getDefaultState();
         BlockState marble = Blocks.SMOOTH_QUARTZ.getDefaultState();
         BlockState blackMarble = Blocks.POLISHED_BLACKSTONE.getDefaultState();
-        BlockState gold = Blocks.GOLD_BLOCK.getDefaultState();
+        BlockState gold = Blocks.YELLOW_CONCRETE.getDefaultState();
         BlockState ochreLight = Blocks.OCHRE_FROGLIGHT.getDefaultState();
         BlockState seaLantern = Blocks.SEA_LANTERN.getDefaultState();
         BlockState ironBars = Blocks.IRON_BARS.getDefaultState();
@@ -1589,7 +1589,7 @@ public class PalacioNacionalPiece extends StructurePiece {
                     if (dist >= 16.5D) {
                         floorTile = ((dx + dz) % 3 == 0) ? ochreLight : blackMarble;
                     } else if (dist >= 14.2D) {
-                        floorTile = (dx < -4) ? Blocks.EMERALD_BLOCK.getDefaultState()
+                        floorTile = (dx < -4) ? Blocks.GREEN_CONCRETE.getDefaultState()
                                 : (dx > 4 ? Blocks.RED_NETHER_BRICKS.getDefaultState() : marble);
                     } else if (dist <= 3.5D) {
                         floorTile = dist <= 1.5D ? gold : ochreLight;
@@ -1739,7 +1739,7 @@ public class PalacioNacionalPiece extends StructurePiece {
                 setBlock(world, chunkBox, centerX + side - 2, baseY + ry, centerZ - 121, Blocks.GREEN_WOOL.getDefaultState());
                 setBlock(world, chunkBox, centerX + side - 1, baseY + ry, centerZ - 121, Blocks.GREEN_WOOL.getDefaultState());
                 setBlock(world, chunkBox, centerX + side, baseY + ry, centerZ - 121,
-                        (ry >= 9 && ry <= 12) ? Blocks.RAW_GOLD_BLOCK.getDefaultState() : Blocks.WHITE_WOOL.getDefaultState());
+                        (ry >= 9 && ry <= 12) ? Blocks.YELLOW_TERRACOTTA.getDefaultState() : Blocks.WHITE_WOOL.getDefaultState());
                 setBlock(world, chunkBox, centerX + side + 1, baseY + ry, centerZ - 121, Blocks.RED_WOOL.getDefaultState());
                 setBlock(world, chunkBox, centerX + side + 2, baseY + ry, centerZ - 121, Blocks.RED_WOOL.getDefaultState());
             }
@@ -1773,7 +1773,7 @@ public class PalacioNacionalPiece extends StructurePiece {
         BlockState wallStone = Blocks.SMOOTH_SANDSTONE.getDefaultState();
         BlockState darkOak = Blocks.DARK_OAK_PLANKS.getDefaultState();
         BlockState bookshelf = Blocks.BOOKSHELF.getDefaultState();
-        BlockState gold = Blocks.GOLD_BLOCK.getDefaultState();
+        BlockState gold = Blocks.YELLOW_CONCRETE.getDefaultState();
 
         for (int floorY : new int[]{1, 11, 21}) {
             int h = (floorY == 21) ? 5 : 7;
@@ -1794,7 +1794,7 @@ public class PalacioNacionalPiece extends StructurePiece {
         fillBox(world, chunkBox, centerX - 111, baseY + 1, centerZ - 61, centerX - 95, baseY + 5, centerZ - 49, Blocks.AIR.getDefaultState());
         fillBox(world, chunkBox, centerX - 94, baseY + 1, centerZ - 56, centerX - 94, baseY + 4, centerZ - 54, Blocks.AIR.getDefaultState());
         fillBox(world, chunkBox, centerX - 109, baseY + 1, centerZ - 59, centerX - 106, baseY + 3, centerZ - 57, gold);
-        fillBox(world, chunkBox, centerX - 102, baseY + 1, centerZ - 59, centerX - 100, baseY + 2, centerZ - 57, Blocks.EMERALD_BLOCK.getDefaultState());
+        fillBox(world, chunkBox, centerX - 102, baseY + 1, centerZ - 59, centerX - 100, baseY + 2, centerZ - 57, Blocks.GREEN_TERRACOTTA.getDefaultState());
         setBlock(world, chunkBox, centerX - 103, baseY + 5, centerZ - 55, Blocks.SEA_LANTERN.getDefaultState());
 
         buildInteriorCourtyardGarden(world, chunkBox, centerX - 83, baseY, centerZ - 85, true);
@@ -1873,7 +1873,7 @@ public class PalacioNacionalPiece extends StructurePiece {
         BlockState wallStone = Blocks.SMOOTH_SANDSTONE.getDefaultState();
         BlockState darkOak = Blocks.DARK_OAK_PLANKS.getDefaultState();
         BlockState marble = Blocks.SMOOTH_QUARTZ.getDefaultState();
-        BlockState gold = Blocks.GOLD_BLOCK.getDefaultState();
+        BlockState gold = Blocks.YELLOW_CONCRETE.getDefaultState();
 
         for (int floorY : new int[]{1, 11, 21}) {
             int h = (floorY == 21) ? 5 : 7;
@@ -2043,13 +2043,13 @@ public class PalacioNacionalPiece extends StructurePiece {
 
     private static void buildRoyalChandelier(StructureWorldAccess world, BlockBox chunkBox, int cx, int topY, int cz, int armLen) {
         fillBox(world, chunkBox, cx, topY - 3, cz, cx, topY, cz, Blocks.CHAIN.getDefaultState());
-        setBlock(world, chunkBox, cx, topY - 4, cz, Blocks.GOLD_BLOCK.getDefaultState());
+        setBlock(world, chunkBox, cx, topY - 4, cz, Blocks.YELLOW_CONCRETE.getDefaultState());
         setBlock(world, chunkBox, cx, topY - 5, cz, Blocks.OCHRE_FROGLIGHT.getDefaultState());
         for (int r = 1; r <= armLen; r++) {
-            setBlock(world, chunkBox, cx + r, topY - 4, cz, Blocks.GOLD_BLOCK.getDefaultState());
-            setBlock(world, chunkBox, cx - r, topY - 4, cz, Blocks.GOLD_BLOCK.getDefaultState());
-            setBlock(world, chunkBox, cx, topY - 4, cz + r, Blocks.GOLD_BLOCK.getDefaultState());
-            setBlock(world, chunkBox, cx, topY - 4, cz - r, Blocks.GOLD_BLOCK.getDefaultState());
+            setBlock(world, chunkBox, cx + r, topY - 4, cz, Blocks.YELLOW_CONCRETE.getDefaultState());
+            setBlock(world, chunkBox, cx - r, topY - 4, cz, Blocks.YELLOW_CONCRETE.getDefaultState());
+            setBlock(world, chunkBox, cx, topY - 4, cz + r, Blocks.YELLOW_CONCRETE.getDefaultState());
+            setBlock(world, chunkBox, cx, topY - 4, cz - r, Blocks.YELLOW_CONCRETE.getDefaultState());
             if (r == armLen || r == armLen / 2) {
                 setBlock(world, chunkBox, cx + r, topY - 3, cz, Blocks.OCHRE_FROGLIGHT.getDefaultState());
                 setBlock(world, chunkBox, cx - r, topY - 3, cz, Blocks.OCHRE_FROGLIGHT.getDefaultState());

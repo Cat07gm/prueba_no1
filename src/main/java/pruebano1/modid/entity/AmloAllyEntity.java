@@ -384,15 +384,15 @@ public class AmloAllyEntity extends PathAwareEntity implements GeoEntity {
         }
         if (player instanceof ServerPlayerEntity serverPlayer) {
             DungeonProgressionState.recordEntityDiscoveredForPlayer(serverPlayer, "entity_amlo_ally");
-            StoryProgressionState story = StoryProgressionState.get(serverPlayer.getServer());
-            if (story != null && (!story.hasNpcBeenTalkedTo("amlo_ally")
-                    || story.getCurrentStep() == StoryStep.RECRUIT_AMLO_POST_CLAUDIA)) {
-                StoryDialogueManager.tryHandleNpcDialogue(serverPlayer, this, "amlo_ally", "AMLO");
+            if (StoryDialogueManager.shouldRunStoryOrBlockMenu(serverPlayer, this, "amlo_ally", "AMLO")) {
                 return ActionResult.SUCCESS;
             }
             boolean followingViewer = this.getMode() == ValiiUwuEntity.MODE_FOLLOW
                     && serverPlayer.getUuid().equals(this.getFollowedUuid());
             int allyLevel = pruebano1.modid.world.AllyProgressionManager.getAllyLevel(serverPlayer.getServer(), "amlo_ally");
+            long aidCooldownSec = pruebano1.modid.world.AllyProgressionManager.getAidCooldownSecondsRemaining(
+                    serverPlayer.getServer(), serverPlayer.getUuid(), "amlo_ally"
+            );
             ServerPlayNetworking.send(serverPlayer, new CompanionMenuPayload(
                     this.getId(),
                     "amlo_ally",
@@ -403,7 +403,8 @@ public class AmloAllyEntity extends PathAwareEntity implements GeoEntity {
                     this.getHealth(),
                     this.getMaxHealth(),
                     0xD4AF37,
-                    allyLevel
+                    allyLevel,
+                    aidCooldownSec
             ));
         }
         return ActionResult.SUCCESS;

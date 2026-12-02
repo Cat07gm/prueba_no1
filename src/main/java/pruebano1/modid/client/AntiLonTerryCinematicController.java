@@ -120,7 +120,7 @@ public final class AntiLonTerryCinematicController {
                 }
             }
             if (!hasZioxPos) {
-                lastZioxPos = new Vec3d(anchorCenter.x - 3.0D, anchorCenter.y, anchorCenter.z + 8.0D);
+                lastZioxPos = new Vec3d(anchorCenter.x, anchorCenter.y, anchorCenter.z + 7.2D);
             }
 
             applyChunkCullingOverride(client);
@@ -229,27 +229,31 @@ public final class AntiLonTerryCinematicController {
         float t = getSmoothTicks(tickDelta);
         return switch (activeScene) {
             case AntiLonTerryEntity.SCENE_ZONA_ANTI_INTRO -> {
-                int c = burstAlpha(t, 1.0F, 10.0F, 0xD088FF, 165);
+                int c = burstAlpha(t, 1.0F, 12.0F, 0xD088FF, 170);
                 if (c != 0) yield c;
-                c = burstAlpha(t, 235.0F, 12.0F, 0xFFE890, 175);
+                c = burstAlpha(t, 345.0F, 16.0F, 0xFFE890, 185);
                 if (c != 0) yield c;
-                yield burstAlpha(t, 550.0F, 14.0F, 0xFF3558, 215);
+                c = burstAlpha(t, 670.0F, 22.0F, 0xFF2848, 225);
+                if (c != 0) yield c;
+                c = burstAlpha(t, 965.0F, 24.0F, 0xFFE890, 155);
+                if (c != 0) yield c;
+                yield burstAlpha(t, 1070.0F, 14.0F, 0xC060FF, 145);
             }
             case AntiLonTerryEntity.SCENE_PHASE1_DEFEAT, AntiLonTerryEntity.SCENE_PHASE2_DEFEAT -> {
-                int c = burstAlpha(t, 1.0F, 10.0F, 0xFF55FF, 160);
+                int c = burstAlpha(t, 1.0F, 12.0F, 0xFF55FF, 165);
                 if (c != 0) yield c;
-                yield burstAlpha(t, 250.0F, 10.0F, 0x99F8FF, 195);
+                yield burstAlpha(t, 315.0F, 14.0F, 0x99F8FF, 200);
             }
-            case AntiLonTerryEntity.SCENE_PHASE2_RETURN -> burstAlpha(t, 35.0F, 14.0F, 0xFFE0A0, 190);
+            case AntiLonTerryEntity.SCENE_PHASE2_RETURN -> burstAlpha(t, 55.0F, 18.0F, 0xFFE0A0, 200);
             case AntiLonTerryEntity.SCENE_PHASE3_ASCENSION -> {
-                int c = burstAlpha(t, 205.0F, 12.0F, 0xFFD966, 175);
+                int c = burstAlpha(t, 275.0F, 14.0F, 0xFFD966, 180);
                 if (c != 0) yield c;
-                yield burstAlpha(t, 250.0F, 18.0F, 0xFFFFFF, 225);
+                yield burstAlpha(t, 355.0F, 20.0F, 0xFFFFFF, 230);
             }
             case AntiLonTerryEntity.SCENE_FINAL_DEFEAT -> {
-                int c = burstAlpha(t, 100.0F, 14.0F, 0x99FFFF, 205);
+                int c = burstAlpha(t, 135.0F, 16.0F, 0x99FFFF, 210);
                 if (c != 0) yield c;
-                yield burstAlpha(t, 445.0F, 24.0F, 0xFFF4CC, 235);
+                yield burstAlpha(t, 500.0F, 26.0F, 0xFFF4CC, 235);
             }
             default -> 0;
         };
@@ -285,62 +289,89 @@ public final class AntiLonTerryCinematicController {
         switch (activeScene) {
             case AntiLonTerryEntity.SCENE_ZONA_ANTI_INTRO -> {
                 totalDuration = AntiLonTerryEntity.ZONA_ANTI_INTRO_DURATION_TICKS;
-                if (t < 105.0D) {
-                    double u = smoothstep(t / 105.0D);
+                if (t < 150.0D) {
+                    double u = smoothstep(t / 150.0D);
                     cam = lerpVec(
-                            new Vec3d(ziox.x - 4.2D, by + 1.9D, ziox.z + 6.5D),
-                            new Vec3d(cx + 3.8D, by + 2.5D, cz + 11.5D),
+                            new Vec3d(cx - 4.4D, by + 1.8D, cz + 17.5D),
+                            new Vec3d(cx + 4.0D, by + 2.6D, cz + 12.0D),
                             u
                     );
                     look = lerpVec(
-                            new Vec3d(cx, by + 1.5D, cz),
+                            new Vec3d(cx, by + 2.4D, cz),
                             new Vec3d(boss.x, boss.y + 1.45D, boss.z),
                             u
                     );
-                } else if (t < 225.0D) {
-                    double u = smoothstep((t - 105.0D) / 120.0D);
-                    double ang = MathHelper.lerp(u, 0.35D, -0.58D);
-                    double r = MathHelper.lerp(u, 7.8D, 5.4D);
-                    cam = new Vec3d(cx + Math.sin(ang) * r, by + MathHelper.lerp(u, 1.55D, 2.2D), cz + Math.cos(ang) * r);
+                } else if (t < 300.0D) {
+                    double u = smoothstep((t - 150.0D) / 150.0D);
+                    double ang = MathHelper.lerp(u, 0.38D, -0.62D);
+                    double r = MathHelper.lerp(u, 7.6D, 5.2D);
+                    cam = new Vec3d(cx + Math.sin(ang) * r, by + MathHelper.lerp(u, 1.55D, 2.25D), cz + Math.cos(ang) * r);
                     look = new Vec3d(boss.x, boss.y + 1.45D, boss.z);
-                } else if (t < 360.0D) {
-                    double u = smoothstep((t - 225.0D) / 135.0D);
-                    double ang = MathHelper.lerp(u, -0.58D, 1.35D);
-                    double r = MathHelper.lerp(u, 5.8D, 9.2D);
-                    cam = new Vec3d(cx + Math.sin(ang) * r, by + MathHelper.lerp(u, 2.2D, 5.8D), cz + Math.cos(ang) * r);
-                    look = new Vec3d(cx, by + MathHelper.lerp(u, 1.8D, 2.6D), cz);
-                } else if (t < 445.0D) {
-                    double u = smoothstep((t - 360.0D) / 85.0D);
-                    cam = lerpVec(
-                            new Vec3d(ziox.x + 2.4D, ziox.y + 1.55D, ziox.z - 4.2D),
-                            new Vec3d(ziox.x + 1.9D, ziox.y + 1.65D, ziox.z - 3.4D),
-                            u
-                    );
-                    look = new Vec3d(ziox.x, ziox.y + 1.45D, ziox.z);
-                } else if (t < 530.0D) {
-                    double u = smoothstep((t - 445.0D) / 85.0D);
-                    cam = lerpVec(
-                            new Vec3d(cx - 2.6D, by + 1.65D, cz + 5.8D),
-                            new Vec3d(cx + 0.8D, by + 1.72D, cz + 3.4D),
-                            u
-                    );
-                    look = new Vec3d(boss.x, boss.y + 1.55D, boss.z);
-                } else if (t < 588.0D) {
-                    double u = smoothstep((t - 530.0D) / 58.0D);
-                    double shake = (t >= 548.0D && t <= 564.0D)
-                            ? Math.sin(t * 2.7D) * 0.28D * (1.0D - (t - 548.0D) / 16.0D)
+                } else if (t < 450.0D) {
+                    double u = smoothstep((t - 300.0D) / 150.0D);
+                    double ang = MathHelper.lerp(u, -0.62D, 1.38D);
+                    double r = MathHelper.lerp(u, 5.8D, 10.2D);
+                    cam = new Vec3d(cx + Math.sin(ang) * r, by + MathHelper.lerp(u, 2.25D, 6.2D), cz + Math.cos(ang) * r);
+                    look = new Vec3d(cx, by + MathHelper.lerp(u, 1.8D, 2.7D), cz);
+                } else if (t < 625.0D) {
+                    if (t < 560.0D) {
+                        double u = smoothstep((t - 450.0D) / 110.0D);
+                        cam = lerpVec(
+                                new Vec3d(ziox.x + 2.8D, ziox.y + 1.35D, ziox.z - 4.0D),
+                                new Vec3d(ziox.x - 2.6D, ziox.y + 1.55D, ziox.z - 3.6D),
+                                u
+                        );
+                        look = new Vec3d(ziox.x, ziox.y + 1.35D, ziox.z);
+                    } else {
+                        double u = smoothstep((t - 560.0D) / 65.0D);
+                        cam = lerpVec(
+                                new Vec3d(cx - 2.8D, by + 1.65D, cz + 7.2D),
+                                new Vec3d(cx + 1.8D, by + 1.85D, cz + 4.8D),
+                                u
+                        );
+                        look = lerpVec(
+                                new Vec3d(ziox.x, ziox.y + 1.35D, ziox.z),
+                                new Vec3d(boss.x, boss.y + 1.50D, boss.z),
+                                u
+                        );
+                    }
+                } else if (t < 735.0D) {
+                    double u = smoothstep((t - 625.0D) / 110.0D);
+                    double shake = (t >= 668.0D && t <= 696.0D)
+                            ? Math.sin(t * 2.9D) * 0.36D * (1.0D - (t - 668.0D) / 28.0D)
                             : 0.0D;
                     cam = lerpVec(
-                            new Vec3d(ziox.x - 4.6D, ziox.y + 2.1D, ziox.z + 3.6D),
-                            new Vec3d(ziox.x - 5.4D, ziox.y + 2.6D, ziox.z + 4.4D),
+                            new Vec3d(cx - 5.4D, by + 2.2D, cz + 9.2D),
+                            new Vec3d(cx - 4.4D, by + 1.65D, cz + 11.4D),
                             u
-                    ).add(shake, shake * 0.5D, 0.0D);
-                    look = new Vec3d(ziox.x, ziox.y + 1.25D, ziox.z);
+                    ).add(shake, shake * 0.55D, 0.0D);
+                    look = lerpVec(
+                            new Vec3d(cx, by + 1.45D, cz + 4.8D),
+                            new Vec3d(ziox.x, ziox.y + 1.20D, ziox.z),
+                            MathHelper.clamp((t - 665.0D) / 45.0D, 0.0D, 1.0D)
+                    );
+                } else if (t < 915.0D) {
+                    double u = smoothstep((t - 735.0D) / 180.0D);
+                    double ang = MathHelper.lerp(u, -0.75D, 0.72D);
+                    double r = MathHelper.lerp(u, 3.6D, 3.1D);
+                    cam = new Vec3d(ziox.x + Math.sin(ang) * r, ziox.y + MathHelper.lerp(u, 1.05D, 1.28D), ziox.z + Math.cos(ang) * r);
+                    look = new Vec3d(ziox.x, ziox.y + 0.92D, ziox.z);
+                } else if (t < 1040.0D) {
+                    double u = smoothstep((t - 915.0D) / 125.0D);
+                    double pillarLift = t < 965.0D ? 0.0D : smoothstep((t - 965.0D) / 75.0D);
+                    double sx = ziox.x;
+                    double sz = ziox.z;
+                    cam = lerpVec(
+                            new Vec3d(sx + 3.2D, by + 1.25D, sz + 3.4D),
+                            new Vec3d(sx + 5.8D, by + 4.2D, sz + 6.4D),
+                            u
+                    );
+                    look = new Vec3d(sx, by + 0.75D + pillarLift * 7.5D, sz);
                 } else {
-                    double u = smoothstep((t - 588.0D) / 92.0D);
-                    double ang = MathHelper.lerp(u, -0.35D, 0.25D);
-                    double r = MathHelper.lerp(u, 6.2D, 9.6D);
-                    cam = new Vec3d(cx + Math.sin(ang) * r, by + MathHelper.lerp(u, 1.4D, 3.2D), cz + Math.cos(ang) * r);
+                    double u = smoothstep((t - 1040.0D) / 120.0D);
+                    double ang = MathHelper.lerp(u, -0.45D, 0.35D);
+                    double r = MathHelper.lerp(u, 6.4D, 10.2D);
+                    cam = new Vec3d(cx + Math.sin(ang) * r, by + MathHelper.lerp(u, 1.5D, 3.4D), cz + Math.cos(ang) * r);
                     look = new Vec3d(boss.x, boss.y + 1.5D, boss.z);
                 }
             }
@@ -355,125 +386,125 @@ public final class AntiLonTerryCinematicController {
             case AntiLonTerryEntity.SCENE_PHASE1_DEFEAT, AntiLonTerryEntity.SCENE_PHASE2_DEFEAT -> {
                 totalDuration = AntiLonTerryEntity.PHASE1_DEFEAT_DURATION_TICKS;
                 double scaleFactor = (activeScene == AntiLonTerryEntity.SCENE_PHASE2_DEFEAT) ? 1.8D : 1.0D;
-                if (t < 100.0D) {
-                    double u = smoothstep(t / 100.0D);
-                    double ang = MathHelper.lerp(u, 0.45D, -0.65D);
-                    double r = MathHelper.lerp(u, 5.5D * scaleFactor, 4.4D * scaleFactor);
+                if (t < 130.0D) {
+                    double u = smoothstep(t / 130.0D);
+                    double ang = MathHelper.lerp(u, 0.45D, -0.75D);
+                    double r = MathHelper.lerp(u, 5.6D * scaleFactor, 4.3D * scaleFactor);
                     double shake = Math.sin(t * 2.1D) * 0.08D;
                     cam = new Vec3d(cx + Math.sin(ang) * r, by + 1.2D * scaleFactor + shake, cz + Math.cos(ang) * r);
                     look = new Vec3d(cx, by + 1.05D * scaleFactor, cz);
-                } else if (t < 155.0D) {
-                    double u = smoothstep((t - 100.0D) / 55.0D);
+                } else if (t < 205.0D) {
+                    double u = smoothstep((t - 130.0D) / 75.0D);
                     cam = new Vec3d(
-                            cx - MathHelper.lerp(u, 3.8D, 6.2D) * scaleFactor,
-                            by + MathHelper.lerp(u, 1.3D, 2.2D),
-                            cz + MathHelper.lerp(u, 5.2D, 7.8D) * scaleFactor
+                            cx - MathHelper.lerp(u, 3.8D, 6.5D) * scaleFactor,
+                            by + MathHelper.lerp(u, 1.3D, 2.5D),
+                            cz + MathHelper.lerp(u, 5.2D, 8.2D) * scaleFactor
                     );
                     look = new Vec3d(boss.x, boss.y + 1.5D * scaleFactor, boss.z);
                 } else {
-                    double u = smoothstep((t - 155.0D) / 105.0D);
-                    double ang = MathHelper.lerp(u, -0.55D, 1.15D);
-                    double r = MathHelper.lerp(u, 11.5D, 16.5D);
-                    cam = new Vec3d(cx + Math.sin(ang) * r, by + MathHelper.lerp(u, 4.5D, 8.8D), cz + Math.cos(ang) * r);
-                    look = new Vec3d(cx, by + 2.2D, cz);
+                    double u = smoothstep((t - 205.0D) / 125.0D);
+                    double ang = MathHelper.lerp(u, -0.55D, 1.35D);
+                    double r = MathHelper.lerp(u, 11.8D, 17.5D);
+                    cam = new Vec3d(cx + Math.sin(ang) * r, by + MathHelper.lerp(u, 4.5D, 9.2D), cz + Math.cos(ang) * r);
+                    look = new Vec3d(cx, by + 2.4D, cz);
                 }
             }
             case AntiLonTerryEntity.SCENE_PHASE2_RETURN -> {
                 totalDuration = AntiLonTerryEntity.PHASE2_RETURN_DURATION_TICKS;
-                if (t < 35.0D) {
-                    double u = smoothstep(t / 35.0D);
+                if (t < 55.0D) {
+                    double u = smoothstep(t / 55.0D);
                     cam = lerpVec(
-                            new Vec3d(cx + 8.0D, by + 2.4D, cz + 11.5D),
-                            new Vec3d(cx + 6.5D, by + 1.7D, cz + 9.8D),
+                            new Vec3d(cx + 8.6D, by + 2.6D, cz + 12.2D),
+                            new Vec3d(cx + 6.5D, by + 1.8D, cz + 9.8D),
                             u
                     );
                     look = new Vec3d(boss.x, Math.max(by + 1.6D, boss.y + 1.2D), boss.z);
                 } else {
-                    double dt = t - 35.0D;
-                    double u = smoothstep(dt / 75.0D);
-                    double decay = Math.max(0.0D, 1.0D - dt / 24.0D);
-                    double shake = Math.sin(dt * 3.1D) * 0.38D * decay * decay;
-                    double ang = MathHelper.lerp(u, 0.55D, -0.35D);
-                    double r = MathHelper.lerp(u, 9.2D, 11.5D);
-                    cam = new Vec3d(cx + Math.sin(ang) * r + shake, by + MathHelper.lerp(u, 1.8D, 3.6D) + shake * 0.6D, cz + Math.cos(ang) * r);
+                    double dt = t - 55.0D;
+                    double u = smoothstep(dt / 135.0D);
+                    double decay = Math.max(0.0D, 1.0D - dt / 28.0D);
+                    double shake = Math.sin(dt * 3.1D) * 0.42D * decay * decay;
+                    double ang = MathHelper.lerp(u, 0.58D, -0.45D);
+                    double r = MathHelper.lerp(u, 9.0D, 12.0D);
+                    cam = new Vec3d(cx + Math.sin(ang) * r + shake, by + MathHelper.lerp(u, 1.8D, 3.8D) + shake * 0.6D, cz + Math.cos(ang) * r);
                     look = new Vec3d(cx, by + 3.2D, cz);
                 }
             }
             case AntiLonTerryEntity.SCENE_PHASE3_ASCENSION -> {
                 totalDuration = AntiLonTerryEntity.PHASE3_ASCENSION_DURATION_TICKS;
-                if (t < 160.0D) {
-                    double u = smoothstep(t / 160.0D);
-                    double ang = MathHelper.lerp(u, 0.0D, Math.PI * 1.65D);
-                    double r = MathHelper.lerp(u, 9.5D, 7.5D);
-                    cam = new Vec3d(cx + Math.sin(ang) * r, by + MathHelper.lerp(u, 2.2D, 6.2D), cz + Math.cos(ang) * r);
+                if (t < 210.0D) {
+                    double u = smoothstep(t / 210.0D);
+                    double ang = MathHelper.lerp(u, 0.0D, Math.PI * 1.75D);
+                    double r = MathHelper.lerp(u, 9.8D, 7.2D);
+                    cam = new Vec3d(cx + Math.sin(ang) * r, by + MathHelper.lerp(u, 2.2D, 6.8D), cz + Math.cos(ang) * r);
                     look = new Vec3d(cx, Math.max(by + 2.8D, boss.y + 3.0D), cz);
-                } else if (t < 215.0D) {
-                    double u = smoothstep((t - 160.0D) / 55.0D);
+                } else if (t < 295.0D) {
+                    double u = smoothstep((t - 210.0D) / 85.0D);
                     cam = lerpVec(
-                            new Vec3d(cx - 5.2D, by + 4.8D, cz + 8.4D),
-                            new Vec3d(cx - 4.0D, by + 5.6D, cz + 6.6D),
+                            new Vec3d(cx - 5.6D, by + 5.2D, cz + 8.8D),
+                            new Vec3d(cx - 4.0D, by + 6.4D, cz + 6.6D),
                             u
                     );
-                    look = new Vec3d(cx, by + MathHelper.lerp(u, 11.0D, 9.0D), cz);
-                } else if (t < 250.0D) {
-                    double u = smoothstep((t - 215.0D) / 35.0D);
+                    look = new Vec3d(cx, by + MathHelper.lerp(u, 12.5D, 9.2D), cz);
+                } else if (t < 360.0D) {
+                    double u = smoothstep((t - 295.0D) / 65.0D);
                     cam = lerpVec(
-                            new Vec3d(cx + 4.2D, by + 7.2D, cz + 6.4D),
-                            new Vec3d(cx + 2.8D, by + 8.4D, cz + 5.2D),
+                            new Vec3d(cx + 4.4D, by + 7.4D, cz + 6.6D),
+                            new Vec3d(cx + 2.8D, by + 8.8D, cz + 5.0D),
                             u
                     );
-                    look = new Vec3d(cx, by + 8.8D, cz);
+                    look = new Vec3d(cx, by + 9.2D, cz);
                 } else {
-                    double u = smoothstep((t - 250.0D) / 150.0D);
+                    double u = smoothstep((t - 360.0D) / 200.0D);
                     Vec3d colossal = getColossalCenterVec(cx, by, cz, phase3Side);
                     Vec3d inwardDir = new Vec3d(cx - colossal.x, 0.0D, cz - colossal.z);
                     Vec3d dirNorm = inwardDir.lengthSquared() > 1.0E-4D ? inwardDir.normalize() : new Vec3d(0.0D, 0.0D, 1.0D);
                     Vec3d sideNorm = new Vec3d(-dirNorm.z, 0.0D, dirNorm.x);
 
-                    Vec3d pStart = new Vec3d(cx, by + 2.4D, cz).add(dirNorm.multiply(12.0D)).add(sideNorm.multiply(-6.5D));
-                    Vec3d pEnd = new Vec3d(cx, by + 9.5D, cz).add(dirNorm.multiply(15.5D)).add(sideNorm.multiply(7.5D));
+                    Vec3d pStart = new Vec3d(cx, by + 2.4D, cz).add(dirNorm.multiply(12.0D)).add(sideNorm.multiply(-6.8D));
+                    Vec3d pEnd = new Vec3d(cx, by + 10.2D, cz).add(dirNorm.multiply(15.5D)).add(sideNorm.multiply(8.0D));
                     cam = lerpVec(pStart, pEnd, u);
                     look = lerpVec(
-                            new Vec3d(colossal.x, by + 16.0D, colossal.z),
-                            new Vec3d(colossal.x, by + 28.0D, colossal.z),
+                            new Vec3d(colossal.x, by + 15.5D, colossal.z),
+                            new Vec3d(colossal.x, by + 28.5D, colossal.z),
                             u
                     );
                 }
             }
             case AntiLonTerryEntity.SCENE_FINAL_DEFEAT -> {
                 totalDuration = AntiLonTerryEntity.FINAL_DEFEAT_TOTAL_TICKS;
-                if (t < 100.0D) {
-                    double u = smoothstep(t / 100.0D);
+                if (t < 135.0D) {
+                    double u = smoothstep(t / 135.0D);
                     Vec3d colossal = getColossalCenterVec(cx, by, cz, phase3Side);
                     Vec3d inwardDir = new Vec3d(cx - colossal.x, 0.0D, cz - colossal.z);
                     Vec3d dirNorm = inwardDir.lengthSquared() > 1.0E-4D ? inwardDir.normalize() : new Vec3d(0.0D, 0.0D, 1.0D);
                     Vec3d sideNorm = new Vec3d(-dirNorm.z, 0.0D, dirNorm.x);
-                    double shake = Math.sin(t * 2.4D) * 0.25D;
+                    double shake = Math.sin(t * 2.4D) * 0.28D;
 
                     cam = new Vec3d(cx, by + 6.5D, cz)
                             .add(dirNorm.multiply(14.0D))
-                            .add(sideNorm.multiply(MathHelper.lerp(u, -7.0D, 6.0D)))
+                            .add(sideNorm.multiply(MathHelper.lerp(u, -7.2D, 6.4D)))
                             .add(shake, shake * 0.4D, 0.0D);
-                    look = new Vec3d(colossal.x, by + MathHelper.lerp(u, 27.0D, 21.0D), colossal.z);
-                } else if (t < 260.0D) {
-                    double u = smoothstep((t - 100.0D) / 160.0D);
-                    double ang = MathHelper.lerp(u, -0.75D, 0.95D);
-                    double r = MathHelper.lerp(u, 11.5D, 8.2D);
-                    double shake = (t < 118.0D) ? Math.sin(t * 3.0D) * 0.30D * (1.0D - (t - 100.0D) / 18.0D) : 0.0D;
+                    look = new Vec3d(colossal.x, by + MathHelper.lerp(u, 27.5D, 20.5D), colossal.z);
+                } else if (t < 340.0D) {
+                    double u = smoothstep((t - 135.0D) / 205.0D);
+                    double ang = MathHelper.lerp(u, -0.75D, 1.05D);
+                    double r = MathHelper.lerp(u, 11.8D, 8.0D);
+                    double shake = (t < 158.0D) ? Math.sin(t * 3.0D) * 0.34D * (1.0D - (t - 135.0D) / 23.0D) : 0.0D;
                     cam = new Vec3d(cx + Math.sin(ang) * r + shake, by + MathHelper.lerp(u, 3.2D, 1.9D), cz + Math.cos(ang) * r);
                     look = new Vec3d(cx, by + MathHelper.lerp(u, 2.5D, 1.6D), cz);
-                } else if (t < 445.0D) {
-                    double u = smoothstep((t - 260.0D) / 185.0D);
-                    double ang = MathHelper.lerp(u, 0.95D, Math.PI * 1.45D);
-                    double r = MathHelper.lerp(u, 8.2D, 13.0D);
-                    cam = new Vec3d(cx + Math.sin(ang) * r, by + MathHelper.lerp(u, 2.0D, 8.5D), cz + Math.cos(ang) * r);
-                    look = new Vec3d(cx, by + MathHelper.lerp(u, 2.4D, 4.8D), cz);
+                } else if (t < 610.0D) {
+                    double u = smoothstep((t - 340.0D) / 270.0D);
+                    double ang = MathHelper.lerp(u, 1.05D, Math.PI * 1.65D);
+                    double r = MathHelper.lerp(u, 8.0D, 13.5D);
+                    cam = new Vec3d(cx + Math.sin(ang) * r, by + MathHelper.lerp(u, 2.0D, 8.8D), cz + Math.cos(ang) * r);
+                    look = new Vec3d(cx, by + MathHelper.lerp(u, 2.4D, 5.0D), cz);
                 } else {
-                    double u = smoothstep((t - 445.0D) / 115.0D);
-                    double ang = MathHelper.lerp(u, Math.PI * 1.45D, Math.PI * 2.15D);
-                    double r = MathHelper.lerp(u, 8.5D, 5.8D);
-                    cam = new Vec3d(cx + Math.sin(ang) * r, by + MathHelper.lerp(u, 3.8D, 2.4D), cz + Math.cos(ang) * r);
-                    look = new Vec3d(cx, by + 1.0D, cz);
+                    double u = smoothstep((t - 610.0D) / 130.0D);
+                    double ang = MathHelper.lerp(u, Math.PI * 1.65D, Math.PI * 2.25D);
+                    double r = MathHelper.lerp(u, 8.8D, 5.6D);
+                    cam = new Vec3d(cx + Math.sin(ang) * r, by + MathHelper.lerp(u, 4.0D, 2.4D), cz + Math.cos(ang) * r);
+                    look = new Vec3d(cx, by + 1.05D, cz);
                 }
             }
             default -> {

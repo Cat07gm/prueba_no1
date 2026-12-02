@@ -40,8 +40,18 @@ public class ZioxEntity extends PathAwareEntity implements GeoEntity {
     public static final int MODE_LOBBY_HOME = 1;
     public static final int MODE_ZONA_ANTI_ESCORT = 2;
 
+    public static final int POSE_NONE = 0;
+    public static final int POSE_GUARD = 1;
+    public static final int POSE_CHARGE = 2;
+    public static final int POSE_KNEEL = 3;
+    public static final int POSE_FALL = 4;
+
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("walk");
+    private static final RawAnimation GUARD_STANCE_ANIM = RawAnimation.begin().thenLoop("cinematic_guard_stance");
+    private static final RawAnimation DEFIANT_CHARGE_ANIM = RawAnimation.begin().thenPlayAndHold("cinematic_defiant_charge");
+    private static final RawAnimation IMPALED_KNEEL_ANIM = RawAnimation.begin().thenLoop("cinematic_impaled_kneel");
+    private static final RawAnimation FINAL_FALL_ANIM = RawAnimation.begin().thenPlayAndHold("cinematic_final_fall");
 
     private static final TrackedData<Integer> MODE = DataTracker.registerData(
             ZioxEntity.class, TrackedDataHandlerRegistry.INTEGER
@@ -49,8 +59,12 @@ public class ZioxEntity extends PathAwareEntity implements GeoEntity {
     private static final TrackedData<Boolean> MOVING = DataTracker.registerData(
             ZioxEntity.class, TrackedDataHandlerRegistry.BOOLEAN
     );
+    private static final TrackedData<Integer> CINEMATIC_POSE = DataTracker.registerData(
+            ZioxEntity.class, TrackedDataHandlerRegistry.INTEGER
+    );
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+    private final NpcCompanionMotor motor = new NpcCompanionMotor();
 
     @Nullable
     private Vec3d homePos = null;
@@ -76,6 +90,7 @@ public class ZioxEntity extends PathAwareEntity implements GeoEntity {
         super.initDataTracker(builder);
         builder.add(MODE, MODE_ISLA_CAPTIVE);
         builder.add(MOVING, false);
+        builder.add(CINEMATIC_POSE, POSE_NONE);
     }
 
     @Override
@@ -90,6 +105,14 @@ public class ZioxEntity extends PathAwareEntity implements GeoEntity {
         this.dataTracker.set(MODE, MathHelper.clamp(mode, MODE_ISLA_CAPTIVE, MODE_ZONA_ANTI_ESCORT));
     }
 
+    public int getCinematicPose() {
+        return this.dataTracker.get(CINEMATIC_POSE);
+    }
+
+    public void setCinematicPose(int pose) {
+        this.dataTracker.set(CINEMATIC_POSE, MathHelper.clamp(pose, POSE_NONE, POSE_FALL));
+    }
+
     public boolean isUniqueStoryNpc() {
         return uniqueStoryNpc;
     }
@@ -102,12 +125,25 @@ public class ZioxEntity extends PathAwareEntity implements GeoEntity {
         this.vulnerableForScriptedDeath = true;
     }
 
+    @Nullable
+    public Vec3d getHomePos() {
+        return this.homePos;
+    }
+
+    public NpcCompanionMotor getMotor() {
+        return this.motor;
+    }
+
     public void anchorAt(Vec3d pos, float yaw, int mode, boolean uniqueNpc) {
         this.homePos = pos;
         this.homeYaw = yaw;
         this.uniqueStoryNpc = uniqueNpc;
         this.setMode(mode);
+        this.motor.resetToDefaultHome(this.getUuid());
+        this.setCinematicPose(POSE_NONE);
         this.getNavigation().stop();
+        this.setVelocity(Vec3d.ZERO);
+        this.fallDistance = 0.0F;
         this.refreshPositionAndAngles(pos.x, pos.y, pos.z, yaw, 0.0F);
         this.setBodyYaw(yaw);
         this.prevBodyYaw = yaw;
@@ -119,6 +155,12 @@ public class ZioxEntity extends PathAwareEntity implements GeoEntity {
     @Override
     protected void mobTick(ServerWorld world) {
         super.mobTick(world);
+        if (this.getMode() != MODE_ZONA_ANTI_ESCORT && this.motor.isActiveOverride()) {
+            this.motor.tick(this, world);
+            boolean moving = this.getVelocity().horizontalLengthSquared() > 0.002D || !this.getNavigation().isIdle();
+            this.dataTracker.set(MOVING, moving);
+            return;
+        }
         if (this.getMode() != MODE_ZONA_ANTI_ESCORT) {
             if (this.homePos == null) {
                 this.homePos = this.getPos();
@@ -129,6 +171,7 @@ public class ZioxEntity extends PathAwareEntity implements GeoEntity {
                 this.getNavigation().stop();
                 this.refreshPositionAfterTeleport(this.homePos.x, this.homePos.y, this.homePos.z);
                 this.setVelocity(Vec3d.ZERO);
+                this.fallDistance = 0.0F;
             } else if (distSq > 0.35D) {
                 this.getNavigation().startMovingTo(this.homePos.x, this.homePos.y, this.homePos.z, 0.95D);
             } else {
@@ -136,14 +179,20 @@ public class ZioxEntity extends PathAwareEntity implements GeoEntity {
             }
         } else {
             this.getNavigation().stop();
+            if (this.getCinematicPose() != POSE_NONE) {
+                this.setVelocity(Vec3d.ZERO);
+            }
         }
 
-        PlayerEntity nearest = world.getClosestPlayer(this, 18.0D);
-        if (nearest != null && !nearest.isSpectator()) {
-            this.getLookControl().lookAt(nearest, 30.0F, 30.0F);
+        if (this.getMode() != MODE_ZONA_ANTI_ESCORT || this.getCinematicPose() < POSE_CHARGE) {
+            PlayerEntity nearest = world.getClosestPlayer(this, 18.0D);
+            if (nearest != null && !nearest.isSpectator()) {
+                this.getLookControl().lookAt(nearest, 30.0F, 30.0F);
+            }
         }
 
-        boolean moving = this.getVelocity().horizontalLengthSquared() > 0.002D || !this.getNavigation().isIdle();
+        boolean moving = (this.getMode() != MODE_ZONA_ANTI_ESCORT || this.getCinematicPose() == POSE_NONE)
+                && (this.getVelocity().horizontalLengthSquared() > 0.002D || !this.getNavigation().isIdle());
         this.dataTracker.set(MOVING, moving);
     }
 
@@ -160,9 +209,12 @@ public class ZioxEntity extends PathAwareEntity implements GeoEntity {
         }
         if (player instanceof ServerPlayerEntity serverPlayer) {
             DungeonProgressionState.recordEntityDiscoveredForPlayer(serverPlayer, "entity_ziox");
+            if (StoryDialogueManager.shouldRunStoryOrBlockMenu(serverPlayer, this, "ziox", "Ziox")) {
+                return ActionResult.SUCCESS;
+            }
             this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(),
                     ModSounds.PIBBLE_INTERACT, SoundCategory.NEUTRAL, 0.55F, 0.95F);
-            StoryDialogueManager.tryHandleNpcDialogue(serverPlayer, this, "ziox", "Ziox");
+            pruebano1.modid.world.StoryNpcMenuManager.openMenuFor(serverPlayer, this, "ziox");
         }
         return ActionResult.SUCCESS;
     }
@@ -231,6 +283,7 @@ public class ZioxEntity extends PathAwareEntity implements GeoEntity {
             nbt.putDouble("HomeY", this.homePos.y);
             nbt.putDouble("HomeZ", this.homePos.z);
         }
+        this.motor.writeNbt(nbt);
     }
 
     @Override
@@ -242,11 +295,25 @@ public class ZioxEntity extends PathAwareEntity implements GeoEntity {
         if (nbt.getBoolean("HasHomePos")) {
             this.homePos = new Vec3d(nbt.getDouble("HomeX"), nbt.getDouble("HomeY"), nbt.getDouble("HomeZ"));
         }
+        this.motor.readNbt(nbt);
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "controller", 4, state -> {
+            int pose = this.getCinematicPose();
+            if (pose == POSE_GUARD) {
+                return state.setAndContinue(GUARD_STANCE_ANIM);
+            }
+            if (pose == POSE_CHARGE) {
+                return state.setAndContinue(DEFIANT_CHARGE_ANIM);
+            }
+            if (pose == POSE_KNEEL) {
+                return state.setAndContinue(IMPALED_KNEEL_ANIM);
+            }
+            if (pose == POSE_FALL) {
+                return state.setAndContinue(FINAL_FALL_ANIM);
+            }
             if (this.dataTracker.get(MOVING) || state.isMoving()) {
                 return state.setAndContinue(WALK_ANIM);
             }

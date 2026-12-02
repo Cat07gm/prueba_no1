@@ -17,7 +17,8 @@ public record CompanionMenuPayload(
         float health,
         float maxHealth,
         int accentColorRgb,
-        int allyLevel
+        int allyLevel,
+        long aidCooldownSeconds
 ) implements CustomPayload {
 
     public static final CustomPayload.Id<CompanionMenuPayload> ID = new CustomPayload.Id<>(
@@ -40,6 +41,7 @@ public record CompanionMenuPayload(
         buf.writeFloat(payload.maxHealth());
         buf.writeInt(payload.accentColorRgb());
         buf.writeVarInt(payload.allyLevel());
+        buf.writeVarLong(payload.aidCooldownSeconds());
     }
 
     private static CompanionMenuPayload read(RegistryByteBuf buf) {
@@ -53,7 +55,8 @@ public record CompanionMenuPayload(
                 buf.readFloat(),
                 buf.readFloat(),
                 buf.readInt(),
-                buf.readVarInt()
+                buf.readVarInt(),
+                buf.readVarLong()
         );
     }
 

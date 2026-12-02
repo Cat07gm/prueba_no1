@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.client.ArmandoElOrdenClient;
+import pruebano1.modid.client.NocheRedsClient;
 
 /** Mixin de integración con el motor base. */
 @Mixin(SkyRendering.class)
@@ -24,6 +25,12 @@ public abstract class SkyRenderingMoonMixin {
     private static final Identifier ARMANDO_MOON_TEXTURE = Identifier.of(
             Prueba_no1.MOD_ID,
             "textures/environment/armando_moon.png"
+    );
+
+    @Unique
+    private static final Identifier REDS_MOON_TEXTURE = Identifier.of(
+            Prueba_no1.MOD_ID,
+            "textures/environment/reds_moon.png"
     );
 
     @Inject(
@@ -38,12 +45,18 @@ public abstract class SkyRenderingMoonMixin {
             MatrixStack matrices,
             CallbackInfo ci
     ) {
-        if (!ArmandoElOrdenClient.isActive()) {
+        Identifier customMoon = null;
+        if (ArmandoElOrdenClient.isActive()) {
+            customMoon = ARMANDO_MOON_TEXTURE;
+        } else if (NocheRedsClient.isActive()) {
+            customMoon = REDS_MOON_TEXTURE;
+        }
+        if (customMoon == null) {
             return;
         }
         float size = 24.0F;
         float dist = -100.0F;
-        VertexConsumer vc = vertexConsumers.getBuffer(RenderLayer.getCelestial(ARMANDO_MOON_TEXTURE));
+        VertexConsumer vc = vertexConsumers.getBuffer(RenderLayer.getCelestial(customMoon));
         int color = ColorHelper.getWhite(alpha);
         Matrix4f mat = matrices.peek().getPositionMatrix();
 

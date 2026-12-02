@@ -1,6 +1,7 @@
 package pruebano1.modid.world;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -10,6 +11,7 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.Heightmap;
@@ -103,19 +105,139 @@ public final class LobbyTowerManager {
         }
 
         public Vec3d roqueHomePos() {
-            return new Vec3d(centerX() + 3.25D, baseY + LobbyTowerPiece.ROOF_Y + 1.0D, centerZ() + 2.5D);
+            return new Vec3d(centerX() + 3.5D, baseY + LobbyTowerPiece.ROOF_Y + 1.0D, centerZ() + 4.5D);
         }
 
         public Vec3d zioxHomePos() {
-            return new Vec3d(centerX() - 3.25D, baseY + LobbyTowerPiece.ROOF_Y + 1.0D, centerZ() + 2.5D);
+            return new Vec3d(centerX() - 3.5D, baseY + LobbyTowerPiece.ROOF_Y + 1.0D, centerZ() + 4.5D);
         }
 
         public Vec3d charlieHomePos() {
-            return new Vec3d(centerX() + 3.5D, baseY + LobbyTowerPiece.ROOF_Y + 1.0D, centerZ() - 2.2D);
+            return new Vec3d(centerX() + 5.5D, baseY + LobbyTowerPiece.ROOF_Y + 1.0D, centerZ() + 2.5D);
         }
 
         public Vec3d amloHomePos() {
-            return new Vec3d(centerX() - 3.5D, baseY + LobbyTowerPiece.ROOF_Y + 1.0D, centerZ() - 2.2D);
+            return new Vec3d(centerX() - 3.5D, baseY + LobbyTowerPiece.ROOF_Y + 1.0D, centerZ() - 1.5D);
+        }
+
+        public Vec3d tonyHomePos() {
+            return new Vec3d(centerX() + 5.5D, baseY + LobbyTowerPiece.ROOF_Y + 1.0D, centerZ() - 1.5D);
+        }
+
+        public Vec3d churrumaisHomePos() {
+            return new Vec3d(centerX() + 1.8D, baseY + LobbyTowerPiece.ROOF_Y + 1.0D, centerZ() + 4.8D);
+        }
+
+        public Vec3d chapitoHomePos() {
+            return new Vec3d(centerX() - 5.5D, baseY + LobbyTowerPiece.ROOF_Y + 1.0D, centerZ() + 2.5D);
+        }
+
+        public Vec3d piDidiHomePos() {
+            return new Vec3d(centerX() - 5.5D, baseY + LobbyTowerPiece.ROOF_Y + 1.0D, centerZ() - 1.5D);
+        }
+
+        public boolean isSafeRoofStandingSpot(ServerWorld world, BlockPos feetPos, boolean requireSolidNeighbors) {
+            if (world == null || feetPos == null) {
+                return false;
+            }
+            if (feetPos.getX() == centerX() && feetPos.getZ() == centerZ()) {
+                return false;
+            }
+            if (!world.isChunkLoaded(feetPos.getX() >> 4, feetPos.getZ() >> 4)) {
+                return false;
+            }
+            BlockPos floorPos = feetPos.down();
+            BlockState floorState = world.getBlockState(floorPos);
+            if (!floorState.isSideSolidFullSquare(world, floorPos, Direction.UP)
+                    || !floorState.getFluidState().isEmpty()) {
+                return false;
+            }
+            BlockState feetState = world.getBlockState(feetPos);
+            BlockState headState = world.getBlockState(feetPos.up());
+            if (!feetState.getCollisionShape(world, feetPos).isEmpty()
+                    || !feetState.getFluidState().isEmpty()
+                    || !headState.getCollisionShape(world, feetPos.up()).isEmpty()
+                    || !headState.getFluidState().isEmpty()) {
+                return false;
+            }
+            if (requireSolidNeighbors) {
+                for (Direction dir : Direction.Type.HORIZONTAL) {
+                    BlockPos neighborFloor = floorPos.offset(dir);
+                    if (!world.isChunkLoaded(neighborFloor.getX() >> 4, neighborFloor.getZ() >> 4)
+                            || world.getBlockState(neighborFloor).getCollisionShape(world, neighborFloor).isEmpty()) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        public Vec3d resolveSafeRoofPos(ServerWorld world, Vec3d preferred) {
+            if (world == null) {
+                return preferred;
+            }
+            int prefX = MathHelper.floor(preferred.x);
+            int prefZ = MathHelper.floor(preferred.z);
+            int roofFeetY = baseY + LobbyTowerPiece.ROOF_Y + 1;
+            world.getChunk(prefX >> 4, prefZ >> 4);
+
+            BlockPos prefFeet = new BlockPos(prefX, roofFeetY, prefZ);
+            if (isSafeRoofStandingSpot(world, prefFeet, true)) {
+                return preferred;
+            }
+
+            Vec3d pass1 = searchSafeRoofRing(world, prefX, prefZ, roofFeetY, 1, 6, true);
+            if (pass1 != null) {
+                return pass1;
+            }
+            Vec3d pass2 = searchSafeRoofRing(world, prefX, prefZ, roofFeetY, 0, 6, false);
+            if (pass2 != null) {
+                return pass2;
+            }
+
+            BlockPos sp = spawnPos();
+            return new Vec3d(sp.getX() + 0.5D, sp.getY(), sp.getZ() + 0.5D);
+        }
+
+        @Nullable
+        private Vec3d searchSafeRoofRing(
+                ServerWorld world,
+                int prefX,
+                int prefZ,
+                int roofFeetY,
+                int minRadius,
+                int maxRadius,
+                boolean requireSolidNeighbors
+        ) {
+            BlockPos bestPos = null;
+            double bestDistSq = Double.MAX_VALUE;
+            for (int radius = minRadius; radius <= maxRadius; radius++) {
+                for (int dx = -radius; dx <= radius; dx++) {
+                    for (int dz = -radius; dz <= radius; dz++) {
+                        if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) {
+                            continue;
+                        }
+                        int candX = prefX + dx;
+                        int candZ = prefZ + dz;
+                        if (Math.abs(candX - centerX()) > 7 || Math.abs(candZ - centerZ()) > 7) {
+                            continue;
+                        }
+                        world.getChunk(candX >> 4, candZ >> 4);
+                        BlockPos cand = new BlockPos(candX, roofFeetY, candZ);
+                        if (isSafeRoofStandingSpot(world, cand, requireSolidNeighbors)) {
+                            double dSq = (double) dx * dx + (double) dz * dz;
+                            if (dSq < bestDistSq) {
+                                bestDistSq = dSq;
+                                bestPos = cand;
+                            }
+                        }
+                    }
+                }
+                if (bestPos != null) {
+                    return new Vec3d(bestPos.getX() + 0.5D, bestPos.getY(), bestPos.getZ() + 0.5D);
+                }
+            }
+            return null;
         }
 
         /** Máscara flotante de Misiones Diarias afuera de la entrada sur de la Torre ADN del Lobby. */

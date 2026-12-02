@@ -56,10 +56,10 @@ public class ModernEstablishmentStructure extends Structure {
 
         int[] heights = new int[] {
                 generator.getHeightInGround(centerX, centerZ, Heightmap.Type.WORLD_SURFACE_WG, context.world(), noise),
-                generator.getHeightInGround(centerX - 7, centerZ - 7, Heightmap.Type.WORLD_SURFACE_WG, context.world(), noise),
-                generator.getHeightInGround(centerX + 7, centerZ - 7, Heightmap.Type.WORLD_SURFACE_WG, context.world(), noise),
-                generator.getHeightInGround(centerX - 7, centerZ + 7, Heightmap.Type.WORLD_SURFACE_WG, context.world(), noise),
-                generator.getHeightInGround(centerX + 7, centerZ + 7, Heightmap.Type.WORLD_SURFACE_WG, context.world(), noise)
+                generator.getHeightInGround(centerX - 9, centerZ - 9, Heightmap.Type.WORLD_SURFACE_WG, context.world(), noise),
+                generator.getHeightInGround(centerX + 9, centerZ - 9, Heightmap.Type.WORLD_SURFACE_WG, context.world(), noise),
+                generator.getHeightInGround(centerX - 9, centerZ + 9, Heightmap.Type.WORLD_SURFACE_WG, context.world(), noise),
+                generator.getHeightInGround(centerX + 9, centerZ + 9, Heightmap.Type.WORLD_SURFACE_WG, context.world(), noise)
         };
         Arrays.sort(heights);
         int minY = heights[0];

@@ -99,7 +99,35 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
                 .add(ModItem.SALARIO_IMPERIAL_BOOTS)
                 .add(ModItem.ANORITA_BOOTS)
                 .add(ModItem.ASTRALITA_CROMICA_BOOTS);
-        getOrCreateTagBuilder(ItemTags.DURABILITY_ENCHANTABLE).add(ModItem.SCARTY);
+        getOrCreateTagBuilder(ItemTags.DURABILITY_ENCHANTABLE)
+                .add(ModItem.SCARTY)
+                .add(ModItem.MIONLIR)
+                .add(ModItem.ANORITA_TRIDENT)
+                .add(ModItem.SALARIO_IMPERIAL_BRACELET)
+                .add(ModItem.ANORITA_BRACELET)
+                .add(ModItem.ASTRALITA_CROMICA_BRACELET)
+                .add(ModItem.SCARLET_BOW)
+                .add(ModItem.JOTWILS_ACOUSTIC_BOW)
+                .add(ModItem.PRESIDENTIAL_SNIPER_BOW)
+                .add(ModItem.SALARIO_IMPERIAL_BOW)
+                .add(ModItem.ANORITA_SONIC_BOW)
+                .add(ModItem.ASTRALITA_ANTI_BOW);
+        getOrCreateTagBuilder(ItemTags.BOW_ENCHANTABLE)
+                .add(ModItem.SCARLET_BOW)
+                .add(ModItem.JOTWILS_ACOUSTIC_BOW)
+                .add(ModItem.PRESIDENTIAL_SNIPER_BOW)
+                .add(ModItem.SALARIO_IMPERIAL_BOW)
+                .add(ModItem.ANORITA_SONIC_BOW)
+                .add(ModItem.ASTRALITA_ANTI_BOW);
+        getOrCreateTagBuilder(ItemTags.VANISHING_ENCHANTABLE)
+                .add(ModItem.MIONLIR)
+                .add(ModItem.ANORITA_TRIDENT)
+                .add(ModItem.SCARLET_BOW)
+                .add(ModItem.JOTWILS_ACOUSTIC_BOW)
+                .add(ModItem.PRESIDENTIAL_SNIPER_BOW)
+                .add(ModItem.SALARIO_IMPERIAL_BOW)
+                .add(ModItem.ANORITA_SONIC_BOW)
+                .add(ModItem.ASTRALITA_ANTI_BOW);
         getOrCreateTagBuilder(ItemTags.EQUIPPABLE_ENCHANTABLE).add(ModItem.SCARTY);
     }
 }

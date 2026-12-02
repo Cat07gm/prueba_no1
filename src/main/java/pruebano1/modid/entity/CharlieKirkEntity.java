@@ -507,10 +507,10 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
         this.setVelocity(Vec3d.ZERO);
         applyCinematicPlayerImmunityAndFreezeMobs(world, 240.0D);
 
-        // Control de cámara y cinemática
+        // Congelar únicamente a los participantes dentro del área de La Casa Blanca (no todo el Overworld)
         if (ticks < BLACKOUT_START_TICK) {
             this.setPosition(this.waitingAnchorX, this.anchorGroundY, this.waitingAnchorZ);
-            for (ServerPlayerEntity p : world.getPlayers(pl -> pl.isAlive() && !pl.isSpectator())) {
+            for (ServerPlayerEntity p : collectParticipatingPlayers(world)) {
                 SavedPlayerPose saved = this.frozenPlayerPoses.get(p.getUuid());
                 if (saved == null) {
                     saved = new SavedPlayerPose(p.getX(), p.getY(), p.getZ(), p.getYaw(), p.getPitch());
@@ -1195,13 +1195,16 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
             int extra = this.scaledExtraPlayers;
             this.dropStack(world, new ItemStack(ModItem.SCARLET_INGOT, 8 + this.random.nextInt(5) + 4 * extra));
             this.dropStack(world, new ItemStack(ModItem.TONY_COIN, 12 + this.random.nextInt(9) + 6 * extra));
-            this.dropStack(world, new ItemStack(ModItem.LONTOTEM, 1));
+            this.dropStack(world, new ItemStack(ModItem.LONTOTEM, 1 + (extra + 1) / 2));
+            this.dropStack(world, new ItemStack(ModItem.CUACKTOTEM, 1 + extra / 2));
             this.dropStack(world, new ItemStack(ModItem.CABECITA_DE_ALGODON, 1));
             this.dropStack(world, new ItemStack(ModItem.SALARIO_IMPERIAL_UPGRADE_SMITHING_TEMPLATE, 1 + extra));
             this.dropStack(world, new ItemStack(ModItem.DOLAR_ESTADOUNIDENSE, 16 + this.random.nextInt(9) + 6 * extra));
             this.dropStack(world, new ItemStack(ModItem.BOLIVAR_VENEZOLANO, 16 + this.random.nextInt(9) + 6 * extra));
             this.dropStack(world, new ItemStack(ModItem.HAMBURGUESA, 4 + this.random.nextInt(3) + 2 * extra));
             this.dropStack(world, new ItemStack(ModItem.PORMHUB, 1));
+            net.minecraft.entity.ExperienceOrbEntity.spawn(world, this.getPos(), 900 + 300 * extra);
+            pruebano1.modid.world.AllyProgressionManager.awardCombatXpNearby(world, this.getPos(), 48.0D, 35);
             StoryProgressionState story = StoryProgressionState.get(world.getServer());
             if (story != null) {
                 story.recordSpecialObject(Top1SpecialItemHelper.KEY_PORMHUB);

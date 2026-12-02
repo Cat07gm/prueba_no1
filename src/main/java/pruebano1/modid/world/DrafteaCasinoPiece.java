@@ -54,6 +54,7 @@ public final class DrafteaCasinoPiece {
     private static final int MEZZ_Y = 9;
     private static final int WING_TOP_Y = 17; // Techo de las alas laterales
     private static final int ATRIUM_TOP_Y = 20;
+    private static final int PLACE_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS;
 
     private static final Item[] SHOWCASE_REEL_ITEMS = {
             ModItem.TONY_COIN,
@@ -65,6 +66,17 @@ public final class DrafteaCasinoPiece {
     };
 
     private DrafteaCasinoPiece() {
+    }
+
+    private static void setBlockSilent(StructureWorldAccess world, BlockPos pos, BlockState state) {
+        BlockState cur = world.getBlockState(pos);
+        if (cur == state) {
+            return;
+        }
+        if (cur.hasBlockEntity()) {
+            world.getChunk(pos).removeBlockEntity(pos);
+        }
+        world.setBlockState(pos, state, PLACE_FLAGS);
     }
 
     public static void generateChunkForCasino(
@@ -131,7 +143,7 @@ public final class DrafteaCasinoPiece {
                         pos.set(wx, y, wz);
                         BlockState cur = world.getBlockState(pos);
                         if (y >= baseY - 2 || cur.isAir() || cur.isLiquid() || cur.isReplaceable()) {
-                            world.setBlockState(pos, foundation, Block.NOTIFY_LISTENERS);
+                            setBlockSilent(world, pos, foundation);
                         } else {
                             break;
                         }
@@ -139,12 +151,12 @@ public final class DrafteaCasinoPiece {
 
                     // Pavimento base (se decora encima en fases siguientes)
                     pos.set(wx, baseY, wz);
-                    world.setBlockState(pos, floorBase, Block.NOTIFY_LISTENERS);
+                    setBlockSilent(world, pos, floorBase);
 
-                    // Despejar completamente el volumen aéreo del casino y su plaza
-                    for (int y = baseY + 1; y <= topClearY; y++) {
+                    // Despejar de arriba hacia abajo sin generar drops ni vecinos
+                    for (int y = topClearY; y >= baseY + 1; y--) {
                         pos.set(wx, y, wz);
-                        world.setBlockState(pos, air, Block.NOTIFY_LISTENERS);
+                        setBlockSilent(world, pos, air);
                     }
                     continue;
                 }
@@ -168,7 +180,7 @@ public final class DrafteaCasinoPiece {
                         pos.set(wx, y, wz);
                         BlockState cur = world.getBlockState(pos);
                         if (cur.isAir() || cur.isLiquid() || cur.isReplaceable()) {
-                            world.setBlockState(pos, foundation, Block.NOTIFY_LISTENERS);
+                            setBlockSilent(world, pos, foundation);
                         } else {
                             break;
                         }
@@ -182,7 +194,7 @@ public final class DrafteaCasinoPiece {
                         pos.set(wx, stepY, wz);
                         BlockState existingAtStep = world.getBlockState(pos);
                         if (existingAtStep.isAir() || existingAtStep.isLiquid() || existingAtStep.isReplaceable() || distOut == 1) {
-                            world.setBlockState(pos, stepState, Block.NOTIFY_LISTENERS);
+                            setBlockSilent(world, pos, stepState);
                         }
                     }
                 }
@@ -209,7 +221,7 @@ public final class DrafteaCasinoPiece {
             if (cur.isIn(BlockTags.DIRT) || cur.isIn(BlockTags.BASE_STONE_OVERWORLD)) {
                 removedGround = true;
             }
-            world.setBlockState(pos, air, Block.NOTIFY_LISTENERS);
+            setBlockSilent(world, pos, air);
         }
         if (!removedGround) {
             return;
@@ -220,10 +232,10 @@ public final class DrafteaCasinoPiece {
             if (!cur.isIn(BlockTags.DIRT) && !cur.isIn(BlockTags.BASE_STONE_OVERWORLD)) {
                 break;
             }
-            world.setBlockState(
+            setBlockSilent(
+                    world,
                     pos,
-                    depth == 0 ? Blocks.GRASS_BLOCK.getDefaultState() : Blocks.DIRT.getDefaultState(),
-                    Block.NOTIFY_LISTENERS
+                    depth == 0 ? Blocks.GRASS_BLOCK.getDefaultState() : Blocks.DIRT.getDefaultState()
             );
         }
     }
@@ -299,7 +311,7 @@ public final class DrafteaCasinoPiece {
                 }
 
                 pos.set(wx, baseY, wz);
-                world.setBlockState(pos, top, Block.NOTIFY_LISTENERS);
+                world.setBlockState(pos, top, PLACE_FLAGS);
             }
         }
 
@@ -365,7 +377,7 @@ public final class DrafteaCasinoPiece {
         // Obelisco central luminoso de la fuente
         setRel(world, chunkBox, centerX, baseY, centerZ, fDx, 1, fDz, Blocks.POLISHED_BLACKSTONE.getDefaultState());
         setRel(world, chunkBox, centerX, baseY, centerZ, fDx, 2, fDz, ModBlocks.DRAFTEA_LIGHT.getDefaultState());
-        setRel(world, chunkBox, centerX, baseY, centerZ, fDx, 3, fDz, Blocks.AMETHYST_BLOCK.getDefaultState());
+        setRel(world, chunkBox, centerX, baseY, centerZ, fDx, 3, fDz, Blocks.PURPLE_CONCRETE.getDefaultState());
         setRel(world, chunkBox, centerX, baseY, centerZ, fDx, 4, fDz, ModBlocks.CASINO_LIGHT.getDefaultState());
         setRel(world, chunkBox, centerX, baseY, centerZ, fDx, 5, fDz, Blocks.AMETHYST_CLUSTER.getDefaultState());
     }
@@ -645,7 +657,7 @@ public final class DrafteaCasinoPiece {
         fillClipped(world, chunkBox, centerX, baseY, centerZ, -2, 27, BLDG_MAX_Z + 1, -2, 29, BLDG_MAX_Z + 1, casinoLight);
         fillClipped(world, chunkBox, centerX, baseY, centerZ, 2, 27, BLDG_MAX_Z + 1, 2, 29, BLDG_MAX_Z + 1, casinoLight);
         fillClipped(world, chunkBox, centerX, baseY, centerZ, -1, 27, BLDG_MAX_Z + 1, 1, 29, BLDG_MAX_Z + 1, drafteaLight);
-        setRel(world, chunkBox, centerX, baseY, centerZ, 0, 28, BLDG_MAX_Z + 1, Blocks.AMETHYST_BLOCK.getDefaultState());
+        setRel(world, chunkBox, centerX, baseY, centerZ, 0, 28, BLDG_MAX_Z + 1, Blocks.PURPLE_CONCRETE.getDefaultState());
         setRel(world, chunkBox, centerX, baseY, centerZ, 0, 31, BLDG_MAX_Z + 1, casinoLight);
         setRel(world, chunkBox, centerX, baseY, centerZ, 0, 32, BLDG_MAX_Z + 1, whiteQuartz);
         setRel(world, chunkBox, centerX, baseY, centerZ, 0, 33, BLDG_MAX_Z + 1, drafteaLight);
@@ -695,8 +707,8 @@ public final class DrafteaCasinoPiece {
         fillClipped(world, chunkBox, centerX, baseY, centerZ, -3, 1, BLDG_MAX_Z, -3, 5, BLDG_MAX_Z, pillarWhite);
         fillClipped(world, chunkBox, centerX, baseY, centerZ, 3, 1, BLDG_MAX_Z, 3, 5, BLDG_MAX_Z, pillarWhite);
         fillClipped(world, chunkBox, centerX, baseY, centerZ, 5, 1, BLDG_MAX_Z, 5, 5, BLDG_MAX_Z, pillarWhite);
-        setRel(world, chunkBox, centerX, baseY, centerZ, -3, 5, BLDG_MAX_Z, Blocks.GOLD_BLOCK.getDefaultState());
-        setRel(world, chunkBox, centerX, baseY, centerZ, 3, 5, BLDG_MAX_Z, Blocks.GOLD_BLOCK.getDefaultState());
+        setRel(world, chunkBox, centerX, baseY, centerZ, -3, 5, BLDG_MAX_Z, Blocks.YELLOW_CONCRETE.getDefaultState());
+        setRel(world, chunkBox, centerX, baseY, centerZ, 3, 5, BLDG_MAX_Z, Blocks.YELLOW_CONCRETE.getDefaultState());
         fillClipped(world, chunkBox, centerX, baseY, centerZ, -2, 5, BLDG_MAX_Z, 2, 5, BLDG_MAX_Z, drafteaLight);
 
         // Letrero oficial luminoso sobre las puertas
@@ -758,7 +770,7 @@ public final class DrafteaCasinoPiece {
         };
 
         BlockState letterLight = Blocks.PEARLESCENT_FROGLIGHT.getDefaultState();
-        BlockState letterGold = Blocks.GOLD_BLOCK.getDefaultState();
+        BlockState letterGold = Blocks.YELLOW_CONCRETE.getDefaultState();
 
         // Ancho total = 6*3 + 5*1 = 23 -> desde dx = -11 hasta +11
         int startX = -11;
@@ -814,7 +826,7 @@ public final class DrafteaCasinoPiece {
         BlockState redWool = Blocks.RED_WOOL.getDefaultState();
         BlockState whiteWool = Blocks.WHITE_WOOL.getDefaultState();
         BlockState greenWool = Blocks.GREEN_WOOL.getDefaultState();
-        BlockState gold = Blocks.GOLD_BLOCK.getDefaultState();
+        BlockState gold = Blocks.YELLOW_CONCRETE.getDefaultState();
         BlockState drafteaLight = ModBlocks.DRAFTEA_LIGHT.getDefaultState();
 
         BlockPos.Mutable pos = new BlockPos.Mutable();
@@ -871,7 +883,7 @@ public final class DrafteaCasinoPiece {
                 }
 
                 pos.set(wx, baseY, wz);
-                world.setBlockState(pos, floor, Block.NOTIFY_LISTENERS);
+                world.setBlockState(pos, floor, PLACE_FLAGS);
             }
         }
     }
@@ -916,7 +928,7 @@ public final class DrafteaCasinoPiece {
     ) {
         fillClipped(world, chunkBox, centerX, baseY, centerZ, -1, 1, 16, 1, 1, 18, Blocks.SMOOTH_QUARTZ_SLAB.getDefaultState());
         setRel(world, chunkBox, centerX, baseY, centerZ, 0, 1, 17, ModBlocks.DRAFTEA_LIGHT.getDefaultState());
-        setRel(world, chunkBox, centerX, baseY, centerZ, 0, 2, 17, Blocks.AMETHYST_BLOCK.getDefaultState());
+        setRel(world, chunkBox, centerX, baseY, centerZ, 0, 2, 17, Blocks.PURPLE_CONCRETE.getDefaultState());
         setRel(world, chunkBox, centerX, baseY, centerZ, 0, 3, 17, ModBlocks.CASINO_LIGHT.getDefaultState());
         setRel(world, chunkBox, centerX, baseY, centerZ, 0, 4, 17, Blocks.AMETHYST_CLUSTER.getDefaultState());
     }
@@ -949,8 +961,8 @@ public final class DrafteaCasinoPiece {
         fillClipped(world, chunkBox, centerX, baseY, centerZ, -30, 5, 16, -22, 5, 16, drafteaLight);
 
         // Detalles internos: bóveda dorada, cofres, atril y taburetes
-        setRel(world, chunkBox, centerX, baseY, centerZ, -29, 1, 20, Blocks.GOLD_BLOCK.getDefaultState());
-        setRel(world, chunkBox, centerX, baseY, centerZ, -28, 1, 20, Blocks.GOLD_BLOCK.getDefaultState());
+        setRel(world, chunkBox, centerX, baseY, centerZ, -29, 1, 20, Blocks.YELLOW_CONCRETE.getDefaultState());
+        setRel(world, chunkBox, centerX, baseY, centerZ, -28, 1, 20, Blocks.YELLOW_CONCRETE.getDefaultState());
         setRel(world, chunkBox, centerX, baseY, centerZ, -26, 1, 20, Blocks.CHEST.getDefaultState());
         setRel(world, chunkBox, centerX, baseY, centerZ, -24, 1, 20, Blocks.LECTERN.getDefaultState());
         setRel(world, chunkBox, centerX, baseY, centerZ, -33, 1, 20, Blocks.POTTED_AZALEA_BUSH.getDefaultState());
@@ -973,9 +985,9 @@ public final class DrafteaCasinoPiece {
             int tx = 21 + i * 4;
             setRel(world, chunkBox, centerX, baseY, centerZ, tx, 1, 20, pedestal);
             BlockState trophy = switch (i) {
-                case 0 -> ModBlocks.SCARLET_BLOCK.getDefaultState();
-                case 1 -> Blocks.EMERALD_BLOCK.getDefaultState();
-                default -> Blocks.DIAMOND_BLOCK.getDefaultState();
+                case 0 -> Blocks.RED_GLAZED_TERRACOTTA.getDefaultState();
+                case 1 -> Blocks.LIME_GLAZED_TERRACOTTA.getDefaultState();
+                default -> Blocks.LIGHT_BLUE_GLAZED_TERRACOTTA.getDefaultState();
             };
             setRel(world, chunkBox, centerX, baseY, centerZ, tx, 2, 20, trophy);
             setRel(world, chunkBox, centerX, baseY, centerZ, tx, 3, 20, glass);
@@ -1008,7 +1020,7 @@ public final class DrafteaCasinoPiece {
         BlockState quartz = Blocks.SMOOTH_QUARTZ.getDefaultState();
         BlockState drafteaLight = ModBlocks.DRAFTEA_LIGHT.getDefaultState();
         BlockState casinoLight = ModBlocks.CASINO_LIGHT.getDefaultState();
-        BlockState gold = Blocks.GOLD_BLOCK.getDefaultState();
+        BlockState gold = Blocks.YELLOW_CONCRETE.getDefaultState();
         BlockState purpleGlass = Blocks.PURPLE_STAINED_GLASS.getDefaultState();
 
         // Sección auxiliar
@@ -1114,10 +1126,10 @@ public final class DrafteaCasinoPiece {
             Random random
     ) {
         // Mesa 1: Gran mesa de Blackjack verde y oro en (+24, +6)
-        buildCardTable(world, chunkBox, centerX, baseY, centerZ, 24, 6, Blocks.GREEN_CARPET.getDefaultState(), Direction.WEST);
+        buildCardTable(world, chunkBox, centerX, baseY, centerZ, 24, 6, 1, Blocks.GREEN_CARPET.getDefaultState(), Direction.WEST);
 
         // Mesa 2: Mesa VIP de Ruleta morada en (+24, -4)
-        buildCardTable(world, chunkBox, centerX, baseY, centerZ, 24, -4, Blocks.PURPLE_CARPET.getDefaultState(), Direction.WEST);
+        buildCardTable(world, chunkBox, centerX, baseY, centerZ, 24, -4, 1, Blocks.PURPLE_CARPET.getDefaultState(), Direction.WEST);
 
         // Sofá circular / descanso en la esquina Noroeste del ala Este (+24, -12)
         for (int dx = 22; dx <= 26; dx++) {
@@ -1145,43 +1157,46 @@ public final class DrafteaCasinoPiece {
             int centerZ,
             int tDx,
             int tDz,
+            int floorRelY,
             BlockState feltCarpet,
             Direction dealerSide
     ) {
         BlockState tableBase = Blocks.DARK_OAK_PLANKS.getDefaultState();
         BlockState tableTrim = Blocks.POLISHED_BLACKSTONE_SLAB.getDefaultState().with(SlabBlock.TYPE, SlabType.TOP);
 
-        // Tablero 3x5 (relY = 1 mesa, relY = 2 tapete de juego y fichas/velas)
+        // Tablero 3x5 (floorRelY mesa, floorRelY + 1 tapete de juego y velas)
         for (int ox = -1; ox <= 1; ox++) {
             for (int oz = -2; oz <= 2; oz++) {
                 boolean center = (ox == 0 && Math.abs(oz) <= 1);
-                setRel(world, chunkBox, centerX, baseY, centerZ, tDx + ox, 1, tDz + oz, center ? tableBase : tableTrim);
-                setRel(world, chunkBox, centerX, baseY, centerZ, tDx + ox, 2, tDz + oz, feltCarpet);
+                setRel(world, chunkBox, centerX, baseY, centerZ, tDx + ox, floorRelY, tDz + oz, center ? tableBase : tableTrim);
+                setRel(world, chunkBox, centerX, baseY, centerZ, tDx + ox, floorRelY + 1, tDz + oz, feltCarpet);
             }
         }
         // Centro de mesa: vela morada iluminada y adorno
-        setRel(world, chunkBox, centerX, baseY, centerZ, tDx, 2, tDz,
+        setRel(world, chunkBox, centerX, baseY, centerZ, tDx, floorRelY + 1, tDz,
                 Blocks.PURPLE_CANDLE.getDefaultState().with(CandleBlock.CANDLES, 3).with(CandleBlock.LIT, true));
 
-        // Sección auxiliar
-        setRel(world, chunkBox, centerX, baseY, centerZ, tDx, 7, tDz, Blocks.CHAIN.getDefaultState());
-        setRel(world, chunkBox, centerX, baseY, centerZ, tDx, 6, tDz, ModBlocks.CASINO_LIGHT.getDefaultState());
+        // Luz colgante superior sobre la mesa cuando hay espacio hasta el techo
+        if (floorRelY + 6 < WING_TOP_Y) {
+            setRel(world, chunkBox, centerX, baseY, centerZ, tDx, floorRelY + 6, tDz, Blocks.CHAIN.getDefaultState());
+            setRel(world, chunkBox, centerX, baseY, centerZ, tDx, floorRelY + 5, tDz, ModBlocks.CASINO_LIGHT.getDefaultState());
+        }
 
         // Sillas negras de casino alrededor de la mesa mirando al centro
-        setRel(world, chunkBox, centerX, baseY, centerZ, tDx - 2, 1, tDz - 1,
+        setRel(world, chunkBox, centerX, baseY, centerZ, tDx - 2, floorRelY, tDz - 1,
                 ModBlocks.CASINO_CHAIR.getDefaultState().with(CasinoChairBlock.FACING, Direction.EAST));
-        setRel(world, chunkBox, centerX, baseY, centerZ, tDx - 2, 1, tDz + 1,
+        setRel(world, chunkBox, centerX, baseY, centerZ, tDx - 2, floorRelY, tDz + 1,
                 ModBlocks.CASINO_CHAIR.getDefaultState().with(CasinoChairBlock.FACING, Direction.EAST));
-        setRel(world, chunkBox, centerX, baseY, centerZ, tDx + 2, 1, tDz - 1,
+        setRel(world, chunkBox, centerX, baseY, centerZ, tDx + 2, floorRelY, tDz - 1,
                 ModBlocks.CASINO_CHAIR.getDefaultState().with(CasinoChairBlock.FACING, Direction.WEST));
-        setRel(world, chunkBox, centerX, baseY, centerZ, tDx + 2, 1, tDz + 1,
+        setRel(world, chunkBox, centerX, baseY, centerZ, tDx + 2, floorRelY, tDz + 1,
                 ModBlocks.CASINO_CHAIR.getDefaultState().with(CasinoChairBlock.FACING, Direction.WEST));
         if (dealerSide != Direction.SOUTH) {
-            setRel(world, chunkBox, centerX, baseY, centerZ, tDx, 1, tDz + 3,
+            setRel(world, chunkBox, centerX, baseY, centerZ, tDx, floorRelY, tDz + 3,
                     ModBlocks.CASINO_CHAIR.getDefaultState().with(CasinoChairBlock.FACING, Direction.NORTH));
         }
         if (dealerSide != Direction.NORTH) {
-            setRel(world, chunkBox, centerX, baseY, centerZ, tDx, 1, tDz - 3,
+            setRel(world, chunkBox, centerX, baseY, centerZ, tDx, floorRelY, tDz - 3,
                     ModBlocks.CASINO_CHAIR.getDefaultState().with(CasinoChairBlock.FACING, Direction.SOUTH));
         }
     }
@@ -1305,7 +1320,7 @@ public final class DrafteaCasinoPiece {
                         : ((Math.floorMod(dx + dz, 4) == 0) ? deckBase : vipCarpet);
 
                 pos.set(wx, baseY + MEZZ_Y, wz);
-                world.setBlockState(pos, deck, Block.NOTIFY_LISTENERS);
+                world.setBlockState(pos, deck, PLACE_FLAGS);
             }
         }
 
@@ -1371,9 +1386,9 @@ public final class DrafteaCasinoPiece {
         // 7B. Salón VIP de Drafteas Oeste (piso 2: dx = -34..-20, dz = -10..+12)
         int vipFloorY = MEZZ_Y + 1;
         for (int rowZ : new int[]{-6, 4}) {
-            setRel(world, chunkBox, centerX, baseY, centerZ, -30, vipFloorY, rowZ, Blocks.GOLD_BLOCK.getDefaultState());
+            setRel(world, chunkBox, centerX, baseY, centerZ, -30, vipFloorY, rowZ, Blocks.YELLOW_CONCRETE.getDefaultState());
             setRel(world, chunkBox, centerX, baseY, centerZ, -27, vipFloorY, rowZ, drafteaLight);
-            setRel(world, chunkBox, centerX, baseY, centerZ, -24, vipFloorY, rowZ, Blocks.GOLD_BLOCK.getDefaultState());
+            setRel(world, chunkBox, centerX, baseY, centerZ, -24, vipFloorY, rowZ, Blocks.YELLOW_CONCRETE.getDefaultState());
             placeDrafteaWithStool(world, chunkBox, centerX, baseY, centerZ, -29, vipFloorY, rowZ, Direction.SOUTH, random);
             placeDrafteaWithStool(world, chunkBox, centerX, baseY, centerZ, -25, vipFloorY, rowZ, Direction.SOUTH, random);
             placeDrafteaWithStool(world, chunkBox, centerX, baseY, centerZ, -29, vipFloorY, rowZ - 1, Direction.NORTH, random);
@@ -1381,8 +1396,8 @@ public final class DrafteaCasinoPiece {
         }
 
         // 7C. Salón VIP High-Roller Este (piso 2: dx = 20..34, dz = -10..+12)
-        buildCardTable(world, chunkBox, centerX, baseY, centerZ, 24, 5, Blocks.RED_CARPET.getDefaultState(), Direction.WEST);
-        buildCardTable(world, chunkBox, centerX, baseY, centerZ, 24, -6, Blocks.PURPLE_CARPET.getDefaultState(), Direction.WEST);
+        buildCardTable(world, chunkBox, centerX, baseY, centerZ, 24, 5, vipFloorY, Blocks.RED_CARPET.getDefaultState(), Direction.WEST);
+        buildCardTable(world, chunkBox, centerX, baseY, centerZ, 24, -6, vipFloorY, Blocks.PURPLE_CARPET.getDefaultState(), Direction.WEST);
         for (int wz : new int[]{8, 6, 0, -2, -6, -8}) {
             placeDrafteaWithStool(world, chunkBox, centerX, baseY, centerZ, 34, vipFloorY, wz, Direction.WEST, random);
         }
@@ -1411,7 +1426,7 @@ public final class DrafteaCasinoPiece {
             int cDz
     ) {
         BlockState chain = Blocks.CHAIN.getDefaultState();
-        BlockState gold = Blocks.GOLD_BLOCK.getDefaultState();
+        BlockState gold = Blocks.YELLOW_CONCRETE.getDefaultState();
         BlockState casinoLight = ModBlocks.CASINO_LIGHT.getDefaultState();
         BlockState drafteaLight = ModBlocks.DRAFTEA_LIGHT.getDefaultState();
         BlockState glass = Blocks.PURPLE_STAINED_GLASS.getDefaultState();
@@ -1442,7 +1457,8 @@ public final class DrafteaCasinoPiece {
         }
         setRel(world, chunkBox, centerX, baseY, centerZ, cDx, 17, cDz, gold);
         setRel(world, chunkBox, centerX, baseY, centerZ, cDx, 15, cDz, casinoLight);
-        setRel(world, chunkBox, centerX, baseY, centerZ, cDx, 14, cDz, Blocks.AMETHYST_CLUSTER.getDefaultState());
+        setRel(world, chunkBox, centerX, baseY, centerZ, cDx, 14, cDz,
+                Blocks.AMETHYST_CLUSTER.getDefaultState().with(Properties.FACING, Direction.DOWN));
     }
 
     // HELPERS
@@ -1509,10 +1525,14 @@ public final class DrafteaCasinoPiece {
         if (!chunkBox.contains(pos)) {
             return;
         }
+        BlockState existingSign = world.getBlockState(pos);
+        if (existingSign.hasBlockEntity() && !existingSign.isOf(Blocks.CRIMSON_WALL_SIGN)) {
+            world.getChunk(pos).removeBlockEntity(pos);
+        }
         world.setBlockState(
                 pos,
                 Blocks.CRIMSON_WALL_SIGN.getDefaultState().with(WallSignBlock.FACING, facing),
-                Block.NOTIFY_LISTENERS
+                PLACE_FLAGS
         );
         if (world.getBlockEntity(pos) instanceof SignBlockEntity sign) {
             Text[] messages = {
@@ -1563,7 +1583,7 @@ public final class DrafteaCasinoPiece {
             for (int z = z0; z <= z1; z++) {
                 for (int relY = minRelY; relY <= maxRelY; relY++) {
                     pos.set(x, baseY + relY, z);
-                    world.setBlockState(pos, state, Block.NOTIFY_LISTENERS);
+                    setBlockSilent(world, pos, state);
                 }
             }
         }
@@ -1584,7 +1604,7 @@ public final class DrafteaCasinoPiece {
         int wy = baseY + relY;
         int wz = centerZ + dz;
         if (chunkBox.contains(wx, wy, wz)) {
-            world.setBlockState(new BlockPos(wx, wy, wz), state, Block.NOTIFY_LISTENERS);
+            setBlockSilent(world, new BlockPos(wx, wy, wz), state);
         }
     }
 }

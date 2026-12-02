@@ -1,7 +1,5 @@
 package pruebano1.modid.world;
 
-import net.minecraft.component.EnchantmentEffectComponentTypes;
-import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
@@ -13,6 +11,7 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -25,6 +24,9 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.GlobalPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
@@ -34,13 +36,13 @@ import pruebano1.modid.entity.AmloAllyEntity;
 import pruebano1.modid.entity.CharlieKirkAllyEntity;
 import pruebano1.modid.entity.PibbleEntity;
 import pruebano1.modid.entity.ValiiUwuEntity;
-import pruebano1.modid.inventory.PlayerPocketSlotAccess;
 import pruebano1.modid.item.MarijuanaFoodHelper;
 import pruebano1.modid.world.AllyProgressionState.RescueMissionRecord;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -53,19 +55,62 @@ public final class AllyProgressionManager {
 
     private enum DeathOutcome {
         GRACE_KEEP_ALL,
-        ALLY_RESCUE_LOOT_ONLY_XP_LOST,
         NORMAL_DROP
+    }
+
+    private record ForcedChunkArea(ServerWorld world, List<ChunkPos> newlyForcedChunks) {
     }
 
     private static final Map<UUID, DeathOutcome> ACTIVE_DEATH_OUTCOME = new ConcurrentHashMap<>();
     private static final Map<UUID, String> LAST_RESPAWN_NOTE = new ConcurrentHashMap<>();
+    private static final Map<String, Long> PLAYER_NPC_AID_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+    private static final Map<UUID, ForcedChunkArea> ACTIVE_SCAN_FORCED_CHUNKS = new ConcurrentHashMap<>();
+    private static volatile boolean activeRescuesLikely = true;
 
     private AllyProgressionManager() {
     }
 
     public static void clearServerCaches() {
+        activeRescuesLikely = true;
         ACTIVE_DEATH_OUTCOME.clear();
         LAST_RESPAWN_NOTE.clear();
+        PLAYER_NPC_AID_COOLDOWN_UNTIL.clear();
+        for (ForcedChunkArea area : ACTIVE_SCAN_FORCED_CHUNKS.values()) {
+            for (ChunkPos cp : area.newlyForcedChunks()) {
+                area.world().setChunkForced(cp.x, cp.z, false);
+            }
+        }
+        ACTIVE_SCAN_FORCED_CHUNKS.clear();
+    }
+
+    private static String aidKey(UUID playerUuid, String npcKey) {
+        return playerUuid + ":" + npcKey;
+    }
+
+    public static long getAidCooldownSecondsRemaining(
+            @Nullable MinecraftServer server,
+            @Nullable UUID playerUuid,
+            String npcKey
+    ) {
+        if (server == null || server.getOverworld() == null || playerUuid == null || npcKey == null) {
+            return 0L;
+        }
+        long until = PLAYER_NPC_AID_COOLDOWN_UNTIL.getOrDefault(aidKey(playerUuid, npcKey), 0L);
+        long now = server.getOverworld().getTime();
+        return Math.max(0L, (until - now + 19L) / 20L);
+    }
+
+    public static void setAidCooldownSeconds(
+            @Nullable MinecraftServer server,
+            @Nullable UUID playerUuid,
+            String npcKey,
+            int seconds
+    ) {
+        if (server == null || server.getOverworld() == null || playerUuid == null || npcKey == null) {
+            return;
+        }
+        long now = server.getOverworld().getTime();
+        PLAYER_NPC_AID_COOLDOWN_UNTIL.put(aidKey(playerUuid, npcKey), now + Math.max(1, seconds) * 20L);
     }
 
     private static long currentWorldTime(@Nullable MinecraftServer server) {
@@ -89,18 +134,34 @@ public final class AllyProgressionManager {
     }
 
     public static long getRescueCooldownTicksRemaining(@Nullable MinecraftServer server, String allyKey) {
+        return getRescueCooldownTicksRemainingForPlayer(server, null, allyKey);
+    }
+
+    public static long getRescueCooldownTicksRemainingForPlayer(
+            @Nullable MinecraftServer server,
+            @Nullable java.util.UUID playerUuid,
+            String allyKey
+    ) {
         AllyProgressionState state = AllyProgressionState.get(server);
         if (state == null || server == null) {
             return 0L;
         }
         long now = currentWorldTime(server);
         if ("pibble".equals(allyKey)) {
-            long until = sanitizeCooldown(state.getPibbleRescueCooldownUntilTick(), now, true, state);
-            return Math.max(0L, until - now);
+            long raw = playerUuid != null ? state.getPlayerRescueCooldownUntil(playerUuid, true) : state.getPibbleRescueCooldownUntilTick();
+            if (raw > now + RESCUE_COOLDOWN_TICKS * 2L) {
+                raw = now + RESCUE_COOLDOWN_TICKS;
+                if (playerUuid != null) state.setPlayerRescueCooldownUntil(playerUuid, true, raw);
+            }
+            return Math.max(0L, raw - now);
         }
         if ("valii_uwu".equals(allyKey)) {
-            long until = sanitizeCooldown(state.getValiiRescueCooldownUntilTick(), now, false, state);
-            return Math.max(0L, until - now);
+            long raw = playerUuid != null ? state.getPlayerRescueCooldownUntil(playerUuid, false) : state.getValiiRescueCooldownUntilTick();
+            if (raw > now + RESCUE_COOLDOWN_TICKS * 2L) {
+                raw = now + RESCUE_COOLDOWN_TICKS;
+                if (playerUuid != null) state.setPlayerRescueCooldownUntil(playerUuid, false, raw);
+            }
+            return Math.max(0L, raw - now);
         }
         return 0L;
     }
@@ -148,98 +209,14 @@ public final class AllyProgressionManager {
             return true;
         }
 
-        // Lógica de combate y habilidades
-        String rescuerKey = pickAvailableRescuer(server, state);
-        if (rescuerKey != null) {
-            List<ItemStack> captured = captureAndClearAllLoot(player);
-            if (!captured.isEmpty()) {
-                long now = currentWorldTime(server);
-                if ("pibble".equals(rescuerKey)) {
-                    state.setPibbleRescueCooldownUntilTick(now + RESCUE_COOLDOWN_TICKS);
-                } else {
-                    state.setValiiRescueCooldownUntilTick(now + RESCUE_COOLDOWN_TICKS);
-                }
-                RescueMissionRecord rec = new RescueMissionRecord(
-                        player.getUuid(),
-                        rescuerKey,
-                        world.getRegistryKey().getValue().toString(),
-                        player.getX(),
-                        player.getY() + 0.5D,
-                        player.getZ(),
-                        captured
-                );
-                state.addRescueMission(rec);
-                ACTIVE_DEATH_OUTCOME.put(player.getUuid(), DeathOutcome.ALLY_RESCUE_LOOT_ONLY_XP_LOST);
-                LAST_RESPAWN_NOTE.put(player.getUuid(), "RESCUE:" + rescuerKey);
-
-                String allyName = "pibble".equals(rescuerKey) ? "Pibble" : "Valii Uwu";
-                Text alert = Text.literal("[Rescate de Aliado] ").formatted(Formatting.LIGHT_PURPLE)
-                        .append(Text.literal(allyName).formatted(Formatting.AQUA))
-                        .append(Text.literal(" dejó todo lo que hacía y salió de inmediato por el loot de ").formatted(Formatting.GRAY))
-                        .append(Text.literal(player.getName().getString()).formatted(Formatting.YELLOW))
-                        .append(Text.literal(" (solo se perderá la experiencia).").formatted(Formatting.GRAY));
-                for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
-                    sp.sendMessage(alert, false);
-                }
-                return true;
-            }
-        }
-
+        // Desde la 4.ª muerte el loot cae normalmente; el rescate de Pibble/Valii se solicita manualmente desde su menú
         ACTIVE_DEATH_OUTCOME.put(player.getUuid(), DeathOutcome.NORMAL_DROP);
         LAST_RESPAWN_NOTE.put(player.getUuid(), "LOSS");
         return false;
     }
 
-    @Nullable
-    private static String pickAvailableRescuer(MinecraftServer server, AllyProgressionState state) {
-        long now = currentWorldTime(server);
-        long pibbleUntil = sanitizeCooldown(state.getPibbleRescueCooldownUntilTick(), now, true, state);
-        if (state.getAllyLevel("pibble") >= 2 && now >= pibbleUntil) {
-            if (StoryNpcManager.findNpcByKey(server, "pibble") != null
-                    || (server.getOverworld() != null && LobbyTowerWorldState.get(server.getOverworld()).isPibbleSpawned())) {
-                return "pibble";
-            }
-        }
-
-        long valiiUntil = sanitizeCooldown(state.getValiiRescueCooldownUntilTick(), now, false, state);
-        if (state.getAllyLevel("valii_uwu") >= 2 && now >= valiiUntil) {
-            LobbyTowerWorldState lobbyState = server.getOverworld() != null ? LobbyTowerWorldState.get(server.getOverworld()) : null;
-            boolean valiiAlive = lobbyState == null || (!lobbyState.isValiiPendingRespawn() && lobbyState.isValiiSpawned());
-            if (valiiAlive || StoryNpcManager.findNpcByKey(server, "valii_uwu") != null) {
-                return "valii_uwu";
-            }
-        }
-        return null;
-    }
-
-    private static List<ItemStack> captureAndClearAllLoot(ServerPlayerEntity player) {
-        List<ItemStack> out = new ArrayList<>();
-        PlayerInventory inv = player.getInventory();
-        for (int i = 0; i < inv.size(); i++) {
-            ItemStack st = inv.getStack(i);
-            if (!st.isEmpty()) {
-                if (!EnchantmentHelper.hasAnyEnchantmentsWith(st, EnchantmentEffectComponentTypes.PREVENT_EQUIPMENT_DROP)) {
-                    out.add(st.copy());
-                }
-                inv.setStack(i, ItemStack.EMPTY);
-            }
-        }
-        if (player instanceof PlayerPocketSlotAccess pocketAccess) {
-            ItemStack pocket = pocketAccess.pruebaNo1$getPocketStack();
-            if (!pocket.isEmpty()) {
-                if (!EnchantmentHelper.hasAnyEnchantmentsWith(pocket, EnchantmentEffectComponentTypes.PREVENT_EQUIPMENT_DROP)) {
-                    out.add(pocket.copy());
-                }
-                pocketAccess.pruebaNo1$setPocketStack(ItemStack.EMPTY);
-            }
-        }
-        inv.markDirty();
-        return out;
-    }
-
     public static boolean isSuppressingDropInventory(ServerPlayerEntity player) {
-        DeathOutcome out = ACTIVE_DEATH_OUTCOME.get(player.getUuid());
-        return out == DeathOutcome.GRACE_KEEP_ALL || out == DeathOutcome.ALLY_RESCUE_LOOT_ONLY_XP_LOST;
+        return ACTIVE_DEATH_OUTCOME.get(player.getUuid()) == DeathOutcome.GRACE_KEEP_ALL;
     }
 
     public static boolean shouldSuppressXpDrop(ServerPlayerEntity player) {
@@ -278,7 +255,7 @@ public final class AllyProgressionManager {
             String left = parts.length > 2 ? parts[2] : "0";
             if ("0".equals(left)) {
                 player.sendMessage(
-                        Text.literal("[Protección Inicial] Usaste tu última muerte sin pérdidas (3/3). Desde la siguiente perderás cosas salvo que Pibble o Valii Uwu estén en Nivel 2 con su rescate listo.")
+                        Text.literal("[Protección Inicial] Usaste tu última muerte sin pérdidas (3/3). Desde la siguiente tu loot caerá al morir; habla con Pibble o Valii Uwu (Nv. 2) y elige 'Recoger Loot Perdido' para pedir que lo recuperen.")
                                 .formatted(Formatting.GOLD),
                         false
                 );
@@ -289,26 +266,33 @@ public final class AllyProgressionManager {
                         false
                 );
             }
-        } else if (note.startsWith("RESCUE:")) {
-            String key = note.substring("RESCUE:".length());
-            String allyName = "pibble".equals(key) ? "Pibble" : "Valii Uwu";
-            player.sendMessage(
-                    Text.literal("[Rescate Nv. 2] " + allyName + " recuperó todas tus cosas y viene en camino a soltártelas (solo perdiste la experiencia).")
-                            .formatted(Formatting.AQUA),
-                    false
-            );
         } else if ("LOSS".equals(note)) {
             MinecraftServer server = player.getServer();
             AllyProgressionState state = AllyProgressionState.get(server);
             int pibbleLv = state == null ? 1 : state.getAllyLevel("pibble");
             int valiiLv = state == null ? 1 : state.getAllyLevel("valii_uwu");
-            String msg;
-            if (pibbleLv < 2 && valiiLv < 2) {
-                msg = "Se agotaron tus 3 muertes gratuitas. Sube a Pibble o Valii Uwu a Nivel 2 para activar el Rescate de Loot.";
+            boolean pibbleReady = pibbleLv >= 2
+                    && getRescueCooldownTicksRemainingForPlayer(server, player.getUuid(), "pibble") <= 0L;
+            boolean valiiReady = valiiLv >= 2
+                    && getRescueCooldownTicksRemainingForPlayer(server, player.getUuid(), "valii_uwu") <= 0L;
+            if (pibbleReady || valiiReady) {
+                String who = (pibbleReady && valiiReady) ? "Pibble o Valii Uwu"
+                        : (pibbleReady ? "Pibble" : "Valii Uwu");
+                player.sendMessage(
+                        Text.literal("[Rescate Nv. 2] Tu loot cayó donde moriste. Interactúa con " + who
+                                + " y selecciona 'Recoger Loot Perdido' en su menú para mandarlo a recogerlo.")
+                                .formatted(Formatting.AQUA),
+                        false
+                );
             } else {
-                msg = "Se agotaron tus 3 muertes gratuitas y Pibble/Valii están en enfriamiento de rescate.";
+                String msg;
+                if (pibbleLv < 2 && valiiLv < 2) {
+                    msg = "Se agotaron tus 3 muertes gratuitas. Sube a Pibble o Valii Uwu a Nivel 2 para desbloquear 'Recoger Loot Perdido'.";
+                } else {
+                    msg = "Se agotaron tus 3 muertes gratuitas y Pibble/Valii están en enfriamiento de rescate.";
+                }
+                player.sendMessage(Text.literal("[Aviso] " + msg).formatted(Formatting.YELLOW), false);
             }
-            player.sendMessage(Text.literal("[Aviso] " + msg).formatted(Formatting.YELLOW), false);
         }
     }
 
@@ -316,10 +300,15 @@ public final class AllyProgressionManager {
         if (server == null) {
             return;
         }
-        AllyProgressionState state = AllyProgressionState.get(server);
-        if (state == null || state.getRescueMissions().isEmpty()) {
+        if (!activeRescuesLikely && server.getTicks() % 40 != 0) {
             return;
         }
+        AllyProgressionState state = AllyProgressionState.get(server);
+        if (state == null || state.getRescueMissions().isEmpty()) {
+            activeRescuesLikely = false;
+            return;
+        }
+        activeRescuesLikely = true;
         List<RescueMissionRecord> copy = new ArrayList<>(state.getRescueMissions());
         for (RescueMissionRecord rec : copy) {
             tickSingleRescue(server, state, rec);
@@ -335,13 +324,55 @@ public final class AllyProgressionManager {
 
         if (rec.phase == 0) {
             if (rec.timerTicks == 1 && deathWorld != null) {
+                if (rec.pendingGroundScan) {
+                    ensureScanChunksForced(rec.playerUuid, deathWorld, BlockPos.ofFloored(rec.deathX, rec.deathY, rec.deathZ));
+                }
                 ensureAllyAtLocation(server, ally, rec.allyKey, deathWorld, rec.deathX, rec.deathY, rec.deathZ);
             }
             if (rec.timerTicks % 10 == 0 && deathWorld != null) {
                 deathWorld.spawnParticles(ParticleTypes.CLOUD, rec.deathX, rec.deathY + 0.4D, rec.deathZ,
                         8, 0.4D, 0.3D, 0.4D, 0.03D);
             }
+            if (rec.pendingGroundScan && deathWorld != null
+                    && (rec.timerTicks == 10 || rec.timerTicks == 20 || rec.timerTicks == 30 || rec.timerTicks >= 45)) {
+                collectGroundLootAtDeathPos(deathWorld, rec);
+            }
             if (rec.timerTicks >= 45) {
+                if (rec.pendingGroundScan) {
+                    rec.pendingGroundScan = false;
+                    ServerPlayerEntity player = server.getPlayerManager().getPlayer(rec.playerUuid);
+                    if (rec.lootStacks.isEmpty()) {
+                        returnAllyAfterScan(server, ally, rec.allyKey, player);
+                        releaseScanChunksForced(rec.playerUuid);
+                        if (player != null && player.isAlive() && !player.isRemoved()) {
+                            String allyName = "pibble".equals(rec.allyKey) ? "Pibble" : "Valii Uwu";
+                            String msg = "Fui a revisar donde te enfriaron ("
+                                    + (int) Math.floor(rec.deathX) + ", " + (int) Math.floor(rec.deathZ)
+                                    + ") y ya no había ni madres tirado. Tu rescate Nv. 2 sigue listo pa cuando lo ocupes we.";
+                            if (ally != null && ally.isAlive()) {
+                                StoryDialogueManager.sendSinglePlayerSkippableDialogue(player, ally, allyName, List.of(msg), false);
+                            } else {
+                                player.sendMessage(
+                                        Text.literal("[" + allyName + "] ")
+                                                .formatted("pibble".equals(rec.allyKey) ? Formatting.AQUA : Formatting.LIGHT_PURPLE)
+                                                .append(Text.literal(msg).formatted(Formatting.YELLOW)),
+                                        false
+                                );
+                            }
+                        }
+                        state.removeRescueMission(rec);
+                        return;
+                    }
+                    state.setPlayerRescueCooldownUntil(
+                            rec.playerUuid,
+                            "pibble".equals(rec.allyKey),
+                            currentWorldTime(server) + RESCUE_COOLDOWN_TICKS
+                    );
+                    returnAllyAfterScan(server, ally, rec.allyKey, player);
+                    releaseScanChunksForced(rec.playerUuid);
+                } else {
+                    releaseScanChunksForced(rec.playerUuid);
+                }
                 rec.phase = 1;
                 rec.timerTicks = 0;
                 state.markDirty();
@@ -386,12 +417,180 @@ public final class AllyProgressionManager {
         player.sendMessage(
                 Text.literal("[" + allyName + "] ")
                         .formatted("pibble".equals(rec.allyKey) ? Formatting.AQUA : Formatting.LIGHT_PURPLE)
-                        .append(Text.literal("¡Aquí tienes todas tus cosas de vuelta! Mi rescate entra en recarga por 3 días.")
+                        .append(Text.literal("Aquí tienes todas tus cosas de vuelta we. Mi rescate entra en recarga por 3 días.")
                                 .formatted(Formatting.GOLD)),
                 false
         );
 
         state.removeRescueMission(rec);
+    }
+
+    public static void tryManualRecoverLostLoot(
+            ServerPlayerEntity player,
+            LivingEntity ally,
+            String allyKey,
+            String displayName
+    ) {
+        if (!"pibble".equals(allyKey) && !"valii_uwu".equals(allyKey)) {
+            return;
+        }
+        MinecraftServer server = player.getServer();
+        AllyProgressionState state = AllyProgressionState.get(server);
+        if (server == null || state == null) {
+            return;
+        }
+
+        int level = getAllyLevel(server, allyKey);
+        if (level < 2) {
+            player.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.PLAYERS, 0.85F, 0.72F);
+            player.sendMessage(
+                    Text.literal("Sube a " + displayName + " a Nivel 2 con Tony Coins para desbloquear el Rescate de Loot Perdido.")
+                            .formatted(Formatting.YELLOW),
+                    false
+            );
+            return;
+        }
+
+        for (RescueMissionRecord rec : new ArrayList<>(state.getRescueMissions())) {
+            if (player.getUuid().equals(rec.playerUuid)) {
+                if (rec.phase == 0 && rec.pendingGroundScan) {
+                    StoryDialogueManager.sendSinglePlayerSkippableDialogue(
+                            player,
+                            ally,
+                            displayName,
+                            List.of("Ya voy en camino a revisar donde moriste, aguanta un segundo we."),
+                            false
+                    );
+                    return;
+                }
+                rec.phase = 1;
+                rec.timerTicks = 15;
+                tickSingleRescue(server, state, rec);
+                return;
+            }
+        }
+
+        long remTicks = getRescueCooldownTicksRemainingForPlayer(server, player.getUuid(), allyKey);
+        if (remTicks > 0L) {
+            long mins = Math.max(1L, (remTicks + 1199L) / 1200L);
+            player.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.PLAYERS, 0.85F, 0.72F);
+            StoryDialogueManager.sendSinglePlayerSkippableDialogue(
+                    player,
+                    ally,
+                    displayName,
+                    List.of("Aguanta we, todavía me estoy recuperando del último mandado. Mi rescate de loot recarga en ~" + mins + " min."),
+                    false
+            );
+            return;
+        }
+
+        Optional<GlobalPos> lastDeath = player.getLastDeathPos();
+        if (lastDeath.isPresent()) {
+            ServerWorld deathWorld = server.getWorld(lastDeath.get().dimension());
+            BlockPos deathPos = lastDeath.get().pos();
+            if (deathWorld != null) {
+                ensureScanChunksForced(player.getUuid(), deathWorld, deathPos);
+                RescueMissionRecord rec = new RescueMissionRecord(
+                        player.getUuid(),
+                        allyKey,
+                        deathWorld.getRegistryKey().getValue().toString(),
+                        deathPos.getX() + 0.5D,
+                        deathPos.getY() + 0.5D,
+                        deathPos.getZ() + 0.5D,
+                        List.of()
+                );
+                rec.pendingGroundScan = true;
+                activeRescuesLikely = true;
+                state.addRescueMission(rec);
+                String line = "pibble".equals(allyKey)
+                        ? "Va we, voy en chinga a revisar (" + deathPos.getX() + ", " + deathPos.getZ()
+                                + ") pa recoger todo tu loot tirado y traértelo."
+                        : "Ahí voy volando a (" + deathPos.getX() + ", " + deathPos.getZ()
+                                + ") a revisar tu tiradero y traerte tus cosas de vuelta uwu.";
+                StoryDialogueManager.sendSinglePlayerSkippableDialogue(player, ally, displayName, List.of(line), false);
+                return;
+            }
+        }
+
+        String emptyLine = "Me asomé pero ni rastro de que hayas valido verga recientemente we. Como ya soy Nivel 2, cuando mueras después de tus 3 muertes gratis ven y pídeme 'Recoger Loot Perdido' en mi menú.";
+        StoryDialogueManager.sendSinglePlayerSkippableDialogue(player, ally, displayName, List.of(emptyLine), false);
+    }
+
+    private static void ensureScanChunksForced(UUID playerUuid, ServerWorld deathWorld, BlockPos centerPos) {
+        if (ACTIVE_SCAN_FORCED_CHUNKS.containsKey(playerUuid)) {
+            return;
+        }
+        int baseCx = centerPos.getX() >> 4;
+        int baseCz = centerPos.getZ() >> 4;
+        List<ChunkPos> newlyForced = new ArrayList<>();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                int cx = baseCx + dx;
+                int cz = baseCz + dz;
+                if (!deathWorld.getForcedChunks().contains(ChunkPos.toLong(cx, cz))) {
+                    deathWorld.setChunkForced(cx, cz, true);
+                    newlyForced.add(new ChunkPos(cx, cz));
+                }
+                deathWorld.getChunk(cx, cz);
+            }
+        }
+        ACTIVE_SCAN_FORCED_CHUNKS.put(playerUuid, new ForcedChunkArea(deathWorld, newlyForced));
+    }
+
+    private static void releaseScanChunksForced(UUID playerUuid) {
+        ForcedChunkArea removed = ACTIVE_SCAN_FORCED_CHUNKS.remove(playerUuid);
+        if (removed == null) {
+            return;
+        }
+        for (ChunkPos cp : removed.newlyForcedChunks()) {
+            boolean stillNeeded = false;
+            for (ForcedChunkArea other : ACTIVE_SCAN_FORCED_CHUNKS.values()) {
+                if (other.world() == removed.world() && other.newlyForcedChunks().contains(cp)) {
+                    stillNeeded = true;
+                    break;
+                }
+            }
+            if (!stillNeeded) {
+                removed.world().setChunkForced(cp.x, cp.z, false);
+            }
+        }
+    }
+
+    private static void collectGroundLootAtDeathPos(ServerWorld deathWorld, RescueMissionRecord rec) {
+        Box searchBox = Box.of(new Vec3d(rec.deathX, rec.deathY, rec.deathZ), 36.0D, 48.0D, 36.0D);
+        for (ItemEntity ie : deathWorld.getEntitiesByClass(ItemEntity.class, searchBox, Entity::isAlive)) {
+            if (ie.getStack().isEmpty()) {
+                continue;
+            }
+            NbtCompound tag = new NbtCompound();
+            ie.writeCustomDataToNbt(tag);
+            UUID ownerUuid = tag.containsUuid("Owner") ? tag.getUuid("Owner") : null;
+            if (ownerUuid == null || rec.playerUuid.equals(ownerUuid)) {
+                rec.lootStacks.add(ie.getStack().copy());
+                ie.discard();
+            }
+        }
+    }
+
+    private static void returnAllyAfterScan(
+            MinecraftServer server,
+            @Nullable LivingEntity ally,
+            String allyKey,
+            @Nullable ServerPlayerEntity player
+    ) {
+        if (player != null && player.isAlive() && !player.isRemoved()) {
+            ServerWorld targetWorld = player.getServerWorld();
+            Vec3d ahead = player.getPos().add(player.getRotationVector().multiply(1.4D));
+            ensureAllyAtLocation(server, ally, allyKey, targetWorld, ahead.x, player.getY() + 0.95D, ahead.z);
+            return;
+        }
+        if (server.getOverworld() != null) {
+            if ("pibble".equals(allyKey)) {
+                PibbleManager.summonOrRecoverToLobby(server.getOverworld());
+            } else {
+                ValiiUwuManager.summonOrRecoverToLobby(server.getOverworld());
+            }
+        }
     }
 
     private static void ensureAllyAtLocation(
@@ -433,6 +632,20 @@ public final class AllyProgressionManager {
         }
         int gain = Math.max(8, Math.min(45, (int) (killed.getMaxHealth() / 4.0F)));
         for (LivingEntity nearby : world.getEntitiesByClass(LivingEntity.class, killed.getBoundingBox().expand(24.0D), LivingEntity::isAlive)) {
+            String key = resolveAllyKey(nearby);
+            if (key == null) {
+                continue;
+            }
+            addXpAndMaybeLevelUp(world.getServer(), nearby, key, resolveAllyDisplayName(key), gain);
+        }
+    }
+
+    public static void awardCombatXpNearby(ServerWorld world, net.minecraft.util.math.Vec3d pos, double radius, int gain) {
+        if (world == null || pos == null || gain <= 0 || world.getServer() == null) {
+            return;
+        }
+        net.minecraft.util.math.Box box = net.minecraft.util.math.Box.of(pos, radius * 2.0D, radius * 2.0D, radius * 2.0D);
+        for (LivingEntity nearby : world.getEntitiesByClass(LivingEntity.class, box, LivingEntity::isAlive)) {
             String key = resolveAllyKey(nearby);
             if (key == null) {
                 continue;
@@ -483,7 +696,7 @@ public final class AllyProgressionManager {
         player.sendMessage(msg, false);
         if (nextLevel == 2 && ("pibble".equals(allyKey) || "valii_uwu".equals(allyKey))) {
             player.sendMessage(
-                    Text.literal("¡Habilidad Nv. 2 desbloqueada! Si mueres desde la 4.ª muerte, " + displayName + " irá por TODO tu loot (perdiendo solo la experiencia; cooldown 3 días).")
+                    Text.literal("¡Habilidad Nv. 2 desbloqueada! Si mueres desde la 4.ª muerte, habla con " + displayName + " y elige 'Recoger Loot Perdido' en su menú para que vaya por tu loot (cooldown 3 días).")
                             .formatted(Formatting.LIGHT_PURPLE),
                     false
             );
@@ -512,7 +725,7 @@ public final class AllyProgressionManager {
                 sp.sendMessage(msg, false);
             }
             if (nextLevel == 2 && ("pibble".equals(allyKey) || "valii_uwu".equals(allyKey))) {
-                Text unlock = Text.literal("¡Habilidad Nv. 2 desbloqueada en " + displayName + ": Rescate de Loot (cooldown 3 días)!")
+                Text unlock = Text.literal("¡Habilidad Nv. 2 desbloqueada en " + displayName + ": Rescate Manual de Loot ('Recoger Loot Perdido', cooldown 3 días)!")
                         .formatted(Formatting.LIGHT_PURPLE);
                 for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
                     sp.sendMessage(unlock, false);

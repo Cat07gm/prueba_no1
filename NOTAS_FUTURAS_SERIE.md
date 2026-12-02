@@ -1,8 +1,8 @@
 # Notas Futuras de la Serie — Mod Lon Terry
 
-## 1. Jefe Final: Anti-Lon Terry (Día 100)
-- **Momento de llegada**: El jefe final **Anti-Lon Terry** no aparecerá antes de tiempo; su llegada queda reservada hasta alcanzar el **Día 100** de juego en el servidor.
-- **Rol en la progresión**: Será el enfrentamiento definitivo de cierre después de la Etapa VI (Astralita Crómica / post-La Cisterna), con la onda glitch previa escalando en intensidad durante la recta hacia el día 100.
+## 1. Jefe Final: Anti-Lon Terry (Sin bloqueo por día)
+- **Momento de llegada**: El jefe final **Anti-Lon Terry** en Zona Anti está disponible en cualquier día del servidor sin tener que esperar al Día 100, en cuanto el escuadrón complete su preparación y cruce a la explanada del End.
+- **Rol en la progresión**: Es el enfrentamiento definitivo de cierre en la Etapa VI (Astralita Crómica / post-La Cisterna), manteniendo las ondas glitch periódicas cada 10 días como ambientación del mundo.
 
 ## 2. Misiones Secundarias Individuales
 - **Progreso independiente por jugador**: Todas las misiones secundarias (encargos de NPCs, prisioneros de La Casa Blanca como El Chapito y Pi Didi Prisionero, misiones secundarias de exploración/aliados, etc.) deben ser **100% individuales**.

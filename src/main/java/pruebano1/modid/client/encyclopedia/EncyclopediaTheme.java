@@ -25,6 +25,8 @@ public final class EncyclopediaTheme {
     private static final Quaternionf SCRATCH_ENTITY_ROTATION = new Quaternionf();
     private static final Quaternionf SCRATCH_CAMERA_OVERRIDE = new Quaternionf();
     private static final Quaternionf SCRATCH_CAMERA_CONJUGATE = new Quaternionf();
+    private static final SilhouetteVertexConsumerProvider SHARED_SILHOUETTE_PROVIDER =
+            new SilhouetteVertexConsumerProvider(20, 12, 8);
 
     // Sección auxiliar
     public static final int WOOD_OUTER_BORDER = 0xFF140B06;
@@ -256,9 +258,9 @@ public final class EncyclopediaTheme {
             }
             case EMERALD -> {
                 outer = hovered ? GOLD_BRIGHT : WOOD_OUTER_BORDER;
-                fill = hovered ? 0xFF32BF62 : EMERALD_MAIN;
+                fill = hovered ? 0xFF24964B : 0xFF1B7A3B;
                 topHighlight = EMERALD_BRIGHT;
-                botShadow = EMERALD_DARK;
+                botShadow = 0xFF0E4520;
             }
             case PARCHMENT -> {
                 outer = hovered ? SCARLET_MAIN : PARCHMENT_SHADOW;
@@ -464,7 +466,6 @@ public final class EncyclopediaTheme {
 
             String q = "?";
             int qw = textRenderer.getWidth(q);
-            context.drawText(textRenderer, q, -qw / 2 + 1, -3, 0xFF000000, false);
             context.drawText(textRenderer, q, -qw / 2, -4, GOLD_BRIGHT, false);
         } finally {
             matrices.pop();
@@ -498,20 +499,42 @@ public final class EncyclopediaTheme {
             LivingEntity entity,
             boolean silhouetteMode
     ) {
+        renderEntityViewport(
+                context,
+                scissorLeft, scissorTop, scissorRight, scissorBottom,
+                centerX, centerY, scale, translation,
+                yawDeg, pitchDeg, entity, silhouetteMode,
+                (scissorBottom - scissorTop) * 0.84F
+        );
+    }
+
+    /** Renderiza una entidad en un recorte garantizando encuadre completo dentro de maxPixelHeight. */
+    public static void renderEntityViewport(
+            DrawContext context,
+            int scissorLeft,
+            int scissorTop,
+            int scissorRight,
+            int scissorBottom,
+            float centerX,
+            float centerY,
+            float scale,
+            Vector3f translation,
+            float yawDeg,
+            float pitchDeg,
+            LivingEntity entity,
+            boolean silhouetteMode,
+            float maxPixelHeight
+    ) {
         if (scissorRight <= scissorLeft || scissorBottom <= scissorTop || entity == null) {
             return;
         }
 
-        entity.setPosition(0.0, 0.0, 0.0);
-        entity.prevBodyYaw = 180.0F;
-        entity.bodyYaw = 180.0F;
-        entity.prevHeadYaw = 180.0F;
-        entity.headYaw = 180.0F;
-        entity.prevYaw = 180.0F;
-        entity.setYaw(180.0F);
-        entity.prevPitch = 0.0F;
-        entity.setPitch(0.0F);
+        float maxPixelWidth = Math.max(10.0F, (scissorRight - scissorLeft) * 0.90F);
+        float fittedScale = computeFittedScale(entity, scale, maxPixelWidth, maxPixelHeight);
+        float fittedOffsetY = computeFittedOffsetY(entity, translation.y);
+        translation.set(translation.x, fittedOffsetY, translation.z);
 
+        preparePreviewEntityOrientation(entity);
         float pitchRad = (float) Math.toRadians(pitchDeg);
         float yawRad = (float) Math.toRadians(yawDeg);
         Quaternionf rotation = SCRATCH_ENTITY_ROTATION.identity()
@@ -523,15 +546,164 @@ public final class EncyclopediaTheme {
         context.enableScissor(scissorLeft, scissorTop, scissorRight, scissorBottom);
         try {
             if (!silhouetteMode) {
-                InventoryScreen.drawEntity(context, centerX, centerY, scale, translation, rotation, cameraOverride, entity);
+                InventoryScreen.drawEntity(context, centerX, centerY, fittedScale, translation, rotation, cameraOverride, entity);
             } else {
-                drawSilhouetteEntity(context, centerX, centerY, scale, translation, rotation, cameraOverride, entity);
+                drawSilhouetteEntity(context, centerX, centerY, fittedScale, translation, rotation, cameraOverride, entity);
             }
         } catch (Throwable ignored) {
-            // Reglas de protección
+            // Evita fallos de renderizado en modelos personalizados
         } finally {
             context.disableScissor();
         }
+    }
+
+    public static void beginGridEntityBatch(DrawContext context) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        context.draw();
+        DiffuseLighting.enableForLevel();
+        client.getEntityRenderDispatcher().setRenderShadows(false);
+    }
+
+    public static void renderGridEntityDirect(
+            DrawContext context,
+            VertexConsumerProvider.Immediate immediate,
+            EntityRenderDispatcher dispatcher,
+            float centerX,
+            float centerY,
+            float requestedScale,
+            float requestedOffsetY,
+            float maxPixelHeight,
+            float yawDeg,
+            float pitchDeg,
+            LivingEntity entity,
+            boolean silhouetteMode
+    ) {
+        renderGridEntityDirect(
+                context, immediate, dispatcher,
+                centerX, centerY, requestedScale, requestedOffsetY,
+                maxPixelHeight, maxPixelHeight,
+                yawDeg, pitchDeg, entity, silhouetteMode
+        );
+    }
+
+    public static void renderGridEntityDirect(
+            DrawContext context,
+            VertexConsumerProvider.Immediate immediate,
+            EntityRenderDispatcher dispatcher,
+            float centerX,
+            float centerY,
+            float requestedScale,
+            float requestedOffsetY,
+            float maxPixelWidth,
+            float maxPixelHeight,
+            float yawDeg,
+            float pitchDeg,
+            LivingEntity entity,
+            boolean silhouetteMode
+    ) {
+        if (entity == null) {
+            return;
+        }
+        float fittedScale = computeFittedScale(entity, requestedScale, maxPixelWidth, maxPixelHeight);
+        float fittedOffsetY = computeFittedOffsetY(entity, requestedOffsetY);
+        preparePreviewEntityOrientation(entity);
+
+        float pitchRad = (float) Math.toRadians(pitchDeg);
+        float yawRad = (float) Math.toRadians(yawDeg);
+        Quaternionf rotation = SCRATCH_ENTITY_ROTATION.identity()
+                .rotateZ((float) Math.PI)
+                .rotateX(pitchRad)
+                .rotateY(yawRad);
+        Quaternionf cameraOverride = SCRATCH_CAMERA_OVERRIDE.identity().rotateX(pitchRad);
+        dispatcher.setRotation(cameraOverride.conjugate(SCRATCH_CAMERA_CONJUGATE));
+
+        MatrixStack matrices = context.getMatrices();
+        matrices.push();
+        try {
+            matrices.translate(centerX, centerY, 50.0D);
+            matrices.scale(fittedScale, fittedScale, -fittedScale);
+            matrices.translate(0.0F, fittedOffsetY, 0.0F);
+            matrices.multiply(rotation);
+
+            VertexConsumerProvider provider = silhouetteMode
+                    ? SHARED_SILHOUETTE_PROVIDER.withDelegate(immediate)
+                    : immediate;
+            dispatcher.render(entity, 0.0D, 0.0D, 0.0D, 1.0F, matrices, provider, LightmapTextureManager.MAX_LIGHT_COORDINATE);
+        } catch (Throwable ignored) {
+            // Ignora excepciones puntuales al previsualizar una miniatura
+        } finally {
+            matrices.pop();
+        }
+    }
+
+    public static void endGridEntityBatch(
+            VertexConsumerProvider.Immediate immediate,
+            EntityRenderDispatcher dispatcher
+    ) {
+        try {
+            immediate.draw();
+        } finally {
+            dispatcher.setRenderShadows(true);
+            DiffuseLighting.enableGuiDepthLighting();
+        }
+    }
+
+    private static float computeFittedScale(
+            LivingEntity entity,
+            float requestedScale,
+            float maxPixelWidth,
+            float maxPixelHeight
+    ) {
+        if (entity instanceof pruebano1.modid.entity.EndWhaleEntity whale) {
+            float ws = Math.max(0.1F, whale.getWhaleScale());
+            float visualSpanW = 216.0F * ws;
+            float visualSpanH = 42.0F * ws;
+            float fitted = requestedScale;
+            if (maxPixelWidth > 8.0F && visualSpanW * fitted > maxPixelWidth) {
+                fitted = Math.min(fitted, maxPixelWidth / visualSpanW);
+            }
+            if (maxPixelHeight > 8.0F && visualSpanH * fitted > maxPixelHeight) {
+                fitted = Math.min(fitted, maxPixelHeight / visualSpanH);
+            }
+            return fitted;
+        }
+        float entityH = Math.max(0.45F, entity.getHeight());
+        float entityW = Math.max(0.60F, entity.getWidth());
+        float headMarginFactor = (entity instanceof pruebano1.modid.entity.AntiLonTerryEntity anti && anti.getPhase() >= 3)
+                ? 1.24F
+                : 1.08F;
+        float widthMarginFactor = 1.22F;
+        float fitted = requestedScale;
+        if (maxPixelHeight > 8.0F && entityH * headMarginFactor * fitted > maxPixelHeight) {
+            fitted = Math.min(fitted, maxPixelHeight / (entityH * headMarginFactor));
+        }
+        if (maxPixelWidth > 8.0F && entityW * widthMarginFactor * fitted > maxPixelWidth) {
+            fitted = Math.min(fitted, maxPixelWidth / (entityW * widthMarginFactor));
+        }
+        return fitted;
+    }
+
+    private static float computeFittedOffsetY(LivingEntity entity, float requestedOffsetY) {
+        if (entity instanceof pruebano1.modid.entity.EndWhaleEntity whale) {
+            return 4.10F * Math.max(0.1F, whale.getWhaleScale());
+        }
+        float entityH = Math.max(0.45F, entity.getHeight());
+        if ((entityH >= 1.0F && requestedOffsetY < entityH * 0.28F) || requestedOffsetY <= 0.01F) {
+            return entityH * 0.50F;
+        }
+        return requestedOffsetY;
+    }
+
+    private static void preparePreviewEntityOrientation(LivingEntity entity) {
+        entity.setPosition(0.0, 0.0, 0.0);
+        entity.prevBodyYaw = 180.0F;
+        entity.bodyYaw = 180.0F;
+        entity.prevHeadYaw = 180.0F;
+        entity.headYaw = 180.0F;
+        entity.prevYaw = 180.0F;
+        entity.setYaw(180.0F);
+        entity.prevPitch = 0.0F;
+        entity.setPitch(0.0F);
     }
 
     private static void drawSilhouetteEntity(
@@ -563,8 +735,7 @@ public final class EncyclopediaTheme {
             dispatcher.setRenderShadows(false);
 
             VertexConsumerProvider.Immediate immediate = client.getBufferBuilders().getEntityVertexConsumers();
-            SilhouetteVertexConsumerProvider silhouetteProvider = new SilhouetteVertexConsumerProvider(immediate, 20, 12, 8);
-            dispatcher.render(entity, 0.0D, 0.0D, 0.0D, 1.0F, matrices, silhouetteProvider, LightmapTextureManager.MAX_LIGHT_COORDINATE);
+            dispatcher.render(entity, 0.0D, 0.0D, 0.0D, 1.0F, matrices, SHARED_SILHOUETTE_PROVIDER.withDelegate(immediate), LightmapTextureManager.MAX_LIGHT_COORDINATE);
             immediate.draw();
         } finally {
             dispatcher.setRenderShadows(true);
@@ -585,6 +756,20 @@ public final class EncyclopediaTheme {
             context.draw();
             RenderSystem.setShaderColor(0.05F, 0.03F, 0.025F, 1.0F);
         }
+        try {
+            drawScaledItemDirect(context, stack, centerX, centerY, scale);
+        } finally {
+            if (silhouette) {
+                context.draw();
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            }
+        }
+    }
+
+    public static void drawScaledItemDirect(DrawContext context, ItemStack stack, float centerX, float centerY, float scale) {
+        if (stack == null || stack.isEmpty()) {
+            return;
+        }
         MatrixStack matrices = context.getMatrices();
         matrices.push();
         try {
@@ -593,19 +778,26 @@ public final class EncyclopediaTheme {
             context.drawItem(stack, 0, 0);
         } finally {
             matrices.pop();
-            if (silhouette) {
-                context.draw();
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            }
         }
     }
 
     public static void drawScaledText(DrawContext context, TextRenderer textRenderer, String text, float x, float y, float scale, int color, boolean shadow) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        double guiScale = (client != null && client.getWindow() != null)
+                ? Math.max(1.0D, client.getWindow().getScaleFactor())
+                : 1.0D;
+        float snappedX = (float) (Math.round(x * guiScale) / guiScale);
+        float snappedY = (float) (Math.round(y * guiScale) / guiScale);
+        boolean useShadow = shadow && scale >= 1.0F;
+        if (Math.abs(scale - 1.0F) < 0.03F) {
+            context.drawText(textRenderer, text, Math.round(snappedX), Math.round(snappedY), color, useShadow);
+            return;
+        }
         MatrixStack matrices = context.getMatrices();
         matrices.push();
-        matrices.translate(x, y, 0.0F);
+        matrices.translate(snappedX, snappedY, 0.0F);
         matrices.scale(scale, scale, 1.0F);
-        context.drawText(textRenderer, text, 0, 0, color, shadow);
+        context.drawText(textRenderer, text, 0, 0, color, useShadow);
         matrices.pop();
     }
 
@@ -641,14 +833,18 @@ public final class EncyclopediaTheme {
         return (ra << 24) | (rr << 16) | (rg << 8) | rb;
     }
 
-    /** Módulo principal e implementación del sistema. */
+    /** Proveedor reutilizable de silueta oscura para vista previa sin descubrir. */
     private static final class SilhouetteVertexConsumerProvider implements VertexConsumerProvider {
-        private final VertexConsumerProvider delegate;
+        private VertexConsumerProvider delegate;
         private final SilhouetteVertexConsumer reusableConsumer;
 
-        SilhouetteVertexConsumerProvider(VertexConsumerProvider delegate, int silR, int silG, int silB) {
-            this.delegate = delegate;
+        SilhouetteVertexConsumerProvider(int silR, int silG, int silB) {
             this.reusableConsumer = new SilhouetteVertexConsumer(silR, silG, silB);
+        }
+
+        SilhouetteVertexConsumerProvider withDelegate(VertexConsumerProvider delegate) {
+            this.delegate = delegate;
+            return this;
         }
 
         @Override

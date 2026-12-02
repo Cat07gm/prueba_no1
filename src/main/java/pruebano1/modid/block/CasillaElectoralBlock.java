@@ -99,10 +99,16 @@ public class CasillaElectoralBlock extends HorizontalFacingBlock {
                 return ActionResult.SUCCESS;
             }
 
+            pruebano1.modid.world.StoryProgressionState story = pruebano1.modid.world.StoryProgressionState.get(serverWorld.getServer());
+            pruebano1.modid.world.DungeonProgressionState prog = pruebano1.modid.world.DungeonProgressionState.get(serverWorld.getServer());
+            boolean retryUnlocked = story != null
+                    && story.isBossAltarUnlocked("claudia")
+                    && (prog == null || !prog.isDungeonCompleted(pruebano1.modid.world.DungeonProgressionState.DungeonStage.PALACIO_NACIONAL));
+
             ItemStack main = player.getMainHandStack();
             ItemStack off = player.getOffHandStack();
             boolean hasIne = main.isOf(ModItem.INE) || off.isOf(ModItem.INE);
-            if (!hasIne) {
+            if (!hasIne && !retryUnlocked) {
                 world.playSound(null, pos, SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 0.9F, 0.85F);
                 player.sendMessage(
                         Text.literal("Casilla Electoral: ")
@@ -127,12 +133,15 @@ public class CasillaElectoralBlock extends HorizontalFacingBlock {
                 return ActionResult.SUCCESS;
             }
 
-            if (!player.isCreative()) {
+            if (hasIne && !retryUnlocked && !player.isCreative()) {
                 if (main.isOf(ModItem.INE)) {
                     main.decrement(1);
                 } else {
                     off.decrement(1);
                 }
+            }
+            if (story != null) {
+                story.markBossAltarUnlocked("claudia");
             }
 
             boolean insidePalacio = PalacioNacionalStructure.isPosInPalacioNacional(serverWorld, pos);

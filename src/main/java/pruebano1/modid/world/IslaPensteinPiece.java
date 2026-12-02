@@ -591,7 +591,7 @@ public class IslaPensteinPiece extends StructurePiece {
         // Piso interior con gran alfombra real roja y dorada
         fillClipped(world, chunkBox, centerX, centerZ, minDx + 1, baseY, minDz + 1, maxDx - 1, baseY, maxDz - 1, Blocks.QUARTZ_BRICKS.getDefaultState());
         fillClipped(world, chunkBox, centerX, centerZ, minDx + 10, baseY, minDz + 10, maxDx - 10, baseY, maxDz - 10, Blocks.RED_WOOL.getDefaultState());
-        fillClipped(world, chunkBox, centerX, centerZ, minDx + 14, baseY, minDz + 14, maxDx - 14, baseY, maxDz - 14, Blocks.GOLD_BLOCK.getDefaultState());
+        fillClipped(world, chunkBox, centerX, centerZ, minDx + 14, baseY, minDz + 14, maxDx - 14, baseY, maxDz - 14, Blocks.YELLOW_TERRACOTTA.getDefaultState());
         fillClipped(world, chunkBox, centerX, centerZ, minDx + 16, baseY, minDz + 16, maxDx - 16, baseY, maxDz - 16, Blocks.RED_WOOL.getDefaultState());
 
         // Vaciado del gran salón interior
@@ -624,7 +624,7 @@ public class IslaPensteinPiece extends StructurePiece {
 
         // Sección auxiliar
         fillClipped(world, chunkBox, centerX, centerZ, 4, baseY + 1, 50, 10, baseY + 1, 56, Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState());
-        fillClipped(world, chunkBox, centerX, centerZ, 6, baseY + 2, 54, 8, baseY + 5, 55, Blocks.GOLD_BLOCK.getDefaultState());
+        fillClipped(world, chunkBox, centerX, centerZ, 6, baseY + 2, 54, 8, baseY + 5, 55, Blocks.YELLOW_CONCRETE.getDefaultState());
 
         // Gran techo azul celeste escalonado
         for (int layer = 0; layer <= 7; layer++) {
@@ -650,7 +650,7 @@ public class IslaPensteinPiece extends StructurePiece {
 
         // Reglas de protección
         fillClipped(world, chunkBox, centerX, centerZ, 5, PLATEAU_Y, 6, 9, PLATEAU_Y, 10, Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState());
-        setRel(world, chunkBox, centerX, centerZ, 7, PLATEAU_Y + 1, 8, Blocks.GOLD_BLOCK.getDefaultState());
+        setRel(world, chunkBox, centerX, centerZ, 7, PLATEAU_Y + 1, 8, Blocks.SMOOTH_QUARTZ.getDefaultState());
         setRel(
                 world,
                 chunkBox,

@@ -65,6 +65,7 @@ public class ChurrumaisEntity extends PathAwareEntity implements GeoEntity {
     );
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+    private final NpcCompanionMotor motor = new NpcCompanionMotor();
 
     @Nullable
     private Vec3d homePos = null;
@@ -120,11 +121,16 @@ public class ChurrumaisEntity extends PathAwareEntity implements GeoEntity {
         this.uniqueWorldDog = uniqueWorldDog;
     }
 
+    public NpcCompanionMotor getMotor() {
+        return this.motor;
+    }
+
     public void anchorAt(Vec3d pos, float yaw, int mode, boolean uniqueDog) {
         this.homePos = pos;
         this.homeYaw = yaw;
         this.uniqueWorldDog = uniqueDog;
         this.setMode(mode);
+        this.motor.resetToDefaultHome(this.getUuid());
         if (mode != MODE_ESCORT_FOLLOW) {
             this.dataTracker.set(FOLLOWED_UUID, Optional.empty());
         }
@@ -150,6 +156,16 @@ public class ChurrumaisEntity extends PathAwareEntity implements GeoEntity {
     protected void mobTick(ServerWorld world) {
         super.mobTick(world);
         this.setNoGravity(false);
+
+        if (this.motor.isActiveOverride()) {
+            if (this.hasStatusEffect(StatusEffects.GLOWING)) {
+                this.removeStatusEffect(StatusEffects.GLOWING);
+            }
+            this.motor.tick(this, world);
+            boolean moving = this.getVelocity().horizontalLengthSquared() > 0.0005D || !this.getNavigation().isIdle();
+            this.dataTracker.set(MOVING, moving);
+            return;
+        }
 
         int mode = this.getMode();
         if (mode == MODE_VILLAGE_WAIT) {
@@ -271,26 +287,12 @@ public class ChurrumaisEntity extends PathAwareEntity implements GeoEntity {
         }
         if (player instanceof ServerPlayerEntity serverPlayer) {
             DungeonProgressionState.recordEntityDiscoveredForPlayer(serverPlayer, "entity_churrumais");
-            MinecraftServer server = serverPlayer.getServer();
-            StoryProgressionState story = StoryProgressionState.get(server);
-            boolean alreadyTalkedVillage = story != null
-                    && (story.getCurrentStep() == StoryStep.RETURN_CHURRUMAIS_TONY
-                    || (story.hasNpcBeenTalkedTo("churrumais") && this.getMode() != MODE_DRAFTEA_HOME))
-                    && story.getCurrentStep() != StoryStep.FIND_CHURRUMAIS;
-            if (alreadyTalkedVillage && this.getMode() != MODE_DRAFTEA_HOME) {
-                this.startEscortFollow(serverPlayer);
-                serverPlayer.getServerWorld().playSound(null, this.getX(), this.getY(), this.getZ(),
-                        SoundEvents.ENTITY_WOLF_AMBIENT, SoundCategory.NEUTRAL, 0.85F, 1.35F);
-                StoryDialogueManager.sendSinglePlayerSkippableLine(
-                        serverPlayer,
-                        "Churrumais",
-                        this.getId(),
-                        "Mejor cárgame we, así arrastrando las patas de atrás no vamos a llegar nunca a Draftea. Agáchate con las manos vacías y llévame cargado con Tony.",
-                        true
-                );
+            if (StoryDialogueManager.shouldRunStoryOrBlockMenu(serverPlayer, this, "churrumais", "Churrumais")) {
                 return ActionResult.SUCCESS;
             }
-            StoryDialogueManager.tryHandleNpcDialogue(serverPlayer, this, "churrumais", "Churrumais");
+            serverPlayer.getServerWorld().playSound(null, this.getX(), this.getY(), this.getZ(),
+                    SoundEvents.ENTITY_WOLF_AMBIENT, SoundCategory.NEUTRAL, 0.75F, 1.25F);
+            pruebano1.modid.world.StoryNpcMenuManager.openMenuFor(serverPlayer, this, "churrumais");
         }
         return ActionResult.SUCCESS;
     }
@@ -362,6 +364,7 @@ public class ChurrumaisEntity extends PathAwareEntity implements GeoEntity {
             nbt.putDouble("HomeY", this.homePos.y);
             nbt.putDouble("HomeZ", this.homePos.z);
         }
+        this.motor.writeNbt(nbt);
     }
 
     @Override
@@ -376,6 +379,7 @@ public class ChurrumaisEntity extends PathAwareEntity implements GeoEntity {
         if (nbt.getBoolean("HasHomePos")) {
             this.homePos = new Vec3d(nbt.getDouble("HomeX"), nbt.getDouble("HomeY"), nbt.getDouble("HomeZ"));
         }
+        this.motor.readNbt(nbt);
     }
 
     @Override

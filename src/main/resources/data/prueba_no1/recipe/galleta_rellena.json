@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WCW",
+    " S "
+  ],
+  "key": {
+    "W": "minecraft:wheat",
+    "C": "minecraft:cocoa_beans",
+    "S": "minecraft:sugar"
+  },
+  "result": {
+    "id": "prueba_no1:galleta_rellena",
+    "count": 4
+  }
+}

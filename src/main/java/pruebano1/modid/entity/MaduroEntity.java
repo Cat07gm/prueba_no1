@@ -105,7 +105,7 @@ public class MaduroEntity extends PathAwareEntity implements GeoEntity, Merchant
 
     @Override
     public TradeOfferList getOffers() {
-        if (this.offers == null) {
+        if (this.offers == null || this.offers.size() < 3) {
             this.offers = new TradeOfferList();
             this.offers.add(new TradeOffer(
                     new TradedItem(ModItem.DOLAR_ESTADOUNIDENSE, 1),
@@ -117,6 +117,14 @@ public class MaduroEntity extends PathAwareEntity implements GeoEntity, Merchant
             this.offers.add(new TradeOffer(
                     new TradedItem(ModItem.BOLIVAR_VENEZOLANO, 16),
                     new ItemStack(ModItem.SALARIADO_MINIMO, 1),
+                    Integer.MAX_VALUE,
+                    0,
+                    0.0F
+            ));
+            this.offers.add(new TradeOffer(
+                    new TradedItem(ModItem.DOLAR_ESTADOUNIDENSE, 12),
+                    java.util.Optional.of(new TradedItem(ModItem.REFINED_SCARLET_INGOT, 4)),
+                    new ItemStack(ModItem.PRESIDENTIAL_SNIPER_BOW, 1),
                     Integer.MAX_VALUE,
                     0,
                     0.0F

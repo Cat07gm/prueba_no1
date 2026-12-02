@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#prueba_no1:mango_logs"
+  ],
+  "result": {
+    "count": 4,
+    "id": "prueba_no1:mango_planks"
+  }
+}

@@ -6,11 +6,15 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.SlabBlock;
+import net.minecraft.block.StairsBlock;
+import net.minecraft.block.enums.SlabType;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.StructureTags;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.PoolStructurePiece;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructureStart;
@@ -22,6 +26,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.gen.feature.DefaultFeatureConfig;
@@ -38,7 +43,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Generación y estructura del mundo. */
+/** Mejoras urbanísticas, kiosco cívico y mobiliario para las Aldeas Israelitas. */
 public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
 
     private static final int MAX_CACHED_PLANS = 256;
@@ -56,6 +61,32 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
     public boolean generate(FeatureContext<DefaultFeatureConfig> context) {
         StructureWorldAccess world = context.getWorld();
         ChunkPos chunkPos = new ChunkPos(context.getOrigin());
+        ServerWorld serverWorld = world.toServerWorld();
+        if (serverWorld.getRegistryKey() == World.OVERWORLD) {
+            DrafteaCasinoManager.CasinoAnchor casinoAnchor = DrafteaCasinoManager.resolveAnchorForGeneration(
+                    serverWorld,
+                    context.getGenerator(),
+                    context.getGenerator().getBiomeSource(),
+                    serverWorld.getChunkManager().getNoiseConfig(),
+                    world
+            );
+            if (Math.abs(chunkPos.x - casinoAnchor.startChunkX()) <= DrafteaCasinoManager.CHUNK_RADIUS + 1
+                    && Math.abs(chunkPos.z - casinoAnchor.startChunkZ()) <= DrafteaCasinoManager.CHUNK_RADIUS + 1) {
+                return false;
+            }
+            if (!LobbyTowerManager.isDisabled(serverWorld.getServer())) {
+                LobbyTowerManager.LobbyAnchor lobbyAnchor = LobbyTowerManager.resolveAnchorForGeneration(
+                        serverWorld,
+                        context.getGenerator(),
+                        serverWorld.getChunkManager().getNoiseConfig(),
+                        world
+                );
+                if (Math.abs(chunkPos.x - lobbyAnchor.chunkX()) <= 3
+                        && Math.abs(chunkPos.z - lobbyAnchor.chunkZ()) <= 3) {
+                    return false;
+                }
+            }
+        }
         Chunk chunk = world.getChunk(chunkPos.x, chunkPos.z);
         Map<Structure, LongSet> refs = chunk.getStructureReferences();
         if (refs == null || refs.isEmpty()) {
@@ -161,7 +192,6 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
 
         BlockBox effectiveTownCenter = townCenterBox != null ? townCenterBox : streetBoxes.get(0);
 
-        // Sección auxiliar
         List<PoleNode> poles = new ArrayList<>();
         for (int sIdx = 0; sIdx < streetBoxes.size() && poles.size() < 34; sIdx++) {
             BlockBox sb = streetBoxes.get(sIdx);
@@ -198,14 +228,179 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
             tableZ = effectiveTownCenter.getMaxZ() - 2;
         }
 
+        List<DecorNode> decorNodes = buildDecorNodes(streetBoxes, buildingBoxes, poles, tableX, tableZ);
+
         return new VillagePlan(
                 streetBoxes.toArray(new BlockBox[0]),
                 buildingBoxes.toArray(new BlockBox[0]),
                 poles.toArray(new PoleNode[0]),
+                decorNodes.toArray(new DecorNode[0]),
                 tableX,
                 tableHintY,
                 tableZ
         );
+    }
+
+    private static List<DecorNode> buildDecorNodes(
+            List<BlockBox> streetBoxes,
+            List<BlockBox> buildingBoxes,
+            List<PoleNode> poles,
+            int tableX,
+            int tableZ
+    ) {
+        List<DecorNode> nodes = new ArrayList<>();
+        int marketStalls = 0;
+
+        for (int sIdx = 0; sIdx < streetBoxes.size() && nodes.size() < 18; sIdx++) {
+            BlockBox sb = streetBoxes.get(sIdx);
+            int sizeX = sb.getBlockCountX();
+            int sizeZ = sb.getBlockCountZ();
+            int hintY = sb.getMinY();
+
+            if (sizeX >= sizeZ) {
+                int zTop = sb.getMinZ() - 1;
+                int zBot = sb.getMaxZ() + 1;
+                for (int x = sb.getMinX() + 4; x <= sb.getMaxX() - 2 && nodes.size() < 18; x += 9) {
+                    int[] res = tryAddDecorCandidate(nodes, x, hintY, zTop, Direction.SOUTH, 1, 0,
+                            streetBoxes, buildingBoxes, poles, tableX, tableZ, marketStalls);
+                    marketStalls = res[1];
+                    if (res[0] == 0) {
+                        res = tryAddDecorCandidate(nodes, x, hintY, zBot, Direction.NORTH, 1, 0,
+                                streetBoxes, buildingBoxes, poles, tableX, tableZ, marketStalls);
+                        marketStalls = res[1];
+                    }
+                }
+            } else {
+                int xLeft = sb.getMinX() - 1;
+                int xRight = sb.getMaxX() + 1;
+                for (int z = sb.getMinZ() + 4; z <= sb.getMaxZ() - 2 && nodes.size() < 18; z += 9) {
+                    int[] res = tryAddDecorCandidate(nodes, xLeft, hintY, z, Direction.EAST, 0, 1,
+                            streetBoxes, buildingBoxes, poles, tableX, tableZ, marketStalls);
+                    marketStalls = res[1];
+                    if (res[0] == 0) {
+                        res = tryAddDecorCandidate(nodes, xRight, hintY, z, Direction.WEST, 0, 1,
+                                streetBoxes, buildingBoxes, poles, tableX, tableZ, marketStalls);
+                        marketStalls = res[1];
+                    }
+                }
+            }
+        }
+        return nodes;
+    }
+
+    private static int[] tryAddDecorCandidate(
+            List<DecorNode> nodes,
+            int cx,
+            int hintY,
+            int cz,
+            Direction facing,
+            int tangentDx,
+            int tangentDz,
+            List<BlockBox> streetBoxes,
+            List<BlockBox> buildingBoxes,
+            List<PoleNode> poles,
+            int tableX,
+            int tableZ,
+            int marketStalls
+    ) {
+        if (!isDecorAnchorValid(cx, cz, streetBoxes, buildingBoxes, poles, nodes, tableX, tableZ, 2)) {
+            return new int[]{0, marketStalls};
+        }
+
+        int hash = Math.abs(cx * 73856093 ^ cz * 19349663);
+        int distCenterSq = (cx - tableX) * (cx - tableX) + (cz - tableZ) * (cz - tableZ);
+
+        // Mini Puesto de Mercado 3x1 atómicamente contenido en un mismo chunk cerca del centro
+        if (distCenterSq <= 30 * 30 && marketStalls < 3 && (hash % 4 == 0)) {
+            int lx = cx - tangentDx;
+            int lz = cz - tangentDz;
+            int rx = cx + tangentDx;
+            int rz = cz + tangentDz;
+            if ((lx >> 4) == (cx >> 4) && (lz >> 4) == (cz >> 4)
+                    && (rx >> 4) == (cx >> 4) && (rz >> 4) == (cz >> 4)
+                    && isCellFreeForDecor(lx, lz, streetBoxes, buildingBoxes, poles, tableX, tableZ)
+                    && isCellFreeForDecor(rx, rz, streetBoxes, buildingBoxes, poles, tableX, tableZ)) {
+                nodes.add(new DecorNode(cx, hintY, cz, facing, tangentDx, tangentDz, DecorKind.MARKET_STALL, hash));
+                return new int[]{1, marketStalls + 1};
+            }
+        }
+
+        // Banca de Descanso 2x1 en el mismo chunk
+        if (hash % 3 == 0) {
+            int nx = cx + tangentDx;
+            int nz = cz + tangentDz;
+            if ((nx >> 4) == (cx >> 4) && (nz >> 4) == (cz >> 4)
+                    && isCellFreeForDecor(nx, nz, streetBoxes, buildingBoxes, poles, tableX, tableZ)) {
+                nodes.add(new DecorNode(cx, hintY, cz, facing, tangentDx, tangentDz, DecorKind.BENCH, hash));
+                return new int[]{1, marketStalls};
+            }
+        }
+
+        // Estandarte cívico azul y blanco cerca de la plaza o Jardinera Mediterránea
+        DecorKind kind = (distCenterSq <= 28 * 28 && (hash % 3 == 1)) ? DecorKind.BANNER_POST : DecorKind.PLANTER;
+        nodes.add(new DecorNode(cx, hintY, cz, facing, tangentDx, tangentDz, kind, hash));
+        return new int[]{1, marketStalls};
+    }
+
+    private static boolean isDecorAnchorValid(
+            int cx,
+            int cz,
+            List<BlockBox> streetBoxes,
+            List<BlockBox> buildingBoxes,
+            List<PoleNode> poles,
+            List<DecorNode> existing,
+            int tableX,
+            int tableZ,
+            int buildingMargin
+    ) {
+        if (isInsideAnyBox(cx, cz, streetBoxes, 0) || isInsideAnyBox(cx, cz, buildingBoxes, buildingMargin)) {
+            return false;
+        }
+        int tdx = cx - tableX;
+        int tdz = cz - tableZ;
+        if (tdx * tdx + tdz * tdz < 25) {
+            return false;
+        }
+        for (PoleNode p : poles) {
+            int dx = p.x - cx;
+            int dz = p.z - cz;
+            if (dx * dx + dz * dz < 36) {
+                return false;
+            }
+        }
+        for (DecorNode d : existing) {
+            int dx = d.x - cx;
+            int dz = d.z - cz;
+            if (dx * dx + dz * dz < 196) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isCellFreeForDecor(
+            int x,
+            int z,
+            List<BlockBox> streetBoxes,
+            List<BlockBox> buildingBoxes,
+            List<PoleNode> poles,
+            int tableX,
+            int tableZ
+    ) {
+        if (isInsideAnyBox(x, z, streetBoxes, 0) || isInsideAnyBox(x, z, buildingBoxes, 1)) {
+            return false;
+        }
+        if ((x - tableX) * (x - tableX) + (z - tableZ) * (z - tableZ) < 16) {
+            return false;
+        }
+        for (PoleNode p : poles) {
+            int dx = p.x - x;
+            int dz = p.z - z;
+            if (dx * dx + dz * dz < 16) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static @org.jetbrains.annotations.Nullable Identifier getElementId(SinglePoolElement element) {
@@ -397,7 +592,6 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
         int chunkMaxZ = chunkPos.getEndZ();
         boolean changed = false;
 
-        // Bordillos limpios en las orillas de calles dentro de este chunk
         for (BlockBox streetBox : plan.streetBoxes) {
             if (streetBox.getMaxX() + 1 < chunkMinX || streetBox.getMinX() - 1 > chunkMaxX
                     || streetBox.getMaxZ() + 1 < chunkMinZ || streetBox.getMinZ() - 1 > chunkMaxZ) {
@@ -408,17 +602,23 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
             }
         }
 
-        // Mantenimiento periódico de chunks
         if ((plan.tableX >> 4) == chunkPos.x && (plan.tableZ >> 4) == chunkPos.z) {
-            if (placePrimeMinisterTable(world, chunkPos, plan)) {
+            if (placePrimeMinisterKiosk(world, chunkPos, plan)) {
                 changed = true;
             }
         }
 
-        // Postes de luz y registro de cables hacia vecinos
         for (PoleNode pole : plan.poles) {
             if (pole.x >= chunkMinX && pole.x <= chunkMaxX && pole.z >= chunkMinZ && pole.z <= chunkMaxZ) {
-                if (placeLightPole(world, chunkPos, pole, plan)) {
+                if (placeLightPole(world, chunkPos, pole)) {
+                    changed = true;
+                }
+            }
+        }
+
+        for (DecorNode decor : plan.decorNodes) {
+            if ((decor.x >> 4) == chunkPos.x && (decor.z >> 4) == chunkPos.z) {
+                if (placeDecorNode(world, decor)) {
                     changed = true;
                 }
             }
@@ -460,7 +660,6 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
                         break;
                     }
 
-                    // Mantenimiento periódico de chunks
                     for (Direction dir : Direction.Type.HORIZONTAL) {
                         int nx = x + dir.getOffsetX();
                         int nz = z + dir.getOffsetZ();
@@ -490,12 +689,72 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
         return modified;
     }
 
-    private static boolean placePrimeMinisterTable(StructureWorldAccess world, ChunkPos chunkPos, VillagePlan plan) {
+    private static boolean placePrimeMinisterKiosk(StructureWorldAccess world, ChunkPos chunkPos, VillagePlan plan) {
         int chunkMinX = chunkPos.getStartX() + 1;
         int chunkMaxX = chunkPos.getEndX() - 1;
         int chunkMinZ = chunkPos.getStartZ() + 1;
         int chunkMaxZ = chunkPos.getEndZ() - 1;
 
+        // Intentar primero el Kiosco / Pérgola Cívica completa de 3x3 contenido atómicamente en este chunk
+        for (int radius = 0; radius <= 4; radius++) {
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (radius > 0 && Math.abs(dx) != radius && Math.abs(dz) != radius) {
+                        continue;
+                    }
+                    int tx = Math.clamp(plan.tableX + dx, chunkMinX, chunkMaxX);
+                    int tz = Math.clamp(plan.tableZ + dz, chunkMinZ, chunkMaxZ);
+                    int groundY = findSurfaceY(world, tx, tz, plan.tableHintY);
+                    if (groundY == Integer.MIN_VALUE || groundY + 4 >= world.getTopYInclusive()) {
+                        continue;
+                    }
+                    if (!canBuildKioskFootprint(world, tx, groundY, tz, plan)) {
+                        continue;
+                    }
+
+                    BlockState subSandstone = Blocks.SMOOTH_SANDSTONE.getDefaultState();
+                    BlockState quartzSlabBottom = Blocks.SMOOTH_QUARTZ_SLAB.getDefaultState().with(SlabBlock.TYPE, SlabType.BOTTOM);
+                    for (int ox = -1; ox <= 1; ox++) {
+                        for (int oz = -1; oz <= 1; oz++) {
+                            int px = tx + ox;
+                            int pz = tz + oz;
+                            BlockPos subPos = new BlockPos(px, groundY - 1, pz);
+                            BlockState subState = world.getBlockState(subPos);
+                            if (canReplaceAt(subState) || isCurbableNaturalSoil(subState)) {
+                                world.setBlockState(subPos, subSandstone, Block.NOTIFY_LISTENERS);
+                            }
+
+                            BlockPos basePos = new BlockPos(px, groundY, pz);
+                            boolean isCorner = Math.abs(ox) == 1 && Math.abs(oz) == 1;
+                            boolean isCenter = (ox == 0 && oz == 0);
+                            BlockState floorState = isCenter
+                                    ? Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState()
+                                    : (isCorner ? Blocks.BLUE_CONCRETE.getDefaultState() : Blocks.SMOOTH_QUARTZ.getDefaultState());
+                            world.setBlockState(basePos, floorState, Block.NOTIFY_LISTENERS);
+
+                            for (int h = 1; h <= 2; h++) {
+                                world.setBlockState(new BlockPos(px, groundY + h, pz),
+                                        isCorner ? Blocks.QUARTZ_PILLAR.getDefaultState() : Blocks.AIR.getDefaultState(),
+                                        Block.NOTIFY_LISTENERS);
+                            }
+                            world.setBlockState(new BlockPos(px, groundY + 3, pz),
+                                    isCenter ? Blocks.SEA_LANTERN.getDefaultState() : quartzSlabBottom,
+                                    Block.NOTIFY_LISTENERS);
+                        }
+                    }
+
+                    BlockPos bannerPos = new BlockPos(tx, groundY + 4, tz);
+                    if (canReplaceAt(world.getBlockState(bannerPos))) {
+                        world.setBlockState(bannerPos, Blocks.BLUE_BANNER.getDefaultState(), Block.NOTIFY_LISTENERS);
+                    }
+                    world.setBlockState(new BlockPos(tx, groundY + 1, tz),
+                            ModBlocks.PRIME_MINISTER_CARTOGRAPHY_TABLE.getDefaultState(), Block.NOTIFY_LISTENERS);
+                    return true;
+                }
+            }
+        }
+
+        // Fallback limpio 1x1 si el trazado de la aldea es muy denso
         for (int radius = 0; radius <= 4; radius++) {
             for (int dx = -radius; dx <= radius; dx++) {
                 for (int dz = -radius; dz <= radius; dz++) {
@@ -515,12 +774,13 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
                         continue;
                     }
                     BlockState groundState = world.getBlockState(basePos);
-                    if (!groundState.getFluidState().isEmpty() || groundState.hasBlockEntity()) {
+                    if (!groundState.getFluidState().isEmpty() || groundState.hasBlockEntity() || groundState.isOf(Blocks.FARMLAND)) {
                         continue;
                     }
                     if (!hasClearHorizontalMargin(world, placePos)) {
                         continue;
                     }
+                    world.setBlockState(basePos, Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState(), Block.NOTIFY_LISTENERS);
                     world.setBlockState(placePos, ModBlocks.PRIME_MINISTER_CARTOGRAPHY_TABLE.getDefaultState(), Block.NOTIFY_LISTENERS);
                     return true;
                 }
@@ -529,24 +789,50 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
         return false;
     }
 
-    private static boolean hasClearHorizontalMargin(StructureWorldAccess world, BlockPos pos) {
-        for (Direction dir : Direction.Type.HORIZONTAL) {
-            BlockState s = world.getBlockState(pos.offset(dir));
-            if (s.hasBlockEntity() || s.isIn(BlockTags.DOORS) || s.isIn(BlockTags.BEDS)) {
+    private static boolean canBuildKioskFootprint(StructureWorldAccess world, int tx, int groundY, int tz, VillagePlan plan) {
+        for (PoleNode pole : plan.poles) {
+            if (Math.abs(pole.x - tx) <= 1 && Math.abs(pole.z - tz) <= 1) {
                 return false;
+            }
+        }
+        for (int ox = -1; ox <= 1; ox++) {
+            for (int oz = -1; oz <= 1; oz++) {
+                int px = tx + ox;
+                int pz = tz + oz;
+                int localY = findSurfaceY(world, px, pz, groundY);
+                if (localY == Integer.MIN_VALUE || Math.abs(localY - groundY) > 1) {
+                    return false;
+                }
+                BlockPos basePos = new BlockPos(px, groundY, pz);
+                BlockState baseSt = world.getBlockState(basePos);
+                if (!baseSt.getFluidState().isEmpty() || baseSt.hasBlockEntity()
+                        || baseSt.isOf(Blocks.FARMLAND) || baseSt.isOf(Blocks.BELL)
+                        || baseSt.isIn(BlockTags.DOORS) || baseSt.isIn(BlockTags.BEDS)) {
+                    return false;
+                }
+                for (int h = 1; h <= 3; h++) {
+                    BlockPos checkPos = new BlockPos(px, groundY + h, pz);
+                    BlockState s = world.getBlockState(checkPos);
+                    if (!canReplaceAt(s)) {
+                        return false;
+                    }
+                }
+                if (!hasClearHorizontalMargin(world, new BlockPos(px, groundY + 1, pz))) {
+                    return false;
+                }
             }
         }
         return true;
     }
 
-    private static boolean placeLightPole(StructureWorldAccess world, ChunkPos chunkPos, PoleNode pole, VillagePlan plan) {
+    private static boolean placeLightPole(StructureWorldAccess world, ChunkPos chunkPos, PoleNode pole) {
         int groundY = findSurfaceY(world, pole.x, pole.z, pole.hintY);
         if (groundY == Integer.MIN_VALUE) {
             return false;
         }
         BlockPos basePos = new BlockPos(pole.x, groundY, pole.z);
         BlockState ground = world.getBlockState(basePos);
-        if (!ground.getFluidState().isEmpty() || ground.hasBlockEntity()) {
+        if (!ground.getFluidState().isEmpty() || ground.hasBlockEntity() || ground.isOf(Blocks.FARMLAND)) {
             return false;
         }
         if (ground.isIn(BlockTags.DOORS) || ground.isIn(BlockTags.BEDS) || ground.isOf(ModBlocks.VILLAGE_LIGHT_POLE)) {
@@ -567,7 +853,6 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
             return false;
         }
 
-        // Base firme bajo el poste
         if (isCurbableNaturalSoil(ground)) {
             world.setBlockState(basePos, Blocks.STONE_BRICKS.getDefaultState(), Block.NOTIFY_LISTENERS);
         }
@@ -596,6 +881,157 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
                 targets.add(new BlockPos(target.x, targetGroundY + 4, target.z));
             }
             poleBe.setConnectedTargets(targets);
+        }
+        return true;
+    }
+
+    private static boolean placeDecorNode(StructureWorldAccess world, DecorNode node) {
+        return switch (node.kind) {
+            case PLANTER -> placePlanter(world, node);
+            case BENCH -> placeBench(world, node);
+            case BANNER_POST -> placeBannerPost(world, node);
+            case MARKET_STALL -> placeMarketStall(world, node);
+        };
+    }
+
+    private static boolean isValidDecorGround(StructureWorldAccess world, BlockPos groundPos, int clearHeight) {
+        if (groundPos.getY() + clearHeight >= world.getTopYInclusive()) {
+            return false;
+        }
+        BlockState ground = world.getBlockState(groundPos);
+        if (!ground.getFluidState().isEmpty()
+                || ground.hasBlockEntity()
+                || ground.isOf(Blocks.FARMLAND)
+                || ground.isIn(BlockTags.DOORS)
+                || ground.isIn(BlockTags.BEDS)
+                || isPavedRoadBlock(ground)) {
+            return false;
+        }
+        for (int h = 1; h <= clearHeight; h++) {
+            if (!canReplaceAt(world.getBlockState(groundPos.up(h)))) {
+                return false;
+            }
+        }
+        return hasClearHorizontalMargin(world, groundPos.up(1));
+    }
+
+    private static boolean placePlanter(StructureWorldAccess world, DecorNode node) {
+        int gy = findSurfaceY(world, node.x, node.z, node.hintY);
+        if (gy == Integer.MIN_VALUE) {
+            return false;
+        }
+        BlockPos base = new BlockPos(node.x, gy, node.z);
+        if (!isValidDecorGround(world, base, 2)) {
+            return false;
+        }
+        if (isCurbableNaturalSoil(world.getBlockState(base))) {
+            world.setBlockState(base, Blocks.SMOOTH_SANDSTONE.getDefaultState(), Block.NOTIFY_LISTENERS);
+        }
+        world.setBlockState(base.up(1),
+                (node.variantSeed & 1) == 0 ? Blocks.CHISELED_SANDSTONE.getDefaultState() : Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState(),
+                Block.NOTIFY_LISTENERS);
+        BlockState pot = switch (Math.floorMod(node.variantSeed, 3)) {
+            case 0 -> Blocks.POTTED_AZALEA_BUSH.getDefaultState();
+            case 1 -> Blocks.POTTED_BLUE_ORCHID.getDefaultState();
+            default -> Blocks.POTTED_FLOWERING_AZALEA_BUSH.getDefaultState();
+        };
+        world.setBlockState(base.up(2), pot, Block.NOTIFY_LISTENERS);
+        return true;
+    }
+
+    private static boolean placeBench(StructureWorldAccess world, DecorNode node) {
+        int gy1 = findSurfaceY(world, node.x, node.z, node.hintY);
+        int gy2 = findSurfaceY(world, node.x + node.tangentDx, node.z + node.tangentDz, node.hintY);
+        if (gy1 == Integer.MIN_VALUE || gy1 != gy2) {
+            return false;
+        }
+        BlockPos b1 = new BlockPos(node.x, gy1, node.z);
+        BlockPos b2 = new BlockPos(node.x + node.tangentDx, gy1, node.z + node.tangentDz);
+        if (!isValidDecorGround(world, b1, 2) || !isValidDecorGround(world, b2, 2)) {
+            return false;
+        }
+        if (isCurbableNaturalSoil(world.getBlockState(b1))) {
+            world.setBlockState(b1, Blocks.SMOOTH_SANDSTONE.getDefaultState(), Block.NOTIFY_LISTENERS);
+        }
+        if (isCurbableNaturalSoil(world.getBlockState(b2))) {
+            world.setBlockState(b2, Blocks.SMOOTH_SANDSTONE.getDefaultState(), Block.NOTIFY_LISTENERS);
+        }
+        BlockState benchStair = Blocks.SMOOTH_SANDSTONE_STAIRS.getDefaultState()
+                .with(StairsBlock.FACING, node.facing.getOpposite());
+        world.setBlockState(b1.up(1), benchStair, Block.NOTIFY_LISTENERS);
+        world.setBlockState(b2.up(1), benchStair, Block.NOTIFY_LISTENERS);
+        return true;
+    }
+
+    private static boolean placeBannerPost(StructureWorldAccess world, DecorNode node) {
+        int gy = findSurfaceY(world, node.x, node.z, node.hintY);
+        if (gy == Integer.MIN_VALUE) {
+            return false;
+        }
+        BlockPos base = new BlockPos(node.x, gy, node.z);
+        if (!isValidDecorGround(world, base, 3)) {
+            return false;
+        }
+        if (isCurbableNaturalSoil(world.getBlockState(base))) {
+            world.setBlockState(base, Blocks.CHISELED_SANDSTONE.getDefaultState(), Block.NOTIFY_LISTENERS);
+        }
+        world.setBlockState(base.up(1), Blocks.SANDSTONE_WALL.getDefaultState(), Block.NOTIFY_LISTENERS);
+        world.setBlockState(base.up(2), Blocks.BIRCH_FENCE.getDefaultState(), Block.NOTIFY_LISTENERS);
+        BlockState banner = ((node.variantSeed & 1) == 0 ? Blocks.BLUE_BANNER : Blocks.WHITE_BANNER).getDefaultState();
+        world.setBlockState(base.up(3), banner, Block.NOTIFY_LISTENERS);
+        return true;
+    }
+
+    private static boolean placeMarketStall(StructureWorldAccess world, DecorNode node) {
+        int gx0 = node.x - node.tangentDx;
+        int gz0 = node.z - node.tangentDz;
+        int gx1 = node.x;
+        int gz1 = node.z;
+        int gx2 = node.x + node.tangentDx;
+        int gz2 = node.z + node.tangentDz;
+
+        int gy0 = findSurfaceY(world, gx0, gz0, node.hintY);
+        int gy1 = findSurfaceY(world, gx1, gz1, node.hintY);
+        int gy2 = findSurfaceY(world, gx2, gz2, node.hintY);
+        if (gy1 == Integer.MIN_VALUE || gy0 != gy1 || gy2 != gy1) {
+            return false;
+        }
+
+        BlockPos p0 = new BlockPos(gx0, gy1, gz0);
+        BlockPos p1 = new BlockPos(gx1, gy1, gz1);
+        BlockPos p2 = new BlockPos(gx2, gy1, gz2);
+        if (!isValidDecorGround(world, p0, 3) || !isValidDecorGround(world, p1, 3) || !isValidDecorGround(world, p2, 3)) {
+            return false;
+        }
+
+        BlockPos[] pads = {p0, p1, p2};
+        for (BlockPos pad : pads) {
+            if (isCurbableNaturalSoil(world.getBlockState(pad))) {
+                world.setBlockState(pad, Blocks.SMOOTH_SANDSTONE.getDefaultState(), Block.NOTIFY_LISTENERS);
+            }
+        }
+        world.setBlockState(p0.up(1), Blocks.BIRCH_FENCE.getDefaultState(), Block.NOTIFY_LISTENERS);
+        world.setBlockState(p2.up(1), Blocks.BIRCH_FENCE.getDefaultState(), Block.NOTIFY_LISTENERS);
+        world.setBlockState(p0.up(2), Blocks.BIRCH_FENCE.getDefaultState(), Block.NOTIFY_LISTENERS);
+        world.setBlockState(p2.up(2), Blocks.BIRCH_FENCE.getDefaultState(), Block.NOTIFY_LISTENERS);
+
+        world.setBlockState(p1.up(1), Blocks.SMOOTH_SANDSTONE.getDefaultState(), Block.NOTIFY_LISTENERS);
+        world.setBlockState(p1.up(2),
+                (node.variantSeed & 1) == 0 ? Blocks.DECORATED_POT.getDefaultState() : Blocks.POTTED_BLUE_ORCHID.getDefaultState(),
+                Block.NOTIFY_LISTENERS);
+
+        world.setBlockState(p0.up(3), Blocks.BLUE_WOOL.getDefaultState(), Block.NOTIFY_LISTENERS);
+        world.setBlockState(p1.up(3), Blocks.WHITE_WOOL.getDefaultState(), Block.NOTIFY_LISTENERS);
+        world.setBlockState(p2.up(3), Blocks.BLUE_WOOL.getDefaultState(), Block.NOTIFY_LISTENERS);
+        return true;
+    }
+
+    private static boolean hasClearHorizontalMargin(StructureWorldAccess world, BlockPos pos) {
+        for (Direction dir : Direction.Type.HORIZONTAL) {
+            BlockState s = world.getBlockState(pos.offset(dir));
+            if (s.hasBlockEntity() || s.isIn(BlockTags.DOORS) || s.isIn(BlockTags.BEDS) || s.isOf(Blocks.BELL)) {
+                return false;
+            }
         }
         return true;
     }
@@ -663,6 +1099,24 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
 
     private record VillageKey(long seed, long startChunkPacked) {}
 
+    private enum DecorKind {
+        PLANTER,
+        BENCH,
+        BANNER_POST,
+        MARKET_STALL
+    }
+
+    private record DecorNode(
+            int x,
+            int hintY,
+            int z,
+            Direction facing,
+            int tangentDx,
+            int tangentDz,
+            DecorKind kind,
+            int variantSeed
+    ) {}
+
     private static final class PoleNode {
         final int index;
         final int x;
@@ -681,20 +1135,24 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
     }
 
     private static final class VillagePlan {
-        static final VillagePlan EMPTY = new VillagePlan(new BlockBox[0], new BlockBox[0], new PoleNode[0], 0, 0, 0);
+        static final VillagePlan EMPTY = new VillagePlan(
+                new BlockBox[0], new BlockBox[0], new PoleNode[0], new DecorNode[0], 0, 0, 0
+        );
 
         final BlockBox[] streetBoxes;
         final BlockBox[] buildingBoxes;
         final PoleNode[] poles;
+        final DecorNode[] decorNodes;
         final int tableX;
         final int tableHintY;
         final int tableZ;
 
-        VillagePlan(BlockBox[] streetBoxes, BlockBox[] buildingBoxes, PoleNode[] poles,
+        VillagePlan(BlockBox[] streetBoxes, BlockBox[] buildingBoxes, PoleNode[] poles, DecorNode[] decorNodes,
                     int tableX, int tableHintY, int tableZ) {
             this.streetBoxes = streetBoxes;
             this.buildingBoxes = buildingBoxes;
             this.poles = poles;
+            this.decorNodes = decorNodes;
             this.tableX = tableX;
             this.tableHintY = tableHintY;
             this.tableZ = tableZ;

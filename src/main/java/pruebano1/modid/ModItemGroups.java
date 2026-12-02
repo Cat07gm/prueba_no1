@@ -66,24 +66,29 @@ public class ModItemGroups {
 
                 // Armas y Herramientas (Etapas I - VI)
                 entries.add(ModItem.SCARLET_SWORD);
+                entries.add(ModItem.SCARLET_BOW);
                 entries.add(ModItem.SCARLET_PICKAXE);
                 entries.add(ModItem.SCARLET_AXE);
                 entries.add(ModItem.SCARLET_SHOVEL);
                 entries.add(ModItem.SCARLET_HOE);
 
                 entries.add(ModItem.JOTWILS_SCARLET_SWORD);
+                entries.add(ModItem.JOTWILS_ACOUSTIC_BOW);
+                entries.add(ModItem.MIONLIR);
                 entries.add(ModItem.JOTWILS_SCARLET_PICKAXE);
                 entries.add(ModItem.JOTWILS_SCARLET_AXE);
                 entries.add(ModItem.JOTWILS_SCARLET_SHOVEL);
                 entries.add(ModItem.JOTWILS_SCARLET_HOE);
 
                 entries.add(ModItem.REFINED_SCARLET_SWORD);
+                entries.add(ModItem.PRESIDENTIAL_SNIPER_BOW);
                 entries.add(ModItem.REFINED_SCARLET_PICKAXE);
                 entries.add(ModItem.REFINED_SCARLET_AXE);
                 entries.add(ModItem.REFINED_SCARLET_SHOVEL);
                 entries.add(ModItem.REFINED_SCARLET_HOE);
 
                 entries.add(ModItem.SALARIO_IMPERIAL_SWORD);
+                entries.add(ModItem.SALARIO_IMPERIAL_BOW);
                 entries.add(ModItem.SALARIO_IMPERIAL_PICKAXE);
                 entries.add(ModItem.SALARIO_IMPERIAL_AXE);
                 entries.add(ModItem.SALARIO_IMPERIAL_SHOVEL);
@@ -91,12 +96,14 @@ public class ModItemGroups {
 
                 entries.add(ModItem.ANORITA_SWORD);
                 entries.add(ModItem.ANORITA_TRIDENT);
+                entries.add(ModItem.ANORITA_SONIC_BOW);
                 entries.add(ModItem.ANORITA_PICKAXE);
                 entries.add(ModItem.ANORITA_AXE);
                 entries.add(ModItem.ANORITA_SHOVEL);
                 entries.add(ModItem.ANORITA_HOE);
 
                 entries.add(ModItem.ASTRALITA_CROMICA_SWORD);
+                entries.add(ModItem.ASTRALITA_ANTI_BOW);
                 entries.add(ModItem.ASTRALITA_CROMICA_PICKAXE);
                 entries.add(ModItem.ASTRALITA_CROMICA_AXE);
                 entries.add(ModItem.ASTRALITA_CROMICA_SHOVEL);
@@ -156,6 +163,9 @@ public class ModItemGroups {
                 entries.add(ModItem.GOLDEN_SCARLET_BRACELET);
                 entries.add(ModItem.HEAT_BRACELET);
                 entries.add(ModItem.REFINED_SCARLET_BRACELET);
+                entries.add(ModItem.SALARIO_IMPERIAL_BRACELET);
+                entries.add(ModItem.ANORITA_BRACELET);
+                entries.add(ModItem.ASTRALITA_CROMICA_BRACELET);
                 entries.add(ModItem.TERRY_BACKPACK_WHITE);
                 entries.add(ModItem.TERRY_BACKPACK_CYAN);
                 entries.add(ModItem.TERRY_BACKPACK_PURPLE);
@@ -209,14 +219,67 @@ public class ModItemGroups {
 
                 // Objetos, Llaves y Bloques de Dungeons, Aldeas, Exploración y Actos
                 entries.add(ModBlocks.PALM_LOG);
+                entries.add(ModBlocks.PALM_WOOD);
+                entries.add(ModBlocks.STRIPPED_PALM_LOG);
+                entries.add(ModBlocks.STRIPPED_PALM_WOOD);
                 entries.add(ModBlocks.PALM_PLANKS);
+                entries.add(ModBlocks.PALM_STAIRS);
+                entries.add(ModBlocks.PALM_SLAB);
+                entries.add(ModBlocks.PALM_FENCE);
+                entries.add(ModBlocks.PALM_FENCE_GATE);
+                entries.add(ModBlocks.PALM_DOOR);
+                entries.add(ModBlocks.PALM_TRAPDOOR);
+                entries.add(ModBlocks.PALM_PRESSURE_PLATE);
+                entries.add(ModBlocks.PALM_BUTTON);
                 entries.add(ModBlocks.PALM_LEAVES);
                 entries.add(ModBlocks.PALM_SAPLING);
                 entries.add(ModBlocks.COCONUT_BLOCK);
+
+                entries.add(ModBlocks.MANGO_LOG);
+                entries.add(ModBlocks.MANGO_WOOD);
+                entries.add(ModBlocks.STRIPPED_MANGO_LOG);
+                entries.add(ModBlocks.STRIPPED_MANGO_WOOD);
+                entries.add(ModBlocks.MANGO_PLANKS);
+                entries.add(ModBlocks.MANGO_STAIRS);
+                entries.add(ModBlocks.MANGO_SLAB);
+                entries.add(ModBlocks.MANGO_FENCE);
+                entries.add(ModBlocks.MANGO_FENCE_GATE);
+                entries.add(ModBlocks.MANGO_DOOR);
+                entries.add(ModBlocks.MANGO_TRAPDOOR);
+                entries.add(ModBlocks.MANGO_PRESSURE_PLATE);
+                entries.add(ModBlocks.MANGO_BUTTON);
                 entries.add(ModBlocks.MANGO_LEAVES);
                 entries.add(ModBlocks.MANGO_SAPLING);
+
+                entries.add(ModBlocks.BANANA_LOG);
+                entries.add(ModBlocks.BANANA_WOOD);
+                entries.add(ModBlocks.STRIPPED_BANANA_LOG);
+                entries.add(ModBlocks.STRIPPED_BANANA_WOOD);
+                entries.add(ModBlocks.BANANA_PLANKS);
+                entries.add(ModBlocks.BANANA_STAIRS);
+                entries.add(ModBlocks.BANANA_SLAB);
+                entries.add(ModBlocks.BANANA_FENCE);
+                entries.add(ModBlocks.BANANA_FENCE_GATE);
+                entries.add(ModBlocks.BANANA_DOOR);
+                entries.add(ModBlocks.BANANA_TRAPDOOR);
+                entries.add(ModBlocks.BANANA_PRESSURE_PLATE);
+                entries.add(ModBlocks.BANANA_BUTTON);
                 entries.add(ModBlocks.BANANA_LEAVES);
                 entries.add(ModBlocks.BANANA_SAPLING);
+
+                entries.add(ModBlocks.AGUACATE_LOG);
+                entries.add(ModBlocks.AGUACATE_WOOD);
+                entries.add(ModBlocks.STRIPPED_AGUACATE_LOG);
+                entries.add(ModBlocks.STRIPPED_AGUACATE_WOOD);
+                entries.add(ModBlocks.AGUACATE_PLANKS);
+                entries.add(ModBlocks.AGUACATE_STAIRS);
+                entries.add(ModBlocks.AGUACATE_SLAB);
+                entries.add(ModBlocks.AGUACATE_FENCE);
+                entries.add(ModBlocks.AGUACATE_FENCE_GATE);
+                entries.add(ModBlocks.AGUACATE_DOOR);
+                entries.add(ModBlocks.AGUACATE_TRAPDOOR);
+                entries.add(ModBlocks.AGUACATE_PRESSURE_PLATE);
+                entries.add(ModBlocks.AGUACATE_BUTTON);
                 entries.add(ModBlocks.AGUACATE_LEAVES);
                 entries.add(ModBlocks.AGUACATE_SAPLING);
                 entries.add(ModBlocks.BALIZA_TERRY);
@@ -321,6 +384,7 @@ public class ModItemGroups {
                 entries.add(ModItem.HIPLER_SPAWN_EGG);
                 entries.add(ModItem.CAJERO_OXXO_SPAWN_EGG);
                 entries.add(ModItem.ANTI_LON_TERRY_SPAWN_EGG);
+                entries.add(ModItem.END_WHALE_SPAWN_EGG);
             })
             .build();
 

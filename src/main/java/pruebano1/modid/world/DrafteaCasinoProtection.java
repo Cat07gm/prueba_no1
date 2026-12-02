@@ -124,10 +124,16 @@ import pruebano1.modid.block.DrafteaBlock;
 import pruebano1.modid.block.JefriMailboxBlock;
 import pruebano1.modid.block.MesaDrafteaDiazBlock;
 import pruebano1.modid.block.RuletaTodoONadaBlock;
+import pruebano1.modid.entity.AmloAllyEntity;
+import pruebano1.modid.entity.ChapitoEntity;
+import pruebano1.modid.entity.CharlieKirkAllyEntity;
+import pruebano1.modid.entity.ChurrumaisEntity;
 import pruebano1.modid.entity.PibbleEntity;
+import pruebano1.modid.entity.RoqueEntity;
 import pruebano1.modid.entity.TonyCasinoNpcEntity;
-import pruebano1.modid.entity.TonyFase1Entity;
 import pruebano1.modid.entity.ValiiUwuEntity;
+import pruebano1.modid.entity.WhiteHousePrisonerEntity;
+import pruebano1.modid.entity.ZioxEntity;
 
 import java.util.Set;
 import java.util.UUID;
@@ -421,7 +427,8 @@ public final class DrafteaCasinoProtection {
                 || entity instanceof PaintingEntity
                 || entity instanceof LeashKnotEntity
                 || entity instanceof TonyCasinoNpcEntity
-                || entity instanceof VehicleEntity;
+                || entity instanceof VehicleEntity
+                || isInteractiveStoryNpc(entity);
         // Progresión y eventos
         if (!(entity instanceof net.minecraft.entity.mob.Monster)
                 && LobbyTowerManager.isProtected(world, entity.getBlockPos())) {
@@ -447,7 +454,7 @@ public final class DrafteaCasinoProtection {
         if (entity instanceof PlayerEntity) {
             return false;
         }
-        if (entity instanceof TonyFase1Entity) {
+        if (entity instanceof TonyCasinoNpcEntity || isInteractiveStoryNpc(entity)) {
             return isEntityGriefItem(player.getStackInHand(hand));
         }
         // Definición de bloques
@@ -459,6 +466,16 @@ public final class DrafteaCasinoProtection {
             return decoration || isEntityGriefItem(player.getStackInHand(hand));
         }
         return true;
+    }
+
+    private static boolean isInteractiveStoryNpc(Entity entity) {
+        return entity instanceof RoqueEntity
+                || entity instanceof ChurrumaisEntity
+                || entity instanceof ZioxEntity
+                || entity instanceof CharlieKirkAllyEntity
+                || entity instanceof AmloAllyEntity
+                || entity instanceof ChapitoEntity
+                || entity instanceof WhiteHousePrisonerEntity;
     }
 
     private static boolean isEntityGriefItem(ItemStack stack) {
@@ -604,6 +621,7 @@ public final class DrafteaCasinoProtection {
             boolean inside = DrafteaCasinoManager.isInSafeZone(world, player.getBlockPos());
             if (inside) {
                 if (PLAYERS_IN_CASINO.add(player.getUuid())) {
+                    DrafteaCasinoManager.onPlayerArriveAtCasino(world);
                     player.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 45, 15));
                     player.networkHandler.sendPacket(new TitleS2CPacket(
                             Text.literal("CASINO").formatted(Formatting.LIGHT_PURPLE)
@@ -730,6 +748,26 @@ public final class DrafteaCasinoProtection {
                                             true
                                     );
                                     return count;
+                                })
+                        )
+                        .then(CommandManager.literal("reparar")
+                                .executes(context -> {
+                                    ServerWorld overworld = context.getSource().getServer().getOverworld();
+                                    DrafteaCasinoManager.CasinoAnchor anchor = DrafteaCasinoManager.getAnchor(context.getSource().getServer());
+                                    if (overworld == null || anchor == null) {
+                                        context.getSource().sendError(Text.literal("El casino aún no está inicializado en este mundo."));
+                                        return 0;
+                                    }
+                                    int tables = DrafteaCasinoManager.repairCasinoTablesAndCleanDrops(overworld, anchor, true);
+                                    DrafteaCasinoWorldState state = DrafteaCasinoWorldState.get(overworld);
+                                    state.markStructureRepaired(DrafteaCasinoWorldState.CURRENT_STRUCTURE_REPAIR_VERSION);
+                                    state.markArrivalCleaned(DrafteaCasinoWorldState.CURRENT_STRUCTURE_REPAIR_VERSION);
+                                    context.getSource().sendFeedback(
+                                            () -> Text.literal("Mesas reparadas (" + tables + ") y drops sueltos limpiados en el casino 'Draftea Tony Diaz'.")
+                                                    .formatted(Formatting.GREEN),
+                                            true
+                                    );
+                                    return Math.max(1, tables);
                                 })
                         )
                 )

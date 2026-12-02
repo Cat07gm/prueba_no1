@@ -50,7 +50,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class StoryActInterludeManager {
 
     private static final String BREACH_WAVE_TAG = "prueba_no1_breach_wave";
-    private static final int REQUIRED_BREACHES = 3;
+    private static final int REQUIRED_BREACHES = 4;
 
     private record BreachKey(RegistryKey<World> dim, BlockPos pos) {}
 
@@ -109,16 +109,7 @@ public final class StoryActInterludeManager {
     }
 
     private static boolean isValidBeaconBaseBlock(BlockState state) {
-        Block b = state.getBlock();
-        return b == Blocks.IRON_BLOCK
-                || b == Blocks.GOLD_BLOCK
-                || b == Blocks.EMERALD_BLOCK
-                || b == Blocks.DIAMOND_BLOCK
-                || b == Blocks.COPPER_BLOCK
-                || b == Blocks.WAXED_COPPER_BLOCK
-                || b == ModBlocks.SCARLET_BLOCK
-                || b == ModBlocks.REFINED_SCARLET_BLOCK
-                || b == ModBlocks.ASTRALITA_CROMICA_BLOCK;
+        return state.isOf(ModBlocks.SCARLET_BLOCK);
     }
 
     public static ActionResult handleBeaconActivation(ServerWorld world, BlockPos pos, ServerPlayerEntity player) {
@@ -137,7 +128,7 @@ public final class StoryActInterludeManager {
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 if (!isValidBeaconBaseBlock(world.getBlockState(pos.add(dx, -1, dz)))) {
-                    player.sendMessage(Text.literal("Coloca una base 3x3 de bloques metálicos (Hierro, Cobre, Oro, Diamante o Escarlata) debajo de la Baliza.")
+                    player.sendMessage(Text.literal("Coloca una base 3x3 de Bloques de Escarlata debajo de la Baliza.")
                             .formatted(Formatting.YELLOW), false);
                     world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.BLOCKS, 1.0F, 0.65F);
                     return ActionResult.SUCCESS;
@@ -158,7 +149,7 @@ public final class StoryActInterludeManager {
             DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.CASA_JOSE_TORRES);
             Text msg = Text.literal("[Acto II] ").formatted(Formatting.GOLD)
                     .append(Text.literal(player.getName().getString()).formatted(Formatting.AQUA))
-                    .append(Text.literal(" activó la Baliza de Terry en terreno abierto. Señal de la Casa de José Torres fijada.").formatted(Formatting.GREEN));
+                    .append(Text.literal(" activó la Baliza de Terry en terreno abierto. Señal de la Casa de José Torres fijada. Bajen al Casino Draftea con Guardia Tony.").formatted(Formatting.GREEN));
             for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
                 sp.sendMessage(msg, false);
                 sp.playSoundToPlayer(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 0.9F, 1.1F);
@@ -190,7 +181,10 @@ public final class StoryActInterludeManager {
 
         ActiveBreach breach = new ActiveBreach(world.getRegistryKey(), pos.toImmutable(), world.getTime());
 
-        int count = 5 + world.random.nextInt(3);
+        int nearbyPlayers = world.getPlayers(p -> !p.isSpectator() && p.isAlive()
+                && p.squaredDistanceTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D) <= 48.0D * 48.0D).size();
+        int extraPlayers = Math.max(0, nearbyPlayers - 1);
+        int count = 5 + world.random.nextInt(3) + 2 * extraPlayers;
         for (int i = 0; i < count; i++) {
             double angle = (Math.PI * 2.0D * i) / count;
             double sx = pos.getX() + 0.5D + Math.cos(angle) * (4.0D + world.random.nextDouble() * 3.0D);
@@ -220,7 +214,7 @@ public final class StoryActInterludeManager {
         world.playSound(null, pos, ModSounds.ANTI_GLITCH_WAVE, SoundCategory.HOSTILE, 1.4F, 0.95F);
         world.spawnParticles(ParticleTypes.PORTAL, pos.getX() + 0.5D, pos.getY() + 1.0D, pos.getZ() + 0.5D,
                 40, 0.8D, 0.9D, 0.8D, 0.25D);
-        player.sendMessage(Text.literal("¡Brecha Glitch abierta! Elimina la oleada corrupta para sellarla.")
+        player.sendMessage(Text.literal("Brecha Glitch abierta. Baja a la oleada corrupta para sellarla.")
                 .formatted(Formatting.LIGHT_PURPLE), false);
         return ActionResult.SUCCESS;
     }
@@ -360,7 +354,7 @@ public final class StoryActInterludeManager {
                 .append(Text.literal(player.getName().getString()).formatted(Formatting.AQUA))
                 .append(Text.literal(" invocó a ").formatted(Formatting.GRAY))
                 .append(Text.literal(spawnedLabel).formatted(Formatting.LIGHT_PURPLE))
-                .append(Text.literal("!").formatted(Formatting.GRAY));
+                .append(Text.literal(".").formatted(Formatting.GRAY));
         for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
             sp.sendMessage(msg, false);
         }
@@ -426,9 +420,9 @@ public final class StoryActInterludeManager {
                 int sealed = story.incrementSealedGlitchBreaches();
                 if (sealed >= REQUIRED_BREACHES && story.getCurrentStep() == StoryStep.SEAL_GLITCH_BREACHES) {
                     story.advancePast(StoryStep.SEAL_GLITCH_BREACHES);
-                    DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.CISTERNA);
-                    Text doneMsg = Text.literal("[Acto IV] ").formatted(Formatting.LIGHT_PURPLE)
-                            .append(Text.literal("¡Las 3 Brechas Glitch han sido selladas! Rumbo a La Cisterna.")
+                    DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.ANTI_LON_TERRY);
+                    Text doneMsg = Text.literal("[Acto V] ").formatted(Formatting.LIGHT_PURPLE)
+                            .append(Text.literal("Ya sellaron las 4 Brechas Glitch. Vuelvan con Ziox en la azotea del Lobby para analizar la Astralita Crómica antes de armar el Altar de Ecos Anti.")
                                     .formatted(Formatting.AQUA));
                     for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
                         sp.sendMessage(doneMsg, false);

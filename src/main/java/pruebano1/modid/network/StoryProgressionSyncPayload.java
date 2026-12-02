@@ -33,7 +33,10 @@ public record StoryProgressionSyncPayload(
         boolean roqueQuestCompleted,
         boolean prepQuestAccepted,
         int prepProgressCount,
-        boolean prepQuestCompleted
+        boolean prepQuestCompleted,
+        boolean armandoQuestAccepted,
+        boolean armandoQuestCompleted,
+        int antiEchoesDefeated
 ) implements CustomPayload {
 
     public static final CustomPayload.Id<StoryProgressionSyncPayload> ID = new CustomPayload.Id<>(
@@ -73,6 +76,9 @@ public record StoryProgressionSyncPayload(
         buf.writeBoolean(payload.prepQuestAccepted());
         buf.writeVarInt(payload.prepProgressCount());
         buf.writeBoolean(payload.prepQuestCompleted());
+        buf.writeBoolean(payload.armandoQuestAccepted());
+        buf.writeBoolean(payload.armandoQuestCompleted());
+        buf.writeVarInt(payload.antiEchoesDefeated());
     }
 
     private static StoryProgressionSyncPayload read(RegistryByteBuf buf) {
@@ -105,7 +111,10 @@ public record StoryProgressionSyncPayload(
                 buf.readBoolean(),
                 buf.readBoolean(),
                 Math.max(0, buf.readVarInt()),
-                buf.readBoolean()
+                buf.readBoolean(),
+                buf.readBoolean(),
+                buf.readBoolean(),
+                Math.max(0, buf.readVarInt())
         );
     }
 

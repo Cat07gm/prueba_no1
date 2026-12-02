@@ -37,9 +37,12 @@
 		"ConsumableComponentMarijuanaMixin",
 		"ItemStackInfusedFoodMixin",
 		"PlayerDeathGraceAndRescueMixin",
-		"LivingEntityGraceXpMixin"
+		"LivingEntityGraceXpMixin",
+		"DungeonBowProjectileMixin"
 	],
 	"client": [
+		"HeldItemRendererBowMixin",
+		"AbstractClientPlayerBowFovMixin",
 		"ScartyElytraRendererMixin",
 		"RefinedScarletArmorRendererMixin",
 		"EmissiveItemLayerMixin",
@@ -70,9 +73,12 @@
 		"Top1TooltipBackgroundMixin",
 		"Top1HeadRenderSuppressMixin",
 		"DialogueSkipKeyMixin",
+		"ChatHudDialogueHideMixin",
+		"TextFieldWidgetShadowMixin",
 		"LivingEntityRenderStateShadowMixin",
 		"LivingEntityShadowRendererMixin",
-		"SkyRenderingMoonMixin"
+		"SkyRenderingMoonMixin",
+		"ClientWorldNocheRedsMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

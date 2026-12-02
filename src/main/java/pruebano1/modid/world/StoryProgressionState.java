@@ -89,18 +89,27 @@ public class StoryProgressionState extends PersistentState {
         INVESTIGATE_WORLD_LUPA(
                 "investigate_world_lupa",
                 "Acto 1 - Primeras Pistas",
-                "Escanea 3 elementos con la Lupa",
-                "Aldeas, árboles frutales y menas de Escarlata",
-                "Antes de abrir rutas peligrosas, usen su Lupa para analizar 3 entradas nuevas de la Enciclopedia [G] (Escarlata, Israelitas o exploración) para calibrar el registro.",
-                "Lupa [G]",
+                "Escanea 5 elementos con la Lupa",
+                "Aldeas, OXXOs, árboles frutales y menas de Escarlata",
+                "Antes de abrir rutas peligrosas, usen su Lupa para registrar 5 entradas distintas de la Enciclopedia con la tecla G (Escarlata, Israelitas, OXXOs, Taquerías o árboles nuevos).",
+                "Lupa",
                 ""
+        ),
+        STOCK_URBAN_SUPPLIES(
+                "stock_urban_supplies",
+                "Acto 1 - Expedición Urbana",
+                "Forja Arco y Brazalete de Escarlata",
+                "Mesa de Crafteo / Draftea (reportar a Guardia Tony)",
+                "Forjen un Arco Corto Escarlata y 1 Brazalete de Escarlata (7 Lingotes de Escarlata y 1 Diamante) para mostrárselos a Guardia Tony en Draftea.",
+                "Guardia Tony",
+                "guardia_tony"
         ),
         RECOVER_MAZI_DOSSIER(
                 "recover_mazi_dossier",
                 "Acto 1 - Inteligencia Mazi",
                 "Consigue el Expediente Cifrado Mazi",
                 "Bases Militares Mazis (entregar a Guardia Tony)",
-                "Asalten una Base Militar Mazi para sacar el Expediente Cifrado Mazi de sus cofres o jefes y llévenselo a Guardia Tony en Draftea para habilitar Isla Penstein.",
+                "Ubiquen y asalten una Base Militar Mazi para sacar el Expediente Cifrado Mazi de sus cofres o jefes y llévenselo a Guardia Tony en Draftea para habilitar Isla Penstein.",
                 "Guardia Tony",
                 "guardia_tony"
         ),
@@ -109,7 +118,7 @@ public class StoryProgressionState extends PersistentState {
                 "Etapa I - Isla Penstein",
                 "Derrota a Jefri Penstein",
                 "Isla Penstein (mapa con Netanyahu en aldeas israelitas)",
-                "Cómprale el mapa a Netanyahu en una aldea israelita, ve a Isla Penstein, derrota a Pi Didi por la Orden de arresto y baja a Jefri Penstein para conseguir Milofans.",
+                "Cómprale el mapa a Netanyahu en una aldea israelita, ve a Isla Penstein con equipo y Arco Escarlata, derrota a Pi Didi por la Orden de arresto y baja a Jefri Penstein por Milofans.",
                 "Jefri Penstein",
                 ""
         ),
@@ -122,32 +131,86 @@ public class StoryProgressionState extends PersistentState {
                 "Ziox",
                 "ziox"
         ),
+        TALK_ZIOX_LOBBY_ARRIVAL(
+                "talk_ziox_lobby_arrival",
+                "Etapa II - Reagrupamiento",
+                "Recibe a Ziox en el Lobby",
+                "Azotea de la Torre ADN del Lobby",
+                "Ziox regresó a salvo a la Torre del Lobby. Reúnanse con Pibble, Valii y Roque en la azotea para trazar la ruta hacia la Mansión de Hielo.",
+                "Ziox",
+                "ziox"
+        ),
         BUILD_TERRY_BEACON(
                 "build_terry_beacon",
                 "Acto 2 - Antena de Rastreo",
                 "Construye la Baliza Rastreadora Terry",
                 "Terreno abierto (a más de 80 bloques del Lobby/Draftea)",
-                "La Torre del Lobby no tiene espacio: craftea la Baliza Terry, arma una base 3x3 de Hierro, Cobre, Oro o Escarlata a cielo abierto (>80m del Lobby/Draftea) y actívala.",
+                "La Torre del Lobby no tiene espacio: craftea la Baliza Terry, arma una base 3x3 de Bloques de Escarlata a cielo abierto (>80m del Lobby/Draftea) y actívala.",
                 "Baliza Terry",
                 ""
+        ),
+        TALK_TONY_KOTEX_INTEL(
+                "talk_tony_kotex_intel",
+                "Acto 2 - El Rastro de Hielo",
+                "Habla con Guardia Tony sobre Netanyahu",
+                "Casino Draftea Tony Diaz (muestra Toalla Kotex o mapa)",
+                "La Baliza ubicó la Mansión de José Torres. Bajen al Casino Draftea con al menos una Toalla Kotex de Jefri (o el mapa/GTA6) y platiquen con Guardia Tony.",
+                "Guardia Tony",
+                "guardia_tony"
+        ),
+        TALK_VALII_NETHER_HEAT(
+                "talk_valii_nether_heat",
+                "Acto 2 - Contramedida Térmica",
+                "Consulta a Valii Uwu sobre el frío",
+                "Azotea de la Torre ADN del Lobby",
+                "El clima de José Torres congela el Escarlata común. Hablen con Valii Uwu en el Lobby para aprender cómo forjar Diamante Térmico y Escarlata Jotwils.",
+                "Valii Uwu",
+                "valii_uwu"
+        ),
+        CHECK_JOTWILS_THERMAL_GEAR(
+                "check_jotwils_thermal_gear",
+                "Acto 2 - Equipo Jotwils",
+                "Muestra equipo térmico a Valii Uwu",
+                "Forja / Nether / OXXO, después Lobby con Valii Uwu",
+                "Consigan un Diamante Térmico, Brazalete de Calor o cualquier pieza Escarlata Jotwils (o superior) y muéstrenselo a Valii Uwu en el Lobby.",
+                "Valii Uwu",
+                "valii_uwu"
+        ),
+        FORGE_SQUAD_MIONLIR(
+                "forge_squad_mionlir",
+                "Acto 2 - Soporte Pesado",
+                "Forja el martillo Mionlir para el equipo",
+                "Mesa de Crafteo, después Azotea del Lobby con Ziox",
+                "Las hordas heladas destrozan armaduras: forjen el martillo Mionlir (Bloques de Hierro, Bloque de Esmeralda y Pizarra Profunda Rocosa) para reparar armaduras con XP y muéstrenselo a Ziox en el Lobby.",
+                "Ziox",
+                "ziox"
         ),
         DEFEAT_JOSE_TORRES(
                 "defeat_jose_torres",
                 "Etapa II - Mansión de Hielo",
                 "Derrota a José Torres",
                 "Casa de José Torres (mapa con Netanyahu en aldeas israelitas)",
-                "Consigue el mapa con Netanyahu en una aldea israelita y usa el Acordeon de José Torres en el Cassete de Podcast para bajar a José Torres y sacar GTA6 en físico.",
+                "Consigue el mapa con Netanyahu, afina opcionalmente el Arco Acústico en el Micrófono del Estudio y usa el Acordeon en el Cassete de Podcast para vencer a José Torres por GTA6 en físico.",
                 "José Torres",
                 ""
         ),
         TALK_ZIOX_POST_JOSE(
                 "talk_ziox_post_jose",
                 "Etapa II - Segundo Objeto",
-                "Habla con Ziox en el Lobby",
+                "Reporta GTA6 a Ziox en el Lobby",
                 "Azotea de la Torre ADN del Lobby",
-                "Regresa a la azotea del Lobby y habla con Ziox para revisar el siguiente paso rumbo al tercer objeto.",
+                "Regresa a la azotea del Lobby con el equipo y habla con Ziox para asegurar GTA6 en físico y rastrear el tercer objeto rumbo a La Casa Blanca.",
                 "Ziox",
                 "ziox"
+        ),
+        TALK_TONY_WHITE_HOUSE_TIPS(
+                "talk_tony_white_house_tips",
+                "Acto 2 - Soplo de Draftea",
+                "Consulta a Guardia Tony sobre los Mazis",
+                "Casino Draftea Tony Diaz",
+                "Baja a Draftea con Los MoMos para que Guardia Tony les pase ubicación de patrullas Mazis y recetas de comida infusionada antes de asaltar bases.",
+                "Guardia Tony",
+                "guardia_tony"
         ),
         INTERCEPT_MAZI_COMMANDER(
                 "intercept_mazi_commander",
@@ -157,6 +220,24 @@ public class StoryProgressionState extends PersistentState {
                 "Intercepta un Mazi Inmortal o al líder Hipler en una Base Militar o Raid para conseguir la Credencial Diplomática y llévasela a Ziox en el Lobby.",
                 "Ziox",
                 "ziox"
+        ),
+        FORGE_REFINED_SCARLET_GEAR(
+                "forge_refined_scarlet_gear",
+                "Etapa III - Escarlata Refinado",
+                "Muestra Escarlata Refinado a Ziox",
+                "Mesa de Herrería / Horno, después Lobby con Ziox",
+                "El fuego pesado de La Casa Blanca perfora armaduras débiles. Forjen al menos un Lingote, pieza o arma de Escarlata Refinado (o superior) y muéstrenselo a Ziox.",
+                "Ziox",
+                "ziox"
+        ),
+        PREPARE_COMBAT_RATIONS_ROQUE(
+                "prepare_combat_rations_roque",
+                "Etapa III - Provisiones Tácticas",
+                "Lleva raciones de combate a Roque",
+                "Azotea de la Torre ADN del Lobby",
+                "Antes de tocar el buzón de La Casa Blanca, preparen comida infusionada con Marihuana (o comida dorada del mod) y un Botiquín del Fri Fayer para mostrárselos a Roque.",
+                "Roque",
+                "roque"
         ),
         DEFEAT_CHARLIE_KIRK(
                 "defeat_charlie_kirk",
@@ -172,16 +253,52 @@ public class StoryProgressionState extends PersistentState {
                 "Etapa III - Alianza",
                 "Habla con Charlie Kirk",
                 "Salón Principal de La Casa Blanca (o Torre del Lobby)",
-                "Después de tumbarlo, habla con Charlie Kirk para cerrar la alianza contra los mazis.",
+                "Después de tumbarlo, habla con Charlie Kirk para cerrar la alianza contra los mazis y abrir el acceso a las celdas subterráneas.",
                 "Charlie Kirk",
                 "charlie_kirk_ally"
+        ),
+        TALK_LOBBY_POST_CASA_BLANCA(
+                "talk_lobby_post_casa_blanca",
+                "Etapa IV - Rumbo al Zócalo",
+                "Reúnete con Ziox y Charlie en el Lobby",
+                "Azotea de la Torre ADN del Lobby",
+                "Regresen juntos a la azotea del Lobby para integrar a Charlie Kirk al escuadrón y ubicar la pista del cuarto objeto en México.",
+                "Ziox",
+                "ziox"
+        ),
+        SMUGGLE_MADURO_CONTRABAND(
+                "smuggle_maduro_contraband",
+                "Acto 3 - Trato Subterráneo",
+                "Negocia con Maduro y reporta a Charlie",
+                "Celdas de La Casa Blanca, después Lobby con Charlie Kirk",
+                "Bajen a las celdas bajo La Casa Blanca, cambien divisas con Nicolás Maduro por Salariado Mínimo o Arco Táctico Presidencial y muéstrenselo a Charlie Kirk en el Lobby.",
+                "Charlie Kirk",
+                "charlie_kirk_ally"
+        ),
+        FORGE_IMPERIAL_ARSENAL(
+                "forge_imperial_arsenal",
+                "Acto 3 - Jade Volcánico",
+                "Forja Salario Imperial y reporta a Roque",
+                "Minas Profundas y Herrería, después Lobby con Roque",
+                "Minen Jade Volcánico en las profundidades, fundan Lingotes de Salario Imperial y muestren su primer lingote, arma, arco o pieza de armadura a Roque en el Lobby.",
+                "Roque",
+                "roque"
+        ),
+        TALK_TONY_PALACIO_BRIEFING(
+                "talk_tony_palacio_briefing",
+                "Etapa IV - Operación Zócalo",
+                "Pide el briefing del Palacio a Guardia Tony",
+                "Casino Draftea Tony Diaz",
+                "Con el equipo de Salario Imperial listo, bajen a Draftea para que Guardia Tony les explique cómo funcionan la INE, las Tarjetas del Bienestar y la Casilla Electoral.",
+                "Guardia Tony",
+                "guardia_tony"
         ),
         DEFEAT_PALACIO_NACIONAL(
                 "defeat_palacio_nacional",
                 "Etapa IV - El Palacio Nacional",
                 "Derrota a AMLO y Claudia Sheinbaum",
                 "El Palacio Nacional (mapa con Netanyahu en aldeas israelitas)",
-                "Consigue el mapa con Netanyahu, invoca a AMLO en el Zócalo por la INE y vence a Claudia Sheinbaum en la Casilla Electoral para recuperar la Moto de Roque.",
+                "Consigue el mapa con Netanyahu, invoca a AMLO en el Zócalo por la INE y Tarjetas del Bienestar, y vence a Claudia Sheinbaum en la Casilla Electoral para recuperar la Moto de Roque.",
                 "Claudia Sheinbaum",
                 ""
         ),
@@ -194,30 +311,120 @@ public class StoryProgressionState extends PersistentState {
                 "AMLO",
                 "amlo_ally"
         ),
+        TALK_ROQUE_MOTO_REUNION(
+                "talk_roque_moto_reunion",
+                "Etapa V - La Moto Recuperada",
+                "Enséñale su Moto a Roque en el Lobby",
+                "Azotea de la Torre ADN del Lobby",
+                "Vuelvan a la azotea del Lobby para entregarle a Roque su Moto de regreso y escuchar el aviso de AMLO sobre el abismo de La Cisterna.",
+                "Roque",
+                "roque"
+        ),
+        TALK_ZIOX_CISTERNA_TRAIL(
+                "talk_ziox_cisterna_trail",
+                "Etapa V - Pistas del Sixseven",
+                "Traza el plan de La Cisterna con Ziox",
+                "Azotea de la Torre ADN del Lobby",
+                "Platiquen con Ziox en el Lobby sobre La Cisterna, la cancha sellada del estadio subterráneo, el Pergamino del Abismo y el mineral Anorita.",
+                "Ziox",
+                "ziox"
+        ),
+        FORGE_ANORITA_ALLOY_VALII(
+                "forge_anorita_alloy_valii",
+                "Acto 4 - Metal Abisal",
+                "Muestra Anorita a Valii Uwu",
+                "Minas Profundas (-50 a 20), después Lobby con Valii Uwu",
+                "Exploren las capas profundas en busca de Anorita Cruda o fúndanla en Lingotes de Anorita y llévensela a Valii Uwu para comprobar su resistencia al Efecto Terry.",
+                "Valii Uwu",
+                "valii_uwu"
+        ),
+        STOCK_CISTERNA_UTILITIES_TONY(
+                "stock_cisterna_utilities_tony",
+                "Acto 4 - Equipo de Descenso",
+                "Prepara movilidad y suministros con Tony",
+                "Máquinas Draftea / Crafteo, después Draftea con Guardia Tony",
+                "Para bajar y subir la espiral de La Cisterna, junten 4 Perlas de Ender, un Tridente de Anorita o un Gancho de Impulso (premio muy raro en Máquinas Draftea), junto con un Botiquín del Fri Fayer o Cóctel Molotov para Guardia Tony.",
+                "Guardia Tony",
+                "guardia_tony"
+        ),
+        CHECK_CISTERNA_ARMOR_CHARLIE(
+                "check_cisterna_armor_charlie",
+                "Acto 4 - Revisión Táctica",
+                "Muestra equipo de combate Anorita a Charlie",
+                "Herrería / Forja, después Lobby con Charlie Kirk",
+                "Antes de bajar con Debani, Charlie Kirk quiere ver al escuadrón armado: forjen al menos una pieza de armadura, espada, tridente o brazalete de Anorita (o superior).",
+                "Charlie Kirk",
+                "charlie_kirk_ally"
+        ),
+        PREPARE_ABYSSAL_EXPEDITION(
+                "prepare_abyssal_expedition",
+                "Acto 4 - Junta Final Abisal",
+                "Recibe la bendición del Bienestar con AMLO",
+                "Azotea de la Torre ADN del Lobby",
+                "Con equipo Anorita y Gancho o Botiquín listos, hablen con AMLO en el Lobby para repasar el ritual del Balón y el Pergamino en la cancha de La Cisterna.",
+                "AMLO",
+                "amlo_ally"
+        ),
         DEFEAT_DEBANI(
                 "defeat_debani",
                 "Etapa V - La Cisterna",
                 "Derrota a Debani",
                 "La Cisterna (mapa con Netanyahu en aldeas israelitas)",
-                "Cómprale el mapa a Netanyahu, coloca el balón en la cancha, baja la espiral y derrota a Debani por el Sixseven.",
+                "Cómprale el mapa a Netanyahu, coloca el balón en la cancha, baja la espiral y derrota a Debani por el Sixseven y el Arco Abisal de Anorita.",
                 "Debani",
                 ""
         ),
+        TALK_PIBBLE_POST_DEBANI(
+                "talk_pibble_post_debani",
+                "Acto 5 - Realidad Fracturada",
+                "Habla con Pibble sobre las Grietas",
+                "Azotea de la Torre ADN del Lobby",
+                "Con 5 de 6 Objetos TOP 1 reunidos el Efecto Terry está abriendo fisuras. Regresen al Lobby y hablen con Pibble y Ziox para recibir los 4 bloques de Brecha Glitch.",
+                "Pibble",
+                "pibble"
+        ),
         SEAL_GLITCH_BREACHES(
                 "seal_glitch_breaches",
-                "Acto 4 - Grietas del Mundo",
-                "Sella 3 Brechas Glitch",
+                "Acto 5 - Grietas del Mundo",
+                "Sella 4 Brechas Glitch",
                 "Overworld / End (usa Bloques de Brecha Glitch)",
-                "Anti Lon Terry está rompiendo la realidad. Coloca y activa 3 Brechas Glitch lejos de zonas seguras para derrotar sus oleadas corruptas antes de ir a Zona Anti.",
+                "Anti Lon Terry está rompiendo la realidad. Coloquen y activen 4 Brechas Glitch en equipo lejos de zonas seguras (+56m del Lobby/Draftea) para derrotar sus oleadas corruptas.",
                 "Brecha Glitch",
                 ""
         ),
+        TALK_ZIOX_ASTRAL_FORGE(
+                "talk_ziox_astral_forge",
+                "Acto 5 - Cristalización Crómica",
+                "Habla con Ziox sobre la Astralita y el Altar",
+                "Azotea de la Torre ADN del Lobby",
+                "Con las 4 Brechas Glitch selladas, vuelvan al Lobby con Ziox para analizar la Astralita Crómica y planear el ritual del Altar de Ecos Anti.",
+                "Ziox",
+                "ziox"
+        ),
+        DEFEAT_ANTI_ECHOES_ALTAR(
+                "defeat_anti_echoes_altar",
+                "Acto 5 - Ecos Corruptos",
+                "Derrota 3 Ecos en el Altar Anti",
+                "Terreno abierto (+64m de hubs) con Altar de Ecos Anti",
+                "Crafteen el Altar de Ecos Anti con Astralita Crómica y bloques Anti, e invoquen y derroten en escuadrón a 3 Ecos Anti corruptos antes de pasar por el taller de Roque.",
+                "Altar de Ecos Anti",
+                ""
+        ),
+        CHECK_SCARTY_AND_CROMICA_ROQUE(
+                "check_scarty_and_cromica_roque",
+                "Etapa VI - Equipo de Vacío",
+                "Muestra Astralita Crómica y Alas Scarty a Roque",
+                "Crafteo / End, después Lobby con Roque",
+                "El puente de Zona Anti cruza el vacío del End. Forjen equipo o lingote de Astralita Crómica y unas Alas Scarty (o Gancho de Impulso) para enseñárselos a Roque en el Lobby.",
+                "Roque",
+                "roque"
+        ),
         TALK_ZIOX_PRE_ZONA_ANTI(
                 "talk_ziox_pre_zona_anti",
-                "Etapa VI - Última Parada",
-                "Habla con Ziox en el Lobby",
-                "Azotea de la Torre ADN del Lobby",
-                "Ya juntaron cinco de seis objetos especiales. Habla con Ziox en el Lobby para preparar el asalto final a Zona Anti.",
+                "Etapa VI - Arco Rompebarreras y Reunión",
+                "Forja el Arco Crómico y habla con Ziox",
+                "Altar Anti, después Azotea de la Torre ADN del Lobby",
+                "Transmuten el Arco Abisal de Anorita en el Altar Anti con 2 Lingotes de Astralita Crómica y 1 Fulgurita Eléctrica para crear el Arco Crómico Rompebarreras, armen Alas Scarty y hablen con Ziox.",
                 "Ziox",
                 "ziox"
         ),
@@ -225,10 +432,19 @@ public class StoryProgressionState extends PersistentState {
                 "zona_anti_finale",
                 "Etapa VI - Zona Anti",
                 "Derrota a Anti Lon Terry",
-                "Zona Anti en el End (mapa con Netanyahu en aldeas israelitas)",
-                "Consigue el mapa de Zona Anti con Netanyahu, cruza el puente en el End, supera las fases con clones Anti y descansos de 8 minutos y derrota a Anti Lon Terry.",
+                "Zona Anti en el End (mapa con Netanyahu)",
+                "Compren el mapa de Zona Anti con Netanyahu, crucen juntos el puente en el End, rompan el Campo de Fuerza final y derroten a Anti Lon Terry.",
                 "Anti Lon Terry",
                 ""
+        ),
+        TALK_PIBBLE_EPILOGUE(
+                "talk_pibble_epilogue",
+                "Epílogo - Cierre en el Lobby",
+                "Habla con Pibble y el Equipo en el Lobby",
+                "Azotea de la Torre ADN del Lobby",
+                "Anti Lon Terry cayó y cada MoMo obtuvo su Corona TOP 1 de Reynosa. Vuelvan juntos a la azotea del Lobby para despedir a Ziox y cerrar la historia.",
+                "Pibble",
+                "pibble"
         ),
         COMPLETED(
                 "completed",
@@ -329,10 +545,12 @@ public class StoryProgressionState extends PersistentState {
     private boolean roqueSpawned = false;
     @Nullable
     private UUID roqueUuid = null;
+    private boolean roquePendingRespawn = false;
 
     private boolean churrumaisSpawned = false;
     @Nullable
     private UUID churrumaisUuid = null;
+    private boolean churrumaisPendingRespawn = false;
     private boolean churrumaisVillageLocked = false;
     private int churrumaisMapId = -1;
     private int churrumaisVillageX = 0;
@@ -357,6 +575,16 @@ public class StoryProgressionState extends PersistentState {
     private UUID amloUuid = null;
     private boolean amloPendingRespawn = false;
 
+    private boolean chapitoSpawned = false;
+    @Nullable
+    private UUID chapitoUuid = null;
+    private boolean chapitoPendingRespawn = false;
+
+    private boolean piDidiSpawned = false;
+    @Nullable
+    private UUID piDidiUuid = null;
+    private boolean piDidiPendingRespawn = false;
+
     private boolean zioxPendingRespawn = false;
     private boolean objectsTakenByAnti = false;
     private boolean top1TitleObtained = false;
@@ -364,6 +592,11 @@ public class StoryProgressionState extends PersistentState {
     private int chapitoMercanciaDelivered = 0;
     private boolean chapitoQuestCompleted = false;
     private final java.util.Set<String> chapitoRewardClaimedPlayerUuids = new java.util.HashSet<>();
+    private final java.util.Set<String> churrumaisRewardClaimedPlayerUuids = new java.util.HashSet<>();
+    private final java.util.Set<String> roqueRewardClaimedPlayerUuids = new java.util.HashSet<>();
+    private final Set<String> unlockedBossAltars = new LinkedHashSet<>();
+    private final Set<String> teamLupaStepEntries = new LinkedHashSet<>();
+    private boolean breachKitGranted = false;
     private boolean piDidiQuestAccepted = false;
     private boolean piDidiQuestCompleted = false;
     private boolean starterLupaGranted = false;
@@ -376,6 +609,10 @@ public class StoryProgressionState extends PersistentState {
     private boolean prepQuestAccepted = false;
     private int prepProgressCount = 0;
     private boolean prepQuestCompleted = false;
+    private boolean armandoQuestAccepted = true;
+    private boolean armandoQuestCompleted = false;
+    private int antiEchoesDefeated = 0;
+    private final java.util.Set<String> armandoRewardClaimedPlayerUuids = new java.util.HashSet<>();
 
     public StoryProgressionState() {
     }
@@ -397,9 +634,11 @@ public class StoryProgressionState extends PersistentState {
 
         s.roqueSpawned = nbt.getBoolean("RoqueSpawned");
         if (nbt.containsUuid("RoqueUuid")) s.roqueUuid = nbt.getUuid("RoqueUuid");
+        s.roquePendingRespawn = nbt.getBoolean("RoquePendingRespawn");
 
         s.churrumaisSpawned = nbt.getBoolean("ChurrumaisSpawned");
         if (nbt.containsUuid("ChurrumaisUuid")) s.churrumaisUuid = nbt.getUuid("ChurrumaisUuid");
+        s.churrumaisPendingRespawn = nbt.getBoolean("ChurrumaisPendingRespawn");
         s.churrumaisVillageLocked = nbt.getBoolean("ChurrumaisVillageLocked") || s.churrumaisSpawned;
         s.churrumaisMapId = nbt.contains("ChurrumaisMapId") ? nbt.getInt("ChurrumaisMapId") : -1;
         s.churrumaisVillageX = nbt.getInt("ChurrumaisVillageX");
@@ -422,12 +661,25 @@ public class StoryProgressionState extends PersistentState {
         if (nbt.containsUuid("AmloUuid")) s.amloUuid = nbt.getUuid("AmloUuid");
         s.amloPendingRespawn = nbt.getBoolean("AmloPendingRespawn");
 
+        s.chapitoSpawned = nbt.getBoolean("ChapitoSpawned");
+        if (nbt.containsUuid("ChapitoUuid")) s.chapitoUuid = nbt.getUuid("ChapitoUuid");
+        s.chapitoPendingRespawn = nbt.getBoolean("ChapitoPendingRespawn");
+
+        s.piDidiSpawned = nbt.getBoolean("PiDidiSpawned");
+        if (nbt.containsUuid("PiDidiUuid")) s.piDidiUuid = nbt.getUuid("PiDidiUuid");
+        s.piDidiPendingRespawn = nbt.getBoolean("PiDidiPendingRespawn");
+
         s.objectsTakenByAnti = nbt.getBoolean("ObjectsTakenByAnti");
         s.top1TitleObtained = nbt.getBoolean("Top1TitleObtained");
         s.chapitoQuestAccepted = nbt.getBoolean("ChapitoQuestAccepted");
         s.chapitoMercanciaDelivered = Math.max(0, nbt.getInt("ChapitoMercanciaDelivered"));
         s.chapitoQuestCompleted = nbt.getBoolean("ChapitoQuestCompleted");
         readStringSet(nbt, "ChapitoRewardClaimed", s.chapitoRewardClaimedPlayerUuids);
+        readStringSet(nbt, "ChurrumaisRewardClaimed", s.churrumaisRewardClaimedPlayerUuids);
+        readStringSet(nbt, "RoqueRewardClaimed", s.roqueRewardClaimedPlayerUuids);
+        readStringSet(nbt, "UnlockedBossAltars", s.unlockedBossAltars);
+        readStringSet(nbt, "TeamLupaStepEntries", s.teamLupaStepEntries);
+        s.breachKitGranted = nbt.getBoolean("BreachKitGranted");
         s.piDidiQuestAccepted = nbt.getBoolean("PiDidiQuestAccepted");
         s.piDidiQuestCompleted = nbt.getBoolean("PiDidiQuestCompleted");
         s.starterLupaGranted = nbt.getBoolean("StarterLupaGranted");
@@ -440,6 +692,10 @@ public class StoryProgressionState extends PersistentState {
         s.prepQuestAccepted = nbt.getBoolean("PrepQuestAccepted");
         s.prepProgressCount = Math.max(0, nbt.getInt("PrepProgressCount"));
         s.prepQuestCompleted = nbt.getBoolean("PrepQuestCompleted");
+        s.armandoQuestAccepted = !nbt.contains("ArmandoQuestAccepted") || nbt.getBoolean("ArmandoQuestAccepted");
+        s.armandoQuestCompleted = nbt.getBoolean("ArmandoQuestCompleted");
+        s.antiEchoesDefeated = Math.max(0, nbt.getInt("AntiEchoesDefeated"));
+        readStringSet(nbt, "ArmandoRewardClaimed", s.armandoRewardClaimedPlayerUuids);
         return s;
     }
 
@@ -451,9 +707,11 @@ public class StoryProgressionState extends PersistentState {
 
         nbt.putBoolean("RoqueSpawned", this.roqueSpawned);
         if (this.roqueUuid != null) nbt.putUuid("RoqueUuid", this.roqueUuid);
+        nbt.putBoolean("RoquePendingRespawn", this.roquePendingRespawn);
 
         nbt.putBoolean("ChurrumaisSpawned", this.churrumaisSpawned);
         if (this.churrumaisUuid != null) nbt.putUuid("ChurrumaisUuid", this.churrumaisUuid);
+        nbt.putBoolean("ChurrumaisPendingRespawn", this.churrumaisPendingRespawn);
         nbt.putBoolean("ChurrumaisVillageLocked", this.churrumaisVillageLocked);
         nbt.putInt("ChurrumaisMapId", this.churrumaisMapId);
         nbt.putInt("ChurrumaisVillageX", this.churrumaisVillageX);
@@ -476,12 +734,25 @@ public class StoryProgressionState extends PersistentState {
         if (this.amloUuid != null) nbt.putUuid("AmloUuid", this.amloUuid);
         nbt.putBoolean("AmloPendingRespawn", this.amloPendingRespawn);
 
+        nbt.putBoolean("ChapitoSpawned", this.chapitoSpawned);
+        if (this.chapitoUuid != null) nbt.putUuid("ChapitoUuid", this.chapitoUuid);
+        nbt.putBoolean("ChapitoPendingRespawn", this.chapitoPendingRespawn);
+
+        nbt.putBoolean("PiDidiSpawned", this.piDidiSpawned);
+        if (this.piDidiUuid != null) nbt.putUuid("PiDidiUuid", this.piDidiUuid);
+        nbt.putBoolean("PiDidiPendingRespawn", this.piDidiPendingRespawn);
+
         nbt.putBoolean("ObjectsTakenByAnti", this.objectsTakenByAnti);
         nbt.putBoolean("Top1TitleObtained", this.top1TitleObtained);
         nbt.putBoolean("ChapitoQuestAccepted", this.chapitoQuestAccepted);
         nbt.putInt("ChapitoMercanciaDelivered", this.chapitoMercanciaDelivered);
         nbt.putBoolean("ChapitoQuestCompleted", this.chapitoQuestCompleted);
         writeStringSet(nbt, "ChapitoRewardClaimed", this.chapitoRewardClaimedPlayerUuids);
+        writeStringSet(nbt, "ChurrumaisRewardClaimed", this.churrumaisRewardClaimedPlayerUuids);
+        writeStringSet(nbt, "RoqueRewardClaimed", this.roqueRewardClaimedPlayerUuids);
+        writeStringSet(nbt, "UnlockedBossAltars", this.unlockedBossAltars);
+        writeStringSet(nbt, "TeamLupaStepEntries", this.teamLupaStepEntries);
+        nbt.putBoolean("BreachKitGranted", this.breachKitGranted);
         nbt.putBoolean("PiDidiQuestAccepted", this.piDidiQuestAccepted);
         nbt.putBoolean("PiDidiQuestCompleted", this.piDidiQuestCompleted);
         nbt.putBoolean("StarterLupaGranted", this.starterLupaGranted);
@@ -494,6 +765,10 @@ public class StoryProgressionState extends PersistentState {
         nbt.putBoolean("PrepQuestAccepted", this.prepQuestAccepted);
         nbt.putInt("PrepProgressCount", this.prepProgressCount);
         nbt.putBoolean("PrepQuestCompleted", this.prepQuestCompleted);
+        nbt.putBoolean("ArmandoQuestAccepted", this.armandoQuestAccepted);
+        nbt.putBoolean("ArmandoQuestCompleted", this.armandoQuestCompleted);
+        nbt.putInt("AntiEchoesDefeated", this.antiEchoesDefeated);
+        writeStringSet(nbt, "ArmandoRewardClaimed", this.armandoRewardClaimedPlayerUuids);
         return nbt;
     }
 
@@ -544,6 +819,123 @@ public class StoryProgressionState extends PersistentState {
         return false;
     }
 
+    public synchronized void resetAll() {
+        this.currentStep = StoryStep.TALK_PIBBLE_INTRO;
+        this.completedNpcKeys.clear();
+        this.collectedObjectIds.clear();
+        this.roqueSpawned = false;
+        this.roqueUuid = null;
+        this.roquePendingRespawn = false;
+        this.churrumaisSpawned = false;
+        this.churrumaisUuid = null;
+        this.churrumaisPendingRespawn = false;
+        this.churrumaisVillageLocked = false;
+        this.churrumaisMapId = -1;
+        this.churrumaisVillageX = 0;
+        this.churrumaisVillageY = 64;
+        this.churrumaisVillageZ = 0;
+        this.churrumaisFound = false;
+        this.churrumaisReturned = false;
+        this.zioxSpawned = false;
+        this.zioxUuid = null;
+        this.zioxRescued = false;
+        this.zioxDead = false;
+        this.zioxPendingRespawn = false;
+        this.charlieUnlocked = false;
+        this.charlieUuid = null;
+        this.charliePendingRespawn = false;
+        this.amloUnlocked = false;
+        this.amloUuid = null;
+        this.amloPendingRespawn = false;
+        this.chapitoSpawned = false;
+        this.chapitoUuid = null;
+        this.chapitoPendingRespawn = false;
+        this.piDidiSpawned = false;
+        this.piDidiUuid = null;
+        this.piDidiPendingRespawn = false;
+        this.objectsTakenByAnti = false;
+        this.top1TitleObtained = false;
+        this.chapitoQuestAccepted = false;
+        this.chapitoMercanciaDelivered = 0;
+        this.chapitoQuestCompleted = false;
+        this.chapitoRewardClaimedPlayerUuids.clear();
+        this.churrumaisRewardClaimedPlayerUuids.clear();
+        this.roqueRewardClaimedPlayerUuids.clear();
+        this.unlockedBossAltars.clear();
+        this.teamLupaStepEntries.clear();
+        this.breachKitGranted = false;
+        this.piDidiQuestAccepted = false;
+        this.piDidiQuestCompleted = false;
+        this.starterLupaGranted = false;
+        this.starterLupaClaimedUuids.clear();
+        this.lupaInvestigatedCount = 0;
+        this.sealedGlitchBreaches = 0;
+        this.roqueQuestAccepted = false;
+        this.roqueKitsDelivered = 0;
+        this.roqueQuestCompleted = false;
+        this.prepQuestAccepted = false;
+        this.prepProgressCount = 0;
+        this.prepQuestCompleted = false;
+        this.armandoQuestAccepted = true;
+        this.armandoQuestCompleted = false;
+        this.antiEchoesDefeated = 0;
+        this.armandoRewardClaimedPlayerUuids.clear();
+        this.markDirty();
+    }
+
+    public synchronized void syncStateForAdminStep(StoryStep targetStep) {
+        int ord = targetStep.ordinal();
+        this.currentStep = targetStep;
+
+        this.completedNpcKeys.clear();
+        for (StoryStep s : StoryStep.values()) {
+            if (s.expectsNpcDialogue() && s.ordinal() < ord) {
+                this.completedNpcKeys.add(s.getExpectedNpcKey());
+            }
+        }
+
+        this.collectedObjectIds.clear();
+        if (ord > StoryStep.DEFEAT_JEFRI_PENSTEIN.ordinal()) {
+            this.collectedObjectIds.add(Top1SpecialItemHelper.KEY_MILOFANS);
+        }
+        if (ord > StoryStep.DEFEAT_JOSE_TORRES.ordinal()) {
+            this.collectedObjectIds.add(Top1SpecialItemHelper.KEY_GTA6_FISICO);
+        }
+        if (ord > StoryStep.DEFEAT_CHARLIE_KIRK.ordinal()) {
+            this.collectedObjectIds.add(Top1SpecialItemHelper.KEY_PORMHUB);
+        }
+        if (ord > StoryStep.DEFEAT_PALACIO_NACIONAL.ordinal()) {
+            this.collectedObjectIds.add(Top1SpecialItemHelper.KEY_MOTO_DE_ROQUE);
+        }
+        if (ord > StoryStep.DEFEAT_DEBANI.ordinal()) {
+            this.collectedObjectIds.add(Top1SpecialItemHelper.KEY_SIXSEVEN);
+        }
+        if (ord > StoryStep.ZONA_ANTI_FINALE.ordinal()) {
+            this.collectedObjectIds.addAll(Top1SpecialItemHelper.ORDERED_OBJECT_KEYS);
+        }
+
+        this.starterLupaGranted = ord > StoryStep.TALK_PIBBLE_INTRO.ordinal();
+        this.churrumaisFound = ord > StoryStep.FIND_CHURRUMAIS.ordinal();
+        this.churrumaisReturned = ord > StoryStep.RETURN_CHURRUMAIS_TONY.ordinal();
+        this.lupaInvestigatedCount = ord > StoryStep.INVESTIGATE_WORLD_LUPA.ordinal() ? 5 : 0;
+        if (this.lupaInvestigatedCount == 0) {
+            this.teamLupaStepEntries.clear();
+        }
+        this.zioxRescued = ord > StoryStep.RESCUE_ZIOX_ISLA.ordinal();
+        this.zioxDead = ord > StoryStep.ZONA_ANTI_FINALE.ordinal();
+        this.zioxPendingRespawn = false;
+        this.charlieUnlocked = ord > StoryStep.RECRUIT_CHARLIE_KIRK.ordinal();
+        this.charliePendingRespawn = false;
+        this.amloUnlocked = ord > StoryStep.RECRUIT_AMLO_POST_CLAUDIA.ordinal();
+        this.amloPendingRespawn = false;
+        this.breachKitGranted = ord > StoryStep.TALK_PIBBLE_POST_DEBANI.ordinal();
+        this.sealedGlitchBreaches = ord > StoryStep.SEAL_GLITCH_BREACHES.ordinal() ? 4 : 0;
+        this.antiEchoesDefeated = ord > StoryStep.DEFEAT_ANTI_ECHOES_ALTAR.ordinal() ? 3 : 0;
+        this.objectsTakenByAnti = (targetStep == StoryStep.ZONA_ANTI_FINALE);
+        this.top1TitleObtained = ord > StoryStep.ZONA_ANTI_FINALE.ordinal();
+        this.markDirty();
+    }
+
     public synchronized void markNpcTalked(String npcKey) {
         if (this.completedNpcKeys.add(npcKey)) {
             this.markDirty();
@@ -566,6 +958,16 @@ public class StoryProgressionState extends PersistentState {
     public synchronized void setRoqueLocation(UUID uuid) {
         this.roqueSpawned = true;
         this.roqueUuid = uuid;
+        this.roquePendingRespawn = false;
+        this.markDirty();
+    }
+
+    public synchronized boolean isRoquePendingRespawn() {
+        return roquePendingRespawn;
+    }
+
+    public synchronized void markRoquePendingRespawn() {
+        this.roquePendingRespawn = true;
         this.markDirty();
     }
 
@@ -578,9 +980,26 @@ public class StoryProgressionState extends PersistentState {
         return churrumaisUuid;
     }
 
+    public synchronized void setChurrumaisUuid(UUID uuid) {
+        this.churrumaisSpawned = true;
+        this.churrumaisUuid = uuid;
+        this.churrumaisPendingRespawn = false;
+        this.markDirty();
+    }
+
+    public synchronized boolean isChurrumaisPendingRespawn() {
+        return churrumaisPendingRespawn;
+    }
+
+    public synchronized void markChurrumaisPendingRespawn() {
+        this.churrumaisPendingRespawn = true;
+        this.markDirty();
+    }
+
     public synchronized void setChurrumaisSpawned(UUID uuid, int vx, int vy, int vz) {
         this.churrumaisSpawned = true;
         this.churrumaisUuid = uuid;
+        this.churrumaisPendingRespawn = false;
         this.churrumaisVillageLocked = true;
         this.churrumaisVillageX = vx;
         this.churrumaisVillageY = vy;
@@ -740,6 +1159,56 @@ public class StoryProgressionState extends PersistentState {
         this.markDirty();
     }
 
+    public synchronized boolean isChapitoSpawned() {
+        return chapitoSpawned;
+    }
+
+    @Nullable
+    public synchronized UUID getChapitoUuid() {
+        return chapitoUuid;
+    }
+
+    public synchronized void setChapitoUuid(UUID uuid) {
+        this.chapitoSpawned = true;
+        this.chapitoUuid = uuid;
+        this.chapitoPendingRespawn = false;
+        this.markDirty();
+    }
+
+    public synchronized boolean isChapitoPendingRespawn() {
+        return chapitoPendingRespawn;
+    }
+
+    public synchronized void markChapitoPendingRespawn() {
+        this.chapitoPendingRespawn = true;
+        this.markDirty();
+    }
+
+    public synchronized boolean isPiDidiSpawned() {
+        return piDidiSpawned;
+    }
+
+    @Nullable
+    public synchronized UUID getPiDidiUuid() {
+        return piDidiUuid;
+    }
+
+    public synchronized void setPiDidiUuid(UUID uuid) {
+        this.piDidiSpawned = true;
+        this.piDidiUuid = uuid;
+        this.piDidiPendingRespawn = false;
+        this.markDirty();
+    }
+
+    public synchronized boolean isPiDidiPendingRespawn() {
+        return piDidiPendingRespawn;
+    }
+
+    public synchronized void markPiDidiPendingRespawn() {
+        this.piDidiPendingRespawn = true;
+        this.markDirty();
+    }
+
     public synchronized boolean isObjectsTakenByAnti() {
         return objectsTakenByAnti;
     }
@@ -830,8 +1299,42 @@ public class StoryProgressionState extends PersistentState {
                 this.roqueQuestCompleted,
                 this.prepQuestAccepted,
                 this.prepProgressCount,
-                this.prepQuestCompleted
+                this.prepQuestCompleted,
+                this.armandoQuestAccepted,
+                this.armandoQuestCompleted,
+                this.antiEchoesDefeated
         );
+    }
+
+    public synchronized int getAntiEchoesDefeated() { return this.antiEchoesDefeated; }
+    public synchronized int incrementAntiEchoesDefeated() {
+        this.antiEchoesDefeated++;
+        this.markDirty();
+        return this.antiEchoesDefeated;
+    }
+
+    public synchronized boolean isArmandoQuestAccepted() { return this.armandoQuestAccepted; }
+    public synchronized boolean isArmandoQuestCompleted() { return this.armandoQuestCompleted; }
+    public synchronized void acceptArmandoQuest() {
+        if (!this.armandoQuestAccepted) {
+            this.armandoQuestAccepted = true;
+            this.markDirty();
+        }
+    }
+    public synchronized void completeArmandoQuest() {
+        if (!this.armandoQuestCompleted || !this.armandoQuestAccepted) {
+            this.armandoQuestAccepted = true;
+            this.armandoQuestCompleted = true;
+            this.markDirty();
+        }
+    }
+    public synchronized boolean hasClaimedArmandoReward(UUID playerUuid) {
+        return playerUuid != null && this.armandoRewardClaimedPlayerUuids.contains(playerUuid.toString());
+    }
+    public synchronized void markArmandoRewardClaimed(UUID playerUuid) {
+        if (playerUuid != null && this.armandoRewardClaimedPlayerUuids.add(playerUuid.toString())) {
+            this.markDirty();
+        }
     }
 
     public synchronized int getLupaInvestigatedCount() { return this.lupaInvestigatedCount; }
@@ -944,6 +1447,57 @@ public class StoryProgressionState extends PersistentState {
         if (playerUuid != null && this.chapitoRewardClaimedPlayerUuids.add(playerUuid.toString())) {
             this.markDirty();
         }
+    }
+
+    public synchronized boolean hasClaimedChurrumaisReward(UUID playerUuid) {
+        return playerUuid != null && this.churrumaisRewardClaimedPlayerUuids.contains(playerUuid.toString());
+    }
+
+    public synchronized void markChurrumaisRewardClaimed(UUID playerUuid) {
+        if (playerUuid != null && this.churrumaisRewardClaimedPlayerUuids.add(playerUuid.toString())) {
+            this.markDirty();
+        }
+    }
+
+    public synchronized boolean hasClaimedRoqueReward(UUID playerUuid) {
+        return playerUuid != null && this.roqueRewardClaimedPlayerUuids.contains(playerUuid.toString());
+    }
+
+    public synchronized void markRoqueRewardClaimed(UUID playerUuid) {
+        if (playerUuid != null && this.roqueRewardClaimedPlayerUuids.add(playerUuid.toString())) {
+            this.markDirty();
+        }
+    }
+
+    public synchronized boolean isBossAltarUnlocked(String altarKey) {
+        return altarKey != null && !altarKey.isEmpty() && this.unlockedBossAltars.contains(altarKey);
+    }
+
+    public synchronized void markBossAltarUnlocked(String altarKey) {
+        if (altarKey != null && !altarKey.isEmpty() && this.unlockedBossAltars.add(altarKey)) {
+            this.markDirty();
+        }
+    }
+
+    public synchronized boolean isBreachKitGranted() {
+        return this.breachKitGranted;
+    }
+
+    public synchronized void markBreachKitGranted() {
+        if (!this.breachKitGranted) {
+            this.breachKitGranted = true;
+            this.markDirty();
+        }
+    }
+
+    public synchronized int recordDistinctTeamLupaScan(String entryId, int targetRequired) {
+        if (entryId != null && !entryId.isEmpty() && this.teamLupaStepEntries.add(entryId)) {
+            if (this.lupaInvestigatedCount < targetRequired) {
+                this.lupaInvestigatedCount = Math.min(targetRequired, Math.max(this.lupaInvestigatedCount + 1, this.teamLupaStepEntries.size()));
+            }
+            this.markDirty();
+        }
+        return this.lupaInvestigatedCount;
     }
 
     public synchronized boolean isPiDidiQuestAccepted() {

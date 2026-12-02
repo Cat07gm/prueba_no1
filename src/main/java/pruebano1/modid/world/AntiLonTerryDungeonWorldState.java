@@ -20,7 +20,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Gestión de estado y lógica del sistema. */
 public class AntiLonTerryDungeonWorldState extends PersistentState {
 
-    public static final int CURRENT_LAYOUT_VERSION = 1;
+    public static final int CURRENT_LAYOUT_VERSION = 2;
     private static final String STATE_KEY = Prueba_no1.MOD_ID + "_anti_lon_terry_dungeon";
     private static volatile AntiLonTerryDungeonWorldState cachedState = null;
 

@@ -28,7 +28,7 @@ public abstract class RangedWeaponCisternaAmmoMixin {
         if (projectileStack.getItem() instanceof CisternaProjectileAmmoItem ammo) {
             cir.setReturnValue(ammo.createBowProjectile(world, shooter, weaponStack, projectileStack, critical));
         } else if (projectileStack.getItem() instanceof BienestarCardItem card) {
-            cir.setReturnValue(card.createBowProjectile(world, shooter, projectileStack, critical));
+            cir.setReturnValue(card.createBowProjectile(world, shooter, weaponStack, projectileStack, critical));
         }
     }
 }

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "IEI",
+    "ICI",
+    " C "
+  ],
+  "key": {
+    "I": "minecraft:iron_block",
+    "E": "minecraft:emerald_block",
+    "C": "minecraft:cobbled_deepslate"
+  },
+  "result": {
+    "id": "prueba_no1:mionlir",
+    "count": 1
+  }
+}

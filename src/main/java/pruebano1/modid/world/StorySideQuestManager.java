@@ -55,10 +55,12 @@ public final class StorySideQuestManager {
         }
         boolean holdingKit = clicker.getMainHandStack().isOf(ModItem.KIT_TUNEO_MOTO)
                 || clicker.getOffHandStack().isOf(ModItem.KIT_TUNEO_MOTO);
-        boolean carryingAnyKit = countItemInInventory(clicker, ModItem.KIT_TUNEO_MOTO) > 0;
+        int carriedTeam = countTeamItemNear(server, roque, ModItem.KIT_TUNEO_MOTO);
+        boolean carryingAnyKit = carriedTeam > 0;
 
         if (story.isRoqueQuestCompleted()) {
             ensureRoqueSpeedBonus(clicker);
+            grantRoqueItemRewardIfUnclaimed(clicker, story);
             if (!clicker.isSneaking() && !holdingKit) {
                 return false;
             }
@@ -66,7 +68,7 @@ public final class StorySideQuestManager {
                     clicker,
                     roque,
                     "Roque",
-                    List.of("Esos Kits de Tuneo dejaron a Los MoMos volando bajo. La moto ya va con todo cuando regrese de El Palacio Nacional."),
+                    List.of("Esos Kits de Tuneo dejaron a Los MoMos volando bajo we. Ya quedó el ajuste permanente pa todos."),
                     true
             );
             return true;
@@ -86,8 +88,8 @@ public final class StorySideQuestManager {
                     roque,
                     "Roque",
                     List.of(
-                            "Oigan parceros, aparte de recuperar mi moto de Claudia, necesito refacciones de una vez.",
-                            "Si entre todos me juntan 2 Kits de Tuneo para Moto (salen en Taquerías Urbanas o con Tony en Draftea), les meto +5% de velocidad permanente y equipo de escape a todo el grupo."
+                            "Oigan cabrones, aparte de bajarle mi moto a quien la tenga, ocupo refacciones de una vez.",
+                            "Si entre todos me juntan 2 Kits de Tuneo para Moto, salen en Taquerías Urbanas o con Tony en Draftea, les meto 5% de velocidad permanente y cápsulas de escape a todos."
                     ),
                     true
             );
@@ -100,7 +102,7 @@ public final class StorySideQuestManager {
 
         if (carryingAnyKit) {
             int rem = ROQUE_REQUIRED_KITS - story.getRoqueKitsDelivered();
-            int taken = consumeItemFromInventory(clicker, ModItem.KIT_TUNEO_MOTO, rem);
+            int taken = consumeTeamItemNear(server, clicker, roque, ModItem.KIT_TUNEO_MOTO, rem);
             if (taken > 0) {
                 story.deliverRoqueKits(taken, ROQUE_REQUIRED_KITS);
                 StoryProgressionState.broadcastToAll(server);
@@ -112,18 +114,14 @@ public final class StorySideQuestManager {
                             roque,
                             "Roque",
                             List.of(
-                                    "¡Eso chingao! Con estos 2 Kits de Tuneo ya armé el ajuste turbo para todo el clan.",
-                                    "Ahí les queda +5% de Velocidad permanente y cápsulas de escape para cada MoMo."
+                                    "Ahuevo weyes, con estos 2 Kits de Tuneo ya quedó el tuneo pa todo el grupo.",
+                                    "Ahí les va ese 5% de velocidad permanente y unas cápsulas de escape para cada uno."
                             ),
                             true
                     );
                     for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
                         ensureRoqueSpeedBonus(p);
-                        giveOrDrop(p, new ItemStack(ModItem.CAPSULA_RETORNO, 2));
-                        giveOrDrop(p, new ItemStack(ModItem.BOTIQUIN_TACTICO, 2));
-                        giveOrDrop(p, new ItemStack(ModItem.TONY_COIN, 16));
-                        p.sendMessage(Text.literal("Misión secundaria de Roque completada (+5% Velocidad permanente y suministros para Los MoMos).")
-                                .formatted(Formatting.AQUA), false);
+                        grantRoqueItemRewardIfUnclaimed(p, story);
                     }
                     return true;
                 }
@@ -132,7 +130,7 @@ public final class StorySideQuestManager {
                         server,
                         roque,
                         "Roque",
-                        List.of("Recibí " + taken + " Kit de Tuneo (" + nowDelivered + "/" + ROQUE_REQUIRED_KITS + "). Falta " + (ROQUE_REQUIRED_KITS - nowDelivered) + " más."),
+                        List.of("Ya me pasaron " + taken + " Kit de Tuneo (" + nowDelivered + "/" + ROQUE_REQUIRED_KITS + "). Falta " + (ROQUE_REQUIRED_KITS - nowDelivered) + " más."),
                         true
                 );
                 return true;
@@ -143,10 +141,110 @@ public final class StorySideQuestManager {
                 clicker,
                 roque,
                 "Roque",
-                List.of("Llevamos " + story.getRoqueKitsDelivered() + "/" + ROQUE_REQUIRED_KITS + " Kits de Tuneo para Moto. Búscalos en Taquerías Urbanas o con Tony en Draftea."),
+                List.of("Llevan " + story.getRoqueKitsDelivered() + "/" + ROQUE_REQUIRED_KITS + " Kits de Tuneo. Búsquenlos en Taquerías Urbanas o en Draftea."),
                 true
         );
         return true;
+    }
+
+    /** Ejecuta la acción de misión secundaria de Roque directamente desde su menú lateral. */
+    public static void handleRoqueMenuQuestAction(
+            ServerPlayerEntity clicker,
+            pruebano1.modid.entity.RoqueEntity roque
+    ) {
+        MinecraftServer server = clicker.getServer();
+        if (server == null || roque == null) {
+            return;
+        }
+        StoryProgressionState story = StoryProgressionState.get(server);
+        if (story == null || story.getCurrentStep().ordinal() <= StoryProgressionState.StoryStep.TALK_ROQUE_INTRO.ordinal()) {
+            StoryDialogueManager.sendSinglePlayerSkippableDialogue(
+                    clicker,
+                    roque,
+                    "Roque",
+                    List.of("Primero vamos acabando el cotorreo de entrada we, ahorita vemos lo de mis refacciones."),
+                    true
+            );
+            return;
+        }
+
+        if (story.isRoqueQuestCompleted()) {
+            ensureRoqueSpeedBonus(clicker);
+            grantRoqueItemRewardIfUnclaimed(clicker, story);
+            StoryDialogueManager.sendSinglePlayerSkippableDialogue(
+                    clicker,
+                    roque,
+                    "Roque",
+                    List.of("Esos Kits de Tuneo dejaron a Los MoMos volando bajo we. Ya quedó el ajuste permanente (+5% velocidad) pa todos."),
+                    true
+            );
+            return;
+        }
+
+        if (!story.isRoqueQuestAccepted()) {
+            if (!StoryDialogueManager.checkGroupProximityOrNotify(server, clicker, roque, "Roque")) {
+                return;
+            }
+            story.acceptRoqueQuest();
+            StoryProgressionState.broadcastToAll(server);
+            StoryDialogueManager.sendGroupDialogue(
+                    server,
+                    roque,
+                    "Roque",
+                    List.of(
+                            "Oigan cabrones, aparte de bajarle mi moto a quien la tenga, ocupo refacciones de una vez.",
+                            "Si entre todos me juntan 2 Kits de Tuneo para Moto, salen en Taquerías Urbanas o con Tony en Draftea, les meto 5% de velocidad permanente y cápsulas de escape a todos."
+                    ),
+                    true
+            );
+            return;
+        }
+
+        int carriedTeam = countTeamItemNear(server, roque, ModItem.KIT_TUNEO_MOTO);
+        if (carriedTeam > 0) {
+            int rem = ROQUE_REQUIRED_KITS - story.getRoqueKitsDelivered();
+            int taken = consumeTeamItemNear(server, clicker, roque, ModItem.KIT_TUNEO_MOTO, rem);
+            if (taken > 0) {
+                story.deliverRoqueKits(taken, ROQUE_REQUIRED_KITS);
+                StoryProgressionState.broadcastToAll(server);
+                if (story.isRoqueQuestCompleted()) {
+                    roque.getWorld().playSound(null, roque.getBlockPos(),
+                            SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.9F, 1.1F);
+                    StoryDialogueManager.sendGroupDialogue(
+                            server,
+                            roque,
+                            "Roque",
+                            List.of(
+                                    "Ahuevo weyes, con estos 2 Kits de Tuneo ya quedó el tuneo pa todo el grupo.",
+                                    "Ahí les va ese 5% de velocidad permanente y unas cápsulas de escape para cada uno."
+                            ),
+                            true
+                    );
+                    for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+                        ensureRoqueSpeedBonus(p);
+                        grantRoqueItemRewardIfUnclaimed(p, story);
+                    }
+                    return;
+                }
+                int nowDelivered = story.getRoqueKitsDelivered();
+                StoryDialogueManager.sendGroupDialogue(
+                        server,
+                        roque,
+                        "Roque",
+                        List.of("Ya me pasaron " + taken + " Kit de Tuneo (" + nowDelivered + "/" + ROQUE_REQUIRED_KITS + "). Falta " + (ROQUE_REQUIRED_KITS - nowDelivered) + " más."),
+                        true
+                );
+                return;
+            }
+        }
+
+        StoryDialogueManager.sendSinglePlayerSkippableDialogue(
+                clicker,
+                roque,
+                "Roque",
+                List.of("Llevan " + story.getRoqueKitsDelivered() + "/" + ROQUE_REQUIRED_KITS + " Kits de Tuneo. Búsquenlos en Taquerías Urbanas o en Draftea."),
+                true
+        );
     }
 
     public static void handleChapitoInteract(ServerPlayerEntity clicker, ChapitoEntity chapito) {
@@ -169,10 +267,10 @@ public final class StorySideQuestManager {
                     chapito,
                     "El Chapito",
                     List.of(
-                            "Qué onda, carnal. Aquí ando encerrado en esta celda y la neta ya urge volver a mover el jale.",
-                            "Los mazis andan acaparando cargamentos en sus bases militares de la zona.",
-                            "Si entre Los MoMos me traen 16 bloques de Mercancía, les suelto una buena feria y equipo chido para todos.",
-                            "Cada bloque se arma con 9 marijuanas en la mesa de crafteo o los hallan en las bases militares de mazis. Con que uno lo entregue basta para todo el equipo."
+                            "Qué onda plebes. Aquí ando encerrado en esta pinche celda y alchile ya urge volver a mover el jale.",
+                            "Los mazis andan acaparando cargamentos en sus bases militares de por aquí.",
+                            "Si entre todos me traen 16 bloques de Mercancía, les suelto buena feria y equipo chido para cada uno.",
+                            "Cada bloque se arma con 9 marijuanas en la mesa de crafteo o los saquean en bases militares mazis. Con que uno lo entregue ya cuenta para todos."
                     ),
                     true
             );
@@ -185,17 +283,17 @@ public final class StorySideQuestManager {
                     clicker,
                     chapito,
                     "El Chapito",
-                    List.of("Ya quedaron esos 16 bloques de Mercancía, plebes. Trato cumplido con todos Los MoMos."),
+                    List.of("Ya quedaron esos 16 bloques de Mercancía, plebes. Trato cumplido con todos ustedes."),
                     true
             );
             return;
         }
 
         Item mercanciaItem = ModBlocks.MERCANCIA.asItem();
-        int carried = countItemInInventory(clicker, mercanciaItem);
+        int carried = countTeamItemNear(server, chapito, mercanciaItem);
         if (carried > 0) {
             int remaining = CHAPITO_REQUIRED_MERCANCIA - story.getChapitoMercanciaDelivered();
-            int taken = consumeItemFromInventory(clicker, mercanciaItem, Math.min(carried, remaining));
+            int taken = consumeTeamItemNear(server, clicker, chapito, mercanciaItem, Math.min(carried, remaining));
             if (taken > 0) {
                 story.deliverChapitoMercancia(taken, CHAPITO_REQUIRED_MERCANCIA);
                 StoryProgressionState.broadcastToAll(server);
@@ -214,8 +312,8 @@ public final class StorySideQuestManager {
                             chapito,
                             "El Chapito",
                             List.of(
-                                    "Arre, ya completaron los 16 bloques de Mercancía. Así sí da gusto hacer trato.",
-                                    "Ahí les va su recompensa para cada uno de Los MoMos: monedas, lingotes escarlata, un lontotem y unas hamburguesas doradas."
+                                    "Arre plebes, ya completaron los 16 bloques de Mercancía entre todos. Así sí da gusto hacer negocios.",
+                                    "Ahí les va su parte a cada uno: monedas, lingotes escarlata, un lontotem y unas hamburguesas doradas."
                             ),
                             true
                     );
@@ -233,7 +331,7 @@ public final class StorySideQuestManager {
                         chapito,
                         "El Chapito",
                         List.of(
-                                clicker.getName().getString() + " me acaba de entregar " + taken
+                                "Me acaban de pasar " + taken
                                         + (taken == 1 ? " bloque" : " bloques") + " de Mercancía. Llevan "
                                         + totalNow + " de " + CHAPITO_REQUIRED_MERCANCIA + ", faltan " + left + "."
                         ),
@@ -250,8 +348,8 @@ public final class StorySideQuestManager {
                 chapito,
                 "El Chapito",
                 List.of(
-                        "Todavía nos faltan " + missing + " bloques de Mercancía (llevan " + delivered
-                                + " de " + CHAPITO_REQUIRED_MERCANCIA + "). Craftea con 9 marijuanas o busca en bases militares de mazis."
+                        "Todavía faltan " + missing + " bloques de Mercancía, llevan " + delivered
+                                + " de " + CHAPITO_REQUIRED_MERCANCIA + ". Fórjenlos con 9 marijuanas o búsquenlos en bases mazis."
                 ),
                 true
         );
@@ -280,10 +378,10 @@ public final class StorySideQuestManager {
                     piDidi,
                     "Pi Didi",
                     List.of(
-                            "Qué rollo, MoMos. Qué bueno que pasaron por acá porque traigo un pendiente bien pesado.",
-                            "Un líder mazi llamado Hipler se clavó mi Disco de Platino. Ese vato sale en el último asalto cuando provocan una raid en alguna aldea.",
-                            "Tumben la raid, bajen a Hipler y tráiganme ese Disco de Platino. Con que uno de ustedes lo entregue cuenta para todo el equipo.",
-                            "Si me lo devuelven, les suelto una mejora real: 3 corazones de vida extra permanentes para cada uno de Los MoMos."
+                            "Qué rollo weyes. Qué bueno que bajaron acá porque traigo un pendiente bien encabronado.",
+                            "Un líder mazi llamado Hipler se clavó mi Disco de Platino. Ese pinche vato cae en la última oleada cuando provocan una raid en cualquier aldea.",
+                            "Tumben la raid, bajen a Hipler y tráiganme ese Disco de Platino. Con que cualquiera de ustedes me lo traiga cuenta para todos.",
+                            "Si me lo regresan les tiro un paro real: 3 corazones de vida extra permanentes para cada uno."
                     ),
                     true
             );
@@ -296,15 +394,15 @@ public final class StorySideQuestManager {
                     clicker,
                     piDidi,
                     "Pi Didi",
-                    List.of("Ya tengo mi Disco de Platino de vuelta, carnales. Esos 3 corazones extra se quedan con todo el equipo."),
+                    List.of("Ya traigo mi Disco de Platino de vuelta, carnales. Esos 3 corazones extra se quedan con todos ustedes."),
                     true
             );
             return;
         }
 
-        int discs = countItemInInventory(clicker, ModItem.DISCO_DE_PLATINO);
+        int discs = countTeamItemNear(server, piDidi, ModItem.DISCO_DE_PLATINO);
         if (discs > 0) {
-            int taken = consumeItemFromInventory(clicker, ModItem.DISCO_DE_PLATINO, 1);
+            int taken = consumeTeamItemNear(server, clicker, piDidi, ModItem.DISCO_DE_PLATINO, 1);
             if (taken > 0) {
                 story.completePiDidiQuest();
                 StoryProgressionState.broadcastToAll(server);
@@ -322,8 +420,8 @@ public final class StorySideQuestManager {
                         piDidi,
                         "Pi Didi",
                         List.of(
-                                "Mi Disco de Platino. Ya volvió a mis manos, por fin.",
-                                "Palabra es palabra: ahí les van +3 corazones de vida extra permanentes a cada uno de Los MoMos."
+                                "Ahuevo, mi Disco de Platino. Por fin volvió a mis manos esa madre.",
+                                "Trato es trato weyes, ahí les van 3 corazones de vida extra permanentes para cada uno."
                         ),
                         true
                 );
@@ -344,7 +442,7 @@ public final class StorySideQuestManager {
                 clicker,
                 piDidi,
                 "Pi Didi",
-                List.of("Todavía no traes el Disco de Platino. Hay que provocar una raid y derrotar a Hipler en la última oleada."),
+                List.of("Todavía no traen el Disco de Platino. Provoquen una raid en una aldea y bajen a Hipler en la última oleada."),
                 true
         );
     }
@@ -358,15 +456,69 @@ public final class StorySideQuestManager {
             return;
         }
         StoryProgressionState story = StoryProgressionState.get(server);
+        if (story == null) {
+            return;
+        }
         if (story.isPiDidiQuestCompleted()) {
             ensurePiDidiHealthBonus(player, healBonus);
         }
         if (story.isRoqueQuestCompleted()) {
             ensureRoqueSpeedBonus(player);
+            grantRoqueItemRewardIfUnclaimed(player, story);
         }
         if (story.isChapitoQuestCompleted() && !story.hasClaimedChapitoReward(player.getUuid())) {
             grantChapitoReward(player, story);
         }
+        if (story.isChurrumaisReturned()) {
+            StoryNpcManager.ensurePlayerClaimedChurrumaisReward(player, story);
+        }
+        if (story.isArmandoQuestCompleted()) {
+            ArmandoElOrdenManager.grantFirstNightRewardIfUnclaimed(player, story);
+        }
+    }
+
+    private static void grantRoqueItemRewardIfUnclaimed(ServerPlayerEntity player, StoryProgressionState story) {
+        if (story.hasClaimedRoqueReward(player.getUuid())) {
+            return;
+        }
+        story.markRoqueRewardClaimed(player.getUuid());
+        giveOrDrop(player, new ItemStack(ModItem.CAPSULA_RETORNO, 2));
+        giveOrDrop(player, new ItemStack(ModItem.BOTIQUIN_TACTICO, 2));
+        giveOrDrop(player, new ItemStack(ModItem.TONY_COIN, 16));
+        player.sendMessage(Text.literal("Misión secundaria de Roque completada (+5% Velocidad permanente y suministros para Los MoMos).")
+                .formatted(Formatting.AQUA), false);
+    }
+
+    private static int countTeamItemNear(MinecraftServer server, net.minecraft.entity.Entity npc, Item item) {
+        int total = 0;
+        double maxSq = 40.0D * 40.0D;
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            if (!p.isSpectator() && p.isAlive() && p.getWorld() == npc.getWorld() && p.squaredDistanceTo(npc) <= maxSq) {
+                total += countItemInInventory(p, item);
+            }
+        }
+        return total;
+    }
+
+    private static int consumeTeamItemNear(
+            MinecraftServer server,
+            ServerPlayerEntity preferred,
+            net.minecraft.entity.Entity npc,
+            Item item,
+            int maxToConsume
+    ) {
+        int taken = consumeItemFromInventory(preferred, item, maxToConsume);
+        if (taken >= maxToConsume) {
+            return taken;
+        }
+        double maxSq = 40.0D * 40.0D;
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            if (taken >= maxToConsume) break;
+            if (p != preferred && !p.isSpectator() && p.isAlive() && p.getWorld() == npc.getWorld() && p.squaredDistanceTo(npc) <= maxSq) {
+                taken += consumeItemFromInventory(p, item, maxToConsume - taken);
+            }
+        }
+        return taken;
     }
 
     private static void ensureRoqueSpeedBonus(ServerPlayerEntity player) {

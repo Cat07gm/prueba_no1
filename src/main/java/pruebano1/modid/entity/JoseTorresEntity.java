@@ -1384,14 +1384,24 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
                 ));
             }
 
-            // Sección auxiliar
+            // Botín escalado para escuadrón (~4 jugadores) + llave de Etapa III (Permiso para portar armas)
             int extra = this.scaledExtraPlayers;
             this.dropStack(world, new ItemStack(ModItem.ICE_BALL, 16 + this.random.nextInt(9) + 6 * extra));
-            this.dropStack(world, new ItemStack(ModItem.LONTOTEM, 1));
-            this.dropStack(world, new ItemStack(ModItem.CUACKTOTEM, 1));
-            this.dropStack(world, new ItemStack(ModItem.SCARLET_INGOT, 6 + this.random.nextInt(5) + 3 * extra));
-            this.dropStack(world, new ItemStack(ModItem.REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE, 1));
+            this.dropStack(world, new ItemStack(ModItem.LONTOTEM, 1 + extra / 2));
+            this.dropStack(world, new ItemStack(ModItem.CUACKTOTEM, 1 + (extra + 1) / 2));
+            this.dropStack(world, new ItemStack(ModItem.SCARLET_INGOT, 6 + this.random.nextInt(5) + 4 * extra));
+            this.dropStack(world, new ItemStack(ModItem.REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE, 1 + extra));
+            this.dropStack(world, new ItemStack(ModItem.GUN_PERMIT, 1));
             this.dropStack(world, new ItemStack(ModItem.GTA6_FISICO, 1));
+            net.minecraft.entity.ExperienceOrbEntity.spawn(world, this.getPos(), 750 + 250 * extra);
+            pruebano1.modid.world.AllyProgressionManager.awardCombatXpNearby(world, this.getPos(), 44.0D, 30);
+            pruebano1.modid.world.StoryDialogueManager.broadcastArenaDialogue(
+                    world,
+                    this,
+                    "José Torres",
+                    "Chale raza... sí me congelaron el podcast... ahí les queda mi GTA6 y el Permiso para La Casa Blanca...",
+                    96.0D
+            );
             StoryProgressionState story = StoryProgressionState.get(world.getServer());
             if (story != null) {
                 story.recordSpecialObject(Top1SpecialItemHelper.KEY_GTA6_FISICO);

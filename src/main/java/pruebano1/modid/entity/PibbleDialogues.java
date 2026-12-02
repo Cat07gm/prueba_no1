@@ -4,14 +4,18 @@ import net.minecraft.server.MinecraftServer;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.world.DungeonProgressionState;
 import pruebano1.modid.world.DungeonProgressionState.DungeonStage;
+import pruebano1.modid.world.StoryProgressionState;
 
 import java.util.List;
 
-/** Módulo principal e implementación del sistema. */
+/** Guiones de conversación de Pibble sobre objetivos, historia y juego cooperativo. */
 public final class PibbleDialogues {
 
     public static final String ID_INTRO = "intro";
     public static final String ID_GUIDE = "guide";
+    public static final String ID_LORE = "lore";
+    public static final String ID_MILO = "milo";
+    public static final String ID_COOP = "coop";
     public static final String ID_ALLY = "ally";
 
     public static final int DEFAULT_TICKS_PER_LINE = 140;
@@ -29,9 +33,11 @@ public final class PibbleDialogues {
     }
 
     private static final List<DialogueOption> OPTIONS = List.of(
-            new DialogueOption(ID_INTRO, "Primera plática"),
-            new DialogueOption(ID_GUIDE, "Objetivo actual"),
-            new DialogueOption(ID_ALLY, "Sobre Pibble")
+            new DialogueOption(ID_GUIDE, "¿Qué chingados sigue?"),
+            new DialogueOption(ID_LORE, "El desmadre del Efecto Terry"),
+            new DialogueOption(ID_MILO, "Milo y los spoilers del grupo"),
+            new DialogueOption(ID_COOP, "Tácticas pa 4 MoMos"),
+            new DialogueOption(ID_ALLY, "Rescate de Loot (Nv. 2)")
     );
 
     private PibbleDialogues() {
@@ -44,6 +50,9 @@ public final class PibbleDialogues {
     public static DialogueScript resolveScript(MinecraftServer server, String dialogueId) {
         return switch (dialogueId) {
             case ID_GUIDE -> buildGuideScript(server);
+            case ID_LORE -> buildLoreScript(server);
+            case ID_MILO -> buildMiloScript();
+            case ID_COOP -> buildCoopScript();
             case ID_ALLY -> buildAllyScript();
             default -> buildIntroScript(server);
         };
@@ -58,10 +67,10 @@ public final class PibbleDialogues {
                 ID_INTRO,
                 "",
                 List.of(
-                        "Que onda chavales, al fin llegaron. Soy Pibble y por ahora soy de los pocos de este lado que no les van a soltar un tiro en cuanto los vean.",
-                        "Últimamente el mundo anda bien raro con eso que llaman Efecto Terry. Se está glitcheando todo por partes y aparecen estructuras donde antes no había nada. Alchile yo no le sé mucho a por qué pasa, nomás se nota que cada vez está peor.",
-                        "Por lo pronto ya les marqué el primer expediente y ahí les va una Lupa a cada uno para que escaneen cosas; con la tecla G abren la Enciclopedia y con la tecla J ven qué toca hacer en la historia.",
-                        "Antes de lanzarse a lo loco, platiquen primero con Valii Uwu aquí al lado para que les eche la mano cuando salgan a explorar."
+                        "Qué onda chavales, qué bueno verlos acá arriba en la Torre ADN.",
+                        "Desde que pegó el Efecto Terry se mezclaron bases mazis, aldeas israelitas y un chingo de jefes cuidando seis sellos del TOP 1 de Reynosa Tamaulipas.",
+                        "Con la Lupa registran cosas en la Enciclopedia con la tecla G pa sacar mejoras permanentes, y con la tecla J checan qué sigue para el grupo.",
+                        "Cada que toque un diálogo nuevo de historia, júntense todos cerca del NPC pa que les salga la escena a todos al mismo tiempo."
                 ),
                 DEFAULT_TICKS_PER_LINE,
                 firstStage
@@ -75,9 +84,9 @@ public final class PibbleDialogues {
                     ID_GUIDE,
                     "",
                     List.of(
-                            "Primero hablen con los de la azotea y luego pasen con Guardia Tony en Draftea antes de lanzarse.",
-                            "Cuando vayan por Isla Penstein, consigan el mapa con Netanyahu en una aldea israelita y ármense equipo de Escarlata.",
-                            "En esa isla anda Pi Didi adentro de la mansión y varios Niños cuidando el patio. Junten la Orden de arresto para sacar a Jefri Penstein."
+                            "Primero platiquen con Valii Uwu y Roque aquí en la azotea, y luego bajen juntos con Guardia Tony en Draftea.",
+                            "Tráiganle de vuelta a Churrumais, escaneen 5 cosas distintas con la Lupa, forjen un Arco Corto Escarlata y 1 Brazalete de Escarlata, y saquen el Expediente Cifrado Mazi de una Base Militar Mazi.",
+                            "En Isla Penstein tumben a Pi Didi por la Orden de arresto, invoquen a Jefri Penstein en el buzón y rescaten al vato que tienen encerrado allá."
                     ),
                     DEFAULT_TICKS_PER_LINE,
                     DungeonStage.ISLA_PENSTEIN
@@ -88,9 +97,9 @@ public final class PibbleDialogues {
                     ID_GUIDE,
                     "",
                     List.of(
-                            "Ya tumbaste Isla Penstein. El que sigue es José Torres en su mansión; el mapa lo vende Netanyahu en las aldeas israelitas.",
-                            "Lleven el Acordeon de José Torres al Cassete de Podcast junto a la alberca del patio.",
-                            "Pónganse trucha con el frío de su segunda forma y arménse equipo de calor."
+                            "Ya bajaron Isla Penstein y sacaron a Ziox. Prendan la Baliza de Terry en campo abierto a más de 80 bloques del Lobby y Draftea sobre una base 3x3 de Bloques de Escarlata, y fórjense el martillo Mionlir.",
+                            "Dupliquen las plantillas Jotwils que soltó Jefri pa que todos lleven armadura térmica completa, y si quieren afinen el Arco Acústico en el Micrófono del Estudio antes de pelear con José Torres.",
+                            "Cuando tumben a José Torres les va a soltar el GTA6 en físico y el Permiso para portar armas pa lo que sigue."
                     ),
                     DEFAULT_TICKS_PER_LINE,
                     DungeonStage.CASA_JOSE_TORRES
@@ -101,9 +110,9 @@ public final class PibbleDialogues {
                     ID_GUIDE,
                     "",
                     List.of(
-                            "Ahora toca La Casa Blanca contra Charlie Kirk. Netanyahu tiene el mapa en las aldeas israelitas.",
-                            "Afuera hay guardias con rifle y bazooka; metan el Permiso para portar armas en el buzón Sur para entrar al salón.",
-                            "Y trucha porque a mitad de pelea Charlie mete a Donald Trump también."
+                            "Llévenle la Credencial Diplomática Mazi a Ziox acá en el Lobby y cómprenle a Netanyahu el mapa de La Casa Blanca.",
+                            "Metan el Permiso para portar armas en el buzón Sur y éntrenle juntos al salón contra Charlie Kirk y Donald Trump.",
+                            "Cuando acaben platiquen con Charlie pa reclutarlo y bajen a las celdas con Maduro, El Chapito y Pi Didi por buen paro y mejoras permanentes."
                     ),
                     DEFAULT_TICKS_PER_LINE,
                     DungeonStage.CASA_BLANCA
@@ -114,8 +123,9 @@ public final class PibbleDialogues {
                     ID_GUIDE,
                     "",
                     List.of(
-                            "El siguiente tiro pesado es El Palacio Nacional. El mapa lo tiene Netanyahu en las aldeas israelitas.",
-                            "Pongan la Cabecita de algodón en la Estatua de AMLO del Zócalo para sacar la INE, y úsenla en la Casilla Electoral contra Claudia Sheinbaum."
+                            "Después de cruzar pistas con Ziox, Charlie y Roque en el Lobby, cambien Dólares con Maduro, minen Jade Volcánico y enséñenle su Salario Imperial a Roque.",
+                            "Usen la Cabecita de algodón en la Estatua de AMLO del Zócalo pa sacar la INE, y métanla en la Casilla Electoral contra Claudia Sheinbaum.",
+                            "Ahí por fin recuperan la Moto de Roque y el Balón, además de que AMLO se suma con nosotros."
                     ),
                     DEFAULT_TICKS_PER_LINE,
                     DungeonStage.PALACIO_NACIONAL
@@ -126,8 +136,9 @@ public final class PibbleDialogues {
                     ID_GUIDE,
                     "",
                     List.of(
-                            "Ya nomás falta La Cisterna en el Overworld; compren el mapa con Netanyahu en una aldea israelita.",
-                            "Pongan el balón que soltó Claudia en la cancha, abran la compuerta azul y bajen con respiración acuática tras Debani."
+                            "Ya que le enseñen su moto a Roque, fundan Anorita, consigan un Gancho de Impulso o Botiquín del Fri Fayer para AMLO y compren el mapa de La Cisterna con Netanyahu.",
+                            "Pongan el Balón en la cancha pa bajar a La Niña Futbolista por la Ubicación de Debani y abrir la escotilla del centro.",
+                            "Bajen juntos con escudo arriba y respiración acuática hasta el fondo inundado pa tumbar a Debani por el Sixseven y el Arco Abisal de Anorita."
                     ),
                     DEFAULT_TICKS_PER_LINE,
                     DungeonStage.CISTERNA
@@ -138,9 +149,9 @@ public final class PibbleDialogues {
                     ID_GUIDE,
                     "",
                     List.of(
-                            "Las cinco zonas del Overworld ya cayeron. Lo último está en las islas del End: Zona Anti.",
-                            "Netanyahu vende el mapa en las aldeas israelitas, y si ocupan cruzar bien los cubos ármense las Alas Scarty antes de ir.",
-                            "Allá arriba Anti Lon Terry los encierra con campo de fuerza y manda clones Anti con descansos de 8 minutos. Presionen J para seguir el orden exacto."
+                            "Platiquen conmigo y con Ziox aquí arriba, sellen las 4 Brechas Glitch, tumben 3 Ecos en el Altar de Ecos Anti y transmuten ahí el Arco Crómico Rompebarreras.",
+                            "Cuando estén listos, váyanse bien forrados con Astralita Crómica, Alas Scarty y su Mionlir al End, crucen el puente de Zona Anti y partan a Anti Lon Terry.",
+                            "Cuando lo borren del mapa, cada uno se queda con su propia Corona del TOP 1 de Reynosa Tamaulipas."
                     ),
                     DEFAULT_TICKS_PER_LINE,
                     DungeonStage.ANTI_LON_TERRY
@@ -150,8 +161,78 @@ public final class PibbleDialogues {
                 ID_GUIDE,
                 "",
                 List.of(
-                        "Ya limpiaron todas las zonas y quedaron como TOP 1 de Reynosa Tamaulipas. Ya tocaba un descanso we.",
-                        "Con la tecla G abren la Enciclopedia y con J pueden revisar el resumen de la historia cuando quieran."
+                        "Ya tumbaron a Anti Lon Terry cabrones y todos traen el Título TOP 1 de Reynosa Tamaulipas puesto.",
+                        "Si todavía no cierran el epílogo platiquen conmigo acá arriba, y ya después nomás queda terminar secundarias, cazar Ecos en el Altar o llenar la Enciclopedia con la G."
+                ),
+                DEFAULT_TICKS_PER_LINE,
+                null
+        );
+    }
+
+    private static DialogueScript buildLoreScript(MinecraftServer server) {
+        StoryProgressionState story = server != null ? StoryProgressionState.get(server) : null;
+        if (story != null && story.isZioxDead()) {
+            return new DialogueScript(
+                    ID_LORE,
+                    "",
+                    List.of(
+                            "Lon Terry quiso cerrar una grieta bien cabrona en el End, pero esa madre copió su sombra y de ahí salió Anti Lon Terry.",
+                            "Ziox se aventó semanas encerrado en Isla Penstein buscando cómo frenarlo sin que valiera madre el Overworld.",
+                            "Aunque Ziox no la libró allá en la explanada de Zona Anti, gracias a ustedes cuatro el sello TOP 1 de Reynosa Tamaulipas quedó en buenas manos."
+                    ),
+                    DEFAULT_TICKS_PER_LINE,
+                    null
+            );
+        }
+        if (story != null && story.isZioxRescued()) {
+            return new DialogueScript(
+                    ID_LORE,
+                    "",
+                    List.of(
+                            "Antes de que sacaran a Ziox de Isla Penstein, alchile nadie aquí sabía qué vergas le había pasado a Lon Terry.",
+                            "Resulta que el sello TOP 1 de Reynosa Tamaulipas se partió en seis cosas: Milofans, GTA6 en físico, Pormhub, la Moto de Roque, Sixseven y el Token Pirata.",
+                            "Anti Lon Terry dejó que varios pendejos cuidaran esas piezas pa que alguien hiciera la chamba sucia de juntárselas... pero no contaba con ustedes cuatro."
+                    ),
+                    DEFAULT_TICKS_PER_LINE,
+                    null
+            );
+        }
+        return new DialogueScript(
+                ID_LORE,
+                "",
+                List.of(
+                        "Nadie sabe exactamente cuándo desapareció Lon Terry, nomás que la Torre ADN amaneció prendida en medio de todo este cagadero.",
+                        "Al mismo tiempo empezaron a salir minerales de Escarlata, patrullas mazis y chismes de seis objetos con el sello TOP 1 de Reynosa Tamaulipas.",
+                        "Dicen que en Isla Penstein tienen encerrado a alguien que conoce a Lon Terry de toda la vida, habría que ir a ver qué pedo."
+                ),
+                DEFAULT_TICKS_PER_LINE,
+                null
+        );
+    }
+
+    private static DialogueScript buildMiloScript() {
+        return new DialogueScript(
+                ID_MILO,
+                "",
+                List.of(
+                        "Neta chavales, qué cruz cargar con Milo cada vez que arranca un diálogo importante aquí en la Torre ADN... el pinche vato no se aguanta tres segundos sin soltar un spoiler.",
+                        "Y lo peor es Roque todavía presumiendo que atropelló a Churrumais con su Italika toda pitera nomás por andar viendo a los perros callejeros.",
+                        "Alchile ya mejor cállenle el hocico a Milo cada que hable alguien de la historia, o mínimo échenle unos tacos de asada pa que mastique en silencio."
+                ),
+                DEFAULT_TICKS_PER_LINE,
+                null
+        );
+    }
+
+    private static DialogueScript buildCoopScript() {
+        return new DialogueScript(
+                ID_COOP,
+                "",
+                List.of(
+                        "Todo esto está pensado pa jugarse en bola entre unos 4 compas: los jefes suben su aguante dependiendo de cuántos anden vivos peleando en la arena.",
+                        "Si tumban a alguien, se queda tirado 30 segundos antes de morirse. Si dos o tres se agachan manteniendo clic derecho al mismo tiempo lo levantan hasta el doble de rápido.",
+                        "Cuando cae un jefe suelta varias plantillas de herrería y tótems según cuántos sean, y cada Waystone de dungeon que activen se comparte para que nadie se quede atrás.",
+                        "Repártanse el jale: uno aguantando frente con escudo, otro con arco, alguien trayendo el Mionlir pa reparar armaduras con XP, Botiquines del Fri Fayer pa emergencia y comida con mota en cruz."
                 ),
                 DEFAULT_TICKS_PER_LINE,
                 null
@@ -163,9 +244,9 @@ public final class PibbleDialogues {
                 ID_ALLY,
                 "",
                 List.of(
-                        "Si me piden que los siga voy flotando junto a su hombro; aunque usen un Waystone alcanzo el paso sin problema.",
-                        "También me pueden dejar esperando donde sea o regresarme a la azotea del Lobby.",
-                        "Acuérdense de revisar la Enciclopedia con la tecla G y el objetivo principal con la tecla J."
+                        "Las primeras 3 veces que valgan verga todavía conservan todo el inventario y su experiencia por cortesía de la Torre ADN.",
+                        "Pero pasando de la 3.ª muerte su loot sí se cae al morir: si me suben a mí o a Valii Uwu al Nivel 2 con Tony Coins, pueden venir a hablar con nosotros y pedir manualmente 'Recoger Loot Perdido' en el menú para que vayamos por sus cosas (cooldown de 3 días).",
+                        "Además desde el menú también pueden usar mi 'Kit de Guía' por si tiraron su Lupa o Radar a la chingada."
                 ),
                 DEFAULT_TICKS_PER_LINE,
                 null

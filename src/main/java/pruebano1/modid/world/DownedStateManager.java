@@ -36,10 +36,12 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Gestión de estado y lógica del sistema. */
 public final class DownedStateManager {
 
-    public static final int BLEED_OUT_TICKS = 300;
+    public static final int BLEED_OUT_TICKS = 600;
     public static final int REVIVE_REQUIRED_TICKS = 60;
-    public static final double TEAMMATE_CHECK_RADIUS = 64.0D;
-    public static final double REVIVE_REACH = 3.8D;
+    public static final double TEAMMATE_CHECK_RADIUS = 320.0D;
+    public static final double TEAMMATE_KEEP_ALIVE_RADIUS = 384.0D;
+    public static final double CLIENT_REVIVE_REACH = 4.4D;
+    public static final double REVIVE_REACH = 4.8D;
 
     private static final Identifier DOWNED_SPEED_MOD_ID = Identifier.of(Prueba_no1.MOD_ID, "downed_crawl_speed");
     private static final Identifier DOWNED_JUMP_MOD_ID = Identifier.of(Prueba_no1.MOD_ID, "downed_no_jump");
@@ -63,13 +65,29 @@ public final class DownedStateManager {
         int ticksRemaining;
         int reviveTicks;
         String activeReviverName = "";
+        double x;
+        double y;
+        double z;
+        String dimensionId;
         final BleedOutOrigin bleedOutOrigin;
 
-        DownedRecord(UUID playerUuid, String playerName, BleedOutOrigin bleedOutOrigin) {
+        DownedRecord(
+                UUID playerUuid,
+                String playerName,
+                double x,
+                double y,
+                double z,
+                String dimensionId,
+                BleedOutOrigin bleedOutOrigin
+        ) {
             this.playerUuid = playerUuid;
             this.playerName = playerName;
             this.ticksRemaining = BLEED_OUT_TICKS;
             this.reviveTicks = 0;
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.dimensionId = dimensionId;
             this.bleedOutOrigin = bleedOutOrigin;
         }
     }
@@ -103,6 +121,10 @@ public final class DownedStateManager {
 
     public static boolean isDownedUuid(@Nullable UUID uuid) {
         return uuid != null && (SERVER_DOWNED.containsKey(uuid) || CLIENT_DOWNED.containsKey(uuid));
+    }
+
+    public static boolean isRevivingAnyTeammate(@Nullable PlayerEntity player) {
+        return player != null && REVIVE_HOLDS.containsKey(player.getUuid());
     }
 
     public static boolean isExecutingBleedOut(@Nullable PlayerEntity player) {
@@ -153,7 +175,7 @@ public final class DownedStateManager {
         }
 
         ServerWorld world = player.getServerWorld();
-        if (!hasStandingTeammateNearby(world, player)) {
+        if (!hasStandingTeammateNearby(world, player, TEAMMATE_CHECK_RADIUS)) {
             return false;
         }
 
@@ -161,6 +183,10 @@ public final class DownedStateManager {
         DownedRecord record = new DownedRecord(
                 uuid,
                 player.getName().getString(),
+                player.getX(),
+                player.getY(),
+                player.getZ(),
+                world.getRegistryKey().getValue().toString(),
                 new BleedOutOrigin(origin.bossKey(), origin.causeText())
         );
         SERVER_DOWNED.put(uuid, record);
@@ -245,10 +271,14 @@ public final class DownedStateManager {
                 continue;
             }
             record.playerName = player.getName().getString();
+            record.x = player.getX();
+            record.y = player.getY();
+            record.z = player.getZ();
             ServerWorld world = player.getServerWorld();
+            record.dimensionId = world.getRegistryKey().getValue().toString();
 
-            // Definición de bloques
-            if (!hasStandingTeammateNearby(world, player)) {
+            // Verifica si aún queda algún compañero en pie dentro del rango de supervivencia
+            if (!hasStandingTeammateNearby(world, player, TEAMMATE_KEEP_ALIVE_RADIUS)) {
                 toBleedOut.add(record.playerUuid);
                 continue;
             }
@@ -266,20 +296,27 @@ public final class DownedStateManager {
                 player.velocityModified = true;
             }
 
-            // Revisar si algún compañero válido mantiene clic derecho cerca
-            ReviveHold activeHold = findActiveReviverFor(world, player, record.playerUuid);
-            if (activeHold != null) {
-                record.reviveTicks++;
-                record.activeReviverName = activeHold.reviverName;
+            // Reanimación cooperativa: 2 o más compañeros reaniman más rápido
+            List<ReviveHold> activeHolds = collectActiveReviversFor(world, player, record.playerUuid);
+            if (!activeHolds.isEmpty()) {
+                int reviverCount = activeHolds.size();
+                int stepGain = reviverCount >= 3 ? 2 : (reviverCount == 2 ? (world.getTime() % 2L == 0L ? 2 : 1) : 1);
+                record.reviveTicks = Math.min(REVIVE_REQUIRED_TICKS, record.reviveTicks + stepGain);
+                StringBuilder names = new StringBuilder();
+                for (int i = 0; i < activeHolds.size(); i++) {
+                    if (i > 0) names.append(" + ");
+                    names.append(activeHolds.get(i).reviverName);
+                }
+                record.activeReviverName = names.toString();
                 if (record.reviveTicks % 8 == 0) {
                     world.spawnParticles(
                             ParticleTypes.HAPPY_VILLAGER,
                             player.getX(), player.getY() + 0.45D, player.getZ(),
-                            3, 0.3D, 0.15D, 0.3D, 0.02D
+                            2 + reviverCount * 2, 0.3D, 0.15D, 0.3D, 0.02D
                     );
                 }
                 if (record.reviveTicks >= REVIVE_REQUIRED_TICKS) {
-                    toRevive.add(new RevivedPair(record.playerUuid, activeHold.reviverName));
+                    toRevive.add(new RevivedPair(record.playerUuid, record.activeReviverName));
                     continue;
                 }
             } else {
@@ -304,19 +341,16 @@ public final class DownedStateManager {
             executeBleedOut(server, id);
         }
 
-        syncTicker++;
-        if (syncTicker >= 2 || !toRevive.isEmpty() || !toBleedOut.isEmpty() || !toClearOnly.isEmpty()) {
-            syncTicker = 0;
-            syncAll(server, false);
-        }
+        syncTicker = 0;
+        syncAll(server, !toRevive.isEmpty() || !toBleedOut.isEmpty() || !toClearOnly.isEmpty());
     }
 
     private record RevivedPair(UUID targetUuid, String reviverName) {
     }
 
-    @Nullable
-    private static ReviveHold findActiveReviverFor(ServerWorld world, ServerPlayerEntity downedPlayer, UUID targetUuid) {
+    private static List<ReviveHold> collectActiveReviversFor(ServerWorld world, ServerPlayerEntity downedPlayer, UUID targetUuid) {
         double maxDistSq = REVIVE_REACH * REVIVE_REACH;
+        List<ReviveHold> out = new ArrayList<>();
         for (ReviveHold hold : REVIVE_HOLDS.values()) {
             if (!hold.targetUuid.equals(targetUuid)) {
                 continue;
@@ -327,10 +361,10 @@ public final class DownedStateManager {
                 continue;
             }
             if (reviver.squaredDistanceTo(downedPlayer) <= maxDistSq) {
-                return hold;
+                out.add(hold);
             }
         }
-        return null;
+        return out;
     }
 
     private static void completeRevive(MinecraftServer server, UUID targetUuid, String reviverName) {
@@ -345,9 +379,9 @@ public final class DownedStateManager {
         }
         removeDownedModifiers(player);
         player.setPose(EntityPose.STANDING);
-        player.setHealth(Math.min(player.getMaxHealth(), 8.0F));
-        player.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 100, 1, false, true, true));
-        player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 60, 1, false, true, true));
+        player.setHealth(Math.min(player.getMaxHealth(), Math.max(8.0F, player.getMaxHealth() * 0.40F)));
+        player.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 120, 1, false, true, true));
+        player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 80, 1, false, true, true));
 
         ServerWorld world = player.getServerWorld();
         world.playSound(
@@ -393,8 +427,8 @@ public final class DownedStateManager {
         }
     }
 
-    private static boolean hasStandingTeammateNearby(ServerWorld world, ServerPlayerEntity excludedPlayer) {
-        double maxDistSq = TEAMMATE_CHECK_RADIUS * TEAMMATE_CHECK_RADIUS;
+    private static boolean hasStandingTeammateNearby(ServerWorld world, ServerPlayerEntity excludedPlayer, double radius) {
+        double maxDistSq = radius * radius;
         for (ServerPlayerEntity other : world.getPlayers()) {
             if (other == excludedPlayer) {
                 continue;
@@ -479,7 +513,11 @@ public final class DownedStateManager {
                     BLEED_OUT_TICKS,
                     r.reviveTicks,
                     REVIVE_REQUIRED_TICKS,
-                    r.activeReviverName
+                    r.activeReviverName,
+                    r.x,
+                    r.y,
+                    r.z,
+                    r.dimensionId
             ));
         }
         return new DownedPlayersSyncPayload(entries);

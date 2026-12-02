@@ -13,6 +13,7 @@ import pruebano1.modid.client.encyclopedia.EncyclopediaEntry.ObtainingMethod;
 import pruebano1.modid.client.encyclopedia.EncyclopediaEntry.SlotRef;
 import pruebano1.modid.client.encyclopedia.EncyclopediaEntry.StatInfo;
 import pruebano1.modid.client.encyclopedia.EncyclopediaEntry.StructureFeatureInfo;
+import pruebano1.modid.client.encyclopedia.EncyclopediaEntry.StructureStepInfo;
 import pruebano1.modid.entity.ModEntities;
 import pruebano1.modid.item.MarijuanaFoodHelper;
 import pruebano1.modid.world.DungeonProgressionState.DungeonStage;
@@ -48,7 +49,7 @@ final class StoryEncyclopediaEntries {
                 .icon(ModItem.ROQUE_SPAWN_EGG)
                 .entityPreview(new EntityPreviewConfig(
                         () -> ModEntities.ROQUE,
-                        72.0F, 18.0F, 0.85F, 0.0F, 6.0F, false
+                        48.0F, 13.0F, 0.92F, 0.0F, 6.0F, false
                 ))
                 .description("Compa de la uni que está en la azotea del Lobby junto a Pibble y Valii Uwu. Le bajaron su moto y anda bien picado porque traía la marca de TOP 1 de Reynosa Tamaulipas, así que echa mano para ubicar de qué va esa onda entre dungeons.")
                 .mystery(
@@ -449,7 +450,7 @@ final class StoryEncyclopediaEntries {
                 .icon(ModItem.HIPLER_SPAWN_EGG)
                 .entityPreview(new EntityPreviewConfig(
                         () -> ModEntities.HIPLER,
-                        72.0F, 18.0F, 0.0F, 22.0F, 4.0F, false
+                        46.0F, 12.5F, 0.98F, 22.0F, 6.0F, false
                 ))
                 .description("El comandante mazi de bigote corto que encabeza los asaltos cuando las cosas se ponen serias. Baja en la última oleada de las raids, aguanta bastante castigo y manda llamar refuerzos mazis en pleno pleito.")
                 .mystery(
@@ -502,25 +503,52 @@ final class StoryEncyclopediaEntries {
                                 "Torre de madera oscura con carpas laterales, jaulas y 4 bloques de Mercancía en el perímetro.",
                                 Items.DARK_OAK_LOG
                         ),
-                        StructureFeatureInfo.of(
+                        StructureFeatureInfo.link(
                                 "2. Torre Vigía Blindada",
                                 "Atalaya de piedra negra pulida con almenas altas de tiro, campamento de lona y depósito interior con 6 de Mercancía.",
-                                Items.POLISHED_BLACKSTONE_BRICKS
+                                Items.POLISHED_BLACKSTONE_BRICKS,
+                                "mazi_watchtower_base"
                         ),
-                        StructureFeatureInfo.of(
+                        StructureFeatureInfo.link(
                                 "3. Cuartel Blindado de Dos Alas",
                                 "Edificio militar fortificado con armería, literas de tropa, puesto de mando y bóveda con 7 de Mercancía.",
-                                Items.DEEPSLATE_TILES
+                                Items.DEEPSLATE_TILES,
+                                "mazi_armored_barracks"
                         ),
                         StructureFeatureInfo.link(
                                 "4. Depósito y Búnker de Mercancía",
                                 "Patio amurallado con camión de carga (3 de Mercancía) y búnker subterráneo custodiado por un Mazi Inmortal (6 de Mercancía).",
-                                ModBlocks.MERCANCIA,
-                                "mercancia"
+                                Items.BARREL,
+                                "mazi_mercancia_depot"
+                        )
+                )
+                .structureSteps(
+                        StructureStepInfo.link(
+                                1,
+                                "Ubica los fortines en el Overworld",
+                                "Usa el Radar de Estructuras en modo Base Mazi (Shift + clic derecho) para encontrar cualquiera de sus cuatro variantes.",
+                                ModItem.RADAR_ESTRUCTURAS,
+                                "radar_estructuras"
+                        ),
+                        StructureStepInfo.link(
+                                2,
+                                "Despeja la guarnición Mazi",
+                                "Ten cuidado con los capitanes en los parapetos, Evokers y el Mazi Inmortal escondido bajo el depósito.",
+                                Items.CROSSBOW,
+                                "entity_mazi_pillager"
+                        ),
+                        StructureStepInfo.link(
+                                3,
+                                "Reclama la Mercancía y documentos clave",
+                                "Revisa cofres y almacenes para juntar Mercancía para El Chapito, el Expediente Cifrado Mazi y la Credencial Diplomática.",
+                                ModItem.EXPEDIENTE_CIFRADO_MAZI,
+                                "expediente_cifrado_mazi"
                         )
                 )
                 .drops(
-                        DropInfo.link(ModBlocks.MERCANCIA, "Mercancía", "De 4 a 9 bloques según la base", "mercancia"),
+                        DropInfo.link(ModBlocks.MERCANCIA, "Mercancía", "De 4 a 10 bloques según la base", "mercancia"),
+                        DropInfo.link(ModItem.EXPEDIENTE_CIFRADO_MAZI, "Expediente Cifrado Mazi", "En cofres de mando del Acto 1", "expediente_cifrado_mazi"),
+                        DropInfo.link(ModItem.CREDENCIAL_DIPLOMATICA, "Credencial Diplomática", "Botín de bóvedas del Acto 2", "credencial_diplomatica"),
                         DropInfo.link(ModItem.NAZITOTEM, "Nazitotem", "En el búnker con Mazi Inmortal", "nazitotem")
                 )
                 .obtaining(ObtainingMethod.info(

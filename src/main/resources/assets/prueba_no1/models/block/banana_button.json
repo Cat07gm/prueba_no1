@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/button",
+  "textures": {
+    "texture": "prueba_no1:block/banana_planks"
+  }
+}

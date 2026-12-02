@@ -27,12 +27,6 @@ public final class DeathRespawnLockManager {
     public static void onPlayerDeath(MinecraftServer server, ServerPlayerEntity deadPlayer) {
         LOCK_TICKS.put(deadPlayer.getUuid(), LOCK_DURATION_TICKS);
         DEFERRED_RESPAWN.remove(deadPlayer.getUuid());
-
-        for (ServerPlayerEntity other : server.getPlayerManager().getPlayerList()) {
-            if (other != deadPlayer && other.getHealth() <= 0.0F && !other.notInAnyWorld) {
-                LOCK_TICKS.put(other.getUuid(), LOCK_DURATION_TICKS);
-            }
-        }
     }
 
     public static boolean isLocked(UUID playerId) {

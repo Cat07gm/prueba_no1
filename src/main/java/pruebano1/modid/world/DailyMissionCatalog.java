@@ -18,7 +18,8 @@ public final class DailyMissionCatalog {
         COMBAT,
         MINING,
         FARMING,
-        EXPLORATION
+        EXPLORATION,
+        JOKE
     }
 
     public record DailyMissionDef(
@@ -41,9 +42,13 @@ public final class DailyMissionCatalog {
         public ItemStack createIconStack() {
             return new ItemStack(this.iconItem);
         }
+
+        public boolean isJoke() {
+            return this.category == Category.JOKE;
+        }
     }
 
-    private static final List<DailyMissionDef> ALL = List.of(
+    private static final List<DailyMissionDef> NORMAL = List.of(
             new DailyMissionDef("kill_hostiles", Category.COMBAT, 20, 40, 5, Items.IRON_SWORD, 0),
             new DailyMissionDef("kill_undead", Category.COMBAT, 18, 32, 2, Items.BONE, 0),
             new DailyMissionDef("kill_creepers", Category.COMBAT, 8, 15, 1, Items.GUNPOWDER, 0),
@@ -61,9 +66,23 @@ public final class DailyMissionCatalog {
             new DailyMissionDef("kill_endermen", Category.COMBAT, 10, 18, 2, Items.ENDER_PEARL, 2)
     );
 
+    private static final List<DailyMissionDef> JOKES = List.of(
+            new DailyMissionDef("joke_hazte_gei", Category.JOKE, 1, 1, 1, Items.PINK_TULIP, 0),
+            new DailyMissionDef("joke_milofan", Category.JOKE, 1, 1, 1, ModItem.MILOFANS, 0),
+            new DailyMissionDef("joke_ewe_no_nada", Category.JOKE, 1, 1, 1, Items.PAPER, 0),
+            new DailyMissionDef("joke_gei", Category.JOKE, 1, 1, 1, Items.MAGENTA_DYE, 0),
+            new DailyMissionDef("joke_omosapien", Category.JOKE, 1, 1, 1, Items.PLAYER_HEAD, 0),
+            new DailyMissionDef("joke_ia_modelo", Category.JOKE, 1, 1, 1, Items.COMPARATOR, 0)
+    );
+
+    private static final List<DailyMissionDef> ALL;
     private static final Map<String, DailyMissionDef> BY_ID = new LinkedHashMap<>();
 
     static {
+        List<DailyMissionDef> combined = new ArrayList<>(NORMAL.size() + JOKES.size());
+        combined.addAll(NORMAL);
+        combined.addAll(JOKES);
+        ALL = List.copyOf(combined);
         for (DailyMissionDef def : ALL) {
             BY_ID.put(def.id(), def);
         }
@@ -76,6 +95,14 @@ public final class DailyMissionCatalog {
         return ALL;
     }
 
+    public static List<DailyMissionDef> normalMissions() {
+        return NORMAL;
+    }
+
+    public static List<DailyMissionDef> jokeMissions() {
+        return JOKES;
+    }
+
     @Nullable
     public static DailyMissionDef byId(@Nullable String id) {
         return id == null ? null : BY_ID.get(id);
@@ -83,7 +110,7 @@ public final class DailyMissionCatalog {
 
     public static List<DailyMissionDef> eligibleForStageCount(int completedDungeonsCount) {
         List<DailyMissionDef> list = new ArrayList<>();
-        for (DailyMissionDef def : ALL) {
+        for (DailyMissionDef def : NORMAL) {
             if (completedDungeonsCount >= def.minCompletedDungeons()) {
                 list.add(def);
             }

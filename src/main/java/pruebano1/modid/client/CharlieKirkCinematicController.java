@@ -263,17 +263,25 @@ public final class CharlieKirkCinematicController {
             return buildPose(cam, look);
         }
 
-        if (sec < 32.5D) {
-            // Sección auxiliar
-            double u = (sec - 28.5D) / 4.0D;
+        if (sec < 31.8D) {
+            double u = (sec - 28.5D) / 3.3D;
             CameraPose playerShot = computeSafePlayerPortraitShot(2, u, clampedDelta, 3.25D, 2.3D, 1.2D, 1.65D, -0.15D, 0.16D);
             if (playerShot != null) {
                 return playerShot;
             }
         }
 
+        if (sec < 35.1D) {
+            // Toma individual para el 4to jugador del escuadrón
+            double u = (sec - 31.8D) / 3.3D;
+            CameraPose playerShot = computeSafePlayerPortraitShot(3, u, clampedDelta, 3.25D, 2.3D, 1.65D, 1.35D, 0.16D, -0.15D);
+            if (playerShot != null) {
+                return playerShot;
+            }
+        }
+
         if (sec < 38.0D) {
-            double u = smoothstep((sec - 32.5D) / 5.5D);
+            double u = smoothstep((sec - 35.1D) / 2.9D);
             Vec3d cam = lerpVec(
                     new Vec3d(cx, by + 11.5D, cz + 78.0D),
                     new Vec3d(cx, by + 6.2D, cz + 55.0D),

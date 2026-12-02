@@ -57,9 +57,11 @@ public abstract class SinglePoolElementMixin implements SinglePoolElementIdAcces
             data.addProcessor(MaziStructureProcessor.INSTANCE);
             return;
         }
-        if (!path.startsWith("village/")
-                || path.contains("/zombie/")
-                || path.startsWith("village/common/")) {
+        if (!path.startsWith("village/") || path.contains("/zombie/")) {
+            return;
+        }
+        if (path.startsWith("village/common/")) {
+            data.addProcessor(IsraelitaVillageProcessor.INSTANCE_COMMON);
             return;
         }
         boolean isStreet = path.contains("/streets/") || path.contains("/terminators/");

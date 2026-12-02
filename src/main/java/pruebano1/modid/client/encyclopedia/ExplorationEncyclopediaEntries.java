@@ -1,6 +1,7 @@
 package pruebano1.modid.client.encyclopedia;
 
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.Items;
 import pruebano1.modid.ModBlocks;
@@ -12,11 +13,13 @@ import pruebano1.modid.client.encyclopedia.EncyclopediaEntry.ObtainingMethod;
 import pruebano1.modid.client.encyclopedia.EncyclopediaEntry.SlotRef;
 import pruebano1.modid.client.encyclopedia.EncyclopediaEntry.StatInfo;
 import pruebano1.modid.client.encyclopedia.EncyclopediaEntry.StructureFeatureInfo;
+import pruebano1.modid.client.encyclopedia.EncyclopediaEntry.StructureStepInfo;
 import pruebano1.modid.entity.ModEntities;
 import pruebano1.modid.world.DungeonProgressionState.DungeonStage;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Supplier;
 
 import static pruebano1.modid.client.encyclopedia.EncyclopediaRegistry.buildConsumableEffects;
 import static pruebano1.modid.client.encyclopedia.EncyclopediaRegistry.buildConsumableStats;
@@ -44,26 +47,26 @@ public final class ExplorationEncyclopediaEntries {
                 .stage(DungeonStage.PALACIO_NACIONAL)
                 .rarity(EncyclopediaRarity.EPIC)
                 .icon(ModItem.TECLATOTEM)
-                .description("Teclado gamer legendario forjado en forma de tótem. Dice la leyenda que era el teclado que le faltaba a Lon Terry... Y NO JALÓ. Al salvarte de un golpe mortal mete Regeneración II, Resistencia II, Fuerza II, Velocidad II y un buen escudo dorado.")
+                .description("Teclado gamer legendario forjado en forma de tótem. Dice la leyenda que era el teclado que le faltaba a Lon Terry... Y NO JALÓ. Al salvarte de un golpe mortal recupera el 35 por ciento de tu vida máxima (mínimo 5 corazones), otorga diez corazones dorados por 40 seg y activa Regeneración II, Resistencia II, Fuerza I y Velocidad I.")
                 .mystery(
-                        "Un teclado mecánico dorado extraviado en El Palacio Nacional... Y NO JALÓ.",
-                        "Derrota a AMLO o a Claudia Sheinbaum en El Palacio Nacional, o analízalo con la Lupa."
+                        "Un teclado mecánico dorado extraviado en La Casa Blanca y en El Palacio Nacional... Y NO JALÓ.",
+                        "Busca en los cofres de La Casa Blanca (4 asegurados) o derrota a AMLO o a Claudia Sheinbaum en El Palacio Nacional."
                 )
                 .stats(
-                        new StatInfo("Curación al activar", "5 corazones", EncyclopediaEntry.GREEN_STAT_COLOR),
-                        new StatInfo("Escudo extra", "10 corazones dorados", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Curación al activar", "35% vida máx. (mín. 5 corazones)", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Escudo extra", "10 corazones dorados (40s)", EncyclopediaEntry.GOLD_STAT_COLOR),
                         new StatInfo("Referencia", "El teclado de Lon Terry... Y NO JALÓ", EncyclopediaEntry.RED_STAT_COLOR)
                 )
-                .effectsSupplier(() -> EncyclopediaRegistry.buildConsumableEffects(ModItem.TECLATOTEM, List.of(
-                        new EffectInfo("Protección Tecladazo", "Evita la muerte desde las manos o el bolsillo y activa Regeneración II (80s), Resistencia II (25s), Fuerza II (35s) y Velocidad II (35s).", EncyclopediaEntry.GOLD_STAT_COLOR)
+                .effectsSupplier(() -> EncyclopediaRegistry.buildDeathProtectionEffects(ModItem.TECLATOTEM, List.of(
+                        new EffectInfo("Protección Tecladazo", "Evita la muerte desde las manos o el bolsillo y aplica Regeneración II (55s), Resistencia II (18s), Fuerza I (30s) y Velocidad I (30s).", EncyclopediaEntry.GOLD_STAT_COLOR)
                 )))
                 .obtaining(ObtainingMethod.info(
-                        "El Palacio Nacional (Etapa IV)",
-                        SlotRef.link(ModItem.TECLATOTEM, "palacio_nacional"),
-                        "Lo sueltan AMLO en el Zócalo y Claudia Sheinbaum al caer en el Patio Central."
+                        "Casa Blanca (Etapa III) y Palacio Nacional (Etapa IV)",
+                        SlotRef.link(ModItem.TECLATOTEM, "casa_blanca"),
+                        "Hay 4 ejemplares asegurados repartidos en los cofres de La Casa Blanca. También lo sueltan AMLO en el Zócalo y Claudia Sheinbaum al caer en el Patio Central."
                 ))
                 .related("palacio_nacional", "Ver El Palacio Nacional")
-                .keywords("teclatotem totem teclado lon terry no jalo palacio nacional amlo claudia etapa 4")
+                .keywords("teclatotem totem teclado lon terry no jalo casa blanca cofres etapa 3 palacio nacional amlo claudia etapa 4")
                 .build());
 
         list.add(EncyclopediaEntry.builder("expediente_cifrado_mazi", "Expediente Cifrado Mazi")
@@ -92,13 +95,13 @@ public final class ExplorationEncyclopediaEntries {
                 .stage(DungeonStage.CASA_JOSE_TORRES)
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModBlocks.BALIZA_TERRY)
-                .description("Antena de triangulación dimensional. Debe armarse en terreno abierto a más de 80 bloques del Lobby y de Draftea, encima de una base 3x3 de bloques metálicos (Hierro, Cobre, Oro, Diamante o Escarlata).")
+                .description("Antena de triangulación dimensional. Debe armarse en terreno abierto a más de 80 bloques del Lobby y de Draftea, encima de una base 3x3 de Bloques de Escarlata.")
                 .mystery(
                         "Antena para rastrear el Efecto Terry fuera del espacio reducido del Lobby.",
                         "Craftea la Baliza al entrar al Acto 2 tras rescatar a Ziox."
                 )
                 .stats(
-                        new StatInfo("Base requerida", "3x3 metálica debajo", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Base requerida", "3x3 de Bloques de Escarlata", EncyclopediaEntry.GOLD_STAT_COLOR),
                         new StatInfo("Distancia", "+80 bloques de Lobby/Draftea", EncyclopediaEntry.CYAN_STAT_COLOR)
                 )
                 .obtaining(ObtainingMethod.shaped(
@@ -140,13 +143,13 @@ public final class ExplorationEncyclopediaEntries {
                 .stage(DungeonStage.PALACIO_NACIONAL)
                 .rarity(EncyclopediaRarity.EPIC)
                 .icon(ModBlocks.BRECHA_GLITCH)
-                .description("Fisura inestable provocada por Anti Lon Terry. Colócala lejos del Lobby/Draftea y actívala 3 veces para limpiar las oleadas de Anomalías Glitch antes de entrar a Zona Anti.")
+                .description("Fisura inestable provocada por Anti Lon Terry. Colócala lejos del Lobby/Draftea y actívala 4 veces para limpiar las oleadas de Anomalías Glitch antes de entrar a Zona Anti.")
                 .mystery(
                         "Grieta dimensional morada que suelta oleadas corruptas.",
-                        "Se consigue o craftea en el Acto 4 tras vencer a Debani en La Cisterna."
+                        "Se consigue o craftea en el Acto 5 tras vencer a Debani en La Cisterna."
                 )
                 .stats(
-                        new StatInfo("Objetivo", "Sellar 3 Brechas (0/3)", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new StatInfo("Objetivo", "Sellar 4 Brechas (0/4)", EncyclopediaEntry.PURPLE_STAT_COLOR),
                         new StatInfo("Requisito", "Eliminar la oleada corrupta", EncyclopediaEntry.RED_STAT_COLOR)
                 )
                 .obtaining(ObtainingMethod.shaped(
@@ -167,7 +170,7 @@ public final class ExplorationEncyclopediaEntries {
                 .stage(DungeonStage.ANTI_LON_TERRY)
                 .rarity(EncyclopediaRarity.EPIC)
                 .icon(ModBlocks.ALTAR_ECOS_ANTI)
-                .description("Altar oscuro que invoca ecos corruptos de los 6 jefes anteriores (Anti Jefri, Anti José Torres, Anti Charlie, Anti Trump, Anti Claudia y Anti Debani) para entrenar o farmear en equipo fuera del Lobby.")
+                .description("Altar oscuro que invoca ecos corruptos de los 6 jefes anteriores (Anti Jefri, Anti José Torres, Anti Charlie, Anti Trump, Anti Claudia y Anti Debani) para superar el Acto 5 (3/3 Ecos) y además transmuta el Arco Abisal de Anorita en el Arco Crómico Rompebarreras.")
                 .mystery(
                         "Altar experimental ligado a la Zona Anti.",
                         "Crafteable con Error Anti o Astralita Crómica tras llegar a Etapa VI."
@@ -200,7 +203,7 @@ public final class ExplorationEncyclopediaEntries {
                 .obtaining(ObtainingMethod.info(
                         "Taquería / Draftea",
                         SlotRef.link(ModItem.KIT_TUNEO_MOTO, "taqueria_urbana"),
-                        "Botín frecuente en Taquería Urbana y a la venta por Tony Coins en el Bar de Draftea."
+                        "Botín ocasional en Taquería Urbana y a la venta por Tony Coins en el Bar de Draftea."
                 ))
                 .keywords("kit tuneo moto roque mision secundaria taqueria draftea")
                 .build());
@@ -208,13 +211,13 @@ public final class ExplorationEncyclopediaEntries {
 
     private static void registerTreesAndFlora(List<EncyclopediaEntry> list) {
         addExploreBlock(list, "palm_log", "Tronco de Palmera", ModBlocks.PALM_LOG,
-                "Tronco tropical de palmeras costeras. Se transforma en madera clara ideal para bases playeras.",
+                "Tronco tropical de palmeras costeras. Se puede descortezar con hacha y usar como cualquier tronco vanilla.",
                 "Se genera de forma natural en playas, costas y oasis del Overworld.",
                 "palmera tronco madera exploracion");
         addExploreBlock(list, "palm_planks", "Tablones de Palmera", ModBlocks.PALM_PLANKS,
-                "Tablones tropicales ligeros cortados de troncos de palmera.",
-                "Craftéalos con 1 Tronco de Palmera en cualquier mesa o inventario.",
-                "palmera tablones madera exploracion");
+                "Tablones tropicales dorados compatibles con cualquier crafteo de madera (mesas, cofres, escaleras, vallas, puertas y más).",
+                "Craftéalos con 1 Tronco o Leño de Palmera en cualquier mesa o inventario.",
+                "palmera tablones madera escaleras losas puertas exploracion");
         addExploreBlock(list, "palm_leaves", "Hojas de Palmera", ModBlocks.PALM_LEAVES,
                 "Follaje arqueado que forma el penacho de las palmeras tropicales.",
                 "Al romperse puede soltar brotes de palmera y Agua de Coco.",
@@ -227,6 +230,14 @@ public final class ExplorationEncyclopediaEntries {
                 "Coco fresco que cuelga bajo las hojas de palmera. Rómpelo para beber Agua de Coco.",
                 "Crece naturalmente debajo de la copa de las Palmeras.",
                 "coco palmera bloque fruta exploracion");
+        addExploreBlock(list, "mango_log", "Tronco de Mango", ModBlocks.MANGO_LOG,
+                "Tronco cálido de corteza oscura de los árboles de mango. Admite descortezado, leños y carbón vegetal.",
+                "Tala árboles frutales de Mango en selvas, sabanas o huertos cultivados.",
+                "mango tronco madera exploracion");
+        addExploreBlock(list, "mango_planks", "Tablones de Mango", ModBlocks.MANGO_PLANKS,
+                "Madera ámbar-canela con todas las variantes constructivas vanilla y compatible con cualquier receta de madera.",
+                "Craftéalos a partir de Troncos o Leños de Mango.",
+                "mango tablones madera escaleras puertas exploracion");
         addExploreBlock(list, "mango_leaves", "Hojas de Árbol de Mango", ModBlocks.MANGO_LEAVES,
                 "Follaje denso de árboles frutales de mango repartidos por selvas y sabanas.",
                 "Suelta Mangos maduros y brotes frutales al romperse.",
@@ -235,6 +246,14 @@ public final class ExplorationEncyclopediaEntries {
                 "Semilla frutal para cultivar un árbol de Mango en tu base.",
                 "Se obtiene de Hojas de Árbol de Mango.",
                 "mango brote sapling exploracion");
+        addExploreBlock(list, "banana_log", "Tronco de Platanero", ModBlocks.BANANA_LOG,
+                "Pseudotallo fibroso verde oliva de los plataneros. Funciona igual que cualquier tronco vanilla.",
+                "Tala Plataneros generados en zonas cálidas o cultivados con brotes.",
+                "banana platanero tronco madera exploracion");
+        addExploreBlock(list, "banana_planks", "Tablones de Platanero", ModBlocks.BANANA_PLANKS,
+                "Tablones claros color crema-salvia compatibles con todos los crafteos de madera y variantes arquitectónicas.",
+                "Craftéalos con Troncos o Leños de Platanero.",
+                "banana platanero tablones madera escaleras puertas exploracion");
         addExploreBlock(list, "banana_leaves", "Hojas de Platanero", ModBlocks.BANANA_LEAVES,
                 "Hojas largas y anchas de árboles de plátano en zonas cálidas.",
                 "Suelta Bananas frescas y brotes de platanero.",
@@ -243,6 +262,14 @@ public final class ExplorationEncyclopediaEntries {
                 "Cultiva tu propio platanero infinito cerca del huerto.",
                 "Se obtiene al romper Hojas de Platanero.",
                 "banana brote sapling exploracion");
+        addExploreBlock(list, "aguacate_log", "Tronco de Aguacate", ModBlocks.AGUACATE_LOG,
+                "Tronco robusto de corteza ceniza-oliva de los árboles de aguacate y limón.",
+                "Tala árboles de Aguacate en llanuras, bosques templados o tu propio huerto.",
+                "aguacate tronco madera exploracion");
+        addExploreBlock(list, "aguacate_planks", "Tablones de Aguacate", ModBlocks.AGUACATE_PLANKS,
+                "Madera nogal tostado estilo hacienda con todas sus variantes y compatibilidad universal de crafteo.",
+                "Craftéalos con Troncos o Leños de Aguacate.",
+                "aguacate tablones madera escaleras puertas exploracion");
         addExploreBlock(list, "aguacate_leaves", "Hojas de Aguacate y Limón", ModBlocks.AGUACATE_LEAVES,
                 "Árbol frutal híbrido de llanuras y bosques que da tanto aguacates como limones.",
                 "Suelta Aguacates, Limones y brotes para reforestar.",
@@ -256,7 +283,7 @@ public final class ExplorationEncyclopediaEntries {
     private static void registerExplorationFoods(List<EncyclopediaEntry> list) {
         addExploreFood(list, "agua_de_coco", "Agua de Coco", ModItem.AGUA_DE_COCO, EncyclopediaRarity.COMMON,
                 "Bebida refrescante sacada directo de los cocos de palmera. Hidrata y activa Regeneración breve.",
-                "Rompe Cocos Colgantes en palmeras o cómprala en el OXXO.",
+                "Rompe Cocos Colgantes en palmeras o búscala en Taquerías Urbanas.",
                 "agua coco bebida refresco exploracion");
         addExploreFood(list, "aguacate", "Aguacate", ModItem.AGUACATE, EncyclopediaRarity.COMMON,
                 "Oro verde cremoso cosechado de árboles frutales. Recupera bastante hambre y saturación.",
@@ -268,74 +295,148 @@ public final class ExplorationEncyclopediaEntries {
                 "limon citrico velocidad fruta exploracion");
         addExploreFood(list, "hotdog_vikingo", "Hotdog Vikingo del OXXO", ModItem.HOTDOG_VIKINGO, EncyclopediaRarity.UNCOMMON,
                 "El clásico vikingo de rodillos con todo. Llena muchísimo en exploraciones largas.",
-                "A la venta con el Cajero del OXXO o en refrigeradores del OXXO.",
-                "hotdog vikingo oxxo comida exploracion");
+                ObtainingMethod.shapeless(
+                        "Mesa de Crafteo / OXXO",
+                        List.of(SlotRef.of(Items.BREAD), SlotRef.of(Items.COOKED_PORKCHOP), SlotRef.link(ModItem.LIMON, "limon")),
+                        SlotRef.of(ModItem.HOTDOG_VIKINGO, 2),
+                        "Craftéalo con pan, chuleta cocinada y limón, o cómpralo al Cajero del OXXO y en cofres de tienda."
+                ),
+                "hotdog vikingo oxxo comida exploracion crafteo");
         addExploreFood(list, "papas_fritas", "Papas Fritas", ModItem.PAPAS_FRITAS, EncyclopediaRarity.COMMON,
                 "Bolsa crujiente ideal para aguantar caminatas sin frenarte.",
-                "Encuéntralas en tiendas OXXO o con su cajero.",
-                "papas fritas botana oxxo exploracion");
+                ObtainingMethod.shapeless(
+                        "Mesa de Crafteo / OXXO",
+                        List.of(SlotRef.of(Items.BAKED_POTATO), SlotRef.of(Items.BAKED_POTATO), SlotRef.of(Items.PAPER)),
+                        SlotRef.of(ModItem.PAPAS_FRITAS, 2),
+                        "Prepáralas en mesa con 2 papas cocidas y papel, o encuéntralas en tiendas OXXO y Taquerías Urbanas."
+                ),
+                "papas fritas botana oxxo exploracion crafteo");
         addExploreFood(list, "rebanada_pizza", "Rebanada de Pizza", ModItem.REBANADA_PIZZA, EncyclopediaRarity.COMMON,
                 "Rebanada recalentada pero sabrosa, buena fuente rápida de energía.",
-                "Disponible en tiendas OXXO y establecimientos modernos.",
-                "pizza rebanada comida oxxo exploracion");
+                ObtainingMethod.shaped(
+                        "Mesa de Crafteo / OXXO",
+                        patternGrid("RMR", "WWW", "   ",
+                                'R', SlotRef.of(Items.BEETROOT),
+                                'M', SlotRef.of(Items.COOKED_PORKCHOP),
+                                'W', SlotRef.of(Items.WHEAT)),
+                        SlotRef.of(ModItem.REBANADA_PIZZA, 3),
+                        "Prepárala en mesa con trigo, remolacha y chuleta cocinada, o cómprala en tiendas OXXO."
+                ),
+                "pizza rebanada comida oxxo exploracion crafteo");
         addExploreFood(list, "galleta_rellena", "Galleta Rellena", ModItem.GALLETA_RELLENA, EncyclopediaRarity.COMMON,
                 "Paquete de galletas dulces perfecto para apilar en la mochila.",
-                "A la venta en el OXXO o como botín en mostradores.",
-                "galleta dulce oxxo exploracion");
+                ObtainingMethod.shaped(
+                        "Mesa de Crafteo / OXXO",
+                        patternGrid("WCW", " S ", "   ",
+                                'W', SlotRef.of(Items.WHEAT),
+                                'C', SlotRef.of(Items.COCOA_BEANS),
+                                'S', SlotRef.of(Items.SUGAR)),
+                        SlotRef.of(ModItem.GALLETA_RELLENA, 4),
+                        "Hornea paquetes en mesa con trigo, cacao y azúcar, o cómpralos en el OXXO."
+                ),
+                "galleta dulce oxxo exploracion crafteo");
         addExploreFood(list, "dona_glaseada", "Dona Glaseada", ModItem.DONA_GLASEADA, EncyclopediaRarity.UNCOMMON,
                 "Azúcar pura que otorga Prisa I durante 15 segundos para minar más rápido.",
-                "Se consigue en tiendas OXXO y con el Cajero del OXXO.",
-                "dona prisa dulce oxxo exploracion");
+                ObtainingMethod.shaped(
+                        "Mesa de Crafteo / OXXO",
+                        patternGrid(" S ", "WEW", " W ",
+                                'S', SlotRef.of(Items.SUGAR),
+                                'W', SlotRef.of(Items.WHEAT),
+                                'E', SlotRef.of(Items.EGG)),
+                        SlotRef.of(ModItem.DONA_GLASEADA, 2),
+                        "Prepárala en mesa con trigo, azúcar y huevo, o consíguela con el Cajero del OXXO."
+                ),
+                "dona prisa dulce oxxo exploracion crafteo");
         addExploreFood(list, "sopa_maruchan", "Sopa Maruchan Preparada", ModItem.SOPA_MARUCHAN, EncyclopediaRarity.UNCOMMON,
                 "Vasito caliente recién salido del microondas del OXXO. Incluye Regeneración I por 4 segundos.",
-                "Cómprala al Cajero del OXXO o búscala en alacenas del OXXO y Lounge Bar.",
-                "maruchan sopa vaso oxxo comida exploracion");
+                ObtainingMethod.shapeless(
+                        "Mesa de Crafteo / OXXO",
+                        List.of(SlotRef.of(Items.BOWL), SlotRef.of(Items.WHEAT), SlotRef.of(Items.COOKED_CHICKEN), SlotRef.link(ModItem.LIMON, "limon")),
+                        SlotRef.of(ModItem.SOPA_MARUCHAN, 1),
+                        "Prepárala en mesa con cuenco, trigo, pollo cocinado y limón, o cómprala en OXXO y Lounge Bar."
+                ),
+                "maruchan sopa vaso oxxo comida exploracion crafteo");
         addExploreFood(list, "cafe_andatti", "Café Andatti", ModItem.CAFE_ANDATTI, EncyclopediaRarity.UNCOMMON,
                 "Café cargado de gasolinera que quita el sueño al instante: Prisa II, Velocidad I y Visión Nocturna por 30 segundos.",
-                "Se vende con el Cajero del OXXO y también en el Lounge Bar de Draftea.",
-                "cafe andatti bebida oxxo prisa velocidad vision nocturna");
+                ObtainingMethod.shapeless(
+                        "Mesa de Crafteo / OXXO",
+                        List.of(SlotRef.of(Items.GLASS_BOTTLE), SlotRef.of(Items.COCOA_BEANS), SlotRef.of(Items.COCOA_BEANS), SlotRef.of(Items.SUGAR), SlotRef.of(Items.GLOWSTONE_DUST)),
+                        SlotRef.of(ModItem.CAFE_ANDATTI, 1),
+                        "Prepáralo en mesa con frasco, cacao, azúcar y polvo luminoso, o cómpralo al Cajero del OXXO y en Draftea."
+                ),
+                "cafe andatti bebida oxxo prisa velocidad vision nocturna crafteo");
         addExploreFood(list, "refresco_lata", "Refresco en Lata", ModItem.REFRESCO_LATA, EncyclopediaRarity.COMMON,
                 "Lata bien fría que mete Velocidad I durante 25 segundos.",
-                "En los refrigeradores del OXXO o en el Cajero.",
-                "refresco soda lata bebida oxxo exploracion");
+                ObtainingMethod.shaped(
+                        "Mesa de Crafteo / OXXO",
+                        patternGrid(" N ", "SLB", " N ",
+                                'N', SlotRef.of(Items.IRON_NUGGET),
+                                'S', SlotRef.of(Items.SUGAR),
+                                'L', SlotRef.link(ModItem.LIMON, "limon"),
+                                'B', SlotRef.of(Items.SWEET_BERRIES)),
+                        SlotRef.of(ModItem.REFRESCO_LATA, 2),
+                        "Prepáralo en mesa o encuéntralo en tiendas OXXO y Taquerías."
+                ),
+                "refresco soda lata bebida oxxo exploracion crafteo");
         addExploreFood(list, "brocheta_asada", "Brocheta Asada", ModItem.BROCHETA_ASADA, EncyclopediaRarity.UNCOMMON,
                 "Carne y verdura al carbón directo del asador urbano. Muy nutritiva.",
-                "Botín frecuente de la Taquería Urbana \"Tacos Los MoMos\".",
-                "brocheta carne taqueria comida exploracion");
+                ObtainingMethod.shaped(
+                        "Mesa de Crafteo / Taquería",
+                        patternGrid("  A", " C ", "S  ",
+                                'A', SlotRef.link(ModItem.AGUACATE, "aguacate"),
+                                'C', SlotRef.of(Items.COOKED_BEEF),
+                                'S', SlotRef.of(Items.STICK)),
+                        SlotRef.of(ModItem.BROCHETA_ASADA, 2),
+                        "Prepárala en mesa con palo, filete y aguacate, o encuéntrala en la Taquería Urbana y el Bar."
+                ),
+                "brocheta carne taqueria comida exploracion crafteo");
         addExploreFood(list, "taco_carne_asada", "Taco de Carne Asada", ModItem.TACO_CARNE_ASADA, EncyclopediaRarity.RARE,
                 "Orden con cilantro, cebolla y limón que levanta a cualquiera: da Fuerza I durante 20 segundos.",
-                "En parrillas de la Taquería Urbana o como platillo especial en Draftea.",
-                "taco carne asada fuerza taqueria comida exploracion");
+                ObtainingMethod.shapeless(
+                        "Mesa de Crafteo (Casero o por Kilo)",
+                        List.of(SlotRef.of(Items.WHEAT), SlotRef.of(Items.WHEAT), SlotRef.of(Items.COOKED_BEEF), SlotRef.link(ModItem.AGUACATE, "aguacate"), SlotRef.link(ModItem.LIMON, "limon")),
+                        SlotRef.of(ModItem.TACO_CARNE_ASADA, 1),
+                        "Craftea 1 taco casero con trigo, carne cocida, aguacate y limón (o 4 usando un Kilo de Tortillas en Etapa V). También sale en Taquerías y el Bar."
+                ),
+                "taco carne asada fuerza taqueria comida exploracion crafteo");
         addExploreFood(list, "manzana_esmeralda", "Manzana Esmeralda", ModItem.MANZANA_ESMERALDA, EncyclopediaRarity.RARE,
                 "Fruta cristalina rarísima encontrada entre reservas de lujo: otorga Regeneración II, Absorción II y Suerte I prolongada.",
-                "Botín especial de tiendas OXXO, Cajas Misteriosas Draftea o trueque del Cajero.",
-                "manzana esmeralda fruta suerte absorcion oxxo exploracion");
+                ObtainingMethod.info(
+                        "Premio Muy Raro de Draftea",
+                        SlotRef.link(ModBlocks.DRAFTEA, "draftea"),
+                        "Premio muy raro en las Máquinas Draftea y en apuestas altas de la Mesa Draftea Diaz (retirada de comercios)."
+                ),
+                "manzana esmeralda fruta suerte absorcion draftea premio raro exploracion");
     }
 
     private static void registerAdventureGear(List<EncyclopediaEntry> list) {
-        list.add(EncyclopediaEntry.builder("botiquin_tactico", "Botiquín Táctico")
-                .type("Equipo Útil · Curación Instantánea")
+        list.add(EncyclopediaEntry.builder("botiquin_tactico", "Botiquín del Fri Fayer")
+                .type("Equipo Útil · Curación Comestible")
                 .category(EncyclopediaCategory.EXPLORATION, EncyclopediaCategory.TOOLS)
                 .stage(null)
                 .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.UNCOMMON)
                 .icon(ModItem.BOTIQUIN_TACTICO)
-                .description("Botiquín de emergencia que cierra heridas al vuelo: restaura 4 corazones instantáneos y activa Regeneración II por 6 segundos sin estorbar al correr.")
+                .description("Ración médica de emergencia que debe comerse para hacer efecto: al terminar de consumirla restaura 5 corazones de manera instantánea sin subir nada de comida ni saturación.")
                 .mystery(
-                        "Suministro médico portátil guardado en establecimientos urbanos.",
-                        "Analízalo con la Lupa o encuéntralo en OXXOs, Taquerías y Draftea."
+                        "Suministro médico portátil usado por Los MoMos en incursiones.",
+                        "Craftéalo con lana blanca y melón reluciente, o gánalo en Máquinas Draftea y Bases Mazis."
                 )
                 .stats(
-                        new StatInfo("Curación inmediata", "4 corazones", EncyclopediaEntry.GREEN_STAT_COLOR),
-                        new StatInfo("Regeneración", "Nivel II · 6 seg", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new StatInfo("Recarga", "8 segundos")
+                        new StatInfo("Curación inmediata", "5 corazones", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Nutrición", "0 (solo cura vida)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Recarga", "6 segundos", EncyclopediaEntry.CYAN_STAT_COLOR)
                 )
-                .obtaining(ObtainingMethod.info(
-                        "OXXO / Draftea",
-                        SlotRef.link(ModItem.CAJERO_OXXO_SPAWN_EGG, "entity_cajero_oxxo"),
-                        "A la venta en el OXXO y el Bar de Draftea, o en cofres de establecimientos."
+                .obtaining(ObtainingMethod.shaped(
+                        "Mesa de Crafteo / Draftea",
+                        patternGrid(" W ", "WGW", " W ",
+                                'W', SlotRef.of(Items.WHITE_WOOL),
+                                'G', SlotRef.of(Items.GLISTERING_MELON_SLICE)),
+                        SlotRef.of(ModItem.BOTIQUIN_TACTICO, 1),
+                        "Craftéalo en mesa, búscalo en Bases Mazis o gánalo como premio muy raro en Máquinas Draftea."
                 ))
-                .keywords("botiquin tactico curacion vida emergencia exploracion")
+                .related("draftea", "Ver Máquina Draftea")
+                .keywords("botiquin del fri fayer fri fayer curacion vida emergencia draftea exploracion")
                 .build());
 
         list.add(EncyclopediaEntry.builder("capsula_retorno", "Cápsula de Retorno")
@@ -348,18 +449,19 @@ public final class ExplorationEncyclopediaEntries {
                 .description("Dispositivo compacto de regreso rápido. Úsalo en cualquier situación para volver directo a tu cama o punto de reaparición (o al spawn del Overworld) con partículas seguras.")
                 .mystery(
                         "Cápsula de extracción rápida cuando la expedición se sale de control.",
-                        "Encuéntrala en OXXOs, Bar de Draftea o analízala con la Lupa."
+                        "Consíguela como premio muy raro en Máquinas Draftea o analízala con la Lupa."
                 )
                 .stats(
                         new StatInfo("Destino", "Tu cama o Spawn", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Recarga", "12 segundos")
                 )
                 .obtaining(ObtainingMethod.info(
-                        "Draftea / OXXO",
-                        SlotRef.link(ModItem.BOTIQUIN_TACTICO, "botiquin_tactico"),
-                        "Se consigue en cofres del OXXO, Cajas Misteriosas y Bar de Draftea."
+                        "Máquinas Draftea (Muy Raro)",
+                        SlotRef.link(ModBlocks.DRAFTEA, "draftea"),
+                        "Premio muy raro en las Máquinas Draftea y Mesa Draftea Diaz (o recompensa especial de misión y Caja Misteriosa)."
                 ))
-                .keywords("capsula retorno volver cama spawn teletransporte exploracion")
+                .related("draftea", "Ver Máquina Draftea")
+                .keywords("capsula retorno volver cama spawn teletransporte draftea exploracion")
                 .build());
 
         list.add(EncyclopediaEntry.builder("gancho_impulso", "Gancho de Impulso")
@@ -372,18 +474,19 @@ public final class ExplorationEncyclopediaEntries {
                 .description("Propulsor táctico de 64 usos que lanza a Los MoMos hacia donde apunten y amortigua parte del aterrizaje. Brilla muchísimo cruzando acantilados o cubos del End.")
                 .mystery(
                         "Herramienta de impulso rápido que salva saltos difíciles.",
-                        "Consíguela en Taquerías Urbanas o con el Cajero del OXXO y escaneala con la Lupa."
+                        "Gánalo como premio muy raro en las Máquinas Draftea y escanéalo con la Lupa."
                 )
                 .stats(
                         new StatInfo("Durabilidad", "64 usos", EncyclopediaEntry.GOLD_STAT_COLOR),
                         new StatInfo("Recarga", "2.5 segundos", EncyclopediaEntry.CYAN_STAT_COLOR)
                 )
                 .obtaining(ObtainingMethod.info(
-                        "Taquería / OXXO",
-                        SlotRef.link(ModItem.GANCHO_IMPULSO, "taqueria_urbana"),
-                        "Botín de Taquería Urbana, Cajero del OXXO y Cajas Misteriosas."
+                        "Máquinas Draftea (Muy Raro)",
+                        SlotRef.link(ModBlocks.DRAFTEA, "draftea"),
+                        "Premio muy raro de las Máquinas Draftea y Mesa Draftea Diaz (ya no se vende en tiendas ni sale en puestos de comida)."
                 ))
-                .keywords("gancho impulso dash movilidad exploracion")
+                .related("draftea", "Ver Máquina Draftea")
+                .keywords("gancho impulso dash movilidad draftea exploracion")
                 .build());
 
         list.add(EncyclopediaEntry.builder("radar_estructuras", "Radar de Estructuras")
@@ -393,21 +496,23 @@ public final class ExplorationEncyclopediaEntries {
                 .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModItem.RADAR_ESTRUCTURAS)
-                .description("Escáner de corto-mediano alcance con dos modos (Shift + clic derecho para cambiar): detecta Bases Militares Mazis o Tiendas OXXO / Taquerías y te marca distancia y punto cardinal en el chat.")
+                .description("Escáner de corto-mediano alcance con 3 usos (Shift + clic derecho para cambiar modo): detecta Tiendas OXXO / Taquerías, Bases Militares Mazis o Aldeas Israelitas y te marca distancia y punto cardinal en el chat.")
                 .mystery(
                         "Brújula electrónica para no perder horas buscando estructuras.",
-                        "Disponible en el OXXO, Bar de Draftea y analizable con la Lupa."
+                        "Premio muy raro en las Máquinas Draftea o entregado por Pibble en la historia."
                 )
                 .stats(
+                        new StatInfo("Durabilidad", "3 usos", EncyclopediaEntry.GOLD_STAT_COLOR),
                         new StatInfo("Cambiar modo", "Shift + clic derecho", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new StatInfo("Objetivos", "OXXO/Taquería o Base Mazi", EncyclopediaEntry.CYAN_STAT_COLOR)
+                        new StatInfo("Objetivos", "OXXO/Taquería, Base Mazi o Aldeas", EncyclopediaEntry.CYAN_STAT_COLOR)
                 )
                 .obtaining(ObtainingMethod.info(
-                        "Draftea / OXXO",
-                        SlotRef.link(ModItem.RADAR_ESTRUCTURAS, "oxxo_store"),
-                        "Vendido por Tony en Draftea, Cajero del OXXO o en cofres urbanos."
+                        "Máquinas Draftea / Historia",
+                        SlotRef.link(ModBlocks.DRAFTEA, "draftea"),
+                        "Premio muy raro de las Máquinas Draftea y Mesa Draftea Diaz; también lo entrega Pibble en el Acto 1."
                 ))
-                .keywords("radar estructuras escaner oxxo taqueria mazi exploracion")
+                .related("draftea", "Ver Máquina Draftea")
+                .keywords("radar estructuras escaner oxxo taqueria mazi draftea exploracion")
                 .build());
 
         list.add(EncyclopediaEntry.builder("caja_misteriosa_draftea", "Caja Misteriosa Draftea")
@@ -417,17 +522,17 @@ public final class ExplorationEncyclopediaEntries {
                 .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.EPIC)
                 .icon(ModItem.CAJA_MISTERIOSA_DRAFTEA)
-                .description("Caja sellada del casino llena de sorpresas útiles para la aventura: suelta combinaciones de botiquines, comidas del OXXO/taquería, Tony Coins, bloques de esmeralda o equipo útil.")
+                .description("Caja sellada del casino llena de sorpresas útiles para la aventura: suelta lingotes según tu etapa, comidas y una pequeña posibilidad de equipo táctico.")
                 .mystery(
                         "Caja dorada sellada con recompensas sorpresa de Draftea.",
-                        "Cómprala en Draftea, gana contratos sociales o ábrela tras usar la Lupa."
+                        "Gánala en Misiones Diarias o contratos sociales y ábrela tras usar la Lupa."
                 )
                 .obtaining(ObtainingMethod.info(
-                        "Draftea / Contratos",
+                        "Contratos / Misiones Diarias",
                         SlotRef.link(ModItem.TONY_COIN, "entity_tony_fase1"),
-                        "Se consigue completando encargos en Draftea (Shift + clic con Tony) o en el Bar."
+                        "Se consigue completando encargos sociales en Draftea (Shift + clic con Tony) o Misiones Diarias."
                 ))
-                .keywords("caja misteriosa draftea recompensa loot exploracion")
+                .keywords("caja misteriosa draftea recompensa loot misiones exploracion")
                 .build());
     }
 
@@ -439,8 +544,8 @@ public final class ExplorationEncyclopediaEntries {
                 .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.UNCOMMON)
                 .icon(ModItem.CAJERO_OXXO_SPAWN_EGG)
-                .entityPreview(new EntityPreviewConfig(() -> ModEntities.CAJERO_OXXO, 72.0F, 18.0F, 0.0F, 22.0F, 6.0F, false))
-                .description("Empleado de turno nocturno que nunca cierra la segunda caja... bueno, a veces sí. Vende Café Andatti, Maruchan, Hotdogs Vikingo, Botiquines, Cápsulas de Retorno y equipo útil.")
+                .entityPreview(new EntityPreviewConfig(() -> ModEntities.CAJERO_OXXO, 46.0F, 12.5F, 0.98F, 22.0F, 6.0F, false))
+                .description("Empleado de turno nocturno que nunca cierra la segunda caja... bueno, a veces sí. Vende Café Andatti, Maruchan, Hotdogs Vikingo, botanas, pan y suministros básicos, además de cambiar Esmeraldas por Tony Coins.")
                 .mystery(
                         "Atiende el mostrador de las tiendas OXXO repartidas por el mundo.",
                         "Acércate a una Tienda OXXO y escanea al cajero con la Lupa."
@@ -461,7 +566,7 @@ public final class ExplorationEncyclopediaEntries {
                 .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.COMMON)
                 .icon(Items.EMERALD)
-                .entityPreview(new EntityPreviewConfig(() -> EntityType.VILLAGER, 72.0F, 18.0F, 0.0F, 22.0F, 6.0F, false))
+                .entityPreview(new EntityPreviewConfig(() -> EntityType.VILLAGER, 46.0F, 12.5F, 0.98F, 22.0F, 6.0F, false))
                 .description("Poblador de las aldeas israelitas del Overworld. Son objetivos frecuentes de las patrullas mazis, y en sus plazas suele instalarse Netanyahu.")
                 .mystery(
                         "Poblador de las aldeas protegidas por Los MoMos.",
@@ -482,7 +587,7 @@ public final class ExplorationEncyclopediaEntries {
                 .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModBlocks.PRIME_MINISTER_CARTOGRAPHY_TABLE)
-                .entityPreview(new EntityPreviewConfig(() -> EntityType.VILLAGER, 72.0F, 18.0F, 0.0F, 22.0F, 6.0F, false))
+                .entityPreview(new EntityPreviewConfig(() -> EntityType.VILLAGER, 46.0F, 12.5F, 0.98F, 22.0F, 6.0F, false))
                 .description("Líder diplomático que trabaja en la Mesa de Cartografía del Primer Ministro. Custodia en orden secuencial los mapas de las 6 dungeons principales y vende Isratotems.")
                 .mystery(
                         "Cartógrafo especial en el centro de las aldeas israelitas.",
@@ -497,6 +602,32 @@ public final class ExplorationEncyclopediaEntries {
                 .keywords("netanyahu primer ministro cartografo mapa isratotem lupa exploracion")
                 .build());
 
+        list.add(EncyclopediaEntry.builder("entity_end_whale", "Ballena del End")
+                .type("Coloso Pasivo · Fauna del End")
+                .category(EncyclopediaCategory.EXPLORATION, EncyclopediaCategory.ENTITIES)
+                .stage(null)
+                .hiddenUntilDiscovered()
+                .rarity(EncyclopediaRarity.EPIC)
+                .icon(ModItem.END_WHALE_SPAWN_EGG)
+                .entityPreview(new EntityPreviewConfig(() -> ModEntities.END_WHALE, 0.80F, 0.13F, 4.10F, 32.0F, 18.0F, false))
+                .description("Aunque su tamaño del tamaño de una isla completa puede dar una megalofobia intensa cuando aparece a lo lejos en el End, en realidad es una ballenita inofensiva que solo navega en paz por el vacío sin romper nada ni lastimar a nadie. Siente mucha curiosidad por los humanos —por eso a veces se acerca despacio a mirarlos— y a veces se siente muy sola al no ser comprendida.")
+                .mystery(
+                        "Silueta del tamaño de una isla que flota en silencio entre el vacío del End sin causar daño alguno.",
+                        "Viaja por las islas del End hasta avistarla a lo lejos o cuando se acerque por curiosidad, y analízala con la Lupa."
+                )
+                .statsSupplier(() -> EncyclopediaRegistry.buildEntityStats(ModEntities.END_WHALE, List.of(
+                        new StatInfo("Temperamento", "100% pasiva e inofensiva", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Tamaño", "Coloso del Vacío (~150-175 × 215+ bloques)", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new StatInfo("Hábitat", "Solo vacío (bajo, junto o sobre islas)", EncyclopediaEntry.CYAN_STAT_COLOR)
+                )))
+                .obtaining(ObtainingMethod.info(
+                        "Cielos y Abismos del End",
+                        SlotRef.of(Items.ENDER_EYE),
+                        "Aparece rara vez en el vacío de The End; su canto grave resuena a cientos de bloques."
+                ))
+                .keywords("ballena ballenita end colosal gigante isla megalofobia pasiva curiosa sola fauna")
+                .build());
+
         list.add(EncyclopediaEntry.builder("entity_mazi_pillager", "Soldado Mazi")
                 .type("Infantería Mazi · Ballestero")
                 .category(EncyclopediaCategory.EXPLORATION, EncyclopediaCategory.ENTITIES)
@@ -504,7 +635,7 @@ public final class ExplorationEncyclopediaEntries {
                 .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.COMMON)
                 .icon(Items.CROSSBOW)
-                .entityPreview(new EntityPreviewConfig(() -> EntityType.PILLAGER, 72.0F, 18.0F, 0.0F, 22.0F, 6.0F, false))
+                .entityPreview(new EntityPreviewConfig(() -> EntityType.PILLAGER, 46.0F, 12.5F, 0.98F, 22.0F, 6.0F, false))
                 .description("Tirador de las Bases Militares Mazis y patrullas del Overworld. Vigila perímetros de Mercancía y asalta aldeas israelitas en las raids.")
                 .mystery(
                         "Soldado raso de las patrullas y fortines mazis.",
@@ -526,7 +657,7 @@ public final class ExplorationEncyclopediaEntries {
                 .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.UNCOMMON)
                 .icon(Items.IRON_AXE)
-                .entityPreview(new EntityPreviewConfig(() -> EntityType.VINDICATOR, 72.0F, 18.0F, 0.0F, 22.0F, 6.0F, false))
+                .entityPreview(new EntityPreviewConfig(() -> EntityType.VINDICATOR, 46.0F, 12.5F, 0.98F, 22.0F, 6.0F, false))
                 .description("Tropa pesada de asalto armado con hacha que resguarda los cuarteles, búnkeres y cámaras blindadas junto a los Mazi Inmortales con Nazitotem.")
                 .mystery(
                         "Oficial mazi de combate cuerpo a cuerpo en bases y raids.",
@@ -541,30 +672,236 @@ public final class ExplorationEncyclopediaEntries {
                 .keywords("oficial mazi vindicator hacha inmortal base militar exploracion")
                 .build());
 
-        list.add(EncyclopediaEntry.builder("entity_armando_shadow", "Sombra de Armando el Orden")
-                .type("Aparición Nocturna · Cada 7 Noches")
+        registerShadowMob(
+                list,
+                "entity_shadow_zombie",
+                "Zombi Sombrío",
+                "Sombra de Armando · No Muerto",
+                EncyclopediaRarity.UNCOMMON,
+                Items.ROTTEN_FLESH,
+                EntityPreviewConfig.shadow(() -> EntityType.ZOMBIE, 46.0F, 12.5F, 0.98F, 22.0F, 6.0F),
+                "Versión sombría del zombi común que brota bajo la luna de Armando el Orden cada 7 noches. Carga envuelto en oscuridad con ojos blancos brillantes, gana Velocidad I y Fuerza I, y al morir suelta botín especial escalado a la etapa actual antes de esfumarse al amanecer.",
+                "Silueta negra con ojos blancos que persigue a pie en la noche de Armando.",
+                "Espera una noche múltiplo de 7 en el Overworld y escanea a un zombi sombrío con la Lupa.",
+                "Superficie del Overworld",
+                "Sale con frecuencia durante cualquier noche de Armando el Orden; analízalo con la Lupa antes del amanecer.",
+                "zombi sombrio armando el orden noche 7 luna ojos blancos exploracion lupa"
+        );
+
+        registerShadowMob(
+                list,
+                "entity_shadow_skeleton",
+                "Esqueleto Sombrío",
+                "Sombra de Armando · Arquero",
+                EncyclopediaRarity.UNCOMMON,
+                Items.BONE,
+                EntityPreviewConfig.shadow(() -> EntityType.SKELETON, 45.0F, 12.2F, 1.00F, 22.0F, 6.0F),
+                "Arquero esquelético consumido por la oscuridad de Armando el Orden cada 7 noches. Sus ojos blancos resaltan a distancia entre los árboles mientras dispara con Velocidad I y Fuerza I, y deja botín especial acorde a tu etapa si lo derrotas antes del amanecer.",
+                "Arquero completamente negro de ojos blancos que acecha desde lejos cada 7 noches.",
+                "Sal en una noche de Armando el Orden y apunta la Lupa hacia un esqueleto sombrío.",
+                "Superficie del Overworld",
+                "Aparece en campo abierto o bosques bajo la luna de Armando cada 7 noches.",
+                "esqueleto sombrio arquero armando el orden noche 7 luna ojos blancos exploracion lupa"
+        );
+
+        registerShadowMob(
+                list,
+                "entity_shadow_spider",
+                "Araña Sombría",
+                "Sombra de Armando · Arácnido",
+                EncyclopediaRarity.UNCOMMON,
+                Items.SPIDER_EYE,
+                EntityPreviewConfig.shadow(() -> EntityType.SPIDER, 36.0F, 9.5F, 0.45F, 28.0F, 10.0F),
+                "Araña envuelta en la penumbra de Armando el Orden que escala muros a toda prisa gracias a Velocidad I y golpea con Fuerza I. Sus ojos blancos delatan su silueta oscura entre los matorrales, y al caer suelta botín nocturno según tu progreso.",
+                "Arácnido completamente negro con dos ojos blancos brillantes que trepa paredes de noche.",
+                "Durante una noche múltiplo de 7, acércate con la Lupa a una araña sombría en la superficie.",
+                "Superficie y Terrenos Abiertos",
+                "Aparece de noche cada 7 días y se desvanece sin dejar nada cuando sale el sol.",
+                "arana sombria aracnido armando el orden noche 7 luna ojos blancos exploracion lupa"
+        );
+
+        registerShadowMob(
+                list,
+                "entity_shadow_creeper",
+                "Creeper Sombrío",
+                "Sombra de Armando · Explosivo",
+                EncyclopediaRarity.UNCOMMON,
+                Items.GUNPOWDER,
+                EntityPreviewConfig.shadow(() -> EntityType.CREEPER, 48.0F, 13.0F, 0.85F, 22.0F, 6.0F),
+                "Creeper cubierto de sombra absoluta con ojos blancos brillantes que aparece cada 7 noches. Avanza más rápido por Velocidad I y, si logras bajarlo antes de que estalle o amanezca, suelta materiales extras escalados a tu etapa.",
+                "Silueta silenciosa y negra de ojos blancos que se acerca a explotar en la noche de Armando.",
+                "Escanea con tu Lupa a un creeper sombrío durante una noche múltiplo de 7 antes de que detone.",
+                "Superficie del Overworld",
+                "Brota por todo el Overworld en las noches de Armando el Orden; ten cuidado al acercar la Lupa.",
+                "creeper sombrio explosivo armando el orden noche 7 luna ojos blancos exploracion lupa"
+        );
+
+        registerShadowMob(
+                list,
+                "entity_shadow_enderman",
+                "Enderman Sombrío",
+                "Sombra de Armando · Dimensión",
+                EncyclopediaRarity.RARE,
+                Items.ENDER_PEARL,
+                EntityPreviewConfig.shadow(() -> EntityType.ENDERMAN, 31.0F, 8.8F, 1.45F, 22.0F, 6.0F),
+                "Enderman tomado por la noche de Armando el Orden cada 7 días. A diferencia de las demás sombras, conserva el brillo morado de sus ojos mientras su cuerpo se funde con la oscuridad y pelea con Velocidad I y Fuerza I.",
+                "Figura alta y completamente negra que conserva sus ojos morados bajo la luna de Armando.",
+                "Busca en terreno abierto durante una noche múltiplo de 7 y analízalo con la Lupa.",
+                "Noche de Armando el Orden",
+                "Se teletransporta por el Overworld cada 7 noches y deja botín especial al vencerlo antes del alba.",
+                "enderman sombrio ojos morados armando el orden noche 7 luna exploracion lupa"
+        );
+
+        registerShadowMob(
+                list,
+                "entity_shadow_witch",
+                "Bruja Sombría",
+                "Sombra de Armando · Alquimia",
+                EncyclopediaRarity.RARE,
+                Items.GLASS_BOTTLE,
+                EntityPreviewConfig.shadow(() -> EntityType.WITCH, 40.0F, 11.0F, 1.05F, 22.0F, 6.0F),
+                "Bruja alcanzada por la influencia nocturna de Armando el Orden. Oculta todo su atuendo bajo un manto negro de ojos blancos, se mueve con Velocidad I entre pociones y suelta recompensas nocturnas acordes a la etapa al derrotarla.",
+                "Figura oscura encapuchada de ojos blancos que arroja pociones cada 7 noches.",
+                "Explora pantanos o campo abierto en una noche múltiplo de 7 y analízala con la Lupa.",
+                "Noche de Armando · Pantanos y Superficie",
+                "Puede generarse como refuerzo nocturno o por conversión natural bajo la luna de Armando.",
+                "bruja sombria pociones armando el orden noche 7 luna ojos blancos exploracion lupa"
+        );
+
+        registerShadowMob(
+                list,
+                "entity_shadow_zombie_villager",
+                "Aldeano Zombi Sombrío",
+                "Sombra de Armando · Infectado",
+                EncyclopediaRarity.RARE,
+                Items.GOLDEN_APPLE,
+                EntityPreviewConfig.shadow(() -> EntityType.ZOMBIE_VILLAGER, 46.0F, 12.5F, 0.98F, 22.0F, 6.0F),
+                "Aldeano zombi transformado en sombra nocturna durante el evento de Armando el Orden. Conserva su silueta característica ahora teñida de negro con ojos blancos, Velocidad I, Fuerza I y botín especial antes de disiparse al amanecer.",
+                "Un aldeano zombi completamente oscuro que deambula solo bajo la luna de Armando.",
+                "Recorre praderas, bosques o alrededores de aldeas en una noche múltiplo de 7 con tu Lupa.",
+                "Praderas, Bosques y Aldeas",
+                "Aparece en proporción rara junto a las hordas nocturnas cada 7 noches.",
+                "aldeano zombi sombrio infectado armando el orden noche 7 luna ojos blancos exploracion lupa"
+        );
+
+        registerShadowMob(
+                list,
+                "entity_shadow_drowned",
+                "Ahogado Sombrío",
+                "Sombra de Armando · Acuático",
+                EncyclopediaRarity.UNCOMMON,
+                Items.NAUTILUS_SHELL,
+                EntityPreviewConfig.shadow(() -> EntityType.DROWNED, 46.0F, 12.5F, 0.98F, 22.0F, 6.0F),
+                "Ahogado convertido en sombra bajo la luna de Armando el Orden. Acecha desde ríos, playas, costas y cuevas inundadas con su silueta negra y ojos blancos brillando bajo el agua, cargando botín adicional hasta el alba.",
+                "Sombra marina de ojos blancos que emerge de ríos y costas cada 7 noches.",
+                "Revisa la orilla de ríos, océanos o playas durante una noche múltiplo de 7 con la Lupa.",
+                "Ríos, Océanos y Costas",
+                "Muchos ahogados que aparecen en cuerpos de agua durante la noche de Armando se vuelven sombras.",
+                "ahogado sombrio drowned agua rio oceano armando el orden noche 7 exploracion lupa"
+        );
+
+        registerShadowMob(
+                list,
+                "entity_shadow_husk",
+                "Zombi Momificado Sombrío",
+                "Sombra de Armando · Desierto",
+                EncyclopediaRarity.RARE,
+                Items.SAND,
+                EntityPreviewConfig.shadow(() -> EntityType.HUSK, 44.0F, 12.0F, 1.02F, 22.0F, 6.0F),
+                "Variante del desierto envuelta en oscuridad total durante las noches de Armando el Orden. Sus ojos blancos destacan sobre las dunas mientras ataca con Velocidad I y Fuerza I, soltando botín extra escalado a tu etapa.",
+                "Sombra del desierto con ojos blancos que camina sobre la arena cada 7 noches.",
+                "Viaja a un bioma de desierto en una noche múltiplo de 7 y escanéalo con la Lupa.",
+                "Biomas de Desierto",
+                "En noches de Armando el Orden, las oleadas del desierto reemplazan al zombi común por esta sombra.",
+                "husk zombi momificado desierto sombrio armando el orden noche 7 exploracion lupa"
+        );
+
+        registerShadowMob(
+                list,
+                "entity_shadow_stray",
+                "Esqueleto Glacial Sombrío",
+                "Sombra de Armando · Biomas Fríos",
+                EncyclopediaRarity.RARE,
+                Items.SNOWBALL,
+                EntityPreviewConfig.shadow(() -> EntityType.STRAY, 45.0F, 12.2F, 1.00F, 22.0F, 6.0F),
+                "Esqueleto glacial corrompido por la luna de Armando el Orden en tierras heladas. Contrastando con la nieve, su cuerpo negro de ojos blancos dispara flechas con Fuerza I y Velocidad I antes de desaparecer cuando sale el sol.",
+                "Arquero completamente negro que acecha entre la nieve y el hielo cada 7 noches.",
+                "Acude a planicies nevadas, taigas frías o picos helados en noche múltiplo de 7 y usa la Lupa.",
+                "Biomas Nevados y Helados",
+                "Sustituye a los esqueletos sombríos en zonas nevadas durante las noches de Armando el Orden.",
+                "stray esqueleto glacial nieve hielo sombrio armando el orden noche 7 exploracion lupa"
+        );
+
+        registerShadowMob(
+                list,
+                "entity_shadow_bogged",
+                "Esqueleto Pantanoso Sombrío",
+                "Sombra de Armando · Pantano",
+                EncyclopediaRarity.RARE,
+                Items.BROWN_MUSHROOM,
+                EntityPreviewConfig.shadow(() -> EntityType.BOGGED, 45.0F, 12.2F, 1.00F, 22.0F, 6.0F),
+                "Esqueleto pantanoso cubierto por la oscuridad absoluta de Armando el Orden. Entre el fango y los manglares, sus ojos blancos brillan en la niebla mientras dispara con Velocidad I y Fuerza I hasta desvanecerse al amanecer.",
+                "Silueta esquelética de ojos blancos escondida entre pantanos y manglares cada 7 noches.",
+                "Explora un pantano o manglar durante una noche múltiplo de 7 y escanea uno con la Lupa.",
+                "Pantanos y Manglares",
+                "En noches de Armando el Orden dentro de pantanos o manglares surge en lugar del esqueleto común.",
+                "bogged esqueleto pantanoso manglar pantano sombrio armando el orden noche 7 exploracion lupa"
+        );
+
+        registerShadowMob(
+                list,
+                "entity_shadow_cave_spider",
+                "Araña de Cueva Sombría",
+                "Sombra de Armando · Subterráneo",
+                EncyclopediaRarity.RARE,
+                Items.FERMENTED_SPIDER_EYE,
+                EntityPreviewConfig.shadow(() -> EntityType.CAVE_SPIDER, 44.0F, 12.5F, 0.28F, 28.0F, 10.0F),
+                "Araña de cueva pequeña y venenosa convertida en sombra durante una noche de Armando el Orden. Escabulle su cuerpo negro con ojos blancos por galerías subterráneas y minas abandonadas con Velocidad I y Fuerza I.",
+                "Pequeña sombra venenosa de ojos blancos escondida en minas abandonadas cada 7 noches.",
+                "Baja a una mina abandonada del Overworld mientras esté activa la luna de Armando y usa la Lupa.",
+                "Minas Abandonadas (Subsuelo)",
+                "Se transforma desde generadores de minas abandonadas dentro del Overworld durante la noche múltiplo de 7.",
+                "arana de cueva sombria mina abandonada subsuelo armando el orden noche 7 exploracion lupa"
+        );
+    }
+
+    private static void registerShadowMob(
+            List<EncyclopediaEntry> list,
+            String id,
+            String name,
+            String typeLabel,
+            EncyclopediaRarity rarity,
+            ItemConvertible icon,
+            EntityPreviewConfig preview,
+            String description,
+            String mysterySummary,
+            String mysteryHint,
+            String obtainingTitle,
+            String obtainingNote,
+            String keywords
+    ) {
+        list.add(EncyclopediaEntry.builder(id, name)
+                .type(typeLabel)
                 .category(EncyclopediaCategory.EXPLORATION, EncyclopediaCategory.ENTITIES)
                 .stage(null)
                 .hiddenUntilDiscovered()
-                .rarity(EncyclopediaRarity.RARE)
-                .icon(Items.BLACK_DYE)
-                .entityPreview(new EntityPreviewConfig(() -> EntityType.ENDERMAN, 62.0F, 15.0F, 0.0F, 22.0F, 6.0F, false))
-                .description("La mitad de los monstruos que brotan bajo la luna de \"Armando el Orden\" cada 7 noches quedan envueltos por completo en oscuridad con ojos blancos brillantes. Sueltan botín mejorado adaptado a su etapa actual, pero al salir el sol se esfuman sin dejar rastro ni XP.")
-                .mystery(
-                        "Siluetas completamente negras con ojos blancos que solo salen bajo la luna de Armando.",
-                        "Espera una noche múltiplo de 7 en el Overworld y escanea una con tu Lupa."
-                )
+                .rarity(rarity)
+                .icon(icon)
+                .entityPreview(preview)
+                .description(description)
+                .mystery(mysterySummary, mysteryHint)
                 .stats(
                         new StatInfo("Aparición", "1 de cada 7 noches", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new StatInfo("Mejora", "Velocidad I y Fuerza I", EncyclopediaEntry.RED_STAT_COLOR),
                         new StatInfo("Botín", "Escalado a su etapa actual", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new StatInfo("Amanecer", "Desaparecen sin botín", EncyclopediaEntry.RED_STAT_COLOR)
+                        new StatInfo("Amanecer", "Desaparece sin botín", EncyclopediaEntry.CYAN_STAT_COLOR)
                 )
                 .obtaining(ObtainingMethod.info(
-                        "Noche de Armando el Orden",
+                        obtainingTitle,
                         SlotRef.of(Items.CLOCK),
-                        "Cuando el cielo anuncie la luna de Armando cada 7 noches, usa la Lupa sobre cualquier sombra nocturna."
+                        obtainingNote
                 ))
-                .keywords("armando el orden sombra noche 7 luna ojos blancos exploracion lupa")
+                .keywords(keywords)
                 .build());
     }
 
@@ -576,15 +913,41 @@ public final class ExplorationEncyclopediaEntries {
                 .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModItem.CAFE_ANDATTI)
-                .description("Sucursal clásica de esquina con marquesina roja y amarilla iluminada. Adentro hay refrigeradores con víveres, alacenas con suministros de viaje y un Cajero del OXXO listo para venderte desde café Andatti hasta botiquines tácticos.")
+                .description("Sucursal clásica de esquina con marquesina roja y amarilla iluminada. Adentro hay refrigeradores con víveres cotidianos, despensa básica y un Cajero del OXXO listo para venderte café Andatti, Maruchan, botanas o cambiar Esmeraldas por Tony Coins.")
                 .mystery(
                         "Tienda de conveniencia roja y amarilla generada por todo el mundo.",
                         "Encuentra una Tienda OXXO (puedes usar el Radar de Estructuras) y escanéala con la Lupa."
                 )
+                .stats(
+                        new StatInfo("Tamaño", "15 x 13 bloques", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Vendedor", "Cajero del OXXO en mostrador", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Botín", "Botanas, Café y Víveres Clásicos", EncyclopediaEntry.GREEN_STAT_COLOR)
+                )
                 .structureContents(
-                        StructureFeatureInfo.link("Cajero del OXXO", "Comerciante exclusivo con comidas rápidas y equipo de supervivencia.", ModItem.CAJERO_OXXO_SPAWN_EGG, "entity_cajero_oxxo"),
-                        StructureFeatureInfo.link("Bebidas y Botana", "Café Andatti, Maruchan, Hotdog Vikingo y Manzana Esmeralda.", ModItem.SOPA_MARUCHAN, "sopa_maruchan"),
-                        StructureFeatureInfo.link("Equipo de Auxilio", "Botiquín Táctico, Cápsula de Retorno y Radar de Estructuras.", ModItem.BOTIQUIN_TACTICO, "botiquin_tactico")
+                        StructureFeatureInfo.link("Cajero del OXXO", "Comerciante de bebidas, botanas, pan y cambio de Esmeraldas por Tony Coins.", ModItem.CAJERO_OXXO_SPAWN_EGG, "entity_cajero_oxxo"),
+                        StructureFeatureInfo.link("Bebidas y Botana", "Café Andatti, Maruchan, Hotdog Vikingo, Refrescos y Papas Fritas.", ModItem.SOPA_MARUCHAN, "sopa_maruchan"),
+                        StructureFeatureInfo.of("Alacena Cotidiana", "Pan, manzanas, galletas, papel, antorchas, azúcar y suministros básicos.", Items.BREAD)
+                )
+                .structureSteps(
+                        StructureStepInfo.link(
+                                1,
+                                "Rastrea la tienda lejos del spawn",
+                                "Usa el Radar de Estructuras en modo OXXO / Taquería para ubicarte a más de 180 bloques del inicio.",
+                                ModItem.RADAR_ESTRUCTURAS,
+                                "radar_estructuras"
+                        ),
+                        StructureStepInfo.link(
+                                2,
+                                "Registra al Cajero y cambia monedas",
+                                "Escanea tanto la tienda como al Cajero del OXXO con la Lupa para sumar porcentaje de Exploración, comprar víveres y conseguir Tony Coins.",
+                                ModItem.CAFE_ANDATTI,
+                                "entity_cajero_oxxo"
+                        )
+                )
+                .drops(
+                        DropInfo.link(ModItem.HOTDOG_VIKINGO, "Comida OXXO", "Botanas, Refrescos, Donas y Café ocasional", "hotdog_vikingo"),
+                        DropInfo.of(Items.BREAD, "Víveres Clásicos", "Pan, manzanas, galletas, papel y antorchas"),
+                        DropInfo.link(ModItem.TONY_COIN, "Tony Coin", "Cambio ocasional en caja (1 moneda)", "tony_coin")
                 )
                 .obtaining(ObtainingMethod.info(
                         "Generación Natural",
@@ -592,7 +955,7 @@ public final class ExplorationEncyclopediaEntries {
                         "Se genera en praderas, sabanas, playas y bosques lejos del spawn. Usa el Radar para ubicar la más cercana."
                 ))
                 .related("entity_cajero_oxxo", "Ver Cajero del OXXO")
-                .keywords("oxxo tienda estructura exploracion cajero andatti maruchan botiquin")
+                .keywords("oxxo tienda estructura exploracion cajero andatti maruchan comida")
                 .build());
 
         list.add(EncyclopediaEntry.builder("taqueria_urbana", "Taquería Urbana")
@@ -602,14 +965,42 @@ public final class ExplorationEncyclopediaEntries {
                 .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModItem.TACO_CARNE_ASADA)
-                .description("Puesto callejero \"Tacos Los MoMos\" con toldo vibrante, trompo al fuego, barras y parrillas humeantes. Sus cofres guardan tacos con fuerza, brochetas, aguacates, limones y herramental de aventura.")
+                .description("Puesto callejero \"Tacos Los MoMos\" con toldo vibrante, trompo al fuego, barras y parrillas humeantes. Sus cofres guardan aguacates, limones, brochetas, tacos ocasionales, víveres de cocina clásica y repuestos de moto.")
                 .mystery(
                         "Local callejero iluminado con asador al aire libre.",
                         "Localízala explorando el mundo o con el Radar y apunta la Lupa al local."
                 )
+                .stats(
+                        new StatInfo("Tamaño", "13 x 13 bloques", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Parrilla", "Tacos, Brochetas y Limones", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Despensa", "Víveres Clásicos y Kits de Moto", EncyclopediaEntry.GREEN_STAT_COLOR)
+                )
                 .structureContents(
-                        StructureFeatureInfo.link("Tacos y Parrilla", "Tacos de Carne Asada, Brochetas, Aguacates y Limones frescos.", ModItem.TACO_CARNE_ASADA, "taco_carne_asada"),
-                        StructureFeatureInfo.link("Herramientas y Moto", "Gancho de Impulso, Botiquines y Kits de Tuneo para Roque.", ModItem.GANCHO_IMPULSO, "gancho_impulso")
+                        StructureFeatureInfo.link("Parrilla e Ingredientes", "Aguacates, Limones frescos, Brochetas Asadas y algún Taco.", ModItem.TACO_CARNE_ASADA, "taco_carne_asada"),
+                        StructureFeatureInfo.link("Repuestos de Moto", "Posibilidad de hallar Kits de Tuneo para la misión de Roque.", ModItem.KIT_TUNEO_MOTO, "kit_tuneo_moto"),
+                        StructureFeatureInfo.link("Despensa Clásica", "Papas horneadas, trigo, carnes cocidas, cuencos y Agua de Coco.", ModItem.PAPAS_FRITAS, "papas_fritas")
+                )
+                .structureSteps(
+                        StructureStepInfo.link(
+                                1,
+                                "Localiza el puesto con el Radar",
+                                "Usa el Radar de Estructuras en terreno abierto más allá de 180 bloques del spawn para hallar el toldo de colores.",
+                                ModItem.RADAR_ESTRUCTURAS,
+                                "radar_estructuras"
+                        ),
+                        StructureStepInfo.link(
+                                2,
+                                "Recoge ingredientes y refacciones de moto",
+                                "Revisa los cofres tras la barra de granito para conseguir Aguacates, Limones, comida clásica y Kits de Tuneo para Roque.",
+                                ModItem.KIT_TUNEO_MOTO,
+                                "kit_tuneo_moto"
+                        )
+                )
+                .drops(
+                        DropInfo.link(ModItem.AGUACATE, "Aguacates y Limones", "Ingredientes frescos de parrilla", "aguacate"),
+                        DropInfo.link(ModItem.TACO_CARNE_ASADA, "Taco y Brochetas", "Comida asada poco común en la barra", "taco_carne_asada"),
+                        DropInfo.of(Items.BAKED_POTATO, "Provisiones de Cocina", "Papas horneadas, trigo, carnes y cuencos"),
+                        DropInfo.link(ModItem.KIT_TUNEO_MOTO, "Kit de Tuneo para Moto", "Repuestos para la misión de Roque", "kit_tuneo_moto")
                 )
                 .obtaining(ObtainingMethod.info(
                         "Generación Natural",
@@ -617,7 +1008,7 @@ public final class ExplorationEncyclopediaEntries {
                         "Se genera en biomas abiertos del Overworld; analízala con la Lupa al visitarla."
                 ))
                 .related("taco_carne_asada", "Ver Taco de Carne Asada")
-                .keywords("taqueria urbana tacos los momos estructura exploracion gancho kit moto")
+                .keywords("taqueria urbana tacos los momos estructura exploracion comida kit moto")
                 .build());
     }
 
@@ -654,6 +1045,21 @@ public final class ExplorationEncyclopediaEntries {
             String obtainNote,
             String keywords
     ) {
+        addExploreFood(list, id, name, item, rarity, desc,
+                ObtainingMethod.info("Dónde conseguirlo", SlotRef.of(item), obtainNote),
+                keywords);
+    }
+
+    private static void addExploreFood(
+            List<EncyclopediaEntry> list,
+            String id,
+            String name,
+            ItemConvertible item,
+            EncyclopediaRarity rarity,
+            String desc,
+            ObtainingMethod obtaining,
+            String keywords
+    ) {
         list.add(EncyclopediaEntry.builder(id, name)
                 .type("Comida · Exploración")
                 .category(EncyclopediaCategory.EXPLORATION, EncyclopediaCategory.FOOD)
@@ -670,7 +1076,7 @@ public final class ExplorationEncyclopediaEntries {
                         new StatInfo("Marihuana", "Potenciable en cruz (4x)", EncyclopediaEntry.GREEN_STAT_COLOR)
                 )))
                 .effectsSupplier(() -> buildConsumableEffects(item, Collections.emptyList()))
-                .obtaining(ObtainingMethod.info("Dónde conseguirlo", SlotRef.of(item), obtainNote))
+                .obtaining(obtaining)
                 .related("marijuana_infused_food", "Ver Comida Potenciada")
                 .keywords(keywords)
                 .build());

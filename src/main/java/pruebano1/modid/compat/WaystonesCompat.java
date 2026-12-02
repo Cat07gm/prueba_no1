@@ -13,6 +13,7 @@ import net.blay09.mods.waystones.block.WaystoneBlockBase;
 import net.blay09.mods.waystones.block.entity.WaystoneBlockEntityBase;
 import net.blay09.mods.waystones.config.WaystonesConfig;
 import net.blay09.mods.waystones.config.WaystonesConfigData;
+import net.blay09.mods.waystones.core.PlayerWaystoneManager;
 import net.blay09.mods.waystones.core.WaystoneManagerImpl;
 import net.blay09.mods.waystones.core.WaystoneSyncManager;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -21,6 +22,8 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.registry.Registries;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
@@ -197,6 +200,43 @@ final class WaystonesCompat {
         } catch (Throwable t) {
             Prueba_no1.LOGGER.warn("No se pudo colocar el Waystone de zona segura '{}' en {}.", displayName, lowerPos, t);
             return false;
+        }
+    }
+
+    static void syncTeamActivatedWaystones(MinecraftServer server) {
+        if (server == null) {
+            return;
+        }
+        try {
+            List<ServerPlayerEntity> players = server.getPlayerManager().getPlayerList();
+            if (players.size() < 2) {
+                return;
+            }
+            Set<Waystone> teamKnown = new LinkedHashSet<>();
+            for (ServerPlayerEntity p : players) {
+                if (!p.isSpectator()) {
+                    teamKnown.addAll(PlayerWaystoneManager.getActivatedWaystones(p));
+                }
+            }
+            if (teamKnown.isEmpty()) {
+                return;
+            }
+            for (ServerPlayerEntity p : players) {
+                if (p.isSpectator()) {
+                    continue;
+                }
+                boolean addedAny = false;
+                for (Waystone ws : teamKnown) {
+                    if (ws != null && ws.isValid() && !PlayerWaystoneManager.isWaystoneActivated(p, ws)) {
+                        PlayerWaystoneManager.activateWaystone(p, ws);
+                        addedAny = true;
+                    }
+                }
+                if (addedAny) {
+                    WaystoneSyncManager.sendActivatedWaystones(p);
+                }
+            }
+        } catch (Throwable ignored) {
         }
     }
 

@@ -20,7 +20,11 @@ public record DownedPlayersSyncPayload(List<Entry> entries) implements CustomPay
             int maxTicks,
             int reviveTicks,
             int maxReviveTicks,
-            String reviverName
+            String reviverName,
+            double x,
+            double y,
+            double z,
+            String dimensionId
     ) {
     }
 
@@ -43,6 +47,10 @@ public record DownedPlayersSyncPayload(List<Entry> entries) implements CustomPay
             buf.writeVarInt(entry.reviveTicks);
             buf.writeVarInt(entry.maxReviveTicks);
             buf.writeString(entry.reviverName, 64);
+            buf.writeDouble(entry.x);
+            buf.writeDouble(entry.y);
+            buf.writeDouble(entry.z);
+            buf.writeString(entry.dimensionId, 96);
         }
     }
 
@@ -57,7 +65,11 @@ public record DownedPlayersSyncPayload(List<Entry> entries) implements CustomPay
                     buf.readVarInt(),
                     buf.readVarInt(),
                     buf.readVarInt(),
-                    buf.readString(64)
+                    buf.readString(64),
+                    buf.readDouble(),
+                    buf.readDouble(),
+                    buf.readDouble(),
+                    buf.readString(96)
             ));
         }
         return new DownedPlayersSyncPayload(list);

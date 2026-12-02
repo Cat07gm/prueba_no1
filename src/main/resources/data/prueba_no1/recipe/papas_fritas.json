@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:baked_potato",
+    "minecraft:baked_potato",
+    "minecraft:paper"
+  ],
+  "result": {
+    "id": "prueba_no1:papas_fritas",
+    "count": 2
+  }
+}

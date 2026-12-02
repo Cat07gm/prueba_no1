@@ -24,6 +24,7 @@ import java.util.Collection;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -33,6 +34,7 @@ import java.util.UUID;
 public class DungeonProgressionState extends PersistentState {
 
     private static final String STATE_KEY = Prueba_no1.MOD_ID + "_dungeon_progression";
+    public static final String UNLOCK_ALL_ENTRIES_TOKEN = "*";
 
     public static final List<String> DISCOVERABLE_ENTITY_IDS = List.of(
             "entity_pibble",
@@ -80,7 +82,8 @@ public class DungeonProgressionState extends PersistentState {
             "entity_ziox",
             "entity_charlie_kirk_ally",
             "entity_amlo_ally",
-            "entity_hipler"
+            "entity_hipler",
+            "entity_end_whale"
     );
 
     public static final List<String> ALL_DISCOVERABLE_ENTRY_IDS = List.of(
@@ -240,6 +243,7 @@ public class DungeonProgressionState extends PersistentState {
             "salario_imperial_chestplate",
             "salario_imperial_leggings",
             "salario_imperial_boots",
+            "salario_imperial_bracelet",
             "anorita_ore",
             "raw_anorita",
             "anorita_ingot",
@@ -254,6 +258,7 @@ public class DungeonProgressionState extends PersistentState {
             "anorita_chestplate",
             "anorita_leggings",
             "anorita_boots",
+            "anorita_bracelet",
             "residuo_betito",
             "esencia_buscadora",
             "nucleo_hidrostatico",
@@ -273,6 +278,7 @@ public class DungeonProgressionState extends PersistentState {
             "astralita_cromica_chestplate",
             "astralita_cromica_leggings",
             "astralita_cromica_boots",
+            "astralita_cromica_bracelet",
             "banana_jade_volcanica",
             "golden_mango",
             "hamburguesa",
@@ -318,10 +324,16 @@ public class DungeonProgressionState extends PersistentState {
             "palm_leaves",
             "palm_sapling",
             "coconut_block",
+            "mango_log",
+            "mango_planks",
             "mango_leaves",
             "mango_sapling",
+            "banana_log",
+            "banana_planks",
             "banana_leaves",
             "banana_sapling",
+            "aguacate_log",
+            "aguacate_planks",
             "aguacate_leaves",
             "aguacate_sapling",
             "agua_de_coco",
@@ -348,9 +360,33 @@ public class DungeonProgressionState extends PersistentState {
             "entity_netanyahu",
             "entity_mazi_pillager",
             "entity_mazi_vindicator",
-            "entity_armando_shadow",
+            "entity_shadow_zombie",
+            "entity_shadow_skeleton",
+            "entity_shadow_spider",
+            "entity_shadow_creeper",
+            "entity_shadow_enderman",
+            "entity_shadow_witch",
+            "entity_shadow_zombie_villager",
+            "entity_shadow_drowned",
+            "entity_shadow_husk",
+            "entity_shadow_stray",
+            "entity_shadow_bogged",
+            "entity_shadow_cave_spider",
             "oxxo_store",
-            "taqueria_urbana"
+            "taqueria_urbana",
+            "lobby_tower",
+            "aldeas_israelitas",
+            "mazi_watchtower_base",
+            "mazi_armored_barracks",
+            "mazi_mercancia_depot",
+            "mionlir",
+            "scarlet_bow",
+            "jotwils_acoustic_bow",
+            "presidential_sniper_bow",
+            "salario_imperial_bow",
+            "anorita_sonic_bow",
+            "astralita_anti_bow",
+            "entity_end_whale"
     );
 
     public static final Set<String> ALL_DISCOVERABLE_ENTRY_SET = Set.copyOf(ALL_DISCOVERABLE_ENTRY_IDS);
@@ -361,10 +397,16 @@ public class DungeonProgressionState extends PersistentState {
             "palm_leaves",
             "palm_sapling",
             "coconut_block",
+            "mango_log",
+            "mango_planks",
             "mango_leaves",
             "mango_sapling",
+            "banana_log",
+            "banana_planks",
             "banana_leaves",
             "banana_sapling",
+            "aguacate_log",
+            "aguacate_planks",
             "aguacate_leaves",
             "aguacate_sapling",
             "agua_de_coco",
@@ -392,7 +434,18 @@ public class DungeonProgressionState extends PersistentState {
             "entity_mazi_pillager",
             "entity_mazi_vindicator",
             "entity_hipler",
-            "entity_armando_shadow",
+            "entity_shadow_zombie",
+            "entity_shadow_skeleton",
+            "entity_shadow_spider",
+            "entity_shadow_creeper",
+            "entity_shadow_enderman",
+            "entity_shadow_witch",
+            "entity_shadow_zombie_villager",
+            "entity_shadow_drowned",
+            "entity_shadow_husk",
+            "entity_shadow_stray",
+            "entity_shadow_bogged",
+            "entity_shadow_cave_spider",
             "oxxo_store",
             "taqueria_urbana",
             "mazi_military_bases"
@@ -748,21 +801,23 @@ public class DungeonProgressionState extends PersistentState {
     }
 
     public synchronized boolean isEntryDiscovered(String entryId) {
-        return this.discoveredEntries.contains(entryId);
+        return this.discoveredEntries.contains(UNLOCK_ALL_ENTRIES_TOKEN)
+                || this.discoveredEntries.contains(entryId);
     }
 
     public synchronized boolean isEntryDiscoveredForPlayer(@Nullable UUID playerUuid, String entryId) {
         if (entryId == null || entryId.isEmpty()) {
             return false;
         }
-        if (this.discoveredEntries.contains(entryId)) {
+        if (this.discoveredEntries.contains(UNLOCK_ALL_ENTRIES_TOKEN)
+                || this.discoveredEntries.contains(entryId)) {
             return true;
         }
         if (playerUuid == null) {
             return false;
         }
         Set<String> set = this.playerDiscoveredEntries.get(playerUuid);
-        return set != null && set.contains(entryId);
+        return set != null && (set.contains(UNLOCK_ALL_ENTRIES_TOKEN) || set.contains(entryId));
     }
 
     public synchronized boolean isEntityDiscovered(String entryId) {
@@ -871,19 +926,51 @@ public class DungeonProgressionState extends PersistentState {
         return changed;
     }
 
-    public synchronized void resetAll() {
-        if (!this.completedDungeons.isEmpty()
-                || !this.briefedDungeons.isEmpty()
-                || !this.defeatedMiniBosses.isEmpty()
-                || !this.discoveredEntries.isEmpty()
-                || !this.playerDiscoveredEntries.isEmpty()) {
-            this.completedDungeons.clear();
-            this.briefedDungeons.clear();
-            this.defeatedMiniBosses.clear();
-            this.discoveredEntries.clear();
-            this.playerDiscoveredEntries.clear();
-            this.markDirty();
+    public synchronized void unlockEntireEncyclopediaForPlayer(UUID playerUuid) {
+        if (playerUuid == null) {
+            return;
         }
+        Set<String> set = this.playerDiscoveredEntries.computeIfAbsent(playerUuid, k -> new LinkedHashSet<>());
+        set.addAll(ALL_DISCOVERABLE_ENTRY_IDS);
+        set.add(UNLOCK_ALL_ENTRIES_TOKEN);
+        this.markDirty();
+    }
+
+    public synchronized void unlockEntireEncyclopediaForAll() {
+        this.discoveredEntries.addAll(ALL_DISCOVERABLE_ENTRY_IDS);
+        this.discoveredEntries.add(UNLOCK_ALL_ENTRIES_TOKEN);
+        this.markDirty();
+    }
+
+    public synchronized void resetAll() {
+        this.completedDungeons.clear();
+        this.briefedDungeons.clear();
+        this.defeatedMiniBosses.clear();
+        this.discoveredEntries.clear();
+        this.playerDiscoveredEntries.clear();
+        this.markDirty();
+    }
+
+    public synchronized void syncStagesForAdmin(
+            Collection<DungeonStage> completedSet,
+            @Nullable DungeonStage activeBriefed
+    ) {
+        this.completedDungeons.clear();
+        this.briefedDungeons.clear();
+        if (completedSet != null) {
+            for (DungeonStage stage : completedSet) {
+                this.completedDungeons.add(stage);
+                this.briefedDungeons.add(stage);
+                DungeonStage next = stage.next();
+                if (next != null) {
+                    this.briefedDungeons.add(next);
+                }
+            }
+        }
+        if (activeBriefed != null) {
+            this.briefedDungeons.add(activeBriefed);
+        }
+        this.markDirty();
     }
 
     public synchronized DungeonProgressionPayload toPayload() {
@@ -971,7 +1058,15 @@ public class DungeonProgressionState extends PersistentState {
         if (state == null) {
             return false;
         }
-        if (state.markEntryDiscoveredForPlayer(player.getUuid(), entryId)) {
+        boolean unlocked = state.markEntryDiscoveredForPlayer(player.getUuid(), entryId);
+        if ("mazi_watchtower_base".equals(entryId)
+                || "mazi_armored_barracks".equals(entryId)
+                || "mazi_mercancia_depot".equals(entryId)) {
+            if (state.markEntryDiscoveredForPlayer(player.getUuid(), "mazi_military_bases")) {
+                unlocked = true;
+            }
+        }
+        if (unlocked) {
             syncToPlayer(player);
             Text msg = Text.literal("[Lupa] ").formatted(Formatting.GOLD)
                     .append(Text.literal("Registraste ").formatted(Formatting.GRAY))
@@ -982,19 +1077,19 @@ public class DungeonProgressionState extends PersistentState {
 
             StoryProgressionState story = StoryProgressionState.get(server);
             if (story != null && story.getCurrentStep() == StoryProgressionState.StoryStep.INVESTIGATE_WORLD_LUPA) {
-                int scans = story.incrementLupaInvestigatedCount(3);
-                if (scans >= 3) {
+                int scans = story.recordDistinctTeamLupaScan(entryId, 5);
+                if (scans >= 5) {
                     story.advancePast(StoryProgressionState.StoryStep.INVESTIGATE_WORLD_LUPA);
                     Text doneMsg = Text.literal("[Acto 1] ").formatted(Formatting.GOLD)
-                            .append(Text.literal("Calibración de Lupa completada (3/3). ").formatted(Formatting.GREEN))
-                            .append(Text.literal("Ahora asalten una Base Militar Mazi por el Expediente Cifrado Mazi y llévenselo a Guardia Tony.")
+                            .append(Text.literal("Calibración de Lupa completada (5/5). ").formatted(Formatting.GREEN))
+                            .append(Text.literal("Ahora forjen su Arco Corto Escarlata y 1 Brazalete de Escarlata para reportarse con Guardia Tony en Draftea.")
                                     .formatted(Formatting.GRAY));
                     for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
                         sp.sendMessage(doneMsg, false);
                         sp.playSoundToPlayer(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 0.85F, 1.1F);
                     }
                 } else {
-                    Text stepMsg = Text.literal("[Acto 1 · Lupa " + scans + "/3] ").formatted(Formatting.AQUA)
+                    Text stepMsg = Text.literal("[Acto 1 · Lupa " + scans + "/5] ").formatted(Formatting.AQUA)
                             .append(Text.literal(player.getName().getString() + " registró " + displayName + ".").formatted(Formatting.GRAY));
                     for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
                         sp.sendMessage(stepMsg, false);
@@ -1083,6 +1178,32 @@ public class DungeonProgressionState extends PersistentState {
         DungeonProgressionState state = get(server);
         if (state != null && state.markMiniBossDefeated(miniBossEntryId)) {
             broadcastToAll(server);
+        }
+        if (miniBossEntryId.startsWith("anti_")) {
+            StoryProgressionState story = StoryProgressionState.get(server);
+            if (story != null && story.getCurrentStep().ordinal() <= StoryProgressionState.StoryStep.DEFEAT_ANTI_ECHOES_ALTAR.ordinal()) {
+                int echoes = story.incrementAntiEchoesDefeated();
+                if (story.getCurrentStep() == StoryProgressionState.StoryStep.DEFEAT_ANTI_ECHOES_ALTAR) {
+                    if (echoes >= 3) {
+                        story.advancePast(StoryProgressionState.StoryStep.DEFEAT_ANTI_ECHOES_ALTAR);
+                        Text doneMsg = Text.literal("[Acto V] ").formatted(Formatting.DARK_PURPLE)
+                                .append(Text.literal("Ya bajaron a 3 Ecos Anti en el Altar (3/3). ").formatted(Formatting.LIGHT_PURPLE))
+                                .append(Text.literal("Ahora armen Astralita Crómica y unas Alas Scarty (o Gancho de Impulso) para enseñárselos a Roque en el Lobby antes de forjar el Arco Crómico Rompebarreras.")
+                                        .formatted(Formatting.AQUA));
+                        for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
+                            sp.sendMessage(doneMsg, false);
+                            sp.playSoundToPlayer(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 0.9F, 1.1F);
+                        }
+                    } else {
+                        Text progressMsg = Text.literal("[Altar Anti] ").formatted(Formatting.DARK_PURPLE)
+                                .append(Text.literal("Eco corrupto derrotado (" + Math.min(echoes, 3) + "/3).").formatted(Formatting.LIGHT_PURPLE));
+                        for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
+                            sp.sendMessage(progressMsg, false);
+                        }
+                    }
+                }
+                StoryProgressionState.broadcastToAll(server);
+            }
         }
     }
 

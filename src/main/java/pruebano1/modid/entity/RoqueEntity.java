@@ -19,13 +19,16 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModSounds;
 import pruebano1.modid.world.DungeonProgressionState;
+import pruebano1.modid.world.LobbyTowerManager;
 import pruebano1.modid.world.StoryDialogueManager;
+import pruebano1.modid.world.StoryProgressionState;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -44,6 +47,7 @@ public class RoqueEntity extends PathAwareEntity implements GeoEntity {
     );
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+    private final NpcCompanionMotor motor = new NpcCompanionMotor();
 
     @Nullable
     private Vec3d homePos = null;
@@ -73,10 +77,23 @@ public class RoqueEntity extends PathAwareEntity implements GeoEntity {
     protected void initGoals() {
     }
 
+    @Nullable
+    public Vec3d getHomePos() {
+        return this.homePos;
+    }
+
+    public NpcCompanionMotor getMotor() {
+        return this.motor;
+    }
+
     public void anchorAt(Vec3d pos, float yaw, boolean uniqueLobbyNpc) {
         this.homePos = pos;
         this.homeYaw = yaw;
         this.uniqueLobbyNpc = uniqueLobbyNpc;
+        this.motor.resetToDefaultHome(this.getUuid());
+        this.getNavigation().stop();
+        this.setVelocity(Vec3d.ZERO);
+        this.fallDistance = 0.0F;
         this.refreshPositionAndAngles(pos.x, pos.y, pos.z, yaw, 0.0F);
         this.setBodyYaw(yaw);
         this.prevBodyYaw = yaw;
@@ -96,15 +113,32 @@ public class RoqueEntity extends PathAwareEntity implements GeoEntity {
     @Override
     protected void mobTick(ServerWorld world) {
         super.mobTick(world);
+        if (this.motor.isActiveOverride()) {
+            this.motor.tick(this, world);
+            boolean moving = this.getVelocity().horizontalLengthSquared() > 0.002D || !this.getNavigation().isIdle();
+            this.dataTracker.set(MOVING, moving);
+            return;
+        }
         if (this.homePos == null) {
             this.homePos = this.getPos();
             this.homeYaw = this.getYaw();
+        }
+        if (this.uniqueLobbyNpc && this.homePos != null) {
+            BlockPos floorPos = BlockPos.ofFloored(this.homePos).down();
+            if (world.isChunkLoaded(floorPos.getX() >> 4, floorPos.getZ() >> 4)
+                    && world.getBlockState(floorPos).getCollisionShape(world, floorPos).isEmpty()) {
+                LobbyTowerManager.LobbyAnchor anchor = LobbyTowerManager.getAnchor(world.getServer());
+                if (anchor != null) {
+                    this.anchorAt(anchor.resolveSafeRoofPos(world, anchor.roqueHomePos()), this.homeYaw, true);
+                }
+            }
         }
         double distSq = this.squaredDistanceTo(this.homePos);
         if (distSq > 9.0D) {
             this.getNavigation().stop();
             this.refreshPositionAfterTeleport(this.homePos.x, this.homePos.y, this.homePos.z);
             this.setVelocity(Vec3d.ZERO);
+            this.fallDistance = 0.0F;
         } else if (distSq > 0.35D) {
             this.getNavigation().startMovingTo(this.homePos.x, this.homePos.y, this.homePos.z, 0.95D);
         } else {
@@ -135,12 +169,18 @@ public class RoqueEntity extends PathAwareEntity implements GeoEntity {
         }
         if (player instanceof ServerPlayerEntity serverPlayer) {
             DungeonProgressionState.recordEntityDiscoveredForPlayer(serverPlayer, "entity_roque");
-            this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(),
-                    ModSounds.PIBBLE_INTERACT, SoundCategory.NEUTRAL, 0.55F, 1.0F);
-            if (pruebano1.modid.world.StorySideQuestManager.tryHandleRoqueSideQuest(serverPlayer, this)) {
+            if (StoryDialogueManager.shouldRunStoryOrBlockMenu(serverPlayer, this, "roque", "Roque")) {
                 return ActionResult.SUCCESS;
             }
-            StoryDialogueManager.tryHandleNpcDialogue(serverPlayer, this, "roque", "Roque");
+            this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(),
+                    ModSounds.PIBBLE_INTERACT, SoundCategory.NEUTRAL, 0.55F, 1.0F);
+            boolean holdingKit = serverPlayer.getMainHandStack().isOf(pruebano1.modid.ModItem.KIT_TUNEO_MOTO)
+                    || serverPlayer.getOffHandStack().isOf(pruebano1.modid.ModItem.KIT_TUNEO_MOTO);
+            if ((serverPlayer.isSneaking() || holdingKit)
+                    && pruebano1.modid.world.StorySideQuestManager.tryHandleRoqueSideQuest(serverPlayer, this)) {
+                return ActionResult.SUCCESS;
+            }
+            pruebano1.modid.world.StoryNpcMenuManager.openMenuFor(serverPlayer, this, "roque");
         }
         return ActionResult.SUCCESS;
     }
@@ -206,6 +246,7 @@ public class RoqueEntity extends PathAwareEntity implements GeoEntity {
             nbt.putDouble("HomeY", this.homePos.y);
             nbt.putDouble("HomeZ", this.homePos.z);
         }
+        this.motor.writeNbt(nbt);
     }
 
     @Override
@@ -216,6 +257,7 @@ public class RoqueEntity extends PathAwareEntity implements GeoEntity {
         if (nbt.getBoolean("HasHomePos")) {
             this.homePos = new Vec3d(nbt.getDouble("HomeX"), nbt.getDouble("HomeY"), nbt.getDouble("HomeZ"));
         }
+        this.motor.readNbt(nbt);
     }
 
     @Override

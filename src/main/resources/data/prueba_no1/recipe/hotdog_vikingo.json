@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:bread",
+    "minecraft:cooked_porkchop",
+    "prueba_no1:limon"
+  ],
+  "result": {
+    "id": "prueba_no1:hotdog_vikingo",
+    "count": 2
+  }
+}

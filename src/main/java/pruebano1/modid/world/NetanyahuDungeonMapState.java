@@ -100,6 +100,14 @@ public class NetanyahuDungeonMapState extends PersistentState {
         return stage.ordinal() <= this.unlockedStageOrdinal;
     }
 
+    public synchronized void setUnlockedStageOrdinalForAdmin(int ordinal) {
+        int clamped = MathHelper.clamp(ordinal, 0, DungeonStage.values().length - 1);
+        if (this.unlockedStageOrdinal != clamped) {
+            this.unlockedStageOrdinal = clamped;
+            this.markDirty();
+        }
+    }
+
     public synchronized boolean onStageMapRedeemed(DungeonStage redeemedStage) {
         int maxOrdinal = DungeonStage.values().length - 1;
         if (redeemedStage.ordinal() >= this.unlockedStageOrdinal && this.unlockedStageOrdinal < maxOrdinal) {
@@ -487,7 +495,7 @@ public class NetanyahuDungeonMapState extends PersistentState {
     }
 
     @Nullable
-    private static ChunkPos findNearestIslaPensteinChunk(ServerWorld overworld, BlockPos originPos) {
+    public static ChunkPos findNearestIslaPensteinChunk(ServerWorld overworld, BlockPos originPos) {
         long seed = overworld.getSeed();
         ChunkGenerator generator = overworld.getChunkManager().getChunkGenerator();
         BiomeSource biomeSource = generator.getBiomeSource();

@@ -857,15 +857,24 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
                     this.getX(), this.getY() + 1.0D, this.getZ(),
                     35, 0.6D, 0.8D, 0.6D, 0.05D
             );
-            // Configuración de botín
-            int extraKotex = 6 * this.scaledExtraPlayers;
+            // Botín escalado para escuadrón (~4 jugadores)
+            int extra = this.scaledExtraPlayers;
+            int extraKotex = 6 * extra;
             this.dropStack(world, new ItemStack(ModItem.TOALLA_KOTEX, 16 + this.random.nextInt(9) + extraKotex));
-            if (this.scaledExtraPlayers > 0) {
-                this.dropStack(world, new ItemStack(ModItem.SCARLET_INGOT, 2 * this.scaledExtraPlayers));
-            }
+            this.dropStack(world, new ItemStack(ModItem.SCARLET_INGOT, 4 + 3 * extra));
+            this.dropStack(world, new ItemStack(ModItem.LONTOTEM, 1 + (extra + 1) / 2));
             this.dropStack(world, new ItemStack(ModItem.JOSE_TORRES_ACCORDION, 1));
-            this.dropStack(world, new ItemStack(ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE, 1));
+            this.dropStack(world, new ItemStack(ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE, 1 + extra));
             this.dropStack(world, new ItemStack(ModItem.MILOFANS, 1));
+            net.minecraft.entity.ExperienceOrbEntity.spawn(world, this.getPos(), 500 + 180 * extra);
+            pruebano1.modid.world.AllyProgressionManager.awardCombatXpNearby(world, this.getPos(), 40.0D, 25);
+            pruebano1.modid.world.StoryDialogueManager.broadcastArenaDialogue(
+                    world,
+                    this,
+                    "Jefri Penstein",
+                    "Eh, no mamen... me tumbaron todo el changarro... ahí atrás está encerrado el carnal de Lon Terry...",
+                    96.0D
+            );
             StoryProgressionState story = StoryProgressionState.get(world.getServer());
             if (story != null) {
                 story.recordSpecialObject(Top1SpecialItemHelper.KEY_MILOFANS);

@@ -63,11 +63,13 @@ public class CajaMisteriosaDrafteaItem extends Item {
 
     private static ItemStack rollStageReward(int completedDungeons, Random r) {
         int roll = r.nextInt(100);
-        if (roll < 16) return new ItemStack(ModItem.BOTIQUIN_TACTICO, 2);
-        if (roll < 30) return new ItemStack(ModItem.CAPSULA_RETORNO, 1);
-        if (roll < 42) return new ItemStack(ModItem.GANCHO_IMPULSO, 1);
+        if (roll < 4) return new ItemStack(ModItem.BOTIQUIN_TACTICO, 1);
+        if (roll < 7) return new ItemStack(ModItem.CAPSULA_RETORNO, 1);
+        if (roll < 10) return new ItemStack(ModItem.GANCHO_IMPULSO, 1);
+        if (roll < 24) return new ItemStack(ModItem.CAFE_ANDATTI, 2);
+        if (roll < 38) return new ItemStack(ModItem.TACO_CARNE_ASADA, 2);
         if (roll < 52) return new ItemStack(ModItem.GOLDEN_HAMBURGUESA, 2);
-        if (roll < 64) return new ItemStack(Items.GOLDEN_APPLE, 3);
+        if (roll < 64) return new ItemStack(Items.GOLDEN_APPLE, 2);
         if (completedDungeons >= 5 && roll < 76) return new ItemStack(ModItem.ASTRALITA_CROMICA_INGOT, 2);
         if (completedDungeons >= 4 && roll < 84) return new ItemStack(ModItem.ANORITA_INGOT, 3);
         if (completedDungeons >= 3 && roll < 90) return new ItemStack(ModItem.SALARIO_IMPERIAL_INGOT, 3);

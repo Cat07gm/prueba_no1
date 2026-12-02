@@ -92,21 +92,27 @@ public class AmloStatueBlock extends HorizontalFacingBlock {
                 );
                 return ActionResult.SUCCESS;
             }
-            if (defeatedBefore) {
+            pruebano1.modid.world.StoryProgressionState story = pruebano1.modid.world.StoryProgressionState.get(serverWorld.getServer());
+            boolean palacioDone = prog != null && prog.isDungeonCompleted(DungeonProgressionState.DungeonStage.PALACIO_NACIONAL);
+            boolean claudiaAltarReady = story != null && story.isBossAltarUnlocked("claudia");
+            boolean anyPlayerHasIne = serverWorld.getServer().getPlayerManager().getPlayerList().stream()
+                    .anyMatch(sp -> sp.getInventory().contains(new ItemStack(ModItem.INE)));
+            if (defeatedBefore && (palacioDone || claudiaAltarReady || anyPlayerHasIne)) {
                 if (pState != null && !pState.isAmloSummoned()) {
                     pState.setAmloSummoned(true);
                 }
-                player.sendMessage(Text.literal("Ya lo invocaste"), true);
+                player.sendMessage(Text.literal("Ya derrotaron a AMLO; usen la Casilla Electoral para enfrentar a Claudia Sheinbaum.").formatted(Formatting.GOLD), true);
                 return ActionResult.SUCCESS;
             }
             if (pState != null && pState.isAmloSummoned()) {
                 pState.setAmloSummoned(false);
             }
 
+            boolean retryUnlocked = defeatedBefore || (story != null && story.isBossAltarUnlocked("amlo"));
             ItemStack main = player.getMainHandStack();
             ItemStack off = player.getOffHandStack();
             boolean hasWig = main.isOf(ModItem.CABECITA_DE_ALGODON) || off.isOf(ModItem.CABECITA_DE_ALGODON);
-            if (!hasWig) {
+            if (!hasWig && !retryUnlocked) {
                 world.playSound(null, pos, SoundEvents.BLOCK_STONE_HIT, SoundCategory.BLOCKS, 0.9F, 0.85F);
                 player.sendMessage(
                         Text.literal("Estatua de AMLO: ")
@@ -136,12 +142,15 @@ public class AmloStatueBlock extends HorizontalFacingBlock {
                 return ActionResult.SUCCESS;
             }
 
-            if (!player.isCreative()) {
+            if (hasWig && !retryUnlocked && !player.isCreative()) {
                 if (main.isOf(ModItem.CABECITA_DE_ALGODON)) {
                     main.decrement(1);
                 } else {
                     off.decrement(1);
                 }
+            }
+            if (story != null) {
+                story.markBossAltarUnlocked("amlo");
             }
 
             Direction facing = state.get(FACING);

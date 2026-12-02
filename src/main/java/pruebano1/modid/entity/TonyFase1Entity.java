@@ -147,12 +147,10 @@ public class TonyFase1Entity extends TonyCasinoNpcEntity implements Merchant {
         if (player instanceof net.minecraft.server.network.ServerPlayerEntity serverPlayer) {
             pruebano1.modid.world.DungeonProgressionState.recordNpcDiscoveredForPlayer(serverPlayer, "entity_tony_fase1");
         }
-        if (this.customer != null && this.customer != player) {
-            player.sendMessage(Text.literal("Tony está atendiendo a otro cliente").formatted(Formatting.RED), true);
-            return ActionResult.SUCCESS;
-        }
-        this.setCustomer(player);
-        this.sendOffers(player, Text.literal("Lounge Bar - Tony").formatted(Formatting.DARK_PURPLE), 0);
+        // Sesión independiente por jugador para que los ~4 MoMos compren al mismo tiempo
+        net.minecraft.village.SimpleMerchant session = new net.minecraft.village.SimpleMerchant(player);
+        session.getOffers().addAll(TonyBarTrades.create());
+        session.sendOffers(player, Text.literal("Lounge Bar - Tony").formatted(Formatting.DARK_PURPLE), 0);
         return ActionResult.SUCCESS;
     }
 

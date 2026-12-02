@@ -29,6 +29,10 @@ public class AltarEcosAntiBlock extends Block {
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (!world.isClient() && world instanceof ServerWorld sw && player instanceof ServerPlayerEntity sp) {
+            if (sp.getMainHandStack().isOf(pruebano1.modid.ModItem.FULGURITA_ELECTRICA)
+                    || sp.getOffHandStack().isOf(pruebano1.modid.ModItem.FULGURITA_ELECTRICA)) {
+                return pruebano1.modid.item.DungeonBowItem.tryTransmuteAtAntiAltar(sw, pos, sp);
+            }
             return StoryActInterludeManager.handleAltarEcosAntiActivation(sw, pos, sp);
         }
         return ActionResult.SUCCESS;

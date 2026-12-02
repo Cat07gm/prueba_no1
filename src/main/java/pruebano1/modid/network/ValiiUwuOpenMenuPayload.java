@@ -16,7 +16,8 @@ public record ValiiUwuOpenMenuPayload(
         float health,
         float maxHealth,
         int allyLevel,
-        long rescueCooldownSeconds
+        long rescueCooldownSeconds,
+        long aidCooldownSeconds
 ) implements CustomPayload {
 
     public static final CustomPayload.Id<ValiiUwuOpenMenuPayload> ID = new CustomPayload.Id<>(
@@ -37,6 +38,7 @@ public record ValiiUwuOpenMenuPayload(
         buf.writeFloat(p.maxHealth());
         buf.writeVarInt(p.allyLevel());
         buf.writeVarLong(p.rescueCooldownSeconds());
+        buf.writeVarLong(p.aidCooldownSeconds());
     }
 
     private static ValiiUwuOpenMenuPayload read(RegistryByteBuf buf) {
@@ -48,6 +50,7 @@ public record ValiiUwuOpenMenuPayload(
                 buf.readFloat(),
                 buf.readFloat(),
                 buf.readVarInt(),
+                buf.readVarLong(),
                 buf.readVarLong()
         );
     }

@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.registry.Registries;
 import net.minecraft.state.property.Property;
 import net.minecraft.structure.StructurePlacementData;
 import net.minecraft.structure.StructureTemplate;
@@ -14,16 +15,48 @@ import net.minecraft.structure.processor.StructureProcessorType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
 import org.jetbrains.annotations.Nullable;
+import pruebano1.modid.ModBlocks;
 
-/** Generación y estructura del mundo. */
+import java.util.Locale;
+
+/** Procesador arquitectónico y estético para Aldeas Israelitas. */
 public class IsraelitaVillageProcessor extends StructureProcessor {
 
-    public static final IsraelitaVillageProcessor INSTANCE_BUILDING = new IsraelitaVillageProcessor(false);
-    public static final IsraelitaVillageProcessor INSTANCE_STREET = new IsraelitaVillageProcessor(true);
+    public enum Mode {
+        BUILDING("building"),
+        STREET("street"),
+        COMMON("common");
+
+        private final String id;
+
+        Mode(String id) {
+            this.id = id;
+        }
+
+        public String id() {
+            return this.id;
+        }
+
+        public static Mode fromId(String id) {
+            if (id == null) {
+                return BUILDING;
+            }
+            return switch (id.toLowerCase(Locale.ROOT)) {
+                case "street" -> STREET;
+                case "common" -> COMMON;
+                default -> BUILDING;
+            };
+        }
+    }
+
+    public static final IsraelitaVillageProcessor INSTANCE_BUILDING = new IsraelitaVillageProcessor(Mode.BUILDING);
+    public static final IsraelitaVillageProcessor INSTANCE_STREET = new IsraelitaVillageProcessor(Mode.STREET);
+    public static final IsraelitaVillageProcessor INSTANCE_COMMON = new IsraelitaVillageProcessor(Mode.COMMON);
 
     public static final MapCodec<IsraelitaVillageProcessor> CODEC = RecordCodecBuilder.mapCodec(instance ->
-            instance.group(Codec.BOOL.optionalFieldOf("street", false).forGetter(p -> p.street))
-                    .apply(instance, IsraelitaVillageProcessor::new)
+            instance.group(
+                    Codec.STRING.optionalFieldOf("mode", "building").forGetter(p -> p.mode.id())
+            ).apply(instance, modeStr -> new IsraelitaVillageProcessor(Mode.fromId(modeStr)))
     );
 
     private record FacadePalette(
@@ -79,10 +112,10 @@ public class IsraelitaVillageProcessor extends StructureProcessor {
             )
     };
 
-    private final boolean street;
+    private final Mode mode;
 
-    public IsraelitaVillageProcessor(boolean street) {
-        this.street = street;
+    public IsraelitaVillageProcessor(Mode mode) {
+        this.mode = mode != null ? mode : Mode.BUILDING;
     }
 
     @Override
@@ -106,17 +139,118 @@ public class IsraelitaVillageProcessor extends StructureProcessor {
             return currentBlockInfo;
         }
 
-        BlockPos blockPos = currentBlockInfo.pos();
-        Block replacement = this.street
-                ? pickStreetReplacement(state.getBlock(), blockPos)
-                : pickBuildingReplacement(state.getBlock(), blockPos, pos, pivot);
+        Block block = state.getBlock();
+        if (block == Blocks.BELL) {
+            return currentBlockInfo;
+        }
 
-        if (replacement == null || replacement == state.getBlock()) {
+        BlockPos blockPos = currentBlockInfo.pos();
+        Block replacement = stripMineralBlock(block);
+        if (replacement == null) {
+            replacement = switch (this.mode) {
+                case STREET -> pickStreetReplacement(block, blockPos);
+                case COMMON -> pickCommonReplacement(block, blockPos);
+                case BUILDING -> pickBuildingReplacement(block, blockPos, pos, pivot);
+            };
+        }
+
+        if (replacement == null || replacement == block) {
             return currentBlockInfo;
         }
 
         BlockState newState = copySharedProperties(state, replacement.getDefaultState());
         return new StructureTemplate.StructureBlockInfo(blockPos, newState, currentBlockInfo.nbt());
+    }
+
+    /** Elimina cualquier bloque mineral o mena de las aldeas para mantener la progresión justa. */
+    private static @Nullable Block stripMineralBlock(Block block) {
+        if (block == Blocks.IRON_BLOCK
+                || block == Blocks.COAL_BLOCK
+                || block == Blocks.NETHERITE_BLOCK
+                || block == Blocks.RAW_IRON_BLOCK
+                || block == ModBlocks.SCARLET_BLOCK
+                || block == ModBlocks.REFINED_SCARLET_BLOCK
+                || block == ModBlocks.SALARIO_IMPERIAL_BLOCK
+                || block == ModBlocks.ANORITA_BLOCK
+                || block == ModBlocks.FULGURITE_BLOCK
+                || block == ModBlocks.ASTRALITA_CROMICA_BLOCK) {
+            return Blocks.SMOOTH_QUARTZ;
+        }
+        if (block == Blocks.GOLD_BLOCK || block == Blocks.RAW_GOLD_BLOCK) {
+            return Blocks.SMOOTH_SANDSTONE;
+        }
+        if (block == Blocks.EMERALD_BLOCK
+                || block == Blocks.DIAMOND_BLOCK
+                || block == Blocks.LAPIS_BLOCK
+                || block == Blocks.REDSTONE_BLOCK
+                || block == Blocks.AMETHYST_BLOCK
+                || block == Blocks.RAW_COPPER_BLOCK) {
+            return Blocks.CUT_SANDSTONE;
+        }
+        String path = Registries.BLOCK.getId(block).getPath();
+        if (path.endsWith("_ore")
+                || path.contains("copper_block")
+                || path.endsWith("_copper")) {
+            return Blocks.CUT_SANDSTONE;
+        }
+        return null;
+    }
+
+    private static @Nullable Block pickCommonReplacement(Block block, BlockPos pos) {
+        if (block == Blocks.COBBLESTONE
+                || block == Blocks.MOSSY_COBBLESTONE
+                || block == Blocks.STONE_BRICKS
+                || block == Blocks.MOSSY_STONE_BRICKS) {
+            return ((pos.getX() + pos.getZ()) & 1) == 0 ? Blocks.SMOOTH_SANDSTONE : Blocks.SANDSTONE;
+        }
+        if (block == Blocks.COBBLESTONE_SLAB
+                || block == Blocks.MOSSY_COBBLESTONE_SLAB
+                || block == Blocks.STONE_BRICK_SLAB) {
+            return Blocks.SMOOTH_SANDSTONE_SLAB;
+        }
+        if (block == Blocks.COBBLESTONE_STAIRS
+                || block == Blocks.MOSSY_COBBLESTONE_STAIRS
+                || block == Blocks.STONE_BRICK_STAIRS) {
+            return Blocks.SMOOTH_SANDSTONE_STAIRS;
+        }
+        if (block == Blocks.COBBLESTONE_WALL
+                || block == Blocks.MOSSY_COBBLESTONE_WALL
+                || block == Blocks.STONE_BRICK_WALL) {
+            return Blocks.SANDSTONE_WALL;
+        }
+        if (block == Blocks.OAK_LOG
+                || block == Blocks.SPRUCE_LOG
+                || block == Blocks.ACACIA_LOG
+                || block == Blocks.BIRCH_LOG
+                || block == Blocks.DARK_OAK_LOG
+                || block == Blocks.JUNGLE_LOG) {
+            return Blocks.QUARTZ_PILLAR;
+        }
+        if (block == Blocks.OAK_PLANKS
+                || block == Blocks.SPRUCE_PLANKS
+                || block == Blocks.ACACIA_PLANKS
+                || block == Blocks.BIRCH_PLANKS
+                || block == Blocks.DARK_OAK_PLANKS
+                || block == Blocks.JUNGLE_PLANKS) {
+            return Blocks.SMOOTH_QUARTZ;
+        }
+        if (block == Blocks.OAK_SLAB
+                || block == Blocks.SPRUCE_SLAB
+                || block == Blocks.ACACIA_SLAB
+                || block == Blocks.BIRCH_SLAB
+                || block == Blocks.DARK_OAK_SLAB
+                || block == Blocks.JUNGLE_SLAB) {
+            return Blocks.SMOOTH_QUARTZ_SLAB;
+        }
+        if (block == Blocks.OAK_STAIRS
+                || block == Blocks.SPRUCE_STAIRS
+                || block == Blocks.ACACIA_STAIRS
+                || block == Blocks.BIRCH_STAIRS
+                || block == Blocks.DARK_OAK_STAIRS
+                || block == Blocks.JUNGLE_STAIRS) {
+            return Blocks.SMOOTH_QUARTZ_STAIRS;
+        }
+        return null;
     }
 
     private static @Nullable Block pickStreetReplacement(Block block, BlockPos pos) {
@@ -156,11 +290,25 @@ public class IsraelitaVillageProcessor extends StructureProcessor {
         int paletteIndex = Math.floorMod(mixCoords(pieceOrigin.getX() ^ pivot.getX(), pieceOrigin.getZ() ^ pivot.getZ()), PALETTES.length);
         FacadePalette palette = PALETTES[paletteIndex];
 
+        if (block == Blocks.GLASS_PANE) {
+            return Blocks.LIGHT_BLUE_STAINED_GLASS_PANE;
+        }
+        if (block == Blocks.GLASS) {
+            return Blocks.LIGHT_BLUE_STAINED_GLASS;
+        }
+        if (block == Blocks.CHISELED_STONE_BRICKS
+                || block == Blocks.CHISELED_SANDSTONE
+                || block == Blocks.CHISELED_RED_SANDSTONE) {
+            return Blocks.CHISELED_QUARTZ_BLOCK;
+        }
+        if (block == Blocks.TORCH) {
+            return Blocks.LANTERN;
+        }
+
         // Fundaciones y muros de mampostería
         if (block == Blocks.COBBLESTONE
                 || block == Blocks.MOSSY_COBBLESTONE
                 || block == Blocks.CUT_SANDSTONE
-                || block == Blocks.CHISELED_SANDSTONE
                 || block == Blocks.POLISHED_BASALT
                 || block == Blocks.BASALT
                 || block == Blocks.STONE_BRICKS
@@ -183,7 +331,6 @@ public class IsraelitaVillageProcessor extends StructureProcessor {
             return palette.upperWall();
         }
 
-        // Sección auxiliar
         if (block == Blocks.OAK_PLANKS
                 || block == Blocks.SPRUCE_PLANKS
                 || block == Blocks.ACACIA_PLANKS
@@ -213,7 +360,7 @@ public class IsraelitaVillageProcessor extends StructureProcessor {
             return palette.beam();
         }
 
-        // Techos inclinados (madera o arenisca pulida en techos)
+        // Techos inclinados
         if (block == Blocks.OAK_STAIRS
                 || block == Blocks.SPRUCE_STAIRS
                 || block == Blocks.ACACIA_STAIRS
@@ -289,7 +436,6 @@ public class IsraelitaVillageProcessor extends StructureProcessor {
             return hash < 6 ? Blocks.ANDESITE : Blocks.COBBLESTONE;
         }
 
-        // Definición de bloques
         if (block == Blocks.STONE) {
             return palette.roofBlock();
         }

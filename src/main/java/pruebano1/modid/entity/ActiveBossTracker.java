@@ -142,11 +142,11 @@ public final class ActiveBossTracker {
         if (SERVER_BOSSES.isEmpty()) {
             return false;
         }
-        return hasServerBoss(world, JefriPensteinEntity.class, playerPos, 80.0D, JefriPensteinEntity::isInAnyCinematic)
-                || hasServerBoss(world, JoseTorresEntity.class, playerPos, 80.0D, JoseTorresEntity::isInAnyCinematic)
+        return hasServerBoss(world, JefriPensteinEntity.class, playerPos, 100.0D, JefriPensteinEntity::isInAnyCinematic)
+                || hasServerBoss(world, JoseTorresEntity.class, playerPos, 100.0D, JoseTorresEntity::isInAnyCinematic)
                 || hasServerBoss(world, CharlieKirkEntity.class, playerPos, 240.0D, CharlieKirkEntity::isInAnyCinematic)
                 || hasServerBoss(world, DamaDelAbismoEntity.class, playerPos, 260.0D, DamaDelAbismoEntity::isInAnyCinematic)
-                || hasServerBoss(world, AmloEntity.class, playerPos, 110.0D, AmloEntity::isInSpawnCinematic)
+                || hasServerBoss(world, AmloEntity.class, playerPos, 132.0D, AmloEntity::isInSpawnCinematic)
                 || hasServerBoss(world, AntiLonTerryEntity.class, playerPos, 220.0D, AntiLonTerryEntity::isInAnyCinematic);
     }
 

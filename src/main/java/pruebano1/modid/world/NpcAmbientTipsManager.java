@@ -11,6 +11,7 @@ import pruebano1.modid.ModSounds;
 import pruebano1.modid.entity.AmloAllyEntity;
 import pruebano1.modid.entity.CharlieKirkAllyEntity;
 import pruebano1.modid.entity.ChurrumaisEntity;
+import pruebano1.modid.entity.PibbleEntity;
 import pruebano1.modid.entity.RoqueEntity;
 import pruebano1.modid.entity.TonyFase1Entity;
 import pruebano1.modid.entity.TonyFase2Entity;
@@ -19,6 +20,7 @@ import pruebano1.modid.entity.ValiiUwuEntity;
 import pruebano1.modid.entity.ZioxEntity;
 import pruebano1.modid.network.StoryDialoguePayload;
 import pruebano1.modid.world.DungeonProgressionState.DungeonStage;
+import pruebano1.modid.world.StoryProgressionState.StoryStep;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,9 +33,9 @@ public final class NpcAmbientTipsManager {
 
     private static final double PROXIMITY_RADIUS_H = 7.5D;
     private static final double PROXIMITY_RADIUS_V = 3.5D;
-    private static final long INITIAL_GRACE_TICKS = 300L;
-    private static final long MIN_COOLDOWN_TICKS = 1100L;
-    private static final long MAX_COOLDOWN_TICKS = 1800L;
+    private static final long INITIAL_GRACE_TICKS = 200L;
+    private static final long MIN_COOLDOWN_TICKS = 750L;
+    private static final long MAX_COOLDOWN_TICKS = 1250L;
 
     private static final Map<UUID, Long> NEXT_TIP_TICK = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> DIALOGUE_BUSY_UNTIL = new ConcurrentHashMap<>();
@@ -151,6 +153,7 @@ public final class NpcAmbientTipsManager {
             StoryDialoguePayload payload = new StoryDialoguePayload(
                     List.of(new StoryDialoguePayload.DialogueLine(speakerName, chosen, -1, durationTicks)),
                     false,
+                    true,
                     true
             );
             ServerPlayNetworking.send(player, payload);
@@ -164,7 +167,8 @@ public final class NpcAmbientTipsManager {
     }
 
     private static boolean isEligibleTipSpeaker(Entity entity) {
-        return entity instanceof ValiiUwuEntity
+        return entity instanceof PibbleEntity
+                || entity instanceof ValiiUwuEntity
                 || entity instanceof RoqueEntity
                 || entity instanceof ChurrumaisEntity
                 || entity instanceof ZioxEntity
@@ -176,6 +180,7 @@ public final class NpcAmbientTipsManager {
     }
 
     private static String resolveSpeakerName(Entity entity) {
+        if (entity instanceof PibbleEntity) return "Pibble";
         if (entity instanceof ValiiUwuEntity) return "Valii Uwu";
         if (entity instanceof RoqueEntity) return "Roque";
         if (entity instanceof ChurrumaisEntity) return "Churrumais";
@@ -203,38 +208,64 @@ public final class NpcAmbientTipsManager {
         boolean casaBlancaRevealed = (prog != null && (prog.isStageBriefed(DungeonStage.CASA_BLANCA)
                 || prog.isDungeonCompleted(DungeonStage.CASA_BLANCA)));
 
+        StoryStep step = story != null ? story.getCurrentStep() : StoryStep.TALK_PIBBLE_INTRO;
+        int stepOrdinal = step.ordinal();
+        boolean postDebani = stepOrdinal >= StoryStep.TALK_PIBBLE_POST_DEBANI.ordinal()
+                || (prog != null && prog.isDungeonCompleted(DungeonStage.CISTERNA));
+
         if (isCasinoMember) {
-            tips.add("Dato del casino: en la mesa de Draftea Diaz puedes apostar lingotes y gemas además de darle a las máquinas Draftea con Tony Coins.");
-            tips.add("Por si no lo sabías, en la Ruleta de Todo o Nada te pueden tocar premios pesados, aunque también te arriesgas a quedar anexado un rato.");
-            tips.add("Adentro de Draftea Tony Diaz no entran explosiones, fuego ni PvP, así que pueden usarlo como punto seguro para repartirse equipo.");
-            tips.add("En la barra del Lounge Bar, Bartender Tony te cambia Tony Coins por comida y bebidas especiales que tiran paro en pelea.");
-            tips.add("Los Israelitas de las aldeas no solo venden mapas con Netanyahu; varios traen trueques útiles para armarse antes de salir.");
-            tips.add("Si provocan una raid en alguna aldea con Mal Presagio y aguantan hasta el último asalto, baja un líder mazi pesado con bigote.");
+            tips.addAll(StoryDialogueRegistry.getLineTexts("tips:casino"));
+            if (speaker instanceof TonyFase3Entity) {
+                tips.addAll(StoryDialogueRegistry.getLineTexts("tips:guardia"));
+            }
             if (casaBlancaRevealed) {
-                tips.add("Dicen que en las celdas de La Casa Blanca tanto El Chapito como Pi Didi traen chambas en equipo si van todos juntos la primera vez.");
+                tips.addAll(StoryDialogueRegistry.getLineTexts("tips:casino_casa_blanca"));
+            }
+            if (postDebani) {
+                tips.addAll(StoryDialogueRegistry.getLineTexts("tips:etapa_zona_anti"));
             }
             return tips;
         }
 
-        tips.add("Dato rápido: con la Lupa mantén clic derecho apuntando directo a un bloque o mob, o sosteniendo un ítem en la otra mano, para destaparlo en la Enciclopedia sin esperar etapa.");
-        tips.add("¿Sabías que si llevas un Tótem en la ranura especial de bolsillo de tu inventario también te salva aunque no lo traigas equipado en la mano?");
-        tips.add("Las Mochilas Terry guardan todo lo que traen adentro y hasta su nombre cuando las mejoras a una versión superior en la mesa de crafteo.");
-        tips.add("Los Nazitotems también los sueltan los Mazis Inmortales en las Bases Militares Mazis y Mansiones del Bosque, no nada más en las dungeons.");
-        tips.add("En las Bases Militares Mazis nuevas hay bloques de Mercancía guardados, y la variante de depósito subterráneo es la que más junta.");
-        tips.add("Tip útil: si ya leíste un diálogo viejo y lo volviste a picar, puedes cerrarlo de volada sin esperar a que termine la barra.");
+        tips.addAll(StoryDialogueRegistry.getLineTexts("tips:general"));
 
         if (stage1Revealed) {
-            tips.add("Dato poco sabido: la Marihuana se puede plantar en tierra arada como cultivo normal; crece despacio como la caña y no agarra polvo de hueso.");
-            tips.add("Si rodeas en cruz cualquier comida con 4 de Marihuana en la mesa de crafteo la potencias para que dé Regeneración I y Resistencia I 15 segundos, o suba +1 nivel si ya tenías uno.");
-            tips.add("Ojo con la comida potenciada: si te comes otra antes de que acaben los 15 segundos, no suma otro nivel extra, nomás reinicia los 15 segundos con esa potencia.");
+            tips.addAll(StoryDialogueRegistry.getLineTexts("tips:marihuana"));
         }
 
-        if (speaker instanceof ValiiUwuEntity || speaker instanceof CharlieKirkAllyEntity || speaker instanceof AmloAllyEntity) {
-            tips.add("Acuérdate que si caemos en alguna pelea afuera no nos pierdes para siempre: reaparecemos acá arriba en la Torre del Lobby.");
+        if (speaker instanceof PibbleEntity) {
+            tips.addAll(StoryDialogueRegistry.getLineTexts("tips:pibble"));
+            tips.addAll(StoryDialogueRegistry.getLineTexts("tips:aliados"));
+        } else if (speaker instanceof ZioxEntity) {
+            tips.addAll(StoryDialogueRegistry.getLineTexts("tips:ziox"));
+            tips.addAll(StoryDialogueRegistry.getLineTexts("tips:aliados"));
+        } else if (speaker instanceof CharlieKirkAllyEntity) {
+            tips.addAll(StoryDialogueRegistry.getLineTexts("tips:charlie"));
+            tips.addAll(StoryDialogueRegistry.getLineTexts("tips:aliados"));
+        } else if (speaker instanceof AmloAllyEntity) {
+            tips.addAll(StoryDialogueRegistry.getLineTexts("tips:amlo"));
+            tips.addAll(StoryDialogueRegistry.getLineTexts("tips:aliados"));
+        } else if (speaker instanceof ValiiUwuEntity) {
+            tips.addAll(StoryDialogueRegistry.getLineTexts("tips:aliados"));
         } else if (speaker instanceof RoqueEntity) {
-            tips.add("Dato que casi nadie pela: los Brazaletes de Escarlata se sienten un buen en combate rápido si los combinas con comida potenciada antes de entrar.");
+            tips.addAll(StoryDialogueRegistry.getLineTexts("tips:roque"));
         } else if (speaker instanceof ChurrumaisEntity) {
-            tips.add("Guau... si alguna vez me atoro en el camino me pueden cargar con Carry On o picarme para que los alcance más rápido.");
+            tips.addAll(StoryDialogueRegistry.getLineTexts("tips:churrumais"));
+        }
+
+        if (stepOrdinal <= StoryStep.DEFEAT_JEFRI_PENSTEIN.ordinal()) {
+            tips.addAll(StoryDialogueRegistry.getLineTexts("tips:etapa_temprana"));
+        } else if (stepOrdinal <= StoryStep.DEFEAT_JOSE_TORRES.ordinal()) {
+            tips.addAll(StoryDialogueRegistry.getLineTexts("tips:etapa_hielo"));
+            tips.addAll(StoryDialogueRegistry.getLineTexts("tips:etapa_media"));
+        } else if (stepOrdinal <= StoryStep.DEFEAT_PALACIO_NACIONAL.ordinal()) {
+            tips.addAll(StoryDialogueRegistry.getLineTexts("tips:etapa_media"));
+        } else if (!postDebani) {
+            tips.addAll(StoryDialogueRegistry.getLineTexts("tips:etapa_abismo"));
+            tips.addAll(StoryDialogueRegistry.getLineTexts("tips:etapa_final"));
+        } else {
+            tips.addAll(StoryDialogueRegistry.getLineTexts("tips:etapa_zona_anti"));
+            tips.addAll(StoryDialogueRegistry.getLineTexts("tips:etapa_final"));
         }
 
         return tips;

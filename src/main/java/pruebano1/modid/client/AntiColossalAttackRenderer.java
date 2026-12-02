@@ -16,19 +16,23 @@ import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 import org.lwjgl.glfw.GLFW;
 import pruebano1.modid.Prueba_no1;
+import pruebano1.modid.entity.ActiveBossTracker;
 import pruebano1.modid.entity.AntiLonTerryEntity;
 import pruebano1.modid.network.AntiColossalAttackPayload;
 import pruebano1.modid.network.AntiGrabTapPayload;
 
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -387,7 +391,27 @@ public final class AntiColossalAttackRenderer {
     }
 
     public static void renderWorld(WorldRenderContext context) {
-        if (ACTIVE_STATES.isEmpty() || context.world() == null) {
+        if (context.world() == null) {
+            return;
+        }
+        MinecraftClient mc = MinecraftClient.getInstance();
+        AntiLonTerryEntity fallbackBoss = (mc != null && mc.player != null)
+                ? ActiveBossTracker.findFirstClient(
+                        context.world(),
+                        AntiLonTerryEntity.class,
+                        mc.player,
+                        240.0D,
+                        AntiLonTerryEntity::isAlive
+                )
+                : null;
+        boolean hasFallbackPresence = fallbackBoss != null
+                && fallbackBoss.getPhase() >= 3
+                && fallbackBoss.getPhase3Side() >= 0
+                && !fallbackBoss.isRenderingCenterPhase3Ascension()
+                && !fallbackBoss.isVanished()
+                && !fallbackBoss.isDungeonSuspended()
+                && fallbackBoss.deathTime == 0;
+        if (ACTIVE_STATES.isEmpty() && !hasFallbackPresence) {
             return;
         }
         VertexConsumerProvider consumers = context.consumers();
@@ -401,6 +425,7 @@ public final class AntiColossalAttackRenderer {
         }
         Vec3d cam = context.camera().getPos();
         float tickDelta = context.tickCounter().getTickDelta(false);
+        Set<Integer> renderedPresenceIds = new HashSet<>();
 
         for (ClientAttackState state : ACTIVE_STATES.values()) {
             AntiLonTerryEntity boss = context.world().getEntityById(state.bossEntityId) instanceof AntiLonTerryEntity e ? e : null;
@@ -412,8 +437,9 @@ public final class AntiColossalAttackRenderer {
             boolean hurting = boss != null && boss.hurtTime > 0;
             float animClock = (boss != null ? boss.age : context.world().getTime()) + tickDelta;
 
-            if (liveSide >= 0) {
+            if (liveSide >= 0 && (boss == null || (!boss.isRenderingCenterPhase3Ascension() && !boss.isVanished() && !boss.isDungeonSuspended()))) {
                 renderPhase3ColossalPresence(matrices, consumers, context.camera().getRotation(), cam, state, liveSide, liveTpTicks, animClock, hurting, tickDelta);
+                renderedPresenceIds.add(state.bossEntityId);
             }
             if (state.mode == AntiColossalAttackPayload.MODE_COLOSSAL_CRUSH) {
                 if (liveSide >= 0) {
@@ -423,8 +449,58 @@ public final class AntiColossalAttackRenderer {
                 }
             } else if (state.mode == AntiColossalAttackPayload.MODE_HAND_GRAB) {
                 renderGiantHandGrabWorld(matrices, consumers, cam, state, tickDelta);
+            } else if (state.mode == AntiColossalAttackPayload.MODE_LASER_SWEEP) {
+                renderChromaticLaserSweepWorld(matrices, consumers, cam, boss, state, liveSide, animClock, tickDelta);
             }
         }
+
+        if (hasFallbackPresence && !renderedPresenceIds.contains(fallbackBoss.getId())) {
+            int side = fallbackBoss.getPhase3Side();
+            ClientAttackState fallbackState = buildFallbackPhase3State(fallbackBoss, side);
+            float animClock = fallbackBoss.age + tickDelta;
+            renderPhase3ColossalPresence(
+                    matrices,
+                    consumers,
+                    context.camera().getRotation(),
+                    cam,
+                    fallbackState,
+                    side,
+                    fallbackBoss.getPhase3TeleportTicks(),
+                    animClock,
+                    fallbackBoss.hurtTime > 0,
+                    tickDelta
+            );
+        }
+    }
+
+    private static ClientAttackState buildFallbackPhase3State(AntiLonTerryEntity boss, int side) {
+        ClientAttackState state = new ClientAttackState(boss.getId());
+        state.mode = AntiColossalAttackPayload.MODE_PHASE3_PRESENCE;
+        state.arenaHalfSpan = 28.0D;
+        state.phase3Side = side;
+        state.phase3TeleportTicks = boss.getPhase3TeleportTicks();
+
+        BlockPos anchor = boss.getCinematicAnchorPos();
+        if (anchor != null && !anchor.equals(BlockPos.ORIGIN)) {
+            state.arenaCenterX = anchor.getX() + 0.5D;
+            state.arenaBaseY = anchor.getY();
+            state.arenaCenterZ = anchor.getZ() + 0.5D;
+        } else {
+            double dist = state.arenaHalfSpan + 13.5D;
+            double bx = boss.getX();
+            double by = boss.getY();
+            double bz = boss.getZ();
+            switch (side) {
+                case AntiLonTerryEntity.SIDE_SOUTH -> bz -= dist;
+                case AntiLonTerryEntity.SIDE_WEST -> bx += dist;
+                case AntiLonTerryEntity.SIDE_EAST -> bx -= dist;
+                default -> bz += dist;
+            }
+            state.arenaCenterX = bx;
+            state.arenaBaseY = by;
+            state.arenaCenterZ = bz;
+        }
+        return state;
     }
 
     private static void renderPhase3ColossalPresence(
@@ -444,18 +520,34 @@ public final class AntiColossalAttackRenderer {
         double cz = state.arenaCenterZ;
         double baseY = state.arenaBaseY;
         float yawDeg;
+        double inwardX = 0.0D;
+        double inwardZ = 1.0D;
+        double rightX = 1.0D;
+        double rightZ = 0.0D;
         switch (side) {
             case AntiLonTerryEntity.SIDE_SOUTH -> {
                 cz += dist;
                 yawDeg = 180.0F;
+                inwardX = 0.0D;
+                inwardZ = -1.0D;
+                rightX = -1.0D;
+                rightZ = 0.0D;
             }
             case AntiLonTerryEntity.SIDE_WEST -> {
                 cx -= dist;
                 yawDeg = 90.0F;
+                inwardX = 1.0D;
+                inwardZ = 0.0D;
+                rightX = 0.0D;
+                rightZ = -1.0D;
             }
             case AntiLonTerryEntity.SIDE_EAST -> {
                 cx += dist;
                 yawDeg = -90.0F;
+                inwardX = -1.0D;
+                inwardZ = 0.0D;
+                rightX = 0.0D;
+                rightZ = 1.0D;
             }
             default -> {
                 cz -= dist;
@@ -485,7 +577,8 @@ public final class AntiColossalAttackRenderer {
         int tintB = hurting ? 165 : 255;
         int baseA = MathHelper.clamp(Math.round(255.0F * alphaScale), 40, 255);
 
-        boolean renderRestingHands = (state.mode != AntiColossalAttackPayload.MODE_COLOSSAL_CRUSH);
+        boolean renderRestingHands = (state.mode != AntiColossalAttackPayload.MODE_COLOSSAL_CRUSH
+                && state.mode != AntiColossalAttackPayload.MODE_LASER_SWEEP);
 
         // Sección auxiliar
         Identifier[] passTex = {PHASE3_CLEAN_TEXTURE, PHASE3_GLOW_TEXTURE, GLITCH_OVERLAY_TEXTURE};
@@ -531,24 +624,58 @@ public final class AntiColossalAttackRenderer {
         // Fragmentos digitales orbitando cabeza y hombros en Fase 3
         renderPhase3OrbitingShards(matrices, consumers, cam, cx, posY, cz, yawDeg, animClock, alphaScale);
 
-        // Sección auxiliar
-        RenderLayer badgeLayer = RenderLayer.getText(REYNOSA_BADGE_TEXTURE);
-        VertexConsumer badgeVc = consumers.getBuffer(badgeLayer);
+        // Título "#1 Reynosa Tamaulipas" adelantado sobre el plano frontal de la cabeza colosal
+        double inwardOffset = 11.6D * scaleXZ;
+        double badgeX = cx + inwardX * inwardOffset + rightX * jitterX;
+        double badgeZ = cz + inwardZ * inwardOffset + rightZ * jitterX;
+        double badgeBob = Math.sin(animClock * 0.085D) * 0.45D;
+        double badgeY = posY + 40.6D * scaleY + badgeBob;
+        float halfW = 14.0F * scaleXZ;
+        float halfH = 3.5F * scaleY;
+
+        RenderLayer badgeMainLayer = RenderLayer.getEntityTranslucent(REYNOSA_BADGE_TEXTURE);
+        VertexConsumer badgeVc = consumers.getBuffer(badgeMainLayer);
         matrices.push();
-        matrices.translate(cx - cam.x, posY + 39.2D - cam.y, cz - cam.z);
+        matrices.translate(badgeX - cam.x, badgeY - cam.y, badgeZ - cam.z);
         matrices.multiply(cameraRot);
         matrices.scale(1.0F, -1.0F, 1.0F);
-        Matrix4f bMat = matrices.peek().getPositionMatrix();
-        float halfW = 8.75F;
-        float halfH = 2.1875F;
-        badgeVc.vertex(bMat, -halfW, -halfH, 0.0F).color(255, 255, 255, baseA).texture(0.0F, 0.0F).light(LIGHT_FULL);
-        badgeVc.vertex(bMat, -halfW, halfH, 0.0F).color(255, 255, 255, baseA).texture(0.0F, 1.0F).light(LIGHT_FULL);
-        badgeVc.vertex(bMat, halfW, halfH, 0.0F).color(255, 255, 255, baseA).texture(1.0F, 1.0F).light(LIGHT_FULL);
-        badgeVc.vertex(bMat, halfW, -halfH, 0.0F).color(255, 255, 255, baseA).texture(1.0F, 0.0F).light(LIGHT_FULL);
+        drawColossalBadgeQuad(badgeVc, matrices.peek(), halfW, halfH, 0.0F, baseA);
         matrices.pop();
         if (consumers instanceof VertexConsumerProvider.Immediate imm) {
-            imm.draw(badgeLayer);
+            imm.draw(badgeMainLayer);
         }
+
+        int glowAlpha = Math.round((55.0F + 35.0F * Math.abs(MathHelper.sin(animClock * 0.12F))) * alphaScale);
+        RenderLayer badgeGlowLayer = RenderLayer.getEntityTranslucentEmissive(REYNOSA_BADGE_TEXTURE, false);
+        VertexConsumer glowVc = consumers.getBuffer(badgeGlowLayer);
+        matrices.push();
+        matrices.translate(badgeX - cam.x, badgeY - cam.y, badgeZ - cam.z);
+        matrices.multiply(cameraRot);
+        matrices.scale(1.0F, -1.0F, 1.0F);
+        drawColossalBadgeQuad(glowVc, matrices.peek(), halfW, halfH, 0.02F, glowAlpha);
+        matrices.pop();
+        if (consumers instanceof VertexConsumerProvider.Immediate imm) {
+            imm.draw(badgeGlowLayer);
+        }
+    }
+
+    private static void drawColossalBadgeQuad(
+            VertexConsumer vc,
+            MatrixStack.Entry entry,
+            float halfW,
+            float halfH,
+            float z,
+            int alpha
+    ) {
+        Matrix4f bMat = entry.getPositionMatrix();
+        vc.vertex(bMat, -halfW, -halfH, z).color(255, 255, 255, alpha).texture(0.0F, 0.0F)
+                .overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0.0F, 1.0F, 0.0F);
+        vc.vertex(bMat, -halfW, halfH, z).color(255, 255, 255, alpha).texture(0.0F, 1.0F)
+                .overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0.0F, 1.0F, 0.0F);
+        vc.vertex(bMat, halfW, halfH, z).color(255, 255, 255, alpha).texture(1.0F, 1.0F)
+                .overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0.0F, 1.0F, 0.0F);
+        vc.vertex(bMat, halfW, -halfH, z).color(255, 255, 255, alpha).texture(1.0F, 0.0F)
+                .overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0.0F, 1.0F, 0.0F);
     }
 
     private static void drawPhase3BodyHeadAndSideHands(
@@ -971,6 +1098,174 @@ public final class AntiColossalAttackRenderer {
                 imm.draw(layer);
             }
         }
+    }
+
+    private static void renderChromaticLaserSweepWorld(
+            MatrixStack matrices,
+            VertexConsumerProvider consumers,
+            Vec3d cam,
+            AntiLonTerryEntity boss,
+            ClientAttackState state,
+            int liveSide,
+            float animClock,
+            float tickDelta
+    ) {
+        float t = Math.min(state.totalTicks, state.elapsedTicks + tickDelta);
+        double dist = state.arenaHalfSpan + 13.5D;
+        double originX;
+        double originY;
+        double originZ;
+
+        if (liveSide >= 0) {
+            double sideX = state.arenaCenterX;
+            double sideZ = state.arenaCenterZ;
+            float yawDeg;
+            switch (liveSide) {
+                case AntiLonTerryEntity.SIDE_SOUTH -> {
+                    sideZ += dist;
+                    yawDeg = 180.0F;
+                }
+                case AntiLonTerryEntity.SIDE_WEST -> {
+                    sideX -= dist;
+                    yawDeg = 90.0F;
+                }
+                case AntiLonTerryEntity.SIDE_EAST -> {
+                    sideX += dist;
+                    yawDeg = -90.0F;
+                }
+                default -> {
+                    sideZ -= dist;
+                    yawDeg = 0.0F;
+                }
+            }
+            double inX = state.arenaCenterX - sideX;
+            double inZ = state.arenaCenterZ - sideZ;
+            double inLen = Math.max(1.0D, Math.hypot(inX, inZ));
+            inX /= inLen;
+            inZ /= inLen;
+
+            double bob = Math.sin(animClock * 0.09D) * 0.75D;
+            originX = sideX + inX * 14.5D;
+            originY = state.arenaBaseY + 14.5D + bob;
+            originZ = sideZ + inZ * 14.5D;
+
+            // Brazos colosales extendidos al frente concentrando el rayo
+            float channelSwing = t < 26.0F ? 0.0F : MathHelper.clamp((t - 26.0F) / Math.max(1.0F, state.totalTicks - 26.0F), 0.0F, 1.0F);
+            float yawSweepOffset = -32.0F + channelSwing * 64.0F;
+            for (int pass = 0; pass < 2; pass++) {
+                RenderLayer armLayer = pass == 1
+                        ? RenderLayer.getEntityTranslucentEmissive(PHASE3_GLOW_TEXTURE)
+                        : RenderLayer.getEntityCutoutNoCull(PHASE3_CLEAN_TEXTURE);
+                VertexConsumer armVc = consumers.getBuffer(armLayer);
+                for (int sideSign = -1; sideSign <= 1; sideSign += 2) {
+                    boolean isLeftArm = sideSign > 0;
+                    matrices.push();
+                    matrices.translate(sideX - cam.x, (state.arenaBaseY + bob) - cam.y, sideZ - cam.z);
+                    matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(yawDeg + yawSweepOffset * 0.45F));
+                    matrices.translate(sideSign * 13.5F, 20.0F, 4.0F);
+                    matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-sideSign * 20.0F));
+                    matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-78.0F));
+                    drawTexturedArmCube(armVc, matrices.peek(), -4.5F, -21.0F, -4.5F, 9.0F, 24.0F, 9.0F, isLeftArm, false, 255, 255, 255, 255);
+                    drawTexturedArmCube(armVc, matrices.peek(), -4.9F, -21.5F, -4.9F, 9.8F, 25.0F, 9.8F, isLeftArm, true, 255, 255, 255, 255);
+                    matrices.pop();
+                }
+                if (consumers instanceof VertexConsumerProvider.Immediate imm) {
+                    imm.draw(armLayer);
+                }
+            }
+        } else if (boss != null) {
+            float scale = Math.max(1.0F, boss.getScale());
+            originX = MathHelper.lerp((double) tickDelta, boss.prevX, boss.getX());
+            originY = MathHelper.lerp((double) tickDelta, boss.prevY, boss.getY()) + 1.65D * scale;
+            originZ = MathHelper.lerp((double) tickDelta, boss.prevZ, boss.getZ());
+        } else {
+            originX = state.arenaCenterX;
+            originY = state.arenaBaseY + 3.8D;
+            originZ = state.arenaCenterZ;
+        }
+
+        Vec3d start = new Vec3d(originX, originY, originZ);
+        RenderLayer layer = RenderLayer.getEntityTranslucentEmissive(WHITE_TEXTURE, false);
+        VertexConsumer vc = consumers.getBuffer(layer);
+
+        // Esfera de carga frente al pecho/manos
+        float chargeFrac = t < 26.0F ? MathHelper.clamp(t / 26.0F, 0.0F, 1.0F) : 1.0F - 0.15F * MathHelper.sin(t * 0.4F);
+        float coreR = (liveSide >= 0 ? 1.85F : 0.72F) * (0.45F + 0.65F * chargeFrac);
+        matrices.push();
+        matrices.translate(originX - cam.x, originY - cam.y, originZ - cam.z);
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(t * 14.0F));
+        drawSingleColorUvBox(vc, matrices.peek(), -coreR, -coreR, -coreR, coreR * 2.0F, coreR * 2.0F, coreR * 2.0F,
+                0, 0, 1, 1, 9, 254, 246, 225);
+        drawSingleColorUvBox(vc, matrices.peek(), -coreR * 1.35F, -coreR * 1.35F, -coreR * 1.35F, coreR * 2.7F, coreR * 2.7F, coreR * 2.7F,
+                0, 0, 1, 1, 196, 58, 255, 130);
+        matrices.pop();
+
+        Vec3d sweepFrom = new Vec3d(state.leftTargetX, state.arenaBaseY + 0.45D, state.leftTargetZ);
+        Vec3d sweepTo = new Vec3d(state.rightTargetX, state.arenaBaseY + 0.45D, state.rightTargetZ);
+
+        if (t < 26.0F) {
+            // Trazo guía sobre el suelo para advertir el barrido antes del disparo
+            drawBeamSegment(matrices, vc, cam, sweepFrom, sweepTo, 0.24F, t * 4.0F, 255, 70, 120, Math.round(70 + 135 * chargeFrac));
+            drawBeamSegment(matrices, vc, cam, start, sweepFrom, 0.16F, t * 6.0F, 9, 254, 246, Math.round(55 + 95 * chargeFrac));
+        } else {
+            float sweepFrac = MathHelper.clamp((t - 26.0F) / Math.max(1.0F, state.totalTicks - 26.0F), 0.0F, 1.0F);
+            Vec3d impact = new Vec3d(
+                    MathHelper.lerp(sweepFrac, sweepFrom.x, sweepTo.x),
+                    state.arenaBaseY + 0.48D,
+                    MathHelper.lerp(sweepFrac, sweepFrom.z, sweepTo.z)
+            );
+            // Haz multicapa cian / magenta / blanco-dorado
+            drawBeamSegment(matrices, vc, cam, start, impact, 0.92F, t * 18.0F, 185, 36, 255, 115);
+            drawBeamSegment(matrices, vc, cam, start, impact, 0.54F, -t * 24.0F, 9, 254, 246, 185);
+            drawBeamSegment(matrices, vc, cam, start, impact, 0.24F, t * 32.0F, 255, 248, 210, 245);
+
+            // Remanente de ruta y foco ardiente en el piso
+            drawBeamSegment(matrices, vc, cam, sweepFrom, impact, 0.22F, t * 8.0F, 255, 195, 70, 110);
+            matrices.push();
+            matrices.translate(impact.x - cam.x, impact.y - cam.y, impact.z - cam.z);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(t * 22.0F));
+            drawSingleColorUvBox(vc, matrices.peek(), -1.15F, -0.35F, -1.15F, 2.3F, 0.85F, 2.3F,
+                    0, 0, 1, 1, 255, 225, 120, 220);
+            matrices.pop();
+        }
+
+        if (consumers instanceof VertexConsumerProvider.Immediate imm) {
+            imm.draw(layer);
+        }
+    }
+
+    private static void drawBeamSegment(
+            MatrixStack matrices,
+            VertexConsumer vc,
+            Vec3d cam,
+            Vec3d start,
+            Vec3d end,
+            float halfRadius,
+            float spinDeg,
+            int r,
+            int g,
+            int b,
+            int a
+    ) {
+        Vec3d diff = end.subtract(start);
+        double len = diff.length();
+        if (len < 0.05D) {
+            return;
+        }
+        double horiz = Math.hypot(diff.x, diff.z);
+        float yawRad = (float) Math.atan2(diff.x, diff.z);
+        float pitchRad = (float) Math.atan2(horiz, diff.y);
+
+        matrices.push();
+        matrices.translate(start.x - cam.x, start.y - cam.y, start.z - cam.z);
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotation(yawRad));
+        matrices.multiply(RotationAxis.POSITIVE_X.rotation(pitchRad));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(spinDeg));
+        drawSingleColorUvBox(vc, matrices.peek(),
+                -halfRadius, 0.0F, -halfRadius,
+                halfRadius * 2.0F, (float) len, halfRadius * 2.0F,
+                0, 0, 1, 1, r, g, b, a);
+        matrices.pop();
     }
 
     private static void drawTexturedTorsoCube(

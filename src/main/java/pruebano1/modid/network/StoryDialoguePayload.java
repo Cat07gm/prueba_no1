@@ -15,8 +15,13 @@ import java.util.List;
 public record StoryDialoguePayload(
         List<DialogueLine> lines,
         boolean focusCamera,
-        boolean skippable
+        boolean skippable,
+        boolean ambientTip
 ) implements CustomPayload {
+
+    public StoryDialoguePayload(List<DialogueLine> lines, boolean focusCamera, boolean skippable) {
+        this(lines, focusCamera, skippable, false);
+    }
 
     public record DialogueLine(
             String speakerName,
@@ -41,6 +46,7 @@ public record StoryDialoguePayload(
             PacketCodecs.collection(ArrayList::new, DialogueLine.CODEC), StoryDialoguePayload::lines,
             PacketCodecs.BOOLEAN, StoryDialoguePayload::focusCamera,
             PacketCodecs.BOOLEAN, StoryDialoguePayload::skippable,
+            PacketCodecs.BOOLEAN, StoryDialoguePayload::ambientTip,
             StoryDialoguePayload::new
     );
 

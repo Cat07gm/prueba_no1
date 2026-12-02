@@ -22,6 +22,7 @@ public class DrafteaCasinoWorldState extends PersistentState {
     public static final int PROTECTED_MAX_REL_Y = 44;
 
     public static final int CURRENT_NPC_LAYOUT_VERSION = 3;
+    public static final int CURRENT_STRUCTURE_REPAIR_VERSION = 1;
 
     public static final Type<DrafteaCasinoWorldState> TYPE = new Type<>(
             DrafteaCasinoWorldState::new,
@@ -35,6 +36,8 @@ public class DrafteaCasinoWorldState extends PersistentState {
     private int npcLayoutVersion;
     private boolean waystonePlaced;
     private boolean roulettePlaced;
+    private int structureRepairVersion;
+    private int arrivalCleanupVersion;
     private int startChunkX;
     private int startChunkZ;
     private int baseY;
@@ -54,6 +57,8 @@ public class DrafteaCasinoWorldState extends PersistentState {
         state.npcLayoutVersion = nbt.getInt("NpcLayoutVersion");
         state.waystonePlaced = nbt.getBoolean("WaystonePlaced");
         state.roulettePlaced = nbt.getBoolean("RoulettePlaced");
+        state.structureRepairVersion = nbt.getInt("StructureRepairVersion");
+        state.arrivalCleanupVersion = nbt.getInt("ArrivalCleanupVersion");
         state.startChunkX = nbt.getInt("StartChunkX");
         state.startChunkZ = nbt.getInt("StartChunkZ");
         state.baseY = nbt.getInt("BaseY");
@@ -68,6 +73,8 @@ public class DrafteaCasinoWorldState extends PersistentState {
         nbt.putInt("NpcLayoutVersion", this.npcLayoutVersion);
         nbt.putBoolean("WaystonePlaced", this.waystonePlaced);
         nbt.putBoolean("RoulettePlaced", this.roulettePlaced);
+        nbt.putInt("StructureRepairVersion", this.structureRepairVersion);
+        nbt.putInt("ArrivalCleanupVersion", this.arrivalCleanupVersion);
         nbt.putInt("StartChunkX", this.startChunkX);
         nbt.putInt("StartChunkZ", this.startChunkZ);
         nbt.putInt("BaseY", this.baseY);
@@ -115,6 +122,24 @@ public class DrafteaCasinoWorldState extends PersistentState {
 
     public void markRoulettePlaced() {
         this.roulettePlaced = true;
+        this.markDirty();
+    }
+
+    public int getStructureRepairVersion() {
+        return structureRepairVersion;
+    }
+
+    public void markStructureRepaired(int version) {
+        this.structureRepairVersion = version;
+        this.markDirty();
+    }
+
+    public int getArrivalCleanupVersion() {
+        return arrivalCleanupVersion;
+    }
+
+    public void markArrivalCleaned(int version) {
+        this.arrivalCleanupVersion = version;
         this.markDirty();
     }
 
