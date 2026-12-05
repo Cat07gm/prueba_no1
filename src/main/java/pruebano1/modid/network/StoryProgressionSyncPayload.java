@@ -36,7 +36,7 @@ public record StoryProgressionSyncPayload(
         boolean prepQuestCompleted,
         boolean armandoQuestAccepted,
         boolean armandoQuestCompleted,
-        int antiEchoesDefeated
+        int chromicLightningStrikes
 ) implements CustomPayload {
 
     public static final CustomPayload.Id<StoryProgressionSyncPayload> ID = new CustomPayload.Id<>(
@@ -78,7 +78,7 @@ public record StoryProgressionSyncPayload(
         buf.writeBoolean(payload.prepQuestCompleted());
         buf.writeBoolean(payload.armandoQuestAccepted());
         buf.writeBoolean(payload.armandoQuestCompleted());
-        buf.writeVarInt(payload.antiEchoesDefeated());
+        buf.writeVarInt(payload.chromicLightningStrikes());
     }
 
     private static StoryProgressionSyncPayload read(RegistryByteBuf buf) {

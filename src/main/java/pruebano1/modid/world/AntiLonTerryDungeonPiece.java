@@ -5,6 +5,10 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.EndRodBlock;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.structure.StructureContext;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.util.math.BlockBox;
@@ -17,6 +21,7 @@ import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
+import pruebano1.modid.ModBlocks;
 import pruebano1.modid.compat.WaystonesIntegration;
 
 import java.util.ArrayList;
@@ -543,14 +548,7 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
                 for (int z = Math.max(chunkMinZ, exMinZ); z <= Math.min(chunkMaxZ, exMaxZ); z++) {
                     int az = Math.abs(z - cz);
                     int cheb = Math.max(ax, az);
-                    int minY = by - 3;
-                    if (cheb <= 10) {
-                        minY = by - 6;
-                    } else if (cheb <= 18) {
-                        minY = by - 5;
-                    } else if (cheb <= 24) {
-                        minY = by - 4;
-                    }
+                    int minY = esplanadeMinY(by, cheb);
                     for (int y = minY; y <= by; y++) {
                         setDungeonBlock(world, targetChunk, mutable.set(x, y, z), esplanadeState, overwriteExisting);
                     }
@@ -577,6 +575,102 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
                 WaystonesIntegration.ensureSafeZoneEntranceWaystone(sw, wayPos, Direction.SOUTH, "Zona Anti - Puente");
             }
         }
+    }
+
+    private static int esplanadeMinY(int by, int cheb) {
+        if (cheb <= 10) {
+            return by - 6;
+        }
+        if (cheb <= 18) {
+            return by - 5;
+        }
+        if (cheb <= 24) {
+            return by - 4;
+        }
+        return by - 3;
+    }
+
+    /** Reconstruye el suelo y despeja hielo/nieve/daños sobre la explanada tras el combate contra clones Anti. */
+    public static void rebuildEsplanadePlatform(ServerWorld world, AntiLonTerryDungeonStructure.AntiArenaAnchor anchor) {
+        if (world == null || anchor == null) {
+            return;
+        }
+        int cx = anchor.centerX();
+        int by = anchor.baseY();
+        int cz = anchor.centerZ();
+        int exMinX = cx - ESPLANADE_HALF_SPAN;
+        int exMaxX = cx + ESPLANADE_HALF_SPAN;
+        int exMinZ = cz - ESPLANADE_HALF_SPAN;
+        int exMaxZ = cz + ESPLANADE_HALF_SPAN;
+
+        BlockState esplanadeState = Blocks.END_STONE_BRICKS.getDefaultState();
+        BlockState air = Blocks.AIR.getDefaultState();
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
+
+        for (int x = exMinX; x <= exMaxX; x++) {
+            int ax = Math.abs(x - cx);
+            for (int z = exMinZ; z <= exMaxZ; z++) {
+                if (!world.isChunkLoaded(x >> 4, z >> 4)) {
+                    continue;
+                }
+                int az = Math.abs(z - cz);
+                int minY = esplanadeMinY(by, Math.max(ax, az));
+                for (int y = minY; y <= by; y++) {
+                    mutable.set(x, y, z);
+                    BlockState cur = world.getBlockState(mutable);
+                    if (cur.isOf(ModBlocks.ANTI_FORCE_FIELD) || WaystonesIntegration.isWaystoneBlock(cur.getBlock())) {
+                        continue;
+                    }
+                    if (cur != esplanadeState) {
+                        if (cur.hasBlockEntity()) {
+                            world.getChunk(mutable).removeBlockEntity(mutable);
+                        }
+                        world.setBlockState(mutable, esplanadeState, CLEAR_FLAGS);
+                    }
+                }
+                for (int y = by + 1; y <= by + BARRIER_HEIGHT; y++) {
+                    mutable.set(x, y, z);
+                    BlockState cur = world.getBlockState(mutable);
+                    if (cur.isOf(ModBlocks.ANTI_FORCE_FIELD) || WaystonesIntegration.isWaystoneBlock(cur.getBlock())) {
+                        continue;
+                    }
+                    if (!cur.isAir()) {
+                        if (cur.hasBlockEntity()) {
+                            world.getChunk(mutable).removeBlockEntity(mutable);
+                        }
+                        world.setBlockState(mutable, air, CLEAR_FLAGS);
+                    }
+                }
+            }
+        }
+
+        int minCx = exMinX >> 4;
+        int maxCx = exMaxX >> 4;
+        int minCz = exMinZ >> 4;
+        int maxCz = exMaxZ >> 4;
+        int bottomY = world.getBottomY();
+        int topY = world.getTopYInclusive();
+        for (int chunkX = minCx; chunkX <= maxCx; chunkX++) {
+            for (int chunkZ = minCz; chunkZ <= maxCz; chunkZ++) {
+                if (!world.isChunkLoaded(chunkX, chunkZ)) {
+                    continue;
+                }
+                BlockBox chunkBox = new BlockBox(
+                        chunkX << 4, bottomY, chunkZ << 4,
+                        (chunkX << 4) + 15, topY, (chunkZ << 4) + 15
+                );
+                AntiLonTerryDungeonCustomEdits.applyCustomChunkIfPresent(world, chunkBox, anchor);
+            }
+        }
+
+        for (int x = exMinX; x <= exMaxX; x += 4) {
+            for (int z = exMinZ; z <= exMaxZ; z += 4) {
+                world.spawnParticles(ParticleTypes.END_ROD, x + 0.5D, by + 1.15D, z + 0.5D,
+                        1, 0.25D, 0.15D, 0.25D, 0.02D);
+            }
+        }
+        world.playSound(null, cx + 0.5D, by + 1.5D, cz + 0.5D,
+                SoundEvents.BLOCK_END_PORTAL_FRAME_FILL, SoundCategory.BLOCKS, 1.3F, 1.15F);
     }
 
     private static void clearVoidBasinInChunk(

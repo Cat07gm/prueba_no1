@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/cisterna",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:lon_terry_mask"
+    },
+    "title": {
+      "text": "Reflejos Corruptos"
+    },
+    "description": {
+      "text": "Derrota a tu primer clon Anti en la Zona Anti."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

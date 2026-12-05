@@ -202,6 +202,46 @@
       }
     ]
   },
+  "casino_music_da_ge_mei_remix_dj": {
+    "sounds": [
+      {
+        "name": "prueba_no1:casino/da_ge_mei_remix_dj",
+        "stream": true
+      }
+    ]
+  },
+  "casino_music_da_hua_jiao": {
+    "sounds": [
+      {
+        "name": "prueba_no1:casino/da_hua_jiao",
+        "stream": true
+      }
+    ]
+  },
+  "casino_music_australia_vs_england_t20i": {
+    "sounds": [
+      {
+        "name": "prueba_no1:casino/australia_vs_england_t20i",
+        "stream": true
+      }
+    ]
+  },
+  "casino_music_musica_para_batallas_de_aura": {
+    "sounds": [
+      {
+        "name": "prueba_no1:casino/musica_para_batallas_de_aura",
+        "stream": true
+      }
+    ]
+  },
+  "casino_music_torneo_de_farmear_aura": {
+    "sounds": [
+      {
+        "name": "prueba_no1:casino/torneo_de_farmear_aura",
+        "stream": true
+      }
+    ]
+  },
   "jose_torres_boss_music": {
     "sounds": [
       {
@@ -500,6 +540,15 @@
       {
         "name": "prueba_no1:anti_lon_terry_intro_cinematic",
         "stream": true
+      }
+    ]
+  },
+  "anti_clones_boss_music": {
+    "sounds": [
+      {
+        "name": "prueba_no1:anti_clones_boss_music",
+        "stream": true,
+        "pitch": 0.88
       }
     ]
   },

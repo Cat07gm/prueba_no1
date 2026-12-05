@@ -38,17 +38,10 @@ public class AstralCoralPlantFeature extends Feature<DefaultFeatureConfig> {
             return false;
         }
 
-        int count = random.nextFloat() < 0.30F ? 2 : 1;
-        boolean anyPlaced = false;
-        for (int i = 0; i < count; i++) {
-            int dx = random.nextInt(9) - 4;
-            int dz = random.nextInt(9) - 4;
-            BlockPos cand = findEndSurface(world, origin.getX() + dx, origin.getY(), origin.getZ() + dz);
-            if (cand != null && generatePlant(world, cand, random)) {
-                anyPlaced = true;
-            }
-        }
-        return anyPlaced;
+        int dx = random.nextInt(9) - 4;
+        int dz = random.nextInt(9) - 4;
+        BlockPos cand = findEndSurface(world, origin.getX() + dx, origin.getY(), origin.getZ() + dz);
+        return cand != null && generatePlant(world, cand, random);
     }
 
     private static BlockPos findEndSurface(WorldAccess world, int x, int hintY, int z) {
@@ -89,6 +82,8 @@ public class AstralCoralPlantFeature extends Feature<DefaultFeatureConfig> {
         }
 
         int branches = 2 + random.nextInt(2);
+        boolean allowBranchBulb = random.nextFloat() < 0.50F;
+        boolean placedBranchBulb = false;
         for (int b = 0; b < branches && b < dirs.size(); b++) {
             Direction dir = dirs.get(b);
             int attachY = trunkH > 3 ? 2 + random.nextInt(trunkH - 2) : 2;
@@ -107,7 +102,10 @@ public class AstralCoralPlantFeature extends Feature<DefaultFeatureConfig> {
             for (int r = 0; r < armRise; r++) {
                 world.setBlockState(armBase.up(r), stem, flags);
             }
-            world.setBlockState(armBase.up(armRise), bulb, flags);
+            if (allowBranchBulb && !placedBranchBulb) {
+                world.setBlockState(armBase.up(armRise), bulb, flags);
+                placedBranchBulb = true;
+            }
         }
         return true;
     }

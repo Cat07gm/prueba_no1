@@ -7,6 +7,8 @@ import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.Prueba_no1;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /** Paquete de datos para sincronización de red. */
@@ -26,23 +28,56 @@ public record AntiColossalAttackPayload(
         double rightTargetY,
         double rightTargetZ,
         float crushRadius,
-        boolean hasGrabTarget,
-        @Nullable UUID grabbedPlayerUuid,
-        double grabX,
-        double grabY,
-        double grabZ,
-        int currentTaps,
-        int requiredTaps,
-        int grabOutcome,
+        List<GrabEntry> grabs,
         int phase3Side,
-        int phase3TeleportTicks
+        int phase3TeleportTicks,
+        MechanicHudState mechanicHud
 ) implements CustomPayload {
+
+    public record GrabEntry(
+            @Nullable UUID playerUuid,
+            double x,
+            double y,
+            double z,
+            int elapsedTicks,
+            int currentTaps,
+            int requiredTaps,
+            int outcome,
+            float handYawRad,
+            boolean leftHand
+    ) {}
+
+    public record MechanicHudState(
+            int gazeTicksLeft,
+            int gazeTotalTicks,
+            boolean tetherActive,
+            int tetherTicksLeft,
+            float tetherDistance,
+            float tetherMaxDist,
+            boolean virusActive,
+            boolean virusIsCarrier,
+            int virusTicksLeft,
+            double virusPadX,
+            double virusPadY,
+            double virusPadZ
+    ) {
+        public static final MechanicHudState NONE = new MechanicHudState(
+                0, 1,
+                false, 0, 0.0F, 7.0F,
+                false, false, 0, 0.0D, 0.0D, 0.0D
+        );
+
+        public boolean hasAny() {
+            return gazeTicksLeft > 0 || tetherActive || virusActive;
+        }
+    }
 
     public static final int MODE_NONE = 0;
     public static final int MODE_COLOSSAL_CRUSH = 1;
     public static final int MODE_HAND_GRAB = 2;
     public static final int MODE_PHASE3_PRESENCE = 3;
     public static final int MODE_LASER_SWEEP = 4;
+    public static final int MODE_MECHANIC_HUD = 5;
 
     public static final int GRAB_OUTCOME_HOLDING = 0;
     public static final int GRAB_OUTCOME_ESCAPED = 1;
@@ -70,26 +105,54 @@ public record AntiColossalAttackPayload(
             double rightTargetY = buf.readDouble();
             double rightTargetZ = buf.readDouble();
             float crushRadius = buf.readFloat();
-            boolean hasGrabTarget = buf.readBoolean();
-            UUID grabbedPlayerUuid = hasGrabTarget ? buf.readUuid() : null;
-            double grabX = buf.readDouble();
-            double grabY = buf.readDouble();
-            double grabZ = buf.readDouble();
-            int currentTaps = buf.readVarInt();
-            int requiredTaps = buf.readVarInt();
-            int grabOutcome = buf.readVarInt();
+            int grabCount = Math.min(4, Math.max(0, buf.readVarInt()));
+            List<GrabEntry> grabs = new ArrayList<>(grabCount);
+            for (int i = 0; i < grabCount; i++) {
+                boolean hasUuid = buf.readBoolean();
+                UUID playerUuid = hasUuid ? buf.readUuid() : null;
+                double gx = buf.readDouble();
+                double gy = buf.readDouble();
+                double gz = buf.readDouble();
+                int gElapsed = buf.readVarInt();
+                int gTaps = buf.readVarInt();
+                int gReq = buf.readVarInt();
+                int gOutcome = buf.readVarInt();
+                float gYaw = buf.readFloat();
+                boolean gLeft = buf.readBoolean();
+                grabs.add(new GrabEntry(playerUuid, gx, gy, gz, gElapsed, gTaps, gReq, gOutcome, gYaw, gLeft));
+            }
             int phase3Side = buf.readVarInt();
             int phase3TeleportTicks = buf.readVarInt();
+            boolean hasHud = buf.readBoolean();
+            MechanicHudState hud = MechanicHudState.NONE;
+            if (hasHud) {
+                int gazeLeft = buf.readVarInt();
+                int gazeTotal = Math.max(1, buf.readVarInt());
+                boolean tetherActive = buf.readBoolean();
+                int tetherLeft = buf.readVarInt();
+                float tetherDist = buf.readFloat();
+                float tetherMax = buf.readFloat();
+                boolean virusActive = buf.readBoolean();
+                boolean virusIsCarrier = buf.readBoolean();
+                int virusLeft = buf.readVarInt();
+                double padX = buf.readDouble();
+                double padY = buf.readDouble();
+                double padZ = buf.readDouble();
+                hud = new MechanicHudState(
+                        gazeLeft, gazeTotal,
+                        tetherActive, tetherLeft, tetherDist, tetherMax,
+                        virusActive, virusIsCarrier, virusLeft, padX, padY, padZ
+                );
+            }
             return new AntiColossalAttackPayload(
                     bossEntityId, mode, elapsedTicks, totalTicks,
                     arenaCenterX, arenaBaseY, arenaCenterZ, arenaHalfSpan,
                     leftTargetX, leftTargetY, leftTargetZ,
                     rightTargetX, rightTargetY, rightTargetZ,
                     crushRadius,
-                    hasGrabTarget, grabbedPlayerUuid,
-                    grabX, grabY, grabZ,
-                    currentTaps, requiredTaps, grabOutcome,
-                    phase3Side, phase3TeleportTicks
+                    List.copyOf(grabs),
+                    phase3Side, phase3TeleportTicks,
+                    hud
             );
         }
 
@@ -110,19 +173,43 @@ public record AntiColossalAttackPayload(
             buf.writeDouble(value.rightTargetY());
             buf.writeDouble(value.rightTargetZ());
             buf.writeFloat(value.crushRadius());
-            boolean hasGrab = value.hasGrabTarget() && value.grabbedPlayerUuid() != null;
-            buf.writeBoolean(hasGrab);
-            if (hasGrab) {
-                buf.writeUuid(value.grabbedPlayerUuid());
+            List<GrabEntry> grabs = value.grabs() != null ? value.grabs() : List.of();
+            buf.writeVarInt(grabs.size());
+            for (GrabEntry g : grabs) {
+                boolean hasUuid = g.playerUuid() != null;
+                buf.writeBoolean(hasUuid);
+                if (hasUuid) {
+                    buf.writeUuid(g.playerUuid());
+                }
+                buf.writeDouble(g.x());
+                buf.writeDouble(g.y());
+                buf.writeDouble(g.z());
+                buf.writeVarInt(g.elapsedTicks());
+                buf.writeVarInt(g.currentTaps());
+                buf.writeVarInt(g.requiredTaps());
+                buf.writeVarInt(g.outcome());
+                buf.writeFloat(g.handYawRad());
+                buf.writeBoolean(g.leftHand());
             }
-            buf.writeDouble(value.grabX());
-            buf.writeDouble(value.grabY());
-            buf.writeDouble(value.grabZ());
-            buf.writeVarInt(value.currentTaps());
-            buf.writeVarInt(value.requiredTaps());
-            buf.writeVarInt(value.grabOutcome());
             buf.writeVarInt(value.phase3Side());
             buf.writeVarInt(value.phase3TeleportTicks());
+            MechanicHudState hud = value.mechanicHud() != null ? value.mechanicHud() : MechanicHudState.NONE;
+            boolean hasHud = hud.hasAny();
+            buf.writeBoolean(hasHud);
+            if (hasHud) {
+                buf.writeVarInt(hud.gazeTicksLeft());
+                buf.writeVarInt(hud.gazeTotalTicks());
+                buf.writeBoolean(hud.tetherActive());
+                buf.writeVarInt(hud.tetherTicksLeft());
+                buf.writeFloat(hud.tetherDistance());
+                buf.writeFloat(hud.tetherMaxDist());
+                buf.writeBoolean(hud.virusActive());
+                buf.writeBoolean(hud.virusIsCarrier());
+                buf.writeVarInt(hud.virusTicksLeft());
+                buf.writeDouble(hud.virusPadX());
+                buf.writeDouble(hud.virusPadY());
+                buf.writeDouble(hud.virusPadZ());
+            }
         }
     };
 
@@ -133,10 +220,9 @@ public record AntiColossalAttackPayload(
                 0.0D, 0.0D, 0.0D,
                 0.0D, 0.0D, 0.0D,
                 5.75F,
-                false, null,
-                0.0D, 0.0D, 0.0D,
-                0, 28, GRAB_OUTCOME_HOLDING,
-                -1, 0
+                List.of(),
+                -1, 0,
+                MechanicHudState.NONE
         );
     }
 

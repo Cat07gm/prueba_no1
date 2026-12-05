@@ -51,6 +51,7 @@ import pruebano1.modid.entity.SoccerBallProjectileEntity;
 import pruebano1.modid.entity.ValentinaPrietaEntity;
 import pruebano1.modid.entity.VitorJugoEntity;
 import pruebano1.modid.entity.AbyssalWaterBoltEntity;
+import pruebano1.modid.entity.AntiLonTerryEntity;
 import pruebano1.modid.entity.WhiteHouseGuardEntity;
 import pruebano1.modid.entity.YostinBiberEntity;
 import pruebano1.modid.network.DeathMuralOpenPayload;
@@ -77,6 +78,7 @@ public class DeathMuralState extends PersistentState {
     public static final String BOSS_CLAUDIA = "claudia_sheinbaum";
     public static final String BOSS_DAMA = "dama_del_abismo";
     public static final String BOSS_FUBOLITA = "nina_fubolita";
+    public static final String BOSS_ANTIS = "antis";
     public static final String BOSS_WORLD = "mundo";
 
     private static final Map<String, String> BOSS_LABELS = new LinkedHashMap<>();
@@ -91,6 +93,7 @@ public class DeathMuralState extends PersistentState {
         BOSS_LABELS.put(BOSS_CLAUDIA, "Claudia Sheinbaum");
         BOSS_LABELS.put(BOSS_DAMA, "Debani");
         BOSS_LABELS.put(BOSS_FUBOLITA, "La Niña Futbolista");
+        BOSS_LABELS.put(BOSS_ANTIS, "Antis");
         BOSS_LABELS.put(BOSS_WORLD, "Mundo+");
     }
 
@@ -265,6 +268,40 @@ public class DeathMuralState extends PersistentState {
             if (prime != null) {
                 attacker = prime;
             }
+        }
+
+        if (attacker instanceof AntiLonTerryEntity) {
+            return new DeathAttribution(BOSS_ANTIS, "Eliminado por Anti Lon Terry");
+        }
+        if (attacker instanceof JefriPensteinEntity jefri && jefri.isAntiClone()) {
+            return new DeathAttribution(BOSS_ANTIS, "Papeado por Anti Jefri Penstein");
+        }
+        if (attacker instanceof JoseTorresEntity jose && jose.isAntiClone()) {
+            return new DeathAttribution(BOSS_ANTIS, "Congelado por Anti José Torres");
+        }
+        if (attacker instanceof CharlieKirkEntity charlie && charlie.isAntiClone()) {
+            return new DeathAttribution(BOSS_ANTIS, "Debate corrupto de Anti Charlie Kirk");
+        }
+        if (attacker instanceof DonaldTrumpEntity trump && trump.isAntiClone()) {
+            return new DeathAttribution(BOSS_ANTIS, "Decreto corrupto de Anti Donald Trump");
+        }
+        if (attacker instanceof pruebano1.modid.entity.ClaudiaSheinbaumEntity claudia && claudia.isAntiClone()) {
+            return new DeathAttribution(BOSS_ANTIS, "Carpeta corrupta de Anti Claudia Sheinbaum");
+        }
+        if (attacker instanceof DamaDelAbismoEntity dama && dama.isAntiClone()) {
+            return new DeathAttribution(BOSS_ANTIS, "Ahogado por Anti Debani");
+        }
+        if (attacker != null && attacker.getCommandTags().contains(AntiLonTerryDungeonManager.ANTI_SUMMON_TAG)) {
+            if (CharlieEpsteinSummonHelper.isEpsteinSummon(attacker)) {
+                return new DeathAttribution(BOSS_ANTIS, "Debate corrupto de Anti Charlie Kirk");
+            }
+            if (attacker.getCommandTags().contains(pruebano1.modid.entity.ClaudiaSheinbaumEntity.CLAUDIA_SUMMON_TAG)) {
+                return new DeathAttribution(BOSS_ANTIS, "Carpeta corrupta de Anti Claudia Sheinbaum");
+            }
+            return new DeathAttribution(BOSS_ANTIS, "Eliminado por invocación Anti");
+        }
+        if (AntiLonTerryDungeonManager.isAntiTeam(direct)) {
+            return new DeathAttribution(BOSS_ANTIS, "Eliminado por los Antis");
         }
 
         if (attacker instanceof JefriPensteinEntity || direct instanceof KotexProjectileEntity) {

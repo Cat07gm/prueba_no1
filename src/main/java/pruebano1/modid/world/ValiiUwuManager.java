@@ -260,6 +260,16 @@ public final class ValiiUwuManager {
             releasePendingForcedChunk();
             activeValii.setUniqueWorldCompanion(true);
             discardAllExcept(server, trackedUuid);
+            if (activeValii.getMode() == ValiiUwuEntity.MODE_FOLLOW && activeValii.getFollowedUuid() != null) {
+                ServerPlayerEntity followedPlayer = server.getPlayerManager().getPlayer(activeValii.getFollowedUuid());
+                if (followedPlayer != null
+                        && followedPlayer.isAlive()
+                        && !followedPlayer.isSpectator()
+                        && followedPlayer.getServerWorld() != activeValii.getWorld()
+                        && !StoryNpcManager.isHeldInScene(activeValii.getUuid(), activeValii.getWorld())) {
+                    teleportToPlayerSide(activeValii, followedPlayer);
+                }
+            }
             return;
         }
 
@@ -303,10 +313,28 @@ public final class ValiiUwuManager {
         }
 
         // Sección auxiliar
-        if (pendingRecoveryTicks >= 4) {
+        if (pendingRecoveryTicks >= 12) {
             releasePendingForcedChunk();
             discardAllExcept(server, null);
-            spawnAtLobbyHome(overworld, state, anchor, SpawnReason.STRUCTURE);
+            ServerWorld targetWorld = followedPlayer.getServerWorld();
+            Vec3d spot = BeeFollowHelper.computeNaturalFollowSpot(targetWorld, followedPlayer, null);
+            ValiiUwuEntity replacement = ModEntities.VALII_UWU.create(targetWorld, SpawnReason.COMMAND);
+            if (replacement != null) {
+                replacement.setUniqueWorldCompanion(true);
+                replacement.refreshPositionAndAngles(spot.x, spot.y, spot.z, followedPlayer.getYaw(), 0.0F);
+                replacement.startFollowing(followedPlayer);
+                if (targetWorld.spawnEntity(replacement)) {
+                    state.setValiiLocation(
+                            replacement.getUuid(),
+                            targetWorld.getRegistryKey().getValue().toString(),
+                            replacement.getChunkPos().x,
+                            replacement.getChunkPos().z
+                    );
+                    state.setValiiFollowingUuid(followedPlayer.getUuid());
+                }
+            } else {
+                spawnAtLobbyHome(overworld, state, anchor, SpawnReason.STRUCTURE);
+            }
         }
     }
 
@@ -347,8 +375,13 @@ public final class ValiiUwuManager {
         float yaw = computeYawTowardSpawn(home, anchor);
         overworld.getChunk(MathHelper.floor(home.x) >> 4, MathHelper.floor(home.z) >> 4);
 
+        UUID valiiId = valii.getUuid();
         if (valii.getWorld() != overworld) {
             valii.teleport(overworld, home.x, home.y, home.z, Set.of(), yaw, 0.0F, false);
+            Entity moved = overworld.getEntity(valiiId);
+            if (moved instanceof ValiiUwuEntity mv && mv.isAlive()) {
+                valii = mv;
+            }
         }
         valii.setUniqueWorldCompanion(true);
         valii.anchorAt(home, yaw, ValiiUwuEntity.MODE_STAY);
@@ -376,14 +409,110 @@ public final class ValiiUwuManager {
     }
 
     private static void teleportToPlayerSide(ValiiUwuEntity valii, ServerPlayerEntity player) {
+        UUID id = valii.getUuid();
         ServerWorld targetWorld = player.getServerWorld();
         Vec3d spot = BeeFollowHelper.computeNaturalFollowSpot(targetWorld, player, valii);
+        targetWorld.getChunk(MathHelper.floor(spot.x) >> 4, MathHelper.floor(spot.z) >> 4);
         double dx = player.getX() - spot.x;
         double dz = player.getZ() - spot.z;
         float yaw = (float) (MathHelper.atan2(dz, dx) * (180.0D / Math.PI)) - 90.0F;
+        valii.getNavigation().stop();
+        valii.setTarget(null);
+        valii.setAttacker(null);
         valii.teleport(targetWorld, spot.x, spot.y, spot.z, Set.of(), yaw, 0.0F, false);
+        Entity moved = targetWorld.getEntity(id);
+        if (moved instanceof ValiiUwuEntity mv && mv.isAlive()) {
+            valii = mv;
+        }
         valii.setVelocity(Vec3d.ZERO);
+        valii.fallDistance = 0.0F;
         updateTrackedLocation(targetWorld, valii);
+    }
+
+    public static boolean recallFollowerToRespawnedPlayer(@Nullable ServerPlayerEntity player) {
+        if (player == null || player.getServer() == null || !player.isAlive() || player.isSpectator()) {
+            return false;
+        }
+        MinecraftServer server = player.getServer();
+        ServerWorld overworld = server.getOverworld();
+        if (overworld == null) {
+            return false;
+        }
+        LobbyTowerWorldState state = LobbyTowerWorldState.get(overworld);
+        if (state.isDisabled() || !state.isValiiSpawned() || state.getValiiUuid() == null) {
+            return false;
+        }
+        UUID trackedUuid = state.getValiiUuid();
+        ValiiUwuEntity active = findLoadedValii(server, trackedUuid);
+        if (active != null) {
+            if (active.getMode() == ValiiUwuEntity.MODE_FOLLOW
+                    && player.getUuid().equals(active.getFollowedUuid())
+                    && !StoryNpcManager.isHeldInScene(active.getUuid(), active.getWorld())) {
+                teleportToPlayerSide(active, player);
+                releasePendingForcedChunk();
+            }
+            return false;
+        }
+        if (!player.getUuid().equals(state.getValiiFollowingUuid())) {
+            return false;
+        }
+        ServerWorld trackedWorld = resolveWorld(server, state.getValiiDim());
+        if (trackedWorld != null) {
+            int cx = state.getValiiChunkX();
+            int cz = state.getValiiChunkZ();
+            if (pendingForcedWorld != trackedWorld || pendingForcedCx != cx || pendingForcedCz != cz) {
+                releasePendingForcedChunk();
+                trackedWorld.setChunkForced(cx, cz, true);
+                trackedWorld.getChunk(cx, cz);
+                pendingForcedWorld = trackedWorld;
+                pendingForcedCx = cx;
+                pendingForcedCz = cz;
+                pendingRecoveryTicks = 0;
+            }
+            ValiiUwuEntity recovered = findLoadedValii(server, trackedUuid);
+            if (recovered != null) {
+                teleportToPlayerSide(recovered, player);
+                releasePendingForcedChunk();
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @Nullable
+    public static ValiiUwuEntity findOrLoadValiiForScene(@Nullable MinecraftServer server) {
+        if (server == null || server.getOverworld() == null) {
+            return null;
+        }
+        ServerWorld overworld = server.getOverworld();
+        LobbyTowerWorldState state = LobbyTowerWorldState.get(overworld);
+        UUID trackedUuid = state.getValiiUuid();
+        ValiiUwuEntity found = findLoadedValii(server, trackedUuid);
+        if (found != null) {
+            return found;
+        }
+        if (state.isValiiSpawned() && trackedUuid != null) {
+            ServerWorld trackedWorld = resolveWorld(server, state.getValiiDim());
+            if (trackedWorld != null) {
+                trackedWorld.getChunk(state.getValiiChunkX(), state.getValiiChunkZ());
+                found = findLoadedValii(server, trackedUuid);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        LobbyTowerManager.LobbyAnchor anchor = LobbyTowerManager.getAnchor(server);
+        if (anchor != null) {
+            Vec3d home = anchor.valiiHomePos();
+            overworld.getChunk(MathHelper.floor(home.x) >> 4, MathHelper.floor(home.z) >> 4);
+            if (trackedUuid != null) {
+                found = findLoadedValii(server, trackedUuid);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return findAnyLoadedAliveValii(server);
     }
 
     @Nullable

@@ -1126,7 +1126,7 @@ public class EncyclopediaScreen extends Screen {
                         if (preview == null) {
                             continue;
                         }
-                        LivingEntity entity = getOrCreatePreviewEntity(preview.entityTypeSupplier().get());
+                        LivingEntity entity = getOrCreatePreviewEntity(preview);
                         if (entity == null) {
                             continue;
                         }
@@ -1249,7 +1249,7 @@ public class EncyclopediaScreen extends Screen {
             boolean silhouette = slot.spoilerLocked();
             float zoom = silhouette ? 1.0F : (1.0F + 0.26F * slot.hoverAnim());
             EntityPreviewConfig preview = slot.entry().getEntityPreview();
-            LivingEntity entity = getOrCreatePreviewEntity(preview.entityTypeSupplier().get());
+            LivingEntity entity = getOrCreatePreviewEntity(preview);
             if (entity != null) {
                 configureGridEntityVariant(entity);
                 float miniScale = preview.gridScale() * (slot.size() / 34.0F) * zoom;
@@ -1490,7 +1490,7 @@ public class EncyclopediaScreen extends Screen {
 
         EntityPreviewConfig preview = entry.getEntityPreview();
         if (preview != null && client != null && client.world != null) {
-            LivingEntity entity = getOrCreatePreviewEntity(preview.entityTypeSupplier().get());
+            LivingEntity entity = getOrCreatePreviewEntity(preview);
             if (entity != null) {
                 float dynamicScale = preview.showcaseScale() * (stageH / 128.0F);
                 int clipT = Math.max(viewTop, stageY + 3);
@@ -1810,7 +1810,7 @@ public class EncyclopediaScreen extends Screen {
 
         EntityPreviewConfig preview = entry.getEntityPreview();
         if (preview != null && client != null && client.world != null) {
-            LivingEntity entity = getOrCreatePreviewEntity(preview.entityTypeSupplier().get());
+            LivingEntity entity = getOrCreatePreviewEntity(preview);
             if (entity != null) {
                 boolean devilMode = preview.supportsDevilMode() && this.jefriDevilModePreview;
                 if (entity instanceof JefriPensteinEntity jefri) {
@@ -1902,6 +1902,38 @@ public class EncyclopediaScreen extends Screen {
         }
 
         return stageY + stageH;
+    }
+
+    @Nullable
+    private LivingEntity getOrCreatePreviewEntity(@Nullable EntityPreviewConfig preview) {
+        if (preview == null) {
+            return null;
+        }
+        LivingEntity entity = getOrCreatePreviewEntity(preview.entityTypeSupplier().get());
+        if (entity != null) {
+            // La entidad de vista previa se comparte entre la versión normal y la Anti.
+            boolean anti = preview.antiClonePreview();
+            if (entity instanceof pruebano1.modid.entity.JefriPensteinEntity e) {
+                e.setAntiClone(anti);
+            } else if (entity instanceof pruebano1.modid.entity.JoseTorresEntity e) {
+                e.setAntiClone(anti);
+            } else if (entity instanceof pruebano1.modid.entity.CharlieKirkEntity e) {
+                e.setAntiClone(anti);
+            } else if (entity instanceof pruebano1.modid.entity.DonaldTrumpEntity e) {
+                e.setAntiClone(anti);
+            } else if (entity instanceof pruebano1.modid.entity.ClaudiaSheinbaumEntity e) {
+                e.setAntiClone(anti);
+            } else if (entity instanceof pruebano1.modid.entity.DamaDelAbismoEntity e) {
+                e.setAntiClone(anti);
+            } else if (entity instanceof net.minecraft.entity.passive.VillagerEntity villager) {
+                // Netanyahu e Israelita comparten la misma entidad de vista previa (aldeano).
+                boolean netanyahu = "netanyahu".equals(preview.variant());
+                villager.setVillagerData(villager.getVillagerData().withProfession(
+                        netanyahu ? pruebano1.modid.village.ModVillagers.PRIMER_MINISTRO
+                                : net.minecraft.village.VillagerProfession.NONE));
+            }
+        }
+        return entity;
     }
 
     @Nullable
@@ -2032,32 +2064,52 @@ public class EncyclopediaScreen extends Screen {
         return y + h + 4;
     }
 
+    private boolean isDropSpoilerLocked(DropInfo drop, ItemStack icon) {
+        if (drop.targetEntryId() != null && isHiddenEntry(drop.targetEntryId())) {
+            return true;
+        }
+        return !icon.isEmpty() && ClientDungeonProgression.isItemSpoilerLocked(icon);
+    }
+
     private int drawDropCard(
             DrawContext context, DropInfo drop,
             int x, int y, int w, int mouseX, int mouseY, int viewTop, int viewBottom
     ) {
         int h = 24;
-        boolean clickable = drop.targetEntryId() != null && !isHiddenEntry(drop.targetEntryId());
+        ItemStack icon = drop.getIcon();
+        boolean locked = isDropSpoilerLocked(drop, icon);
+        boolean clickable = !locked && drop.targetEntryId() != null;
         boolean hover = mouseY >= viewTop && mouseY < viewBottom && isOver(mouseX, mouseY, x, y, w, h);
 
-        EncyclopediaTheme.drawParchmentCard(context, x, y, w, h, hover && clickable, false);
+        EncyclopediaTheme.drawParchmentCard(context, x, y, w, h, hover && clickable, locked);
 
-        ItemStack icon = drop.getIcon();
-        EncyclopediaTheme.drawScaledItem(context, icon, x + 13, y + h / 2.0F, hover ? 1.12F : 0.90F);
-        context.drawText(this.textRenderer, drop.name(), x + 27, y + 8, EncyclopediaTheme.INK_TITLE, false);
+        if (locked) {
+            ItemStack silhouetteStack = icon.isEmpty() ? ItemStack.EMPTY : getPlainStack(icon.getItem());
+            EncyclopediaTheme.drawScaledItem(context, silhouetteStack, x + 13, y + h / 2.0F, 0.90F, true);
+            EncyclopediaTheme.drawPixelPadlock(context, x + 20, y + h - 5);
+            context.drawText(this.textRenderer, "???", x + 27, y + 8, EncyclopediaTheme.INK_MUTED, false);
+        } else {
+            EncyclopediaTheme.drawScaledItem(context, icon, x + 13, y + h / 2.0F, hover ? 1.12F : 0.90F);
+            context.drawText(this.textRenderer, drop.name(), x + 27, y + 8, EncyclopediaTheme.INK_TITLE, false);
+        }
 
         String right = drop.detail() + (clickable ? " →" : "");
         int rw = this.textRenderer.getWidth(right);
         context.drawText(
                 this.textRenderer, right, x + w - rw - 6, y + 8,
-                clickable ? EncyclopediaTheme.INK_LINK : EncyclopediaTheme.INK_SCARLET, false
+                locked ? EncyclopediaTheme.INK_MUTED
+                        : (clickable ? EncyclopediaTheme.INK_LINK : EncyclopediaTheme.INK_SCARLET),
+                false
         );
 
         registerDetailTarget(
                 x, y, w, h,
                 clickable ? () -> navigateToEntryId(drop.targetEntryId()) : null,
-                icon,
-                null,
+                locked ? null : icon,
+                locked ? List.of(
+                        Text.literal("???").formatted(Formatting.GOLD),
+                        Text.literal("Premio sin descubrir").formatted(Formatting.GRAY)
+                ) : null,
                 viewTop, viewBottom
         );
         return y + h + 4;

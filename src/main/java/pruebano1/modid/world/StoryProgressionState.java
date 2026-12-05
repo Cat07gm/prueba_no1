@@ -145,7 +145,7 @@ public class StoryProgressionState extends PersistentState {
                 "Acto 2 - Antena de Rastreo",
                 "Construye la Baliza Rastreadora Terry",
                 "Terreno abierto (a más de 80 bloques del Lobby/Draftea)",
-                "La Torre del Lobby no tiene espacio: craftea la Baliza Terry, arma una base 3x3 de Bloques de Escarlata a cielo abierto (>80m del Lobby/Draftea) y actívala.",
+                "La carta de Etapa II de Netanyahu está bloqueada por interferencia del Efecto Terry: craftea la Baliza Terry, arma una base 3x3 de Bloques de Escarlata a cielo abierto (>80m del Lobby/Draftea) y actívala para despejar la señal.",
                 "Baliza Terry",
                 ""
         ),
@@ -154,7 +154,7 @@ public class StoryProgressionState extends PersistentState {
                 "Acto 2 - El Rastro de Hielo",
                 "Habla con Guardia Tony sobre Netanyahu",
                 "Casino Draftea Tony Diaz (muestra Toalla Kotex o mapa)",
-                "La Baliza ubicó la Mansión de José Torres. Bajen al Casino Draftea con al menos una Toalla Kotex de Jefri (o el mapa/GTA6) y platiquen con Guardia Tony.",
+                "La Baliza despejó la interferencia, detectó frío extremo y destrabó el mapa de la Casa de José Torres con Netanyahu. Bajen al Casino Draftea con al menos una Toalla Kotex de Jefri (o el mapa/GTA6) y platiquen con Guardia Tony.",
                 "Guardia Tony",
                 "guardia_tony"
         ),
@@ -332,9 +332,9 @@ public class StoryProgressionState extends PersistentState {
         FORGE_ANORITA_ALLOY_VALII(
                 "forge_anorita_alloy_valii",
                 "Acto 4 - Metal Abisal",
-                "Muestra Anorita a Valii Uwu",
+                "Muestra Anorita en Bruto a Valii Uwu",
                 "Minas Profundas (-50 a 20), después Lobby con Valii Uwu",
-                "Exploren las capas profundas en busca de Anorita Cruda o fúndanla en Lingotes de Anorita y llévensela a Valii Uwu para comprobar su resistencia al Efecto Terry.",
+                "Exploren las capas profundas en busca de Anorita en Bruto y llévensela a Valii Uwu para comprobar su resistencia al Efecto Terry.",
                 "Valii Uwu",
                 "valii_uwu"
         ),
@@ -343,7 +343,7 @@ public class StoryProgressionState extends PersistentState {
                 "Acto 4 - Equipo de Descenso",
                 "Prepara movilidad y suministros con Tony",
                 "Máquinas Draftea / Crafteo, después Draftea con Guardia Tony",
-                "Para bajar y subir la espiral de La Cisterna, junten 4 Perlas de Ender, un Tridente de Anorita o un Gancho de Impulso (premio muy raro en Máquinas Draftea), junto con un Botiquín del Fri Fayer o Cóctel Molotov para Guardia Tony.",
+                "Para bajar y subir la espiral de La Cisterna, junten un Tridente de Anorita o un Gancho de Impulso (premio muy raro en Máquinas Draftea), junto con un Botiquín del Fri Fayer o Cóctel Molotov para Guardia Tony.",
                 "Guardia Tony",
                 "guardia_tony"
         ),
@@ -394,20 +394,20 @@ public class StoryProgressionState extends PersistentState {
         ),
         TALK_ZIOX_ASTRAL_FORGE(
                 "talk_ziox_astral_forge",
-                "Acto 5 - Cristalización Crómica",
-                "Habla con Ziox sobre la Astralita y el Altar",
+                "Acto 5 - Tormenta Crómica",
+                "Habla con Ziox sobre la Fulgurita",
                 "Azotea de la Torre ADN del Lobby",
-                "Con las 4 Brechas Glitch selladas, vuelvan al Lobby con Ziox para analizar la Astralita Crómica y planear el ritual del Altar de Ecos Anti.",
+                "Con las 4 Brechas Glitch selladas, vuelvan al Lobby con Ziox para aprender a canalizar descargas eléctricas de Fulgurita en un Pararrayos y forjar Astralita Crómica.",
                 "Ziox",
                 "ziox"
         ),
-        DEFEAT_ANTI_ECHOES_ALTAR(
-                "defeat_anti_echoes_altar",
-                "Acto 5 - Ecos Corruptos",
-                "Derrota 3 Ecos en el Altar Anti",
-                "Terreno abierto (+64m de hubs) con Altar de Ecos Anti",
-                "Crafteen el Altar de Ecos Anti con Astralita Crómica y bloques Anti, e invoquen y derroten en escuadrón a 3 Ecos Anti corruptos antes de pasar por el taller de Roque.",
-                "Altar de Ecos Anti",
+        HARVEST_CHROMIC_LIGHTNING(
+                "harvest_chromic_lightning",
+                "Acto 5 - Tormenta Crómica",
+                "Canaliza 3 Descargas en Pararrayos",
+                "Terreno abierto (+48m de hubs) con Pararrayos y Arena",
+                "Coloquen un Pararrayos rodeado de Arena o Arena Roja a cielo abierto (+48m del Lobby/Draftea) y hagan clic derecho con una Perla de Ender 3 veces (o reciban rayos de tormenta) para cristalizar Fulgurita Eléctrica y despejar la estática del End.",
+                "Pararrayos (Fulgurita)",
                 ""
         ),
         CHECK_SCARTY_AND_CROMICA_ROQUE(
@@ -423,8 +423,8 @@ public class StoryProgressionState extends PersistentState {
                 "talk_ziox_pre_zona_anti",
                 "Etapa VI - Arco Rompebarreras y Reunión",
                 "Forja el Arco Crómico y habla con Ziox",
-                "Altar Anti, después Azotea de la Torre ADN del Lobby",
-                "Transmuten el Arco Abisal de Anorita en el Altar Anti con 2 Lingotes de Astralita Crómica y 1 Fulgurita Eléctrica para crear el Arco Crómico Rompebarreras, armen Alas Scarty y hablen con Ziox.",
+                "Pararrayos a cielo abierto, después Azotea de la Torre ADN del Lobby",
+                "Transmuten el Arco Abisal de Anorita haciendo clic derecho con él sobre un Pararrayos a cielo abierto llevando 2 Lingotes de Astralita Crómica y 1 Fulgurita Eléctrica para crear el Arco Crómico Rompebarreras, y hablen con Ziox.",
                 "Ziox",
                 "ziox"
         ),
@@ -522,6 +522,9 @@ public class StoryProgressionState extends PersistentState {
 
         public static StoryStep byId(@Nullable String id) {
             if (id != null) {
+                if ("defeat_anti_echoes_altar".equals(id)) {
+                    return HARVEST_CHROMIC_LIGHTNING;
+                }
                 for (StoryStep step : values()) {
                     if (step.id.equals(id)) {
                         return step;
@@ -611,7 +614,8 @@ public class StoryProgressionState extends PersistentState {
     private boolean prepQuestCompleted = false;
     private boolean armandoQuestAccepted = true;
     private boolean armandoQuestCompleted = false;
-    private int antiEchoesDefeated = 0;
+    private int chromicLightningStrikes = 0;
+    private long worldEventsFrozenDay = -1L;
     private final java.util.Set<String> armandoRewardClaimedPlayerUuids = new java.util.HashSet<>();
 
     public StoryProgressionState() {
@@ -694,8 +698,11 @@ public class StoryProgressionState extends PersistentState {
         s.prepQuestCompleted = nbt.getBoolean("PrepQuestCompleted");
         s.armandoQuestAccepted = !nbt.contains("ArmandoQuestAccepted") || nbt.getBoolean("ArmandoQuestAccepted");
         s.armandoQuestCompleted = nbt.getBoolean("ArmandoQuestCompleted");
-        s.antiEchoesDefeated = Math.max(0, nbt.getInt("AntiEchoesDefeated"));
+        s.chromicLightningStrikes = nbt.contains("ChromicLightningStrikes")
+                ? Math.max(0, nbt.getInt("ChromicLightningStrikes"))
+                : 0;
         readStringSet(nbt, "ArmandoRewardClaimed", s.armandoRewardClaimedPlayerUuids);
+        s.worldEventsFrozenDay = nbt.contains("WorldEventsFrozenDay") ? nbt.getLong("WorldEventsFrozenDay") : -1L;
         return s;
     }
 
@@ -767,7 +774,8 @@ public class StoryProgressionState extends PersistentState {
         nbt.putBoolean("PrepQuestCompleted", this.prepQuestCompleted);
         nbt.putBoolean("ArmandoQuestAccepted", this.armandoQuestAccepted);
         nbt.putBoolean("ArmandoQuestCompleted", this.armandoQuestCompleted);
-        nbt.putInt("AntiEchoesDefeated", this.antiEchoesDefeated);
+        nbt.putInt("ChromicLightningStrikes", this.chromicLightningStrikes);
+        nbt.putLong("WorldEventsFrozenDay", this.worldEventsFrozenDay);
         writeStringSet(nbt, "ArmandoRewardClaimed", this.armandoRewardClaimedPlayerUuids);
         return nbt;
     }
@@ -878,9 +886,27 @@ public class StoryProgressionState extends PersistentState {
         this.prepQuestCompleted = false;
         this.armandoQuestAccepted = true;
         this.armandoQuestCompleted = false;
-        this.antiEchoesDefeated = 0;
+        this.chromicLightningStrikes = 0;
         this.armandoRewardClaimedPlayerUuids.clear();
+        this.worldEventsFrozenDay = -1L;
         this.markDirty();
+    }
+
+    /** Día en que se congelaron los eventos únicos por día (al derrotar a Anti Lon Terry). -1 = no congelado. */
+    public synchronized long getWorldEventsFrozenDay() {
+        return this.worldEventsFrozenDay;
+    }
+
+    public synchronized void freezeWorldEventsAt(long day) {
+        if (this.worldEventsFrozenDay < 0L) {
+            this.worldEventsFrozenDay = Math.max(1L, day);
+            this.markDirty();
+        }
+    }
+
+    /** La historia se considera terminada una vez derrotado Anti Lon Terry (epílogo o completada). */
+    public synchronized boolean isStoryFinished() {
+        return this.top1TitleObtained || this.currentStep.ordinal() >= StoryStep.TALK_PIBBLE_EPILOGUE.ordinal();
     }
 
     public synchronized void syncStateForAdminStep(StoryStep targetStep) {
@@ -930,7 +956,7 @@ public class StoryProgressionState extends PersistentState {
         this.amloPendingRespawn = false;
         this.breachKitGranted = ord > StoryStep.TALK_PIBBLE_POST_DEBANI.ordinal();
         this.sealedGlitchBreaches = ord > StoryStep.SEAL_GLITCH_BREACHES.ordinal() ? 4 : 0;
-        this.antiEchoesDefeated = ord > StoryStep.DEFEAT_ANTI_ECHOES_ALTAR.ordinal() ? 3 : 0;
+        this.chromicLightningStrikes = ord > StoryStep.HARVEST_CHROMIC_LIGHTNING.ordinal() ? 3 : 0;
         this.objectsTakenByAnti = (targetStep == StoryStep.ZONA_ANTI_FINALE);
         this.top1TitleObtained = ord > StoryStep.ZONA_ANTI_FINALE.ordinal();
         this.markDirty();
@@ -1302,15 +1328,15 @@ public class StoryProgressionState extends PersistentState {
                 this.prepQuestCompleted,
                 this.armandoQuestAccepted,
                 this.armandoQuestCompleted,
-                this.antiEchoesDefeated
+                this.chromicLightningStrikes
         );
     }
 
-    public synchronized int getAntiEchoesDefeated() { return this.antiEchoesDefeated; }
-    public synchronized int incrementAntiEchoesDefeated() {
-        this.antiEchoesDefeated++;
+    public synchronized int getChromicLightningStrikes() { return this.chromicLightningStrikes; }
+    public synchronized int incrementChromicLightningStrikes() {
+        this.chromicLightningStrikes++;
         this.markDirty();
-        return this.antiEchoesDefeated;
+        return this.chromicLightningStrikes;
     }
 
     public synchronized boolean isArmandoQuestAccepted() { return this.armandoQuestAccepted; }

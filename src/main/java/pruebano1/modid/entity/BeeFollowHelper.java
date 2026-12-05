@@ -1,5 +1,6 @@
 package pruebano1.modid.entity;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -10,6 +11,8 @@ import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
+import java.util.UUID;
+import java.util.function.Consumer;
 
 /** Gestión de estado y lógica del sistema. */
 public final class BeeFollowHelper {
@@ -43,7 +46,7 @@ public final class BeeFollowHelper {
             MobEntity npc,
             ServerPlayerEntity player,
             State state,
-            @Nullable Runnable onWorldChangeCallback
+            @Nullable Consumer<MobEntity> onWorldChangeCallback
     ) {
         tickBeeFollow(world, npc, player, state, 1.0D, onWorldChangeCallback);
     }
@@ -54,17 +57,22 @@ public final class BeeFollowHelper {
             ServerPlayerEntity player,
             State state,
             double speedMultiplier,
-            @Nullable Runnable onWorldChangeCallback
+            @Nullable Consumer<MobEntity> onWorldChangeCallback
     ) {
         ServerWorld targetWorld = player.getServerWorld();
         if (targetWorld != world) {
             Vec3d spot = computeNaturalFollowSpot(targetWorld, player, npc);
             float yawToPlayer = computeYawTo(spot, player.getPos());
+            targetWorld.getChunk(MathHelper.floor(spot.x) >> 4, MathHelper.floor(spot.z) >> 4);
+            UUID id = npc.getUuid();
             npc.teleport(targetWorld, spot.x, spot.y, spot.z, Set.of(), yawToPlayer, 0.0F, false);
-            npc.setVelocity(Vec3d.ZERO);
+            Entity moved = targetWorld.getEntity(id);
+            MobEntity live = (moved instanceof MobEntity m && m.isAlive()) ? m : npc;
+            live.setVelocity(Vec3d.ZERO);
+            live.fallDistance = 0.0F;
             state.reset();
             if (onWorldChangeCallback != null) {
-                onWorldChangeCallback.run();
+                onWorldChangeCallback.accept(live);
             }
             return;
         }

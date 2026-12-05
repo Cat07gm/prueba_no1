@@ -32,7 +32,6 @@ import net.minecraft.util.Rarity;
 import net.minecraft.util.math.Direction;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.util.shape.VoxelShapes;
-import pruebano1.modid.block.AltarEcosAntiBlock;
 import pruebano1.modid.block.AmloStatueBlock;
 import pruebano1.modid.block.AntiForceFieldBlock;
 import pruebano1.modid.block.AntiGlitchBlock;
@@ -866,16 +865,6 @@ public class ModBlocks {
             .luminance(state -> 10)
             .sounds(BlockSoundGroup.AMETHYST_BLOCK));
 
-    public static final RegistryKey<Block> ALTAR_ECOS_ANTI_KEY = blockKey("altar_ecos_anti");
-    public static final RegistryKey<Item> ALTAR_ECOS_ANTI_ITEM_KEY = itemKey("altar_ecos_anti");
-    public static final Block ALTAR_ECOS_ANTI = new AltarEcosAntiBlock(AbstractBlock.Settings.create()
-            .registryKey(ALTAR_ECOS_ANTI_KEY)
-            .mapColor(MapColor.BLACK)
-            .requiresTool()
-            .strength(8.0f, 18.0f)
-            .luminance(state -> 11)
-            .sounds(BlockSoundGroup.NETHERITE));
-
     // Familias completas de madera estilo vanilla (Palmera, Mango, Platanero y Aguacate)
     private static Block createPalmPillarBlock(String id, MapColor topColor, MapColor sideColor) {
         return new PalmLogBlock(AbstractBlock.Settings.create()
@@ -1200,7 +1189,6 @@ public class ModBlocks {
 
         registerProgressionBlock(BALIZA_TERRY_KEY, BALIZA_TERRY_ITEM_KEY, BALIZA_TERRY, Rarity.RARE, false);
         registerProgressionBlock(BRECHA_GLITCH_KEY, BRECHA_GLITCH_ITEM_KEY, BRECHA_GLITCH, Rarity.EPIC, true);
-        registerProgressionBlock(ALTAR_ECOS_ANTI_KEY, ALTAR_ECOS_ANTI_ITEM_KEY, ALTAR_ECOS_ANTI, Rarity.EPIC, true);
 
         // Descortezado con hacha e inflamabilidad estilo vanilla
         StrippableBlockRegistry.register(PALM_LOG, STRIPPED_PALM_LOG);
@@ -1285,7 +1273,6 @@ public class ModBlocks {
             entries.add(FOREST_GROUND_NOTICE);
             entries.add(BALIZA_TERRY);
             entries.add(BRECHA_GLITCH);
-            entries.add(ALTAR_ECOS_ANTI);
             for (Block decor : CASINO_DECOR) {
                 entries.add(decor);
             }

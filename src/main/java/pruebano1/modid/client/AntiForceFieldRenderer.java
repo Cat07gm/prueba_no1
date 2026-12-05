@@ -102,29 +102,53 @@ public final class AntiForceFieldRenderer {
         AntiLonTerryDungeonManager.clearClientBounds();
     }
 
+    /** True durante las oleadas de clones Anti si el jugador está en el End cerca de la arena. */
+    public static boolean isCloneWaveActiveNearby(MinecraftClient mc) {
+        if (!present || mc == null || mc.player == null || mc.world == null || mc.world.getRegistryKey() != World.END) {
+            return false;
+        }
+        if (encounterStage != AntiLonTerryDungeonWorldState.STAGE_WAVE1_CLONES
+                && encounterStage != AntiLonTerryDungeonWorldState.STAGE_WAVE2_CLONES) {
+            return false;
+        }
+        double dx = mc.player.getX() - (centerX + 0.5D);
+        double dz = mc.player.getZ() - (centerZ + 0.5D);
+        return dx * dx + dz * dz <= 160.0D * 160.0D;
+    }
+
+    public static boolean isRestHudActive() {
+        return present && (encounterStage == AntiLonTerryDungeonWorldState.STAGE_REST1
+                || encounterStage == AntiLonTerryDungeonWorldState.STAGE_REST2);
+    }
+
     public static void renderHud(DrawContext context, float tickDelta) {
         if (!present) {
             return;
         }
-        boolean inRest = (encounterStage == AntiLonTerryDungeonWorldState.STAGE_REST1
-                || encounterStage == AntiLonTerryDungeonWorldState.STAGE_REST2)
-                && restTicksRemaining > 0;
+        boolean inRest = encounterStage == AntiLonTerryDungeonWorldState.STAGE_REST1
+                || encounterStage == AntiLonTerryDungeonWorldState.STAGE_REST2;
         if (!inRest) {
             return;
         }
+        // Visible en cualquier dimensión (p. ej. al volver al Overworld por el Waystone).
         MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc == null || mc.player == null || mc.world == null || mc.world.getRegistryKey() != World.END) {
+        if (mc == null || mc.player == null || mc.world == null) {
             return;
         }
         int totalSec = Math.max(0, (restTicksRemaining + 19) / 20);
         if (cachedRestText == null || totalSec != cachedRestSec) {
             cachedRestSec = totalSec;
-            int mins = totalSec / 60;
-            int secs = totalSec % 60;
-            cachedRestText = Text.literal(String.format(
-                    "Zona Anti - Descanso (%02d:%02d) · Campo de fuerza desactivado",
-                    mins, secs
-            ));
+            if (totalSec <= 0) {
+                cachedRestText = Text.literal(
+                        "Zona Anti - Descanso terminado · Entra a la explanada para enfrentar a Anti Lon Terry");
+            } else {
+                int mins = totalSec / 60;
+                int secs = totalSec % 60;
+                cachedRestText = Text.literal(String.format(
+                        "Zona Anti - Descanso (%02d:%02d) · Campo de fuerza desactivado",
+                        mins, secs
+                ));
+            }
             cachedRestWidth = mc.textRenderer.getWidth(cachedRestText);
         }
         int w = mc.getWindow().getScaledWidth();

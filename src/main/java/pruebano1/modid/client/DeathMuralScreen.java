@@ -7,12 +7,15 @@ import net.minecraft.util.math.MathHelper;
 import pruebano1.modid.client.encyclopedia.EncyclopediaTheme;
 import pruebano1.modid.client.encyclopedia.EncyclopediaTheme.ButtonStyle;
 import pruebano1.modid.network.DeathMuralOpenPayload;
+import pruebano1.modid.world.DeathMuralState;
 
 /** Interfaz gráfica y superposición en cliente. */
 public class DeathMuralScreen extends Screen {
 
     private final DeathMuralOpenPayload data;
     private int scrollOffset = 0;
+    private int bossScrollOffset = 0;
+    private int lastRightX = 0;
 
     private int guiX;
     private int guiY;
@@ -60,6 +63,7 @@ public class DeathMuralScreen extends Screen {
         int spineX = innerX + leftW + 4;
         int rightX = spineX + 6;
         int rightW = innerX + innerW - rightX;
+        this.lastRightX = rightX;
 
         EncyclopediaTheme.drawParchmentPage(context, innerX, innerY, leftW, innerH);
         EncyclopediaTheme.drawParchmentPage(context, rightX, innerY, rightW, innerH);
@@ -114,35 +118,59 @@ public class DeathMuralScreen extends Screen {
         context.drawTextWithShadow(textRenderer, "Cerrar", closeBtnX + (44 - textRenderer.getWidth("Cerrar")) / 2, closeBtnY + 3, EncyclopediaTheme.CREAM_PRIMARY);
         context.fill(rightX + 12, innerY + 25, rightX + rightW - 12, innerY + 26, EncyclopediaTheme.PARCHMENT_RULE);
 
-        // Lista limpia por jefe / Mundo+
+        // Lista limpia por jefe / Antis / Mundo+
         int maxKills = 1;
         for (DeathMuralOpenPayload.BossKillEntry b : data.bosses()) {
             if (b.kills() > maxKills) {
                 maxKills = b.kills();
             }
         }
-        int by = innerY + 34;
-        int barW = rightW - 24;
-        for (DeathMuralOpenPayload.BossKillEntry b : data.bosses()) {
-            if (by + 22 > innerY + innerH - 24) {
-                break;
-            }
+        int bossListTop = innerY + 32;
+        int bossListBottom = innerY + innerH - 20;
+        int bossRowH = 19;
+        int maxBossRows = Math.max(1, (bossListBottom - bossListTop) / bossRowH);
+        int maxBossScroll = Math.max(0, data.bosses().size() - maxBossRows);
+        bossScrollOffset = MathHelper.clamp(bossScrollOffset, 0, maxBossScroll);
+
+        int barW = maxBossScroll > 0 ? (rightW - 30) : (rightW - 24);
+        int textRightEdge = maxBossScroll > 0 ? (rightX + rightW - 16) : (rightX + rightW - 12);
+        int maxLabelWidth = Math.max(30, textRightEdge - (rightX + 12));
+        if (maxBossScroll > 0) {
+            EncyclopediaTheme.drawParchmentScrollbar(
+                    context,
+                    rightX + rightW - 10,
+                    bossListTop,
+                    bossListBottom - bossListTop,
+                    bossScrollOffset,
+                    maxBossScroll,
+                    maxBossRows
+            );
+        }
+
+        for (int i = 0; i < maxBossRows && (bossScrollOffset + i) < data.bosses().size(); i++) {
+            DeathMuralOpenPayload.BossKillEntry b = data.bosses().get(bossScrollOffset + i);
+            int by = bossListTop + i * bossRowH;
+            boolean isAntis = DeathMuralState.BOSS_ANTIS.equals(b.bossId());
             String count = String.valueOf(b.kills());
             int countW = textRenderer.getWidth(count);
-            String label = textRenderer.trimToWidth(b.bossName(), rightW - 34 - countW);
-            int labelColor = b.kills() > 0 ? EncyclopediaTheme.INK_BODY : EncyclopediaTheme.INK_MUTED;
-            int numColor = b.kills() > 0 ? EncyclopediaTheme.INK_SCARLET : EncyclopediaTheme.INK_MUTED;
+            String label = textRenderer.trimToWidth(b.bossName(), Math.max(20, maxLabelWidth - 10 - countW));
+            int labelColor = b.kills() > 0
+                    ? (isAntis ? 0xFF5E1778 : EncyclopediaTheme.INK_BODY)
+                    : EncyclopediaTheme.INK_MUTED;
+            int numColor = b.kills() > 0
+                    ? (isAntis ? 0xFF7B1FA2 : EncyclopediaTheme.INK_SCARLET)
+                    : EncyclopediaTheme.INK_MUTED;
+            int barColor = isAntis ? 0xFF8E24AA : EncyclopediaTheme.SCARLET_MAIN;
 
             context.drawText(textRenderer, label, rightX + 12, by, labelColor, false);
-            context.drawText(textRenderer, count, rightX + rightW - 12 - countW, by, numColor, false);
+            context.drawText(textRenderer, count, textRightEdge - countW, by, numColor, false);
 
-            int barY = by + 11;
+            int barY = by + 10;
             context.fill(rightX + 12, barY, rightX + 12 + barW, barY + 3, EncyclopediaTheme.PARCHMENT_AGED);
             int filled = b.kills() > 0 ? Math.max(3, Math.round(barW * (b.kills() / (float) maxKills))) : 0;
             if (filled > 0) {
-                context.fill(rightX + 12, barY, rightX + 12 + filled, barY + 3, EncyclopediaTheme.SCARLET_MAIN);
+                context.fill(rightX + 12, barY, rightX + 12 + filled, barY + 3, barColor);
             }
-            by += 24;
         }
 
         String footer = "Total: " + data.totalDeaths();
@@ -151,12 +179,22 @@ public class DeathMuralScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        if (verticalAmount > 0) {
-            scrollOffset = Math.max(0, scrollOffset - 1);
-            return true;
-        } else if (verticalAmount < 0) {
-            scrollOffset++;
-            return true;
+        if (mouseX >= this.lastRightX) {
+            if (verticalAmount > 0) {
+                bossScrollOffset = Math.max(0, bossScrollOffset - 1);
+                return true;
+            } else if (verticalAmount < 0) {
+                bossScrollOffset++;
+                return true;
+            }
+        } else {
+            if (verticalAmount > 0) {
+                scrollOffset = Math.max(0, scrollOffset - 1);
+                return true;
+            } else if (verticalAmount < 0) {
+                scrollOffset++;
+                return true;
+            }
         }
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }

@@ -14,6 +14,7 @@ import net.minecraft.item.map.MapDecorationTypes;
 import net.minecraft.item.map.MapState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.MinecraftServer;
@@ -108,7 +109,22 @@ public class NetanyahuDungeonMapState extends PersistentState {
         }
     }
 
+    public synchronized boolean unlockStage(@Nullable DungeonStage stage) {
+        if (stage == null) {
+            return false;
+        }
+        if (stage.ordinal() > this.unlockedStageOrdinal) {
+            this.unlockedStageOrdinal = stage.ordinal();
+            this.markDirty();
+            return true;
+        }
+        return false;
+    }
+
     public synchronized boolean onStageMapRedeemed(DungeonStage redeemedStage) {
+        if (redeemedStage == DungeonStage.ISLA_PENSTEIN) {
+            return false;
+        }
         int maxOrdinal = DungeonStage.values().length - 1;
         if (redeemedStage.ordinal() >= this.unlockedStageOrdinal && this.unlockedStageOrdinal < maxOrdinal) {
             this.unlockedStageOrdinal = redeemedStage.ordinal() + 1;
@@ -430,6 +446,23 @@ public class NetanyahuDungeonMapState extends PersistentState {
         if (x >= 0 && x < 128 && z >= 0 && z < 128) {
             s.setColor(x, z, color.getRenderColorByte(br));
         }
+    }
+
+    public record StageTargetInfo(RegistryKey<World> dimension, BlockPos pos) {
+    }
+
+    @Nullable
+    public static StageTargetInfo resolveStageTargetInfo(
+            MinecraftServer server,
+            ServerWorld overworld,
+            BlockPos originPos,
+            DungeonStage stage
+    ) {
+        ResolvedTarget target = resolveStageTarget(server, overworld, originPos, stage);
+        if (target == null) {
+            return null;
+        }
+        return new StageTargetInfo(target.world().getRegistryKey(), target.pos());
     }
 
     private record ResolvedTarget(ServerWorld world, BlockPos pos, String cacheKey) {

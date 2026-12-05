@@ -1,10 +1,14 @@
 package pruebano1.modid.item;
 
+import net.minecraft.block.Blocks;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ItemEnchantmentsComponent;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
@@ -194,12 +198,12 @@ public class DungeonBowItem extends BowItem {
     public ActionResult useOnBlock(ItemUsageContext context) {
         World world = context.getWorld();
         BlockPos pos = context.getBlockPos();
-        if (this.kind == Kind.ANORITA_SONIC && world.getBlockState(pos).isOf(ModBlocks.ALTAR_ECOS_ANTI)) {
+        if (this.kind == Kind.ANORITA_SONIC && world.getBlockState(pos).isOf(Blocks.LIGHTNING_ROD)) {
             if (world.isClient()) {
                 return ActionResult.SUCCESS;
             }
             if (world instanceof ServerWorld serverWorld && context.getPlayer() instanceof ServerPlayerEntity sp) {
-                return tryTransmuteAtAntiAltar(serverWorld, pos, sp);
+                return tryTransmuteAtLightningRod(serverWorld, pos, sp);
             }
         }
         return super.useOnBlock(context);
@@ -594,7 +598,7 @@ public class DungeonBowItem extends BowItem {
         return ActionResult.SUCCESS;
     }
 
-    public static ActionResult tryTransmuteAtAntiAltar(
+    public static ActionResult tryTransmuteAtLightningRod(
             ServerWorld world,
             BlockPos pos,
             ServerPlayerEntity player
@@ -604,10 +608,21 @@ public class DungeonBowItem extends BowItem {
         if (!player.isCreative() && (prog == null || !prog.isDungeonCompleted(DungeonStage.CISTERNA))) {
             world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.BLOCKS, 0.95F, 0.55F);
             player.sendMessage(
-                    Text.literal("Altar de Ecos Anti: ")
+                    Text.literal("Pararrayos Crómico: ")
                             .formatted(Formatting.DARK_PURPLE)
                             .append(Text.literal("derrota primero a Debani en La Cisterna para despertar la transmutación crómica.")
                                     .formatted(Formatting.RED)),
+                    false
+            );
+            return ActionResult.SUCCESS;
+        }
+        if (!world.isSkyVisible(pos.up())) {
+            world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.BLOCKS, 0.95F, 0.65F);
+            player.sendMessage(
+                    Text.literal("Pararrayos Crómico: ")
+                            .formatted(Formatting.DARK_PURPLE)
+                            .append(Text.literal("coloca el Pararrayos a cielo abierto para recibir la descarga crómica.")
+                                    .formatted(Formatting.YELLOW)),
                     false
             );
             return ActionResult.SUCCESS;
@@ -617,7 +632,7 @@ public class DungeonBowItem extends BowItem {
         if (sourceSlot < 0 && !player.isCreative()) {
             world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.BLOCKS, 0.95F, 0.65F);
             player.sendMessage(
-                    Text.literal("Altar de Ecos Anti: ")
+                    Text.literal("Pararrayos Crómico: ")
                             .formatted(Formatting.DARK_PURPLE)
                             .append(Text.literal("necesitas llevar el Arco Abisal de Anorita para transmutarlo.")
                                     .formatted(Formatting.LIGHT_PURPLE)),
@@ -632,7 +647,7 @@ public class DungeonBowItem extends BowItem {
             if (ingots < ANTI_INGOT_COST || fulgurites < ANTI_FULGURITE_COST) {
                 world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.BLOCKS, 0.95F, 0.65F);
                 player.sendMessage(
-                        Text.literal("Ritual del Altar Anti: ")
+                        Text.literal("Forja por Rayo: ")
                                 .formatted(Formatting.DARK_PURPLE)
                                 .append(Text.literal("necesitas " + ANTI_INGOT_COST + " Lingotes de Astralita Crómica (" + ingots + "/" + ANTI_INGOT_COST
                                         + ") y " + ANTI_FULGURITE_COST + " Fulgurita Eléctrica (" + fulgurites + "/" + ANTI_FULGURITE_COST + ").")
@@ -661,6 +676,12 @@ public class DungeonBowItem extends BowItem {
         double cx = pos.getX() + 0.5D;
         double cy = pos.getY() + 1.1D;
         double cz = pos.getZ() + 0.5D;
+        LightningEntity lightning = EntityType.LIGHTNING_BOLT.create(world, SpawnReason.TRIGGERED);
+        if (lightning != null) {
+            lightning.refreshPositionAfterTeleport(cx, cy, cz);
+            lightning.setCosmetic(true);
+            world.spawnEntity(lightning);
+        }
         world.playSound(null, pos, ModSounds.ANTI_LON_TERRY_GLITCH, SoundCategory.BLOCKS, 1.3F, 1.05F);
         world.playSound(null, pos, SoundEvents.BLOCK_END_PORTAL_FRAME_FILL, SoundCategory.BLOCKS, 1.1F, 1.15F);
         world.spawnParticles(ModParticles.ASTRALITA_STAR, cx, cy, cz, 20, 0.55D, 0.65D, 0.55D, 0.08D);
@@ -669,9 +690,9 @@ public class DungeonBowItem extends BowItem {
         world.spawnParticles(ANTI_GOLD_DUST, cx, cy, cz, 12, 0.45D, 0.50D, 0.45D, 0.04D);
 
         player.sendMessage(
-                Text.literal("[Altar Anti] ")
+                Text.literal("[Forja por Rayo] ")
                         .formatted(Formatting.DARK_PURPLE)
-                        .append(Text.literal("¡El Arco Abisal de Anorita se fracturó en el ")
+                        .append(Text.literal("¡Un rayo crómico fracturó tu Arco Abisal de Anorita en el ")
                                 .formatted(Formatting.LIGHT_PURPLE))
                         .append(Text.literal("Arco Crómico Rompebarreras").formatted(Formatting.AQUA))
                         .append(Text.literal("!").formatted(Formatting.LIGHT_PURPLE)),

@@ -80,7 +80,7 @@ public final class NpcDialogueScripts {
     private static final List<TopicOption> ZIOX_TOPICS = List.of(
             new TopicOption("lon_terry", "Qué pasó con mi carnal Lon Terry"),
             new TopicOption("seis_sellos", "Los 6 Sellos del TOP 1 de Reynosa"),
-            new TopicOption("forja_altar", "Forja maestra y el Altar Anti"),
+            new TopicOption("forja_altar", "Forja maestra y Pararrayos de Fulgurita"),
             new TopicOption("penstein", "Mi encierro en Isla Penstein")
     );
 
@@ -312,8 +312,8 @@ public final class NpcDialogueScripts {
                     "...y el sexto sello, el Token Pirata, lo trae colgado Anti Lon Terry esperándonos allá en el End."
             );
             case "forja_altar" -> List.of(
-                    "No traten de pelear contra Anti Lon Terry con equipo viejo de Anorita: primero sellen 4 Brechas Glitch, minen Astralita Crómica y tumben 3 Ecos en el Altar de Ecos Anti.",
-                    "Ahí mismo en el Altar transmutan el Arco Abisal de Anorita con Astralita Crómica y Fulgurita pa sacar el Arco Crómico Rompebarreras... si no lo llevan en Fase 3 ni le van a hacer cosquillas."
+                    "No traten de pelear contra Anti Lon Terry con equipo viejo de Anorita: primero sellen 4 Brechas Glitch, canalicen 3 descargas de Fulgurita en un Pararrayos con arena usando Perlas de Ender y minen Astralita en el End.",
+                    "Después háganle clic derecho con el Arco Abisal de Anorita al Pararrayos a cielo abierto llevando 2 Astralita Crómica y 1 Fulgurita pa forjar el Arco Crómico Rompebarreras... si no lo llevan en Fase 3 ni le van a hacer cosquillas."
             );
             default -> List.of(
                     "Lo de Isla Penstein prefiero ni contarlo completo, chavales... puros enfermos con máscaras, Pi Didi gritando en el sótano y Jefri presumiendo su lista VIP.",

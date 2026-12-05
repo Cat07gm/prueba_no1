@@ -315,7 +315,6 @@ public class DungeonProgressionState extends PersistentState {
             "teclatotem",
             "baliza_terry",
             "brecha_glitch",
-            "altar_ecos_anti",
             "expediente_cifrado_mazi",
             "credencial_diplomatica",
             "kit_tuneo_moto",
@@ -386,7 +385,13 @@ public class DungeonProgressionState extends PersistentState {
             "salario_imperial_bow",
             "anorita_sonic_bow",
             "astralita_anti_bow",
-            "entity_end_whale"
+            "entity_end_whale",
+            "anti_jefri_penstein",
+            "anti_jose_torres",
+            "anti_charlie_kirk",
+            "anti_donald_trump",
+            "anti_claudia_sheinbaum",
+            "anti_dama_del_abismo"
     );
 
     public static final Set<String> ALL_DISCOVERABLE_ENTRY_SET = Set.copyOf(ALL_DISCOVERABLE_ENTRY_IDS);
@@ -585,7 +590,15 @@ public class DungeonProgressionState extends PersistentState {
                     "entity_feminista",
                     "entity_betito"
             );
-            case ANTI_LON_TERRY -> List.of("entity_anti_lon_terry");
+            case ANTI_LON_TERRY -> List.of(
+                    "entity_anti_lon_terry",
+                    "anti_jefri_penstein",
+                    "anti_jose_torres",
+                    "anti_charlie_kirk",
+                    "anti_donald_trump",
+                    "anti_claudia_sheinbaum",
+                    "anti_dama_del_abismo"
+            );
         };
     }
 
@@ -1068,6 +1081,12 @@ public class DungeonProgressionState extends PersistentState {
         }
         if (unlocked) {
             syncToPlayer(player);
+            if ("entity_end_whale".equals(entryId)) {
+                ModAdvancements.grant(player, "end_whale");
+            }
+            if (state.countPersonalExplorationDiscovered(player.getUuid()) >= EXPLORATION_ENTRY_IDS.size()) {
+                ModAdvancements.grant(player, "exploration_master");
+            }
             Text msg = Text.literal("[Lupa] ").formatted(Formatting.GOLD)
                     .append(Text.literal("Registraste ").formatted(Formatting.GRAY))
                     .append(Text.literal(displayName).formatted(Formatting.YELLOW))
@@ -1126,6 +1145,12 @@ public class DungeonProgressionState extends PersistentState {
         DungeonProgressionState state = get(player.getServer());
         if (state != null && state.markEntityDiscoveredForPlayer(player.getUuid(), entryId)) {
             syncToPlayer(player);
+            if ("entity_end_whale".equals(entryId)) {
+                ModAdvancements.grant(player, "end_whale");
+            }
+            if (state.countPersonalExplorationDiscovered(player.getUuid()) >= EXPLORATION_ENTRY_IDS.size()) {
+                ModAdvancements.grant(player, "exploration_master");
+            }
         }
     }
 
@@ -1180,30 +1205,7 @@ public class DungeonProgressionState extends PersistentState {
             broadcastToAll(server);
         }
         if (miniBossEntryId.startsWith("anti_")) {
-            StoryProgressionState story = StoryProgressionState.get(server);
-            if (story != null && story.getCurrentStep().ordinal() <= StoryProgressionState.StoryStep.DEFEAT_ANTI_ECHOES_ALTAR.ordinal()) {
-                int echoes = story.incrementAntiEchoesDefeated();
-                if (story.getCurrentStep() == StoryProgressionState.StoryStep.DEFEAT_ANTI_ECHOES_ALTAR) {
-                    if (echoes >= 3) {
-                        story.advancePast(StoryProgressionState.StoryStep.DEFEAT_ANTI_ECHOES_ALTAR);
-                        Text doneMsg = Text.literal("[Acto V] ").formatted(Formatting.DARK_PURPLE)
-                                .append(Text.literal("Ya bajaron a 3 Ecos Anti en el Altar (3/3). ").formatted(Formatting.LIGHT_PURPLE))
-                                .append(Text.literal("Ahora armen Astralita Crómica y unas Alas Scarty (o Gancho de Impulso) para enseñárselos a Roque en el Lobby antes de forjar el Arco Crómico Rompebarreras.")
-                                        .formatted(Formatting.AQUA));
-                        for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
-                            sp.sendMessage(doneMsg, false);
-                            sp.playSoundToPlayer(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 0.9F, 1.1F);
-                        }
-                    } else {
-                        Text progressMsg = Text.literal("[Altar Anti] ").formatted(Formatting.DARK_PURPLE)
-                                .append(Text.literal("Eco corrupto derrotado (" + Math.min(echoes, 3) + "/3).").formatted(Formatting.LIGHT_PURPLE));
-                        for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
-                            sp.sendMessage(progressMsg, false);
-                        }
-                    }
-                }
-                StoryProgressionState.broadcastToAll(server);
-            }
+            ModAdvancements.grantTeam(server, "anti_clone");
         }
     }
 
@@ -1219,6 +1221,7 @@ public class DungeonProgressionState extends PersistentState {
         }
         DungeonStage next = stage.next();
         boolean nextWasLocked = next != null && !state.isStageBriefed(next);
+        ModAdvancements.grantTeam(server, ModAdvancements.stageToId(stage));
         if (state.markCompleted(stage)) {
             Prueba_no1.LOGGER.info("Progresión de dungeons: {} ({}) ha sido completada.", stage.getDungeonDisplayName(), stage.getBossDisplayName());
             broadcastToAll(server);

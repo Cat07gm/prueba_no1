@@ -240,7 +240,10 @@ public final class DrafteaCasinoProtection {
                 PLAYERS_IN_LOBBY.remove(handler.getPlayer().getUuid())
         );
         net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register(
-                (oldPlayer, newPlayer, alive) -> LobbyTowerManager.onPlayerRespawn(newPlayer, alive)
+                (oldPlayer, newPlayer, alive) -> {
+                    LobbyTowerManager.onPlayerRespawn(newPlayer, alive);
+                    StoryNpcManager.onPlayerRespawnAfterDeath(newPlayer);
+                }
         );
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->

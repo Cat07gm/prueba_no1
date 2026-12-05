@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/root",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:draftea"
+    },
+    "title": {
+      "text": "Primera Ficha"
+    },
+    "description": {
+      "text": "Haz tu primera apuesta en cualquier máquina del casino Draftea."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

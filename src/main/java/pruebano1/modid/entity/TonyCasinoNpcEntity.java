@@ -198,6 +198,10 @@ public abstract class TonyCasinoNpcEntity extends PathAwareEntity implements Geo
         if (source.getAttacker() instanceof PlayerEntity player && player.isCreative()) {
             return super.damage(world, source, amount);
         }
+        if (this instanceof TonyFase3Entity tony
+                && (tony.getMotor().isActiveOverride() || world.getRegistryKey() == World.END)) {
+            return false;
+        }
         BlockPos pos = this.getBlockPos();
         if (this.isStationaryNpc() || this.casinoBound || DrafteaCasinoManager.isInSafeZone(world, pos)) {
             return false;

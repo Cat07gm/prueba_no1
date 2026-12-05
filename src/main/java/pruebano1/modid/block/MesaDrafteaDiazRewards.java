@@ -29,16 +29,16 @@ public final class MesaDrafteaDiazRewards {
     }
 
     public static final List<Bet> BETS = List.of(
-            // Nivel 0(60% de perder)
+            // Nivel 0(75% de perder)
             new Bet(Items.COAL, 16, 0),
             new Bet(Items.COPPER_INGOT, 16, 0),
             new Bet(Items.REDSTONE, 16, 0),
             new Bet(Items.LAPIS_LAZULI, 16, 0),
             new Bet(Items.QUARTZ, 12, 0),
-            // Nivel 1(45% de perder)
+            // Nivel 1(65% de perder)
             new Bet(Items.IRON_INGOT, 8, 1),
             new Bet(Items.GOLD_INGOT, 6, 1),
-            // Nivel 2(30% de perder)
+            // Nivel 2(55% de perder)
             new Bet(Items.EMERALD, 3, 2),
             new Bet(Items.DIAMOND, 2, 2),
             new Bet(ModItem.SCARLET_INGOT, 2, 2),
@@ -47,21 +47,26 @@ public final class MesaDrafteaDiazRewards {
     );
 
     /** Probabilidad de que la casa gane y no salga nada, por nivel de la apuesta*/
-    public static final int[] LOSE_CHANCE = {60, 45, 30, 15};
+    public static final int[] LOSE_CHANCE = {75, 65, 55, 15};
 
     /** Método auxiliar del módulo. */
     public static final int[][] CATEGORY_WEIGHTS = {
-            {85, 14, 1},
-            {60, 35, 5},
-            {30, 55, 15},
-            {10, 50, 40}
+            {90, 9, 1},
+            {70, 27, 3},
+            {45, 45, 10},
+            {20, 55, 25}
     };
 
     public static final List<Reward> BASIC = List.of(
-            new Reward(Items.GOLDEN_CARROT, 8, 1),
-            new Reward(Items.ENDER_PEARL, 4, 1),
-            new Reward(Items.EXPERIENCE_BOTTLE, 8, 1),
-            new Reward(Items.SPECTRAL_ARROW, 16, 1)
+            new Reward(Items.GOLDEN_CARROT, 8, 10),
+            new Reward(Items.ENDER_PEARL, 4, 10),
+            new Reward(Items.EXPERIENCE_BOTTLE, 8, 10),
+            new Reward(Items.SPECTRAL_ARROW, 16, 10),
+            new Reward(ModItem.TONY_COIN, 2, 10),
+            new Reward(ModItem.TACO_CARNE_ASADA, 3, 10),
+            new Reward(ModItem.CAFE_ANDATTI, 2, 10),
+            new Reward(ModItem.CHOCOLATE_DEL_BIENESTAR, 2, 8),
+            new Reward(ModItem.BOLIVAR_VENEZOLANO, 4, 8)
     );
 
     /** el libro encantado lleva un encantamiento aleatorio (sin maldiciones)*/
@@ -71,26 +76,57 @@ public final class MesaDrafteaDiazRewards {
             new Reward(Items.SADDLE, 1, 12),
             new Reward(Items.NAME_TAG, 1, 12),
             new Reward(Items.FIREWORK_ROCKET, 16, 12),
-            new Reward(ModItem.SHOT_DE_YAKULT, 1, 1),
-            new Reward(ModItem.TOKEN_FORNAIT, 2, 1),
-            new Reward(ModItem.ANEXADOR, 1, 1),
-            new Reward(ModItem.MEGAFONO, 1, 1),
-            new Reward(ModItem.BOTIQUIN_TACTICO, 1, 1)
+            new Reward(ModItem.SCARLET_INGOT, 3, 10),
+            new Reward(ModItem.TONY_COIN, 5, 10),
+            new Reward(ModItem.GOLDEN_HAMBURGUESA, 2, 10),
+            new Reward(ModItem.GOLDEN_MANGO, 2, 10),
+            new Reward(ModItem.GOLDEN_COCA_COLA_3L, 1, 8),
+            new Reward(ModItem.CAJA_MISTERIOSA_DRAFTEA, 1, 4),
+            new Reward(ModItem.SHOT_DE_YAKULT, 1, 2),
+            new Reward(ModItem.TOKEN_FORNAIT, 2, 2),
+            new Reward(ModItem.ANEXADOR, 1, 2),
+            new Reward(ModItem.MEGAFONO, 1, 2),
+            new Reward(ModItem.BOTIQUIN_TACTICO, 1, 2),
+            new Reward(ModItem.NAZITOTEM, 1, 2),
+            new Reward(ModItem.ISRATOTEM, 1, 1)
     );
 
     public static final List<Reward> HIGH = List.of(
             new Reward(Items.TOTEM_OF_UNDYING, 1, 8),
             new Reward(Items.ENCHANTED_GOLDEN_APPLE, 1, 8),
             new Reward(Items.TRIDENT, 1, 8),
-            new Reward(ModItem.RADAR_ESTRUCTURAS, 1, 1),
-            new Reward(ModItem.CAPSULA_RETORNO, 1, 1),
-            new Reward(ModItem.GANCHO_IMPULSO, 1, 1),
-            new Reward(ModItem.MANZANA_ESMERALDA, 1, 1)
+            new Reward(ModItem.CAJA_MISTERIOSA_DRAFTEA, 2, 6),
+            new Reward(ModItem.PIZZA_CROMICA, 2, 6),
+            new Reward(ModItem.GOLDEN_CHOCOLATE_DEL_BIENESTAR, 2, 6),
+            new Reward(ModItem.HEAT_DIAMOND, 2, 5),
+            new Reward(ModItem.TONY_COIN, 12, 5),
+            new Reward(ModItem.RADAR_ESTRUCTURAS, 1, 2),
+            new Reward(ModItem.CAPSULA_RETORNO, 1, 2),
+            new Reward(ModItem.GANCHO_IMPULSO, 1, 2),
+            new Reward(ModItem.MANZANA_ESMERALDA, 1, 2),
+            new Reward(ModItem.ISRATOTEM, 1, 3),
+            new Reward(ModItem.CUACKTOTEM, 1, 2),
+            new Reward(ModItem.TECLATOTEM, 1, 2),
+            new Reward(ModItem.SIXTOTEM, 1, 1),
+            new Reward(ModItem.LONTOTEM, 1, 1)
     );
 
     /** Categoría que devuelve {@link #roll}: -1 = perdiste, 0 = básico, 1 = medio, 2 = alto. */
     public static final int LOSE = -1;
     public static final int CATEGORY_HIGH = 2;
+
+    public static boolean isBigPrize(int category, Item item) {
+        if (category == CATEGORY_HIGH) {
+            return true;
+        }
+        return item == ModItem.NAZITOTEM
+                || item == ModItem.ISRATOTEM
+                || item == ModItem.CUACKTOTEM
+                || item == ModItem.TECLATOTEM
+                || item == ModItem.SIXTOTEM
+                || item == ModItem.LONTOTEM
+                || item == ModItem.CAJA_MISTERIOSA_DRAFTEA;
+    }
 
     private MesaDrafteaDiazRewards() {
     }

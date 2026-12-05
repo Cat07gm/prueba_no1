@@ -20,16 +20,20 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.random.Random;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModBlockEntities;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.ModSounds;
 import pruebano1.modid.network.RuletaActionPayload;
 import pruebano1.modid.network.RuletaOpenPayload;
+import pruebano1.modid.world.DungeonProgressionState;
+import pruebano1.modid.world.LupaAnalysisHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,6 +46,8 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
     public static final int MODE_PVP = 1;
 
     private static final int[] BET_PRESETS = {1, 2, 4, 8, 16};
+    /** Probabilidad real (%) de que gane el jugador en Doble o Nada (la casa gana 70%, aunque la UI diga 50%). */
+    private static final int SOLO_PLAYER_WIN_CHANCE = 30;
 
     public record PvpParticipant(UUID uuid, String name, int amount) {
     }
@@ -251,6 +257,7 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
             this.spinVelocity = 34.0F;
             this.lastResultText = "Girando ruleta por " + (this.soloPot * 2) + " " + getCurrencyLabel(this.currencyIndex);
             world.playSound(null, this.pos, ModSounds.DRAFTEA_COIN, SoundCategory.BLOCKS, 0.9F, 1.1F);
+            pruebano1.modid.world.ModAdvancements.recordCasinoBet(player);
         } else {
             if (this.soloOwnerUuid == null || !this.soloOwnerUuid.equals(player.getUuid())) {
                 player.sendMessage(Text.literal("Mesa ocupada por la racha de " + this.soloOwnerName).formatted(Formatting.RED), true);
@@ -266,6 +273,7 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
             this.spinVelocity = 36.0F;
             this.lastResultText = "Arriesgando " + this.soloPot + " para ganar " + (this.soloPot * 2);
             world.playSound(null, this.pos, ModSounds.DRAFTEA_COIN, SoundCategory.BLOCKS, 0.9F, 1.25F);
+            pruebano1.modid.world.ModAdvancements.recordCasinoBet(player);
         }
     }
 
@@ -273,7 +281,7 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
         if (!this.soloActive) {
             return;
         }
-        boolean won = world.getRandom().nextBoolean();
+        boolean won = world.getRandom().nextInt(100) < SOLO_PLAYER_WIN_CHANCE;
         if (won) {
             this.soloPot *= 2;
             this.soloStreak++;
@@ -282,6 +290,7 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
             world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, this.pos.getX() + 0.5D, this.pos.getY() + 1.1D, this.pos.getZ() + 0.5D, 14, 0.35D, 0.2D, 0.35D, 0.05D);
         } else {
             String loser = this.soloOwnerName;
+            UUID loserUuid = this.soloOwnerUuid;
             this.soloPot = 0;
             this.soloStreak = 0;
             this.soloActive = false;
@@ -290,6 +299,7 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
             this.lastResultText = loser + " perdió el pozo contra la casa";
             world.playSound(null, this.pos, ModSounds.RULETA_LOSE, SoundCategory.BLOCKS, 1.0F, 0.75F);
             world.spawnParticles(ParticleTypes.SMOKE, this.pos.getX() + 0.5D, this.pos.getY() + 1.05D, this.pos.getZ() + 0.5D, 16, 0.3D, 0.2D, 0.3D, 0.04D);
+            pruebano1.modid.world.ModAdvancements.recordCasinoLoss(world, loserUuid, null);
         }
     }
 
@@ -304,9 +314,62 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
         }
         Item item = getCurrencyItem(this.currencyIndex);
         int payout = this.soloPot;
+        int streak = this.soloStreak;
         String ownerName = this.soloOwnerName;
         ServerPlayerEntity owner = this.soloOwnerUuid != null ? world.getServer().getPlayerManager().getPlayer(this.soloOwnerUuid) : null;
         giveCurrency(world, owner, item, payout);
+        if (owner != null && streak >= 1 && !dueToTimeout) {
+            pruebano1.modid.world.ModAdvancements.grant(owner, "ruleta_winner");
+        }
+        if (owner != null && streak >= 3 && !dueToTimeout) {
+            pruebano1.modid.world.ModAdvancements.grant(owner, "casino_racha_imparable");
+        }
+
+        ItemStack bonus = (!dueToTimeout && streak >= 2) ? rollSoloStreakBonus(streak, world.getRandom()) : ItemStack.EMPTY;
+        boolean bigBonus = !bonus.isEmpty() && isBigBonusItem(bonus.getItem());
+        boolean bigCashOut = !dueToTimeout && (streak >= 3 || payout >= 32 || bigBonus);
+        if (bigCashOut) {
+            pruebano1.modid.world.ModAdvancements.grantCasinoBigPrize(owner, bonus.isEmpty() ? null : bonus.getItem());
+        }
+        if (!bonus.isEmpty()) {
+            giveCurrency(world, owner, bonus.getItem(), bonus.getCount());
+            if (owner != null) {
+                String entryId = LupaAnalysisHelper.resolveEntryIdForItem(bonus.getItem());
+                if (entryId != null) {
+                    DungeonProgressionState.recordNpcDiscoveredForPlayer(owner, entryId);
+                }
+            }
+            boolean totemBonus = isModTotem(bonus.getItem());
+            if (!bigCashOut && owner != null) {
+                owner.sendMessage(
+                        Text.literal("[Ruleta] ¡Bono de racha x" + (1 << Math.min(10, streak)) + "! Premio extra: "
+                                        + bonus.getCount() + "x ")
+                                .formatted(Formatting.GOLD)
+                                .append(bonus.getName().copy().formatted(totemBonus ? Formatting.AQUA : Formatting.WHITE)),
+                        false
+                );
+            }
+            if (totemBonus) {
+                world.spawnParticles(ParticleTypes.TOTEM_OF_UNDYING,
+                        this.pos.getX() + 0.5D, this.pos.getY() + 1.35D, this.pos.getZ() + 0.5D,
+                        28, 0.4D, 0.4D, 0.4D, 0.12D);
+                world.playSound(null, this.pos, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.BLOCKS, 0.85F, 1.15F);
+            }
+        }
+        if (bigCashOut && world.getServer() != null) {
+            int mult = 1 << Math.min(10, streak);
+            String playerName = (ownerName != null && !ownerName.isBlank()) ? ownerName : "Un jugador";
+            var announcement = Text.literal("[Draftea] ").formatted(Formatting.GOLD, Formatting.BOLD)
+                    .append(Text.literal(playerName).formatted(Formatting.YELLOW))
+                    .append(Text.literal(" sacó un premio grande en la Ruleta de Todo o Nada: ").formatted(Formatting.GOLD))
+                    .append(Text.literal(payout + " " + getCurrencyLabel(this.currencyIndex)).formatted(Formatting.WHITE))
+                    .append(Text.literal(" (racha x" + mult + ")").formatted(Formatting.GREEN));
+            if (!bonus.isEmpty()) {
+                announcement.append(Text.literal(" + " + bonus.getCount() + "x ").formatted(Formatting.GOLD))
+                        .append(bonus.getName().copy().formatted(isModTotem(bonus.getItem()) ? Formatting.AQUA : Formatting.YELLOW));
+            }
+            world.getServer().getPlayerManager().broadcast(announcement, false);
+        }
 
         this.soloActive = false;
         this.soloPot = 0;
@@ -347,6 +410,7 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
         this.pvpParticipants.add(new PvpParticipant(player.getUuid(), player.getName().getString(), this.betAmount));
         this.lastResultText = player.getName().getString() + " entró al bote (" + this.pvpParticipants.size() + " participantes)";
         world.playSound(null, this.pos, ModSounds.DRAFTEA_COIN, SoundCategory.BLOCKS, 0.9F, 1.05F);
+        pruebano1.modid.world.ModAdvancements.recordCasinoBet(player);
     }
 
     private void handlePvpSpinOrWithdraw(ServerWorld world, ServerPlayerEntity player) {
@@ -387,6 +451,49 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
 
         ServerPlayerEntity winnerPlayer = world.getServer().getPlayerManager().getPlayer(winner.uuid());
         giveCurrency(world, winnerPlayer, currency, totalPot);
+        if (winnerPlayer != null) {
+            pruebano1.modid.world.ModAdvancements.grant(winnerPlayer, "ruleta_winner");
+        }
+
+        int participantCount = this.pvpParticipants.size();
+        ItemStack pvpBonus = rollPvpBonus(participantCount, world.getRandom());
+        if (!pvpBonus.isEmpty()) {
+            giveCurrency(world, winnerPlayer, pvpBonus.getItem(), pvpBonus.getCount());
+            if (winnerPlayer != null) {
+                String entryId = LupaAnalysisHelper.resolveEntryIdForItem(pvpBonus.getItem());
+                if (entryId != null) {
+                    DungeonProgressionState.recordNpcDiscoveredForPlayer(winnerPlayer, entryId);
+                }
+            }
+            boolean totemBonus = isModTotem(pvpBonus.getItem());
+            boolean bigPvpBonus = isBigBonusItem(pvpBonus.getItem());
+            if (bigPvpBonus) {
+                pruebano1.modid.world.ModAdvancements.grantCasinoBigPrize(winnerPlayer, pvpBonus.getItem());
+            }
+            if (bigPvpBonus && world.getServer() != null) {
+                Text announcement = Text.literal("[Draftea] ").formatted(Formatting.GOLD, Formatting.BOLD)
+                        .append(Text.literal(winner.name()).formatted(Formatting.YELLOW))
+                        .append(Text.literal(" ganó el bote de la Ruleta (" + totalPot + " " + getCurrencyLabel(this.currencyIndex)
+                                + ") y sacó un premio grande extra: ").formatted(Formatting.GOLD))
+                        .append(Text.literal(pvpBonus.getCount() + "x ").formatted(Formatting.WHITE))
+                        .append(pvpBonus.getName().copy().formatted(Formatting.AQUA));
+                world.getServer().getPlayerManager().broadcast(announcement, false);
+            } else if (winnerPlayer != null) {
+                winnerPlayer.sendMessage(
+                        Text.literal("[Ruleta] ¡Bono del bote! Premio extra: " + pvpBonus.getCount() + "x ")
+                                .formatted(Formatting.GOLD)
+                                .append(pvpBonus.getName().copy().formatted(totemBonus ? Formatting.AQUA : Formatting.WHITE)),
+                        false
+                );
+            }
+            if (totemBonus) {
+                Vec3d bonusPos = Vec3d.ofCenter(this.pos);
+                world.spawnParticles(ParticleTypes.TOTEM_OF_UNDYING,
+                        bonusPos.x, bonusPos.y + 0.7D, bonusPos.z,
+                        28, 0.4D, 0.4D, 0.4D, 0.12D);
+                world.playSound(null, this.pos, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.BLOCKS, 0.85F, 1.15F);
+            }
+        }
 
         String label = getCurrencyLabel(this.currencyIndex);
         this.lastResultText = winner.name() + " se llevó el bote completo de " + totalPot + " " + label;
@@ -402,6 +509,72 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
         world.spawnParticles(ParticleTypes.FIREWORK, center.x, center.y + 0.7D, center.z, 26, 0.45D, 0.35D, 0.45D, 0.14D);
 
         this.pvpParticipants.clear();
+    }
+
+    private static ItemStack rollSoloStreakBonus(int streak, Random random) {
+        if (streak == 2) {
+            if (random.nextInt(100) >= 45) {
+                return ItemStack.EMPTY;
+            }
+            int roll = random.nextInt(100);
+            if (roll < 30) return new ItemStack(ModItem.TONY_COIN, 2);
+            if (roll < 55) return new ItemStack(ModItem.CAFE_ANDATTI, 2);
+            if (roll < 78) return new ItemStack(ModItem.GOLDEN_HAMBURGUESA, 1);
+            if (roll < 92) return new ItemStack(ModItem.GOLDEN_COCA_COLA_3L, 1);
+            if (roll < 97) return new ItemStack(ModItem.NAZITOTEM, 1);
+            return new ItemStack(ModItem.ISRATOTEM, 1);
+        }
+        if (streak == 3) {
+            int roll = random.nextInt(100);
+            if (roll < 25) return new ItemStack(ModItem.CAJA_MISTERIOSA_DRAFTEA, 1);
+            if (roll < 48) return new ItemStack(ModItem.PIZZA_CROMICA, 1);
+            if (roll < 68) return new ItemStack(ModItem.GOLDEN_CHOCOLATE_DEL_BIENESTAR, 2);
+            if (roll < 82) return new ItemStack(ModItem.MANZANA_ESMERALDA, 1);
+            if (roll < 89) return new ItemStack(ModItem.NAZITOTEM, 1);
+            if (roll < 94) return new ItemStack(ModItem.ISRATOTEM, 1);
+            if (roll < 98) return new ItemStack(ModItem.CUACKTOTEM, 1);
+            return new ItemStack(ModItem.TECLATOTEM, 1);
+        }
+        int roll = random.nextInt(100);
+        if (roll < 26) return new ItemStack(ModItem.CAJA_MISTERIOSA_DRAFTEA, 2);
+        if (roll < 48) return new ItemStack(ModItem.PIZZA_CROMICA, 2);
+        if (roll < 64) return new ItemStack(ModItem.MANZANA_ESMERALDA, 2);
+        if (roll < 76) return new ItemStack(ModItem.ISRATOTEM, 1);
+        if (roll < 86) return new ItemStack(ModItem.CUACKTOTEM, 1);
+        if (roll < 93) return new ItemStack(ModItem.TECLATOTEM, 1);
+        if (roll < 98) return new ItemStack(ModItem.SIXTOTEM, 1);
+        return new ItemStack(ModItem.LONTOTEM, 1);
+    }
+
+    private static ItemStack rollPvpBonus(int participants, Random random) {
+        int chance = participants >= 4 ? 50 : 25;
+        if (random.nextInt(100) >= chance) {
+            return ItemStack.EMPTY;
+        }
+        int roll = random.nextInt(100);
+        if (roll < 30) return new ItemStack(ModItem.CAJA_MISTERIOSA_DRAFTEA, 1);
+        if (roll < 55) return new ItemStack(ModItem.GOLDEN_HAMBURGUESA, 2);
+        if (roll < 75) return new ItemStack(ModItem.PIZZA_CROMICA, 1);
+        if (roll < 86) return new ItemStack(ModItem.NAZITOTEM, 1);
+        if (roll < 93) return new ItemStack(ModItem.ISRATOTEM, 1);
+        if (roll < 98) return new ItemStack(ModItem.CUACKTOTEM, 1);
+        return new ItemStack(ModItem.SIXTOTEM, 1);
+    }
+
+    private static boolean isModTotem(Item item) {
+        return item == ModItem.NAZITOTEM
+                || item == ModItem.ISRATOTEM
+                || item == ModItem.CUACKTOTEM
+                || item == ModItem.TECLATOTEM
+                || item == ModItem.SIXTOTEM
+                || item == ModItem.LONTOTEM;
+    }
+
+    private static boolean isBigBonusItem(Item item) {
+        return isModTotem(item)
+                || item == ModItem.CAJA_MISTERIOSA_DRAFTEA
+                || item == ModItem.PIZZA_CROMICA
+                || item == ModItem.MANZANA_ESMERALDA;
     }
 
     private int getTotalPvpPot() {

@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/anti_clone",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:astralita_anti_bow"
+    },
+    "title": {
+      "text": "El Fin de la Anomalía"
+    },
+    "description": {
+      "text": "Derrota a Anti Lon Terry y libera la Zona Anti."
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

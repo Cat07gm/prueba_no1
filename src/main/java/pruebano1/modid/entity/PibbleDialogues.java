@@ -149,7 +149,7 @@ public final class PibbleDialogues {
                     ID_GUIDE,
                     "",
                     List.of(
-                            "Platiquen conmigo y con Ziox aquí arriba, sellen las 4 Brechas Glitch, tumben 3 Ecos en el Altar de Ecos Anti y transmuten ahí el Arco Crómico Rompebarreras.",
+                            "Platiquen conmigo y con Ziox aquí arriba, sellen las 4 Brechas Glitch, canalicen 3 descargas de Fulgurita en un Pararrayos con arena y transmuten ahí mismo el Arco Crómico Rompebarreras.",
                             "Cuando estén listos, váyanse bien forrados con Astralita Crómica, Alas Scarty y su Mionlir al End, crucen el puente de Zona Anti y partan a Anti Lon Terry.",
                             "Cuando lo borren del mapa, cada uno se queda con su propia Corona del TOP 1 de Reynosa Tamaulipas."
                     ),
@@ -162,7 +162,7 @@ public final class PibbleDialogues {
                 "",
                 List.of(
                         "Ya tumbaron a Anti Lon Terry cabrones y todos traen el Título TOP 1 de Reynosa Tamaulipas puesto.",
-                        "Si todavía no cierran el epílogo platiquen conmigo acá arriba, y ya después nomás queda terminar secundarias, cazar Ecos en el Altar o llenar la Enciclopedia con la G."
+                        "Si todavía no cierran el epílogo platiquen conmigo acá arriba, y ya después nomás queda terminar secundarias, volver a desafiar Zona Anti o llenar la Enciclopedia con la G."
                 ),
                 DEFAULT_TICKS_PER_LINE,
                 null

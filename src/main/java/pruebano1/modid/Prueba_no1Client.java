@@ -47,6 +47,7 @@ import pruebano1.modid.client.AntiLonTerryCinematicController;
 import pruebano1.modid.client.AntiLonTerryCinematicRenderer;
 import pruebano1.modid.client.AntiLonTerryRenderer;
 import pruebano1.modid.client.AstralitaStarParticle;
+import pruebano1.modid.client.F3CompassHudOverlay;
 import pruebano1.modid.client.BananaProjectileRenderer;
 import pruebano1.modid.client.BetitoRenderer;
 import pruebano1.modid.client.CasaJoseTorresMobRenderer;
@@ -63,6 +64,7 @@ import pruebano1.modid.client.ClientDailyMissionState;
 import pruebano1.modid.client.DailyMissionHudOverlay;
 import pruebano1.modid.client.DamaDelAbismoRenderer;
 import pruebano1.modid.client.LonTerryMaskShrineRenderer;
+import pruebano1.modid.client.MobHealthHudOverlay;
 import pruebano1.modid.client.DayCounterOverlay;
 import pruebano1.modid.client.DeathMuralBlockEntityRenderer;
 import pruebano1.modid.client.DeathMuralScreen;
@@ -73,6 +75,7 @@ import pruebano1.modid.client.VillagePoleCableRenderer;
 import pruebano1.modid.client.DonaldTrumpRenderer;
 import pruebano1.modid.client.DownedHudOverlay;
 import pruebano1.modid.client.DrafteaBlockEntityRenderer;
+import pruebano1.modid.client.EmotecraftVfxClient;
 import pruebano1.modid.client.NinaFubolitaRenderer;
 import pruebano1.modid.client.NinaFutbolistaRenderer;
 import pruebano1.modid.client.PrankHudOverlay;
@@ -425,6 +428,7 @@ public class Prueba_no1Client implements ClientModInitializer {
 		WorldRenderEvents.AFTER_ENTITIES.register(AntiForceFieldRenderer::render);
 		WorldRenderEvents.AFTER_ENTITIES.register(AntiColossalAttackRenderer::renderWorld);
 		WorldRenderEvents.AFTER_ENTITIES.register(AntiLonTerryCinematicRenderer::renderWorld);
+		WorldRenderEvents.AFTER_ENTITIES.register(EmotecraftVfxClient::renderWorld);
 		ClientPlayNetworking.registerGlobalReceiver(AstralitaSpikeChargePayload.ID, (payload, context) -> {
 			context.client().execute(() -> AstralitaSpikeChargeManager.applyClientPayload(payload));
 		});
@@ -493,6 +497,9 @@ public class Prueba_no1Client implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.NocheRedsSyncPayload.ID, (payload, context) ->
                 context.client().execute(() -> pruebano1.modid.client.NocheRedsClient.applyEventPayload(payload))
         );
+        ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.DesarmandoSyncPayload.ID, (payload, context) ->
+                context.client().execute(() -> pruebano1.modid.client.DesarmandoClient.applyPayload(payload))
+        );
         // Gestión de audio
         ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.CasinoMusicStatePayload.ID, (payload, context) ->
                 context.client().execute(() -> pruebano1.modid.client.CasinoMusicClient.onState(payload))
@@ -535,8 +542,10 @@ public class Prueba_no1Client implements ClientModInitializer {
                 DayCounterOverlay.reset();
                 ClientDailyMissionState.reset();
                 DailyMissionHudOverlay.reset();
+                MobHealthHudOverlay.reset();
                 pruebano1.modid.client.ArmandoElOrdenClient.reset();
                 pruebano1.modid.client.NocheRedsClient.reset();
+                pruebano1.modid.client.DesarmandoClient.reset();
                 pruebano1.modid.client.PocketTotemClientCache.clear();
                 ActiveBossTracker.clearClient();
                 stopAllBossAudio(client);
@@ -596,6 +605,8 @@ public class Prueba_no1Client implements ClientModInitializer {
             AntiForceFieldRenderer.renderHud(drawContext, tickDelta);
             DayCounterOverlay.renderHud(drawContext, tickDelta);
             DailyMissionHudOverlay.render(drawContext, tickDelta);
+            MobHealthHudOverlay.render(drawContext, tickDelta);
+            F3CompassHudOverlay.render(drawContext, tickDelta);
             if (PlayerDeathKoOverlay.isActive()) {
                 PlayerDeathKoOverlay.render(drawContext, tickDelta);
             }
@@ -752,6 +763,9 @@ public class Prueba_no1Client implements ClientModInitializer {
                     : (AntiLonTerryCinematicController.isPostDeathFinaleActive()
                     ? AntiLonTerryEntity.MUSIC_DEFEAT
                     : AntiLonTerryEntity.MUSIC_NONE);
+            if (desiredAntiTrack == AntiLonTerryEntity.MUSIC_NONE && AntiForceFieldRenderer.isCloneWaveActiveNearby(client)) {
+                desiredAntiTrack = AntiLonTerryEntity.MUSIC_CLONES;
+            }
             if (desiredAntiTrack != AntiLonTerryEntity.MUSIC_NONE) {
                 stopJoseJefriAndPiDidiAudio(client);
                 if (activeCharlieKirkMusic != null) {
@@ -932,7 +946,7 @@ public class Prueba_no1Client implements ClientModInitializer {
                     }
                 }
 
-                if (amlo.isInSpawnCinematic()) {
+                if (amlo.isInSpawnCinematic() || amlo.isInEscapeCinematic()) {
                     enforceCinematicView(client);
                     activeAmloCinematic = true;
                     AmloCinematicController.update(client, amlo);
@@ -1112,9 +1126,12 @@ public class Prueba_no1Client implements ClientModInitializer {
 
         // Renderizado e interfaz
         ClientTickEvents.END_CLIENT_TICK.register(DayCounterOverlay::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(MobHealthHudOverlay::tick);
         ClientTickEvents.END_CLIENT_TICK.register(AntiGlitchWaveClient::tick);
         ClientTickEvents.END_CLIENT_TICK.register(AntiGlitchHudOverlay::tick);
         ClientTickEvents.END_CLIENT_TICK.register(AntiColossalAttackRenderer::tickClient);
+        EmotecraftVfxClient.init();
+        ClientTickEvents.END_CLIENT_TICK.register(EmotecraftVfxClient::tick);
     }
 
     private static void stopJefriAndPiDidiAudio(MinecraftClient client) {

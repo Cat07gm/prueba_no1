@@ -284,7 +284,6 @@ public class ModItemGroups {
                 entries.add(ModBlocks.AGUACATE_SAPLING);
                 entries.add(ModBlocks.BALIZA_TERRY);
                 entries.add(ModBlocks.BRECHA_GLITCH);
-                entries.add(ModBlocks.ALTAR_ECOS_ANTI);
                 entries.add(ModBlocks.PRIME_MINISTER_CARTOGRAPHY_TABLE);
                 entries.add(ModBlocks.VILLAGE_LIGHT_POLE);
                 entries.add(ModBlocks.VILLAGE_LIGHT_POLE_TOP);

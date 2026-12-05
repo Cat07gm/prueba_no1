@@ -75,7 +75,7 @@ final class StoryEncyclopediaEntries {
                 .build());
 
         list.add(EncyclopediaEntry.builder("entity_churrumais", "Churrumais")
-                .type("Perro Único · Casino Draftea")
+                .type("Perro Negro Único · Casino Draftea")
                 .category(EncyclopediaCategory.ENTITIES)
                 .stage(null)
                 .hiddenUntilDiscovered()
@@ -85,9 +85,9 @@ final class StoryEncyclopediaEntries {
                         () -> ModEntities.CHURRUMAIS,
                         86.0F, 22.0F, 0.55F, 0.0F, 6.0F, false
                 ))
-                .description("El chihuahua café de Guardia Tony que se perdió y apareció en la primera aldea israelita que encuentran Los MoMos. No flota ni corre recio: anda pegado al suelo arrastrando las dos patas de atrás mientras se empuja con las puras de enfrente. Si lo llevan de regreso con Tony en Draftea suelta paro de recompensa, aunque Tony diga que mejor lo hubieran dejado allá.")
+                .description("Churrumais, el perro negro de Guardia Tony que se perdió y apareció en la primera aldea israelita que encuentran Los MoMos. No flota ni corre recio: anda pegado al suelo arrastrando las dos patas de atrás mientras se empuja con las puras de enfrente. Si lo llevan de regreso con Tony en Draftea suelta paro de recompensa, aunque Tony diga que mejor lo hubieran dejado allá.")
                 .mystery(
-                        "El perro extraviado de Guardia Tony anda en alguna aldea israelita.",
+                        "Churrumais, el perro negro extraviado de Guardia Tony, anda en alguna aldea israelita.",
                         "Habla primero con Guardia Tony en el Casino Draftea Tony Diaz y luego busca la primera aldea israelita."
                 )
                 .statsSupplier(() -> buildEntityStats(ModEntities.CHURRUMAIS, List.of(
@@ -105,7 +105,7 @@ final class StoryEncyclopediaEntries {
                         "Aparece una sola vez en la primera aldea israelita descubierta en el Overworld."
                 ))
                 .related("entity_tony_fase3", "Ver Guardia Tony en Draftea")
-                .keywords("churrumais perro chihuahua cafe tony draftea aldea israelita lento")
+                .keywords("churrumais perro negro tony draftea aldea israelita lento")
                 .build());
 
         list.add(EncyclopediaEntry.builder("entity_ziox", "Ziox")
@@ -387,14 +387,15 @@ final class StoryEncyclopediaEntries {
                 .stage(null)
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModBlocks.MERCANCIA)
-                .description("Paca prensada de marihuana amarrada para transportar en volumen. Los mazis la guardan en sus bases militares y El Chapito anda buscando 16 bloques para mover negocio.")
+                .description("Paca prensada de marihuana amarrada para transportar en volumen. Los mazis la guardan en sus bases militares y El Chapito anda buscando 45 bloques para mover negocio.")
                 .mystery(
                         "Bloque prensado que mueven los mazis en sus bases militares.",
                         "Craftea con 9 de Marihuana, sácalo de una Base Militar Mazi o analízalo con la Lupa."
                 )
                 .stats(
                         new StatInfo("Equivalencia", "9 de Marihuana por bloque", EncyclopediaEntry.GREEN_STAT_COLOR),
-                        new StatInfo("Uso", "Entrega en equipo a El Chapito (16)", EncyclopediaEntry.GOLD_STAT_COLOR)
+                        new StatInfo("Uso", "Entrega en equipo a El Chapito (45)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Recompensa", "+8 protección permanente y botín", EncyclopediaEntry.GREEN_STAT_COLOR)
                 )
                 .obtaining(
                         ObtainingMethod.shaped(

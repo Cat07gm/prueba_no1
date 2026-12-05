@@ -142,6 +142,16 @@ public final class PibbleManager {
                     other.discard();
                 }
             }
+            if (activeGuide.getMode() == PibbleEntity.MODE_FOLLOW && activeGuide.getFollowedUuid() != null) {
+                ServerPlayerEntity followedPlayer = server.getPlayerManager().getPlayer(activeGuide.getFollowedUuid());
+                if (followedPlayer != null
+                        && followedPlayer.isAlive()
+                        && !followedPlayer.isSpectator()
+                        && followedPlayer.getServerWorld() != activeGuide.getWorld()
+                        && !StoryNpcManager.isHeldInScene(activeGuide.getUuid(), activeGuide.getWorld())) {
+                    teleportToPlayerShoulder(activeGuide, followedPlayer);
+                }
+            }
             return;
         }
 
@@ -449,8 +459,13 @@ public final class PibbleManager {
         }
         overworld.getChunk(MathHelper.floor(home.x) >> 4, MathHelper.floor(home.z) >> 4);
 
+        UUID id = pibble.getUuid();
         if (pibble.getWorld() != overworld) {
             pibble.teleport(overworld, home.x, home.y, home.z, Set.of(), yaw, 0.0F, false);
+            Entity moved = overworld.getEntity(id);
+            if (moved instanceof PibbleEntity mp && mp.isAlive()) {
+                pibble = mp;
+            }
         }
         pibble.anchorAt(home, yaw, PibbleEntity.MODE_LOBBY_WAIT);
         if (pibble.isUniqueWorldGuide()) {
@@ -461,14 +476,114 @@ public final class PibbleManager {
     }
 
     private static void teleportToPlayerShoulder(PibbleEntity pibble, ServerPlayerEntity player) {
+        UUID id = pibble.getUuid();
         ServerWorld targetWorld = player.getServerWorld();
         Vec3d spot = BeeFollowHelper.computeNaturalFollowSpot(targetWorld, player, pibble);
+        targetWorld.getChunk(MathHelper.floor(spot.x) >> 4, MathHelper.floor(spot.z) >> 4);
         double dx = player.getX() - spot.x;
         double dz = player.getZ() - spot.z;
         float yaw = (float) (MathHelper.atan2(dz, dx) * (180.0D / Math.PI)) - 90.0F;
+        pibble.getNavigation().stop();
         pibble.teleport(targetWorld, spot.x, spot.y, spot.z, Set.of(), yaw, 0.0F, false);
+        Entity moved = targetWorld.getEntity(id);
+        if (moved instanceof PibbleEntity mp && mp.isAlive()) {
+            pibble = mp;
+        }
         pibble.setVelocity(Vec3d.ZERO);
+        pibble.fallDistance = 0.0F;
         updateTrackedLocation(targetWorld, pibble);
+    }
+
+    public static boolean recallFollowerToRespawnedPlayer(@Nullable ServerPlayerEntity player) {
+        if (player == null || player.getServer() == null || !player.isAlive() || player.isSpectator()) {
+            return false;
+        }
+        MinecraftServer server = player.getServer();
+        ServerWorld overworld = server.getOverworld();
+        if (overworld == null) {
+            return false;
+        }
+        LobbyTowerWorldState state = LobbyTowerWorldState.get(overworld);
+        if (state.isDisabled() || !state.isPibbleSpawned() || state.getPibbleUuid() == null) {
+            return false;
+        }
+        UUID trackedUuid = state.getPibbleUuid();
+        PibbleEntity active = findLoadedGuide(server, trackedUuid);
+        if (active != null) {
+            if (active.getMode() == PibbleEntity.MODE_FOLLOW
+                    && player.getUuid().equals(active.getFollowedUuid())
+                    && !StoryNpcManager.isHeldInScene(active.getUuid(), active.getWorld())) {
+                teleportToPlayerShoulder(active, player);
+                releasePendingForcedChunk();
+            }
+            return false;
+        }
+        if (!player.getUuid().equals(state.getPibbleFollowingUuid())) {
+            return false;
+        }
+        ServerWorld trackedWorld = resolveWorld(server, state.getPibbleDim());
+        if (trackedWorld != null) {
+            int cx = state.getPibbleChunkX();
+            int cz = state.getPibbleChunkZ();
+            if (pendingForcedWorld != trackedWorld || pendingForcedCx != cx || pendingForcedCz != cz) {
+                releasePendingForcedChunk();
+                trackedWorld.setChunkForced(cx, cz, true);
+                trackedWorld.getChunk(cx, cz);
+                pendingForcedWorld = trackedWorld;
+                pendingForcedCx = cx;
+                pendingForcedCz = cz;
+                pendingRecoveryTicks = 0;
+            }
+            PibbleEntity recovered = findLoadedGuide(server, trackedUuid);
+            if (recovered != null) {
+                teleportToPlayerShoulder(recovered, player);
+                releasePendingForcedChunk();
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @Nullable
+    public static PibbleEntity findOrLoadGuideForScene(@Nullable MinecraftServer server) {
+        if (server == null || server.getOverworld() == null) {
+            return null;
+        }
+        ServerWorld overworld = server.getOverworld();
+        LobbyTowerWorldState state = LobbyTowerWorldState.get(overworld);
+        UUID trackedUuid = state.getPibbleUuid();
+        PibbleEntity found = findLoadedGuide(server, trackedUuid);
+        if (found != null) {
+            return found;
+        }
+        if (state.isPibbleSpawned() && trackedUuid != null) {
+            ServerWorld trackedWorld = resolveWorld(server, state.getPibbleDim());
+            if (trackedWorld != null) {
+                trackedWorld.getChunk(state.getPibbleChunkX(), state.getPibbleChunkZ());
+                found = findLoadedGuide(server, trackedUuid);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        LobbyTowerManager.LobbyAnchor anchor = LobbyTowerManager.getAnchor(server);
+        if (anchor != null) {
+            Vec3d home = anchor.pibbleHomePos();
+            overworld.getChunk(MathHelper.floor(home.x) >> 4, MathHelper.floor(home.z) >> 4);
+            if (trackedUuid != null) {
+                found = findLoadedGuide(server, trackedUuid);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        for (PibbleEntity p : LOADED_PIBBLES) {
+            if (p.isAlive() && !p.isRemoved() && p.getWorld() instanceof ServerWorld sw
+                    && sw.getServer() == server && p.isUniqueWorldGuide()) {
+                return p;
+            }
+        }
+        return null;
     }
 
     @Nullable

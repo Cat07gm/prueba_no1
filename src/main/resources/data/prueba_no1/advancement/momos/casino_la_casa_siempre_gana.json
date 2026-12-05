@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/casino_ludopata",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:bolivar_venezolano"
+    },
+    "title": {
+      "text": "La Casa Siempre Gana"
+    },
+    "description": {
+      "text": "Pierde 15 apuestas contra la casa en el casino Draftea. Jurabas que era 50/50..."
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -575,17 +575,17 @@ public final class StoryDialogueRegistry {
                 l("Ziox", "Órale, qué chida vista tienen acá arriba en la Torre ADN. Alchile gracias por sacarme de esa isla toda rancia de Jefri Penstein."),
                 l("Pibble", "Qué onda Ziox, qué pinche gusto tener al carnal de Lon Terry aquí entero. Milo casi nos spoilea que seguías vivo pero lo mantuvimos callado."),
                 l("Roque", "A huevo, entre más banda mejor we. Oye carnal, neta no viste por allá si el enfermo de Jefri tenía guardada mi Italika con el sello dorado?"),
-                l("Ziox", "Negativo Roque, en esa isla nomás había puro Milofans y Toallas Kotex tiradas por todos lados. Pero el sello del TOP 1 vibra fuerte hacia el norte."),
-                l("Valii Uwu", "Entonces el siguiente objeto debe andar bien escondido lejos de aquí. Cómo le hacemos pa triangular la señal sin que Draftea haga interferencia?"),
-                l("Ziox", "Necesitamos armar la Baliza de Terry allá afuera: craftéenla, armen una base 3x3 de Bloques de Escarlata a cielo abierto a más de 80 bloques del Lobby y Draftea, y préndanla pa sacar la ubicación exacta.")
+                l("Ziox", "Negativo Roque, en esa isla nomás había puro Milofans y Toallas Kotex tiradas por todos lados. Pero ya siento el segundo sello vibrando, aunque viene tapado por una tormenta de interferencia del Efecto Terry."),
+                l("Valii Uwu", "Con razón el siguiente mapa de Netanyahu salía todo bloqueado y con estática: sin limpiar esa interferencia ni él sabe en cuál estructura cayó el sello ni qué nos espera allá."),
+                l("Ziox", "Exacto. Pa romper esa interferencia y leer el clima de allá ocupamos la Baliza de Terry: craftéenla, armen una base 3x3 de Bloques de Escarlata a cielo abierto a más de 80 bloques del Lobby y Draftea, y préndanla pa destrabarle la señal a Netanyahu.")
         );
 
         addEntry("step:talk_tony_kotex_intel", CAT_STORY, "Paso 11 · Guardia Tony y el Rastro de Hielo",
-                l("Guardia Tony", "Quiúbole banda, ya me llegó el chisme desde la Torre de que prendieron la Baliza de Terry y la señal pegó directo en una tal Mansión de Hielo."),
-                l("Churrumais", "Guau... les dije que el compilla Netanyahu sabía todo ese pedo desde la aldea israelita. Por cierto Roque, sí te escuché ladrando que me atropellaste por accidente, culero."),
-                l("Guardia Tony", "A ver, sí traen al menos una Toalla Kotex de las que tiró Jefri? Con madre, porque Netanyahu anda intercambiando exactamente 8 Toallas Kotex por el mapa de la Casa de José Torres."),
-                l("Bartender Tony", "Esas rutas heladas pegan feo al hambre y la vista, chavales. Agárrense estos Cafés Andatti y 8 Tony Coins cada uno cortesía del Lounge Bar."),
-                l("Guardia Tony", "Ya quedó desbloqueada esa ruta con Netanyahu, pero aguanten antes de lanzarse a lo pendejo: el clima allá dentro congela hasta el metal."),
+                l("Guardia Tony", "Quiúbole banda, ya me llegó el chisme desde la Torre de que prendieron la Baliza de Terry: limpiaron la interferencia y la señal pegó directo en una tal Mansión de Hielo."),
+                l("Churrumais", "Guau... con esa frecuencia despejada mi compilla Netanyahu ya pudo descifrar su carta vieja de la Etapa II en la aldea israelita. Por cierto Roque, sí te escuché ladrando que me atropellaste por accidente, culero."),
+                l("Guardia Tony", "A ver, sí traen al menos una Toalla Kotex de las que tiró Jefri? Con madre, porque ahora que la señal está limpia Netanyahu intercambia exactamente 8 Toallas Kotex por el mapa exacto de la Casa de José Torres."),
+                l("Bartender Tony", "Esas rutas heladas que detectó la Baliza pegan feo al hambre y la vista, chavales. Agárrense estos Cafés Andatti y 8 Tony Coins cada uno cortesía del Lounge Bar."),
+                l("Guardia Tony", "Ya quedó destrabado ese mapa con Netanyahu, pero aguanten antes de lanzarse a lo pendejo: la lectura térmica de la Baliza marcó un frío que congela hasta el metal."),
                 l("Guardia Tony", "Súbanse otra vez al Lobby con Valii Uwu pa que les explique cómo armarse protección térmica antes de irle a tocar la puerta a José Torres.")
         );
 
@@ -738,29 +738,29 @@ public final class StoryDialogueRegistry {
                 l("AMLO", "Cómprenle el mapa de La Cisterna a Netanyahu, repárense las armaduras con el Mionlir antes de usar el Pergamino en el fondo y tráiganse ese Sixseven.")
         );
 
-        addEntry("step:talk_pibble_post_debani", CAT_STORY, "Paso 32 · Brechas Glitch y Ecos Anti",
+        addEntry("step:talk_pibble_post_debani", CAT_STORY, "Paso 32 · Brechas Glitch",
                 l("Pibble", "Qué bueno que sí salieron vivos de La Cisterna weyes. Apenas agarraron ese Sixseven se soltó un zumbido bien cabrón en toda la Torre ADN."),
                 l("Ziox", "Es Anti Lon Terry. Ya con cinco de los seis sellos juntos en este mundo nos está ubicando desde el End y anda rompiendo la realidad con Brechas Glitch."),
                 l("Charlie Kirk", "No nomás son tirones morados: si siguen abiertas va a empezar a vomitar anomalías por todo el Overworld."),
                 l("Pibble", "Ahí les van 4 Bloques de Brecha Glitch y Botiquines del Fri Fayer. Váyanse a más de 56 bloques del Lobby y Draftea, colóquenlos, bajen las oleadas y regresen directo con Ziox pa analizar qué sueltan.")
         );
 
-        addEntry("step:talk_ziox_astral_forge", CAT_STORY, "Paso 33 · Cristalización Crómica y Altar Anti",
-                l("Ziox", "Ya sellaron las 4 Brechas Glitch... miren cómo ese madrazo energético hizo brotar Astralita Crómica y Fulgurita Eléctrica en las minas profundas."),
-                l("Valii Uwu", "Eso significa que la barrera de Anti Lon Terry ya dejó huella en nuestro mundo, pero su escudo sigue intacto en el End."),
-                l("Pibble", "Craftéense el Altar de Ecos Anti con Astralita Crómica y bloques Anti, ármenlo en terreno abierto a más de 64 bloques de los hubs y túmbense a 3 Ecos Anti en equipo."),
-                l("Ziox", "Esos 3 Ecos son copias corruptas de Jefri, José Torres, Trump, Claudia, Debani o Charlie: apréndanse sus patrones y luego pasan con Roque a checar equipo aéreo antes de forjar el arco final.")
+        addEntry("step:talk_ziox_astral_forge", CAT_STORY, "Paso 33 · Tormenta Crómica y Fulgurita",
+                l("Ziox", "Ya sellaron las 4 Brechas Glitch... miren cómo ese madrazo energético hizo brotar Astralita en Bruto en las islas del End."),
+                l("Valii Uwu", "El problema es que para forjar Lingotes de Astralita Crómica también ocupan Fulgurita Eléctrica, y la estática del End está bloqueando los rayos naturales."),
+                l("Pibble", "Monten un Pararrayos rodeado de Arena o Arena Roja a cielo abierto (+48m del Lobby/Draftea) y háganle clic derecho con una Perla de Ender 3 veces pa canalizar descargas eléctricas y picar su Fulgurita."),
+                l("Ziox", "Ojo que cada descarga atrae anomalías eléctricas: saquen su Fulgurita en las 3 descargas, minen Astralita en el End y pasen con Roque a revisar el equipo aéreo antes de forjar el arco final.")
         );
 
         addEntry("step:check_scarty_and_cromica_roque", CAT_STORY, "Paso 34 · Revisión Final en el Taller de Roque",
-                l("Roque", "A la madre, sí se bajaron a esos 3 Ecos Anti y ya traen Astralita Crómica y Alas Scarty en el inventario, cabrones."),
+                l("Roque", "A la madre, sí dominaron esas 3 descargas de Fulgurita y ya traen Astralita Crómica y Alas Scarty en el inventario, cabrones."),
                 l("AMLO", "Con esa armadura de Astralita Crómica y las Alas Scarty ya no se caen al vacío tan fácil como se caen mis adversarios en las encuestas."),
                 l("Roque", "Jajaja nomás imagínense cruzar el puente del End sobre puro vacío... ahí les regalo 2 Coca-Cola de 3 Litros a cada uno pa que no les baje el azúcar."),
-                l("Valii Uwu", "Ahora regresen al Altar de Ecos Anti con su Arco Abisal de Anorita, 2 Lingotes de Astralita Crómica y 1 Fulgurita Eléctrica pa transmutar el Arco Crómico Rompebarreras, y se lo enseñan a Ziox.")
+                l("Valii Uwu", "Ahora salgan con su Arco Abisal de Anorita, 2 Lingotes de Astralita Crómica y 1 Fulgurita Eléctrica, hagan clic derecho con el arco sobre un Pararrayos a cielo abierto pa forjar con un rayo el Arco Crómico Rompebarreras, y se lo enseñan a Ziox.")
         );
 
         addEntry("step:talk_ziox_pre_zona_anti", CAT_STORY, "Paso 35 · Rumbo a Zona Anti",
-                l("Ziox", "A la madre, sí se la rifaron Los MoMos: sellaron las 4 grietas, se chingaron a los Ecos Anti y ya traen en la mano el Arco Crómico Rompebarreras con los cinco sellos."),
+                l("Ziox", "A la madre, sí se la rifaron Los MoMos: sellaron las 4 grietas, dominaron la Tormenta Crómica y ya traen en la mano el Arco Crómico Rompebarreras con los cinco sellos."),
                 l("Pibble", "Ese arco les va a salvar el culo weyes: en la tercera fase Anti Lon Terry levanta un Campo de Fuerza donde nomás entran proyectiles y flechas rompebarreras."),
                 l("Valii Uwu", "La arena allá en el End está rodeada de puro vacío y tiene dos descansos de 8 minutos entre oleadas: lleven Alas Scarty, Ganchos de Impulso y el Mionlir con bastante XP para reparar armaduras."),
                 l("AMLO", "La grieta principal de Anti Lon Terry ya está abierta en el End, así que váyanse bien forrados de Astralita Crómica y Lontotems antes de cruzar."),
@@ -792,7 +792,7 @@ public final class StoryDialogueRegistry {
 
         addEntry("step:completed", CAT_STORY, "Paso 37 · Diálogo Post-Final",
                 l("Pibble", "Qué onda chavales, ya andan paseando con el título de TOP 1 de Reynosa Tamaulipas. La historia ya quedó lista de principio a fin."),
-                l("Roque", "Cuando quieran echar desmadre en Draftea, cazar Ecos en el Altar Anti o terminar la Enciclopedia al 100%, acá arriba en la Torre sigue siendo su casa.")
+                l("Roque", "Cuando quieran echar desmadre en Draftea, volver a desafiar Zona Anti o terminar la Enciclopedia al 100%, acá arriba en la Torre sigue siendo su casa.")
         );
 
         // CHARLAS CONTEXTUALES DE NPCS AL HACER CLIC (27 entradas)
@@ -835,7 +835,7 @@ public final class StoryDialogueRegistry {
         );
         addEntry("chat:valii_4", CAT_NPCS, "Valii Uwu · Post Cisterna",
                 l("Valii Uwu", "Qué pinche viaje tan largo nos aventamos weyes. Cuando quieran salir a buscar lo que falte de la Enciclopedia o echar desmadre, aquí ando."),
-                l("Valii Uwu", "En las Brechas Glitch y en el Altar Anti no se pongan cerca de la Torre ni de Draftea; busquen terreno plano y abierto."),
+                l("Valii Uwu", "En las Brechas Glitch y al activar Pararrayos de Fulgurita no se pongan cerca de la Torre ni de Draftea; busquen terreno plano y abierto."),
                 l("Valii Uwu", "Asegúrense de que todos lleven el Arco Crómico Rompebarreras o buen stock de flechas antes de cruzar el puente de Zona Anti.")
         );
 
@@ -916,7 +916,28 @@ public final class StoryDialogueRegistry {
                 l("AMLO", "La paciencia le gana a la fuerza bruta: reparen sus armaduras en el descanso y regresen con todo al campo de batalla.")
         );
 
-        // CONSEJOS AMBIENTALES AUTOMÁTICOS (18 grupos)
+        // CONSEJOS AMBIENTALES AUTOMÁTICOS (19 grupos)
+        addEntry("tips:pc_java", CAT_TIPS, "Consejos · Minecraft Java en PC (Para los de Cel)",
+                l("Pibble", "Tip de PC pa los que vienen de cel: en Java NO spameen el clic con espada o hacha; esperen a que se llene la barrita debajo de la mira pa pegar todo el daño."),
+                l("Ziox", "En Java el hacha mete un chingadazo más fuerte de un solo golpe y desactiva escudos, mientras la espada hace barrido en área si la barra está llena y no estás saltando."),
+                l("Charlie Kirk", "Si saltan y pegan justo cuando van cayendo en PC hacen golpe crítico con chispas (+50% de daño); es clave para bajar jefes rápido."),
+                l("Guardia Tony", "Ojo los de cel: en Minecraft Java el escudo NO se levanta agachándose con Shift, aquí se mantiene presionado el Clic Derecho (o ponlo en la mano izquierda con F)."),
+                l("Pibble", "Presionen la tecla F para pasar volando cualquier cosa a la mano izquierda: antorchas, escudo, comida, mapa o un Tótem de emergencia."),
+                l("Roque", "En cofres, hornos e inventario usen Shift + Clic Izquierdo para mover todo el stack de golpe sin andar arrastrando ítem por ítem."),
+                l("Valii Uwu", "Truco del mouse en inventario: Clic Derecho agarra la mitad del stack; si arrastran con Clic Izquierdo reparten parejo y arrastrando con Clic Derecho ponen de uno en uno."),
+                l("Roque", "Hagan Doble Clic Izquierdo sobre un ítem en su inventario o cofre para juntar de jalón todos los stacks regados del mismo material."),
+                l("Guardia Tony", "Usen los números del 1 al 9 o la rueda del mouse para cambiar rápido en la barra; y si presionan 1 al 9 apuntando a un ítem en el inventario, lo mandan directo a esa casilla."),
+                l("Pibble", "Cuidado con la tecla Q que tira un objeto al piso y Ctrl + Q que avienta todo el stack; si andan en pelea mejor no la piquen pa no tirar la espada."),
+                l("AMLO", "Mantengan presionado Shift izquierdo al hacer puentes para no caerse al vacío, y usen Ctrl izquierdo para correr fijo sin darle doble tap a la W."),
+                l("Roque", "Si hacen clic en la rueda del mouse (botón central) apuntando a un bloque que ya traen en el inventario, se les sube directo a la mano."),
+                l("Ziox", "Piquen F3 para ver coordenadas, bioma y la brújula gráfica arriba; y piquen F3 + H una vez para ver la durabilidad exacta en números de sus armaduras y herramientas."),
+                l("Pibble", "En PC tienen atajos chidos: F5 cambia entre primera y tercera persona, F3 + G muestra los bordes de chunks y F3 + B muestra las cajas de golpe."),
+                l("Bartender Tony", "Si en algún momento se les traba el sonido o una textura rara en el mod, piquen F3 + T para recargar audio y texturas sin salirse del servidor."),
+                l("Valii Uwu", "En Java la regeneración natural va rapidísimo cuando traen la barra de comida llena arriba de 9 muslitos; no entren a pelear con hambre."),
+                l("AMLO", "Truco viejo de PC bajo el agua: pongan una puerta de madera en el fondo y se arma una burbuja de aire donde pueden respirar y picar a gusto."),
+                l("Pibble", "El librito verde en la mesa de crafteo les enseña recetas rápido, y con Shift + Clic en el resultado craftean todo el stack de una sola vez. Con Tab ven quién está conectado y con T abren el chat.")
+        );
+
         addEntry("tips:casino", CAT_TIPS, "Consejos · Casino Draftea (Generales)",
                 l("Tony", "Por si no sabías, en la mesa de Draftea Diaz puedes apostar lingotes y gemas aparte de meterle Tony Coins a las maquinitas."),
                 l("Tony", "En la Ruleta de Todo o Nada te pueden salir cosas bien pasadas de lanza, aunque también te arriesgas a que te anexen un rato."),
@@ -1076,12 +1097,12 @@ public final class StoryDialogueRegistry {
                 l("Valii Uwu", "En el fondo de La Cisterna no se amontonen: si las cadenas de Debani jalan a un compa, los demás cubren y lo levantan rápido.")
         );
 
-        addEntry("tips:etapa_final", CAT_TIPS, "Consejos · Etapa Final (Brechas y Altar Anti)",
+        addEntry("tips:etapa_final", CAT_TIPS, "Consejos · Etapa Final (Brechas y Fulgurita)",
                 l("Pibble", "Las 4 Brechas Glitch deben colocarse y limpiarse a más de 56 bloques del Lobby y de Draftea pa evitar broncas con zonas seguras."),
-                l("Ziox", "Después de las Brechas piquen Astralita Crómica y Fulgurita Eléctrica en lo hondo; el Altar de Ecos Anti se arma a más de 64m de los hubs."),
-                l("Valii Uwu", "En el Altar Anti salen 3 Ecos corruptos de jefes viejos; recuerden cómo esquivaban sus combos antes de abrir el puente del End."),
+                l("Ziox", "Para sacar Fulgurita Eléctrica rodeen un Pararrayos con Arena a cielo abierto (+48m de hubs) y denle clic derecho con una Perla de Ender 3 veces (o en tormenta real)."),
+                l("Valii Uwu", "La Astralita en Bruto se pica en las islas del End; júntenla con Fulgurita Eléctrica y Núcleo Hidrostático para fundir Lingotes de Astralita Crómica."),
                 l("Roque", "Antes de ir al End crafteen sus Alas Scarty y lleven Gancho de Impulso por si un golpe los avienta fuera del puente."),
-                l("Pibble", "Transmuten su Arco Abisal de Anorita en el Altar Anti con 2 Lingotes de Astralita Crómica y 1 Fulgurita Eléctrica pa sacar el Arco Crómico Rompebarreras."),
+                l("Pibble", "Transmuten su Arco Abisal de Anorita haciendo clic derecho sobre un Pararrayos a cielo abierto con 2 Lingotes de Astralita Crómica y 1 Fulgurita Eléctrica pa sacar el Arco Crómico Rompebarreras."),
                 l("AMLO", "Antes de usar el mapa de Zona Anti en el End, asegúrense de llevar Lontotems en bolsillo y sets completos de Astralita Crómica.")
         );
 

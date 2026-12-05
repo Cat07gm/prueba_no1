@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/palacio_nacional",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:anorita_sonic_bow"
+    },
+    "title": {
+      "text": "Ecos de La Cisterna"
+    },
+    "description": {
+      "text": "Derrota a Debani en las profundidades de La Cisterna."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

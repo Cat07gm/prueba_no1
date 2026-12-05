@@ -206,8 +206,60 @@ public final class EncyclopediaEntry {
             float defaultPitchDeg,
             boolean supportsDevilMode,
             @Nullable String phase2Label,
-            boolean shadowPreview
+            boolean shadowPreview,
+            boolean antiClonePreview,
+            @Nullable String variant
     ) {
+        public EntityPreviewConfig(
+                Supplier<? extends EntityType<? extends LivingEntity>> entityTypeSupplier,
+                float showcaseScale,
+                float gridScale,
+                float offsetY,
+                float defaultYawDeg,
+                float defaultPitchDeg,
+                boolean supportsDevilMode,
+                @Nullable String phase2Label,
+                boolean shadowPreview,
+                boolean antiClonePreview
+        ) {
+            this(entityTypeSupplier, showcaseScale, gridScale, offsetY, defaultYawDeg, defaultPitchDeg,
+                    supportsDevilMode, phase2Label, shadowPreview, antiClonePreview, null);
+        }
+
+        /** Copia con una variante visual (p. ej. "netanyahu" o "israelita" para aldeanos). */
+        public EntityPreviewConfig withVariant(String variantId) {
+            return new EntityPreviewConfig(entityTypeSupplier, showcaseScale, gridScale, offsetY, defaultYawDeg,
+                    defaultPitchDeg, supportsDevilMode, phase2Label, shadowPreview, antiClonePreview, variantId);
+        }
+
+        public EntityPreviewConfig(
+                Supplier<? extends EntityType<? extends LivingEntity>> entityTypeSupplier,
+                float showcaseScale,
+                float gridScale,
+                float offsetY,
+                float defaultYawDeg,
+                float defaultPitchDeg,
+                boolean supportsDevilMode,
+                @Nullable String phase2Label,
+                boolean shadowPreview
+        ) {
+            this(entityTypeSupplier, showcaseScale, gridScale, offsetY, defaultYawDeg, defaultPitchDeg,
+                    supportsDevilMode, phase2Label, shadowPreview, false);
+        }
+
+        /** Vista previa de la versión Anti (clon glitcheado) de un jefe. */
+        public static EntityPreviewConfig anti(
+                Supplier<? extends EntityType<? extends LivingEntity>> entityTypeSupplier,
+                float showcaseScale,
+                float gridScale,
+                float offsetY,
+                float defaultYawDeg,
+                float defaultPitchDeg
+        ) {
+            return new EntityPreviewConfig(entityTypeSupplier, showcaseScale, gridScale, offsetY,
+                    defaultYawDeg, defaultPitchDeg, false, null, false, true);
+        }
+
         public EntityPreviewConfig(
                 Supplier<? extends EntityType<? extends LivingEntity>> entityTypeSupplier,
                 float showcaseScale,

@@ -13,6 +13,7 @@ import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -36,6 +37,13 @@ import net.minecraft.world.tick.ScheduledTickView;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModBlocks;
 import pruebano1.modid.ModSounds;
+import pruebano1.modid.world.DungeonProgressionState;
+import pruebano1.modid.world.LupaAnalysisHelper;
+import pruebano1.modid.world.ModAdvancements;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Bloque o entidad de bloque personalizada. */
 public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
@@ -57,7 +65,11 @@ public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
     /** Ticks entre cada carta repartida (20 ticks = 1 segundo): 4 x 10 = 2 segundos. */
     private static final int DEAL_DELAY = 10;
 
+    private record ActiveBettor(UUID uuid, String name) {
+    }
+
     private static final int PURPLE = 0x9B5CFF;
+    private static final Map<BlockPos, ActiveBettor> ACTIVE_BETTORS = new ConcurrentHashMap<>();
 
     // Sección auxiliar
     private static final VoxelShape TOP = Block.createCuboidShape(0, 10, 0, 16, 13, 16);
@@ -287,6 +299,10 @@ public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
 
         world.playSound(null, centerPos, ModSounds.DRAFTEA_COIN, SoundCategory.BLOCKS, 0.8F, 0.8F);
         world.playSound(null, centerPos, SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.BLOCKS, 1.0F, 0.8F);
+        ACTIVE_BETTORS.put(centerPos.toImmutable(), new ActiveBettor(player.getUuid(), player.getName().getString()));
+        if (player instanceof ServerPlayerEntity serverPlayer) {
+            ModAdvancements.recordCasinoBet(serverPlayer);
+        }
         world.setBlockState(centerPos, center.with(BET, bet.tier() + 1).with(DEAL, 0), Block.NOTIFY_LISTENERS);
         world.scheduleBlockTick(centerPos, this, DEAL_DELAY);
         return ActionResult.SUCCESS;
@@ -327,7 +343,14 @@ public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
 
         // Fin de la mano: decidir el resultado
         world.setBlockState(pos, state.with(BET, 0).with(DEAL, 0), Block.NOTIFY_LISTENERS);
+        ActiveBettor trackedBettor = ACTIVE_BETTORS.remove(pos);
         PlayerEntity player = world.getClosestPlayer(cx, cy, cz, 8.0D, false);
+        ServerPlayerEntity bettorPlayer = (trackedBettor != null && world.getServer() != null)
+                ? world.getServer().getPlayerManager().getPlayer(trackedBettor.uuid())
+                : null;
+        if (bettorPlayer == null && player instanceof ServerPlayerEntity sp) {
+            bettorPlayer = sp;
+        }
         int category = MesaDrafteaDiazRewards.roll(bet - 1, random);
 
         if (category == MesaDrafteaDiazRewards.LOSE) {
@@ -336,14 +359,27 @@ public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
             if (player != null) {
                 player.sendMessage(Text.literal("La casa gana: perdiste tu apuesta").formatted(Formatting.GRAY), true);
             }
+            ModAdvancements.recordCasinoLoss(world, trackedBettor != null ? trackedBettor.uuid() : null, bettorPlayer);
             return;
         }
 
         ItemStack prize = MesaDrafteaDiazRewards.createPrize(category, world, random);
         Direction front = state.get(FACING);
         Block.dropStack(world, pos.offset(front), front, prize.copy());
+        if (bettorPlayer != null) {
+            String entryId = LupaAnalysisHelper.resolveEntryIdForItem(prize.getItem());
+            if (entryId != null) {
+                DungeonProgressionState.recordNpcDiscoveredForPlayer(bettorPlayer, entryId);
+            }
+        }
 
-        boolean big = category == MesaDrafteaDiazRewards.CATEGORY_HIGH;
+        boolean big = MesaDrafteaDiazRewards.isBigPrize(category, prize.getItem());
+        if (bet - 1 == 3) {
+            ModAdvancements.grant(bettorPlayer, "casino_alto_riesgo");
+        }
+        if (big) {
+            ModAdvancements.grantCasinoBigPrize(bettorPlayer, prize.getItem());
+        }
         world.playSound(null, pos, big ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.ENTITY_PLAYER_LEVELUP,
                 SoundCategory.BLOCKS, big ? 0.8F : 1.0F, 1.0F);
         world.spawnParticles(new DustParticleEffect(PURPLE, 1.2F), cx, cy + 0.3D, cz, 20, 0.7D, 0.2D, 0.5D, 0.0D);
@@ -355,6 +391,17 @@ public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
             player.sendMessage(Text.literal(big ? "Gran premio: " : "Ganaste: ").formatted(color)
                     .append(Text.literal(prize.getCount() + "x ").formatted(Formatting.WHITE))
                     .append(prize.getName().copy().formatted(Formatting.WHITE)), true);
+        }
+        if (big && world.getServer() != null) {
+            String winnerName = (trackedBettor != null && trackedBettor.name() != null && !trackedBettor.name().isBlank())
+                    ? trackedBettor.name()
+                    : (player != null ? player.getName().getString() : "Un jugador");
+            Text announcement = Text.literal("[Draftea] ").formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD)
+                    .append(Text.literal(winnerName).formatted(Formatting.YELLOW))
+                    .append(Text.literal(" sacó un gran premio en la Mesa Draftea Diaz: ").formatted(Formatting.GOLD))
+                    .append(Text.literal(prize.getCount() + "x ").formatted(Formatting.WHITE))
+                    .append(prize.getName().copy().formatted(Formatting.AQUA));
+            world.getServer().getPlayerManager().broadcast(announcement, false);
         }
     }
 }

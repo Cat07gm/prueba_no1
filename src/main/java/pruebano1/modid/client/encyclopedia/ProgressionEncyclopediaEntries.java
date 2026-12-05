@@ -288,15 +288,15 @@ final class ProgressionEncyclopediaEntries {
                 .stage(DungeonStage.ANTI_LON_TERRY)
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModItem.FULGURITA_ELECTRICA)
-                .description("Rama cristalina azul obtenida cuando un relámpago impacta un Pararrayos rodeado de Arena o Arena Roja durante una tormenta eléctrica.")
+                .description("Rama cristalina azul obtenida cuando un relámpago impacta un Pararrayos rodeado de Arena o Arena Roja durante una tormenta eléctrica, o al canalizar descargas con Perlas de Ender tras superar La Cisterna.")
                 .mystery(
-                        "Vidrio fulgurante nacido al fundirse la arena bajo un rayo real.",
-                        "Coloca arena junto a un Pararrayos al aire libre durante una tormenta."
+                        "Vidrio fulgurante nacido al fundirse la arena bajo un rayo.",
+                        "Coloca arena junto a un Pararrayos a cielo abierto en tormenta o usa una Perla de Ender sobre él en Etapa VI."
                 )
                 .obtaining(ObtainingMethod.info(
-                        "Tormenta y Pararrayos",
+                        "Tormenta o Pararrayos con Perla",
                         SlotRef.of(Blocks.LIGHTNING_ROD),
-                        "Al caer un rayo sobre el Pararrayos en tormenta, la arena cercana cristaliza en Bloque de Fulgurita; al picarlo suelta Fulgurita Eléctrica."
+                        "Al caer un rayo natural o canalizar una descarga sobre el Pararrayos con una Perla de Ender (desde Acto 5), la arena cercana cristaliza en Bloque de Fulgurita."
                 ))
                 .related("fulgurite_block", "Ver Bloque de Fulgurita")
                 .keywords("fulgurita electrica pararrayos tormenta rayo arena astralita")
@@ -455,8 +455,8 @@ final class ProgressionEncyclopediaEntries {
                 )
                 .stats(
                         new StatInfo("Iluminación", "Brillo nivel catorce", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new StatInfo("Cosecha", "Una a dos porciones de Pizza Crómica", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new StatInfo("Rebrote", "Sesenta y cinco por ciento de soltar brote", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                        new StatInfo("Cosecha", "Una porción de Pizza Crómica", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Rebrote", "Veinticinco por ciento de soltar brote", EncyclopediaEntry.PURPLE_STAT_COLOR)
                 )
                 .obtaining(ObtainingMethod.info(
                         "Cosecha en coral del End",
@@ -1044,10 +1044,10 @@ final class ProgressionEncyclopediaEntries {
                 .stage(DungeonStage.ANTI_LON_TERRY)
                 .rarity(EncyclopediaRarity.EPIC)
                 .icon(ModItem.ASTRALITA_ANTI_BOW)
-                .description("El arco definitivo del mod, transmutado con Astralita Crómica y Fulgurita Eléctrica sobre el Altar de Ecos Anti. Materializa flechas crómicas sin gastar munición, ignora el agua y atraviesa el Campo de Fuerza de Zona Anti.")
+                .description("El arco definitivo del mod, transmutado mediante un rayo crómico con Astralita Crómica y Fulgurita Eléctrica sobre un Pararrayos a cielo abierto. Materializa flechas crómicas sin gastar munición, ignora el agua y atraviesa el Campo de Fuerza de Zona Anti.")
                 .mystery(
                         "Arco estelar capaz de atravesar barreras dimensionales en la batalla final contra Anti Lon Terry.",
-                        "Completa La Cisterna y analiza el Altar de Ecos Anti o este arco con la Lupa."
+                        "Completa La Cisterna y analiza un Pararrayos o este arco con la Lupa."
                 )
                 .statsSupplier(() -> buildGearStats(ModItem.ASTRALITA_ANTI_BOW, List.of(
                         new StatInfo("Tiempo de tensado", "0.65 s (13 ticks)", EncyclopediaEntry.CYAN_STAT_COLOR),
@@ -1059,14 +1059,14 @@ final class ProgressionEncyclopediaEntries {
                         new EffectInfo("Perforación Crómica Anti", "Atraviesa el Campo de Fuerza de Fase 3, inflige +25% a enemigos Anti y en críticos ignora 30% de armadura con salva estelar triple.", EncyclopediaEntry.PURPLE_STAT_COLOR)
                 )
                 .obtaining(ObtainingMethod.info(
-                        "Ritual en Altar de Ecos Anti",
-                        SlotRef.link(ModBlocks.ALTAR_ECOS_ANTI.asItem(), "altar_ecos_anti"),
-                        "Tras completar La Cisterna, haz clic derecho con un Arco Abisal de Anorita sobre el Altar de Ecos Anti (o clic derecho sosteniendo Fulgurita Eléctrica) teniendo 2 Lingotes de Astralita Crómica y 1 Fulgurita Eléctrica. Conserva tus encantamientos."
+                        "Forja por Rayo en Pararrayos",
+                        SlotRef.of(Blocks.LIGHTNING_ROD),
+                        "Tras completar La Cisterna, haz clic derecho con un Arco Abisal de Anorita sobre un Pararrayos a cielo abierto teniendo 2 Lingotes de Astralita Crómica y 1 Fulgurita Eléctrica. Conserva tus encantamientos."
                 ))
                 .related("anorita_sonic_bow", "Base previa: Arco Abisal de Anorita")
-                .related("altar_ecos_anti", "Ver Altar de Ecos Anti")
+                .related("fulgurita_electrica", "Ver Fulgurita Eléctrica")
                 .related("anti_lon_terry_dungeon", "Ver Zona Anti")
-                .keywords("arco cromico astralita anti lon terry rompebarreras altar fulgurita final")
+                .keywords("arco cromico astralita anti lon terry rompebarreras pararrayos fulgurita final")
                 .build());
     }
 

@@ -102,6 +102,7 @@ public abstract class LightningFulguriteMixin extends Entity {
                     1.6F,
                     1.35F
             );
+            pruebano1.modid.world.StoryActInterludeManager.onNaturalFulguriteLightning(serverWorld, rodPos);
         }
     }
 }

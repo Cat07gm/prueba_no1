@@ -55,7 +55,7 @@ public class BroteCoralinoAstralBlock extends PlantBlock implements Fertilizable
 
     @Override
     public boolean canGrow(World world, Random random, BlockPos pos, BlockState state) {
-        return random.nextFloat() < 0.45F;
+        return random.nextFloat() < 0.25F;
     }
 
     @Override

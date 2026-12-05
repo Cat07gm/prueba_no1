@@ -5,6 +5,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
@@ -18,6 +19,7 @@ import pruebano1.modid.item.Top1SpecialItemHelper;
 import pruebano1.modid.network.StoryAdminActionPayload;
 import pruebano1.modid.network.StoryDialogueAdminPayload;
 import pruebano1.modid.world.StoryProgressionState.StoryStep;
+import pruebano1.modid.world.StorySideQuestManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -198,7 +200,7 @@ public class StoryObjectiveScreen extends Screen {
             case PREPARE_ABYSSAL_EXPEDITION -> new ItemStack(ModItem.ANORITA_TRIDENT);
             case SEAL_GLITCH_BREACHES -> new ItemStack(pruebano1.modid.ModBlocks.BRECHA_GLITCH);
             case TALK_ZIOX_ASTRAL_FORGE -> new ItemStack(ModItem.ASTRALITA_CROMICA_INGOT);
-            case DEFEAT_ANTI_ECHOES_ALTAR -> new ItemStack(pruebano1.modid.ModBlocks.ALTAR_ECOS_ANTI);
+            case HARVEST_CHROMIC_LIGHTNING -> new ItemStack(Items.LIGHTNING_ROD);
             case CHECK_SCARTY_AND_CROMICA_ROQUE -> new ItemStack(ModItem.SCARTY);
             case TALK_ZIOX_PRE_ZONA_ANTI -> new ItemStack(ModItem.ASTRALITA_ANTI_BOW);
             case COMPLETED -> new ItemStack(ModItem.TITULO_TOP1_REYNOSA);
@@ -211,8 +213,8 @@ public class StoryObjectiveScreen extends Screen {
             liveTitle += " (" + ClientStoryProgression.getLupaInvestigatedCount() + "/5)";
         } else if (step == StoryStep.SEAL_GLITCH_BREACHES) {
             liveTitle += " (" + ClientStoryProgression.getSealedGlitchBreaches() + "/4)";
-        } else if (step == StoryStep.DEFEAT_ANTI_ECHOES_ALTAR) {
-            liveTitle += " (" + ClientStoryProgression.getAntiEchoesDefeated() + "/3)";
+        } else if (step == StoryStep.HARVEST_CHROMIC_LIGHTNING) {
+            liveTitle += " (" + ClientStoryProgression.getChromicLightningStrikes() + "/3)";
         }
         context.drawText(this.textRenderer, liveTitle, tx, cardY + 11, EncyclopediaTheme.GOLD_BRIGHT, false);
         String subTarget = step.getTargetName().isEmpty()
@@ -224,7 +226,11 @@ public class StoryObjectiveScreen extends Screen {
         boolean showArmandoQuest = ClientStoryProgression.isArmandoQuestAccepted()
                 || ClientStoryProgression.isArmandoQuestCompleted()
                 || ArmandoElOrdenClient.isActive();
+        boolean showDesarmandoQuest = DesarmandoClient.isEverStarted()
+                || DesarmandoClient.isActive()
+                || DesarmandoClient.isQuestCompleted();
         boolean hasSideQuest = showArmandoQuest
+                || showDesarmandoQuest
                 || ClientStoryProgression.isChapitoQuestAccepted()
                 || ClientStoryProgression.isPiDidiQuestAccepted()
                 || ClientStoryProgression.isRoqueQuestAccepted();
@@ -260,6 +266,17 @@ public class StoryObjectiveScreen extends Screen {
                 curY = renderCompactSideQuestCard(context, px, curY, pw, "Armando el Orden: 1.ª Noche", statusTag, line2, done);
             }
 
+            if (showDesarmandoQuest) {
+                boolean done = DesarmandoClient.isQuestCompleted();
+                int req = Math.max(1, DesarmandoClient.getRequired());
+                String statusTag = done ? "Lista"
+                        : (DesarmandoClient.isActive() ? Math.min(DesarmandoClient.getKills(), req) + "/" + req : "Pendiente");
+                String line2 = done
+                        ? "Superada. Vuelve 1 noche al azar cada 10."
+                        : "Derrota " + req + " mobs y sobrevive la noche.";
+                curY = renderCompactSideQuestCard(context, px, curY, pw, "Desarmando el Desorden", statusTag, line2, done);
+            }
+
             if (ClientStoryProgression.isRoqueQuestAccepted()) {
                 boolean done = ClientStoryProgression.isRoqueQuestCompleted();
                 int kits = ClientStoryProgression.getRoqueKitsDelivered();
@@ -273,10 +290,10 @@ public class StoryObjectiveScreen extends Screen {
             if (ClientStoryProgression.isChapitoQuestAccepted()) {
                 boolean done = ClientStoryProgression.isChapitoQuestCompleted();
                 int delivered = ClientStoryProgression.getChapitoMercanciaDelivered();
-                String statusTag = done ? "Lista" : (delivered + "/16");
+                String statusTag = done ? "Lista" : (delivered + "/" + StorySideQuestManager.CHAPITO_REQUIRED_MERCANCIA);
                 String line2 = done
-                        ? "16 bloques de Mercancía entregados a El Chapito."
-                        : "Entrega Mercancía a El Chapito (crafteo/bases mazis).";
+                        ? "Mercancía entregada (+8 protección permanente)."
+                        : "Entrega Mercancía a El Chapito (+8 protección).";
                 curY = renderCompactSideQuestCard(context, px, curY, pw, "El Chapito: Mercancía", statusTag, line2, done);
             }
 

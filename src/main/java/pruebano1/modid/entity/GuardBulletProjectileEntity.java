@@ -72,7 +72,7 @@ public class GuardBulletProjectileEntity extends ThrownItemEntity implements Fly
         if (hitEntity == owner) {
             return;
         }
-        if (owner instanceof CharlieKirkAllyEntity) {
+        if (owner instanceof CharlieKirkAllyEntity || owner instanceof TonyFase3Entity) {
             if (CharlieKirkAllyEntity.isFriendlyTarget(hitEntity)) {
                 return;
             }

@@ -44,6 +44,7 @@ public class MaduroEntity extends PathAwareEntity implements GeoEntity, Merchant
     private PlayerEntity customer;
     @Nullable
     private TradeOfferList offers;
+    private int lockFeedbackCooldownTicks = 0;
 
     public MaduroEntity(EntityType<? extends PathAwareEntity> entityType, World world) {
         super(entityType, world);
@@ -69,6 +70,9 @@ public class MaduroEntity extends PathAwareEntity implements GeoEntity, Merchant
     @Override
     protected void mobTick(ServerWorld world) {
         super.mobTick(world);
+        if (this.lockFeedbackCooldownTicks > 0) {
+            this.lockFeedbackCooldownTicks--;
+        }
         if (this.customer != null && (!this.customer.isAlive() || this.squaredDistanceTo(this.customer) > 64.0D)) {
             this.customer = null;
         }
@@ -84,6 +88,16 @@ public class MaduroEntity extends PathAwareEntity implements GeoEntity, Merchant
         }
         if (player instanceof net.minecraft.server.network.ServerPlayerEntity sp) {
             pruebano1.modid.world.DungeonProgressionState.recordNpcDiscoveredForPlayer(sp, "entity_maduro");
+            if (pruebano1.modid.world.StoryDialogueManager.isPlayerInStoryBox(sp)) {
+                return ActionResult.SUCCESS;
+            }
+            if (!pruebano1.modid.world.WhiteHousePrisonManager.arePrisonerInteractionsUnlocked(sp.getServer())) {
+                if (this.lockFeedbackCooldownTicks <= 0) {
+                    this.lockFeedbackCooldownTicks = 20;
+                    pruebano1.modid.world.WhiteHousePrisonManager.tryBlockPrisonerInteraction(sp, "Nicolás Maduro");
+                }
+                return ActionResult.SUCCESS;
+            }
         }
         if (this.canInteract(player)) {
             this.setCustomer(player);
@@ -183,6 +197,12 @@ public class MaduroEntity extends PathAwareEntity implements GeoEntity, Merchant
 
     @Override
     public boolean canInteract(PlayerEntity player) {
+        if (!this.getWorld().isClient() && player instanceof net.minecraft.server.network.ServerPlayerEntity sp) {
+            if (!pruebano1.modid.world.WhiteHousePrisonManager.arePrisonerInteractionsUnlocked(sp.getServer())
+                    || pruebano1.modid.world.StoryDialogueManager.isPlayerInStoryBox(sp)) {
+                return false;
+            }
+        }
         return this.isAlive()
                 && (this.customer == null || this.customer == player)
                 && this.squaredDistanceTo(player) <= 64.0D;

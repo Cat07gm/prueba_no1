@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/casino_primera_apuesta",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherite_ingot"
+    },
+    "title": {
+      "text": "Apuesta Pesada"
+    },
+    "description": {
+      "text": "Apuesta un Lingote de Netherita en la Mesa Draftea Diaz y llévate un premio."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

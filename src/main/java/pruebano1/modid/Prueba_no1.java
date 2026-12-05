@@ -212,6 +212,7 @@ public class Prueba_no1 implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		LOGGER.info("Hello Fabric world");
+		ModConfig.load();
 		ModSounds.registerModSounds();
 		ModParticles.registerModParticles();
 		ModEffects.registerModEffects();
@@ -416,6 +417,10 @@ public class Prueba_no1 implements ModInitializer {
 				pruebano1.modid.network.NocheRedsSyncPayload.ID,
 				pruebano1.modid.network.NocheRedsSyncPayload.CODEC
 		);
+		PayloadTypeRegistry.playS2C().register(
+				pruebano1.modid.network.DesarmandoSyncPayload.ID,
+				pruebano1.modid.network.DesarmandoSyncPayload.CODEC
+		);
 		pruebano1.modid.world.ArmandoElOrdenManager.registerEvents();
 		pruebano1.modid.world.OreProgressionHelper.register();
 		PayloadTypeRegistry.playC2S().register(CompanionActionPayload.ID, CompanionActionPayload.CODEC);
@@ -487,7 +492,9 @@ public class Prueba_no1 implements ModInitializer {
 			AntiLonTerryDungeonManager.syncToPlayer(joined);
 			pruebano1.modid.world.ArmandoElOrdenManager.onPlayerJoin(joined);
 			pruebano1.modid.world.NocheRedsManager.onPlayerJoin(joined);
+			pruebano1.modid.world.DesarmandoElDesordenManager.onPlayerJoin(joined);
 			pruebano1.modid.entity.AntiLonTerryEntity.restoreGravityIfNotGrabbed(joined);
+			pruebano1.modid.world.ModAdvancements.syncForPlayer(joined);
 		});
 		net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents.START_TRACKING.register((trackedEntity, trackingPlayer) ->
 				pruebano1.modid.world.ArmandoElOrdenManager.onStartTracking(trackedEntity, trackingPlayer)
@@ -498,6 +505,9 @@ public class Prueba_no1 implements ModInitializer {
 		net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
 				pruebano1.modid.world.StorySideQuestManager.syncPermanentRewardsForPlayer(newPlayer, !alive);
 				pruebano1.modid.world.AllyProgressionManager.onPlayerRespawn(newPlayer, !alive);
+				if (!alive) {
+					StoryNpcManager.onPlayerRespawnAfterDeath(newPlayer);
+				}
 		});
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			ServerPlayerEntity left = handler.getPlayer();
@@ -531,6 +541,7 @@ public class Prueba_no1 implements ModInitializer {
 		pruebano1.modid.world.MaziMilitaryBaseCustomEdits.ensureLoaded();
 		pruebano1.modid.world.StoryDialogueRegistry.ensureLoaded();
 		pruebano1.modid.world.DrafteaCasinoProtection.registerServer();
+		pruebano1.modid.world.StoryActInterludeManager.registerCallbacks();
 		pruebano1.modid.compat.WaystonesIntegration.registerIfLoaded();
 
 		// Lógica de combate y habilidades
@@ -823,13 +834,16 @@ public class Prueba_no1 implements ModInitializer {
 		// Limpieza de entidades
 		ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
 			ActiveBossTracker.onServerLoad(entity);
+			AstralitaSpikeChargeManager.onEntityLoad(entity, world);
 			pruebano1.modid.world.WorldDayDifficultyManager.onEntityLoad(entity, world);
 			pruebano1.modid.world.ArmandoElOrdenManager.onEntityLoaded(entity, world);
 			pruebano1.modid.world.NocheRedsManager.onEntityLoaded(entity, world);
+			pruebano1.modid.world.DesarmandoElDesordenManager.onEntityLoaded(entity, world);
 			ValiiUwuManager.onEntityLoaded(entity, world);
 			PibbleManager.onEntityLoaded(entity);
 			StoryNpcManager.onEntityLoaded(entity, world);
 			pruebano1.modid.world.EndWhaleSpawnManager.onEntityLoaded(entity, world);
+			pruebano1.modid.world.DungeonMobWorldSpawnManager.onEntityLoaded(entity, world);
 			if (entity instanceof FallingBlockEntity falling
 					&& falling.getBlockState().getBlock() instanceof FallingBlock
 					&& (IslaPensteinStructure.isPosInIslandOceanPerimeter(world, falling.getBlockPos())
@@ -899,6 +913,7 @@ public class Prueba_no1 implements ModInitializer {
 			ValiiUwuManager.onEntityUnloaded(entity);
 			StoryNpcManager.onEntityUnloaded(entity);
 			pruebano1.modid.world.EndWhaleSpawnManager.onEntityUnloaded(entity);
+			pruebano1.modid.world.DungeonMobWorldSpawnManager.onEntityUnloaded(entity);
 		});
 
 		// Registro de eventos y contenido del servidor
@@ -908,6 +923,7 @@ public class Prueba_no1 implements ModInitializer {
 				pruebano1.modid.world.DrafteaBountyManager.onEntityKilled(bossWorld, entity, damageSource);
 				pruebano1.modid.world.AllyProgressionManager.awardCombatXpNearby(bossWorld, entity, damageSource);
 				pruebano1.modid.world.ArmandoElOrdenManager.onEntityKilled(bossWorld, entity, damageSource);
+				pruebano1.modid.world.DesarmandoElDesordenManager.onEntityKilled(bossWorld, entity, damageSource);
 				if (damageSource.getAttacker() instanceof ServerPlayerEntity
 						&& entity instanceof net.minecraft.entity.raid.RaiderEntity raider
 						&& !(entity instanceof pruebano1.modid.entity.HiplerEntity)) {
@@ -929,6 +945,7 @@ public class Prueba_no1 implements ModInitializer {
 						}
 					}
 				}
+				pruebano1.modid.world.DungeonMobWorldSpawnManager.onMobDeath(bossWorld, entity, damageSource);
 				if (entity instanceof JefriPensteinEntity jefri) {
 					if (jefri.isAntiClone()) {
 						DungeonProgressionState.recordMiniBossDefeated(bossWorld, "anti_jefri_penstein");
@@ -981,6 +998,7 @@ public class Prueba_no1 implements ModInitializer {
 				}
 			}
 			if (entity instanceof ServerPlayerEntity deadPlayer) {
+				StoryNpcManager.onPlayerDeath(deadPlayer);
 				DeathMuralState.recordPlayerDeath(deadPlayer.getServer(), deadPlayer, damageSource);
 				DownedStateManager.onPlayerDeathOrDisconnect(deadPlayer);
 				CasinoPrankManager.onPlayerDisconnectOrDeath(deadPlayer);
@@ -1010,6 +1028,10 @@ public class Prueba_no1 implements ModInitializer {
 				}
 			}
 		});
+
+		ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register(
+				(player, origin, destination) -> StoryNpcManager.onPlayerChangedDimension(player, origin, destination)
+		);
 
 		// Renderizado e interfaz
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -1051,9 +1073,11 @@ public class Prueba_no1 implements ModInitializer {
 			pruebano1.modid.world.WorldDayDifficultyManager.tickServer(server);
 			pruebano1.modid.world.ArmandoElOrdenManager.tickServer(server);
 			pruebano1.modid.world.NocheRedsManager.tickServer(server);
+			pruebano1.modid.world.DesarmandoElDesordenManager.tickServer(server);
 			AntiGlitchWaveManager.tickServer(server);
 			AntiLonTerryDungeonManager.tickServer(server);
 			pruebano1.modid.world.EndWhaleSpawnManager.tickServer(server);
+			pruebano1.modid.world.DungeonMobWorldSpawnManager.tickServer(server);
 			VoidSkyRescueManager.tickServer(server);
 			AstralitaSpikeChargeManager.tickServer(server);
 			DailyMissionManager.tickServer(server);
@@ -1498,6 +1522,7 @@ public class Prueba_no1 implements ModInitializer {
 			StoryAdminTestManager.registerCommands(dispatcher);
 			pruebano1.modid.world.ArmandoElOrdenManager.registerCommands(dispatcher);
 			pruebano1.modid.world.NocheRedsManager.registerCommands(dispatcher);
+			pruebano1.modid.world.DesarmandoElDesordenManager.registerCommands(dispatcher);
 			dispatcher.register(
 					CommandManager.literal("casablanca")
 							.requires(source -> source.hasPermissionLevel(2))
@@ -3375,6 +3400,14 @@ public class Prueba_no1 implements ModInitializer {
 		return isProtectedModBoss(entity)
 				|| entity instanceof PibbleEntity
 				|| entity instanceof ValiiUwuEntity
+				|| entity instanceof pruebano1.modid.entity.RoqueEntity
+				|| entity instanceof pruebano1.modid.entity.ZioxEntity
+				|| entity instanceof pruebano1.modid.entity.ChurrumaisEntity
+				|| entity instanceof pruebano1.modid.entity.CharlieKirkAllyEntity
+				|| entity instanceof pruebano1.modid.entity.AmloAllyEntity
+				|| entity instanceof pruebano1.modid.entity.TonyFase3Entity
+				|| entity instanceof pruebano1.modid.entity.ChapitoEntity
+				|| entity instanceof pruebano1.modid.entity.WhiteHousePrisonerEntity
 				|| entity instanceof pruebano1.modid.entity.EndWhaleEntity
 				|| entity.hasPassengers()
 				|| (entity instanceof TameableEntity tameable && tameable.isTamed());
@@ -3653,6 +3686,7 @@ public class Prueba_no1 implements ModInitializer {
 		pruebano1.modid.world.EncyclopediaBuffManager.clearServerCaches();
 		pruebano1.modid.world.ArmandoElOrdenManager.clearServerCaches();
 		pruebano1.modid.world.NocheRedsManager.clearServerCaches();
+		pruebano1.modid.world.DesarmandoElDesordenManager.clearServerCaches();
 		pruebano1.modid.world.StoryActInterludeManager.clearServerCaches();
 		AntiLonTerryDungeonManager.clearServerCaches();
 		pruebano1.modid.entity.AntiLonTerryEntity.clearServerCaches();
@@ -3669,6 +3703,7 @@ public class Prueba_no1 implements ModInitializer {
 		StoryDialogueManager.clearServerCaches();
 		StoryNpcManager.clearServerCaches();
 		pruebano1.modid.world.EndWhaleSpawnManager.clearServerCaches();
+		pruebano1.modid.world.DungeonMobWorldSpawnManager.clearServerCaches();
 	}
 
 	private static void refreshPassiveEffect(

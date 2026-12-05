@@ -17,7 +17,7 @@ Quien junte los seis objetos y los fusione se queda con el Título TOP 1 de Reyn
 ### Arcos y equipo clave integrado por etapa:
 Para que la serie dure muchas sesiones y cada etapa te haga explorar, minar, negociar y coordinarte con el grupo, cada dungeon tiene su arco y sus herramientas de preparación:
 - Etapa I (Isla Penstein): Lupa, Botiquín Táctico (comestible, recupera 5 corazones al instante), Radar de Estructuras, Expediente Cifrado Mazi y Arco Corto Escarlata (forjado con Escarlata y cuerda).
-- Etapa II (Casa de José Torres): Baliza Rastreadora de Terry (base de metal 3x3), ruta de Toallas Kotex con Netanyahu, contramedida térmica Jotwils (Diamante Térmico, Brazalete de Calor y Armadura Escarlata Jotwils), el martillo de soporte Mionlir (repara poco a poco las 4 piezas de armadura de un compa gastando XP por clic) y el Arco Acústico del Podcast (afinado en el Micrófono del Estudio con 4 Bolas de Hielo y 2 FireBalls).
+- Etapa II (Casa de José Torres): Baliza Rastreadora de Terry (base 3x3 de Bloques de Escarlata para despejar la interferencia del mapa de Etapa II), ruta de Toallas Kotex con Netanyahu, contramedida térmica Jotwils (Diamante Térmico, Brazalete de Calor y Armadura Escarlata Jotwils), el martillo de soporte Mionlir (repara poco a poco las 4 piezas de armadura de un compa gastando XP por clic) y el Arco Acústico del Podcast (afinado en el Micrófono del Estudio con 4 Bolas de Hielo y 2 FireBalls).
 - Etapa III (La Casa Blanca): Comida infusionada con Marihuana, Credencial Diplomática Mazi (con Hipler en raids o bóvedas mazis), blindaje de Escarlata Refinado y el Arco Táctico Presidencial (contrabando con Nicolás Maduro en las celdas del sótano por 12 Dólares y 4 Escarlata Refinada).
 - Etapa IV (El Palacio Nacional): Contrabando de divisas con Maduro (Dólar a Bolívar y a Salariado Mínimo) junto con Jade Volcánico para sacar Salario Imperial, Arco de Salario Imperial (mesa de herrería), munición de Tarjetas del Banco del Bienestar y briefing de Draftea sobre Cabecita de algodón -> INE -> Casilla Electoral.
 - Etapa V (La Cisterna): Minería profunda de Anorita (Y=-50 a Y=20), Gancho de Impulso, Cócteles Molotov, Tridente de Anorita (con Núcleo Hidrostático) y Arco Abisal de Anorita (botín de Betito y Debani, sin freno bajo el agua).
@@ -50,8 +50,8 @@ Para que la serie dure muchas sesiones y cada etapa te haga explorar, minar, neg
 ### Etapa II - Ziox, Baliza de Terry, Protección Térmica Jotwils, Mionlir y Casa de José Torres
 11. Hablar con Ziox recién rescatado en Isla Penstein (suelta la verdad de Anti Lon Terry y se adelanta al Lobby).
 12. Recibir a Ziox en la azotea del Lobby junto con Pibble, Valii Uwu y Roque.
-13. Craftear y activar la Baliza Rastreadora de Terry sobre una base metálica 3x3 a cielo abierto a más de 80 bloques del Lobby y Draftea.
-14. Bajar a Draftea con al menos 1 Toalla Kotex y hablar con Guardia Tony (explica el trade de 8 Toallas Kotex con Netanyahu, desbloquea ruta de Etapa II y regala Café Andatti y Tony Coins).
+13. Craftear y activar la Baliza Rastreadora de Terry sobre una base 3x3 de Bloques de Escarlata a cielo abierto a más de 80 bloques del Lobby y Draftea para despejar la interferencia del Efecto Terry, detectar el clima congelante y destrabar el mapa de Etapa II con Netanyahu.
+14. Bajar a Draftea con al menos 1 Toalla Kotex y hablar con Guardia Tony (confirma que la Baliza destrabó el trade de 8 Toallas Kotex con Netanyahu, advierte del frío extremo y regala Café Andatti y Tony Coins).
 15. Subir al Lobby con Valii Uwu para escuchar la advertencia térmica sobre el clima congelante de la Mansión de Hielo.
 16. Forjar un Diamante Térmico, Brazalete de Calor o pieza/arco Escarlata Jotwils y mostrárselo a Valii Uwu en el Lobby (regala Mangos Dorados).
 17. Forjar el martillo Mionlir (4 Bloques de Hierro, 1 Bloque de Esmeralda y 2 de Pizarra Profunda Rocosa) y enseñárselo a Ziox en el Lobby (Ziox explica cómo afinar el Arco Acústico del Podcast en el Micrófono del Estudio).
@@ -165,16 +165,16 @@ Paso 10 - Llegada de Ziox al Lobby (`step:talk_ziox_lobby_arrival`):
 - Ziox: Órale, qué chida vista tienen acá arriba en la Torre ADN. Alchile gracias por sacarme de esa isla toda rancia de Jefri Penstein.
 - Pibble: Qué onda Ziox, qué pinche gusto tener al carnal de Lon Terry aquí entero. Milo casi nos spoilea que seguías vivo pero lo mantuvimos callado.
 - Roque: A huevo, entre más banda mejor we. Oye carnal, neta no viste por allá si el enfermo de Jefri tenía guardada mi Italika con el sello dorado?
-- Ziox: Negativo Roque, en esa isla nomás había puro Milofans y Toallas Kotex tiradas por todos lados. Pero el sello del TOP 1 vibra fuerte hacia el norte.
-- Valii Uwu: Entonces el siguiente objeto debe andar bien escondido lejos de aquí. Cómo le hacemos pa triangular la señal sin que Draftea haga interferencia?
-- Ziox: Necesitamos armar la Baliza de Terry allá afuera: craftéenla, armen una base 3x3 de Hierro, Cobre, Oro o Escarlata a cielo abierto a más de 80 bloques del Lobby y Draftea, y préndanla pa sacar la ubicación exacta.
+- Ziox: Negativo Roque, en esa isla nomás había puro Milofans y Toallas Kotex tiradas por todos lados. Pero ya siento el segundo sello vibrando, aunque viene tapado por una tormenta de interferencia del Efecto Terry.
+- Valii Uwu: Con razón el siguiente mapa de Netanyahu salía todo bloqueado y con estática: sin limpiar esa interferencia ni él sabe en cuál estructura cayó el sello ni qué nos espera allá.
+- Ziox: Exacto. Pa romper esa interferencia y leer el clima de allá ocupamos la Baliza de Terry: craftéenla, armen una base 3x3 de Bloques de Escarlata a cielo abierto a más de 80 bloques del Lobby y Draftea, y préndanla pa destrabarle la señal a Netanyahu.
 
 Paso 11 - Guardia Tony y el Rastro de Hielo (`step:talk_tony_kotex_intel`):
-- Guardia Tony: Quiúbole banda, ya me llegó el chisme desde la Torre de que prendieron la Baliza de Terry y la señal pegó directo en una tal Mansión de Hielo.
-- Churrumais: Guau... les dije que el compilla Netanyahu sabía todo ese pedo desde la aldea israelita. Por cierto Roque, sí te escuché ladrando que me atropellaste por accidente, culero.
-- Guardia Tony: A ver, sí traen al menos una Toalla Kotex de las que tiró Jefri? Con madre, porque Netanyahu anda intercambiando exactamente 8 Toallas Kotex por el mapa de la Casa de José Torres.
-- Bartender Tony: Esas rutas heladas pegan feo al hambre y la vista, chavales. Agárrense estos Cafés Andatti y 8 Tony Coins cada uno cortesía del Lounge Bar.
-- Guardia Tony: Ya quedó desbloqueada esa ruta con Netanyahu, pero aguanten antes de lanzarse a lo pendejo: el clima allá dentro congela hasta el metal.
+- Guardia Tony: Quiúbole banda, ya me llegó el chisme desde la Torre de que prendieron la Baliza de Terry: limpiaron la interferencia y la señal pegó directo en una tal Mansión de Hielo.
+- Churrumais: Guau... con esa frecuencia despejada mi compilla Netanyahu ya pudo descifrar su carta vieja de la Etapa II en la aldea israelita. Por cierto Roque, sí te escuché ladrando que me atropellaste por accidente, culero.
+- Guardia Tony: A ver, sí traen al menos una Toalla Kotex de las que tiró Jefri? Con madre, porque ahora que la señal está limpia Netanyahu intercambia exactamente 8 Toallas Kotex por el mapa exacto de la Casa de José Torres.
+- Bartender Tony: Esas rutas heladas que detectó la Baliza pegan feo al hambre y la vista, chavales. Agárrense estos Cafés Andatti y 8 Tony Coins cada uno cortesía del Lounge Bar.
+- Guardia Tony: Ya quedó destrabado ese mapa con Netanyahu, pero aguanten antes de lanzarse a lo pendejo: la lectura térmica de la Baliza marcó un frío que congela hasta el metal.
 - Guardia Tony: Súbanse otra vez al Lobby con Valii Uwu pa que les explique cómo armarse protección térmica antes de irle a tocar la puerta a José Torres.
 
 Paso 12 - Contramedida Térmica con Valii (`step:talk_valii_nether_heat`):

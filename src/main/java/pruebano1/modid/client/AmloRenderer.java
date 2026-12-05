@@ -38,7 +38,7 @@ public class AmloRenderer extends GeoEntityRenderer<AmloEntity> {
 
     @Override
     public boolean shouldRender(AmloEntity entity, Frustum frustum, double x, double y, double z) {
-        if (entity.isIntroSequenceActive()) {
+        if (entity.isIntroSequenceActive() || entity.isInEscapeCinematic()) {
             return super.shouldRender(entity, frustum, x, y, z)
                     || frustum.isVisible(entity.getBoundingBox().expand(52.0D));
         }
@@ -60,8 +60,10 @@ public class AmloRenderer extends GeoEntityRenderer<AmloEntity> {
     ) {
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, renderColor);
 
-        boolean hideInsideLimo = animatable.isInSpawnCinematic()
-                && animatable.getSpawnCinematicTicks() < AmloEntity.LIMO_DOOR_OPEN_TICK;
+        boolean hideInsideLimo = (animatable.isInSpawnCinematic()
+                && animatable.getSpawnCinematicTicks() < AmloEntity.LIMO_DOOR_OPEN_TICK)
+                || (animatable.isInEscapeCinematic()
+                && animatable.getEscapeCinematicTicks() >= AmloEntity.ESCAPE_BOARD_TICK);
         this.shadowRadius = hideInsideLimo ? 0.0F : 0.6F;
         model.getBone("cuerpo_completo").ifPresent(bone -> bone.setHidden(hideInsideLimo));
 
@@ -85,14 +87,31 @@ public class AmloRenderer extends GeoEntityRenderer<AmloEntity> {
     ) {
         super.renderFinal(poseStack, animatable, model, bufferSource, buffer, partialTick, packedLight, packedOverlay, renderColor);
 
-        if (!animatable.isIntroSequenceActive()) {
+        boolean introActive = animatable.isIntroSequenceActive();
+        boolean escapeActive = animatable.isInEscapeCinematic();
+        if (!introActive && !escapeActive) {
+            return;
+        }
+
+        double entityX = MathHelper.lerp(partialTick, animatable.prevX, animatable.getX());
+        double entityY = MathHelper.lerp(partialTick, animatable.prevY, animatable.getY());
+        double entityZ = MathHelper.lerp(partialTick, animatable.prevZ, animatable.getZ());
+        VertexConsumer vc = bufferSource.getBuffer(WHITE_CUTOUT_LAYER);
+        int fullLight = LightmapTextureManager.MAX_LIGHT_COORDINATE;
+
+        if (escapeActive) {
+            float t = Math.max(0.0F, (animatable.getEscapeCinematicTicks() - 1) + MathHelper.clamp(partialTick, 0.0F, 1.0F));
+            Vec3d limoAnchor = animatable.getEscapeLimoPos();
+            poseStack.push();
+            poseStack.translate(limoAnchor.x - entityX, limoAnchor.y - entityY, limoAnchor.z - entityZ);
+            if (t >= AmloEntity.ESCAPE_LIMO_ARRIVE_START_TICK) {
+                renderEscapeLimousine(poseStack, vc, packedLight, fullLight, t, animatable.getEscapeYaw());
+            }
+            poseStack.pop();
             return;
         }
 
         float t = Math.max(0.0F, (animatable.getIntroSequenceTicks() - 1) + MathHelper.clamp(partialTick, 0.0F, 1.0F));
-        double entityX = MathHelper.lerp(partialTick, animatable.prevX, animatable.getX());
-        double entityY = MathHelper.lerp(partialTick, animatable.prevY, animatable.getY());
-        double entityZ = MathHelper.lerp(partialTick, animatable.prevZ, animatable.getZ());
         Vec3d anchor = animatable.getIntroAnchorPos();
 
         double yawRad = Math.toRadians(animatable.getIntroYaw());
@@ -100,9 +119,6 @@ public class AmloRenderer extends GeoEntityRenderer<AmloEntity> {
         double fz = Math.cos(yawRad);
         double dirX = fz;
         double dirZ = -fx;
-
-        VertexConsumer vc = bufferSource.getBuffer(WHITE_CUTOUT_LAYER);
-        int fullLight = LightmapTextureManager.MAX_LIGHT_COORDINATE;
 
         poseStack.push();
         poseStack.translate(anchor.x - entityX, anchor.y - entityY, anchor.z - entityZ);
@@ -213,6 +229,72 @@ public class AmloRenderer extends GeoEntityRenderer<AmloEntity> {
         float limoYawDeg = (float) (MathHelper.atan2(dirX, dirZ) * (180.0D / Math.PI));
         float wheelSpinDeg = (s / 0.32F) * (180.0F / (float) Math.PI);
 
+        drawLimousineGeometry(poseStack, vc, light, fullLight, lx, lz, limoYawDeg, pitchDeg, doorOpenDeg, wheelSpinDeg);
+    }
+
+    private static void renderEscapeLimousine(
+            MatrixStack poseStack,
+            VertexConsumer vc,
+            int light,
+            int fullLight,
+            float t,
+            float limoYawDeg
+    ) {
+        double yawRad = Math.toRadians(limoYawDeg);
+        double dirX = Math.sin(yawRad);
+        double dirZ = Math.cos(yawRad);
+
+        float s;
+        float pitchDeg = 0.0F;
+        if (t < AmloEntity.ESCAPE_LIMO_PARK_TICK) {
+            float raw = MathHelper.clamp((t - AmloEntity.ESCAPE_LIMO_ARRIVE_START_TICK)
+                    / (float) (AmloEntity.ESCAPE_LIMO_PARK_TICK - AmloEntity.ESCAPE_LIMO_ARRIVE_START_TICK), 0.0F, 1.0F);
+            float easeOut = 1.0F - (float) Math.pow(1.0D - raw, 2.5D);
+            s = MathHelper.lerp(easeOut, -22.0F, 0.0F);
+            if (t >= AmloEntity.ESCAPE_LIMO_PARK_TICK - 6.0F) {
+                float brakeU = (t - (AmloEntity.ESCAPE_LIMO_PARK_TICK - 6.0F)) / 6.0F;
+                pitchDeg = (float) Math.sin(brakeU * Math.PI) * 1.5F;
+            }
+        } else if (t < AmloEntity.ESCAPE_LIMO_DEPART_TICK) {
+            s = 0.0F;
+        } else {
+            float raw = MathHelper.clamp((t - AmloEntity.ESCAPE_LIMO_DEPART_TICK)
+                    / (float) (AmloEntity.ESCAPE_TOTAL_TICKS - AmloEntity.ESCAPE_LIMO_DEPART_TICK), 0.0F, 1.0F);
+            float accel = raw * raw * (0.45F + 1.55F * raw);
+            s = accel * 26.0F;
+            if (raw < 0.35F) {
+                pitchDeg = -(float) Math.sin((raw / 0.35F) * Math.PI) * 2.0F;
+            }
+        }
+
+        float doorOpenDeg = 0.0F;
+        if (t >= AmloEntity.ESCAPE_LIMO_PARK_TICK && t < AmloEntity.ESCAPE_LIMO_PARK_TICK + 6.0F) {
+            doorOpenDeg = smoothstep((t - AmloEntity.ESCAPE_LIMO_PARK_TICK) / 6.0F) * 74.0F;
+        } else if (t >= AmloEntity.ESCAPE_LIMO_PARK_TICK + 6.0F && t <= AmloEntity.ESCAPE_BOARD_TICK) {
+            doorOpenDeg = 74.0F;
+        } else if (t > AmloEntity.ESCAPE_BOARD_TICK && t < AmloEntity.ESCAPE_LIMO_DEPART_TICK) {
+            doorOpenDeg = (1.0F - smoothstep((t - AmloEntity.ESCAPE_BOARD_TICK)
+                    / (float) (AmloEntity.ESCAPE_LIMO_DEPART_TICK - AmloEntity.ESCAPE_BOARD_TICK))) * 74.0F;
+        }
+
+        double lx = dirX * s;
+        double lz = dirZ * s;
+        float wheelSpinDeg = (s / 0.32F) * (180.0F / (float) Math.PI);
+        drawLimousineGeometry(poseStack, vc, light, fullLight, lx, lz, limoYawDeg, pitchDeg, doorOpenDeg, wheelSpinDeg);
+    }
+
+    private static void drawLimousineGeometry(
+            MatrixStack poseStack,
+            VertexConsumer vc,
+            int light,
+            int fullLight,
+            double lx,
+            double lz,
+            float limoYawDeg,
+            float pitchDeg,
+            float doorOpenDeg,
+            float wheelSpinDeg
+    ) {
         poseStack.push();
         poseStack.translate(lx, 0.0D, lz);
         poseStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(limoYawDeg));

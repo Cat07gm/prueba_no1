@@ -73,6 +73,15 @@ public final class LupaAnalysisHelper {
     private LupaAnalysisHelper() {
     }
 
+    /** Devuelve el ID de entrada de enciclopedia asociado a un ítem, o {@code null} si no aplica. */
+    public static @Nullable String resolveEntryIdForItem(@Nullable Item item) {
+        if (item == null) {
+            return null;
+        }
+        AnalysisEntryMeta meta = getItemTargets().get(item);
+        return meta != null ? meta.entryId() : null;
+    }
+
     private static Map<Item, AnalysisEntryMeta> getItemTargets() {
         if (itemTargets != null) {
             return itemTargets;
@@ -144,7 +153,7 @@ public final class LupaAnalysisHelper {
         register(map, ModBlocks.DRAFTEA_LIGHT.asItem(), "draftea_light", "Luz Morada Draftea");
         register(map, ModBlocks.CASINO_LIGHT.asItem(), "casino_light", "Luz Animada de Casino");
         register(map, ModBlocks.CASINO_CHAIR.asItem(), "casino_chair", "Silla Negra de Casino");
-        register(map, ModBlocks.MESA_DRAFTEA_DIAZ.asItem(), "draftea_tony_diaz", "Casino Draftea Tony Diaz");
+        register(map, ModBlocks.MESA_DRAFTEA_DIAZ.asItem(), "mesa_draftea_diaz", "Mesa Draftea Diaz");
         register(map, ModBlocks.RULETA_TODO_O_NADA.asItem(), "ruleta_todo_o_nada", "Ruleta de Todo o Nada");
         register(map, ModBlocks.DEATH_MURAL.asItem(), "death_mural", "Mural de Muertes");
         register(map, ModBlocks.DJ_TURNTABLE.asItem(), "draftea_tony_diaz", "Casino Draftea Tony Diaz");
@@ -333,7 +342,6 @@ public final class LupaAnalysisHelper {
         register(map, ModItem.KIT_TUNEO_MOTO, "kit_tuneo_moto", "Kit de Tuneo para Moto");
         register(map, ModBlocks.BALIZA_TERRY.asItem(), "baliza_terry", "Baliza Rastreadora de Terry");
         register(map, ModBlocks.BRECHA_GLITCH.asItem(), "brecha_glitch", "Brecha Glitch");
-        register(map, ModBlocks.ALTAR_ECOS_ANTI.asItem(), "altar_ecos_anti", "Altar de Ecos Anti");
         register(map, ModItem.CAJERO_OXXO_SPAWN_EGG, "entity_cajero_oxxo", "Cajero del OXXO");
 
         registerWoodFamilyTargets(map, "palm_log", "Tronco de Palmera", "palm_planks", "Tablones de Palmera",
@@ -515,7 +523,8 @@ public final class LupaAnalysisHelper {
             return new AnalysisEntryMeta("entity_cajero_oxxo", "Cajero del OXXO");
         }
         if (entity instanceof net.minecraft.entity.passive.VillagerEntity villager) {
-            if (villager.getVillagerData().getProfession() == pruebano1.modid.village.ModVillagers.PRIMER_MINISTRO) {
+            if (villager.getVillagerData().getProfession() == pruebano1.modid.village.ModVillagers.PRIMER_MINISTRO
+                    || (villager.hasCustomName() && "Netanyahu".equals(villager.getCustomName().getString()))) {
                 return new AnalysisEntryMeta("entity_netanyahu", "Netanyahu");
             }
             return new AnalysisEntryMeta("entity_israelita", "Israelita");
@@ -721,6 +730,9 @@ public final class LupaAnalysisHelper {
         }
         if (block == ModBlocks.DRAFTEA) {
             return new AnalysisEntryMeta("draftea", "Máquina Draftea");
+        }
+        if (block == ModBlocks.MESA_DRAFTEA_DIAZ) {
+            return new AnalysisEntryMeta("mesa_draftea_diaz", "Mesa Draftea Diaz");
         }
         if (block == ModBlocks.RULETA_TODO_O_NADA) {
             return new AnalysisEntryMeta("ruleta_todo_o_nada", "Ruleta de Todo o Nada");

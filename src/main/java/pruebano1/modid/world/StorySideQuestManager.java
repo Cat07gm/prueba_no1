@@ -24,7 +24,7 @@ import java.util.List;
 /** Gestión de estado y lógica del sistema. */
 public final class StorySideQuestManager {
 
-    public static final int CHAPITO_REQUIRED_MERCANCIA = 16;
+    public static final int CHAPITO_REQUIRED_MERCANCIA = 45;
     public static final int ROQUE_REQUIRED_KITS = 2;
 
     private static final Identifier PI_DIDI_HEALTH_BONUS_ID = Identifier.of(
@@ -37,6 +37,11 @@ public final class StorySideQuestManager {
             "roque_moto_speed_bonus"
     );
     private static final double ROQUE_SPEED_BONUS = 0.05D;
+    private static final Identifier CHAPITO_ARMOR_BONUS_ID = Identifier.of(
+            Prueba_no1.MOD_ID,
+            "chapito_mercancia_bonus_armor"
+    );
+    private static final double CHAPITO_BONUS_ARMOR = 8.0D; // +8 de protección permanente
 
     private StorySideQuestManager() {
     }
@@ -249,7 +254,7 @@ public final class StorySideQuestManager {
 
     public static void handleChapitoInteract(ServerPlayerEntity clicker, ChapitoEntity chapito) {
         MinecraftServer server = clicker.getServer();
-        if (server == null) {
+        if (server == null || WhiteHousePrisonManager.tryBlockPrisonerInteraction(clicker, "El Chapito")) {
             return;
         }
 
@@ -269,7 +274,7 @@ public final class StorySideQuestManager {
                     List.of(
                             "Qué onda plebes. Aquí ando encerrado en esta pinche celda y alchile ya urge volver a mover el jale.",
                             "Los mazis andan acaparando cargamentos en sus bases militares de por aquí.",
-                            "Si entre todos me traen 16 bloques de Mercancía, les suelto buena feria y equipo chido para cada uno.",
+                            "Si entre todos me traen " + CHAPITO_REQUIRED_MERCANCIA + " bloques de Mercancía, les suelto +8 de protección permanente, buena feria y equipo chido para cada uno.",
                             "Cada bloque se arma con 9 marijuanas en la mesa de crafteo o los saquean en bases militares mazis. Con que uno lo entregue ya cuenta para todos."
                     ),
                     true
@@ -283,7 +288,7 @@ public final class StorySideQuestManager {
                     clicker,
                     chapito,
                     "El Chapito",
-                    List.of("Ya quedaron esos 16 bloques de Mercancía, plebes. Trato cumplido con todos ustedes."),
+                    List.of("Ya quedaron esos " + CHAPITO_REQUIRED_MERCANCIA + " bloques de Mercancía, plebes. Esos +8 de protección permanente se quedan con todos ustedes."),
                     true
             );
             return;
@@ -312,12 +317,13 @@ public final class StorySideQuestManager {
                             chapito,
                             "El Chapito",
                             List.of(
-                                    "Arre plebes, ya completaron los 16 bloques de Mercancía entre todos. Así sí da gusto hacer negocios.",
-                                    "Ahí les va su parte a cada uno: monedas, lingotes escarlata, un lontotem y unas hamburguesas doradas."
+                                    "Arre plebes, ya completaron los " + CHAPITO_REQUIRED_MERCANCIA + " bloques de Mercancía entre todos. Así sí da gusto hacer negocios.",
+                                    "Ahí les va su parte a cada uno: +8 de protección permanente, monedas, lingotes escarlata, un lontotem y unas hamburguesas doradas."
                             ),
                             true
                     );
                     for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+                        ensureChapitoArmorBonus(p);
                         grantChapitoReward(p, story);
                     }
                     return;
@@ -360,7 +366,7 @@ public final class StorySideQuestManager {
             return;
         }
         MinecraftServer server = clicker.getServer();
-        if (server == null) {
+        if (server == null || WhiteHousePrisonManager.tryBlockPrisonerInteraction(clicker, "Pi Didi")) {
             return;
         }
 
@@ -466,8 +472,11 @@ public final class StorySideQuestManager {
             ensureRoqueSpeedBonus(player);
             grantRoqueItemRewardIfUnclaimed(player, story);
         }
-        if (story.isChapitoQuestCompleted() && !story.hasClaimedChapitoReward(player.getUuid())) {
-            grantChapitoReward(player, story);
+        if (story.isChapitoQuestCompleted()) {
+            ensureChapitoArmorBonus(player);
+            if (!story.hasClaimedChapitoReward(player.getUuid())) {
+                grantChapitoReward(player, story);
+            }
         }
         if (story.isChurrumaisReturned()) {
             StoryNpcManager.ensurePlayerClaimedChurrumaisReward(player, story);
@@ -553,6 +562,20 @@ public final class StorySideQuestManager {
         }
     }
 
+    private static void ensureChapitoArmorBonus(ServerPlayerEntity player) {
+        EntityAttributeInstance armorAttr = player.getAttributeInstance(EntityAttributes.ARMOR);
+        if (armorAttr == null) {
+            return;
+        }
+        if (armorAttr.getModifier(CHAPITO_ARMOR_BONUS_ID) == null) {
+            armorAttr.addPersistentModifier(new EntityAttributeModifier(
+                    CHAPITO_ARMOR_BONUS_ID,
+                    CHAPITO_BONUS_ARMOR,
+                    EntityAttributeModifier.Operation.ADD_VALUE
+            ));
+        }
+    }
+
     private static void grantChapitoReward(ServerPlayerEntity player, StoryProgressionState story) {
         if (story.hasClaimedChapitoReward(player.getUuid())) {
             return;
@@ -564,7 +587,7 @@ public final class StorySideQuestManager {
         giveOrDrop(player, new ItemStack(ModItem.GOLDEN_HAMBURGUESA, 4));
         player.playSoundToPlayer(SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.85F, 1.1F);
         player.sendMessage(
-                Text.literal("Misión secundaria de El Chapito completada en equipo. Recompensa entregada.")
+                Text.literal("Misión secundaria de El Chapito completada en equipo. Recibiste +8 de protección permanente y recompensas.")
                         .formatted(Formatting.GOLD),
                 false
         );

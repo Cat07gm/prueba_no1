@@ -150,7 +150,7 @@
       "id": "step:return_churrumais_tony",
       "category": "historia",
       "title": "Paso 6 · De Vuelta con Guardia Tony",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Guardia Tony",
@@ -166,7 +166,7 @@
         },
         {
           "speaker": "Guardia Tony",
-          "text": "Ya que acaben esas 5 cosas, fórjense un Arco Corto Escarlata y 1 Brazalete de Escarlata (7 Lingotes de Escarlata y 1 Diamante) y vienen a enseñármelos."
+          "text": "Ya que acaben esas 5 cosas, haganse 1 Arco Corto Escarlata y 1 Brazalete de Escarlata (7 Lingotes de Escarlata y 1 Diamante) y vienen a enseñármelos."
         }
       ]
     },
@@ -174,14 +174,14 @@
       "id": "step:stock_urban_supplies",
       "category": "historia",
       "title": "Paso 7 · Suministros y Radar de Estructuras",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Guardia Tony",
-          "text": "Ahuevo weyes, con ese Arco Corto Escarlata que tensa en corto y ese Brazalete de Escarlata pa curarse en pleno vergazo ya no van tan en pelotas."
+          "text": "Ahuevo weyes, con ese Arco Corto Escarlata que tensa en corto y ese Brazalete de Escarlata pa curarse en pleno vergazo ya la pueden hacer."
         },
         {
-          "speaker": "Bartender Tony",
+          "speaker": "Guardia Tony",
           "text": "Y no se les olvide pasar por los OXXOs y las Taquerías Urbanas cuando anden dando el rol, los cafés Andatti, las botanas y los ingredientes frescos pa cocinar tiran un parote."
         },
         {
@@ -222,15 +222,15 @@
       "id": "step:rescue_ziox_isla",
       "category": "historia",
       "title": "Paso 9 · Rescate de Ziox en Isla Penstein",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Ziox",
-          "text": "Chavales... paro ahí, no me disparen. Soy Ziox, el hermano mayor de Lon Terry. Ese enfermo de Jefri Penstein me tenía amarrado aquí en la isla desde que empezó todo este desmadre."
+          "text": "Chavales... paro aquí, no me disparen. Soy Ziox, el hermano mayor de Lon Terry. Ese enfermo de Jefri Penstein me tenía amarrado aquí en la isla desde que empezó todo este desmadre."
         },
         {
           "speaker": "Ziox",
-          "text": "Se la rifaron tumbando a Pi Didi y a Jefri. Ese Milofans que acaban de agarrar trae el primer sello real del TOP 1 de Reynosa Tamaulipas."
+          "text": "Se la rifaron tumbando a Pi Didi y a Jefri. Ese canal de milofans que acaban de agarrar trae el primer sello real del TOP 1 de Reynosa Tamaulipas."
         },
         {
           "speaker": "Ziox",
@@ -238,7 +238,7 @@
         },
         {
           "speaker": "Ziox",
-          "text": "Ese cabrón ya tiene el sexto objeto, el Token Pirata, y nomás está dejando que los pendejos del mundo guarden los otros cinco sellos pa robárselos todos de jalón. Si los agarra antes que nosotros nos va a cargar el payaso."
+          "text": "Ese cabrón ya tiene el sexto objeto, el Token Pirata, tenemos que ir a quitarselo y evitar que se vuelva el Top 1 de Reynosa Tamaulipas. Si agarra el resto antes que nosotros todo va a valer verga."
         },
         {
           "speaker": "Ziox",
@@ -250,31 +250,31 @@
       "id": "step:talk_ziox_lobby_arrival",
       "category": "historia",
       "title": "Paso 10 · Llegada de Ziox al Lobby",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Ziox",
-          "text": "Órale, qué chida vista tienen acá arriba en la Torre ADN. Alchile gracias por sacarme de esa isla toda rancia de Jefri Penstein."
+          "text": "Órale, qué chida vista tienen acá arriba en la Torre ADN. Alchile gracias por sacarme de esa isla, Jefri Penstein y su primo pididi nos dama marijuana de desayuno."
         },
         {
           "speaker": "Pibble",
-          "text": "Qué onda Ziox, qué pinche gusto tener al carnal de Lon Terry aquí entero. Milo casi nos spoilea que seguías vivo pero lo mantuvimos callado."
+          "text": "Qué onda Ziox, qué pinche gusto tener al carnal de Lon Terry aquí entero. Cuiden que milo no spoilé de más, todo lo que necesitan saber esta en la ecniclopedia con G"
         },
         {
           "speaker": "Roque",
-          "text": "A huevo, entre más banda mejor we. Oye carnal, neta no viste por allá si el enfermo de Jefri tenía guardada mi Italika con el sello dorado?"
+          "text": "A huevo, entre más banda mejor we. Oye carnal, neta no viste por allá si el enfermo de Jefri tenía guardada mi Italika?"
         },
         {
           "speaker": "Ziox",
-          "text": "Negativo Roque, en esa isla nomás había puro Milofans y Toallas Kotex tiradas por todos lados. Pero el sello del TOP 1 vibra fuerte hacia el norte."
+          "text": "Ay Roque, que traes we, no cabron. Pero ya siento el segundo sello vibrando, aunque viene tapado por una tormenta de interferencia del Efecto Terry."
         },
         {
           "speaker": "Valii Uwu",
-          "text": "Entonces el siguiente objeto debe andar bien escondido lejos de aquí. Cómo le hacemos pa triangular la señal sin que Draftea haga interferencia?"
+          "text": "Con razón el siguiente mapa de Netanyahu salía todo bloqueado y con estática: sin limpiar esa interferencia ni él sabe en cuál estructura cayó el sello ni qué nos espera allá."
         },
         {
           "speaker": "Ziox",
-          "text": "Necesitamos armar la Baliza de Terry allá afuera: craftéenla, armen una base 3x3 de Bloques de Escarlata a cielo abierto a más de 80 bloques del Lobby y Draftea, y préndanla pa sacar la ubicación exacta."
+          "text": "Exacto. Pa romper esa interferencia y leer el clima de allá ocupamos la Baliza de Terry: craftéenla, armen una base 3x3 de Bloques de Escarlata a cielo abierto a más de 80 bloques del Lobby y Draftea, y préndanla colocando la baliza enmedio de la base pa destrabarle la señal a Netanyahu."
         }
       ]
     },
@@ -282,27 +282,31 @@
       "id": "step:talk_tony_kotex_intel",
       "category": "historia",
       "title": "Paso 11 · Guardia Tony y el Rastro de Hielo",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Guardia Tony",
-          "text": "Quiúbole banda, ya me llegó el chisme desde la Torre de que prendieron la Baliza de Terry y la señal pegó directo en una tal Mansión de Hielo."
+          "text": "Quiúbole banda, ya me llegó el chisme desde la Torre de que prendieron la Baliza de Terry: limpiaron la interferencia y la señal pegó directo en una tal Mansión con problemas climaticos."
         },
         {
           "speaker": "Churrumais",
-          "text": "Guau... les dije que el compilla Netanyahu sabía todo ese pedo desde la aldea israelita. Por cierto Roque, sí te escuché ladrando que me atropellaste por accidente, culero."
+          "text": "Guau... con esa frecuencia despejada mi compilla Netanyahu ya pudo descifrar su carta vieja de la Etapa II en la aldea israelita. Por cierto Roque, sí te escuché ladrando que me atropellaste por accidente, culero."
+        },
+        {
+          "speaker": "Roque",
+          "text": "pues alchile hubiera preferido que no fuera accidente, pinchi churrumais"
         },
         {
           "speaker": "Guardia Tony",
-          "text": "A ver, sí traen al menos una Toalla Kotex de las que tiró Jefri? Con madre, porque Netanyahu anda intercambiando exactamente 8 Toallas Kotex por el mapa de la Casa de José Torres."
-        },
-        {
-          "speaker": "Bartender Tony",
-          "text": "Esas rutas heladas pegan feo al hambre y la vista, chavales. Agárrense estos Cafés Andatti y 8 Tony Coins cada uno cortesía del Lounge Bar."
+          "text": "A ver, sí traen al menos una Toalla Kotex de las que tiró Jefri? Con madre, porque ahora que la señal está limpia Netanyahu intercambia exactamente 8 Toallas Kotex por el mapa exacto de la Casa de José Torres."
         },
         {
           "speaker": "Guardia Tony",
-          "text": "Ya quedó desbloqueada esa ruta con Netanyahu, pero aguanten antes de lanzarse a lo pendejo: el clima allá dentro congela hasta el metal."
+          "text": "Esas rutas heladas que detectó la Baliza pegan feo al hambre y la vista, chavales. Agárrense estos Cafés Andatti y 8 Tony Coins cada uno cortesía del Lounge Bar."
+        },
+        {
+          "speaker": "Guardia Tony",
+          "text": "Ya quedó destrabado ese mapa con Netanyahu, pero aguanten antes de lanzarse a lo pendejo: la lectura térmica de la Baliza marcó un frío que congela hasta el metal."
         },
         {
           "speaker": "Guardia Tony",
@@ -314,15 +318,15 @@
       "id": "step:talk_valii_nether_heat",
       "category": "historia",
       "title": "Paso 12 · Contramedida Térmica con Valii",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Valii Uwu",
-          "text": "Qué bueno que subieron primero weyes. Sentí la onda helada desde que activaron esa Baliza y eso no es frío normal, es puro Efecto Terry congelado."
+          "text": "Qué bueno que subieron primero weyes. Sentí la onda helada desde que activaron esa Baliza."
         },
         {
-          "speaker": "Pibble",
-          "text": "Si se meten a la Casa de José Torres con puro Escarlata básico van a parecer paletas de OXXO en dos segundos, chavales."
+          "speaker": "Valii Uwu",
+          "text": "Si se meten a la Casa de José Torres con puro Escarlata básico van a valer madres, chavales."
         },
         {
           "speaker": "Valii Uwu",
@@ -342,19 +346,23 @@
       "id": "step:check_jotwils_thermal_gear",
       "category": "historia",
       "title": "Paso 13 · Revisión Térmica del Equipo",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Valii Uwu",
-          "text": "A ver esa temperatura... uff, ahora sí ya se siente calorcito del bueno con ese equipo térmico Jotwils."
+          "text": "A ver esa temperatura... uff, ahora sí ya andan bien jotdog con ese equipo térmico Jotwils."
         },
         {
           "speaker": "Roque",
           "text": "No mames lo que costó andar esquivando Blazes pa sacar el polvo caliente ese, casi pierdo mis botas allá en la lava."
         },
         {
+          "speaker": "Roque",
+          "text": "tuve que salvar a mi chica, cubrirla con mi chaleco de cuero y decirle que todo va a estár bien."
+        },
+        {
           "speaker": "Pibble",
-          "text": "Ya deja de llorar Roque, mira que con eso por lo menos no nos vamos a quedar tiesos en la Mansión de Hielo. Ahí les van unos Mangos Dorados pa que recuperen energía."
+          "text": "Ya callate, cabron, Ay roque, que pedo. Mira, con eso por lo menos no nos vamos a quedar tiesos en la Mansión. Ahí les van unos Mangos Dorados pa que recuperen energía."
         },
         {
           "speaker": "Valii Uwu",
@@ -362,7 +370,7 @@
         },
         {
           "speaker": "Valii Uwu",
-          "text": "Volteen aquí al lado con Ziox, que sacó planos de un martillo pesado pa andar reparando armaduras en pleno desmadre."
+          "text": "Volteen aquí al lado con Ziox, que sacó planos de un martillo pesado pa andar reparando armaduras en pleno desmadre. Pueden ver su crafteo en la encicloedia (G)."
         }
       ]
     },
@@ -370,7 +378,7 @@
       "id": "step:forge_squad_mionlir",
       "category": "historia",
       "title": "Paso 14 · Mionlir y Ruta a José Torres",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Ziox",
@@ -378,10 +386,10 @@
         },
         {
           "speaker": "Roque",
-          "text": "Aguanta we, neta sí le grabaron Mionlir en el mango? Jajaja ya sé que no se escribe así, pero es nuestro desmadre y le ponemos como nos dé la gana."
+          "text": "Aguanta we, mionlir?"
         },
         {
-          "speaker": "Valii Uwu",
+          "speaker": "Ziox",
           "text": "Lo chido es cómo jala: cada que le picas a un compa con ese martillo te quita poquita experiencia y le va reparando poco a poco las cuatro piezas de armadura en pleno desmadre."
         },
         {
@@ -390,7 +398,7 @@
         },
         {
           "speaker": "Ziox",
-          "text": "Llévense su armadura Jotwils, cómprenle el mapa de la Casa de José Torres a Netanyahu usando las 8 Toallas Kotex y usen su Acordeón en el Cassete de Podcast pa ganarse ese GTA6 en físico."
+          "text": "Llévense su armadura Jotwils, cómprenle el mapa de la Casa de José Torres a Netanyahu usando las 8 Toallas Kotex y usen su Acordeón en el Cassete de Podcast pa ganarse ese objeto especial."
         }
       ]
     },
@@ -398,19 +406,23 @@
       "id": "step:talk_ziox_post_jose",
       "category": "historia",
       "title": "Paso 15 · Ziox Post José Torres",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Ziox",
-          "text": "Ahuevo chavales, sí le partieron su madre a José Torres con todo y su tormenta de hielo, ya traen el GTA6 en físico y aparte le bajaron el Permiso para portar armas."
+          "text": "Ahuevo chavales, sí le partieron su madre a José Torres con todo y sus mmds de hielo, ya traen el GTA6 en físico y aparte le bajaron el Permiso para portar armas."
         },
         {
           "speaker": "Roque",
           "text": "Ya van dos de seis en la bolsa... alchile todavía no sale ni un puto rastro de dónde escondieron mi moto?"
         },
         {
+          "speaker": "Valii Uwu",
+          "text": "ese wey"
+        },
+        {
           "speaker": "Ziox",
-          "text": "Ya casi Roque, con dos sellos vibrando juntos la señal apunta directo pa Washington: La Casa Blanca, donde Charlie Kirk y Donald Trump traen guardado Pormhub."
+          "text": "Ya casi Roque, con dos sellos la señal apunta directo pa Washington: La Casa Blanca, donde Charlie Kirk y Donald Trump traen guardado un objeto muy especial que no tiene absolutamente nada que ver con ellos."
         },
         {
           "speaker": "Pibble",
@@ -426,19 +438,19 @@
       "id": "step:talk_tony_white_house_tips",
       "category": "historia",
       "title": "Paso 16 · Soplo de Guardia Tony sobre los Mazis",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Guardia Tony",
-          "text": "Bien hecho tumbando a ese mamón de José Torres, ya escuché en la radio de Draftea que agarraron el GTA6 en físico."
+          "text": "Bien hecho tumbando a ese mamón de José Torres, ya vi en el canal de LonTerryDeidadgod que agarraron el GTA6 en físico."
         },
         {
-          "speaker": "Bartender Tony",
+          "speaker": "Guardia Tony",
           "text": "Pal que sigue van a ocupar más aguante weyes: agarren cualquier comida y júntenla con Marihuana en la mesa de crafteo pa infusionarla con bufos chidos en combate."
         },
         {
           "speaker": "Guardia Tony",
-          "text": "Ahí les rolo 4 de Marihuana a cada uno pa que empiecen a cocinar sus raciones, y no suelten los Botiquines del Fri Fayer cuando entren al fuego cruzado."
+          "text": "Ahí les rolo 20 de Marihuana a cada uno pa que empiecen a cocinar sus raciones, y no suelten los Botiquines del Fri Fayer cuando entren al fuego cruzado... espera, fuego cruzado... free... fire... mmm.. me gusta ese n-"
         },
         {
           "speaker": "Churrumais",
@@ -454,7 +466,7 @@
       "id": "step:intercept_mazi_commander",
       "category": "historia",
       "title": "Paso 17 · Credencial Diplomática",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Ziox",
@@ -462,11 +474,11 @@
         },
         {
           "speaker": "Pibble",
-          "text": "Nomás que espérense un segundo antes de salir corriendo al buzón: lo que viene en Washington pega muchísimo más duro que los muñecos de nieve de José Torres."
+          "text": "Nomás que espérense un segundo antes de salir corriendo al buzón: lo que viene en Washington pega muchísimo más duro que los colaboradores de José Torres."
         },
         {
           "speaker": "Valii Uwu",
-          "text": "Donald Trump avienta explosivos a lo pendejo y las torretas del jardín atraviesan el Escarlata Jotwils como si fuera cartón mojado."
+          "text": "Donald Trump avienta explosivos a lo pendejo y los guardias del jardín atraviesan el Escarlata Jotwils como si fuera cartón mojado."
         },
         {
           "speaker": "Ziox",
@@ -478,7 +490,7 @@
       "id": "step:forge_refined_scarlet_gear",
       "category": "historia",
       "title": "Paso 18 · Blindaje de Escarlata Refinado",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Ziox",
@@ -490,7 +502,7 @@
         },
         {
           "speaker": "Pibble",
-          "text": "Tómense estos 2 Botiquines del Fri Fayer cada uno por si un francotirador mazi les pega de esquina en esquina."
+          "text": "Tómense estos 2 Botiquines del Fri Fayer cada uno por si un francotirador les pega de esquina en esquina."
         },
         {
           "speaker": "Ziox",
@@ -502,7 +514,7 @@
       "id": "step:prepare_combat_rations_roque",
       "category": "historia",
       "title": "Paso 19 · Provisiones Tácticas con Roque",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Roque",
@@ -510,10 +522,14 @@
         },
         {
           "speaker": "Valii Uwu",
-          "text": "Jajaja nomás no dejes que Churrumais se meta al patio mientras comes, o te va a volver a morder la llanta de la Italika cuando vuelva."
+          "text": "JAJSKAJS nomás no dejes que Churrumais se meta al patio mientras comes, o te va a volver a morder la llanta de la Italika cuando vuelva."
         },
         {
-          "speaker": "Pibble",
+          "speaker": "Roque",
+          "text": "Yo a ese wey lo mato"
+        },
+        {
+          "speaker": "Ziox",
           "text": "Anota el plan exacto de La Casa Blanca weyes: cómprele el mapa a Netanyahu, lleven el Permiso para portar armas que soltó José Torres y úsenlo en el buzón Sur."
         },
         {
@@ -522,7 +538,7 @@
         },
         {
           "speaker": "Roque",
-          "text": "Túmbense a ese par de gringos, tráiganse el Pormhub con el tercer sello y encuéntrenme algo sobre mi moto en sus archivos."
+          "text": "Túmbense a ese par de gringos, tráiganse el objeto especial con el tercer sello y encuéntrenme algo sobre mi moto en sus archivos."
         }
       ]
     },
@@ -530,15 +546,15 @@
       "id": "step:recruit_charlie_kirk",
       "category": "historia",
       "title": "Paso 20 · Alianza con Charlie Kirk",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Charlie Kirk",
-          "text": "Tranquilos weyes, ya bájense el arma. Aguántala un segundo, ya estuvo bueno de cotorreo, ni trayendo a Donald Trump de paro les pudimos bajar el ritmo."
+          "text": "Tranquilos weyes, ya bájense el arma. Aguántala un segundo, ya estuvo bueno."
         },
         {
           "speaker": "Charlie Kirk",
-          "text": "Vi que ustedes traen paro firme con los israelitas de las aldeas y que también se andan dando en la madre contra los mazis. La neta tenemos los mismos aliados y los mismos enemigos, así que mejor me paso de su lado."
+          "text": "Vi que ustedes traen paro con los israelitas de las aldeas y que también se andan dando en la madre contra los mazis. Fijense que tenemos los mismos aliados y los mismos enemigos, así que porqué no mejor me dan chance en su bando?."
         },
         {
           "speaker": "Charlie Kirk",
@@ -546,7 +562,7 @@
         },
         {
           "speaker": "Charlie Kirk",
-          "text": "Bájense ahorita a las celdas del sótano: allá abajo están El Chapito, Pi Didi y Nicolás Maduro moviendo dólares y el Arco Táctico Presidencial. Al rato los topo con Ziox en el Lobby."
+          "text": "Chequen las celdas donde están El Chapito, Pi Didi y Nicolás Maduro compartiendo prision y haciendo trabajo sucio con el Arco Táctico Presidencial. Al rato los topo con Ziox en el Lobby."
         }
       ]
     },
@@ -554,11 +570,11 @@
       "id": "step:talk_lobby_post_casa_blanca",
       "category": "historia",
       "title": "Paso 21 · Reunión Post Casa Blanca",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Ziox",
-          "text": "A ver weyes, les presento formalmente al nuevo aliado del cuartel... escuchen lo que sacó Charlie de los cables antes de salirse de Washington."
+          "text": "A ver weyes, les presento formalmente al nuevo aliado de la escuadra... escuchen lo que sacó Charlie de los cables antes de salirse de Washington."
         },
         {
           "speaker": "Charlie Kirk",
@@ -570,11 +586,11 @@
         },
         {
           "speaker": "Pibble",
-          "text": "Cálmate tantito Roque, que los granaderos y la guardia del Palacio pegan bien culero si van sin armadura de Etapa IV."
+          "text": "Aguantala tantito Roque, que los granaderos y la guardia del Palacio pegan bien culero si van sin armadura de Etapa IV."
         },
         {
           "speaker": "Valii Uwu",
-          "text": "Charlie conoce a los prisioneros de las celdas bajo La Casa Blanca: primero bajen allá abajo a cambiar dólares con Nicolás Maduro por Salariado Mínimo o el Arco Táctico Presidencial, y se reportan con Charlie."
+          "text": "Charlie conoce a los prisioneros de las celdas de La Casa Blanca: primero vayan a cambiar dólares con Nicolás Maduro por Salariado Mínimo o el Arco Táctico Presidencial, y se reportan con Charlie."
         }
       ]
     },
@@ -582,11 +598,11 @@
       "id": "step:smuggle_maduro_contraband",
       "category": "historia",
       "title": "Paso 22 · Contrabando en las Celdas",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Charlie Kirk",
-          "text": "Con madres weyes, sí salieron vivos del trato con Nicolás Maduro allá en las celdas del sótano y ya traen divisas de contrabando."
+          "text": "Con madres weyes, sí salieron vivos del trato con Nicolás Maduro allá en las celdas y ya traen divisas de contrabando."
         },
         {
           "speaker": "Roque",
@@ -594,7 +610,7 @@
         },
         {
           "speaker": "Pibble",
-          "text": "Pues aprovechando que no gastaron sus Tony Coins en él, ahí les van 2 Hamburguesas Doradas pa cada uno por la movida."
+          "text": "Pues aprovechando que no gastaron sus Tony Coins en él, ahí les van 2 Hamburguesas Doradas pa cada uno por la movida y de paso 8 tony coins a cada uno."
         },
         {
           "speaker": "Ziox",
@@ -610,15 +626,19 @@
       "id": "step:forge_imperial_arsenal",
       "category": "historia",
       "title": "Paso 23 · Salario Imperial y Asalto al Zócalo",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Roque",
           "text": "A la madre, miren nomás ese brillo verde imperial. Así de mamados sí les creo que me van a traer mi pinche Italika enterita."
         },
         {
+          "speaker": "Valii Uwu",
+          "text": "tú y tu italika cabron, Ya we, neta."
+        },
+        {
           "speaker": "Charlie Kirk",
-          "text": "Y trucha con el trato que armaron: si mejoran el Arco Táctico Presidencial con Salario Imperial en la herrería, dispara Tarjetas del Bienestar con 35% más daño."
+          "text": "xd, eh, trucha con el trato que armaron: si mejoran el Arco Táctico Presidencial con Salario Imperial en la herrería, dispara Tarjetas del Bienestar con 35% más daño."
         },
         {
           "speaker": "Ziox",
@@ -630,14 +650,14 @@
       "id": "step:talk_tony_palacio_briefing",
       "category": "historia",
       "title": "Paso 24 · Briefing de Draftea para el Zócalo",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Guardia Tony",
           "text": "Quiúbole banda, ya me avisó Roque por radio que andan forrados en Salario Imperial pa ir a sacar su moto del Zócalo."
         },
         {
-          "speaker": "Bartender Tony",
+          "speaker": "Guardia Tony",
           "text": "Pongan atención porque El Palacio Nacional tiene truco político: primero cómprenle el mapa a Netanyahu en cualquier aldea israelita."
         },
         {
@@ -646,11 +666,11 @@
         },
         {
           "speaker": "Churrumais",
-          "text": "Guau... aguas con la frase de 'no voy a responder' y los granaderos que avienta Claudia, pegan duro si se quedan amontonados en la puerta."
+          "text": "Guau... aguas con la frase de 'no voy a responder a eso' y los granaderos que avienta Claudia, pegan duro si se quedan amontonados en la puerta."
         },
         {
           "speaker": "Guardia Tony",
-          "text": "Ahí les van 3 Tacos de Carne Asada a cada uno pa aguantar el desmadre — y no le den ni un taco a Churrumais —. Vayan juntos y tráiganle su moto a Roque."
+          "text": "Ahí les van 3 Tacos de Carne Asada a cada uno pa aguantar el desmadre — y no le den ni un taco a Churrumais —. Vayan juntos y tráiganle su moto a Roque ya pa que deje de chgar."
         }
       ]
     },
@@ -658,19 +678,19 @@
       "id": "step:recruit_amlo_post_claudia",
       "category": "historia",
       "title": "Paso 25 · Alianza con AMLO",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "AMLO",
-          "text": "Qué onda mis MoMos, nombre, ni crean que me morí allá en el Zócalo, nomás me hice pato un rato porque ya vi cómo se puso el desmadre con Claudia."
+          "text": "Qué onda mis MoMos, je je, esteee, pues si, esteee, ya... ya regresé je je."
         },
         {
           "speaker": "AMLO",
-          "text": "Ya vi que le pusieron su estate quieto en el Salón Magno y que ya traen tanto la Moto de Roque como el Balón que tenían guardado bajo llave."
+          "text": "Ya vi queeee acabaron con claudia y que ya traen tanto la Moto de Roque como el Balón que tenían confiscados."
         },
         {
           "speaker": "AMLO",
-          "text": "Pero oigan muchachos... alcancé a escuchar que el quinto sello está tirado allá en el fondo de La Cisterna con Debani, y allá abajo está bien culero y oscuro."
+          "text": "Pero oigan muchachos... esteee... alcancé a escuchar que el quinto sello está tirado allá en el fondo de una cisterna, sirve y tambien ayudo con la busqueda de esa desaparecida."
         },
         {
           "speaker": "AMLO",
@@ -682,7 +702,7 @@
       "id": "step:talk_roque_moto_reunion",
       "category": "historia",
       "title": "Paso 26 · Roque Recupera su Moto",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Roque",
@@ -690,11 +710,11 @@
         },
         {
           "speaker": "Pibble",
-          "text": "Hasta el escape suena limpio cabrón, nomás no te vayas a emocionar y vuelvas a atropellar a Churrumais aquí enfrente."
+          "text": "si we, ya, nomás no te vayas a emocionar y vuelvas a atropellar a Churrumais aquí enfrente."
         },
         {
           "speaker": "AMLO",
-          "text": "Muchachos, ya llegué acá arriba con ustedes tal como prometí. Ese tanque trae uno de los cinco sellos mayores, así que por nada del mundo se separen de él."
+          "text": "Muchachos, ya llegué acá arriba con ustedes tal como prometí, esteeee. Ese tanque trae uno de los cinco sellos mayores, así que por nada del mundo se separen de él. jeje"
         },
         {
           "speaker": "Roque",
@@ -706,23 +726,23 @@
       "id": "step:talk_ziox_cisterna_trail",
       "category": "historia",
       "title": "Paso 27 · Pistas del Abismo y Anorita",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Ziox",
-          "text": "Ya con cuatro de seis sellos en la bolsa, la quinta señal viene desde lo más hondo bajo tierra: La Cisterna, donde Debani esconde el Sixseven."
+          "text": "Ya con cuatro de seis sellos en la bolsa, la quinta señal viene desde lo más hondo bajo tierra: La Cisterna, donde se difundió el rumor de la desaparecida Debani."
         },
         {
-          "speaker": "AMLO",
-          "text": "La entrada no está a la vista muchachos: en la superficie hay una cancha de fútbol cubierta de niebla donde deben colocar el Balón que soltó Claudia."
+          "speaker": "Ziox",
+          "text": "La entrada no está a la vista chavos: en la superficie hay una cancha de fútbol cubierta de niebla donde deben colocar el Balón que soltó Claudia."
+        },
+        {
+          "speaker": "Ziox",
+          "text": "Si colocan el Balón allí sale La Niña Futbolista, y al ganarle se revela la tapa de la cisterna y les suelta la Ubicación de Debani pa bajar hasta el fondo inundado."
         },
         {
           "speaker": "Charlie Kirk",
-          "text": "Si colocan el Balón allí sale La Niña Futbolista, y al ganarle se abre la Tapa Azul de 3x3 y les suelta la Ubicación de Debani pa bajar hasta el fondo inundado."
-        },
-        {
-          "speaker": "Valii Uwu",
-          "text": "Abajo hay pura presión marina y bichos como Betito que pegan durísimo: el Salario Imperial ya se queda corto en la profundidad."
+          "text": "sii, abajo hay pura presión marina y bichos como Betito que pegan durísimo: el Salario Imperial ya se queda corto en la profundidad del agua."
         },
         {
           "speaker": "Ziox",
@@ -734,23 +754,23 @@
       "id": "step:forge_anorita_alloy_valii",
       "category": "historia",
       "title": "Paso 28 · Resonancia de la Anorita",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Valii Uwu",
-          "text": "A ver esa piedra morada... ándale weyes, la Anorita vibra justo en contra del Efecto Terry y aguanta la presión del agua negra de La Cisterna."
+          "text": "A ver esa piedra morada... ándale weyes, la Anorita es justo lo que se necesita, aguanta la presión del agua negra de La Cisterna."
         },
         {
           "speaker": "AMLO",
-          "text": "Pero nomás con metal crudo no suben esa espiral resbalosa muchachos, menos cuando los bichos empiecen a aventar vómito desde arriba."
+          "text": "Pero nomás con metal crudo no suben esa espiral resbalosa muchachos, menos cuando los bichos empiecen a aventar vómito y las madres buscadoras te acusen de la desaparicion de debani y todavia con feministas que, alaroña, como cagan.."
         },
         {
           "speaker": "Valii Uwu",
-          "text": "Exacto: antes de forjar toda su armadura abisal, bajen al Casino Draftea con Guardia Tony llevando movilidad (Gancho, Tridente o 4 Perlas) y Botiquines o Molotovs."
+          "text": "Exacto: antes de forjar toda su armadura para el agua, bajen al Casino Draftea con Guardia Tony llevando movilidad (Gancho o tridente) y Botiquines o Molotovs."
         },
         {
           "speaker": "Roque",
-          "text": "Si tienen suerte en las maquinitas Draftea les puede caer un Gancho de Impulso muy raro, o si no armen un Tridente de Anorita o junten mínimo 4 Perlas de Ender pa no quedarse atorados abajo."
+          "text": "Si tienen suerte en las maquinitas Draftea les puede caer un Gancho de Impulso muy raro, o si no armen un Tridente de Anorita pa no quedarse atorados abajo."
         }
       ]
     },
@@ -758,15 +778,15 @@
       "id": "step:stock_cisterna_utilities_tony",
       "category": "historia",
       "title": "Paso 29 · Equipo Táctico en Draftea",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Guardia Tony",
-          "text": "Bien armados cabrones, ese equipo de movilidad les va a salvar la vida cuando caigan por la espiral de La Cisterna y quieran brincar plataformas bajo el agua."
+          "text": "Bien armados cabrones, ese equipo de movilidad les va a salvar la vida cuando caigan por la espiral de La Cisterna y quieran viajar mas comodos bajo el agua."
         },
         {
-          "speaker": "Bartender Tony",
-          "text": "Aquí tienen 4 Cócteles Molotov pa cada uno por parte de la casa, sirven con madre pa limpiar enjambres rápidos en pasillos cerrados."
+          "speaker": "Guardia Tony",
+          "text": "Aquí tienen 4 Cócteles Molotov pa cada uno por parte de la casa, sirven con madre pa limpiar enjambres rápidos en pasillos sin agua."
         },
         {
           "speaker": "Churrumais",
@@ -782,7 +802,7 @@
       "id": "step:check_cisterna_armor_charlie",
       "category": "historia",
       "title": "Paso 30 · Revisión Abisal con Charlie Kirk",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Charlie Kirk",
@@ -790,7 +810,7 @@
         },
         {
           "speaker": "Valii Uwu",
-          "text": "Acuérdense que allá abajo Betito suelta Residuos y el Arco Abisal de Anorita, cuyas flechas no pierden velocidad debajo del agua igual que el Tridente de Anorita."
+          "text": "Acuérdense que allá abajo Betito suelta Residuos e instakillea al contacto junto con las gordas esas y usen el Arco abisal de Anorita, cuyas flechas no pierden velocidad debajo del agua igual que el Tridente de Anorita."
         },
         {
           "speaker": "Ziox",
@@ -806,14 +826,14 @@
       "id": "step:prepare_abyssal_expedition",
       "category": "historia",
       "title": "Paso 31 · Preparación Final para La Cisterna",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "AMLO",
-          "text": "Eso mero muchachos... con su Anorita bien forjada, Gancho de Impulso y suministros ya aguantan el chingadazo allá abajo del agua."
+          "text": "Eso mero muchachos... con su Anorita bien forjada, tridente y suministros ya aguantan el chingadazo allá abajo del agua."
         },
         {
-          "speaker": "Pibble",
+          "speaker": "AMLO",
           "text": "Ahí les da el presidente su Chocolate del Bienestar Dorado pa cada uno, no lo desperdicien antes de entrar con Debani."
         },
         {
@@ -821,20 +841,20 @@
           "text": "Repaso rápido en La Cisterna: arriba en la cancha con niebla pongan el Balón de Fútbol que soltó Claudia para tumbar a La Niña Futbolista, abrir la compuerta y recoger la Ubicación de Debani."
         },
         {
-          "speaker": "AMLO",
-          "text": "Cómprenle el mapa de La Cisterna a Netanyahu, repárense las armaduras con el Mionlir antes de usar el Pergamino en el fondo y tráiganse ese Sixseven."
+          "speaker": "Ziox",
+          "text": "Cómprenle el mapa de La Cisterna a Netanyahu, repárense las armaduras con el Mionlir antes de usar el Pergamino en el fondo y tráiganse ese objeto especial."
         }
       ]
     },
     {
       "id": "step:talk_pibble_post_debani",
       "category": "historia",
-      "title": "Paso 32 · Brechas Glitch y Ecos Anti",
-      "customized": false,
+      "title": "Paso 32 · Brechas Glitch",
+      "customized": true,
       "lines": [
         {
           "speaker": "Pibble",
-          "text": "Qué bueno que sí salieron vivos de La Cisterna weyes. Apenas agarraron ese Sixseven se soltó un zumbido bien cabrón en toda la Torre ADN."
+          "text": "Qué bueno que sí salieron vivos de La Cisterna weyes. Apenas agarraron ese objeto se soltó un efecto terry bien cabrón en toda la Torre ADN."
         },
         {
           "speaker": "Ziox",
@@ -845,7 +865,7 @@
           "text": "No nomás son tirones morados: si siguen abiertas va a empezar a vomitar anomalías por todo el Overworld."
         },
         {
-          "speaker": "Pibble",
+          "speaker": "Charlie Kirk",
           "text": "Ahí les van 4 Bloques de Brecha Glitch y Botiquines del Fri Fayer. Váyanse a más de 56 bloques del Lobby y Draftea, colóquenlos, bajen las oleadas y regresen directo con Ziox pa analizar qué sueltan."
         }
       ]
@@ -853,24 +873,24 @@
     {
       "id": "step:talk_ziox_astral_forge",
       "category": "historia",
-      "title": "Paso 33 · Cristalización Crómica y Altar Anti",
-      "customized": false,
+      "title": "Paso 33 · Tormenta Crómica y Fulgurita",
+      "customized": true,
       "lines": [
         {
           "speaker": "Ziox",
-          "text": "Ya sellaron las 4 Brechas Glitch... miren cómo ese madrazo energético hizo brotar Astralita Crómica y Fulgurita Eléctrica en las minas profundas."
+          "text": "Ya sellaron las 4 Brechas Glitch... miren cómo ese madrazo energético hizo brotar Astralita en Bruto en las islas del End."
         },
         {
           "speaker": "Valii Uwu",
-          "text": "Eso significa que la barrera de Anti Lon Terry ya dejó huella en nuestro mundo, pero su escudo sigue intacto en el End."
-        },
-        {
-          "speaker": "Pibble",
-          "text": "Craftéense el Altar de Ecos Anti con Astralita Crómica y bloques Anti, ármenlo en terreno abierto a más de 64 bloques de los hubs y túmbense a 3 Ecos Anti en equipo."
+          "text": "El problema es que para forjar Lingotes de Astralita Crómica también ocupan Fulgurita Eléctrica, y la estática del End está bloqueando los rayos naturales."
         },
         {
           "speaker": "Ziox",
-          "text": "Esos 3 Ecos son copias corruptas de Jefri, José Torres, Trump, Claudia, Debani o Charlie: apréndanse sus patrones y luego pasan con Roque a checar equipo aéreo antes de forjar el arco final."
+          "text": "esverdad, monten un Pararrayos rodeado de Arena o Arena Roja a cielo abierto (+48m del Lobby/Draftea) y háganle clic derecho con una Perla de Ender 3 veces pa canalizar descargas eléctricas y picar su Fulgurita."
+        },
+        {
+          "speaker": "Ziox",
+          "text": "Ojo que cada descarga atrae anomalías eléctricas: saquen su Fulgurita en las 3 descargas, minen Astralita en el End y pasen con Roque a revisar el equipo aéreo antes de forjar el arco final."
         }
       ]
     },
@@ -878,23 +898,23 @@
       "id": "step:check_scarty_and_cromica_roque",
       "category": "historia",
       "title": "Paso 34 · Revisión Final en el Taller de Roque",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Roque",
-          "text": "A la madre, sí se bajaron a esos 3 Ecos Anti y ya traen Astralita Crómica y Alas Scarty en el inventario, cabrones."
+          "text": "A la madre, sí dominaron esas 3 descargas de Fulgurita y ya traen Astralita Crómica y Alas Scarty en el inventario, cabrones."
         },
         {
           "speaker": "AMLO",
-          "text": "Con esa armadura de Astralita Crómica y las Alas Scarty ya no se caen al vacío tan fácil como se caen mis adversarios en las encuestas."
+          "text": "Con esa armadura de Astralita Crómica y las Alas Scarty ya no se caen al vacío tan fácil."
         },
         {
-          "speaker": "Roque",
-          "text": "Jajaja nomás imagínense cruzar el puente del End sobre puro vacío... ahí les regalo 2 Coca-Cola de 3 Litros a cada uno pa que no les baje el azúcar."
+          "speaker": "AMLO",
+          "text": "ahí les regalo 2 Coca-Cola de 3 Litros a cada uno pa que no les baje el azúcar."
         },
         {
           "speaker": "Valii Uwu",
-          "text": "Ahora regresen al Altar de Ecos Anti con su Arco Abisal de Anorita, 2 Lingotes de Astralita Crómica y 1 Fulgurita Eléctrica pa transmutar el Arco Crómico Rompebarreras, y se lo enseñan a Ziox."
+          "text": "Ahora salgan con su Arco Abisal de Anorita, 2 Lingotes de Astralita Crómica y 1 Fulgurita Eléctrica, hagan clic derecho con el arco sobre un Pararrayos a cielo abierto pa forjar con un rayo el Arco Crómico Rompebarreras, y se lo enseñan a Ziox."
         }
       ]
     },
@@ -902,31 +922,55 @@
       "id": "step:talk_ziox_pre_zona_anti",
       "category": "historia",
       "title": "Paso 35 · Rumbo a Zona Anti",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Ziox",
-          "text": "A la madre, sí se la rifaron Los MoMos: sellaron las 4 grietas, se chingaron a los Ecos Anti y ya traen en la mano el Arco Crómico Rompebarreras con los cinco sellos."
+          "text": "A la madre, sí se la rifaron Los MoMos: sellaron las 4 grietas, dominaron la Tormenta Crómica y ya traen en la mano el Arco Crómico Rompebarreras con los cinco sellos."
         },
         {
-          "speaker": "Pibble",
+          "speaker": "Ziox",
+          "text": "Hermano, realmente son los goats."
+        },
+        {
+          "speaker": "Ziox",
           "text": "Ese arco les va a salvar el culo weyes: en la tercera fase Anti Lon Terry levanta un Campo de Fuerza donde nomás entran proyectiles y flechas rompebarreras."
         },
         {
-          "speaker": "Valii Uwu",
-          "text": "La arena allá en el End está rodeada de puro vacío y tiene dos descansos de 8 minutos entre oleadas: lleven Alas Scarty, Ganchos de Impulso y el Mionlir con bastante XP para reparar armaduras."
+          "speaker": "AMLO",
+          "text": "Simon, la arena allá en el End está rodeada de puro vacío y tiene dos descansos de 8 minutos entre oleadas: lleven Alas Scarty, Ganchos de Impulso y el Mionlir con bastante XP para reparar armaduras."
         },
         {
           "speaker": "AMLO",
           "text": "La grieta principal de Anti Lon Terry ya está abierta en el End, así que váyanse bien forrados de Astralita Crómica y Lontotems antes de cruzar."
         },
         {
+          "speaker": "AMLO",
+          "text": "por cierto, de parte del cartel de jaki. Ahí les van 3 lontotems a cada uno. tengan cuidado."
+        },
+        {
+          "speaker": "AMLO",
+          "text": "je je"
+        },
+        {
           "speaker": "Roque",
           "text": "Más les vale regresar todos con esa corona del TOP 1 de Reynosa Tamaulipas puesta y mi pinche moto sin un rasguño, cabrones."
         },
         {
+          "speaker": "Valii Uwu",
+          "text": "ya callate we"
+        },
+        {
           "speaker": "Ziox",
           "text": "Cómprenle el último mapa a Netanyahu y crucen juntos el puente de Zona Anti cuando estén listos. Yo los topo allá en la explanada... ya estuvo bueno de este pinche Efecto Terry."
+        },
+        {
+          "speaker": "Pibble",
+          "text": "ohh lo dijo lo dijo... Equipo MoMo!!!!!"
+        },
+        {
+          "speaker": "Valii Uwu",
+          "text": "?"
         }
       ]
     },
@@ -934,47 +978,51 @@
       "id": "scene:zona_anti_intro",
       "category": "historia",
       "title": "Escena · Confrontación Inicial en Zona Anti",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Ziox",
-          "text": "Ahí está el cabrón... háganse tantito atrás MoMos, mira nomás cómo tiene todo el núcleo del End glitcheado."
+          "text": "Ahí está el cabrón... eh we, que rollo, bro, de verdad piensa que será Top 1 de Reynosa Tamaulipas"
         },
         {
           "speaker": "Anti Lon Terry",
-          "text": "Hasta que caen, Los MoMos. Qué buen paro me hicieron paseando cinco piezas del TOP 1 de Reynosa Tamaulipas por todo el mapa, porque aquí yo ya traigo el Token Pirata."
+          "text": "Hermano... Realmente. Pensaron que juntando la mayoria de los objetos especiales evitarian que me hiciera con ellos."
         },
         {
           "speaker": "Anti Lon Terry",
-          "text": "Con las seis juntas me los voy a chingar a todos y yo quedo como el único TOP 1 de Reynosa Tamaulipas."
+          "text": "Cuento con el objeto especial más buscado y no será el unico. Yo quedaré como el único TOP 1 de Reynosa Tamaulipas."
         },
         {
           "speaker": "Anti Lon Terry",
-          "text": "Suéltense de sus baratijas, pendejos... esas reliquias nunca fueron suyas, ¡ahora vienen directo al vacío!"
+          "text": "Una vez termine con ustedes, glitchearé su mundo por completo a traves de mis efectos potenciados por este nuevo titulo"
         },
         {
           "speaker": "Ziox",
-          "text": "Pérame tantito cabrón, ya encerraste a mi hermano en el vacío una vez, no te vas a pasar de lanza así nomás con ellos."
+          "text": "Pérame tantito cabrón, solo eres una copia mal hecha de la deidad terry. no te hagas el especial. (yaki pagale a milo las recargas)"
         },
         {
           "speaker": "Ziox",
-          "text": "¡No se queden parados, MoMos! ¡Yo le rompo el escudo primero— prepárense para partirle la madre entre todos!"
+          "text": "Ya va siendo hora de que acabemos con tus pinches mañas, pinchi perro mañoso alaberga."
         },
         {
           "speaker": "Anti Lon Terry",
-          "text": "Tú siempre de metiche, carnal. Qué sarra ver que ni muriendo entiendes quién manda aquí."
+          "text": "Tú siempre de metiche, carnal. Qué sarra ver que ni muriendo entiendes lo que soy y lo que puedo hacer."
         },
         {
           "speaker": "Ziox",
-          "text": "Agh... perdón cabrones... este pinche corte sí me caló hasta el hueso... no alcancé a bajarle el núcleo."
+          "text": "Agh... perdón cabrones... este pinche corte sí me caló hasta el hueso... lo siento p-pe causa.... ."
         },
         {
           "speaker": "Ziox",
-          "text": "Díganle a Pibble... a Valii y a Roque... que cumplieron. Recuperen las piezas, salven a mi hermano... y quédense con Reynosa..."
+          "text": "Maten a este hijo de perra y diganle a jaki que le pague a milo las recargas. agh,,,"
         },
         {
           "speaker": "Anti Lon Terry",
-          "text": "Qué pinche escena tan patética... Ahora sí se quedan encerrados conmigo aquí en Zona Anti. ¡Que empiece su funeral!"
+          "text": "Qué pinche escena tan valeñonga... Ahora ninguno de ustedes podrá escapar ni mucho menos detenerme. Yo soy.... el Efecto Terry"
+        },
+        {
+          "speaker": "Churrumais",
+          "text": "lo dijo lo dijo"
         }
       ]
     },
@@ -982,31 +1030,31 @@
       "id": "step:talk_pibble_epilogue",
       "category": "historia",
       "title": "Paso 36 · Epílogo con Todo el Equipo",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Pibble",
           "text": "A la madre... sí volvieron los cuatro con el cielo limpio y las coronas del TOP 1 de Reynosa Tamaulipas puestas. Alchile pensé que ese culero sí se los iba a llevar allá en el End."
         },
         {
-          "speaker": "Valii Uwu",
-          "text": "Sentimos desde acá cuando se rompió el campo de fuerza del End... Ziox ya no alcanzó a volver con nosotros, verdad?"
+          "speaker": "Pibble",
+          "text": "Sentí desde acá cuando se rompió el campo de fuerza del End... y... Ziox?"
         },
         {
           "speaker": "Charlie Kirk",
-          "text": "Se le puso al pedo de frente a Anti Lon Terry para que ustedes pudieran darle en la madre. Alchile se la rifó hasta el final, no como cuando lo tenían amarrado en la isla."
+          "text": "Pues valió vrga wei."
         },
         {
           "speaker": "AMLO",
-          "text": "Mis respetos para ese muchacho... gracias a Ziox y a ustedes cuatro ya se acabó todo ese cagadero de grietas por el mundo."
+          "text": "Mis respetos para ese muchacho... gracias a Ziox y a ustedes cuatro ya se acabó toda este despapaye por el mundo. je je"
         },
         {
           "speaker": "Roque",
-          "text": "Aquí en la azotea siempre va a quedar su lugar junto a mi moto weyes. Ggs chavales, alchile sí quedaron como TOP 1 de Reynosa Tamaulipas."
+          "text": "Aquí con los MoMos siempre va a quedar su lugar junto a mi moto weyes. Ggs chavales."
         },
         {
-          "speaker": "Pibble",
-          "text": "Ps ya estuvo cabrones, el mundo ya es de ustedes. Si quieren seguirle, todavía pueden acabar las secundarias, llenar la Enciclopedia en la G o irse a quemar todo su dinero a Draftea."
+          "speaker": "Valii Uwu",
+          "text": "cierra el puto hocico wei, neta. uwu"
         }
       ]
     },
@@ -1014,15 +1062,15 @@
       "id": "step:completed",
       "category": "historia",
       "title": "Paso 37 · Diálogo Post-Final",
-      "customized": false,
+      "customized": true,
       "lines": [
         {
           "speaker": "Pibble",
-          "text": "Qué onda chavales, ya andan paseando con el título de TOP 1 de Reynosa Tamaulipas. La historia ya quedó lista de principio a fin."
+          "text": "Qué onda chavales, ps ya, ya se acabó we. ya es toda"
         },
         {
-          "speaker": "Roque",
-          "text": "Cuando quieran echar desmadre en Draftea, cazar Ecos en el Altar Anti o terminar la Enciclopedia al 100%, acá arriba en la Torre sigue siendo su casa."
+          "speaker": "Pibble",
+          "text": "Lon Terry v1.0.0"
         }
       ]
     },
@@ -1182,7 +1230,7 @@
         },
         {
           "speaker": "Valii Uwu",
-          "text": "En las Brechas Glitch y en el Altar Anti no se pongan cerca de la Torre ni de Draftea; busquen terreno plano y abierto."
+          "text": "En las Brechas Glitch y al activar Pararrayos de Fulgurita no se pongan cerca de la Torre ni de Draftea; busquen terreno plano y abierto."
         },
         {
           "speaker": "Valii Uwu",
@@ -1471,6 +1519,86 @@
         {
           "speaker": "AMLO",
           "text": "La paciencia le gana a la fuerza bruta: reparen sus armaduras en el descanso y regresen con todo al campo de batalla."
+        }
+      ]
+    },
+    {
+      "id": "tips:pc_java",
+      "category": "consejos",
+      "title": "Consejos · Minecraft Java en PC (Para los de Cel)",
+      "customized": false,
+      "lines": [
+        {
+          "speaker": "Pibble",
+          "text": "Tip de PC pa los que vienen de cel: en Java NO spameen el clic con espada o hacha; esperen a que se llene la barrita debajo de la mira pa pegar todo el daño."
+        },
+        {
+          "speaker": "Ziox",
+          "text": "En Java el hacha mete un chingadazo más fuerte de un solo golpe y desactiva escudos, mientras la espada hace barrido en área si la barra está llena y no estás saltando."
+        },
+        {
+          "speaker": "Charlie Kirk",
+          "text": "Si saltan y pegan justo cuando van cayendo en PC hacen golpe crítico con chispas (+50% de daño); es clave para bajar jefes rápido."
+        },
+        {
+          "speaker": "Guardia Tony",
+          "text": "Ojo los de cel: en Minecraft Java el escudo NO se levanta agachándose con Shift, aquí se mantiene presionado el Clic Derecho (o ponlo en la mano izquierda con F)."
+        },
+        {
+          "speaker": "Pibble",
+          "text": "Presionen la tecla F para pasar volando cualquier cosa a la mano izquierda: antorchas, escudo, comida, mapa o un Tótem de emergencia."
+        },
+        {
+          "speaker": "Roque",
+          "text": "En cofres, hornos e inventario usen Shift + Clic Izquierdo para mover todo el stack de golpe sin andar arrastrando ítem por ítem."
+        },
+        {
+          "speaker": "Valii Uwu",
+          "text": "Truco del mouse en inventario: Clic Derecho agarra la mitad del stack; si arrastran con Clic Izquierdo reparten parejo y arrastrando con Clic Derecho ponen de uno en uno."
+        },
+        {
+          "speaker": "Roque",
+          "text": "Hagan Doble Clic Izquierdo sobre un ítem en su inventario o cofre para juntar de jalón todos los stacks regados del mismo material."
+        },
+        {
+          "speaker": "Guardia Tony",
+          "text": "Usen los números del 1 al 9 o la rueda del mouse para cambiar rápido en la barra; y si presionan 1 al 9 apuntando a un ítem en el inventario, lo mandan directo a esa casilla."
+        },
+        {
+          "speaker": "Pibble",
+          "text": "Cuidado con la tecla Q que tira un objeto al piso y Ctrl + Q que avienta todo el stack; si andan en pelea mejor no la piquen pa no tirar la espada."
+        },
+        {
+          "speaker": "AMLO",
+          "text": "Mantengan presionado Shift izquierdo al hacer puentes para no caerse al vacío, y usen Ctrl izquierdo para correr fijo sin darle doble tap a la W."
+        },
+        {
+          "speaker": "Roque",
+          "text": "Si hacen clic en la rueda del mouse (botón central) apuntando a un bloque que ya traen en el inventario, se les sube directo a la mano."
+        },
+        {
+          "speaker": "Ziox",
+          "text": "Piquen F3 para ver coordenadas, bioma y la brújula gráfica arriba; y piquen F3 + H una vez para ver la durabilidad exacta en números de sus armaduras y herramientas."
+        },
+        {
+          "speaker": "Pibble",
+          "text": "En PC tienen atajos chidos: F5 cambia entre primera y tercera persona, F3 + G muestra los bordes de chunks y F3 + B muestra las cajas de golpe."
+        },
+        {
+          "speaker": "Bartender Tony",
+          "text": "Si en algún momento se les traba el sonido o una textura rara en el mod, piquen F3 + T para recargar audio y texturas sin salirse del servidor."
+        },
+        {
+          "speaker": "Valii Uwu",
+          "text": "En Java la regeneración natural va rapidísimo cuando traen la barra de comida llena arriba de 9 muslitos; no entren a pelear con hambre."
+        },
+        {
+          "speaker": "AMLO",
+          "text": "Truco viejo de PC bajo el agua: pongan una puerta de madera en el fondo y se arma una burbuja de aire donde pueden respirar y picar a gusto."
+        },
+        {
+          "speaker": "Pibble",
+          "text": "El librito verde en la mesa de crafteo les enseña recetas rápido, y con Shift + Clic en el resultado craftean todo el stack de una sola vez. Con Tab ven quién está conectado y con T abren el chat."
         }
       ]
     },
@@ -2049,7 +2177,7 @@
     {
       "id": "tips:etapa_final",
       "category": "consejos",
-      "title": "Consejos · Etapa Final (Brechas y Altar Anti)",
+      "title": "Consejos · Etapa Final (Brechas y Fulgurita)",
       "customized": false,
       "lines": [
         {
@@ -2058,11 +2186,11 @@
         },
         {
           "speaker": "Ziox",
-          "text": "Después de las Brechas piquen Astralita Crómica y Fulgurita Eléctrica en lo hondo; el Altar de Ecos Anti se arma a más de 64m de los hubs."
+          "text": "Para sacar Fulgurita Eléctrica rodeen un Pararrayos con Arena a cielo abierto (+48m de hubs) y denle clic derecho con una Perla de Ender 3 veces (o en tormenta real)."
         },
         {
           "speaker": "Valii Uwu",
-          "text": "En el Altar Anti salen 3 Ecos corruptos de jefes viejos; recuerden cómo esquivaban sus combos antes de abrir el puente del End."
+          "text": "La Astralita en Bruto se pica en las islas del End; júntenla con Fulgurita Eléctrica y Núcleo Hidrostático para fundir Lingotes de Astralita Crómica."
         },
         {
           "speaker": "Roque",
@@ -2070,7 +2198,7 @@
         },
         {
           "speaker": "Pibble",
-          "text": "Transmuten su Arco Abisal de Anorita en el Altar Anti con 2 Lingotes de Astralita Crómica y 1 Fulgurita Eléctrica pa sacar el Arco Crómico Rompebarreras."
+          "text": "Transmuten su Arco Abisal de Anorita haciendo clic derecho sobre un Pararrayos a cielo abierto con 2 Lingotes de Astralita Crómica y 1 Fulgurita Eléctrica pa sacar el Arco Crómico Rompebarreras."
         },
         {
           "speaker": "AMLO",

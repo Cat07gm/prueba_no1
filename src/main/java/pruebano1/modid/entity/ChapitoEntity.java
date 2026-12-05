@@ -113,6 +113,9 @@ public class ChapitoEntity extends PathAwareEntity implements GeoEntity {
             if (pruebano1.modid.world.StoryDialogueManager.isPlayerInStoryBox(serverPlayer)) {
                 return ActionResult.SUCCESS;
             }
+            if (pruebano1.modid.world.WhiteHousePrisonManager.tryBlockPrisonerInteraction(serverPlayer, "El Chapito")) {
+                return ActionResult.SUCCESS;
+            }
             pruebano1.modid.world.StoryProgressionState story =
                     pruebano1.modid.world.StoryProgressionState.get(serverPlayer.getServer());
             if (story == null || !story.isChapitoQuestAccepted()) {

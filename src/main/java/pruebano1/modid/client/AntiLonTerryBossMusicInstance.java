@@ -34,6 +34,7 @@ public class AntiLonTerryBossMusicInstance extends MovingSoundInstance {
             case AntiLonTerryEntity.MUSIC_INTRO -> ModSounds.ANTI_LON_TERRY_INTRO_CINEMATIC;
             case AntiLonTerryEntity.MUSIC_PHASE3 -> ModSounds.ANTI_LON_TERRY_PHASE3_MUSIC;
             case AntiLonTerryEntity.MUSIC_DEFEAT -> ModSounds.ANTI_LON_TERRY_DEFEAT_CINEMATIC;
+            case AntiLonTerryEntity.MUSIC_CLONES -> ModSounds.ANTI_CLONES_BOSS_MUSIC;
             default -> ModSounds.ANTI_LON_TERRY_BOSS_MUSIC;
         };
     }

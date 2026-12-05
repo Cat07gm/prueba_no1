@@ -95,9 +95,9 @@ public final class ExplorationEncyclopediaEntries {
                 .stage(DungeonStage.CASA_JOSE_TORRES)
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModBlocks.BALIZA_TERRY)
-                .description("Antena de triangulación dimensional. Debe armarse en terreno abierto a más de 80 bloques del Lobby y de Draftea, encima de una base 3x3 de Bloques de Escarlata.")
+                .description("Antena de triangulación dimensional. Debe armarse en terreno abierto a más de 80 bloques del Lobby y de Draftea, encima de una base 3x3 de Bloques de Escarlata. Al activarse despeja la interferencia del Efecto Terry, escanea rumbo y clima de la anomalía y destraba el mapa de Etapa II con Netanyahu.")
                 .mystery(
-                        "Antena para rastrear el Efecto Terry fuera del espacio reducido del Lobby.",
+                        "Antena para romper la interferencia del Efecto Terry y ubicar el segundo sello.",
                         "Craftea la Baliza al entrar al Acto 2 tras rescatar a Ziox."
                 )
                 .stats(
@@ -106,16 +106,16 @@ public final class ExplorationEncyclopediaEntries {
                 )
                 .obtaining(ObtainingMethod.shaped(
                         "Mesa de Crafteo",
-                        patternGrid("GDG", "SES", "III",
-                                'G', SlotRef.of(Items.GLASS),
-                                'D', SlotRef.of(Items.DIAMOND),
-                                'S', SlotRef.link(ModItem.SCARLET_INGOT, "scarlet_ingot"),
-                                'E', SlotRef.of(Items.ENDER_EYE),
-                                'I', SlotRef.of(Items.IRON_INGOT)),
+                        patternGrid("QCQ", "QSQ", "IRI",
+                                'Q', SlotRef.of(Items.QUARTZ),
+                                'C', SlotRef.of(Items.COMPASS),
+                                'S', SlotRef.link(ModBlocks.SCARLET_BLOCK, "scarlet_ingot"),
+                                'I', SlotRef.of(Items.COPPER_INGOT),
+                                'R', SlotRef.of(Items.REDSTONE_BLOCK)),
                         SlotRef.of(ModBlocks.BALIZA_TERRY),
-                        "Colócala en campo abierto lejos del Lobby y presiona clic derecho encima."
+                        "Colócala en campo abierto lejos del Lobby sobre la base 3x3 de Bloques de Escarlata y presiona clic derecho encima."
                 ))
-                .keywords("baliza terry antena triangulacion acto 2 jose torres base 3x3")
+                .keywords("baliza terry antena triangulacion interferencia acto 2 jose torres base 3x3")
                 .build());
 
         list.add(EncyclopediaEntry.builder("credencial_diplomatica", "Credencial Diplomática Mazi")
@@ -162,31 +162,6 @@ public final class ExplorationEncyclopediaEntries {
                         "Colócala en zona libre (+56m de hubs) y haz clic derecho para abrir la oleada."
                 ))
                 .keywords("brecha glitch grieta acto 4 zona anti anti lon terry")
-                .build());
-
-        list.add(EncyclopediaEntry.builder("altar_ecos_anti", "Altar de Ecos Anti")
-                .type("Bloque de Revancha · Acto 5")
-                .category(EncyclopediaCategory.BLOCKS, EncyclopediaCategory.MISC)
-                .stage(DungeonStage.ANTI_LON_TERRY)
-                .rarity(EncyclopediaRarity.EPIC)
-                .icon(ModBlocks.ALTAR_ECOS_ANTI)
-                .description("Altar oscuro que invoca ecos corruptos de los 6 jefes anteriores (Anti Jefri, Anti José Torres, Anti Charlie, Anti Trump, Anti Claudia y Anti Debani) para superar el Acto 5 (3/3 Ecos) y además transmuta el Arco Abisal de Anorita en el Arco Crómico Rompebarreras.")
-                .mystery(
-                        "Altar experimental ligado a la Zona Anti.",
-                        "Crafteable con Error Anti o Astralita Crómica tras llegar a Etapa VI."
-                )
-                .obtaining(ObtainingMethod.shaped(
-                        "Mesa de Crafteo",
-                        patternGrid("GAG", "ENE", "OOO",
-                                'G', SlotRef.link(ModBlocks.ANTI_GLITCH_BLOCK, "anti_glitch_block"),
-                                'A', SlotRef.link(ModItem.ASTRALITA_CROMICA_INGOT, "astralita_cromica_ingot"),
-                                'E', SlotRef.link(ModBlocks.ANTI_ERROR_CORE, "anti_error_core"),
-                                'N', SlotRef.of(Items.NETHER_STAR),
-                                'O', SlotRef.of(Items.OBSIDIAN)),
-                        SlotRef.of(ModBlocks.ALTAR_ECOS_ANTI),
-                        "Clic derecho en arena abierta para invocar el siguiente Eco Anti en rotación."
-                ))
-                .keywords("altar ecos anti revancha clones jefes anti lon terry acto 5")
                 .build());
 
         list.add(EncyclopediaEntry.builder("kit_tuneo_moto", "Kit de Tuneo para Moto")
@@ -587,7 +562,7 @@ public final class ExplorationEncyclopediaEntries {
                 .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModBlocks.PRIME_MINISTER_CARTOGRAPHY_TABLE)
-                .entityPreview(new EntityPreviewConfig(() -> EntityType.VILLAGER, 46.0F, 12.5F, 0.98F, 22.0F, 6.0F, false))
+                .entityPreview(new EntityPreviewConfig(() -> EntityType.VILLAGER, 46.0F, 12.5F, 0.98F, 22.0F, 6.0F, false).withVariant("netanyahu"))
                 .description("Líder diplomático que trabaja en la Mesa de Cartografía del Primer Ministro. Custodia en orden secuencial los mapas de las 6 dungeons principales y vende Isratotems.")
                 .mystery(
                         "Cartógrafo especial en el centro de las aldeas israelitas.",

@@ -15,6 +15,7 @@ import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -39,6 +40,11 @@ import net.minecraft.world.tick.ScheduledTickView;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.ModSounds;
+import pruebano1.modid.world.DungeonProgressionState;
+import pruebano1.modid.world.LupaAnalysisHelper;
+import pruebano1.modid.world.ModAdvancements;
+
+import java.util.UUID;
 
 /** Bloque o entidad de bloque personalizada. */
 public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityProvider {
@@ -183,10 +189,15 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
             if (screen != null) {
                 Random random = world.getRandom();
                 screen.setPendingReward(DrafteaRewards.roll(random));
+                screen.setLastPlayerName(player.getName().getString());
+                screen.setLastPlayerUuid(player.getUuid());
                 for (int i = 0; i < DrafteaBlockEntity.REELS; i++) {
                     screen.setReel(i, DrafteaRewards.randomDisplayItem(random, screen.getReel(i)));
                 }
                 screen.sync();
+            }
+            if (player instanceof ServerPlayerEntity serverPlayer) {
+                ModAdvancements.recordCasinoBet(serverPlayer);
             }
         }
         return ActionResult.SUCCESS;
@@ -227,6 +238,8 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
         boolean lose = rewardIndex == DrafteaRewards.LOSE;
         DrafteaRewards.Reward reward = lose ? null : DrafteaRewards.REWARDS.get(rewardIndex);
         boolean finished = step >= SPIN_DELAYS.length;
+        String spinnerName = screen != null ? screen.getLastPlayerName() : "";
+        UUID spinnerUuid = screen != null ? screen.getLastPlayerUuid() : null;
 
         // Renderizado e interfaz
         if (screen != null) {
@@ -247,6 +260,8 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
             }
             if (finished) {
                 screen.setPendingReward(-1);
+                screen.setLastPlayerName("");
+                screen.setLastPlayerUuid(null);
             }
             screen.sync();
         }
@@ -259,6 +274,12 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
 
         world.setBlockState(pos, state.with(SPIN, 0), Block.NO_REDRAW);
         Direction front = state.get(FACING);
+        ServerPlayerEntity spinner = (spinnerUuid != null && world.getServer() != null)
+                ? world.getServer().getPlayerManager().getPlayer(spinnerUuid)
+                : null;
+        if (spinner == null && world.getClosestPlayer(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 10.0D, false) instanceof ServerPlayerEntity nearestSp) {
+            spinner = nearestSp;
+        }
 
         if (lose) {
             // La casa gana: no suelta nada
@@ -272,12 +293,19 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
             if (player != null) {
                 player.sendMessage(Text.literal("La casa gana: no salió nada").formatted(Formatting.GRAY), true);
             }
+            ModAdvancements.recordCasinoLoss(world, spinnerUuid, spinner);
             return;
         }
 
         // Fin del giro: soltar premio
         ItemStack rewardStack = reward.toStack();
         Block.dropStack(world, pos, front, rewardStack);
+        if (spinner != null) {
+            String entryId = LupaAnalysisHelper.resolveEntryIdForItem(rewardStack.getItem());
+            if (entryId != null) {
+                DungeonProgressionState.recordNpcDiscoveredForPlayer(spinner, entryId);
+            }
+        }
 
         world.playSound(null, pos, ModSounds.DRAFTEA_WIN, SoundCategory.BLOCKS, 1.0F, 1.0F);
         world.spawnParticles(new DustParticleEffect(0x9B5CFF, 1.2F),
@@ -293,13 +321,18 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
                     pos.getY() + 1.5D,
                     pos.getZ() + 0.5D + front.getOffsetZ() * 0.6D,
                     28, 0.45D, 0.45D, 0.45D, 0.12D);
-            PlayerEntity winner = world.getClosestPlayer(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 8.0D, false);
-            if (winner != null) {
-                winner.sendMessage(
-                        Text.literal("¡PREMIO MUY RARO DRAFTEA! Ganaste: ").formatted(Formatting.GOLD)
-                                .append(rewardStack.getName().copy().formatted(Formatting.AQUA)),
-                        false
-                );
+            ModAdvancements.grantCasinoBigPrize(spinner, rewardStack.getItem());
+            String winnerName = spinnerName;
+            if (winnerName == null || winnerName.isBlank()) {
+                winnerName = spinner != null ? spinner.getName().getString() : "Un jugador";
+            }
+            if (world.getServer() != null) {
+                Text announcement = Text.literal("[Draftea] ").formatted(Formatting.GOLD, Formatting.BOLD)
+                        .append(Text.literal(winnerName).formatted(Formatting.YELLOW))
+                        .append(Text.literal(" sacó un premio grande en la Máquina Draftea: ").formatted(Formatting.GOLD))
+                        .append(Text.literal(rewardStack.getCount() + "x ").formatted(Formatting.WHITE))
+                        .append(rewardStack.getName().copy().formatted(Formatting.AQUA));
+                world.getServer().getPlayerManager().broadcast(announcement, false);
             }
         }
     }

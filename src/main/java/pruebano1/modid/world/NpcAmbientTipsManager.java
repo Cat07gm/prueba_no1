@@ -149,7 +149,7 @@ public final class NpcAmbientTipsManager {
                 }
             }
 
-            int durationTicks = StoryDialoguePayload.computeReadTicks(chosen);
+            int durationTicks = computeTipReadTicks(chosen);
             StoryDialoguePayload payload = new StoryDialoguePayload(
                     List.of(new StoryDialoguePayload.DialogueLine(speakerName, chosen, -1, durationTicks)),
                     false,
@@ -164,6 +164,12 @@ public final class NpcAmbientTipsManager {
             NEXT_TIP_TICK.put(uuid, now + cooldown);
             markDialogueBusy(player, durationTicks + 60);
         }
+    }
+
+    /** Duración extendida para consejos: ~10s base + 2.5 ticks por carácter, entre 13s y 30s. */
+    private static int computeTipReadTicks(String text) {
+        int len = text == null ? 0 : text.length();
+        return Math.max(260, Math.min(600, 200 + Math.round(len * 2.5F)));
     }
 
     private static boolean isEligibleTipSpeaker(Entity entity) {
@@ -215,6 +221,7 @@ public final class NpcAmbientTipsManager {
 
         if (isCasinoMember) {
             tips.addAll(StoryDialogueRegistry.getLineTexts("tips:casino"));
+            tips.addAll(StoryDialogueRegistry.getLineTexts("tips:pc_java"));
             if (speaker instanceof TonyFase3Entity) {
                 tips.addAll(StoryDialogueRegistry.getLineTexts("tips:guardia"));
             }
@@ -228,6 +235,7 @@ public final class NpcAmbientTipsManager {
         }
 
         tips.addAll(StoryDialogueRegistry.getLineTexts("tips:general"));
+        tips.addAll(StoryDialogueRegistry.getLineTexts("tips:pc_java"));
 
         if (stage1Revealed) {
             tips.addAll(StoryDialogueRegistry.getLineTexts("tips:marihuana"));

@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/casino_premio_grande",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:lontotem"
+    },
+    "title": {
+      "text": "Bendecido por Tony"
+    },
+    "description": {
+      "text": "Consigue uno de los tótems especiales del mod en una máquina del casino Draftea."
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

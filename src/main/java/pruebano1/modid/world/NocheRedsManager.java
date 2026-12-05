@@ -160,6 +160,9 @@ public final class NocheRedsManager {
         if (timeOfDay < 13000L || timeOfDay >= 23000L) {
             return false;
         }
+        if (DesarmandoElDesordenManager.isDesarmandoDay(overworld, day)) {
+            return false;
+        }
         State state = getState(overworld);
         if (state.getForcedActiveDay() == day) {
             return true;

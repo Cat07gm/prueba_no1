@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/casino_primera_apuesta",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:tony_coin"
+    },
+    "title": {
+      "text": "Ludópata"
+    },
+    "description": {
+      "text": "Realiza 25 apuestas en las máquinas del casino Draftea. No tienes un problema, solo te falta una tirada más."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

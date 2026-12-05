@@ -1,24 +1,37 @@
 package pruebano1.modid.entity;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.particle.ParticleEffect;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
+import pruebano1.modid.ModSounds;
+import pruebano1.modid.world.AntiLonTerryDungeonManager;
+import pruebano1.modid.world.StoryNpcManager;
 import pruebano1.modid.world.WhiteHousePrisonManager;
 
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -74,6 +87,8 @@ public final class NpcCompanionMotor {
     @Nullable
     private Vec3d wanderTarget = null;
     private int wanderCooldown = 20;
+    private int combatCooldown = 0;
+    private int supportCooldown = 40;
 
     public boolean isActiveOverride() {
         return this.mode != MODE_HOME_DEFAULT;
@@ -107,6 +122,22 @@ public final class NpcCompanionMotor {
         releaseTrack(selfUuid);
     }
 
+    public void syncAnchorAfterTeleport(Vec3d pos, float yaw) {
+        if (isActiveOverride() && this.mode != MODE_FOLLOW) {
+            this.anchorPos = pos;
+            this.anchorYaw = yaw;
+            this.wanderTarget = null;
+        }
+    }
+
+    public static void recordLoadedFollowTrack(@Nullable PathAwareEntity self, @Nullable UUID followedUuid) {
+        if (self == null || followedUuid == null || !self.isAlive()) {
+            return;
+        }
+        FollowTrack track = FOLLOW_TRACKS.computeIfAbsent(self.getUuid(), k -> new FollowTrack());
+        track.recordLoaded(self, followedUuid);
+    }
+
     public void ensureMovementAttributes(PathAwareEntity self, double minSpeed) {
         if (self == null) {
             return;
@@ -136,21 +167,50 @@ public final class NpcCompanionMotor {
         boolean needsTeleport = self.getWorld() != playerWorld
                 || self.squaredDistanceTo(player) > 16.0D * 16.0D
                 || WhiteHousePrisonManager.isProtectedPrisonBlock(playerWorld, self.getBlockPos());
+        PathAwareEntity liveSelf = self;
         if (needsTeleport) {
             BlockPos safe = CharlieKirkAllyEntity.findSafeSpotNear(playerWorld, player.getBlockPos());
             Vec3d dest = safe != null
                     ? new Vec3d(safe.getX() + 0.5D, safe.getY(), safe.getZ() + 0.5D)
                     : player.getPos();
+            playerWorld.getChunk(MathHelper.floor(dest.x) >> 4, MathHelper.floor(dest.z) >> 4);
+            UUID uuid = self.getUuid();
             self.getNavigation().stop();
             self.teleport(playerWorld, dest.x, dest.y, dest.z, Set.of(), player.getYaw(), 0.0F, false);
-            self.setVelocity(Vec3d.ZERO);
-            self.fallDistance = 0.0F;
+            Entity moved = playerWorld.getEntity(uuid);
+            if (moved instanceof PathAwareEntity movedPae && movedPae.isAlive()) {
+                liveSelf = movedPae;
+            }
+            liveSelf.setVelocity(Vec3d.ZERO);
+            liveSelf.fallDistance = 0.0F;
         }
-        self.setPersistent();
+        liveSelf.setPersistent();
 
-        FollowTrack track = FOLLOW_TRACKS.computeIfAbsent(self.getUuid(), k -> new FollowTrack());
+        FollowTrack track = FOLLOW_TRACKS.computeIfAbsent(liveSelf.getUuid(), k -> new FollowTrack());
         track.releaseForced();
-        track.recordLoaded(self, this.followedUuid);
+        track.recordLoaded(liveSelf, this.followedUuid);
+    }
+
+    public void anchorStayAt(PathAwareEntity self, Vec3d pos, float yaw) {
+        if (self == null) {
+            return;
+        }
+        this.mode = MODE_STAY;
+        this.followedUuid = null;
+        this.followedName = "";
+        this.anchorPos = pos;
+        this.anchorYaw = yaw;
+        this.wanderTarget = null;
+        ensureMovementAttributes(self, 0.26D);
+        self.getNavigation().stop();
+        self.setVelocity(Vec3d.ZERO);
+        self.setYaw(yaw);
+        self.setBodyYaw(yaw);
+        self.prevBodyYaw = yaw;
+        self.setHeadYaw(yaw);
+        self.prevHeadYaw = yaw;
+        self.setPersistent();
+        releaseTrack(self.getUuid());
     }
 
     public void startWandering(PathAwareEntity self, double minSpeed) {
@@ -197,33 +257,199 @@ public final class NpcCompanionMotor {
         this.anchorPos = preferredRoofPos;
         this.anchorYaw = yaw;
         this.wanderTarget = null;
+        PathAwareEntity liveSelf = self;
+        UUID uuid = self.getUuid();
         self.getNavigation().stop();
         if (self.getWorld() != overworld || self.squaredDistanceTo(preferredRoofPos) > 1.0D) {
             self.teleport(overworld, preferredRoofPos.x, preferredRoofPos.y, preferredRoofPos.z, Set.of(), yaw, 0.0F, false);
+            Entity moved = overworld.getEntity(uuid);
+            if (moved instanceof PathAwareEntity movedPae && movedPae.isAlive()) {
+                liveSelf = movedPae;
+            }
         } else {
             self.refreshPositionAndAngles(preferredRoofPos.x, preferredRoofPos.y, preferredRoofPos.z, yaw, 0.0F);
         }
-        self.setVelocity(Vec3d.ZERO);
-        self.fallDistance = 0.0F;
-        self.setBodyYaw(yaw);
-        self.prevBodyYaw = yaw;
-        self.setHeadYaw(yaw);
-        self.prevHeadYaw = yaw;
-        self.setPersistent();
-        releaseTrack(self.getUuid());
+        liveSelf.setVelocity(Vec3d.ZERO);
+        liveSelf.fallDistance = 0.0F;
+        liveSelf.setYaw(yaw);
+        liveSelf.setBodyYaw(yaw);
+        liveSelf.prevBodyYaw = yaw;
+        liveSelf.setHeadYaw(yaw);
+        liveSelf.prevHeadYaw = yaw;
+        liveSelf.setPersistent();
+        releaseTrack(uuid);
     }
 
     public void tick(PathAwareEntity self, ServerWorld world) {
         if (!isActiveOverride() || self == null) {
             return;
         }
+        if (this.combatCooldown > 0) {
+            this.combatCooldown--;
+        }
+        if (this.supportCooldown > 0) {
+            this.supportCooldown--;
+        }
         if (this.mode == MODE_FOLLOW) {
             tickFollow(self, world);
-        } else if (this.mode == MODE_WANDER) {
+            return;
+        }
+        if (tickZonaAntiCombatAssist(self, world)) {
+            return;
+        }
+        if (this.mode == MODE_WANDER) {
             tickWander(self, world);
         } else {
             tickStayOrLobby(self, world);
         }
+    }
+
+    private boolean tickZonaAntiCombatAssist(PathAwareEntity self, ServerWorld world) {
+        if (world.getRegistryKey() != World.END
+                || StoryNpcManager.isHeldInScene(self.getUuid(), world)
+                || ActiveBossTracker.isPlayerProtectedByBossCinematic(world, self.getBlockPos())) {
+            return false;
+        }
+
+        if (this.supportCooldown <= 0) {
+            if (self instanceof RoqueEntity) {
+                for (ServerPlayerEntity p : world.getPlayers(pl -> pl.isAlive() && !pl.isSpectator() && pl.squaredDistanceTo(self) <= 24.0D * 24.0D)) {
+                    p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 100, 0, true, false, true));
+                    p.addStatusEffect(new StatusEffectInstance(StatusEffects.HASTE, 100, 0, true, false, true));
+                }
+                world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, self.getX(), self.getBodyY(0.6D), self.getZ(), 10, 0.4D, 0.4D, 0.4D, 0.05D);
+                this.supportCooldown = 180;
+            } else if (self instanceof WhiteHousePrisonerEntity prisoner
+                    && prisoner.getKind() == WhiteHousePrisonerEntity.Kind.PI_DIDI) {
+                for (ServerPlayerEntity p : world.getPlayers(pl -> pl.isAlive() && !pl.isSpectator() && pl.squaredDistanceTo(self) <= 24.0D * 24.0D)) {
+                    p.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 80, 0, true, false, true));
+                }
+                world.spawnParticles(ParticleTypes.NOTE, self.getX(), self.getBodyY(0.8D), self.getZ(), 6, 0.45D, 0.35D, 0.45D, 0.02D);
+                this.supportCooldown = 200;
+            }
+        }
+
+        LivingEntity target = findZonaAntiTarget(self, world);
+        if (target == null) {
+            return false;
+        }
+
+        self.getLookControl().lookAt(target, 40.0F, 40.0F);
+        double distSq = self.squaredDistanceTo(target);
+
+        if (self instanceof ChurrumaisEntity) {
+            if (distSq > 6.25D) {
+                self.getNavigation().startMovingTo(target, 1.28D);
+            } else {
+                self.getNavigation().stop();
+            }
+            if (distSq <= 9.0D && this.combatCooldown <= 0) {
+                this.combatCooldown = 22;
+                target.damage(world, self.getDamageSources().mobAttack(self), 6.0F);
+                world.playSound(null, self.getX(), self.getY(), self.getZ(),
+                        SoundEvents.ENTITY_WOLF_GROWL, SoundCategory.NEUTRAL, 0.8F, 1.15F);
+                world.spawnParticles(ParticleTypes.CRIT, target.getX(), target.getBodyY(0.5D), target.getZ(),
+                        6, 0.25D, 0.25D, 0.25D, 0.06D);
+            }
+            return true;
+        }
+
+        // Guardia Tony, Roque, El Chapito y Pi Didi: combate a distancia media con efecto propio
+        if (distSq > 18.0D * 18.0D) {
+            self.getNavigation().startMovingTo(target, 1.12D);
+        } else if (distSq < 6.0D * 6.0D) {
+            Vec3d away = self.getPos().subtract(target.getPos());
+            Vec3d stepAway = away.lengthSquared() > 1.0E-4D
+                    ? self.getPos().add(away.normalize().multiply(4.0D))
+                    : self.getPos();
+            self.getNavigation().startMovingTo(stepAway.x, stepAway.y, stepAway.z, 1.05D);
+        } else {
+            self.getNavigation().stop();
+        }
+
+        if (this.combatCooldown <= 0 && self.canSee(target)) {
+            if (self instanceof TonyFase3Entity) {
+                this.combatCooldown = 28;
+                Vec3d start = self.getEyePos().add(0.0D, -0.15D, 0.0D);
+                Vec3d aim = new Vec3d(target.getX(), target.getBodyY(0.5D), target.getZ());
+                Vec3d dir = aim.subtract(start).normalize();
+                GuardBulletProjectileEntity bullet = new GuardBulletProjectileEntity(world, self, 7.0F);
+                bullet.setPosition(start.x + dir.x * 0.6D, start.y + dir.y * 0.6D, start.z + dir.z * 0.6D);
+                bullet.setVelocity(dir.x, dir.y, dir.z, 1.85F, 1.5F);
+                world.spawnEntity(bullet);
+                world.playSound(null, self.getX(), self.getY(), self.getZ(),
+                        ModSounds.GUARD_RIFLE_SHOT, SoundCategory.NEUTRAL, 0.65F, 1.05F);
+                world.spawnParticles(ParticleTypes.SMOKE, start.x, start.y, start.z, 2, 0.05D, 0.05D, 0.05D, 0.01D);
+            } else if (self instanceof RoqueEntity) {
+                this.combatCooldown = 32;
+                dealRangedEffectAttack(world, self, target, 6.5F, ParticleTypes.ELECTRIC_SPARK,
+                        SoundEvents.BLOCK_ANVIL_PLACE, 1.75F);
+            } else if (self instanceof ChapitoEntity) {
+                this.combatCooldown = 36;
+                dealRangedEffectAttack(world, self, target, 7.5F, ParticleTypes.FLAME,
+                        SoundEvents.ENTITY_BLAZE_SHOOT, 1.20F);
+            } else if (self instanceof WhiteHousePrisonerEntity) {
+                this.combatCooldown = 34;
+                dealRangedEffectAttack(world, self, target, 6.0F, ParticleTypes.NOTE,
+                        SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), 1.35F);
+            }
+        }
+        return true;
+    }
+
+    private static void dealRangedEffectAttack(
+            ServerWorld world,
+            PathAwareEntity self,
+            LivingEntity target,
+            float damage,
+            ParticleEffect trailParticle,
+            SoundEvent sound,
+            float pitch
+    ) {
+        Vec3d start = self.getEyePos();
+        Vec3d end = new Vec3d(target.getX(), target.getBodyY(0.5D), target.getZ());
+        Vec3d delta = end.subtract(start);
+        int steps = 10;
+        for (int i = 1; i <= steps; i++) {
+            double u = i / (double) steps;
+            world.spawnParticles(
+                    trailParticle,
+                    start.x + delta.x * u,
+                    start.y + delta.y * u,
+                    start.z + delta.z * u,
+                    1, 0.04D, 0.04D, 0.04D, 0.01D
+            );
+        }
+        target.damage(world, self.getDamageSources().mobAttack(self), damage);
+        world.playSound(null, self.getX(), self.getY(), self.getZ(), sound, SoundCategory.NEUTRAL, 0.55F, pitch);
+        world.spawnParticles(ParticleTypes.CRIT, end.x, end.y, end.z, 5, 0.2D, 0.2D, 0.2D, 0.05D);
+    }
+
+    @Nullable
+    private static LivingEntity findZonaAntiTarget(PathAwareEntity self, ServerWorld world) {
+        Box box = self.getBoundingBox().expand(42.0D, 24.0D, 42.0D);
+        List<LivingEntity> candidates = world.getEntitiesByClass(LivingEntity.class, box, e -> {
+            if (!e.isAlive() || e.isInvulnerable()) {
+                return false;
+            }
+            if (e instanceof AntiLonTerryEntity anti) {
+                return !anti.isInAnyCinematic()
+                        && !anti.isIntroFrozen()
+                        && !anti.isVanished()
+                        && !anti.isDungeonSuspended();
+            }
+            return AntiLonTerryDungeonManager.isAntiClone(e);
+        });
+        LivingEntity best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (LivingEntity c : candidates) {
+            double d = self.squaredDistanceTo(c);
+            if (d < bestDist) {
+                bestDist = d;
+                best = c;
+            }
+        }
+        return best;
     }
 
     private void tickFollow(PathAwareEntity self, ServerWorld world) {
@@ -239,17 +465,31 @@ public final class NpcCompanionMotor {
         FollowTrack track = FOLLOW_TRACKS.computeIfAbsent(self.getUuid(), k -> new FollowTrack());
         track.recordLoaded(self, this.followedUuid);
 
+        if (StoryNpcManager.isHeldInScene(self.getUuid(), world)) {
+            self.getNavigation().stop();
+            self.setVelocity(Vec3d.ZERO);
+            PlayerEntity nearest = world.getClosestPlayer(self, 16.0D);
+            if (nearest != null && !nearest.isSpectator()) {
+                self.getLookControl().lookAt(nearest, 28.0F, 28.0F);
+            }
+            return;
+        }
+
         if (followed.getServerWorld() != world) {
             ServerWorld targetWorld = followed.getServerWorld();
             BlockPos safe = CharlieKirkAllyEntity.findSafeSpotNear(targetWorld, followed.getBlockPos());
             Vec3d dest = safe != null
                     ? new Vec3d(safe.getX() + 0.5D, safe.getY(), safe.getZ() + 0.5D)
                     : followed.getPos();
+            targetWorld.getChunk(MathHelper.floor(dest.x) >> 4, MathHelper.floor(dest.z) >> 4);
+            UUID uuid = self.getUuid();
             self.getNavigation().stop();
             self.teleport(targetWorld, dest.x, dest.y, dest.z, Set.of(), followed.getYaw(), 0.0F, false);
-            self.setVelocity(Vec3d.ZERO);
-            self.fallDistance = 0.0F;
-            track.recordLoaded(self, this.followedUuid);
+            Entity moved = targetWorld.getEntity(uuid);
+            PathAwareEntity liveSelf = (moved instanceof PathAwareEntity pae && pae.isAlive()) ? pae : self;
+            liveSelf.setVelocity(Vec3d.ZERO);
+            liveSelf.fallDistance = 0.0F;
+            track.recordLoaded(liveSelf, this.followedUuid);
             return;
         }
 
@@ -369,6 +609,20 @@ public final class NpcCompanionMotor {
         FOLLOW_TRACKS.clear();
     }
 
+    public static void touchTrackedChunks(@Nullable MinecraftServer server) {
+        if (server == null || FOLLOW_TRACKS.isEmpty()) {
+            return;
+        }
+        for (FollowTrack track : FOLLOW_TRACKS.values()) {
+            if (track.lastWorldKey != null) {
+                ServerWorld sw = server.getWorld(track.lastWorldKey);
+                if (sw != null) {
+                    sw.getChunk(track.lastCx, track.lastCz);
+                }
+            }
+        }
+    }
+
     public static void releaseTrack(@Nullable UUID entityUuid) {
         if (entityUuid == null) {
             return;
@@ -396,6 +650,9 @@ public final class NpcCompanionMotor {
                     it.remove();
                     continue;
                 }
+                if (StoryNpcManager.isHeldInScene(entityUuid, loaded.getWorld())) {
+                    continue;
+                }
                 ServerPlayerEntity target = server.getPlayerManager().getPlayer(track.followedUuid);
                 if (target != null && target.isAlive() && !target.isSpectator()) {
                     ServerWorld targetWorld = target.getServerWorld();
@@ -406,6 +663,10 @@ public final class NpcCompanionMotor {
                                 : target.getPos();
                         loaded.getNavigation().stop();
                         loaded.teleport(targetWorld, dest.x, dest.y, dest.z, Set.of(), target.getYaw(), 0.0F, false);
+                        Entity refreshed = targetWorld.getEntity(entityUuid);
+                        if (refreshed instanceof PathAwareEntity moved && moved.isAlive()) {
+                            loaded = moved;
+                        }
                         loaded.setVelocity(Vec3d.ZERO);
                     }
                     track.recordLoaded(loaded, track.followedUuid);
@@ -435,12 +696,85 @@ public final class NpcCompanionMotor {
                 }
             } else {
                 track.recoveryAttempts++;
-                if (track.recoveryAttempts >= 5) {
+                if (track.recoveryAttempts >= 20) {
                     track.releaseForced();
                     it.remove();
                 }
             }
         }
+    }
+
+    public static boolean recallFollowersToPlayer(MinecraftServer server, ServerPlayerEntity player) {
+        if (server == null || player == null || !player.isAlive() || player.isSpectator() || FOLLOW_TRACKS.isEmpty()) {
+            return false;
+        }
+        boolean hasPending = false;
+        UUID playerUuid = player.getUuid();
+        ServerWorld targetWorld = player.getServerWorld();
+        for (Map.Entry<UUID, FollowTrack> entry : FOLLOW_TRACKS.entrySet()) {
+            UUID entityUuid = entry.getKey();
+            FollowTrack track = entry.getValue();
+            if (!playerUuid.equals(track.followedUuid)) {
+                continue;
+            }
+            PathAwareEntity loaded = findLoadedEntity(server, entityUuid);
+            if (loaded != null) {
+                track.releaseForced();
+                if (!StoryNpcManager.isHeldInScene(loaded.getUuid(), loaded.getWorld())) {
+                    teleportFollowerToPlayer(loaded, track, targetWorld, player, playerUuid);
+                }
+            } else if (track.lastWorldKey != null) {
+                if (track.forcedWorld == null) {
+                    ServerWorld oldWorld = server.getWorld(track.lastWorldKey);
+                    if (oldWorld != null) {
+                        oldWorld.setChunkForced(track.lastCx, track.lastCz, true);
+                        oldWorld.getChunk(track.lastCx, track.lastCz);
+                        track.forcedWorld = oldWorld;
+                        track.forcedCx = track.lastCx;
+                        track.forcedCz = track.lastCz;
+                        track.recoveryAttempts = 0;
+                    }
+                }
+                PathAwareEntity recovered = findLoadedEntity(server, entityUuid);
+                if (recovered != null) {
+                    track.releaseForced();
+                    if (!StoryNpcManager.isHeldInScene(recovered.getUuid(), recovered.getWorld())) {
+                        teleportFollowerToPlayer(recovered, track, targetWorld, player, playerUuid);
+                    }
+                } else {
+                    hasPending = true;
+                }
+            }
+        }
+        return hasPending;
+    }
+
+    private static void teleportFollowerToPlayer(
+            PathAwareEntity follower,
+            FollowTrack track,
+            ServerWorld targetWorld,
+            ServerPlayerEntity player,
+            UUID playerUuid
+    ) {
+        UUID entityUuid = follower.getUuid();
+        follower.getNavigation().stop();
+        follower.setTarget(null);
+        follower.setAttacker(null);
+        BlockPos safe = CharlieKirkAllyEntity.findSafeSpotNear(targetWorld, player.getBlockPos());
+        Vec3d dest = safe != null
+                ? new Vec3d(safe.getX() + 0.5D, safe.getY(), safe.getZ() + 0.5D)
+                : player.getPos();
+        if (follower.getWorld() != targetWorld || follower.squaredDistanceTo(dest) > 9.0D) {
+            targetWorld.getChunk(MathHelper.floor(dest.x) >> 4, MathHelper.floor(dest.z) >> 4);
+            follower.teleport(targetWorld, dest.x, dest.y, dest.z, Set.of(), player.getYaw(), 0.0F, false);
+            Entity refreshed = targetWorld.getEntity(entityUuid);
+            if (refreshed instanceof PathAwareEntity moved && moved.isAlive()) {
+                follower = moved;
+            }
+        }
+        follower.setVelocity(Vec3d.ZERO);
+        follower.fallDistance = 0.0F;
+        track.recordLoaded(follower, playerUuid);
     }
 
     @Nullable

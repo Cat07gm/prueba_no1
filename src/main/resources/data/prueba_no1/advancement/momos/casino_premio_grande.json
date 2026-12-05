@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/ruleta_winner",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:caja_misteriosa_draftea"
+    },
+    "title": {
+      "text": "¡Premio Gordo!"
+    },
+    "description": {
+      "text": "Saca un premio grande en la Máquina Draftea, la Mesa Draftea Diaz o la Ruleta."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

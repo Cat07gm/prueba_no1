@@ -62,11 +62,7 @@ public final class NetanyahuTradesHelper {
                     offers.set(slot, createUnlockedStageOffer(world, villager, mapState, stage));
                 }
             } else {
-                if (!isPlaceholder) {
-                    offers.set(slot, createLockedStageOffer(stage));
-                } else {
-                    current.disable();
-                }
+                offers.set(slot, createLockedStageOffer(stage));
             }
         }
     }
@@ -204,20 +200,38 @@ public final class NetanyahuTradesHelper {
         String roman = NetanyahuDungeonMapState.romanStage(stage);
         String prevRoman = stage.previous() != null ? NetanyahuDungeonMapState.romanStage(stage.previous()) : "I";
 
-        TradedItem lockedBuy = new TradedItem(Items.BARRIER, 1).withComponents(builder -> builder
-                .add(DataComponentTypes.ITEM_NAME, Text.literal("Bloqueado · Etapa " + roman).formatted(Formatting.RED))
-                .add(DataComponentTypes.LORE, new LoreComponent(List.of(
-                        Text.literal("Canjea primero el mapa de la Etapa " + prevRoman + ".").formatted(Formatting.GRAY)
-                ))));
-
+        TradedItem lockedBuy;
         ItemStack lockedSell = new ItemStack(Items.MAP);
-        lockedSell.set(DataComponentTypes.ITEM_NAME,
-                Text.literal("Mapa Clasificado · Etapa " + roman).formatted(Formatting.DARK_GRAY));
-        lockedSell.set(DataComponentTypes.LORE, new LoreComponent(List.of(
-                Text.literal("Etapa " + roman).formatted(Formatting.GOLD),
-                Text.literal("Información y nombre bloqueados.").formatted(Formatting.RED),
-                Text.literal("Canjea el mapa de la Etapa " + prevRoman + " para desbloquear.").formatted(Formatting.GRAY)
-        )));
+        if (stage == DungeonStage.CASA_JOSE_TORRES) {
+            lockedBuy = new TradedItem(Items.BARRIER, 1).withComponents(builder -> builder
+                    .add(DataComponentTypes.ITEM_NAME, Text.literal("Señal Interferida · Etapa II").formatted(Formatting.RED))
+                    .add(DataComponentTypes.LORE, new LoreComponent(List.of(
+                            Text.literal("Activa la Baliza Rastreadora de Terry para limpiar la interferencia.").formatted(Formatting.GRAY)
+                    ))));
+
+            lockedSell.set(DataComponentTypes.ITEM_NAME,
+                    Text.literal("Mapa Interferido · Etapa II").formatted(Formatting.DARK_GRAY));
+            lockedSell.set(DataComponentTypes.LORE, new LoreComponent(List.of(
+                    Text.literal("Etapa II").formatted(Formatting.GOLD),
+                    Text.literal("Señal bloqueada por el Efecto Terry.").formatted(Formatting.RED),
+                    Text.literal("Derrota a Jefri Penstein y activa la Baliza de Terry").formatted(Formatting.GRAY),
+                    Text.literal("en campo abierto para descifrar esta carta.").formatted(Formatting.GRAY)
+            )));
+        } else {
+            lockedBuy = new TradedItem(Items.BARRIER, 1).withComponents(builder -> builder
+                    .add(DataComponentTypes.ITEM_NAME, Text.literal("Bloqueado · Etapa " + roman).formatted(Formatting.RED))
+                    .add(DataComponentTypes.LORE, new LoreComponent(List.of(
+                            Text.literal("Canjea primero el mapa de la Etapa " + prevRoman + ".").formatted(Formatting.GRAY)
+                    ))));
+
+            lockedSell.set(DataComponentTypes.ITEM_NAME,
+                    Text.literal("Mapa Clasificado · Etapa " + roman).formatted(Formatting.DARK_GRAY));
+            lockedSell.set(DataComponentTypes.LORE, new LoreComponent(List.of(
+                    Text.literal("Etapa " + roman).formatted(Formatting.GOLD),
+                    Text.literal("Información y nombre bloqueados.").formatted(Formatting.RED),
+                    Text.literal("Canjea el mapa de la Etapa " + prevRoman + " para desbloquear.").formatted(Formatting.GRAY)
+            )));
+        }
         NbtComponent.set(DataComponentTypes.CUSTOM_DATA, lockedSell, nbt -> nbt.putBoolean(TAG_LOCKED_STAGE, true));
 
         return new TradeOffer(lockedBuy, Optional.empty(), lockedSell, 1, 1, 0, 0.0F);

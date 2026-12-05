@@ -7,6 +7,7 @@ import net.minecraft.block.LanternBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -21,6 +22,7 @@ import pruebano1.modid.entity.ChapitoEntity;
 import pruebano1.modid.entity.MaduroEntity;
 import pruebano1.modid.entity.ModEntities;
 import pruebano1.modid.entity.WhiteHousePrisonerEntity;
+import pruebano1.modid.world.StoryProgressionState.StoryStep;
 
 import java.util.List;
 import java.util.UUID;
@@ -33,6 +35,56 @@ public final class WhiteHousePrisonManager {
     private static final int HALF_SPAN = 3;
 
     private WhiteHousePrisonManager() {
+    }
+
+    /** Devuelve {@code true} cuando los jugadores ya completaron la reunión del Paso 21 en el Lobby. */
+    public static boolean arePrisonerInteractionsUnlocked(@Nullable MinecraftServer server) {
+        if (server == null) {
+            return false;
+        }
+        StoryProgressionState story = StoryProgressionState.get(server);
+        return story != null
+                && story.getCurrentStep().ordinal() > StoryStep.TALK_LOBBY_POST_CASA_BLANCA.ordinal();
+    }
+
+    /**
+     * Bloquea interacciones o tradeos con los prisioneros de La Casa Blanca antes de completar el Paso 21.
+     *
+     * @return {@code true} si la interacción fue bloqueada.
+     */
+    public static boolean tryBlockPrisonerInteraction(ServerPlayerEntity player, String prisonerDisplayName) {
+        if (player == null) {
+            return true;
+        }
+        if (StoryDialogueManager.isPlayerInStoryBox(player)) {
+            return true;
+        }
+        MinecraftServer server = player.getServer();
+        if (arePrisonerInteractionsUnlocked(server)) {
+            return false;
+        }
+        StoryProgressionState story = server != null ? StoryProgressionState.get(server) : null;
+        StoryStep current = story != null ? story.getCurrentStep() : null;
+        player.playSoundToPlayer(SoundEvents.ENTITY_VILLAGER_NO, SoundCategory.NEUTRAL, 0.85F, 0.92F);
+
+        String chatMsg;
+        String actionBarMsg;
+        if (current == StoryStep.RECRUIT_CHARLIE_KIRK) {
+            chatMsg = "Aún no puedes tratar con " + prisonerDisplayName
+                    + ". Primero hablen con Charlie Kirk y terminen la reunión en la azotea del Lobby (Paso 21). Pícale a la J para ver qué sigue.";
+            actionBarMsg = "Primero habla con Charlie y termina la reunión del Lobby";
+        } else if (current == StoryStep.TALK_LOBBY_POST_CASA_BLANCA) {
+            chatMsg = "Aún no puedes tratar con " + prisonerDisplayName
+                    + ". Terminen primero la reunión en la azotea del Lobby con Ziox y Charlie Kirk (Paso 21) para recibir las indicaciones.";
+            actionBarMsg = "Termina primero la reunión del Lobby (Paso 21)";
+        } else {
+            chatMsg = "Aún no puedes tratar con " + prisonerDisplayName
+                    + ". Avancen la historia hasta terminar la reunión en el Lobby tras La Casa Blanca (Paso 21).";
+            actionBarMsg = "Termina primero la reunión del Lobby (Paso 21)";
+        }
+        player.sendMessage(Text.literal(chatMsg).formatted(Formatting.RED), false);
+        player.sendMessage(Text.literal(actionBarMsg).formatted(Formatting.GOLD), true);
+        return true;
     }
 
     public static boolean ensurePrisonsSpawned(ServerWorld world) {

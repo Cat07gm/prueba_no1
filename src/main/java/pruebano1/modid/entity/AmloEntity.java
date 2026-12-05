@@ -160,6 +160,21 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
     private static final TrackedData<Integer> VOICE_TYPE = DataTracker.registerData(
             AmloEntity.class, TrackedDataHandlerRegistry.INTEGER
     );
+    private static final TrackedData<Integer> ESCAPE_SEQUENCE_TICKS = DataTracker.registerData(
+            AmloEntity.class, TrackedDataHandlerRegistry.INTEGER
+    );
+    private static final TrackedData<Float> ESCAPE_LIMO_X = DataTracker.registerData(
+            AmloEntity.class, TrackedDataHandlerRegistry.FLOAT
+    );
+    private static final TrackedData<Float> ESCAPE_LIMO_Y = DataTracker.registerData(
+            AmloEntity.class, TrackedDataHandlerRegistry.FLOAT
+    );
+    private static final TrackedData<Float> ESCAPE_LIMO_Z = DataTracker.registerData(
+            AmloEntity.class, TrackedDataHandlerRegistry.FLOAT
+    );
+    private static final TrackedData<Float> ESCAPE_YAW = DataTracker.registerData(
+            AmloEntity.class, TrackedDataHandlerRegistry.FLOAT
+    );
 
     private static final class SkyMissile {
         Vec3d pos;
@@ -225,6 +240,11 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
         builder.add(INTRO_YAW, 0.0F);
         builder.add(VOICE_SEQ, 0);
         builder.add(VOICE_TYPE, VOICE_NONE);
+        builder.add(ESCAPE_SEQUENCE_TICKS, 0);
+        builder.add(ESCAPE_LIMO_X, 0.0F);
+        builder.add(ESCAPE_LIMO_Y, 0.0F);
+        builder.add(ESCAPE_LIMO_Z, 0.0F);
+        builder.add(ESCAPE_YAW, 0.0F);
     }
 
     public static DefaultAttributeContainer.Builder createAmloAttributes() {
@@ -295,6 +315,27 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
         return this.dataTracker.get(INTRO_YAW);
     }
 
+    public boolean isInEscapeCinematic() {
+        int ticks = this.dataTracker.get(ESCAPE_SEQUENCE_TICKS);
+        return ticks > 0 && ticks <= ESCAPE_TOTAL_TICKS;
+    }
+
+    public int getEscapeCinematicTicks() {
+        return this.dataTracker.get(ESCAPE_SEQUENCE_TICKS);
+    }
+
+    public Vec3d getEscapeLimoPos() {
+        return new Vec3d(
+                this.dataTracker.get(ESCAPE_LIMO_X),
+                this.dataTracker.get(ESCAPE_LIMO_Y),
+                this.dataTracker.get(ESCAPE_LIMO_Z)
+        );
+    }
+
+    public float getEscapeYaw() {
+        return this.dataTracker.get(ESCAPE_YAW);
+    }
+
     public int getVoiceSeq() {
         return this.dataTracker.get(VOICE_SEQ);
     }
@@ -361,6 +402,11 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
 
         if (this.isInSpawnCinematic()) {
             tickSpawnCinematic(world);
+            return;
+        }
+
+        if (this.escapeTicks > 0) {
+            tickEscapeCinematic(world);
             return;
         }
 
@@ -1144,7 +1190,7 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
         if (source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return super.damage(world, source, amount);
         }
-        if (this.isInSpawnCinematic()) {
+        if (this.isInSpawnCinematic() || this.escapeTicks > 0) {
             return false;
         }
         if (source.isOf(DamageTypes.FALL) || source.isOf(DamageTypes.IN_WALL)) {
@@ -1159,7 +1205,165 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
                 || (attacker != null && attacker.getCommandTags().contains(ClaudiaSheinbaumEntity.CLAUDIA_SUMMON_TAG))) {
             return false;
         }
-        return super.damage(world, source, amount);
+        boolean hit = super.damage(world, source, amount);
+        // En vez de morir, AMLO se queda con 1 de vida y huye en su limusina (cinemática de escape).
+        if (this.isAlive() && this.getHealth() <= 1.0F && this.escapeTicks == 0) {
+            startEscapeCinematic(world);
+        }
+        return hit;
+    }
+
+    @Override
+    protected void applyDamage(ServerWorld world, DamageSource source, float amount) {
+        if (!source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY) && this.escapeTicks == 0) {
+            float hp = this.getHealth();
+            // Nunca baja de 1 por daño normal: la "muerte" la reemplaza la huida.
+            amount = Math.min(amount, Math.max(0.0F, hp - 1.0F) + this.getAbsorptionAmount());
+        }
+        super.applyDamage(world, source, amount);
+    }
+
+    // ===================== Cinemática de escape =====================
+
+    public static final int ESCAPE_TOTAL_TICKS = 115;
+    public static final int ESCAPE_LIMO_ARRIVE_START_TICK = 4;
+    public static final int ESCAPE_LIMO_PARK_TICK = 28;
+    public static final int ESCAPE_WALK_START_TICK = 32;
+    public static final int ESCAPE_BOARD_TICK = 68;
+    public static final int ESCAPE_LIMO_DEPART_TICK = 74;
+
+    private int escapeTicks = 0;
+    private boolean escapedSuccessfully = false;
+    private Vec3d escapeStart = Vec3d.ZERO;
+    private Vec3d escapeLimo = Vec3d.ZERO;
+    private Vec3d escapeBoardPos = Vec3d.ZERO;
+    private float escapeYaw = 0.0F;
+    private float escapeWalkYaw = 0.0F;
+
+    public boolean isEscaping() {
+        return this.escapeTicks > 0;
+    }
+
+    private void startEscapeCinematic(ServerWorld world) {
+        this.escapeTicks = 1;
+        this.setHealth(1.0F);
+        this.endSpecialAttack();
+        this.activeSkyMissiles.clear();
+        this.getNavigation().stop();
+        this.setTarget(null);
+        this.setVelocity(Vec3d.ZERO);
+        this.bossBar.setVisible(false);
+
+        // Huye en dirección contraria al jugador más cercano hacia su limusina presidencial.
+        PlayerEntity nearest = world.getClosestPlayer(this, 48.0D);
+        Vec3d away = nearest != null
+                ? new Vec3d(this.getX() - nearest.getX(), 0.0D, this.getZ() - nearest.getZ())
+                : new Vec3d(-Math.sin(Math.toRadians(this.getYaw())), 0.0D, Math.cos(Math.toRadians(this.getYaw())));
+        if (away.lengthSquared() < 0.01D) {
+            away = new Vec3d(1.0D, 0.0D, 0.0D);
+        }
+        away = away.normalize();
+        this.escapeStart = this.getPos();
+        Vec3d limoRaw = this.escapeStart.add(away.multiply(5.2D));
+        double limoY = findSurfaceY(world, MathHelper.floor(limoRaw.x), MathHelper.floor(this.getY()), MathHelper.floor(limoRaw.z));
+        this.escapeLimo = new Vec3d(limoRaw.x, limoY, limoRaw.z);
+        this.escapeBoardPos = new Vec3d(limoRaw.x - away.x * 1.15D, limoY, limoRaw.z - away.z * 1.15D);
+
+        // La puerta (-X en el modelo) apunta hacia AMLO (-away), así que el frente (+Z) es perpendicular (-away.z, away.x).
+        double carDirX = -away.z;
+        double carDirZ = away.x;
+        this.escapeYaw = MathHelper.wrapDegrees((float) (MathHelper.atan2(carDirX, carDirZ) * (180.0D / Math.PI)));
+        this.escapeWalkYaw = MathHelper.wrapDegrees((float) (MathHelper.atan2(away.z, away.x) * (180.0D / Math.PI)) - 90.0F);
+
+        this.dataTracker.set(ESCAPE_LIMO_X, (float) this.escapeLimo.x);
+        this.dataTracker.set(ESCAPE_LIMO_Y, (float) this.escapeLimo.y);
+        this.dataTracker.set(ESCAPE_LIMO_Z, (float) this.escapeLimo.z);
+        this.dataTracker.set(ESCAPE_YAW, this.escapeYaw);
+        this.dataTracker.set(ESCAPE_SEQUENCE_TICKS, 1);
+
+        for (ServerPlayerEntity p : world.getPlayers(pl -> pl.squaredDistanceTo(this) <= 80.0D * 80.0D)) {
+            p.sendMessage(Text.literal("AMLO: ").formatted(Formatting.GOLD, Formatting.BOLD)
+                    .append(Text.literal("Ya me voy, me voy a La Chingada... abrazos, no balazos").formatted(Formatting.YELLOW)), false);
+        }
+        world.playSound(null, this.getX(), this.getY(), this.getZ(),
+                SoundEvents.ENTITY_VILLAGER_HURT, SoundCategory.HOSTILE, 1.4F, 0.7F);
+    }
+
+    private void tickEscapeCinematic(ServerWorld world) {
+        int t = this.escapeTicks;
+        this.dataTracker.set(ESCAPE_SEQUENCE_TICKS, t);
+        this.getNavigation().stop();
+        this.setVelocity(Vec3d.ZERO);
+        this.bossBar.setVisible(false);
+
+        if (t < ESCAPE_WALK_START_TICK) {
+            this.setPosition(this.escapeStart.x, this.escapeStart.y, this.escapeStart.z);
+            this.dataTracker.set(MOVING, false);
+            PlayerEntity nearest = world.getClosestPlayer(this, 48.0D);
+            if (nearest != null) {
+                this.getLookControl().lookAt(nearest, 30.0F, 30.0F);
+            }
+            if (t % 6 == 0) {
+                world.spawnParticles(ParticleTypes.SPLASH, this.getX(), this.getEyeY() + 0.15D, this.getZ(), 5, 0.25D, 0.1D, 0.25D, 0.05D);
+            }
+            if (t == ESCAPE_LIMO_PARK_TICK) {
+                world.playSound(null, this.escapeLimo.x, this.escapeLimo.y, this.escapeLimo.z,
+                        SoundEvents.BLOCK_ANVIL_STEP, SoundCategory.HOSTILE, 0.9F, 0.65F);
+                world.playSound(null, this.escapeBoardPos.x, this.escapeBoardPos.y + 0.6D, this.escapeBoardPos.z,
+                        SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN, SoundCategory.HOSTILE, 1.1F, 0.85F);
+                world.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, this.escapeLimo.x, this.escapeLimo.y + 0.2D, this.escapeLimo.z,
+                        12, 1.0D, 0.08D, 1.0D, 0.02D);
+            }
+        } else if (t < ESCAPE_BOARD_TICK) {
+            double u = (t - ESCAPE_WALK_START_TICK) / (double) (ESCAPE_BOARD_TICK - ESCAPE_WALK_START_TICK);
+            u = u * u * (3.0D - 2.0D * u);
+            double x = MathHelper.lerp(u, this.escapeStart.x, this.escapeBoardPos.x);
+            double y = MathHelper.lerp(u, this.escapeStart.y, this.escapeBoardPos.y);
+            double z = MathHelper.lerp(u, this.escapeStart.z, this.escapeBoardPos.z);
+            this.setPosition(x, y, z);
+            this.setYaw(this.escapeWalkYaw);
+            this.setBodyYaw(this.escapeWalkYaw);
+            this.setHeadYaw(this.escapeWalkYaw);
+            this.dataTracker.set(MOVING, true);
+            if (t % 4 == 0) {
+                world.spawnParticles(ParticleTypes.CLOUD, x, y + 0.1D, z, 2, 0.15D, 0.02D, 0.15D, 0.01D);
+            }
+        } else if (t < ESCAPE_LIMO_DEPART_TICK) {
+            this.setPosition(this.escapeLimo.x, this.escapeLimo.y, this.escapeLimo.z);
+            this.dataTracker.set(MOVING, false);
+            if (t == ESCAPE_BOARD_TICK) {
+                world.playSound(null, this.escapeLimo.x, this.escapeLimo.y + 0.6D, this.escapeLimo.z,
+                        SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE, SoundCategory.HOSTILE, 1.15F, 0.9F);
+                world.spawnParticles(ParticleTypes.POOF, this.escapeBoardPos.x, this.escapeBoardPos.y + 0.8D, this.escapeBoardPos.z, 10, 0.35D, 0.4D, 0.35D, 0.02D);
+            }
+        } else {
+            this.dataTracker.set(MOVING, false);
+            double yawRad = Math.toRadians(this.escapeYaw);
+            Vec3d fwd = new Vec3d(Math.sin(yawRad), 0.0D, Math.cos(yawRad));
+            float raw = MathHelper.clamp((t - ESCAPE_LIMO_DEPART_TICK) / (float) (ESCAPE_TOTAL_TICKS - ESCAPE_LIMO_DEPART_TICK), 0.0F, 1.0F);
+            float accel = raw * raw * (0.45F + 1.55F * raw);
+            Vec3d car = this.escapeLimo.add(fwd.multiply(accel * 26.0D));
+            this.setPosition(car.x, car.y, car.z);
+            Vec3d exhaust = car.subtract(fwd.multiply(3.15D));
+            world.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, exhaust.x, exhaust.y + 0.28D, exhaust.z, 2, 0.2D, 0.05D, 0.2D, 0.01D);
+            if (t == ESCAPE_LIMO_DEPART_TICK + 2) {
+                world.playSound(null, car.x, car.y, car.z,
+                        SoundEvents.ENTITY_MINECART_RIDING, SoundCategory.HOSTILE, 1.4F, 1.2F);
+            }
+        }
+
+        if (t >= ESCAPE_TOTAL_TICKS) {
+            this.dataTracker.set(ESCAPE_SEQUENCE_TICKS, 0);
+            this.escapedSuccessfully = true;
+            for (ServerPlayerEntity p : world.getPlayers(pl -> pl.squaredDistanceTo(this.escapeStart) <= 80.0D * 80.0D)) {
+                p.sendMessage(Text.literal("AMLO escapó en su limusina, pero dejó atrás su botín.")
+                        .formatted(Formatting.GOLD), false);
+            }
+            this.setPosition(this.escapeStart.x, this.escapeStart.y, this.escapeStart.z);
+            this.damage(world, world.getDamageSources().genericKill(), Float.MAX_VALUE);
+            return;
+        }
+        this.escapeTicks = t + 1;
     }
 
     @Override
@@ -1173,8 +1377,10 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
             this.activeSkyMissiles.clear();
             restoreTemporaryFissureBlocks(serverWorld);
 
-            serverWorld.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, this.getX(), this.getBodyY(0.5D), this.getZ(), 1, 0.2D, 0.2D, 0.2D, 0.0D);
-            serverWorld.spawnParticles(ParticleTypes.FIREWORK, this.getX(), this.getBodyY(0.6D), this.getZ(), 55, 1.0D, 0.9D, 1.0D, 0.18D);
+            if (!this.escapedSuccessfully) {
+                serverWorld.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, this.getX(), this.getBodyY(0.5D), this.getZ(), 1, 0.2D, 0.2D, 0.2D, 0.0D);
+                serverWorld.spawnParticles(ParticleTypes.FIREWORK, this.getX(), this.getBodyY(0.6D), this.getZ(), 55, 1.0D, 0.9D, 1.0D, 0.18D);
+            }
             serverWorld.playSound(null, this.getX(), this.getY(), this.getZ(),
                     SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 1.4F, 1.05F);
 

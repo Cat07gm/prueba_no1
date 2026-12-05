@@ -25,6 +25,9 @@
 		"ServerCreativePocketSlotMixin",
 		"SlotAccessor",
 		"ShapedRecipeBackpackUpgradeMixin",
+		"AnoritaCraftingLockMixin",
+		"AnoritaSmithingLockMixin",
+		"AnoritaCrafterLockMixin",
 		"LightningFulguriteMixin",
 		"ProgressionArmorLivingMixin",
 		"DimensionalCreeperSpawnMixin",
@@ -78,7 +81,8 @@
 		"LivingEntityRenderStateShadowMixin",
 		"LivingEntityShadowRendererMixin",
 		"SkyRenderingMoonMixin",
-		"ClientWorldNocheRedsMixin"
+		"ClientWorldNocheRedsMixin",
+		"MapRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

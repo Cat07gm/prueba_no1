@@ -30,6 +30,7 @@ import net.minecraft.world.explosion.Explosion;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModSounds;
 import pruebano1.modid.world.PibbleManager;
+import pruebano1.modid.world.StoryNpcManager;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -197,6 +198,17 @@ public class PibbleEntity extends PathAwareEntity implements GeoEntity {
         }
 
         int mode = this.getMode();
+        if (StoryNpcManager.isHeldInScene(this.getUuid(), world)) {
+            this.setVelocity(Vec3d.ZERO);
+            PlayerEntity nearest = findNearestVisiblePlayer(world, 20.0D);
+            if (nearest != null) {
+                faceTargetSmoothly(nearest, 18.0F);
+            }
+            if (this.uniqueWorldGuide) {
+                PibbleManager.updateTrackedLocation(world, this);
+            }
+            return;
+        }
         if (mode == MODE_FOLLOW) {
             tickFollowMode(world);
         } else if (mode == MODE_WANDER) {
@@ -305,9 +317,9 @@ public class PibbleEntity extends PathAwareEntity implements GeoEntity {
         }
 
         ServerWorld targetWorld = followed.getServerWorld();
-        BeeFollowHelper.tickBeeFollow(world, this, followed, this.beeFollowState, () -> {
-            if (this.uniqueWorldGuide) {
-                PibbleManager.updateTrackedLocation(targetWorld, this);
+        BeeFollowHelper.tickBeeFollow(world, this, followed, this.beeFollowState, moved -> {
+            if (moved instanceof PibbleEntity mp && mp.isUniqueWorldGuide()) {
+                PibbleManager.updateTrackedLocation(targetWorld, mp);
             }
         });
     }

@@ -368,7 +368,7 @@ public final class AntiLonTerryCinematicController {
                     );
                     look = new Vec3d(sx, by + 0.75D + pillarLift * 7.5D, sz);
                 } else {
-                    double u = smoothstep((t - 1040.0D) / 120.0D);
+                    double u = smoothstep((t - 1040.0D) / Math.max(1.0D, totalDuration - 1040.0D));
                     double ang = MathHelper.lerp(u, -0.45D, 0.35D);
                     double r = MathHelper.lerp(u, 6.4D, 10.2D);
                     cam = new Vec3d(cx + Math.sin(ang) * r, by + MathHelper.lerp(u, 1.5D, 3.4D), cz + Math.cos(ang) * r);

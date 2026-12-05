@@ -7,6 +7,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import pruebano1.modid.ModConfig;
 import pruebano1.modid.entity.EndWhaleEntity;
 import pruebano1.modid.entity.ModEntities;
 
@@ -24,8 +25,9 @@ public final class EndWhaleSpawnManager {
 
     private static final int MAX_END_WHALES = 2;
     private static final int CHECK_INTERVAL_TICKS = 200; // cada 10 segundos
-    private static final long MIN_SPAWN_COOLDOWN_TICKS = 1200L; // mínimo 60 s entre spawns
-    private static final float SPAWN_CHANCE_PER_CHECK = 0.055F;
+    private static final long MIN_SPAWN_COOLDOWN_TICKS = 4800L; // mínimo 4 min entre avistamientos
+    private static final float SPAWN_CHANCE_PER_CHECK = 0.01F;   // 1% por revisión
+    private static final float PACK_COMPANION_CHANCE = 0.6F;     // probabilidad de que vengan en pareja
 
     private static final Set<EndWhaleEntity> LOADED_WHALES = ConcurrentHashMap.newKeySet();
     private static int tickCounter = 0;
@@ -67,6 +69,12 @@ public final class EndWhaleSpawnManager {
             return;
         }
 
+        ModConfig cfg = ModConfig.get();
+        int maxWhales = cfg.endWhaleMaxCount;
+        long cooldownTicks = cfg.endWhaleCooldownTicks;
+        float spawnChance = cfg.endWhaleSpawnChance;
+        float packChance = cfg.endWhalePackChance;
+
         int aliveInEnd = 0;
         Iterator<EndWhaleEntity> it = LOADED_WHALES.iterator();
         while (it.hasNext()) {
@@ -79,7 +87,7 @@ public final class EndWhaleSpawnManager {
                 aliveInEnd++;
             }
         }
-        if (aliveInEnd >= MAX_END_WHALES) {
+        if (aliveInEnd >= maxWhales) {
             return;
         }
 
@@ -87,7 +95,7 @@ public final class EndWhaleSpawnManager {
         if (now < nextAllowedSpawnTick) {
             return;
         }
-        if (endWorld.random.nextFloat() >= SPAWN_CHANCE_PER_CHECK) {
+        if (endWorld.random.nextFloat() >= spawnChance) {
             return;
         }
 
@@ -156,7 +164,41 @@ public final class EndWhaleSpawnManager {
         whale.configureSpawn(spawnY, headingRad, scale);
         if (endWorld.spawnEntity(whale)) {
             LOADED_WHALES.add(whale);
-            nextAllowedSpawnTick = now + MIN_SPAWN_COOLDOWN_TICKS;
+            nextAllowedSpawnTick = now + cooldownTicks;
+
+            // Manada: es probable que una segunda ballena nade muy cerca, en la misma dirección.
+            if (aliveInEnd + 1 < maxWhales && endWorld.random.nextFloat() < packChance) {
+                spawnPackCompanion(endWorld, spawnX, spawnY, spawnZ, headingRad);
+            }
+        }
+    }
+
+    private static void spawnPackCompanion(ServerWorld endWorld, double leadX, double leadY, double leadZ, float headingRad) {
+        for (int attempt = 0; attempt < 6; attempt++) {
+            double side = (endWorld.random.nextBoolean() ? 1.0D : -1.0D) * (10.0D + endWorld.random.nextDouble() * 10.0D);
+            double back = -(4.0D + endWorld.random.nextDouble() * 12.0D);
+            // Vector de avance según el yaw de Minecraft (yaw 0 = +Z)
+            double fx = -Math.sin(headingRad);
+            double fz = Math.cos(headingRad);
+            double candX = leadX + fx * back + fz * side;
+            double candZ = leadZ + fz * back - fx * side;
+            double candY = leadY + (endWorld.random.nextDouble() - 0.5D) * 8.0D;
+            if (!endWorld.isChunkLoaded(MathHelper.floor(candX) >> 4, MathHelper.floor(candZ) >> 4)
+                    || !EndWhaleEntity.isOpenVoidArea(endWorld, candX, candY, candZ, 40, 12)) {
+                continue;
+            }
+            EndWhaleEntity buddy = ModEntities.END_WHALE.create(endWorld, SpawnReason.NATURAL);
+            if (buddy == null) {
+                return;
+            }
+            float heading = headingRad + (endWorld.random.nextFloat() - 0.5F) * 0.15F;
+            float scale = 0.85F + endWorld.random.nextFloat() * 0.25F;
+            buddy.refreshPositionAndAngles(candX, candY, candZ, (float) Math.toDegrees(heading), 0.0F);
+            buddy.configureSpawn(candY, heading, scale);
+            if (endWorld.spawnEntity(buddy)) {
+                LOADED_WHALES.add(buddy);
+            }
+            return;
         }
     }
 }

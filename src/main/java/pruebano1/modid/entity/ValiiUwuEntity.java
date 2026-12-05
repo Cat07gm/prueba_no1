@@ -43,6 +43,7 @@ import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModParticles;
 import pruebano1.modid.network.ValiiUwuActionPayload;
 import pruebano1.modid.network.ValiiUwuOpenMenuPayload;
+import pruebano1.modid.world.StoryNpcManager;
 import pruebano1.modid.world.DrafteaCasinoManager;
 import pruebano1.modid.world.DungeonProgressionState;
 import pruebano1.modid.world.LobbyTowerManager;
@@ -290,6 +291,18 @@ public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
         tickExpressionsAndSpin();
 
         int mode = this.getMode();
+        if (StoryNpcManager.isHeldInScene(this.getUuid(), world)) {
+            this.setVelocity(Vec3d.ZERO);
+            this.setTarget(null);
+            PlayerEntity nearest = findNearestVisiblePlayer(world, 20.0D);
+            if (nearest != null) {
+                faceTargetSmoothly(nearest, 18.0F);
+            }
+            if (this.uniqueWorldCompanion && this.isAlive()) {
+                ValiiUwuManager.updateTrackedLocation(world, this);
+            }
+            return;
+        }
         LivingEntity combatTarget = updateCombatTarget(world, mode);
         if (combatTarget != null) {
             tickCombatMode(world, combatTarget);
@@ -393,8 +406,13 @@ public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
             leashRange = 17.0D;
         } else {
             center = (this.anchorPos != null) ? this.anchorPos : this.getPos();
-            scanRange = 10.0D;
-            leashRange = 14.0D;
+            if (world.getRegistryKey() == World.END && this.anchorPos != null) {
+                scanRange = 36.0D;
+                leashRange = 46.0D;
+            } else {
+                scanRange = 10.0D;
+                leashRange = 14.0D;
+            }
         }
 
         double leashSq = leashRange * leashRange;
@@ -485,9 +503,21 @@ public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
         }
         if (living instanceof PibbleEntity
                 || living instanceof ValiiUwuEntity
+                || living instanceof RoqueEntity
+                || living instanceof ZioxEntity
+                || living instanceof ChurrumaisEntity
+                || living instanceof CharlieKirkAllyEntity
+                || living instanceof AmloAllyEntity
+                || living instanceof ChapitoEntity
+                || living instanceof WhiteHousePrisonerEntity
+                || living instanceof MaduroEntity
                 || living instanceof TonyCasinoNpcEntity
                 || living instanceof MerchantEntity
                 || living instanceof AllayEntity) {
+            return false;
+        }
+        if (living instanceof AntiLonTerryEntity anti
+                && (anti.isInAnyCinematic() || anti.isIntroFrozen() || anti.isVanished() || anti.isDungeonSuspended())) {
             return false;
         }
         if (living instanceof DamaDelAbismoEntity dama && (dama.isDormant() || dama.isInAnyCinematic())) {
@@ -668,7 +698,12 @@ public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
             return;
         }
 
-        BeeFollowHelper.tickBeeFollow(world, this, followed, this.beeFollowState, 1.45D, null);
+        ServerWorld targetWorld = followed.getServerWorld();
+        BeeFollowHelper.tickBeeFollow(world, this, followed, this.beeFollowState, 1.45D, moved -> {
+            if (moved instanceof ValiiUwuEntity mv && mv.isUniqueWorldCompanion()) {
+                ValiiUwuManager.updateTrackedLocation(targetWorld, mv);
+            }
+        });
     }
 
     private void tickWanderMode(ServerWorld world) {

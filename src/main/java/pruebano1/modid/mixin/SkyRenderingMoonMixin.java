@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.client.ArmandoElOrdenClient;
+import pruebano1.modid.client.DesarmandoClient;
 import pruebano1.modid.client.NocheRedsClient;
 
 /** Mixin de integración con el motor base. */
@@ -33,6 +34,12 @@ public abstract class SkyRenderingMoonMixin {
             "textures/environment/reds_moon.png"
     );
 
+    @Unique
+    private static final Identifier DESARMANDO_MOON_TEXTURE = Identifier.of(
+            Prueba_no1.MOD_ID,
+            "textures/environment/desarmando_moon.png"
+    );
+
     @Inject(
             method = "renderMoon(IFLnet/minecraft/client/render/VertexConsumerProvider;Lnet/minecraft/client/util/math/MatrixStack;)V",
             at = @At("HEAD"),
@@ -46,7 +53,9 @@ public abstract class SkyRenderingMoonMixin {
             CallbackInfo ci
     ) {
         Identifier customMoon = null;
-        if (ArmandoElOrdenClient.isActive()) {
+        if (DesarmandoClient.isActive()) {
+            customMoon = DESARMANDO_MOON_TEXTURE;
+        } else if (ArmandoElOrdenClient.isActive()) {
             customMoon = ARMANDO_MOON_TEXTURE;
         } else if (NocheRedsClient.isActive()) {
             customMoon = REDS_MOON_TEXTURE;

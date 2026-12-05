@@ -42,12 +42,18 @@ public final class AntiGlitchWaveManager {
 
         if (currentDay > lastObservedDay) {
             lastObservedDay = currentDay;
-            if (isMilestoneDay(currentDay)) {
+            if (isMilestoneDay(currentDay) && !isStoryFinished(server)) {
                 triggerForOverworldPlayers(server, overworld, currentDay, false);
             }
         } else if (currentDay < lastObservedDay) {
             lastObservedDay = currentDay;
         }
+    }
+
+    /** Tras derrotar a Anti Lon Terry ya no hay onda expansiva cada 10 días. */
+    private static boolean isStoryFinished(MinecraftServer server) {
+        StoryProgressionState story = StoryProgressionState.get(server);
+        return story != null && story.isStoryFinished();
     }
 
     public static int triggerManual(MinecraftServer server, long day) {

@@ -222,6 +222,17 @@ public final class DayCounterOverlay {
         return day >= 10L && (day % 10L == 0L);
     }
 
+    public static int getActiveHudBottomY(int screenH) {
+        if (activePopupTicksRemaining <= 0 || activePopupDay <= 0L) {
+            return 0;
+        }
+        if (activePopupMilestone) {
+            int boxH = cachedPopupEvent != null ? 66 : 54;
+            return Math.max(20, Math.round(screenH * 0.14F)) + boxH;
+        }
+        return 36;
+    }
+
     public static void tick(MinecraftClient client) {
         if (client == null || client.world == null || client.player == null) {
             reset();

@@ -1,10 +1,12 @@
 package pruebano1.modid.world;
 
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -12,6 +14,7 @@ import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.MinecraftServer;
@@ -22,20 +25,13 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModBlocks;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.ModSounds;
-import pruebano1.modid.entity.BossScalingHelper;
-import pruebano1.modid.entity.CharlieKirkEntity;
-import pruebano1.modid.entity.ClaudiaSheinbaumEntity;
-import pruebano1.modid.entity.DamaDelAbismoEntity;
-import pruebano1.modid.entity.DonaldTrumpEntity;
-import pruebano1.modid.entity.JefriPensteinEntity;
-import pruebano1.modid.entity.JoseTorresEntity;
-import pruebano1.modid.entity.ModEntities;
 import pruebano1.modid.world.DungeonProgressionState.DungeonStage;
 import pruebano1.modid.world.StoryProgressionState.StoryStep;
 
@@ -50,7 +46,9 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class StoryActInterludeManager {
 
     private static final String BREACH_WAVE_TAG = "prueba_no1_breach_wave";
+    private static final String CHROMIC_STORM_TAG = "prueba_no1_chromic_storm";
     private static final int REQUIRED_BREACHES = 4;
+    private static final int REQUIRED_CHROMIC_STRIKES = 3;
 
     private record BreachKey(RegistryKey<World> dim, BlockPos pos) {}
 
@@ -68,16 +66,31 @@ public final class StoryActInterludeManager {
     }
 
     private static final Map<BreachKey, ActiveBreach> ACTIVE_BREACHES = new ConcurrentHashMap<>();
-    private static final Map<BreachKey, Long> ALTAR_COOLDOWNS = new ConcurrentHashMap<>();
-    private static final Map<BreachKey, Integer> ALTAR_CYCLE_INDEX = new ConcurrentHashMap<>();
+    private static final Map<BreachKey, Long> LIGHTNING_COOLDOWNS = new ConcurrentHashMap<>();
 
     private StoryActInterludeManager() {
     }
 
     public static void clearServerCaches() {
         ACTIVE_BREACHES.clear();
-        ALTAR_COOLDOWNS.clear();
-        ALTAR_CYCLE_INDEX.clear();
+        LIGHTNING_COOLDOWNS.clear();
+    }
+
+    public static void registerCallbacks() {
+        UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
+            if (world.isClient() || hand != Hand.MAIN_HAND) {
+                return ActionResult.PASS;
+            }
+            if (!(world instanceof ServerWorld sw) || !(player instanceof ServerPlayerEntity sp)) {
+                return ActionResult.PASS;
+            }
+            BlockPos pos = hitResult.getBlockPos();
+            if (sw.getBlockState(pos).isOf(Blocks.LIGHTNING_ROD)
+                    && sp.getStackInHand(hand).isOf(Items.ENDER_PEARL)) {
+                return handleLightningRodChromicStrike(sw, pos, sp);
+            }
+            return ActionResult.PASS;
+        });
     }
 
     private static boolean isFarFromProtectedHubs(ServerWorld world, BlockPos pos, double minRadius) {
@@ -112,6 +125,14 @@ public final class StoryActInterludeManager {
         return state.isOf(ModBlocks.SCARLET_BLOCK);
     }
 
+    private static String formatCardinalDirection(int dx, int dz) {
+        String[] dirs = {"Este", "Sureste", "Sur", "Suroeste", "Oeste", "Noroeste", "Norte", "Noreste"};
+        double deg = Math.toDegrees(Math.atan2(dz, dx));
+        double norm = (deg % 360.0D + 360.0D) % 360.0D;
+        int sector = (int) Math.floor((norm + 22.5D) / 45.0D) % 8;
+        return dirs[sector];
+    }
+
     public static ActionResult handleBeaconActivation(ServerWorld world, BlockPos pos, ServerPlayerEntity player) {
         MinecraftServer server = world.getServer();
         if (world.getRegistryKey() != World.OVERWORLD) {
@@ -143,20 +164,72 @@ public final class StoryActInterludeManager {
                 24, 0.6D, 0.6D, 0.6D, 0.08D);
 
         StoryProgressionState story = StoryProgressionState.get(server);
+        NetanyahuDungeonMapState mapState = NetanyahuDungeonMapState.get(server);
+        DungeonProgressionState dungeonProg = DungeonProgressionState.get(server);
         if (story != null && story.getCurrentStep() == StoryStep.BUILD_TERRY_BEACON) {
             story.advancePast(StoryStep.BUILD_TERRY_BEACON);
+            if (mapState != null) {
+                mapState.unlockStage(DungeonStage.CASA_JOSE_TORRES);
+            }
             StoryProgressionState.broadcastToAll(server);
             DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.CASA_JOSE_TORRES);
-            Text msg = Text.literal("[Acto II] ").formatted(Formatting.GOLD)
+
+            NetanyahuDungeonMapState.StageTargetInfo target = NetanyahuDungeonMapState.resolveStageTargetInfo(
+                    server, world, pos, DungeonStage.CASA_JOSE_TORRES);
+            String diagnostic;
+            if (target != null && target.dimension() == World.OVERWORLD) {
+                int dx = target.pos().getX() - pos.getX();
+                int dz = target.pos().getZ() - pos.getZ();
+                diagnostic = "firma térmica congelante detectada hacia el "
+                        + formatCardinalDirection(dx, dz)
+                        + " — Casa de José Torres";
+            } else {
+                diagnostic = "firma térmica congelante detectada en la Mansión de Hielo — Casa de José Torres";
+            }
+
+            Text msg1 = Text.literal("[Acto II] ").formatted(Formatting.GOLD)
                     .append(Text.literal(player.getName().getString()).formatted(Formatting.AQUA))
-                    .append(Text.literal(" activó la Baliza de Terry en terreno abierto. Señal de la Casa de José Torres fijada. Bajen al Casino Draftea con Guardia Tony.").formatted(Formatting.GREEN));
+                    .append(Text.literal(" activó la Baliza de Terry: interferencia despejada, " + diagnostic + ".").formatted(Formatting.GREEN));
+            Text msg2 = Text.literal("[Baliza Terry] ").formatted(Formatting.AQUA)
+                    .append(Text.literal("La señal de Etapa II quedó limpia y destrabó el mapa con Netanyahu. Bajen al Casino Draftea con Guardia Tony.").formatted(Formatting.YELLOW));
             for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
-                sp.sendMessage(msg, false);
+                sp.sendMessage(msg1, false);
+                sp.sendMessage(msg2, false);
                 sp.playSoundToPlayer(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 0.9F, 1.1F);
             }
         } else {
-            player.sendMessage(Text.literal("Baliza de Terry calibrada: señal limpia rumbo a las anomalías de Lon Terry.")
-                    .formatted(Formatting.AQUA), true);
+            if (mapState != null
+                    && !mapState.isStageUnlocked(DungeonStage.CASA_JOSE_TORRES)
+                    && (story == null
+                    || story.getCurrentStep().ordinal() >= StoryStep.BUILD_TERRY_BEACON.ordinal()
+                    || (dungeonProg != null && dungeonProg.isDungeonCompleted(DungeonStage.ISLA_PENSTEIN)))) {
+                mapState.unlockStage(DungeonStage.CASA_JOSE_TORRES);
+                player.sendMessage(Text.literal("[Baliza Terry] Interferencia de Etapa II despejada: el mapa de la Casa de José Torres ya está disponible con Netanyahu.")
+                        .formatted(Formatting.GREEN), false);
+            }
+
+            DungeonStage nextStage = dungeonProg != null ? dungeonProg.getNextActiveStage() : null;
+            if (nextStage == null) {
+                player.sendMessage(Text.literal("Baliza de Terry calibrada: señal limpia, sin anomalías activas del Efecto Terry.")
+                        .formatted(Formatting.AQUA), true);
+            } else if (nextStage == DungeonStage.ANTI_LON_TERRY) {
+                player.sendMessage(Text.literal("Baliza de Terry calibrada · Anomalía principal detectada en El End (Zona Anti).")
+                        .formatted(Formatting.LIGHT_PURPLE), true);
+            } else {
+                NetanyahuDungeonMapState.StageTargetInfo nextTarget = NetanyahuDungeonMapState.resolveStageTargetInfo(
+                        server, world, pos, nextStage);
+                if (nextTarget != null && nextTarget.dimension() == World.OVERWORLD) {
+                    int dx = nextTarget.pos().getX() - pos.getX();
+                    int dz = nextTarget.pos().getZ() - pos.getZ();
+                    String dir = formatCardinalDirection(dx, dz);
+                    player.sendMessage(Text.literal("Baliza de Terry calibrada · Señal activa ("
+                                    + nextStage.getDungeonDisplayName() + "): rumbo " + dir + ".")
+                            .formatted(Formatting.AQUA), true);
+                } else {
+                    player.sendMessage(Text.literal("Baliza de Terry calibrada: señal limpia rumbo a las anomalías de Lon Terry.")
+                            .formatted(Formatting.AQUA), true);
+                }
+            }
         }
         return ActionResult.SUCCESS;
     }
@@ -230,138 +303,171 @@ public final class StoryActInterludeManager {
         return alive;
     }
 
-    public static ActionResult handleAltarEcosAntiActivation(ServerWorld world, BlockPos pos, ServerPlayerEntity player) {
-        if (!isFarFromProtectedHubs(world, pos, 64.0D)) {
-            player.sendMessage(Text.literal("Coloca el Altar de Ecos Anti al menos a 64 bloques del Lobby y de Draftea.")
-                    .formatted(Formatting.RED), false);
+    public static ActionResult handleLightningRodChromicStrike(ServerWorld world, BlockPos pos, ServerPlayerEntity player) {
+        MinecraftServer server = world.getServer();
+        StoryProgressionState story = StoryProgressionState.get(server);
+        DungeonProgressionState dungeonProg = DungeonProgressionState.get(server);
+        boolean cisternaDone = dungeonProg != null && dungeonProg.isDungeonCompleted(DungeonStage.CISTERNA);
+
+        if (!player.isCreative()) {
+            if (!cisternaDone && (story == null || story.getCurrentStep().ordinal() < StoryStep.HARVEST_CHROMIC_LIGHTNING.ordinal())) {
+                return ActionResult.PASS;
+            }
+            if (story != null && story.getCurrentStep().ordinal() >= StoryStep.TALK_PIBBLE_POST_DEBANI.ordinal()
+                    && story.getCurrentStep().ordinal() < StoryStep.HARVEST_CHROMIC_LIGHTNING.ordinal()) {
+                player.sendMessage(
+                        Text.literal("Primero terminen con Pibble, sellen las 4 Brechas Glitch y consulten a Ziox en el Lobby antes de canalizar la Tormenta Crómica.")
+                                .formatted(Formatting.YELLOW),
+                        true
+                );
+                return ActionResult.SUCCESS;
+            }
+        }
+        if (world.getRegistryKey() != World.OVERWORLD) {
+            player.sendMessage(Text.literal("El Pararrayos de Fulgurita solo puede canalizar tormentas en el Overworld.")
+                    .formatted(Formatting.RED), true);
             return ActionResult.SUCCESS;
         }
+        if (!world.isSkyVisible(pos.up())) {
+            player.sendMessage(Text.literal("El Pararrayos debe estar a cielo abierto para atraer la descarga crómica.")
+                    .formatted(Formatting.YELLOW), true);
+            world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.BLOCKS, 1.0F, 0.6F);
+            return ActionResult.SUCCESS;
+        }
+        if (!isFarFromProtectedHubs(world, pos, 48.0D)) {
+            player.sendMessage(Text.literal("Aléjate al menos 48 bloques del Lobby y de Draftea para canalizar rayos.")
+                    .formatted(Formatting.RED), false);
+            world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.BLOCKS, 1.0F, 0.55F);
+            return ActionResult.SUCCESS;
+        }
+
         BreachKey key = new BreachKey(world.getRegistryKey(), pos.toImmutable());
         long now = world.getTime();
-        long cooldownUntil = ALTAR_COOLDOWNS.getOrDefault(key, 0L);
+        long cooldownUntil = LIGHTNING_COOLDOWNS.getOrDefault(key, 0L);
         if (now < cooldownUntil) {
             long secLeft = (cooldownUntil - now + 19L) / 20L;
-            player.sendMessage(Text.literal("El Altar de Ecos recargará en " + secLeft + "s.")
-                    .formatted(Formatting.DARK_PURPLE), true);
+            player.sendMessage(Text.literal("El Pararrayos recargará su carga estática en " + secLeft + "s.")
+                    .formatted(Formatting.AQUA), true);
             return ActionResult.SUCCESS;
         }
 
-        List<LivingEntityMarker> nearbyAnti = new ArrayList<>();
-        Box box = new Box(pos).expand(48.0D);
-        for (Entity e : world.getOtherEntities(player, box)) {
-            if (e.isAlive() && AntiLonTerryDungeonManager.isAntiClone(e)) {
-                nearbyAnti.add(new LivingEntityMarker(e.getName().getString()));
-            }
-        }
-        if (!nearbyAnti.isEmpty()) {
-            player.sendMessage(Text.literal("Ya hay un Eco Anti activo (" + nearbyAnti.get(0).name() + ") cerca del Altar.")
-                    .formatted(Formatting.LIGHT_PURPLE), true);
+        int converted = crystallizeNearbySandToFulgurite(world, pos, 6);
+        if (converted <= 0) {
+            player.sendMessage(Text.literal("Rodea el Pararrayos con bloques de Arena o Arena Roja para cristalizar Fulgurita Eléctrica.")
+                    .formatted(Formatting.YELLOW), false);
+            world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.BLOCKS, 1.0F, 0.65F);
             return ActionResult.SUCCESS;
         }
 
-        MinecraftServer server = world.getServer();
-        DungeonProgressionState prog = DungeonProgressionState.get(server);
-        String[] cloneIds = {
-                "anti_jefri_penstein",
-                "anti_jose_torres",
-                "anti_charlie_kirk",
-                "anti_donald_trump",
-                "anti_claudia_sheinbaum",
-                "anti_dama_del_abismo"
-        };
-        int chosenIdx = -1;
-        if (prog != null) {
-            for (int i = 0; i < cloneIds.length; i++) {
-                if (!prog.isMiniBossDefeated(cloneIds[i])) {
-                    chosenIdx = i;
-                    break;
-                }
-            }
-        }
-        if (chosenIdx < 0) {
-            int next = ALTAR_CYCLE_INDEX.getOrDefault(key, 0) % cloneIds.length;
-            chosenIdx = next;
-            ALTAR_CYCLE_INDEX.put(key, next + 1);
+        if (!player.isCreative()) {
+            player.getMainHandStack().decrement(1);
         }
 
-        double sx = pos.getX() + 0.5D;
-        double sy = pos.getY() + 1.2D;
-        double sz = pos.getZ() + 0.5D;
-        String spawnedLabel;
-        switch (chosenIdx) {
-            case 0 -> {
-                JefriPensteinEntity clone = ModEntities.JEFRI_PENSTEIN.create(world, SpawnReason.EVENT);
-                if (clone != null) {
-                    clone.refreshPositionAndAngles(sx, sy, sz, player.getYaw() + 180.0F, 0.0F);
-                    clone.setAntiClone(true);
-                    world.spawnEntity(clone);
-                }
-                spawnedLabel = "Anti Jefri Penstein";
-            }
-            case 1 -> {
-                JoseTorresEntity clone = ModEntities.JOSE_TORRES.create(world, SpawnReason.EVENT);
-                if (clone != null) {
-                    clone.refreshPositionAndAngles(sx, sy, sz, player.getYaw() + 180.0F, 0.0F);
-                    clone.setAntiClone(true);
-                    world.spawnEntity(clone);
-                }
-                spawnedLabel = "Anti José Torres";
-            }
-            case 2 -> {
-                CharlieKirkEntity clone = ModEntities.CHARLIE_KIRK.create(world, SpawnReason.EVENT);
-                if (clone != null) {
-                    clone.refreshPositionAndAngles(sx, sy + 1.2D, sz, player.getYaw() + 180.0F, 0.0F);
-                    clone.setAntiClone(true);
-                    world.spawnEntity(clone);
-                }
-                spawnedLabel = "Anti Charlie Kirk";
-            }
-            case 3 -> {
-                DonaldTrumpEntity clone = ModEntities.DONALD_TRUMP.create(world, SpawnReason.EVENT);
-                if (clone != null) {
-                    clone.refreshPositionAndAngles(sx, sy, sz, player.getYaw() + 180.0F, 0.0F);
-                    clone.setAntiClone(true);
-                    clone.playSpawnIntro(null);
-                    world.spawnEntity(clone);
-                }
-                spawnedLabel = "Anti Donald Trump";
-            }
-            case 4 -> {
-                ClaudiaSheinbaumEntity clone = ModEntities.CLAUDIA_SHEINBAUM.create(world, SpawnReason.EVENT);
-                if (clone != null) {
-                    clone.refreshPositionAndAngles(sx, sy, sz, player.getYaw() + 180.0F, 0.0F);
-                    clone.setAntiClone(true);
-                    world.spawnEntity(clone);
-                }
-                spawnedLabel = "Anti Claudia Sheinbaum";
-            }
-            default -> {
-                DamaDelAbismoEntity clone = ModEntities.DAMA_DEL_ABISMO.create(world, SpawnReason.EVENT);
-                if (clone != null) {
-                    clone.refreshPositionAndAngles(sx, sy + 1.4D, sz, player.getYaw() + 180.0F, 0.0F);
-                    clone.setAntiClone(true);
-                    world.spawnEntity(clone);
-                }
-                spawnedLabel = "Anti Debani (Dama del Abismo)";
-            }
+        LightningEntity lightning = EntityType.LIGHTNING_BOLT.create(world, SpawnReason.TRIGGERED);
+        if (lightning != null) {
+            lightning.refreshPositionAfterTeleport(pos.getX() + 0.5D, pos.getY() + 1.0D, pos.getZ() + 0.5D);
+            lightning.setCosmetic(true);
+            world.spawnEntity(lightning);
         }
+        world.playSound(null, pos, SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.BLOCKS, 1.6F, 1.35F);
+        world.playSound(null, pos, ModSounds.ANTI_GLITCH_WAVE, SoundCategory.HOSTILE, 1.25F, 1.1F);
 
-        ALTAR_COOLDOWNS.put(key, now + 200L);
-        world.playSound(null, pos, ModSounds.ANTI_GLITCH_WAVE, SoundCategory.HOSTILE, 1.6F, 0.85F);
-        world.spawnParticles(ParticleTypes.END_ROD, sx, sy + 0.8D, sz, 32, 0.7D, 1.0D, 0.7D, 0.08D);
+        spawnChromicStormWave(world, pos, player);
 
-        Text msg = Text.literal("[Altar Anti] ").formatted(Formatting.DARK_PURPLE)
-                .append(Text.literal(player.getName().getString()).formatted(Formatting.AQUA))
-                .append(Text.literal(" invocó a ").formatted(Formatting.GRAY))
-                .append(Text.literal(spawnedLabel).formatted(Formatting.LIGHT_PURPLE))
-                .append(Text.literal(".").formatted(Formatting.GRAY));
-        for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
-            sp.sendMessage(msg, false);
-        }
+        LIGHTNING_COOLDOWNS.put(key, now + 200L);
+        recordChromicLightningStrike(world, pos);
         return ActionResult.SUCCESS;
     }
 
-    private record LivingEntityMarker(String name) {}
+    private static int crystallizeNearbySandToFulgurite(ServerWorld world, BlockPos rodPos, int maxBlocks) {
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
+        int converted = 0;
+        for (int dy = -2; dy <= 2 && converted < maxBlocks; dy++) {
+            for (int dx = -2; dx <= 2 && converted < maxBlocks; dx++) {
+                for (int dz = -2; dz <= 2 && converted < maxBlocks; dz++) {
+                    mutable.set(rodPos.getX() + dx, rodPos.getY() + dy, rodPos.getZ() + dz);
+                    if (!world.isChunkLoaded(mutable)
+                            || DrafteaCasinoManager.isProtectedBlock(world, mutable)
+                            || CisternaStructure.isPosInCisterna(world, mutable)
+                            || PalacioNacionalStructure.isPosInPalacioNacional(world, mutable)) {
+                        continue;
+                    }
+                    BlockState state = world.getBlockState(mutable);
+                    if (state.isOf(Blocks.SAND) || state.isOf(Blocks.RED_SAND)) {
+                        BlockPos targetPos = mutable.toImmutable();
+                        if (world.setBlockState(targetPos, ModBlocks.FULGURITE_BLOCK.getDefaultState(), 3)) {
+                            converted++;
+                            world.spawnParticles(
+                                    ParticleTypes.ELECTRIC_SPARK,
+                                    targetPos.getX() + 0.5D, targetPos.getY() + 0.7D, targetPos.getZ() + 0.5D,
+                                    10, 0.35D, 0.35D, 0.35D, 0.08D
+                            );
+                            world.spawnParticles(
+                                    ParticleTypes.END_ROD,
+                                    targetPos.getX() + 0.5D, targetPos.getY() + 0.7D, targetPos.getZ() + 0.5D,
+                                    5, 0.3D, 0.3D, 0.3D, 0.03D
+                            );
+                        }
+                    }
+                }
+            }
+        }
+        return converted;
+    }
+
+    private static void spawnChromicStormWave(ServerWorld world, BlockPos pos, ServerPlayerEntity player) {
+        EntityType<?>[] types = {EntityType.BREEZE, EntityType.ENDERMAN, EntityType.STRAY};
+        for (int i = 0; i < types.length; i++) {
+            double angle = (Math.PI * 2.0D * i) / types.length + world.random.nextDouble() * 0.6D;
+            double sx = pos.getX() + 0.5D + Math.cos(angle) * (5.0D + world.random.nextDouble() * 2.0D);
+            double sz = pos.getZ() + 0.5D + Math.sin(angle) * (5.0D + world.random.nextDouble() * 2.0D);
+            double sy = pos.getY() + 1.0D;
+            Entity created = types[i].create(world, SpawnReason.EVENT);
+            if (created instanceof MobEntity mob) {
+                mob.refreshPositionAndAngles(sx, sy, sz, world.random.nextFloat() * 360.0F, 0.0F);
+                mob.addCommandTag(CHROMIC_STORM_TAG);
+                mob.setCustomName(Text.literal("Anomalía Eléctrica").formatted(Formatting.AQUA));
+                mob.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 20 * 120, 0, true, false, false));
+                mob.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 20 * 120, 0, true, false, false));
+                mob.setTarget(player);
+                world.spawnEntity(mob);
+            }
+        }
+    }
+
+    public static void onNaturalFulguriteLightning(ServerWorld world, BlockPos rodPos) {
+        if (world != null && rodPos != null) {
+            recordChromicLightningStrike(world, rodPos);
+        }
+    }
+
+    private static void recordChromicLightningStrike(ServerWorld world, BlockPos pos) {
+        MinecraftServer server = world.getServer();
+        StoryProgressionState story = StoryProgressionState.get(server);
+        if (story == null || story.getCurrentStep() != StoryStep.HARVEST_CHROMIC_LIGHTNING) {
+            return;
+        }
+        int strikes = story.incrementChromicLightningStrikes();
+        if (strikes >= REQUIRED_CHROMIC_STRIKES) {
+            story.advancePast(StoryStep.HARVEST_CHROMIC_LIGHTNING);
+            Text doneMsg = Text.literal("[Acto V] ").formatted(Formatting.AQUA)
+                    .append(Text.literal("¡3/3 Descargas Crómicas completadas! Recojan su Fulgurita Eléctrica, minen Astralita en Bruto en el End para forjar Astralita Crómica y llévenla junto con Alas Scarty (o Gancho) a Roque en el Lobby.")
+                            .formatted(Formatting.LIGHT_PURPLE));
+            for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
+                sp.sendMessage(doneMsg, false);
+                sp.playSoundToPlayer(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 0.9F, 1.1F);
+            }
+        } else {
+            Text progressMsg = Text.literal("[Tormenta Crómica] ").formatted(Formatting.AQUA)
+                    .append(Text.literal("Descarga canalizada (" + Math.min(strikes, REQUIRED_CHROMIC_STRIKES) + "/"
+                                    + REQUIRED_CHROMIC_STRIKES + "). Pica los Bloques de Fulgurita generados alrededor del Pararrayos.")
+                            .formatted(Formatting.YELLOW));
+            for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
+                sp.sendMessage(progressMsg, false);
+            }
+        }
+        StoryProgressionState.broadcastToAll(server);
+    }
 
     public static void tickServer(MinecraftServer server) {
         if (server == null || ACTIVE_BREACHES.isEmpty()) {
@@ -422,7 +528,7 @@ public final class StoryActInterludeManager {
                     story.advancePast(StoryStep.SEAL_GLITCH_BREACHES);
                     DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.ANTI_LON_TERRY);
                     Text doneMsg = Text.literal("[Acto V] ").formatted(Formatting.LIGHT_PURPLE)
-                            .append(Text.literal("Ya sellaron las 4 Brechas Glitch. Vuelvan con Ziox en la azotea del Lobby para analizar la Astralita Crómica antes de armar el Altar de Ecos Anti.")
+                            .append(Text.literal("Ya sellaron las 4 Brechas Glitch. Vuelvan con Ziox en la azotea del Lobby para analizar la Astralita y la Fulgurita Eléctrica.")
                                     .formatted(Formatting.AQUA));
                     for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
                         sp.sendMessage(doneMsg, false);

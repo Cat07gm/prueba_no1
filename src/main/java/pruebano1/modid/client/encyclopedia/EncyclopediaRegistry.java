@@ -127,6 +127,7 @@ public final class EncyclopediaRegistry {
         registerStructures(list);
         ProgressionEncyclopediaEntries.registerAll(list);
         StoryEncyclopediaEntries.registerAll(list);
+        AntiEchoEncyclopediaEntries.registerAll(list);
         ExplorationEncyclopediaEntries.registerAll(list);
 
         // Ordena todas las entradas por etapa de progresión
@@ -1470,6 +1471,7 @@ public final class EncyclopediaRegistry {
                 .type("Tótem Especial · Nivel 1")
                 .category(EncyclopediaCategory.TOTEMS)
                 .stage(null)
+                .hiddenUntilDiscovered()
                 .icon(ModItem.NAZITOTEM)
                 .description("Tótem básico para aguantar los primeros sustos cuando lo traes en la mano o en el bolsillo. Al salvarte de un golpe mortal te deja al menos en dos corazones, suma cuatro corazones dorados por 15 seg y activa Regeneración II, Fuerza I, Resistencia I, Resistencia al Fuego y Caída Lenta.")
                 .mystery(
@@ -1496,6 +1498,7 @@ public final class EncyclopediaRegistry {
                 .type("Tótem Protector · Nivel 2")
                 .category(EncyclopediaCategory.TOTEMS)
                 .stage(null)
+                .hiddenUntilDiscovered()
                 .icon(ModItem.ISRATOTEM)
                 .description("Tótem protector ligado a los mercaderes israelitas. Si recibes daño letal te deja al menos en tres corazones, mete seis corazones dorados por 25 seg y activa Regeneración II, Resistencia I, Resistencia al Fuego, Levitación breve y Caída Lenta para sacarte de un apuro.")
                 .mystery(
@@ -1834,8 +1837,17 @@ public final class EncyclopediaRegistry {
                         DropInfo.of(Items.IRON_INGOT, "Lingote de Hierro", "x6 (Común)"),
                         DropInfo.of(Items.STRING, "Hilo", "x8 (Común)"),
                         DropInfo.of(Items.GOLD_INGOT, "Lingote de Oro", "x4 (Común)"),
+                        DropInfo.link(ModItem.TACO_CARNE_ASADA, "Taco de Carne Asada", "x2 (Común)", "taco_carne_asada"),
+                        DropInfo.link(ModItem.CAFE_ANDATTI, "Café Andatti", "x2 (Común)", "cafe_andatti"),
+                        DropInfo.link(ModItem.HOTDOG_VIKINGO, "Hotdog Vikingo", "x2 (Común)", "hotdog_vikingo"),
                         DropInfo.of(Items.GOLDEN_APPLE, "Manzana Dorada", "x1 (Poco común)"),
                         DropInfo.of(Items.DIAMOND, "Diamante", "x2 (Poco común)"),
+                        DropInfo.link(ModItem.SCARLET_INGOT, "Lingote de Escarlata", "x2 (Poco común)", "scarlet_ingot"),
+                        DropInfo.link(ModItem.GOLDEN_HAMBURGUESA, "Hamburguesa Dorada", "x1 (Poco común)", "golden_hamburguesa"),
+                        DropInfo.link(ModItem.GOLDEN_COCA_COLA_3L, "Coca-Cola 3L Dorada", "x1 (Poco común)", "golden_coca_cola_3l"),
+                        DropInfo.link(ModItem.TONY_COIN, "Tony Coin", "x3 (Poco común)", "tony_coin"),
+                        DropInfo.link(ModItem.CAJA_MISTERIOSA_DRAFTEA, "Caja Misteriosa Draftea", "x1 (Premio muy raro)", "caja_misteriosa_draftea"),
+                        DropInfo.link(ModItem.PIZZA_CROMICA, "Pizza Crómica", "x1 (Premio muy raro)", "pizza_cromica"),
                         DropInfo.link(ModItem.GANCHO_IMPULSO, "Gancho de Impulso", "x1 (Premio muy raro)", "gancho_impulso"),
                         DropInfo.link(ModItem.CAPSULA_RETORNO, "Cápsula de Retorno", "x1 (Premio muy raro)", "capsula_retorno"),
                         DropInfo.link(ModItem.RADAR_ESTRUCTURAS, "Radar de Estructuras", "x1 (Premio muy raro)", "radar_estructuras"),
@@ -1844,7 +1856,13 @@ public final class EncyclopediaRegistry {
                         DropInfo.link(ModItem.ANEXADOR, "Anexador", "x1 (Premio muy raro)", "anexador"),
                         DropInfo.link(ModItem.MEGAFONO, "Megáfono", "x1 (Premio muy raro)", "megafono"),
                         DropInfo.link(ModItem.SHOT_DE_YAKULT, "Shot de Yakult", "x1 (Premio muy raro)", "shot_de_yakult"),
-                        DropInfo.link(ModItem.TOKEN_FORNAIT, "Token Fornait", "x2 (Premio muy raro)", "token_fornait")
+                        DropInfo.link(ModItem.TOKEN_FORNAIT, "Token Fornait", "x2 (Premio muy raro)", "token_fornait"),
+                        DropInfo.link(ModItem.NAZITOTEM, "Nazitotem", "x1 (Tótem raro)", "nazitotem"),
+                        DropInfo.link(ModItem.ISRATOTEM, "Isratotem", "x1 (Tótem raro)", "isratotem"),
+                        DropInfo.link(ModItem.CUACKTOTEM, "Cuacktotem", "x1 (Tótem muy raro)", "cuacktotem"),
+                        DropInfo.link(ModItem.TECLATOTEM, "Teclatotem", "x1 (Tótem muy raro)", "teclatotem"),
+                        DropInfo.link(ModItem.SIXTOTEM, "Sixtotem", "x1 (Tótem legendario)", "sixtotem"),
+                        DropInfo.link(ModItem.LONTOTEM, "Lontotem", "x1 (Jackpot supremo)", "lontotem")
                 )
                 .obtaining(ObtainingMethod.info(
                         "Cómo usarla",
@@ -1930,16 +1948,96 @@ public final class EncyclopediaRegistry {
                 .keywords("silla negra casino banquito taburete asiento sentarse")
                 .build());
 
+        list.add(EncyclopediaEntry.builder("mesa_draftea_diaz", "Mesa Draftea Diaz")
+                .type("Mesa de Apuestas · Casino")
+                .category(EncyclopediaCategory.BLOCKS, EncyclopediaCategory.MISC)
+                .rarity(EncyclopediaRarity.RARE)
+                .icon(ModBlocks.MESA_DRAFTEA_DIAZ)
+                .description("Mesa de apuestas de 5×3 instalada en el salón del Casino Draftea Tony Diaz. Haz clic derecho con el mineral o lingote requerido en la mano para apostar según 4 niveles de riesgo: a mayor nivel de apuesta, menos probabilidad de perder y mejores probabilidades de sacar premios Medios y Altos.")
+                .stats(
+                        new StatInfo("Nivel 0 (25% ganar)", "16 Carbón/Cobre/Redstone/Lapis o 12 Cuarzo", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Nivel 1 (35% ganar)", "8 Hierro o 6 Oro", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Nivel 2 (45% ganar)", "3 Esmeralda, 2 Diamante o 2 Escarlata", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Nivel 3 (85% ganar)", "1 Lingote de Netherita", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                )
+                .drops(
+                        DropInfo.of(Items.GOLDEN_CARROT, "Zanahoria Dorada", "x8 (Básico)"),
+                        DropInfo.of(Items.ENDER_PEARL, "Perla de Ender", "x4 (Básico)"),
+                        DropInfo.of(Items.EXPERIENCE_BOTTLE, "Frasco de Experiencia", "x8 (Básico)"),
+                        DropInfo.of(Items.SPECTRAL_ARROW, "Flecha Espectral", "x16 (Básico)"),
+                        DropInfo.link(ModItem.TONY_COIN, "Tony Coin", "x2 / x5 / x12 (Básico–Alto)", "tony_coin"),
+                        DropInfo.link(ModItem.TACO_CARNE_ASADA, "Taco de Carne Asada", "x3 (Básico)", "taco_carne_asada"),
+                        DropInfo.link(ModItem.CAFE_ANDATTI, "Café Andatti", "x2 (Básico)", "cafe_andatti"),
+                        DropInfo.link(ModItem.CHOCOLATE_DEL_BIENESTAR, "Chocolate del Bienestar", "x2 (Básico)", "chocolate_del_bienestar"),
+                        DropInfo.link(ModItem.BOLIVAR_VENEZOLANO, "Bolívar Venezolano", "x4 (Básico)", "bolivar_venezolano"),
+                        DropInfo.of(Items.GOLDEN_APPLE, "Manzana Dorada", "x2 (Medio)"),
+                        DropInfo.of(Items.ENCHANTED_BOOK, "Libro Encantado", "x1 (Medio)"),
+                        DropInfo.of(Items.SADDLE, "Montura", "x1 (Medio)"),
+                        DropInfo.of(Items.NAME_TAG, "Etiqueta", "x1 (Medio)"),
+                        DropInfo.of(Items.FIREWORK_ROCKET, "Cohete de Fuegos Artificiales", "x16 (Medio)"),
+                        DropInfo.link(ModItem.SCARLET_INGOT, "Lingote de Escarlata", "x3 (Medio)", "scarlet_ingot"),
+                        DropInfo.link(ModItem.GOLDEN_HAMBURGUESA, "Hamburguesa Dorada", "x2 (Medio)", "golden_hamburguesa"),
+                        DropInfo.link(ModItem.GOLDEN_MANGO, "Mango Dorado", "x2 (Medio)", "golden_mango"),
+                        DropInfo.link(ModItem.GOLDEN_COCA_COLA_3L, "Coca-Cola 3L Dorada", "x1 (Medio)", "golden_coca_cola_3l"),
+                        DropInfo.link(ModItem.CAJA_MISTERIOSA_DRAFTEA, "Caja Misteriosa Draftea", "x1–x2 (Medio / Alto)", "caja_misteriosa_draftea"),
+                        DropInfo.link(ModItem.SHOT_DE_YAKULT, "Shot de Yakult", "x1 (Medio)", "shot_de_yakult"),
+                        DropInfo.link(ModItem.TOKEN_FORNAIT, "Token Fornait", "x2 (Medio)", "token_fornait"),
+                        DropInfo.link(ModItem.ANEXADOR, "Anexador", "x1 (Medio)", "anexador"),
+                        DropInfo.link(ModItem.MEGAFONO, "Megáfono", "x1 (Medio)", "megafono"),
+                        DropInfo.link(ModItem.BOTIQUIN_TACTICO, "Botiquín del Fri Fayer", "x1 (Medio)", "botiquin_tactico"),
+                        DropInfo.link(ModItem.NAZITOTEM, "Nazitotem", "x1 (Medio)", "nazitotem"),
+                        DropInfo.of(Items.TOTEM_OF_UNDYING, "Tótem de la Inmortalidad", "x1 (Alto)"),
+                        DropInfo.of(Items.ENCHANTED_GOLDEN_APPLE, "Manzana Dorada Encantada", "x1 (Alto)"),
+                        DropInfo.of(Items.TRIDENT, "Tridente", "x1 (Alto)"),
+                        DropInfo.link(ModItem.PIZZA_CROMICA, "Pizza Crómica", "x2 (Alto)", "pizza_cromica"),
+                        DropInfo.link(ModItem.GOLDEN_CHOCOLATE_DEL_BIENESTAR, "Chocolate del Bienestar Dorado", "x2 (Alto)", "golden_chocolate_del_bienestar"),
+                        DropInfo.link(ModItem.HEAT_DIAMOND, "Diamante de calor", "x2 (Alto)", "heat_diamond"),
+                        DropInfo.link(ModItem.RADAR_ESTRUCTURAS, "Radar de Estructuras", "x1 (Alto)", "radar_estructuras"),
+                        DropInfo.link(ModItem.CAPSULA_RETORNO, "Cápsula de Retorno", "x1 (Alto)", "capsula_retorno"),
+                        DropInfo.link(ModItem.GANCHO_IMPULSO, "Gancho de Impulso", "x1 (Alto)", "gancho_impulso"),
+                        DropInfo.link(ModItem.MANZANA_ESMERALDA, "Manzana Esmeralda", "x1 (Alto)", "manzana_esmeralda"),
+                        DropInfo.link(ModItem.ISRATOTEM, "Isratotem", "x1 (Medio / Alto)", "isratotem"),
+                        DropInfo.link(ModItem.CUACKTOTEM, "Cuacktotem", "x1 (Alto)", "cuacktotem"),
+                        DropInfo.link(ModItem.TECLATOTEM, "Teclatotem", "x1 (Alto)", "teclatotem"),
+                        DropInfo.link(ModItem.SIXTOTEM, "Sixtotem", "x1 (Alto)", "sixtotem"),
+                        DropInfo.link(ModItem.LONTOTEM, "Lontotem", "x1 (Alto · Jackpot)", "lontotem")
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Ubicación en el Casino",
+                        SlotRef.link(ModBlocks.MESA_DRAFTEA_DIAZ, "draftea_tony_diaz"),
+                        "Instalada en el salón principal de Draftea Tony Diaz. Haz clic derecho sobre cualquier parte de la mesa sosteniendo el lote de minerales o lingotes para apostar."
+                ))
+                .related("draftea_tony_diaz", "Ver Casino Draftea Tony Diaz")
+                .keywords("mesa draftea diaz casino apuesta cartas minerales lingotes netherita premios")
+                .build());
+
         list.add(EncyclopediaEntry.builder("ruleta_todo_o_nada", "Ruleta de Todo o Nada")
                 .type("Mesa de Apuestas · Casino")
-                .category(EncyclopediaCategory.BLOCKS)
+                .category(EncyclopediaCategory.BLOCKS, EncyclopediaCategory.MISC)
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModBlocks.RULETA_TODO_O_NADA)
                 .description("Mesa giratoria en el corazón de Draftea Tony Diaz con dos modos de juego: Doble o Nada individual al 50% con rachas acumulables, o Bote entre MoMos donde varios amigos apuestan y uno solo se lleva la bolsa entera.")
                 .stats(
                         new StatInfo("Monedas", "Tony Coin, Escarlata o Diamante", EncyclopediaEntry.GOLD_STAT_COLOR),
                         new StatInfo("Modo 1", "Doble o Nada (hasta 512)", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new StatInfo("Modo 2", "Bote PvP (2 a 8 MoMos)", EncyclopediaEntry.GREEN_STAT_COLOR)
+                        new StatInfo("Modo 2", "Bote PvP (2 a 8 MoMos)", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Bonos de racha", "Premios extra y tótems raros", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                )
+                .drops(
+                        DropInfo.link(ModItem.TONY_COIN, "Tony Coin", "x2 (Racha x2)", "tony_coin"),
+                        DropInfo.link(ModItem.CAFE_ANDATTI, "Café Andatti", "x2 (Racha x2)", "cafe_andatti"),
+                        DropInfo.link(ModItem.GOLDEN_HAMBURGUESA, "Hamburguesa Dorada", "x1–x2 (Racha x2 / Bote PvP)", "golden_hamburguesa"),
+                        DropInfo.link(ModItem.GOLDEN_COCA_COLA_3L, "Coca-Cola 3L Dorada", "x1 (Racha x2)", "golden_coca_cola_3l"),
+                        DropInfo.link(ModItem.CAJA_MISTERIOSA_DRAFTEA, "Caja Misteriosa Draftea", "x1–x2 (Racha x3+ / Bote PvP)", "caja_misteriosa_draftea"),
+                        DropInfo.link(ModItem.PIZZA_CROMICA, "Pizza Crómica", "x1–x2 (Racha x3+ / Bote PvP)", "pizza_cromica"),
+                        DropInfo.link(ModItem.GOLDEN_CHOCOLATE_DEL_BIENESTAR, "Chocolate del Bienestar Dorado", "x2 (Racha x3)", "golden_chocolate_del_bienestar"),
+                        DropInfo.link(ModItem.MANZANA_ESMERALDA, "Manzana Esmeralda", "x1–x2 (Racha x3+)", "manzana_esmeralda"),
+                        DropInfo.link(ModItem.NAZITOTEM, "Nazitotem", "x1 (Racha x2–x3 / Bote PvP)", "nazitotem"),
+                        DropInfo.link(ModItem.ISRATOTEM, "Isratotem", "x1 (Racha x2+ / Bote PvP)", "isratotem"),
+                        DropInfo.link(ModItem.CUACKTOTEM, "Cuacktotem", "x1 (Racha x3+ / Bote PvP)", "cuacktotem"),
+                        DropInfo.link(ModItem.TECLATOTEM, "Teclatotem", "x1 (Racha x3+)", "teclatotem"),
+                        DropInfo.link(ModItem.SIXTOTEM, "Sixtotem", "x1 (Racha x4+ / Bote PvP)", "sixtotem"),
+                        DropInfo.link(ModItem.LONTOTEM, "Lontotem", "x1 (Racha x4+ · Jackpot)", "lontotem")
                 )
                 .obtaining(ObtainingMethod.info(
                         "Ubicación en el Casino",
@@ -3395,18 +3493,19 @@ public final class EncyclopediaRegistry {
                         "Supera La Cisterna, cruza el puente con Waystone y el parkour de cubos en El End hasta pisar la Explanada Principal o analízalo con la Lupa."
                 )
                 .statsSupplier(() -> buildEntityStats(ModEntities.ANTI_LON_TERRY, List.of(
-                        new StatInfo("Vida Base", "2400 HP (1200 corazones)", EncyclopediaEntry.RED_STAT_COLOR),
-                        new StatInfo("Fase 1 + Rondas", "Clones Anti (Jefri y José Torres)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Vida Base", "4200 HP (2100 corazones)", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Fase 1 + Rondas", "Clones Anti (Jefri, José Torres y Debani)", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Fase 2 + Rondas", "Colosal x2.4 + Anti Charlie/Trump/Claudia", EncyclopediaEntry.PURPLE_STAT_COLOR),
-                        new StatInfo("Descansos", "8 minutos sin campo entre rondas", EncyclopediaEntry.GREEN_STAT_COLOR),
-                        new StatInfo("Fase 3", "#1 Reynosa Tamaulipas (<=800 HP, a distancia)", EncyclopediaEntry.GOLD_STAT_COLOR)
+                        new StatInfo("Descansos", "8 minutos sin campo entre rondas (configurable)", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Fase 3", "#1 Reynosa Tamaulipas (<=1400 HP, solo a distancia con coraza colosal)", EncyclopediaEntry.GOLD_STAT_COLOR)
                 )))
                 .effects(
                         new EffectInfo("Confiscación y Fusión TOP 1", "Apenas inicia la pelea en Zona Anti quita los 5 objetos especiales reunidos y los junta con su Token Pirata para formar el título de Reynosa Tamaulipas.", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new EffectInfo("Ronda 1 y 2 de Clones Anti", "Tras bajar la Fase 1 invoca juntos a Anti Jefri y Anti José Torres; tras Fase 2 suelta a Anti Charlie Kirk (con Anti Trump) y Anti Claudia con sus mismos ataques, colores invertidos y glitches. Al vencer cada ronda se abre un descanso de 8 minutos con el campo apagado.", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new EffectInfo("Ronda 1 y 2 de Clones Anti", "Tras bajar la Fase 1 invoca juntos a Anti Jefri, Anti José Torres y Anti Debani; tras Fase 2 suelta a Anti Charlie Kirk (con Anti Trump) y Anti Claudia con sus mismos ataques, colores invertidos y glitches. Al vencer cada ronda se abre un descanso con el campo apagado.", EncyclopediaEntry.PURPLE_STAT_COLOR),
                         new EffectInfo("Onda Expansiva Glitch", "Varios de sus ataques expanden una onda corrupta por la explanada y cubos vecinos sin afectar al Campo de Fuerza Dimensional.", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new EffectInfo("Rostro Colosal y Agarre", "Desaparece para aplastar zonas al azar con manos gigantes o levantar a un jugador 8 segundos glitcheando la pantalla hasta que toque [ESPACIO] rápido.", EncyclopediaEntry.RED_STAT_COLOR),
-                        new EffectInfo("Fase 3 · #1 Reynosa Tamaulipas", "Fija su Tamaño Colosal fuera del borde de la arena con el emblema en la cabeza; solo recibe daño a distancia (flechas y proyectiles atraviesan el campo) y al morir se desintegra glitcheándose.", EncyclopediaEntry.GOLD_STAT_COLOR)
+                        new EffectInfo("Rostro Colosal y Agarre Cooperativo", "Desaparece para aplastar zonas al azar con manos gigantes o levantar a 1–2 jugadores por 8 segundos glitcheando la pantalla hasta que toquen [ESPACIO] rápido. Sus compañeros pueden disparar flechas a la mano gigante para acelerar el rescate.", EncyclopediaEntry.RED_STAT_COLOR),
+                        new EffectInfo("Mirada, Enlace y Virus de Datos", "Ataca con Mirada Corrupta (dale la espalda antes de que cargue), Enlace de Datos (no te alejes más de 7 bloques del compañero ligado) y Virus de Datos (lleva el virus al Puerto Dorado guiado por tu HUD).", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new EffectInfo("Fase 3 · #1 Reynosa Tamaulipas", "Fija su Tamaño Colosal fuera del borde de la arena con coraza ante proyectiles para un cierre prolongado; solo recibe daño a distancia (flechas y tridentes atraviesan el campo) y al morir se desintegra glitcheándose.", EncyclopediaEntry.GOLD_STAT_COLOR)
                 )
                 .drops(
                         DropInfo.link(ModItem.TITULO_TOP1_REYNOSA, "Título TOP 1 de Reynosa Tamaulipas", "x1 (100% — Equipable en cabeza)", "titulo_top1_reynosa"),
@@ -3427,7 +3526,7 @@ public final class EncyclopediaRegistry {
                         "Despierta automáticamente al pisar la Explanada Principal tras el parkour de Zona Anti en El End, o con su huevo en Creativo."
                 ))
                 .related("anti_lon_terry_dungeon", "Ver Zona Anti")
-                .keywords("anti lon terry jefe final reynosa tamaulipas 1 1200 corazones 2400 vida fases end zona anti clones onda glitch")
+                .keywords("anti lon terry jefe final reynosa tamaulipas 1 2100 corazones 4200 vida fases end zona anti clones onda glitch mirada enlace virus rescate flechas")
                 .build());
     }
 
@@ -3968,7 +4067,12 @@ public final class EncyclopediaRegistry {
                 .type("Bebida de Troleo · Casino")
                 .category(EncyclopediaCategory.FOOD, EncyclopediaCategory.MISC)
                 .rarity(EncyclopediaRarity.UNCOMMON)
+                .hiddenUntilDiscovered()
                 .icon(ModItem.SHOT_DE_YAKULT)
+                .mystery(
+                        "Bebida misteriosa servida tras la barra del casino.",
+                        "Consíguela en una máquina del casino o analízala con la Lupa."
+                )
                 .description("Bebida probiótica servida tras la barra del Casino Draftea con lactobacilos de dudosa procedencia. Al tomarla te encoge tamaño bolsillo, te infla como rotoplas o te deja la vista dando vueltas.")
                 .stats(
                         new StatInfo("Duración", "20 a 25 segundos", EncyclopediaEntry.CYAN_STAT_COLOR),
@@ -3987,7 +4091,12 @@ public final class EncyclopediaRegistry {
                 .type("Objeto de Troleo · Patrulla")
                 .category(EncyclopediaCategory.MISC)
                 .rarity(EncyclopediaRarity.RARE)
+                .hiddenUntilDiscovered()
                 .icon(ModItem.ANEXADOR)
+                .mystery(
+                        "Herramienta rara de control preventivo oculta entre premios del casino.",
+                        "Consíguela en una máquina del casino o analízala con la Lupa."
+                )
                 .description("Herramienta preventiva reservada para calmar a un MoMo demasiado alucinado. Clic derecho sobre un amigo fuera de peleas de jefe para inmovilizarlo 6 segundos con el aviso Anexado.")
                 .stats(
                         new StatInfo("Retención", "6 segundos", EncyclopediaEntry.RED_STAT_COLOR),
@@ -4007,7 +4116,12 @@ public final class EncyclopediaRegistry {
                 .type("Trampa de Confeti · Casino")
                 .category(EncyclopediaCategory.MISC)
                 .rarity(EncyclopediaRarity.UNCOMMON)
+                .hiddenUntilDiscovered()
                 .icon(ModItem.TOKEN_FORNAIT)
+                .mystery(
+                        "Ficha sospechosa que esconde una sorpresa festiva al recogerla.",
+                        "Consíguela en una máquina del casino o analízala con la Lupa."
+                )
                 .description("Moneda falsa de dudoso valor que parece un premio especial. Haz Shift + clic derecho para dejarla tirada como trampa: quien intente recogerla sale volando entre confeti sin recibir daño.")
                 .stats(
                         new StatInfo("Uso normal", "Detona en tus manos", EncyclopediaEntry.CYAN_STAT_COLOR),
@@ -4027,7 +4141,12 @@ public final class EncyclopediaRegistry {
                 .type("Anuncios · 3 Usos")
                 .category(EncyclopediaCategory.MISC, EncyclopediaCategory.TOOLS)
                 .rarity(EncyclopediaRarity.UNCOMMON)
+                .hiddenUntilDiscovered()
                 .icon(ModItem.MEGAFONO)
+                .mystery(
+                        "Dispositivo portátil del casino reservado para avisos ruidosos.",
+                        "Consíguelo en una máquina del casino o analízalo con la Lupa."
+                )
                 .description("Altavoz portátil del casino con batería justa para 3 bocinazos. Empuja ligeramente a quien tengas enfrente y suelta avisos comunitarios para todo el grupo cercano.")
                 .stats(
                         new StatInfo("Usos máximos", "3 usos", EncyclopediaEntry.RED_STAT_COLOR),
@@ -4340,6 +4459,12 @@ public final class EncyclopediaRegistry {
                                 "Mesa giratoria de apuestas individuales al 50% o Bote PvP entre amigos dentro del salón.",
                                 ModBlocks.RULETA_TODO_O_NADA,
                                 "ruleta_todo_o_nada"
+                        ),
+                        StructureFeatureInfo.link(
+                                "Mesa Draftea Diaz",
+                                "Mesa de apuestas de 5×3 donde puedes apostar minerales y lingotes por premios básicos, medios y altos.",
+                                ModBlocks.MESA_DRAFTEA_DIAZ,
+                                "mesa_draftea_diaz"
                         ),
                         StructureFeatureInfo.link(
                                 "Cabina DJ con Música en Ciclo",
@@ -4808,7 +4933,7 @@ public final class EncyclopediaRegistry {
                 .stage(DungeonStage.PALACIO_NACIONAL)
                 .rarity(EncyclopediaRarity.EPIC)
                 .icon(Items.BELL)
-                .description("Cuarta gran dungeon del mod. Recreación colosal de 480x480 bloques del Palacio Nacional de México y la Plaza de la Constitución (El Zócalo). Las explosiones no rompen bloques y ningún mob normal de Minecraft puede aparecer dentro.")
+                .description("Cuarta gran dungeon del mod. el Palacio Nacional de México y la Plaza de la Constitución (El Zócalo). Las explosiones no rompen bloques y ningún mob normal de Minecraft puede aparecer dentro.")
                 .mystery(
                         "Cuarta sede monumental frente a la Plaza de la Constitución, dividida entre el combate previo en el Zócalo y el gran patio interior.",
                         "Avanza primero por La Casa Blanca y prepárate con tu mejor equipo antes de cruzar la explanada hacia la puerta principal."
@@ -4931,32 +5056,32 @@ public final class EncyclopediaRegistry {
                 .stage(DungeonStage.ANTI_LON_TERRY)
                 .rarity(EncyclopediaRarity.EPIC)
                 .icon(ModBlocks.ANTI_FORCE_FIELD)
-                .description("La última dungeon del mod, colgada sobre el vacío en las islas exteriores del End. Una explanada gigante rodeada de cubos de arte moderno y conectada por un puente largo con Waystone al inicio ('Zona Anti - Puente') y un parkour aéreo hasta la arena donde espera Anti Lon Terry con sus clones glitcheados.")
+                .description("La última dungeon del mod sobre el vacío en las islas exteriores del End. ('Zona Anti - Puente') ahi anda esperando Anti Lon Terry con sus clones glitcheados.")
                 .mystery(
-                        "Zona geométrica suspendida sobre el abismo del End, enlazada desde una isla exterior con un puente y un cubo colosal.",
+                        "Zona suspendida sobre el End, enlazada desde una isla exterior con un puente y un gran cubo.",
                         "Supera La Cisterna para revelar la etapa final o inspecciona su arquitectura en El End con la Lupa."
                 )
                 .stats(
                         new StatInfo("Dimensión", "Islas Exteriores del End", EncyclopediaEntry.PURPLE_STAT_COLOR),
-                        new StatInfo("Explanada", "57 x 57 (Ladrillo del End)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Explanada", "57 x 57", EncyclopediaEntry.GOLD_STAT_COLOR),
                         new StatInfo("Descansos", "8 min libres tras cada ronda de clones", EncyclopediaEntry.GREEN_STAT_COLOR),
-                        new StatInfo("Contención", "Campo de Fuerza (deja pasar tiros)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Contención", "Campo de Fuerza", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Jefe Final", "Anti Lon Terry + 4 Clones Anti", EncyclopediaEntry.RED_STAT_COLOR)
                 )
                 .structureContents(
                         StructureFeatureInfo.of(
-                                "Gran Puente del End y Waystone 'Zona Anti - Puente'",
+                                "Puente del End y Waystone 'Zona Anti - Puente'",
                                 "Calzada elevada que une la isla exterior con el Cubo Colosal de Entrada y trae un Waystone al arranque del puente para volver fácil cuando caigan o en los descansos.",
                                 Blocks.PURPUR_BLOCK
                         ),
                         StructureFeatureInfo.of(
-                                "Constelación de Cubos de Arte Moderno y Parkour",
-                                "Cerca de 80 cubos flotantes sólidos, huecos e inclinados en 3D —cada uno de un material distinto al piso— que arman el parkour de 10 saltos hasta la explanada.",
+                                "Constelación de Cubos y Parkour",
+                                "Cerca de 80 cubos flotantes sólidos, huecos e inclinados en 3D que arman el parkour de 10 saltos hasta la explanada.",
                                 Blocks.SMOOTH_QUARTZ
                         ),
                         StructureFeatureInfo.link(
-                                "Explanada Principal y Campo de Fuerza Dimensional",
-                                "Arena sellada durante combate por una cúpula dorada que deja pasar flechas/proyectiles y se desactiva 8 minutos después de cada ronda de clones Anti para que se preparen.",
+                                "Explanada Principal y Campo de Fuerza",
+                                "Arena sellada durante combate por una cúpula dorada y se desactiva 8 minutos después de cada ronda de clones Anti para que se preparen.",
                                 ModBlocks.ANTI_FORCE_FIELD,
                                 "anti_force_field"
                         )
@@ -4964,20 +5089,20 @@ public final class EncyclopediaRegistry {
                 .structureSteps(
                         StructureStepInfo.of(
                                 1,
-                                "Cruza el puente con Waystone en El End",
-                                "Ubica Zona Anti con el mapa de Netanyahu, activa el Waystone 'Zona Anti - Puente' al principio, sube al cubo grande y entra con equipo de Astralita Crómica y Scarty.",
+                                "Cruza el puente en El End",
+                                "Ubica Zona Anti con el mapa de Netanyahu, activa el Waystone 'Zona Anti - Puente' al principio, sube al cubo grande y entra con equipo de Astralita Crómica.",
                                 Items.ENDER_EYE
                         ),
                         StructureStepInfo.of(
                                 2,
-                                "Completa el Parkour de Cubos y la Primera Pelea",
+                                "Completa la Primera Pelea",
                                 "Salta entre los cubos hasta la Explanada Principal. Al bajar Fase 1 de Anti Lon Terry salen juntos Anti Jefri y Anti José Torres; al tumbarlos se abre un descanso de 8 minutos.",
                                 Blocks.PEARLESCENT_FROGLIGHT
                         ),
                         StructureStepInfo.link(
                                 3,
                                 "Segunda Ronda de Clones y Fase Final TOP 1",
-                                "Después de Fase 2 toca bajar juntos a Anti Charlie (con Anti Trump) y Anti Claudia; tras otro descanso de 8 minutos viene la Fase 3 a pura distancia porque los tiros sí atraviesan el campo.",
+                                "Después de Fase 2 toca bajar juntos a Anti Charlie (con Anti Trump) y Anti Claudia. tras otro descanso de 8 minutos viene la Fase 3 a pura distancia porque los tiros del arco de astralita sí atraviesan el campo.",
                                 ModBlocks.ANTI_FORCE_FIELD,
                                 "entity_anti_lon_terry"
                         )

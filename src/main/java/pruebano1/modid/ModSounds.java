@@ -288,6 +288,13 @@ public class ModSounds {
             SoundEvent.of(ANTI_LON_TERRY_BOSS_MUSIC_ID)
     );
 
+    public static final Identifier ANTI_CLONES_BOSS_MUSIC_ID = Identifier.of(Prueba_no1.MOD_ID, "anti_clones_boss_music");
+    public static final SoundEvent ANTI_CLONES_BOSS_MUSIC = Registry.register(
+            Registries.SOUND_EVENT,
+            ANTI_CLONES_BOSS_MUSIC_ID,
+            SoundEvent.of(ANTI_CLONES_BOSS_MUSIC_ID)
+    );
+
     public static final Identifier ANTI_LON_TERRY_PHASE3_MUSIC_ID = Identifier.of(Prueba_no1.MOD_ID, "anti_lon_terry_phase3_music");
     public static final SoundEvent ANTI_LON_TERRY_PHASE3_MUSIC = Registry.register(
             Registries.SOUND_EVENT,

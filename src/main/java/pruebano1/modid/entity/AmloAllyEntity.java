@@ -38,6 +38,7 @@ import pruebano1.modid.network.CompanionMenuPayload;
 import pruebano1.modid.world.DrafteaCasinoManager;
 import pruebano1.modid.world.DungeonProgressionState;
 import pruebano1.modid.world.StoryDialogueManager;
+import pruebano1.modid.world.StoryNpcManager;
 import pruebano1.modid.world.StoryProgressionState;
 import pruebano1.modid.world.StoryProgressionState.StoryStep;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -205,6 +206,17 @@ public class AmloAllyEntity extends PathAwareEntity implements GeoEntity {
         }
 
         int mode = this.getMode();
+        if (StoryNpcManager.isHeldInScene(this.getUuid(), world)) {
+            this.getNavigation().stop();
+            this.setTarget(null);
+            this.setVelocity(Vec3d.ZERO);
+            PlayerEntity nearest = world.getClosestPlayer(this, 16.0D);
+            if (nearest != null && !nearest.isSpectator()) {
+                this.getLookControl().lookAt(nearest, 28.0F, 28.0F);
+            }
+            this.dataTracker.set(MOVING, false);
+            return;
+        }
         ServerPlayerEntity followed = resolveFollowedPlayer(world);
         LivingEntity hostile = findCombatTarget(world, followed);
 
@@ -261,17 +273,21 @@ public class AmloAllyEntity extends PathAwareEntity implements GeoEntity {
 
     @Nullable
     private LivingEntity findCombatTarget(ServerWorld world, @Nullable ServerPlayerEntity followed) {
+        boolean inEnd = world.getRegistryKey() == World.END;
+        double attackerRangeSq = inEnd ? (42.0D * 42.0D) : (28.0D * 28.0D);
         if (followed != null && followed.getServerWorld() == world) {
             LivingEntity attacker = followed.getAttacker();
-            if (CharlieKirkAllyEntity.isValidHostileTarget(attacker) && this.squaredDistanceTo(attacker) <= 28.0D * 28.0D) {
+            if (CharlieKirkAllyEntity.isValidHostileTarget(attacker) && this.squaredDistanceTo(attacker) <= attackerRangeSq) {
                 return attacker;
             }
         }
         LivingEntity selfAttacker = this.getAttacker();
-        if (CharlieKirkAllyEntity.isValidHostileTarget(selfAttacker) && this.squaredDistanceTo(selfAttacker) <= 28.0D * 28.0D) {
+        if (CharlieKirkAllyEntity.isValidHostileTarget(selfAttacker) && this.squaredDistanceTo(selfAttacker) <= attackerRangeSq) {
             return selfAttacker;
         }
-        Box box = this.getBoundingBox().expand(22.0D, 10.0D, 22.0D);
+        double scanHoriz = inEnd ? 38.0D : 22.0D;
+        double scanVert = inEnd ? 22.0D : 10.0D;
+        Box box = this.getBoundingBox().expand(scanHoriz, scanVert, scanHoriz);
         List<LivingEntity> nearby = world.getEntitiesByClass(LivingEntity.class, box, CharlieKirkAllyEntity::isValidHostileTarget);
         LivingEntity best = null;
         double bestDist = Double.MAX_VALUE;
@@ -314,9 +330,15 @@ public class AmloAllyEntity extends PathAwareEntity implements GeoEntity {
             Vec3d dest = safe != null
                     ? new Vec3d(safe.getX() + 0.5D, safe.getY(), safe.getZ() + 0.5D)
                     : followed.getPos();
+            targetWorld.getChunk(MathHelper.floor(dest.x) >> 4, MathHelper.floor(dest.z) >> 4);
+            UUID uuid = this.getUuid();
             this.getNavigation().stop();
             this.teleport(targetWorld, dest.x, dest.y, dest.z, Set.of(), followed.getYaw(), 0.0F, false);
-            this.setVelocity(Vec3d.ZERO);
+            Entity moved = targetWorld.getEntity(uuid);
+            AmloAllyEntity live = (moved instanceof AmloAllyEntity movedAlly && movedAlly.isAlive()) ? movedAlly : this;
+            live.setVelocity(Vec3d.ZERO);
+            live.fallDistance = 0.0F;
+            StoryNpcManager.recordAmloFollowTrack(live, followed.getUuid());
             return;
         }
         double distSq = this.squaredDistanceTo(followed);

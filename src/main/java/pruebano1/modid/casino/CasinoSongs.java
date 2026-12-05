@@ -29,7 +29,12 @@ public final class CasinoSongs {
             song("pilates", "Pilates - Aria Bela", 3304),
             song("something_about_us", "Something About Us - Daft Punk", 4660),
             song("ultimate_battle", "Ultimate Battle - Laura Shigihara", 2593),
-            song("demasiado_fanfarron", "Demasiado Fanfarrón", 4586)
+            song("demasiado_fanfarron", "Demasiado Fanfarrón", 4586),
+            song("da_ge_mei_remix_dj", "打歌妹 (RemixDJ版) - 娱人", 3134),
+            song("da_hua_jiao", "大花轿 - 火风", 4931),
+            song("australia_vs_england_t20i", "Australia v England T20I - Cricket", 9710),
+            song("musica_para_batallas_de_aura", "Música para Batallas de Aura", 2320),
+            song("torneo_de_farmear_aura", "Torneo de Farmear Aura", 3788)
     );
 
     private CasinoSongs() {

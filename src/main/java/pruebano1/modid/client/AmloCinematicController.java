@@ -31,6 +31,7 @@ public final class AmloCinematicController {
     };
 
     private static boolean inSpawnCinematic = false;
+    private static boolean inEscapeCinematic = false;
     private static int activeEntityId = -1;
     private static int activeTick = 0;
     private static int localElapsedTicks = 0;
@@ -44,14 +45,17 @@ public final class AmloCinematicController {
     }
 
     public static void update(MinecraftClient client, @Nullable AmloEntity amlo) {
-        if (client == null || client.world == null || amlo == null || !amlo.isInSpawnCinematic()) {
+        if (client == null || client.world == null || amlo == null
+                || (!amlo.isInSpawnCinematic() && !amlo.isInEscapeCinematic())) {
             reset(client);
             return;
         }
 
+        boolean escape = amlo.isInEscapeCinematic();
         activeClient = client;
-        int serverTick = amlo.getSpawnCinematicTicks();
-        if (!inSpawnCinematic || activeEntityId != amlo.getId()) {
+        int serverTick = escape ? amlo.getEscapeCinematicTicks() : amlo.getSpawnCinematicTicks();
+        boolean modeChanged = escape != inEscapeCinematic;
+        if ((!inSpawnCinematic && !inEscapeCinematic) || modeChanged || activeEntityId != amlo.getId()) {
             activeEntityId = amlo.getId();
             localElapsedTicks = Math.max(0, serverTick - 1);
         } else {
@@ -67,10 +71,11 @@ public final class AmloCinematicController {
             }
         }
 
-        inSpawnCinematic = true;
+        inSpawnCinematic = !escape;
+        inEscapeCinematic = escape;
         activeTick = serverTick;
-        anchorPos = amlo.getIntroAnchorPos();
-        introYawDeg = amlo.getIntroYaw();
+        anchorPos = escape ? amlo.getEscapeLimoPos() : amlo.getIntroAnchorPos();
+        introYawDeg = escape ? amlo.getEscapeYaw() : amlo.getIntroYaw();
 
         if (isCameraOverrideActive()) {
             if (!chunkCullingOverridden) {
@@ -85,6 +90,7 @@ public final class AmloCinematicController {
 
     public static void reset(@Nullable MinecraftClient client) {
         inSpawnCinematic = false;
+        inEscapeCinematic = false;
         activeEntityId = -1;
         activeTick = 0;
         localElapsedTicks = 0;
@@ -104,6 +110,9 @@ public final class AmloCinematicController {
     }
 
     public static boolean isCameraOverrideActive() {
+        if (inEscapeCinematic) {
+            return activeTick > 0 && activeTick <= AmloEntity.ESCAPE_TOTAL_TICKS;
+        }
         return inSpawnCinematic
                 && activeTick > 0
                 && activeTick <= AmloEntity.SPAWN_CINEMATIC_DURATION_TICKS;
@@ -113,6 +122,42 @@ public final class AmloCinematicController {
     public static CharlieKirkCinematicController.CameraPose computeCameraPose(float tickDelta) {
         if (!isCameraOverrideActive()) {
             return null;
+        }
+
+        if (inEscapeCinematic) {
+            double clampedDelta = MathHelper.clamp(tickDelta, 0.0D, 1.0D);
+            double ticks = MathHelper.clamp(localElapsedTicks + clampedDelta, 0.0D, AmloEntity.ESCAPE_TOTAL_TICKS);
+            double yawRad = Math.toRadians(introYawDeg);
+            Vec3d fwdCar = new Vec3d(Math.sin(yawRad), 0.0D, Math.cos(yawRad));
+            Vec3d doorOut = new Vec3d(-Math.cos(yawRad), 0.0D, Math.sin(yawRad));
+
+            Vec3d startCam = anchorPos.add(doorOut.multiply(6.8D)).add(fwdCar.multiply(-2.6D)).add(0.0D, 1.55D, 0.0D);
+            Vec3d midCam = anchorPos.add(doorOut.multiply(4.8D)).add(fwdCar.multiply(2.8D)).add(0.0D, 1.45D, 0.0D);
+            Vec3d departCam = anchorPos.add(doorOut.multiply(4.2D)).add(fwdCar.multiply(-3.4D)).add(0.0D, 1.85D, 0.0D);
+
+            Vec3d amloLook = anchorPos.add(doorOut.multiply(3.2D)).add(0.0D, 1.05D, 0.0D);
+            Vec3d doorLook = anchorPos.add(doorOut.multiply(0.8D)).add(0.0D, 0.95D, 0.0D);
+
+            Vec3d cam;
+            Vec3d look;
+            if (ticks < AmloEntity.ESCAPE_WALK_START_TICK) {
+                double u = smoothstep(ticks / AmloEntity.ESCAPE_WALK_START_TICK);
+                cam = lerpVec(startCam, midCam, u * 0.45D);
+                look = lerpVec(amloLook, doorLook, u * 0.55D);
+            } else if (ticks < AmloEntity.ESCAPE_LIMO_DEPART_TICK) {
+                double u = smoothstep((ticks - AmloEntity.ESCAPE_WALK_START_TICK)
+                        / (double) (AmloEntity.ESCAPE_LIMO_DEPART_TICK - AmloEntity.ESCAPE_WALK_START_TICK));
+                cam = lerpVec(lerpVec(startCam, midCam, 0.45D), midCam, u);
+                look = lerpVec(lerpVec(amloLook, doorLook, 0.55D), doorLook, u);
+            } else {
+                double raw = MathHelper.clamp((ticks - AmloEntity.ESCAPE_LIMO_DEPART_TICK)
+                        / (double) (AmloEntity.ESCAPE_TOTAL_TICKS - AmloEntity.ESCAPE_LIMO_DEPART_TICK), 0.0D, 1.0D);
+                double accel = raw * raw * (0.45D + 1.55D * raw);
+                cam = lerpVec(midCam, departCam, Math.min(1.0D, raw * 1.4D));
+                look = anchorPos.add(fwdCar.multiply(accel * 24.0D)).add(0.0D, 0.95D, 0.0D);
+            }
+            cam = ensureCameraClearSpace(cam, look);
+            return buildPose(cam, look);
         }
 
         double clampedDelta = MathHelper.clamp(tickDelta, 0.0D, 1.0D);

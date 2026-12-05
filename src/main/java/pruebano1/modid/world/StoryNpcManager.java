@@ -12,6 +12,7 @@ import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.ItemStack;
@@ -58,6 +59,7 @@ import pruebano1.modid.entity.ModEntities;
 import pruebano1.modid.entity.NpcCompanionMotor;
 import pruebano1.modid.entity.PibbleEntity;
 import pruebano1.modid.entity.RoqueEntity;
+import pruebano1.modid.entity.TonyFase1Entity;
 import pruebano1.modid.entity.TonyFase3Entity;
 import pruebano1.modid.entity.ValiiUwuEntity;
 import pruebano1.modid.entity.WhiteHousePrisonerEntity;
@@ -88,6 +90,19 @@ public final class StoryNpcManager {
     private static int churrumaisVillageScanCooldown = 0;
     private static final CompanionFollowTrack CHARLIE_TRACK = new CompanionFollowTrack();
     private static final CompanionFollowTrack AMLO_TRACK = new CompanionFollowTrack();
+    private static final CompanionFollowTrack CHURRUMAIS_ESCORT_TRACK = new CompanionFollowTrack();
+    private static final Map<UUID, Long> SCENE_HOLD_UNTIL_TICK = new ConcurrentHashMap<>();
+    private static final Map<UUID, PendingRespawnRecall> PENDING_RESPAWN_RECALLS = new ConcurrentHashMap<>();
+
+    private static final class PendingRespawnRecall {
+        int delayTicks;
+        int remainingRetryTicks;
+
+        PendingRespawnRecall(int delayTicks, int remainingRetryTicks) {
+            this.delayTicks = delayTicks;
+            this.remainingRetryTicks = remainingRetryTicks;
+        }
+    }
 
     private static final class CompanionFollowTrack {
         @Nullable
@@ -135,7 +150,40 @@ public final class StoryNpcManager {
         LOADED_STORY_NPCS.clear();
         CHARLIE_TRACK.reset();
         AMLO_TRACK.reset();
+        CHURRUMAIS_ESCORT_TRACK.reset();
+        SCENE_HOLD_UNTIL_TICK.clear();
+        PENDING_RESPAWN_RECALLS.clear();
         NpcCompanionMotor.clearServerCaches();
+    }
+
+    public static void markSceneHold(@Nullable UUID entityUuid, @Nullable ServerWorld world, int durationTicks) {
+        if (entityUuid == null || world == null || durationTicks <= 0) {
+            return;
+        }
+        long targetTick = world.getTime() + durationTicks;
+        SCENE_HOLD_UNTIL_TICK.merge(entityUuid, targetTick, Math::max);
+    }
+
+    public static boolean isHeldInScene(@Nullable UUID entityUuid, @Nullable World world) {
+        if (entityUuid == null || world == null) {
+            return false;
+        }
+        Long until = SCENE_HOLD_UNTIL_TICK.get(entityUuid);
+        if (until == null) {
+            return false;
+        }
+        if (world.getTime() > until) {
+            SCENE_HOLD_UNTIL_TICK.remove(entityUuid, until);
+            return false;
+        }
+        return true;
+    }
+
+    public static void recordChurrumaisEscortTrack(@Nullable ChurrumaisEntity dog, @Nullable UUID leaderUuid) {
+        if (dog == null || leaderUuid == null || !dog.isAlive()) {
+            return;
+        }
+        CHURRUMAIS_ESCORT_TRACK.recordLoaded(dog, leaderUuid);
     }
 
     private static boolean isTrackedStoryNpc(Entity entity) {
@@ -395,6 +443,7 @@ public final class StoryNpcManager {
         if (server == null || server.getOverworld() == null) {
             return;
         }
+        tickPendingRespawnRecalls(server);
         tickCounter++;
         if (tickCounter < 20) {
             return;
@@ -492,6 +541,9 @@ public final class StoryNpcManager {
         T loaded = findLoaded(server, companionUuid, clazz);
         if (loaded != null) {
             track.releaseForced();
+            if (isHeldInScene(loaded.getUuid(), loaded.getWorld())) {
+                return;
+            }
             UUID followId = modeGetter.apply(loaded) == ValiiUwuEntity.MODE_FOLLOW
                     ? followGetter.apply(loaded)
                     : null;
@@ -505,8 +557,13 @@ public final class StoryNpcManager {
                         Vec3d dest = safe != null
                                 ? new Vec3d(safe.getX() + 0.5D, safe.getY(), safe.getZ() + 0.5D)
                                 : target.getPos();
+                        targetWorld.getChunk(MathHelper.floor(dest.x) >> 4, MathHelper.floor(dest.z) >> 4);
                         loaded.getNavigation().stop();
                         loaded.teleport(targetWorld, dest.x, dest.y, dest.z, Set.of(), target.getYaw(), 0.0F, false);
+                        Entity refreshed = targetWorld.getEntity(companionUuid);
+                        if (clazz.isInstance(refreshed) && refreshed.isAlive()) {
+                            loaded = clazz.cast(refreshed);
+                        }
                         loaded.setVelocity(Vec3d.ZERO);
                         track.recordLoaded(loaded, followId);
                     }
@@ -535,7 +592,7 @@ public final class StoryNpcManager {
                 }
             } else {
                 track.recoveryAttempts++;
-                if (track.recoveryAttempts >= 5) {
+                if (track.recoveryAttempts >= 20) {
                     track.releaseForced();
                     track.followedUuid = null;
                 }
@@ -1444,7 +1501,7 @@ public final class StoryNpcManager {
 
         ZioxEntity ziox = story.getZioxUuid() != null ? findLoaded(server, story.getZioxUuid(), ZioxEntity.class) : null;
         if (ziox != null && ziox.isAlive()) {
-            ziox.teleport(endWorld, targetVec.x, targetVec.y, targetVec.z, Set.of(), yaw, 0.0F, false);
+            ziox = teleportEntityToWorld(ziox, endWorld, targetVec, yaw, ZioxEntity.class);
             ziox.anchorAt(targetVec, yaw, ZioxEntity.MODE_ZONA_ANTI_ESCORT, true);
             return ziox;
         }
@@ -1459,6 +1516,294 @@ public final class StoryNpcManager {
             }
         }
         return null;
+    }
+
+    public static <T extends Entity> T teleportEntityToWorld(
+            T entity,
+            ServerWorld targetWorld,
+            Vec3d dest,
+            float yaw,
+            Class<T> clazz
+    ) {
+        targetWorld.getChunk(MathHelper.floor(dest.x) >> 4, MathHelper.floor(dest.z) >> 4);
+        UUID uuid = entity.getUuid();
+        if (entity instanceof MobEntity mob) {
+            mob.getNavigation().stop();
+            mob.setTarget(null);
+            mob.setAttacker(null);
+        }
+        entity.teleport(targetWorld, dest.x, dest.y, dest.z, Set.of(), yaw, 0.0F, false);
+        Entity refreshed = targetWorld.getEntity(uuid);
+        T moved = (clazz.isInstance(refreshed) && refreshed.isAlive()) ? clazz.cast(refreshed) : entity;
+        moved.setVelocity(Vec3d.ZERO);
+        moved.fallDistance = 0.0F;
+        moved.setYaw(yaw);
+        moved.setBodyYaw(yaw);
+        moved.setHeadYaw(yaw);
+        return moved;
+    }
+
+    /**
+     * Teletransporta a todos los NPCs aliados/de historia (excepto Pibble y Bartender Tony del casino)
+     * hacia una formación segura frente a los jugadores en Zona Anti al iniciar la primera cinemática,
+     * para que participen en la escena y ayuden en el combate contra Anti Lon Terry.
+     */
+    public static void teleportAllAlliesToZonaAnti(
+            ServerWorld endWorld,
+            AntiLonTerryDungeonStructure.AntiArenaAnchor anchor
+    ) {
+        if (endWorld == null || anchor == null || endWorld.getServer() == null) {
+            return;
+        }
+        MinecraftServer server = endWorld.getServer();
+        StoryProgressionState story = StoryProgressionState.get(server);
+        if (story == null) {
+            return;
+        }
+
+        prewarmNpcSourceChunks(server, story);
+
+        Vec3d bossPos = Vec3d.ofCenter(anchor.bossSpawnPos());
+        double cx = anchor.centerX() + 0.5D;
+        double by = anchor.baseY() + 1.0D;
+        double cz = anchor.centerZ() + 0.5D;
+        int holdTicks = pruebano1.modid.entity.AntiLonTerryEntity.ZONA_ANTI_INTRO_DURATION_TICKS + 10;
+
+        // Todos los NPCs aliados / de historia EXCEPTO Pibble y Bartender Tony (TonyFase1Entity)
+        record ZonaAntiAllySlot(String key, Vec3d pos) {}
+        List<ZonaAntiAllySlot> formation = List.of(
+                new ZonaAntiAllySlot("churrumais", new Vec3d(cx - 2.5D, by, cz + 12.5D)),
+                new ZonaAntiAllySlot("valii_uwu", new Vec3d(cx + 2.8D, by + 0.7D, cz + 12.8D)),
+                new ZonaAntiAllySlot("charlie_kirk_ally", new Vec3d(cx - 5.2D, by, cz + 13.5D)),
+                new ZonaAntiAllySlot("amlo_ally", new Vec3d(cx + 5.2D, by, cz + 13.5D)),
+                new ZonaAntiAllySlot("roque", new Vec3d(cx - 3.6D, by, cz + 14.5D)),
+                new ZonaAntiAllySlot("guardia_tony", new Vec3d(cx + 3.6D, by, cz + 14.5D)),
+                new ZonaAntiAllySlot("chapito", new Vec3d(cx - 6.8D, by, cz + 14.8D)),
+                new ZonaAntiAllySlot("pi_didi", new Vec3d(cx + 6.8D, by, cz + 14.8D))
+        );
+
+        for (ZonaAntiAllySlot slot : formation) {
+            float yaw = computeYaw(slot.pos(), bossPos);
+            LivingEntity ally = findOrLoadNpcForZonaAnti(server, endWorld, slot.key(), slot.pos(), yaw, story);
+            if (ally == null || !ally.isAlive()) {
+                continue;
+            }
+            LivingEntity moved = teleportEntityToWorld(ally, endWorld, slot.pos(), yaw, LivingEntity.class);
+            anchorAllyAtZonaAnti(endWorld, moved, slot.pos(), yaw);
+            markSceneHold(moved.getUuid(), endWorld, holdTicks);
+            endWorld.spawnParticles(ParticleTypes.END_ROD, slot.pos().x, slot.pos().y + 0.9D, slot.pos().z,
+                    12, 0.28D, 0.45D, 0.28D, 0.02D);
+        }
+    }
+
+    private static void prewarmNpcSourceChunks(MinecraftServer server, StoryProgressionState story) {
+        touchTrackChunk(server, CHARLIE_TRACK);
+        touchTrackChunk(server, AMLO_TRACK);
+        touchTrackChunk(server, CHURRUMAIS_ESCORT_TRACK);
+        NpcCompanionMotor.touchTrackedChunks(server);
+
+        ServerWorld overworld = server.getOverworld();
+        if (overworld == null) {
+            return;
+        }
+        LobbyTowerManager.LobbyAnchor lobby = LobbyTowerManager.getAnchor(server);
+        if (lobby != null) {
+            overworld.getChunk(lobby.spawnPos().getX() >> 4, lobby.spawnPos().getZ() >> 4);
+        }
+        DrafteaCasinoManager.CasinoAnchor casino = DrafteaCasinoManager.getAnchor(server);
+        if (casino != null) {
+            overworld.getChunk(casino.centerX() >> 4, casino.centerZ() >> 4);
+        }
+        CasaBlancaStructure.WhiteHouseAnchor casaBlanca = CasaBlancaStructure.getOrResolveUniqueAnchor(overworld);
+        if (casaBlanca != null) {
+            overworld.getChunk(casaBlanca.centerX() >> 4, casaBlanca.centerZ() >> 4);
+        }
+        if (story.hasChurrumaisVillageTarget()) {
+            BlockPos vpos = story.getChurrumaisVillagePos();
+            overworld.getChunk(vpos.getX() >> 4, vpos.getZ() >> 4);
+        }
+    }
+
+    @Nullable
+    private static LivingEntity findOrLoadNpcForZonaAnti(
+            MinecraftServer server,
+            ServerWorld endWorld,
+            String castKey,
+            Vec3d dest,
+            float yaw,
+            StoryProgressionState story
+    ) {
+        LivingEntity found = findNpcByKey(server, castKey);
+        if (found != null) {
+            return found;
+        }
+        if ("valii_uwu".equals(castKey)) {
+            ValiiUwuEntity loaded = ValiiUwuManager.findOrLoadValiiForScene(server);
+            if (loaded != null) {
+                return loaded;
+            }
+            ValiiUwuEntity fresh = ModEntities.VALII_UWU.create(endWorld, SpawnReason.EVENT);
+            if (fresh != null) {
+                fresh.setUniqueWorldCompanion(true);
+                fresh.anchorAt(dest, yaw, ValiiUwuEntity.MODE_STAY);
+                if (endWorld.spawnEntity(fresh)) {
+                    ValiiUwuManager.updateTrackedLocation(endWorld, fresh);
+                    return fresh;
+                }
+            }
+            return null;
+        }
+
+        boolean atZonaAnti = story.getCurrentStep().ordinal() >= StoryStep.ZONA_ANTI_FINALE.ordinal();
+        ServerWorld overworld = server.getOverworld();
+        CasaBlancaWorldState cbState = overworld != null ? CasaBlancaWorldState.get(overworld) : null;
+        boolean prisonsSpawned = (cbState != null && cbState.arePrisonsSpawned()) || atZonaAnti;
+
+        switch (castKey) {
+            case "roque" -> {
+                RoqueEntity fresh = ModEntities.ROQUE.create(endWorld, SpawnReason.EVENT);
+                if (fresh != null) {
+                    fresh.setUniqueLobbyNpc(true);
+                    fresh.getMotor().anchorStayAt(fresh, dest, yaw);
+                    fresh.refreshPositionAndAngles(dest.x, dest.y, dest.z, yaw, 0.0F);
+                    if (endWorld.spawnEntity(fresh)) {
+                        story.setRoqueLocation(fresh.getUuid());
+                        return fresh;
+                    }
+                }
+            }
+            case "guardia_tony" -> {
+                TonyFase3Entity fresh = ModEntities.TONY_FASE3.create(endWorld, SpawnReason.EVENT);
+                if (fresh != null) {
+                    fresh.setGuardPose(TonyFase3Entity.POSE_ALERT);
+                    fresh.getMotor().anchorStayAt(fresh, dest, yaw);
+                    fresh.refreshPositionAndAngles(dest.x, dest.y, dest.z, yaw, 0.0F);
+                    if (endWorld.spawnEntity(fresh)) {
+                        return fresh;
+                    }
+                }
+            }
+            case "churrumais" -> {
+                if (story.isChurrumaisReturned() || atZonaAnti) {
+                    discardOtherLoadedOfClass(server, ChurrumaisEntity.class, null);
+                    ChurrumaisEntity fresh = ModEntities.CHURRUMAIS.create(endWorld, SpawnReason.EVENT);
+                    if (fresh != null) {
+                        fresh.setUniqueWorldDog(true);
+                        fresh.getMotor().anchorStayAt(fresh, dest, yaw);
+                        fresh.refreshPositionAndAngles(dest.x, dest.y, dest.z, yaw, 0.0F);
+                        if (endWorld.spawnEntity(fresh)) {
+                            story.setChurrumaisUuid(fresh.getUuid());
+                            return fresh;
+                        }
+                    }
+                }
+            }
+            case "charlie_kirk_ally" -> {
+                if (story.isCharlieUnlocked() || atZonaAnti) {
+                    discardOtherLoadedOfClass(server, CharlieKirkAllyEntity.class, null);
+                    CharlieKirkAllyEntity fresh = ModEntities.CHARLIE_KIRK_ALLY.create(endWorld, SpawnReason.EVENT);
+                    if (fresh != null) {
+                        fresh.setUniqueWorldCompanion(true);
+                        fresh.anchorAt(dest, yaw, ValiiUwuEntity.MODE_STAY);
+                        if (endWorld.spawnEntity(fresh)) {
+                            story.unlockCharlie(fresh.getUuid());
+                            return fresh;
+                        }
+                    }
+                }
+            }
+            case "amlo_ally" -> {
+                if (story.isAmloUnlocked() || atZonaAnti) {
+                    discardOtherLoadedOfClass(server, AmloAllyEntity.class, null);
+                    AmloAllyEntity fresh = ModEntities.AMLO_ALLY.create(endWorld, SpawnReason.EVENT);
+                    if (fresh != null) {
+                        fresh.setUniqueWorldCompanion(true);
+                        fresh.anchorAt(dest, yaw, ValiiUwuEntity.MODE_STAY);
+                        if (endWorld.spawnEntity(fresh)) {
+                            story.unlockAmlo(fresh.getUuid());
+                            return fresh;
+                        }
+                    }
+                }
+            }
+            case "chapito" -> {
+                if (prisonsSpawned) {
+                    discardOtherLoadedOfClass(server, ChapitoEntity.class, null);
+                    ChapitoEntity fresh = ModEntities.CHAPITO.create(endWorld, SpawnReason.EVENT);
+                    if (fresh != null) {
+                        fresh.getMotor().anchorStayAt(fresh, dest, yaw);
+                        fresh.refreshPositionAndAngles(dest.x, dest.y, dest.z, yaw, 0.0F);
+                        if (endWorld.spawnEntity(fresh)) {
+                            story.setChapitoUuid(fresh.getUuid());
+                            return fresh;
+                        }
+                    }
+                }
+            }
+            case "pi_didi" -> {
+                if (prisonsSpawned) {
+                    discardOtherLoadedOfClass(server, WhiteHousePrisonerEntity.class, null);
+                    WhiteHousePrisonerEntity fresh = ModEntities.PI_DIDI_PRISIONERO.create(endWorld, SpawnReason.EVENT);
+                    if (fresh != null) {
+                        fresh.getMotor().anchorStayAt(fresh, dest, yaw);
+                        fresh.refreshPositionAndAngles(dest.x, dest.y, dest.z, yaw, 0.0F);
+                        if (endWorld.spawnEntity(fresh)) {
+                            story.setPiDidiUuid(fresh.getUuid());
+                            return fresh;
+                        }
+                    }
+                }
+            }
+            default -> {
+            }
+        }
+        return null;
+    }
+
+    private static void anchorAllyAtZonaAnti(
+            ServerWorld endWorld,
+            LivingEntity moved,
+            Vec3d dest,
+            float yaw
+    ) {
+        if (moved instanceof ValiiUwuEntity valii) {
+            valii.setUniqueWorldCompanion(true);
+            valii.anchorAt(dest, yaw, ValiiUwuEntity.MODE_STAY);
+            ValiiUwuManager.updateTrackedLocation(endWorld, valii);
+        } else if (moved instanceof CharlieKirkAllyEntity charlie) {
+            charlie.setUniqueWorldCompanion(true);
+            charlie.anchorAt(dest, yaw, ValiiUwuEntity.MODE_STAY);
+            CHARLIE_TRACK.reset();
+        } else if (moved instanceof AmloAllyEntity amlo) {
+            amlo.setUniqueWorldCompanion(true);
+            amlo.anchorAt(dest, yaw, ValiiUwuEntity.MODE_STAY);
+            AMLO_TRACK.reset();
+        } else if (moved instanceof PathAwareEntity pae) {
+            if (pae instanceof RoqueEntity roque) {
+                roque.setUniqueLobbyNpc(true);
+            } else if (pae instanceof ChurrumaisEntity dog) {
+                dog.setUniqueWorldDog(true);
+                CHURRUMAIS_ESCORT_TRACK.reset();
+            }
+            NpcCompanionMotor motor = resolveMotorForEntity(pae);
+            if (motor != null) {
+                motor.anchorStayAt(pae, dest, yaw);
+            }
+        }
+    }
+
+    public static void recordCharlieFollowTrack(@Nullable CharlieKirkAllyEntity charlie, @Nullable UUID followedUuid) {
+        if (charlie == null || followedUuid == null || !charlie.isAlive()) {
+            return;
+        }
+        CHARLIE_TRACK.recordLoaded(charlie, followedUuid);
+    }
+
+    public static void recordAmloFollowTrack(@Nullable AmloAllyEntity amlo, @Nullable UUID followedUuid) {
+        if (amlo == null || followedUuid == null || !amlo.isAlive()) {
+            return;
+        }
+        AMLO_TRACK.recordLoaded(amlo, followedUuid);
     }
 
     public static void killZioxInZonaAntiIntro(ServerWorld endWorld, @Nullable ZioxEntity ziox, @Nullable LivingEntity killerBoss) {
@@ -1636,6 +1981,7 @@ public final class StoryNpcManager {
             story.markRoquePendingRespawn();
         } else if (dead instanceof ChurrumaisEntity dog
                 && (dog.isUniqueWorldDog() || dead.getUuid().equals(story.getChurrumaisUuid()) || story.getChurrumaisUuid() == null)) {
+            CHURRUMAIS_ESCORT_TRACK.reset();
             NpcCompanionMotor.releaseTrack(dead.getUuid());
             story.markChurrumaisPendingRespawn();
         } else if (dead instanceof ChapitoEntity
@@ -1694,8 +2040,9 @@ public final class StoryNpcManager {
                     if (anchor != null && server != null && server.getOverworld() != null) {
                         ServerWorld ow = server.getOverworld();
                         Vec3d home = anchor.resolveSafeRoofPos(ow, anchor.charlieHomePos());
-                        charlie.teleport(ow, home.x, home.y, home.z, Set.of(), yawTowardSpawn(home, anchor), 0.0F, false);
-                        charlie.anchorAt(home, yawTowardSpawn(home, anchor), ValiiUwuEntity.MODE_STAY);
+                        float yaw = yawTowardSpawn(home, anchor);
+                        CharlieKirkAllyEntity moved = teleportEntityToWorld(charlie, ow, home, yaw, CharlieKirkAllyEntity.class);
+                        moved.anchorAt(home, yaw, ValiiUwuEntity.MODE_STAY);
                         player.sendMessage(Text.literal("Charlie Kirk regresó a la azotea del Lobby.").formatted(Formatting.LIGHT_PURPLE), true);
                     }
                 }
@@ -1733,8 +2080,9 @@ public final class StoryNpcManager {
                     if (anchor != null && server != null && server.getOverworld() != null) {
                         ServerWorld ow = server.getOverworld();
                         Vec3d home = anchor.resolveSafeRoofPos(ow, anchor.amloHomePos());
-                        amlo.teleport(ow, home.x, home.y, home.z, Set.of(), yawTowardSpawn(home, anchor), 0.0F, false);
-                        amlo.anchorAt(home, yawTowardSpawn(home, anchor), ValiiUwuEntity.MODE_STAY);
+                        float yaw = yawTowardSpawn(home, anchor);
+                        AmloAllyEntity moved = teleportEntityToWorld(amlo, ow, home, yaw, AmloAllyEntity.class);
+                        moved.anchorAt(home, yaw, ValiiUwuEntity.MODE_STAY);
                         player.sendMessage(Text.literal("AMLO regresó a la azotea del Lobby.").formatted(Formatting.LIGHT_PURPLE), true);
                     }
                 }
@@ -1750,6 +2098,607 @@ public final class StoryNpcManager {
                 }
             }
         }
+    }
+
+    @Nullable
+    public static LivingEntity ensureNpcPresentAtScene(
+            @Nullable MinecraftServer server,
+            @Nullable Entity anchorNpc,
+            @Nullable String castKey,
+            int slotIndex,
+            int holdTicks
+    ) {
+        if (server == null || anchorNpc == null || castKey == null || castKey.isEmpty() || "anti_boss".equals(castKey)) {
+            return null;
+        }
+        if (!(anchorNpc.getWorld() instanceof ServerWorld anchorWorld)) {
+            return null;
+        }
+        StoryProgressionState story = StoryProgressionState.get(server);
+        if (story != null) {
+            if ("ziox".equals(castKey) && (!story.isZioxRescued() || story.isZioxDead())) {
+                return null;
+            }
+            if ("charlie_kirk_ally".equals(castKey) && !story.isCharlieUnlocked()) {
+                return null;
+            }
+            if ("amlo_ally".equals(castKey) && !story.isAmloUnlocked()) {
+                return null;
+            }
+            if ("churrumais".equals(castKey) && !story.isChurrumaisSpawned()) {
+                return null;
+            }
+        }
+
+        LivingEntity found = findOrLoadNpcForScene(server, anchorWorld, anchorNpc, castKey, story);
+        if (found == null || !found.isAlive()) {
+            return null;
+        }
+
+        if (found instanceof ZioxEntity ziox && ziox.getMode() == ZioxEntity.MODE_ZONA_ANTI_ESCORT) {
+            return found;
+        }
+
+        boolean inScene = found.getWorld() == anchorWorld
+                && found.squaredDistanceTo(anchorNpc) <= 16.0D * 16.0D
+                && Math.abs(found.getY() - anchorNpc.getY()) <= 6.0D;
+        if (inScene) {
+            float faceYaw = computeYaw(found.getPos(), anchorNpc.getPos());
+            if (found instanceof MobEntity mob) {
+                mob.getNavigation().stop();
+                mob.setTarget(null);
+                mob.getLookControl().lookAt(anchorNpc, 30.0F, 30.0F);
+            } else {
+                found.setHeadYaw(faceYaw);
+            }
+            markSceneHold(found.getUuid(), anchorWorld, holdTicks);
+            return found;
+        }
+
+        double angle = Math.toRadians(slotIndex * 65.0D + 30.0D);
+        BlockPos candidate = anchorNpc.getBlockPos().add(
+                (int) Math.round(Math.cos(angle) * 2.8D),
+                0,
+                (int) Math.round(Math.sin(angle) * 2.8D)
+        );
+        BlockPos safe = CharlieKirkAllyEntity.findSafeSpotNear(anchorWorld, candidate);
+        if (safe == null) {
+            safe = CharlieKirkAllyEntity.findSafeSpotNear(anchorWorld, anchorNpc.getBlockPos());
+        }
+        Vec3d dest = safe != null
+                ? new Vec3d(safe.getX() + 0.5D, safe.getY(), safe.getZ() + 0.5D)
+                : anchorNpc.getPos();
+        if (found instanceof PibbleEntity || found instanceof ValiiUwuEntity) {
+            dest = dest.add(0.0D, 0.6D, 0.0D);
+        }
+
+        float yaw = computeYaw(dest, anchorNpc.getPos());
+        if (found instanceof MobEntity mob) {
+            mob.getNavigation().stop();
+            mob.setTarget(null);
+        }
+
+        UUID movedUuid = found.getUuid();
+        found.teleport(anchorWorld, dest.x, dest.y, dest.z, Set.of(), yaw, 0.0F, false);
+        Entity refreshed = anchorWorld.getEntity(movedUuid);
+        if (refreshed instanceof LivingEntity moved && moved.isAlive()) {
+            found = moved;
+        }
+
+        found.setVelocity(Vec3d.ZERO);
+        found.fallDistance = 0.0F;
+        found.setYaw(yaw);
+        found.setBodyYaw(yaw);
+        found.setHeadYaw(yaw);
+
+        if (found instanceof PibbleEntity pibble) {
+            if (pibble.getMode() != PibbleEntity.MODE_FOLLOW) {
+                pibble.anchorAt(dest, yaw, PibbleEntity.MODE_STAY);
+            }
+            PibbleManager.updateTrackedLocation(anchorWorld, pibble);
+        } else if (found instanceof ValiiUwuEntity valii) {
+            if (valii.getMode() != ValiiUwuEntity.MODE_FOLLOW) {
+                valii.anchorAt(dest, yaw, ValiiUwuEntity.MODE_STAY);
+            }
+            ValiiUwuManager.updateTrackedLocation(anchorWorld, valii);
+        } else if (found instanceof CharlieKirkAllyEntity charlie) {
+            if (charlie.getMode() != ValiiUwuEntity.MODE_FOLLOW) {
+                charlie.anchorAt(dest, yaw, ValiiUwuEntity.MODE_STAY);
+            }
+        } else if (found instanceof AmloAllyEntity amlo) {
+            if (amlo.getMode() != ValiiUwuEntity.MODE_FOLLOW) {
+                amlo.anchorAt(dest, yaw, ValiiUwuEntity.MODE_STAY);
+            }
+        } else if (found instanceof RoqueEntity roque) {
+            NpcCompanionMotor motor = roque.getMotor();
+            if (motor.isActiveOverride()) {
+                motor.syncAnchorAfterTeleport(dest, yaw);
+            } else {
+                roque.anchorAt(dest, yaw, roque.isUniqueLobbyNpc());
+            }
+        } else if (found instanceof ZioxEntity ziox) {
+            NpcCompanionMotor motor = ziox.getMotor();
+            if (motor.isActiveOverride()) {
+                motor.syncAnchorAfterTeleport(dest, yaw);
+            } else {
+                ziox.anchorAt(dest, yaw, ziox.getMode(), ziox.isUniqueStoryNpc());
+            }
+        } else if (found instanceof ChurrumaisEntity dog) {
+            NpcCompanionMotor motor = dog.getMotor();
+            if (motor.isActiveOverride()) {
+                motor.syncAnchorAfterTeleport(dest, yaw);
+            } else if (dog.getMode() != ChurrumaisEntity.MODE_ESCORT_FOLLOW) {
+                dog.anchorAt(dest, yaw, dog.getMode(), dog.isUniqueWorldDog());
+            }
+        } else if (found instanceof TonyFase3Entity tony) {
+            tony.getMotor().syncAnchorAfterTeleport(dest, yaw);
+        } else if (found instanceof ChapitoEntity chapito) {
+            chapito.getMotor().syncAnchorAfterTeleport(dest, yaw);
+        } else if (found instanceof WhiteHousePrisonerEntity prisoner) {
+            prisoner.getMotor().syncAnchorAfterTeleport(dest, yaw);
+        }
+
+        markSceneHold(found.getUuid(), anchorWorld, holdTicks);
+        anchorWorld.spawnParticles(ParticleTypes.END_ROD, dest.x, dest.y + 0.9D, dest.z, 10, 0.25D, 0.45D, 0.25D, 0.02D);
+        return found;
+    }
+
+    @Nullable
+    private static LivingEntity findOrLoadNpcForScene(
+            MinecraftServer server,
+            ServerWorld anchorWorld,
+            Entity anchorNpc,
+            String castKey,
+            @Nullable StoryProgressionState story
+    ) {
+        if ("bartender_tony".equals(castKey)) {
+            List<TonyFase1Entity> near = anchorWorld.getEntitiesByClass(
+                    TonyFase1Entity.class, anchorNpc.getBoundingBox().expand(20.0D), Entity::isAlive);
+            if (!near.isEmpty()) {
+                return near.get(0);
+            }
+            List<TonyFase1Entity> local = anchorWorld.getEntitiesByClass(
+                    TonyFase1Entity.class, anchorNpc.getBoundingBox().expand(96.0D), Entity::isAlive);
+            if (!local.isEmpty()) {
+                return local.get(0);
+            }
+            ServerWorld overworld = server.getOverworld();
+            DrafteaCasinoManager.CasinoAnchor casino = DrafteaCasinoManager.getAnchor(server);
+            if (overworld != null && casino != null) {
+                overworld.getChunk(casino.centerX() >> 4, casino.centerZ() >> 4);
+            }
+            for (ServerWorld sw : server.getWorlds()) {
+                List<TonyFase1Entity> any = sw.getEntitiesByClass(TonyFase1Entity.class, WHOLE_WORLD_SEARCH, Entity::isAlive);
+                if (!any.isEmpty()) {
+                    return any.get(0);
+                }
+            }
+            return null;
+        }
+
+        LivingEntity found = findNpcByKey(server, castKey);
+        if (found != null) {
+            return found;
+        }
+
+        if ("pibble".equals(castKey)) {
+            return PibbleManager.findOrLoadGuideForScene(server);
+        }
+        if ("valii_uwu".equals(castKey)) {
+            return ValiiUwuManager.findOrLoadValiiForScene(server);
+        }
+
+        ServerWorld overworld = server.getOverworld();
+        if (overworld != null) {
+            LobbyTowerManager.LobbyAnchor lobby = LobbyTowerManager.getAnchor(server);
+            if (lobby != null) {
+                overworld.getChunk(lobby.spawnPos().getX() >> 4, lobby.spawnPos().getZ() >> 4);
+                ensureLobbyNpcsOnPlace(overworld);
+            }
+            if ("guardia_tony".equals(castKey) || "churrumais".equals(castKey)) {
+                DrafteaCasinoManager.CasinoAnchor casino = DrafteaCasinoManager.getAnchor(server);
+                if (casino != null) {
+                    overworld.getChunk(casino.centerX() >> 4, casino.centerZ() >> 4);
+                }
+            }
+        }
+
+        if ("charlie_kirk_ally".equals(castKey)) {
+            touchTrackChunk(server, CHARLIE_TRACK);
+        } else if ("amlo_ally".equals(castKey)) {
+            touchTrackChunk(server, AMLO_TRACK);
+        } else if ("churrumais".equals(castKey)) {
+            touchTrackChunk(server, CHURRUMAIS_ESCORT_TRACK);
+            if (story != null && story.hasChurrumaisVillageTarget()) {
+                BlockPos vpos = story.getChurrumaisVillagePos();
+                if (overworld != null) {
+                    overworld.getChunk(vpos.getX() >> 4, vpos.getZ() >> 4);
+                }
+            }
+        }
+
+        return findNpcByKey(server, castKey);
+    }
+
+    private static void touchTrackChunk(MinecraftServer server, CompanionFollowTrack track) {
+        if (track.lastWorldKey == null) {
+            return;
+        }
+        ServerWorld sw = server.getWorld(track.lastWorldKey);
+        if (sw != null) {
+            sw.getChunk(track.lastCx, track.lastCz);
+        }
+    }
+
+    public static void onPlayerDeath(@Nullable ServerPlayerEntity deadPlayer) {
+        if (deadPlayer == null || deadPlayer.getServer() == null) {
+            return;
+        }
+        snapshotPlayerFollowers(deadPlayer.getServer(), deadPlayer.getUuid(), deadPlayer.getServerWorld());
+    }
+
+    public static void onPlayerChangedDimension(
+            @Nullable ServerPlayerEntity player,
+            @Nullable ServerWorld origin,
+            @Nullable ServerWorld destination
+    ) {
+        if (player == null
+                || player.getServer() == null
+                || !player.isAlive()
+                || player.isSpectator()
+                || origin == null
+                || destination == null
+                || origin == destination) {
+            return;
+        }
+        MinecraftServer server = player.getServer();
+        snapshotPlayerFollowers(server, player.getUuid(), origin);
+        boolean hasPending = recallAllFollowersToRespawnedPlayer(server, player);
+        PENDING_RESPAWN_RECALLS.put(player.getUuid(), new PendingRespawnRecall(hasPending ? 1 : 3, 80));
+    }
+
+    private static void snapshotPlayerFollowers(
+            MinecraftServer server,
+            UUID playerUuid,
+            @Nullable ServerWorld extraWorld
+    ) {
+        LivingEntity pibble = findNpcByKey(server, "pibble");
+        if (pibble instanceof PibbleEntity pe
+                && pe.getMode() == PibbleEntity.MODE_FOLLOW
+                && playerUuid.equals(pe.getFollowedUuid())
+                && pe.getWorld() instanceof ServerWorld sw) {
+            PibbleManager.updateTrackedLocation(sw, pe);
+        }
+
+        LivingEntity valii = findNpcByKey(server, "valii_uwu");
+        if (valii instanceof ValiiUwuEntity ve
+                && ve.getMode() == ValiiUwuEntity.MODE_FOLLOW
+                && playerUuid.equals(ve.getFollowedUuid())
+                && ve.getWorld() instanceof ServerWorld sw) {
+            ValiiUwuManager.updateTrackedLocation(sw, ve);
+        }
+
+        LivingEntity charlieRaw = findNpcByKey(server, "charlie_kirk_ally");
+        if (charlieRaw instanceof CharlieKirkAllyEntity ce
+                && ce.getMode() == ValiiUwuEntity.MODE_FOLLOW
+                && playerUuid.equals(ce.getFollowedUuid())) {
+            CHARLIE_TRACK.recordLoaded(ce, playerUuid);
+        }
+
+        LivingEntity amloRaw = findNpcByKey(server, "amlo_ally");
+        if (amloRaw instanceof AmloAllyEntity ae
+                && ae.getMode() == ValiiUwuEntity.MODE_FOLLOW
+                && playerUuid.equals(ae.getFollowedUuid())) {
+            AMLO_TRACK.recordLoaded(ae, playerUuid);
+        }
+
+        for (Entity raw : LOADED_STORY_NPCS) {
+            if (!raw.isAlive() || raw.isRemoved() || !(raw instanceof PathAwareEntity pae)) {
+                continue;
+            }
+            NpcCompanionMotor motor = resolveMotorForEntity(pae);
+            if (motor != null && motor.getMode() == NpcCompanionMotor.MODE_FOLLOW && playerUuid.equals(motor.getFollowedUuid())) {
+                NpcCompanionMotor.recordLoadedFollowTrack(pae, playerUuid);
+            }
+            if (pae instanceof ChurrumaisEntity dog
+                    && dog.getMode() == ChurrumaisEntity.MODE_ESCORT_FOLLOW
+                    && playerUuid.equals(dog.getFollowedUuid())) {
+                CHURRUMAIS_ESCORT_TRACK.recordLoaded(dog, playerUuid);
+            }
+        }
+
+        if (extraWorld != null) {
+            for (TonyFase3Entity tony : extraWorld.getEntitiesByClass(TonyFase3Entity.class, WHOLE_WORLD_SEARCH, Entity::isAlive)) {
+                NpcCompanionMotor motor = tony.getMotor();
+                if (motor.getMode() == NpcCompanionMotor.MODE_FOLLOW && playerUuid.equals(motor.getFollowedUuid())) {
+                    NpcCompanionMotor.recordLoadedFollowTrack(tony, playerUuid);
+                }
+            }
+        }
+    }
+
+    public static void onPlayerRespawnAfterDeath(@Nullable ServerPlayerEntity newPlayer) {
+        if (newPlayer == null || newPlayer.getServer() == null) {
+            return;
+        }
+        PENDING_RESPAWN_RECALLS.put(newPlayer.getUuid(), new PendingRespawnRecall(2, 80));
+    }
+
+    private static void tickPendingRespawnRecalls(MinecraftServer server) {
+        if (PENDING_RESPAWN_RECALLS.isEmpty()) {
+            return;
+        }
+        Iterator<Map.Entry<UUID, PendingRespawnRecall>> it = PENDING_RESPAWN_RECALLS.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<UUID, PendingRespawnRecall> entry = it.next();
+            UUID playerUuid = entry.getKey();
+            PendingRespawnRecall pending = entry.getValue();
+            if (pending.delayTicks > 0) {
+                pending.delayTicks--;
+                continue;
+            }
+            ServerPlayerEntity player = server.getPlayerManager().getPlayer(playerUuid);
+            if (player == null || !player.isAlive() || player.isSpectator()) {
+                if (player == null) {
+                    it.remove();
+                } else {
+                    pending.remainingRetryTicks--;
+                    if (pending.remainingRetryTicks <= 0) {
+                        it.remove();
+                    }
+                }
+                continue;
+            }
+            if (pending.remainingRetryTicks == 80 || (pending.remainingRetryTicks % 4) == 0) {
+                boolean hasPending = recallAllFollowersToRespawnedPlayer(server, player);
+                if (!hasPending) {
+                    it.remove();
+                    continue;
+                }
+            }
+            pending.remainingRetryTicks--;
+            if (pending.remainingRetryTicks <= 0) {
+                it.remove();
+            }
+        }
+    }
+
+    private static boolean recallAllFollowersToRespawnedPlayer(MinecraftServer server, ServerPlayerEntity player) {
+        boolean hasPending = false;
+        StoryProgressionState story = StoryProgressionState.get(server);
+        if (PibbleManager.recallFollowerToRespawnedPlayer(player)) {
+            hasPending = true;
+        }
+        if (ValiiUwuManager.recallFollowerToRespawnedPlayer(player)) {
+            hasPending = true;
+        }
+        if (story != null) {
+            if (recallTrackedCompanionToPlayer(
+                    server,
+                    player,
+                    story.getCharlieUuid(),
+                    story.isCharlieUnlocked(),
+                    story.isCharliePendingRespawn(),
+                    CharlieKirkAllyEntity.class,
+                    CHARLIE_TRACK,
+                    CharlieKirkAllyEntity::getMode,
+                    CharlieKirkAllyEntity::getFollowedUuid
+            )) {
+                hasPending = true;
+            }
+            if (recallTrackedCompanionToPlayer(
+                    server,
+                    player,
+                    story.getAmloUuid(),
+                    story.isAmloUnlocked(),
+                    story.isAmloPendingRespawn(),
+                    AmloAllyEntity.class,
+                    AMLO_TRACK,
+                    AmloAllyEntity::getMode,
+                    AmloAllyEntity::getFollowedUuid
+            )) {
+                hasPending = true;
+            }
+            if (recallChurrumaisEscortToPlayer(server, player, story)) {
+                hasPending = true;
+            }
+        }
+        recallMotorFollowersFromLoadedNpcs(server, player);
+        if (NpcCompanionMotor.recallFollowersToPlayer(server, player)) {
+            hasPending = true;
+        }
+        return hasPending;
+    }
+
+    private static <T extends PathAwareEntity> boolean recallTrackedCompanionToPlayer(
+            MinecraftServer server,
+            ServerPlayerEntity player,
+            @Nullable UUID companionUuid,
+            boolean unlocked,
+            boolean pendingRespawn,
+            Class<T> clazz,
+            CompanionFollowTrack track,
+            Function<T, Integer> modeGetter,
+            Function<T, @Nullable UUID> followGetter
+    ) {
+        if (!unlocked || pendingRespawn || companionUuid == null) {
+            return false;
+        }
+        UUID playerUuid = player.getUuid();
+        T loaded = findLoaded(server, companionUuid, clazz);
+        if (loaded != null) {
+            track.releaseForced();
+            if (isHeldInScene(loaded.getUuid(), loaded.getWorld())) {
+                return false;
+            }
+            UUID followId = modeGetter.apply(loaded) == ValiiUwuEntity.MODE_FOLLOW
+                    ? followGetter.apply(loaded)
+                    : null;
+            if (!playerUuid.equals(followId)) {
+                return false;
+            }
+            teleportCompanionToPlayer(loaded, companionUuid, clazz, track, player, playerUuid);
+            return false;
+        }
+        if (!playerUuid.equals(track.followedUuid) || track.lastWorldKey == null) {
+            return false;
+        }
+        if (track.forcedWorld == null) {
+            ServerWorld oldWorld = server.getWorld(track.lastWorldKey);
+            if (oldWorld != null) {
+                oldWorld.setChunkForced(track.lastCx, track.lastCz, true);
+                oldWorld.getChunk(track.lastCx, track.lastCz);
+                track.forcedWorld = oldWorld;
+                track.forcedCx = track.lastCx;
+                track.forcedCz = track.lastCz;
+                track.recoveryAttempts = 0;
+            }
+        }
+        T recovered = findLoaded(server, companionUuid, clazz);
+        if (recovered != null) {
+            track.releaseForced();
+            if (isHeldInScene(recovered.getUuid(), recovered.getWorld())) {
+                return false;
+            }
+            UUID followId = modeGetter.apply(recovered) == ValiiUwuEntity.MODE_FOLLOW
+                    ? followGetter.apply(recovered)
+                    : null;
+            if (playerUuid.equals(followId)) {
+                teleportCompanionToPlayer(recovered, companionUuid, clazz, track, player, playerUuid);
+            }
+            return false;
+        }
+        return true;
+    }
+
+    private static <T extends PathAwareEntity> void teleportCompanionToPlayer(
+            T companion,
+            UUID companionUuid,
+            Class<T> clazz,
+            CompanionFollowTrack track,
+            ServerPlayerEntity player,
+            UUID playerUuid
+    ) {
+        ServerWorld targetWorld = player.getServerWorld();
+        companion.getNavigation().stop();
+        companion.setTarget(null);
+        companion.setAttacker(null);
+        BlockPos safe = CharlieKirkAllyEntity.findSafeSpotNear(targetWorld, player.getBlockPos());
+        Vec3d dest = safe != null
+                ? new Vec3d(safe.getX() + 0.5D, safe.getY(), safe.getZ() + 0.5D)
+                : player.getPos();
+        if (companion.getWorld() != targetWorld || companion.squaredDistanceTo(dest) > 9.0D) {
+            targetWorld.getChunk(MathHelper.floor(dest.x) >> 4, MathHelper.floor(dest.z) >> 4);
+            companion.teleport(targetWorld, dest.x, dest.y, dest.z, Set.of(), player.getYaw(), 0.0F, false);
+            Entity refreshed = targetWorld.getEntity(companionUuid);
+            if (clazz.isInstance(refreshed) && refreshed.isAlive()) {
+                companion = clazz.cast(refreshed);
+            }
+        }
+        companion.setVelocity(Vec3d.ZERO);
+        companion.fallDistance = 0.0F;
+        track.recordLoaded(companion, playerUuid);
+    }
+
+    private static boolean recallChurrumaisEscortToPlayer(
+            MinecraftServer server,
+            ServerPlayerEntity player,
+            StoryProgressionState story
+    ) {
+        UUID playerUuid = player.getUuid();
+        ChurrumaisEntity dog = story.getChurrumaisUuid() != null
+                ? findLoaded(server, story.getChurrumaisUuid(), ChurrumaisEntity.class)
+                : findUniqueInLoadedWorlds(server, ChurrumaisEntity.class, ChurrumaisEntity::isUniqueWorldDog);
+        if (dog != null) {
+            CHURRUMAIS_ESCORT_TRACK.releaseForced();
+            if (!isHeldInScene(dog.getUuid(), dog.getWorld())
+                    && dog.getMode() == ChurrumaisEntity.MODE_ESCORT_FOLLOW
+                    && playerUuid.equals(dog.getFollowedUuid())) {
+                teleportChurrumaisEscortToPlayer(dog, player, playerUuid);
+            }
+            return false;
+        }
+        if (!playerUuid.equals(CHURRUMAIS_ESCORT_TRACK.followedUuid) || CHURRUMAIS_ESCORT_TRACK.lastWorldKey == null) {
+            return false;
+        }
+        if (CHURRUMAIS_ESCORT_TRACK.forcedWorld == null) {
+            ServerWorld oldWorld = server.getWorld(CHURRUMAIS_ESCORT_TRACK.lastWorldKey);
+            if (oldWorld != null) {
+                oldWorld.setChunkForced(CHURRUMAIS_ESCORT_TRACK.lastCx, CHURRUMAIS_ESCORT_TRACK.lastCz, true);
+                oldWorld.getChunk(CHURRUMAIS_ESCORT_TRACK.lastCx, CHURRUMAIS_ESCORT_TRACK.lastCz);
+                CHURRUMAIS_ESCORT_TRACK.forcedWorld = oldWorld;
+                CHURRUMAIS_ESCORT_TRACK.forcedCx = CHURRUMAIS_ESCORT_TRACK.lastCx;
+                CHURRUMAIS_ESCORT_TRACK.forcedCz = CHURRUMAIS_ESCORT_TRACK.lastCz;
+                CHURRUMAIS_ESCORT_TRACK.recoveryAttempts = 0;
+            }
+        }
+        ChurrumaisEntity recovered = story.getChurrumaisUuid() != null
+                ? findLoaded(server, story.getChurrumaisUuid(), ChurrumaisEntity.class)
+                : findUniqueInLoadedWorlds(server, ChurrumaisEntity.class, ChurrumaisEntity::isUniqueWorldDog);
+        if (recovered != null) {
+            CHURRUMAIS_ESCORT_TRACK.releaseForced();
+            if (!isHeldInScene(recovered.getUuid(), recovered.getWorld())
+                    && recovered.getMode() == ChurrumaisEntity.MODE_ESCORT_FOLLOW
+                    && playerUuid.equals(recovered.getFollowedUuid())) {
+                teleportChurrumaisEscortToPlayer(recovered, player, playerUuid);
+            }
+            return false;
+        }
+        return true;
+    }
+
+    private static void teleportChurrumaisEscortToPlayer(
+            ChurrumaisEntity dog,
+            ServerPlayerEntity player,
+            UUID playerUuid
+    ) {
+        UUID dogUuid = dog.getUuid();
+        ServerWorld targetWorld = player.getServerWorld();
+        dog.getNavigation().stop();
+        dog.setTarget(null);
+        dog.setAttacker(null);
+        BlockPos safe = CharlieKirkAllyEntity.findSafeSpotNear(targetWorld, player.getBlockPos());
+        Vec3d dest = safe != null
+                ? new Vec3d(safe.getX() + 0.5D, safe.getY(), safe.getZ() + 0.5D)
+                : player.getPos();
+        if (dog.getWorld() != targetWorld || dog.squaredDistanceTo(dest) > 9.0D) {
+            targetWorld.getChunk(MathHelper.floor(dest.x) >> 4, MathHelper.floor(dest.z) >> 4);
+            dog.teleport(targetWorld, dest.x, dest.y, dest.z, Set.of(), player.getYaw(), 0.0F, false);
+            Entity refreshed = targetWorld.getEntity(dogUuid);
+            if (refreshed instanceof ChurrumaisEntity moved && moved.isAlive()) {
+                dog = moved;
+            }
+        }
+        dog.setVelocity(Vec3d.ZERO);
+        dog.fallDistance = 0.0F;
+        CHURRUMAIS_ESCORT_TRACK.recordLoaded(dog, playerUuid);
+    }
+
+    private static void recallMotorFollowersFromLoadedNpcs(MinecraftServer server, ServerPlayerEntity player) {
+        UUID playerUuid = player.getUuid();
+        for (Entity raw : LOADED_STORY_NPCS) {
+            if (!raw.isAlive() || raw.isRemoved()
+                    || !(raw instanceof PathAwareEntity pae)
+                    || !(raw.getWorld() instanceof ServerWorld sw)
+                    || sw.getServer() != server) {
+                continue;
+            }
+            NpcCompanionMotor motor = resolveMotorForEntity(pae);
+            if (motor != null && motor.getMode() == NpcCompanionMotor.MODE_FOLLOW && playerUuid.equals(motor.getFollowedUuid())) {
+                NpcCompanionMotor.recordLoadedFollowTrack(pae, playerUuid);
+            }
+        }
+    }
+
+    @Nullable
+    private static NpcCompanionMotor resolveMotorForEntity(Entity npc) {
+        if (npc instanceof RoqueEntity roque) return roque.getMotor();
+        if (npc instanceof ZioxEntity ziox) return ziox.getMotor();
+        if (npc instanceof ChurrumaisEntity dog) return dog.getMotor();
+        if (npc instanceof TonyFase3Entity tony) return tony.getMotor();
+        if (npc instanceof ChapitoEntity chapito) return chapito.getMotor();
+        if (npc instanceof WhiteHousePrisonerEntity prisoner) return prisoner.getMotor();
+        return null;
     }
 
     @Nullable

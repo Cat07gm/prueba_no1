@@ -102,6 +102,7 @@ public final class StoryDialogueManager {
             case "ziox" -> story.isZioxRescued() || ord > StoryStep.RESCUE_ZIOX_ISLA.ordinal();
             case "charlie_kirk_ally" -> ord > StoryStep.RECRUIT_CHARLIE_KIRK.ordinal();
             case "amlo_ally" -> ord > StoryStep.RECRUIT_AMLO_POST_CLAUDIA.ordinal();
+            case "chapito", "pi_didi" -> ord > StoryStep.TALK_LOBBY_POST_CASA_BLANCA.ordinal();
             default -> true;
         };
     }
@@ -340,7 +341,7 @@ public final class StoryDialogueManager {
                 if (!hasKotexOrPass) {
                     notifyMissingRequirement(
                             clicker,
-                            "La Baliza Terry apuntó hacia la Mansión de Hielo de José Torres, pero Guardia Tony necesita ver al menos 1 Toalla Kotex que soltó Jefri Penstein (Netanyahu pide 8 para el mapa). No se consume.",
+                            "La Baliza Terry ya despejó la señal de la Mansión de Hielo y destrabó el mapa con Netanyahu, pero Guardia Tony necesita ver al menos 1 Toalla Kotex que soltó Jefri Penstein (Netanyahu pide 8 para el mapa). No se consume.",
                             "Traigan al menos 1 Toalla Kotex de Jefri para Guardia Tony"
                     );
                     return true;
@@ -434,21 +435,20 @@ public final class StoryDialogueManager {
                     && !hasTeamAnoritaOrBetterNear(server, npc)) {
                 notifyMissingRequirement(
                         clicker,
-                        "Antes de bajar al abismo, minen Anorita Cruda en capas profundas o fúndanla en Lingotes de Anorita y muéstrenle una muestra a Valii Uwu. No se consume.",
-                        "Muestren Anorita Cruda o Lingote de Anorita a Valii Uwu"
+                        "Antes de bajar al abismo, minen Anorita en Bruto en capas profundas y muéstrenle una muestra a Valii Uwu. No se consume.",
+                        "Muestren Anorita en Bruto a Valii Uwu"
                 );
                 return true;
             }
             if (current == StoryStep.STOCK_CISTERNA_UTILITIES_TONY && !(clicker.isCreative() && clicker.hasPermissionLevel(2))) {
                 boolean hasHook = hasTeamInventoryItemNear(server, npc, ModItem.GANCHO_IMPULSO)
-                        || countTeamInventoryItemNear(server, npc, Items.ENDER_PEARL) >= 4
                         || hasTeamInventoryItemNear(server, npc, ModItem.ANORITA_TRIDENT);
                 boolean hasSupply = hasTeamAnyItemNear(server, npc, ModItem.BOTIQUIN_TACTICO, ModItem.MOLOTOV_COCKTAIL);
                 if (!isStageDefeated(server, DungeonStage.CISTERNA) && (!hasHook || !hasSupply)) {
                     notifyMissingRequirement(
                             clicker,
-                            "La espiral de La Cisterna requiere movilidad: junten un Gancho de Impulso (premio muy raro en Máquinas Draftea), 4 Perlas de Ender o un Tridente de Anorita, además de un Botiquín del Fri Fayer o Cóctel Molotov para Guardia Tony. No se consumen.",
-                            "Traigan Gancho / 4 Perlas / Tridente + Botiquín o Molotov"
+                            "La espiral de La Cisterna requiere movilidad: junten un Gancho de Impulso (premio muy raro en Máquinas Draftea) o un Tridente de Anorita, además de un Botiquín del Fri Fayer o Cóctel Molotov para Guardia Tony. No se consumen.",
+                            "Traigan Gancho o Tridente de Anorita + Botiquín o Molotov"
                     );
                     return true;
                 }
@@ -493,11 +493,11 @@ public final class StoryDialogueManager {
                     && !hasTeamInventoryItemNear(server, npc, ModItem.ASTRALITA_ANTI_BOW)) {
                 clicker.playSoundToPlayer(SoundEvents.ENTITY_VILLAGER_NO, SoundCategory.NEUTRAL, 0.85F, 0.92F);
                 clicker.sendMessage(
-                        Text.literal("Para romper el Campo de Fuerza de Anti Lon Terry, primero transmuten el Arco Abisal de Anorita en el Altar de Ecos Anti con 2 Astralita Crómica y 1 Fulgurita Eléctrica para sacar el Arco Crómico Rompebarreras. No se consume.")
+                        Text.literal("Para romper el Campo de Fuerza de Anti Lon Terry, primero hagan clic derecho con el Arco Abisal de Anorita sobre un Pararrayos a cielo abierto llevando 2 Lingotes de Astralita Crómica y 1 Fulgurita Eléctrica para forjar el Arco Crómico Rompebarreras. No se consume.")
                                 .formatted(Formatting.LIGHT_PURPLE),
                         false
                 );
-                clicker.sendMessage(Text.literal("Ocupan forjar el Arco Crómico Rompebarreras en el Altar Anti").formatted(Formatting.AQUA), true);
+                clicker.sendMessage(Text.literal("Forjen el Arco Crómico Rompebarreras en un Pararrayos").formatted(Formatting.AQUA), true);
                 return true;
             }
             if (!checkGroupProximityOrNotify(server, clicker, npc, npcDisplayName)) {
@@ -540,7 +540,7 @@ public final class StoryDialogueManager {
         if ("guardia_tony".equals(npcKey) && story.isChurrumaisReturned()) {
             StoryNpcManager.ensurePlayerClaimedChurrumaisReward(clicker, story);
         }
-        List<StoryDialoguePayload.DialogueLine> contextual = buildProgressiveChatForNpc(server, story, npcKey, npc.getId());
+        List<StoryDialoguePayload.DialogueLine> contextual = buildProgressiveChatForNpc(server, story, npc, npcKey, npc.getId());
         if (!contextual.isEmpty()) {
             clicker.getServerWorld().playSound(
                     null, npc.getX(), npc.getY(), npc.getZ(),
@@ -984,7 +984,7 @@ public final class StoryDialogueManager {
             case TALK_TONY_KOTEX_INTEL -> {
                 NetanyahuDungeonMapState mapState = NetanyahuDungeonMapState.get(server);
                 if (mapState != null) {
-                    mapState.onStageMapRedeemed(DungeonStage.ISLA_PENSTEIN);
+                    mapState.unlockStage(DungeonStage.CASA_JOSE_TORRES);
                 }
                 DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.CASA_JOSE_TORRES);
                 giveSquadSupply(server, new ItemStack(ModItem.CAFE_ANDATTI, 2), new ItemStack(ModItem.TONY_COIN, 8));
@@ -997,7 +997,7 @@ public final class StoryDialogueManager {
                     DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.CASA_JOSE_TORRES);
             case TALK_TONY_WHITE_HOUSE_TIPS -> {
                 DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.CASA_BLANCA);
-                giveSquadSupply(server, new ItemStack(ModItem.MARIJUANA, 4));
+                giveSquadSupply(server, new ItemStack(ModItem.MARIJUANA, 20));
             }
             case INTERCEPT_MAZI_COMMANDER ->
                     DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.CASA_BLANCA);
@@ -1013,7 +1013,7 @@ public final class StoryDialogueManager {
                     DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.PALACIO_NACIONAL);
             case SMUGGLE_MADURO_CONTRABAND -> {
                 DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.PALACIO_NACIONAL);
-                giveSquadSupply(server, new ItemStack(ModItem.GOLDEN_HAMBURGUESA, 2));
+                giveSquadSupply(server, new ItemStack(ModItem.GOLDEN_HAMBURGUESA, 2), new ItemStack(ModItem.TONY_COIN, 8));
             }
             case FORGE_IMPERIAL_ARSENAL ->
                     DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.PALACIO_NACIONAL);
@@ -1104,28 +1104,36 @@ public final class StoryDialogueManager {
         }
     }
 
-    private static int resolveCastId(@Nullable MinecraftServer server, @Nullable Entity anchorNpc, String castKey, int fallbackId) {
-        if (server == null || anchorNpc == null) {
+    private static int computeTotalDialogueTicksForStored(List<StoryDialogueRegistry.StoredLine> stored, int extraTicks) {
+        int total = 0;
+        for (StoryDialogueRegistry.StoredLine line : stored) {
+            int dur = StoryDialoguePayload.computeReadTicks(line.text());
+            total += Math.max(115, dur);
+        }
+        return total + extraTicks;
+    }
+
+    private static int resolveCastId(
+            @Nullable MinecraftServer server,
+            @Nullable Entity anchorNpc,
+            String castKey,
+            int fallbackId,
+            Map<String, Integer> sceneCastIds,
+            int[] nextSlot,
+            int holdTicks
+    ) {
+        if (server == null || anchorNpc == null || castKey == null || castKey.isEmpty()) {
             return fallbackId;
         }
-        if ("bartender_tony".equals(castKey) && anchorNpc.getWorld() instanceof ServerWorld sw) {
-            List<TonyFase1Entity> bars = sw.getEntitiesByClass(
-                    TonyFase1Entity.class,
-                    anchorNpc.getBoundingBox().expand(40.0D),
-                    Entity::isAlive
-            );
-            if (!bars.isEmpty()) {
-                return bars.get(0).getId();
-            }
-            return fallbackId;
+        Integer cached = sceneCastIds.get(castKey);
+        if (cached != null) {
+            return cached;
         }
-        LivingEntity found = StoryNpcManager.findNpcByKey(server, castKey);
-        if (found != null && found.isAlive()
-                && found.getWorld() == anchorNpc.getWorld()
-                && found.squaredDistanceTo(anchorNpc) <= 48.0D * 48.0D) {
-            return found.getId();
-        }
-        return fallbackId;
+        int slotIndex = nextSlot[0]++;
+        LivingEntity present = StoryNpcManager.ensureNpcPresentAtScene(server, anchorNpc, castKey, slotIndex, holdTicks);
+        int resolved = (present != null && present.isAlive()) ? present.getId() : fallbackId;
+        sceneCastIds.put(castKey, resolved);
+        return resolved;
     }
 
     public static List<StoryDialoguePayload.DialogueLine> resolveLatestUnlockedLines(
@@ -1133,7 +1141,7 @@ public final class StoryDialogueManager {
             String npcKey,
             int entityId
     ) {
-        return buildProgressiveChatForNpc(null, story, npcKey, entityId);
+        return buildProgressiveChatForNpc(null, story, null, npcKey, entityId);
     }
 
     /** Conversaciones dinámicas entre misiones según el acto actual de la historia. */
@@ -1143,20 +1151,40 @@ public final class StoryDialogueManager {
             String npcKey,
             int npcId
     ) {
+        return buildProgressiveChatForNpc(server, story, null, npcKey, npcId);
+    }
+
+    public static List<StoryDialoguePayload.DialogueLine> buildProgressiveChatForNpc(
+            @Nullable MinecraftServer server,
+            StoryProgressionState story,
+            @Nullable Entity anchorNpc,
+            String npcKey,
+            int npcId
+    ) {
         String entryId = resolveProgressiveChatEntryId(story, npcKey);
         if (entryId == null) {
             return List.of();
         }
         List<StoryDialogueRegistry.StoredLine> stored = StoryDialogueRegistry.getLines(entryId);
+        int holdTicks = computeTotalDialogueTicksForStored(stored, 40);
+        if (anchorNpc != null && anchorNpc.getWorld() instanceof ServerWorld sw) {
+            StoryNpcManager.markSceneHold(anchorNpc.getUuid(), sw, holdTicks);
+        }
+        Map<String, Integer> sceneCastIds = new HashMap<>();
+        int[] nextSlot = {0};
         List<StoryDialoguePayload.DialogueLine> list = new ArrayList<>(stored.size());
         for (StoryDialogueRegistry.StoredLine line : stored) {
             int speakerEntityId = npcId;
             if (server != null) {
                 String castKey = StoryDialogueRegistry.resolveSpeakerKey(line.speaker());
                 if (!castKey.isEmpty() && !castKey.equals(npcKey)) {
-                    LivingEntity other = StoryNpcManager.findNpcByKey(server, castKey);
-                    if (other != null && other.isAlive()) {
-                        speakerEntityId = other.getId();
+                    if (anchorNpc != null) {
+                        speakerEntityId = resolveCastId(server, anchorNpc, castKey, npcId, sceneCastIds, nextSlot, holdTicks);
+                    } else {
+                        LivingEntity other = StoryNpcManager.findNpcByKey(server, castKey);
+                        if (other != null && other.isAlive()) {
+                            speakerEntityId = other.getId();
+                        }
                     }
                 }
             }
@@ -1221,11 +1249,17 @@ public final class StoryDialogueManager {
         int npcId = npc.getId();
         String expectedKey = step.getExpectedNpcKey();
         List<StoryDialogueRegistry.StoredLine> stored = StoryDialogueRegistry.getLines("step:" + step.getId());
+        int holdTicks = computeTotalDialogueTicksForStored(stored, 40);
+        if (npc.getWorld() instanceof ServerWorld sw) {
+            StoryNpcManager.markSceneHold(npc.getUuid(), sw, holdTicks);
+        }
+        Map<String, Integer> sceneCastIds = new HashMap<>();
+        int[] nextSlot = {0};
         List<StoryDialoguePayload.DialogueLine> list = new ArrayList<>(stored.size());
         for (StoryDialogueRegistry.StoredLine line : stored) {
             String castKey = StoryDialogueRegistry.resolveSpeakerKey(line.speaker());
             int speakerId = (!castKey.isEmpty() && !castKey.equals(expectedKey))
-                    ? resolveCastId(server, npc, castKey, npcId)
+                    ? resolveCastId(server, npc, castKey, npcId, sceneCastIds, nextSlot, holdTicks)
                     : npcId;
             addLine(list, line.speaker(), speakerId, line.text());
         }
@@ -1242,7 +1276,15 @@ public final class StoryDialogueManager {
         List<StoryDialoguePayload.DialogueLine> lines = new ArrayList<>(stored.size());
         for (StoryDialogueRegistry.StoredLine line : stored) {
             String castKey = StoryDialogueRegistry.resolveSpeakerKey(line.speaker());
-            int id = "anti_boss".equals(castKey) ? antiBossEntityId : zioxEntityId;
+            int id;
+            if ("anti_boss".equals(castKey)) {
+                id = antiBossEntityId;
+            } else if ("ziox".equals(castKey)) {
+                id = zioxEntityId;
+            } else {
+                LivingEntity actor = StoryNpcManager.findNpcByKey(server, castKey);
+                id = actor != null ? actor.getId() : zioxEntityId;
+            }
             addLine(lines, line.speaker(), id, line.text());
         }
 

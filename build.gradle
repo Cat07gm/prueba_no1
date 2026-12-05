@@ -74,6 +74,24 @@ tasks.register("prepareRun2") {
 			}
 		}
 
+		def srcEmotes = new File(srcRunDir, "emotes")
+		def dstEmotes = new File(dstRunDir, "emotes")
+		dstEmotes.mkdirs()
+		if (srcEmotes.exists()) {
+			srcEmotes.listFiles()?.each { f ->
+				if (f.isFile() && (f.name.endsWith(".json") || f.name.endsWith(".emotecraft") || f.name.endsWith(".nbs") || f.name.endsWith(".png"))) {
+					def target = new File(dstEmotes, f.name)
+					if (!target.exists() || target.length() != f.length()) {
+						java.nio.file.Files.copy(
+							f.toPath(),
+							target.toPath(),
+							java.nio.file.StandardCopyOption.REPLACE_EXISTING
+						)
+					}
+				}
+			}
+		}
+
 		def srcOptions = new File(srcRunDir, "options.txt")
 		def dstOptions = new File(dstRunDir, "options.txt")
 		if (srcOptions.exists() && !dstOptions.exists()) {

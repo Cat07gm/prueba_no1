@@ -16,6 +16,8 @@ import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModBlockEntities;
 
+import java.util.UUID;
+
 /** Entidad personalizada del mod. */
 public class DrafteaBlockEntity extends BlockEntity {
 
@@ -26,6 +28,9 @@ public class DrafteaBlockEntity extends BlockEntity {
     private boolean hasAnyReel = false;
     /** Índice en DrafteaRewards.REWARDS del premio que va a salir, o -1 si no está girando. */
     private int pendingReward = -1;
+    private String lastPlayerName = "";
+    @Nullable
+    private UUID lastPlayerUuid = null;
 
     public DrafteaBlockEntity(net.minecraft.util.math.BlockPos pos, BlockState state) {
         super(ModBlockEntities.DRAFTEA, pos, state);
@@ -65,6 +70,22 @@ public class DrafteaBlockEntity extends BlockEntity {
         this.pendingReward = pendingReward;
     }
 
+    public String getLastPlayerName() {
+        return lastPlayerName;
+    }
+
+    public void setLastPlayerName(@Nullable String name) {
+        this.lastPlayerName = name != null ? name : "";
+    }
+
+    public @Nullable UUID getLastPlayerUuid() {
+        return lastPlayerUuid;
+    }
+
+    public void setLastPlayerUuid(@Nullable UUID uuid) {
+        this.lastPlayerUuid = uuid;
+    }
+
     /** Guarda y manda los cambios a los jugadores cercanos. */
     public void sync() {
         markDirty();
@@ -81,6 +102,10 @@ public class DrafteaBlockEntity extends BlockEntity {
             nbt.putString("Reel" + i, Registries.ITEM.getId(reels[i]).toString());
         }
         nbt.putInt("PendingReward", pendingReward);
+        nbt.putString("LastPlayerName", lastPlayerName);
+        if (lastPlayerUuid != null) {
+            nbt.putUuid("LastPlayerUuid", lastPlayerUuid);
+        }
     }
 
     @Override
@@ -94,6 +119,8 @@ public class DrafteaBlockEntity extends BlockEntity {
         }
         updateHasAnyReel();
         pendingReward = nbt.contains("PendingReward") ? nbt.getInt("PendingReward") : -1;
+        lastPlayerName = nbt.contains("LastPlayerName") ? nbt.getString("LastPlayerName") : "";
+        lastPlayerUuid = nbt.containsUuid("LastPlayerUuid") ? nbt.getUuid("LastPlayerUuid") : null;
     }
 
     @Override

@@ -1086,6 +1086,9 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         ZombieEntity zombie = EntityType.ZOMBIE.create(world, SpawnReason.MOB_SUMMONED);
         if (zombie != null) {
             zombie.addCommandTag(SUMMONED_ZOMBIE_TAG);
+            if (this.isAntiClone()) {
+                zombie.addCommandTag(AntiLonTerryDungeonManager.ANTI_SUMMON_TAG);
+            }
             zombie.refreshPositionAndAngles(sx, sy, sz, this.random.nextFloat() * 360.0F, 0.0F);
             zombie.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 20 * 180, 0, false, false));
 

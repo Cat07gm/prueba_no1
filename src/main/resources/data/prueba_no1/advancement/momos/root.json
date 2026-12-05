@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "prueba_no1:lupa"
+    },
+    "title": {
+      "text": "Los MoMos"
+    },
+    "description": {
+      "text": "Bienvenido al mundo de Los MoMos. Usa la Lupa para investigar el mundo."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "minecraft:textures/block/black_concrete.png"
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

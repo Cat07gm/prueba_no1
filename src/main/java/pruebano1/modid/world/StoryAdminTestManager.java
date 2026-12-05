@@ -395,7 +395,7 @@ public final class StoryAdminTestManager {
             else if (ord >= StoryStep.TALK_ROQUE_MOTO_REUNION.ordinal()) mapOrd = 4;
             else if (ord >= StoryStep.TALK_LOBBY_POST_CASA_BLANCA.ordinal()) mapOrd = 3;
             else if (ord >= StoryStep.INTERCEPT_MAZI_COMMANDER.ordinal()) mapOrd = 2;
-            else if (ord >= StoryStep.TALK_VALII_NETHER_HEAT.ordinal()) mapOrd = 1;
+            else if (ord >= StoryStep.TALK_TONY_KOTEX_INTEL.ordinal()) mapOrd = 1;
             mapState.setUnlockedStageOrdinalForAdmin(mapOrd);
         }
     }
@@ -445,7 +445,7 @@ public final class StoryAdminTestManager {
                 }
                 yield ok;
             }
-            case BUILD_TERRY_BEACON, SEAL_GLITCH_BREACHES, DEFEAT_ANTI_ECHOES_ALTAR -> teleportToNamedPlace(player, "campo_abierto");
+            case BUILD_TERRY_BEACON, SEAL_GLITCH_BREACHES, HARVEST_CHROMIC_LIGHTNING -> teleportToNamedPlace(player, "campo_abierto");
             case DEFEAT_JOSE_TORRES -> teleportToNamedPlace(player, "casa_jose_torres");
             case DEFEAT_CHARLIE_KIRK -> teleportToNamedPlace(player, "casa_blanca");
             case RECRUIT_CHARLIE_KIRK -> {
@@ -727,7 +727,7 @@ public final class StoryAdminTestManager {
                 giveStageMapIfPossible(player, DungeonStage.CASA_JOSE_TORRES);
             }
             case TALK_TONY_WHITE_HOUSE_TIPS -> {
-                giveOrDrop(player, new ItemStack(ModItem.MARIJUANA, 4));
+                giveOrDrop(player, new ItemStack(ModItem.MARIJUANA, 20));
                 giveOrDrop(player, new ItemStack(ModItem.RADAR_ESTRUCTURAS));
             }
             case INTERCEPT_MAZI_COMMANDER -> giveOrDrop(player, new ItemStack(ModItem.CREDENCIAL_DIPLOMATICA));
@@ -780,10 +780,16 @@ public final class StoryAdminTestManager {
             }
             case SEAL_GLITCH_BREACHES -> giveOrDrop(player, new ItemStack(ModBlocks.BRECHA_GLITCH.asItem(), 4));
             case TALK_ZIOX_ASTRAL_FORGE -> {
-                giveOrDrop(player, new ItemStack(ModBlocks.ALTAR_ECOS_ANTI.asItem(), 1));
+                giveOrDrop(player, new ItemStack(net.minecraft.item.Items.LIGHTNING_ROD, 1));
+                giveOrDrop(player, new ItemStack(net.minecraft.block.Blocks.SAND.asItem(), 16));
+                giveOrDrop(player, new ItemStack(net.minecraft.item.Items.ENDER_PEARL, 4));
                 giveOrDrop(player, new ItemStack(ModItem.ASTRALITA_CROMICA_INGOT, 4));
             }
-            case DEFEAT_ANTI_ECHOES_ALTAR -> giveOrDrop(player, new ItemStack(ModBlocks.ALTAR_ECOS_ANTI.asItem(), 1));
+            case HARVEST_CHROMIC_LIGHTNING -> {
+                giveOrDrop(player, new ItemStack(net.minecraft.item.Items.LIGHTNING_ROD, 1));
+                giveOrDrop(player, new ItemStack(net.minecraft.block.Blocks.SAND.asItem(), 16));
+                giveOrDrop(player, new ItemStack(net.minecraft.item.Items.ENDER_PEARL, 4));
+            }
             case CHECK_SCARTY_AND_CROMICA_ROQUE -> {
                 giveOrDrop(player, new ItemStack(ModItem.SCARTY));
                 giveOrDrop(player, new ItemStack(ModItem.ASTRALITA_CROMICA_CHESTPLATE));

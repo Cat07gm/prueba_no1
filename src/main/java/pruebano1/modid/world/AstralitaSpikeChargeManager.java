@@ -10,6 +10,8 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.FireworkRocketEntity;
+import net.minecraft.entity.projectile.FishingBobberEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -31,8 +33,9 @@ public final class AstralitaSpikeChargeManager {
     public static final int MAX_STACKS = 10;
     public static final double DAMAGE_PER_STACK = 0.8D;
     private static final long HIT_COOLDOWN_TICKS = 4L;
-    private static final int HOLD_TICKS = 160;
-    private static final int DECAY_INTERVAL_TICKS = 30;
+    private static final int HOLD_TICKS = 400;
+    private static final int DECAY_INTERVAL_TICKS = 50;
+    private static final String SPIKE_COUNTED_TAG = "prueba_no1_spike_counted";
     private static final Identifier ATTACK_MODIFIER_ID =
             Identifier.of(Prueba_no1.MOD_ID, "astralita_back_spike_damage");
 
@@ -66,14 +69,37 @@ public final class AstralitaSpikeChargeManager {
         if (rawAttacker == null && source.getSource() instanceof ProjectileEntity projectile) {
             rawAttacker = projectile.getOwner();
         }
-        if (!(rawAttacker instanceof ServerPlayerEntity player)
-                || player == victim
-                || !player.isAlive()
-                || player.isSpectator()
-                || DownedStateManager.isDowned(player)) {
+        if (!(rawAttacker instanceof ServerPlayerEntity player) || player == victim) {
             return;
         }
-        if (!player.getEquippedStack(EquipmentSlot.CHEST).isOf(ModItem.ASTRALITA_CROMICA_CHESTPLATE)) {
+        gainStack(player, serverWorld);
+    }
+
+    /** Incrementa paso a paso la carga al disparar cualquier proyectil con la pechera equipada. */
+    public static void onEntityLoad(@Nullable Entity entity, @Nullable ServerWorld serverWorld) {
+        if (serverWorld == null || !(entity instanceof ProjectileEntity projectile)) {
+            return;
+        }
+        if (projectile instanceof FishingBobberEntity) {
+            return;
+        }
+        if (projectile instanceof FireworkRocketEntity fw && !fw.wasShotAtAngle()) {
+            return;
+        }
+        if (projectile.age > 1 || projectile.getCommandTags().contains(SPIKE_COUNTED_TAG)) {
+            return;
+        }
+        if (projectile.getOwner() instanceof ServerPlayerEntity player) {
+            projectile.addCommandTag(SPIKE_COUNTED_TAG);
+            gainStack(player, serverWorld);
+        }
+    }
+
+    private static void gainStack(ServerPlayerEntity player, ServerWorld serverWorld) {
+        if (!player.isAlive()
+                || player.isSpectator()
+                || DownedStateManager.isDowned(player)
+                || !player.getEquippedStack(EquipmentSlot.CHEST).isOf(ModItem.ASTRALITA_CROMICA_CHESTPLATE)) {
             return;
         }
 

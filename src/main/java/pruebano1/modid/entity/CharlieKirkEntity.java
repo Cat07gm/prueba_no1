@@ -918,6 +918,9 @@ public class CharlieKirkEntity extends HostileEntity implements GeoEntity {
                     0.0F
             );
             CharlieEpsteinSummonHelper.markAsEpsteinSummon(kid, victim);
+            if (this.isAntiClone()) {
+                kid.addCommandTag(AntiLonTerryDungeonManager.ANTI_SUMMON_TAG);
+            }
             world.spawnEntity(kid);
 
             world.spawnParticles(

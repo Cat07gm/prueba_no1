@@ -20,6 +20,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.lwjgl.glfw.GLFW;
 import pruebano1.modid.Prueba_no1;
@@ -28,8 +29,10 @@ import pruebano1.modid.entity.AntiLonTerryEntity;
 import pruebano1.modid.network.AntiColossalAttackPayload;
 import pruebano1.modid.network.AntiGrabTapPayload;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
@@ -71,6 +74,22 @@ public final class AntiColossalAttackRenderer {
     private static boolean wasJumpKeyDown = false;
     private static int localTapFlashTicks = 0;
     private static int localOptimisticTaps = 0;
+    private static int lastTopMechanicHudBottomY = 0;
+
+    private static final class ClientGrabSlot {
+        @Nullable UUID playerUuid;
+        double x, y, z;
+        int elapsedTicks;
+        int currentTaps;
+        int requiredTaps = AntiLonTerryEntity.HAND_GRAB_REQUIRED_TAPS;
+        int outcome = AntiColossalAttackPayload.GRAB_OUTCOME_HOLDING;
+        int aftermathTicks = 0;
+        float handYawRad;
+        boolean leftHand;
+        int tapFlashTicks = 0;
+    }
+
+    private record LocalGrabRef(int bossEntityId, int totalTicks, ClientGrabSlot slot) {}
 
     private static final class ClientAttackState {
         final int bossEntityId;
@@ -88,18 +107,11 @@ public final class AntiColossalAttackRenderer {
         double rightTargetY;
         double rightTargetZ;
         float crushRadius;
-        boolean hasGrabTarget;
-        UUID grabbedPlayerUuid;
-        double grabX;
-        double grabY;
-        double grabZ;
-        int currentTaps;
-        int requiredTaps;
-        int grabOutcome;
+        final List<ClientGrabSlot> grabs = new ArrayList<>();
         int phase3Side = -1;
         int phase3TeleportTicks = 0;
+        AntiColossalAttackPayload.MechanicHudState mechanicHud = AntiColossalAttackPayload.MechanicHudState.NONE;
         int staleTicks;
-        float grabHandYawRad;
 
         ClientAttackState(int bossEntityId) {
             this.bossEntityId = bossEntityId;
@@ -121,13 +133,8 @@ public final class AntiColossalAttackRenderer {
             return;
         }
 
-        ClientAttackState state = ACTIVE_STATES.computeIfAbsent(payload.bossEntityId(), id -> {
-            ClientAttackState created = new ClientAttackState(id);
-            created.grabHandYawRad = (float) ((id * 1.73D) % (Math.PI * 2.0D));
-            return created;
-        });
+        ClientAttackState state = ACTIVE_STATES.computeIfAbsent(payload.bossEntityId(), ClientAttackState::new);
 
-        int prevMode = state.mode;
         state.mode = payload.mode();
         state.elapsedTicks = payload.elapsedTicks();
         state.totalTicks = Math.max(1, payload.totalTicks());
@@ -142,22 +149,67 @@ public final class AntiColossalAttackRenderer {
         state.rightTargetY = payload.rightTargetY();
         state.rightTargetZ = payload.rightTargetZ();
         state.crushRadius = payload.crushRadius();
-        state.hasGrabTarget = payload.hasGrabTarget();
-        state.grabbedPlayerUuid = payload.grabbedPlayerUuid();
-        state.grabX = payload.grabX();
-        state.grabY = payload.grabY();
-        state.grabZ = payload.grabZ();
-        state.currentTaps = payload.currentTaps();
-        state.requiredTaps = Math.max(1, payload.requiredTaps());
-        state.grabOutcome = payload.grabOutcome();
         state.phase3Side = payload.phase3Side();
         state.phase3TeleportTicks = payload.phase3TeleportTicks();
+        state.mechanicHud = payload.mechanicHud() != null
+                ? payload.mechanicHud()
+                : AntiColossalAttackPayload.MechanicHudState.NONE;
         state.staleTicks = 0;
 
-        if (prevMode != state.mode) {
-            localOptimisticTaps = payload.currentTaps();
-        } else {
-            localOptimisticTaps = Math.max(localOptimisticTaps, payload.currentTaps());
+        List<ClientGrabSlot> previousGrabs = new ArrayList<>(state.grabs);
+        state.grabs.clear();
+
+        MinecraftClient mc = MinecraftClient.getInstance();
+        UUID selfUuid = (mc != null && mc.player != null) ? mc.player.getUuid() : null;
+        boolean localFoundHolding = false;
+
+        List<AntiColossalAttackPayload.GrabEntry> incomingGrabs = payload.grabs() != null ? payload.grabs() : List.of();
+        for (AntiColossalAttackPayload.GrabEntry incoming : incomingGrabs) {
+            ClientGrabSlot matched = null;
+            for (ClientGrabSlot prev : previousGrabs) {
+                if (incoming.playerUuid() != null && incoming.playerUuid().equals(prev.playerUuid)) {
+                    matched = prev;
+                    break;
+                }
+                if (prev.leftHand == incoming.leftHand()
+                        && Math.abs(prev.x - incoming.x()) < 1.5D
+                        && Math.abs(prev.y - incoming.y()) < 1.5D
+                        && Math.abs(prev.z - incoming.z()) < 1.5D) {
+                    matched = prev;
+                    break;
+                }
+            }
+
+            ClientGrabSlot slot = new ClientGrabSlot();
+            slot.playerUuid = incoming.playerUuid();
+            slot.x = incoming.x();
+            slot.y = incoming.y();
+            slot.z = incoming.z();
+            slot.elapsedTicks = incoming.elapsedTicks();
+            slot.currentTaps = incoming.currentTaps();
+            slot.requiredTaps = Math.max(1, incoming.requiredTaps());
+            slot.outcome = incoming.outcome();
+            slot.handYawRad = incoming.handYawRad();
+            slot.leftHand = incoming.leftHand();
+
+            if (matched != null) {
+                slot.aftermathTicks = (incoming.outcome() != AntiColossalAttackPayload.GRAB_OUTCOME_HOLDING
+                        && matched.outcome == incoming.outcome())
+                        ? matched.aftermathTicks
+                        : 0;
+                slot.tapFlashTicks = incoming.currentTaps() > matched.currentTaps ? 4 : matched.tapFlashTicks;
+            }
+            state.grabs.add(slot);
+
+            if (selfUuid != null
+                    && incoming.outcome() == AntiColossalAttackPayload.GRAB_OUTCOME_HOLDING
+                    && selfUuid.equals(incoming.playerUuid())) {
+                localFoundHolding = true;
+                localOptimisticTaps = Math.max(localOptimisticTaps, incoming.currentTaps());
+            }
+        }
+        if (!localFoundHolding) {
+            localOptimisticTaps = 0;
         }
     }
 
@@ -166,6 +218,11 @@ public final class AntiColossalAttackRenderer {
         wasJumpKeyDown = false;
         localTapFlashTicks = 0;
         localOptimisticTaps = 0;
+        lastTopMechanicHudBottomY = 0;
+    }
+
+    public static int getActiveTopHudBottomY() {
+        return lastTopMechanicHudBottomY;
     }
 
     public static void tickClient(MinecraftClient client) {
@@ -189,11 +246,37 @@ public final class AntiColossalAttackRenderer {
             if (s.elapsedTicks < s.totalTicks) {
                 s.elapsedTicks++;
             }
-            if (s.mode == AntiColossalAttackPayload.MODE_HAND_GRAB
-                    && s.hasGrabTarget
-                    && s.grabOutcome == AntiColossalAttackPayload.GRAB_OUTCOME_HOLDING
-                    && client.player.getUuid().equals(s.grabbedPlayerUuid)) {
-                locallyGrabbed = true;
+            if (s.mechanicHud.hasAny()) {
+                AntiColossalAttackPayload.MechanicHudState m = s.mechanicHud;
+                s.mechanicHud = new AntiColossalAttackPayload.MechanicHudState(
+                        Math.max(0, m.gazeTicksLeft() - 1),
+                        m.gazeTotalTicks(),
+                        m.tetherActive(),
+                        Math.max(0, m.tetherTicksLeft() - 1),
+                        m.tetherDistance(),
+                        m.tetherMaxDist(),
+                        m.virusActive(),
+                        m.virusIsCarrier(),
+                        Math.max(0, m.virusTicksLeft() - 1),
+                        m.virusPadX(),
+                        m.virusPadY(),
+                        m.virusPadZ()
+                );
+            }
+            for (ClientGrabSlot g : s.grabs) {
+                if (g.tapFlashTicks > 0) {
+                    g.tapFlashTicks--;
+                }
+                if (g.outcome == AntiColossalAttackPayload.GRAB_OUTCOME_HOLDING) {
+                    if (g.elapsedTicks < AntiLonTerryEntity.HAND_GRAB_DURATION_TICKS) {
+                        g.elapsedTicks++;
+                    }
+                    if (client.player.getUuid().equals(g.playerUuid)) {
+                        locallyGrabbed = true;
+                    }
+                } else {
+                    g.aftermathTicks++;
+                }
             }
             if (s.staleTicks > 240) {
                 it.remove();
@@ -216,17 +299,17 @@ public final class AntiColossalAttackRenderer {
         }
     }
 
-    private static ClientAttackState findLocalActiveGrabState(MinecraftClient client) {
+    @Nullable
+    private static LocalGrabRef findLocalActiveGrab(MinecraftClient client) {
         if (client == null || client.player == null) {
             return null;
         }
         UUID selfUuid = client.player.getUuid();
         for (ClientAttackState s : ACTIVE_STATES.values()) {
-            if (s.mode == AntiColossalAttackPayload.MODE_HAND_GRAB
-                    && s.hasGrabTarget
-                    && s.grabOutcome == AntiColossalAttackPayload.GRAB_OUTCOME_HOLDING
-                    && selfUuid.equals(s.grabbedPlayerUuid)) {
-                return s;
+            for (ClientGrabSlot g : s.grabs) {
+                if (g.outcome == AntiColossalAttackPayload.GRAB_OUTCOME_HOLDING && selfUuid.equals(g.playerUuid)) {
+                    return new LocalGrabRef(s.bossEntityId, AntiLonTerryEntity.HAND_GRAB_DURATION_TICKS, g);
+                }
             }
         }
         return null;
@@ -250,7 +333,7 @@ public final class AntiColossalAttackRenderer {
     }
 
     private static void pollSpaceTapEdge(MinecraftClient client) {
-        ClientAttackState activeGrab = findLocalActiveGrabState(client);
+        LocalGrabRef activeGrab = findLocalActiveGrab(client);
         if (activeGrab == null) {
             wasJumpKeyDown = false;
             return;
@@ -258,8 +341,10 @@ public final class AntiColossalAttackRenderer {
         boolean down = isPhysicalSpaceOrJumpDown(client);
         if (down && !wasJumpKeyDown) {
             localTapFlashTicks = 4;
-            localOptimisticTaps = Math.min(activeGrab.requiredTaps, Math.max(localOptimisticTaps, activeGrab.currentTaps) + 1);
-            ClientPlayNetworking.send(new AntiGrabTapPayload(activeGrab.bossEntityId));
+            activeGrab.slot().tapFlashTicks = 4;
+            localOptimisticTaps = Math.min(activeGrab.slot().requiredTaps,
+                    Math.max(localOptimisticTaps, activeGrab.slot().currentTaps) + 1);
+            ClientPlayNetworking.send(new AntiGrabTapPayload(activeGrab.bossEntityId()));
             client.getSoundManager().play(
                     PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK.value(), 1.35F, 0.35F)
             );
@@ -274,8 +359,9 @@ public final class AntiColossalAttackRenderer {
         if (client == null || client.player == null || (client.options != null && client.options.hudHidden)) {
             return;
         }
-        ClientAttackState state = findLocalActiveGrabState(client);
-        if (state == null) {
+        renderMechanicHudPanels(context, client, tickDelta);
+        LocalGrabRef ref = findLocalActiveGrab(client);
+        if (ref == null) {
             return;
         }
 
@@ -288,14 +374,15 @@ public final class AntiColossalAttackRenderer {
             return;
         }
 
-        float exactTicks = Math.min(state.totalTicks, state.elapsedTicks + tickDelta);
-        float timeFrac = MathHelper.clamp(exactTicks / (float) state.totalTicks, 0.0F, 1.0F);
-        float remainingSeconds = Math.max(0.0F, (state.totalTicks - exactTicks) / 20.0F);
+        ClientGrabSlot slot = ref.slot();
+        float exactTicks = Math.min(ref.totalTicks(), slot.elapsedTicks + tickDelta);
+        float timeFrac = MathHelper.clamp(exactTicks / (float) ref.totalTicks(), 0.0F, 1.0F);
+        float remainingSeconds = Math.max(0.0F, (ref.totalTicks() - exactTicks) / 20.0F);
 
-        int displayedTaps = Math.max(state.currentTaps, localOptimisticTaps);
-        float escapeFrac = MathHelper.clamp(displayedTaps / (float) state.requiredTaps, 0.0F, 1.0F);
+        int displayedTaps = Math.max(slot.currentTaps, localOptimisticTaps);
+        float escapeFrac = MathHelper.clamp(displayedTaps / (float) slot.requiredTaps, 0.0F, 1.0F);
 
-        renderGrabScreenGlitch(context, w, h, exactTicks, timeFrac, state.bossEntityId);
+        renderGrabScreenGlitch(context, w, h, exactTicks, timeFrac, ref.bossEntityId());
 
         int boxW = Math.min(w - 24, 286);
         int boxH = 74;
@@ -351,12 +438,116 @@ public final class AntiColossalAttackRenderer {
             context.fill(barX, barY, barX + fillW, barY + 3, 0xFFFFFFFF);
         }
 
-        String tapCounter = displayedTaps + "/" + state.requiredTaps;
+        String tapCounter = displayedTaps + "/" + slot.requiredTaps;
         context.drawTextWithShadow(tr, tapCounter, barX + (barW - tr.getWidth(tapCounter)) / 2, barY + 1, 0xFFFFFFFF);
 
         String timerStr = String.format(java.util.Locale.US, "%.1fs", remainingSeconds);
         int timerCol = remainingSeconds <= 2.5F ? (panicBlink ? 0xFFFF2244 : 0xFFFF99AA) : 0xFFFFFF55;
         context.drawTextWithShadow(tr, timerStr, barX + barW + 10, barY + 1, timerCol);
+    }
+
+    private static void renderMechanicHudPanels(DrawContext context, MinecraftClient client, float tickDelta) {
+        lastTopMechanicHudBottomY = 0;
+        if (ACTIVE_STATES.isEmpty() || client.player == null) {
+            return;
+        }
+        AntiColossalAttackPayload.MechanicHudState activeHud = null;
+        for (ClientAttackState s : ACTIVE_STATES.values()) {
+            if (s.mechanicHud != null && s.mechanicHud.hasAny()) {
+                activeHud = s.mechanicHud;
+                break;
+            }
+        }
+        if (activeHud == null) {
+            return;
+        }
+
+        int w = context.getScaledWindowWidth();
+        int h = context.getScaledWindowHeight();
+        if (w < 120 || h < 80) {
+            return;
+        }
+        TextRenderer tr = client.textRenderer;
+        int panelW = Math.min(w - 24, 276);
+        int px = (w - panelW) / 2;
+        int y = 38;
+        boolean blink = ((client.player.age / 4) & 1) == 0;
+
+        // 1) Mirada Corrupta
+        if (activeHud.gazeTicksLeft() > 0) {
+            float sec = Math.max(0.0F, (activeHud.gazeTicksLeft() - tickDelta) / 20.0F);
+            float frac = MathHelper.clamp(activeHud.gazeTicksLeft() / (float) Math.max(1, activeHud.gazeTotalTicks()), 0.0F, 1.0F);
+            int boxH = 26;
+            int border = blink ? 0xFFFF2277 : 0xFFB026FF;
+            context.fill(px - 1, y - 1, px + panelW + 1, y + boxH + 1, border);
+            context.fill(px, y, px + panelW, y + boxH, 0xCC12031C);
+            String title = String.format(java.util.Locale.US, "¡MIRA HACIA OTRO LADO! · Mirada Corrupta (%.1fs)", sec);
+            context.drawTextWithShadow(tr, title, px + (panelW - tr.getWidth(title)) / 2, y + 4, 0xFFFF77CC);
+            int barX = px + 8;
+            int barY = y + 16;
+            int barW = panelW - 16;
+            context.fill(barX, barY, barX + barW, barY + 5, 0xFF280B3B);
+            context.fill(barX, barY, barX + Math.round(barW * frac), barY + 5, blink ? 0xFFFF2266 : 0xFFCC44FF);
+            y += boxH + 5;
+        }
+
+        // 2) Enlace de Datos
+        if (activeHud.tetherActive()) {
+            float dist = activeHud.tetherDistance();
+            float maxDist = Math.max(1.0F, activeHud.tetherMaxDist());
+            float dangerFrac = MathHelper.clamp(dist / maxDist, 0.0F, 1.0F);
+            boolean danger = dangerFrac >= 0.72F;
+            if (danger) {
+                int alpha = MathHelper.clamp(Math.round((blink ? 0.30F : 0.16F) * 255.0F), 24, 95);
+                int edgeCol = (alpha << 24) | 0xFF1530;
+                int borderThick = Math.max(6, Math.round(w * 0.018F));
+                context.fill(0, 0, w, borderThick, edgeCol);
+                context.fill(0, h - borderThick, w, h, edgeCol);
+                context.fill(0, borderThick, borderThick, h - borderThick, edgeCol);
+                context.fill(w - borderThick, borderThick, w, h - borderThick, edgeCol);
+            }
+            float sec = Math.max(0.0F, activeHud.tetherTicksLeft() / 20.0F);
+            int boxH = 26;
+            int border = danger ? (blink ? 0xFFFF2244 : 0xFFFF8833) : 0xFF09FEF6;
+            context.fill(px - 1, y - 1, px + panelW + 1, y + boxH + 1, border);
+            context.fill(px, y, px + panelW, y + boxH, 0xCC041422);
+            String title = String.format(java.util.Locale.US, "Enlace de Datos · Dist: %.1fm / %.0fm (%.1fs)", dist, maxDist, sec);
+            context.drawTextWithShadow(tr, title, px + (panelW - tr.getWidth(title)) / 2, y + 4, danger ? 0xFFFF6677 : 0xFF66FFFF);
+            int barX = px + 8;
+            int barY = y + 16;
+            int barW = panelW - 16;
+            context.fill(barX, barY, barX + barW, barY + 5, 0xFF0B2234);
+            context.fill(barX, barY, barX + Math.round(barW * dangerFrac), barY + 5, danger ? 0xFFFF2244 : 0xFF09FEF6);
+            y += boxH + 5;
+        }
+
+        // 3) Virus de Datos
+        if (activeHud.virusActive()) {
+            float sec = Math.max(0.0F, activeHud.virusTicksLeft() / 20.0F);
+            int boxH = 26;
+            boolean carrier = activeHud.virusIsCarrier();
+            int border = carrier ? (blink ? 0xFFFFDD33 : 0xFFFF8800) : 0xFFCC44FF;
+            context.fill(px - 1, y - 1, px + panelW + 1, y + boxH + 1, border);
+            context.fill(px, y, px + panelW, y + boxH, 0xCC1E1202);
+            String msg;
+            if (carrier) {
+                double dx = activeHud.virusPadX() - client.player.getX();
+                double dz = activeHud.virusPadZ() - client.player.getZ();
+                int dist = Math.max(0, (int) Math.round(Math.hypot(dx, dz)));
+                double targetYaw = Math.toDegrees(Math.atan2(-dx, dz));
+                float relDeg = MathHelper.wrapDegrees((float) (targetYaw - client.player.getYaw()));
+                String[] arrows = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
+                String arrow = arrows[Math.floorMod(Math.round(relDeg / 45.0F), 8)];
+                msg = String.format(java.util.Locale.US, "VIRUS DE DATOS · Puerto Dorado %s %dm (%.1fs)", arrow, dist, sec);
+            } else {
+                msg = String.format(java.util.Locale.US, "¡ALÉJATE DEL PORTADOR DEL VIRUS! (%.1fs)", sec);
+            }
+            context.drawTextWithShadow(tr, msg, px + (panelW - tr.getWidth(msg)) / 2, y + 9, carrier ? 0xFFFFE066 : 0xFFFF77FF);
+            y += boxH + 5;
+        }
+        if (y > 38) {
+            lastTopMechanicHudBottomY = y;
+        }
     }
 
     private static void renderGrabScreenGlitch(DrawContext context, int w, int h, float exactTicks, float timeFrac, int seed) {
@@ -447,10 +638,11 @@ public final class AntiColossalAttackRenderer {
                 } else {
                     renderColossalCrushWorld(matrices, consumers, cam, state, tickDelta);
                 }
-            } else if (state.mode == AntiColossalAttackPayload.MODE_HAND_GRAB) {
-                renderGiantHandGrabWorld(matrices, consumers, cam, state, tickDelta);
             } else if (state.mode == AntiColossalAttackPayload.MODE_LASER_SWEEP) {
                 renderChromaticLaserSweepWorld(matrices, consumers, cam, boss, state, liveSide, animClock, tickDelta);
+            }
+            if (!state.grabs.isEmpty()) {
+                renderGiantHandGrabWorld(matrices, consumers, cam, state, liveSide >= 0, animClock, tickDelta);
             }
         }
 
@@ -577,8 +769,19 @@ public final class AntiColossalAttackRenderer {
         int tintB = hurting ? 165 : 255;
         int baseA = MathHelper.clamp(Math.round(255.0F * alphaScale), 40, 255);
 
-        boolean renderRestingHands = (state.mode != AntiColossalAttackPayload.MODE_COLOSSAL_CRUSH
+        boolean baseResting = (state.mode != AntiColossalAttackPayload.MODE_COLOSSAL_CRUSH
                 && state.mode != AntiColossalAttackPayload.MODE_LASER_SWEEP);
+        boolean hasRightGrab = false;
+        boolean hasLeftGrab = false;
+        for (ClientGrabSlot g : state.grabs) {
+            if (g.leftHand) {
+                hasLeftGrab = true;
+            } else {
+                hasRightGrab = true;
+            }
+        }
+        boolean renderRightRestingArm = baseResting && !hasRightGrab;
+        boolean renderLeftRestingArm = baseResting && !hasLeftGrab;
 
         // Sección auxiliar
         Identifier[] passTex = {PHASE3_CLEAN_TEXTURE, PHASE3_GLOW_TEXTURE, GLITCH_OVERLAY_TEXTURE};
@@ -598,7 +801,7 @@ public final class AntiColossalAttackRenderer {
 
             drawPhase3BodyHeadAndSideHands(
                     matrices, vc, cam, cx, posY, cz, yawDeg,
-                    jitterX, scaleXZ, scaleY, animClock, renderRestingHands,
+                    jitterX, scaleXZ, scaleY, animClock, renderRightRestingArm, renderLeftRestingArm,
                     pr, pg, pb, pa
             );
 
@@ -606,12 +809,12 @@ public final class AntiColossalAttackRenderer {
             if (p == 1 && (tpTicks > 0 || ((int) animClock) % 14 < 2)) {
                 drawPhase3BodyHeadAndSideHands(
                         matrices, vc, cam, cx, posY, cz, yawDeg,
-                        jitterX - 1.35F, scaleXZ, scaleY, animClock, false,
+                        jitterX - 1.35F, scaleXZ, scaleY, animClock, false, false,
                         9, 254, 246, Math.round(135 * alphaScale)
                 );
                 drawPhase3BodyHeadAndSideHands(
                         matrices, vc, cam, cx, posY, cz, yawDeg,
-                        jitterX + 1.35F, scaleXZ, scaleY, animClock, false,
+                        jitterX + 1.35F, scaleXZ, scaleY, animClock, false, false,
                         255, 200, 69, Math.round(115 * alphaScale)
                 );
             }
@@ -688,7 +891,8 @@ public final class AntiColossalAttackRenderer {
             float scaleXZ,
             float scaleY,
             float animClock,
-            boolean renderRestingHands,
+            boolean renderRightRestingArm,
+            boolean renderLeftRestingArm,
             int r, int g, int b, int a
     ) {
         matrices.push();
@@ -710,9 +914,15 @@ public final class AntiColossalAttackRenderer {
         matrices.pop();
 
         // Sección auxiliar
-        if (renderRestingHands) {
+        if (renderRightRestingArm || renderLeftRestingArm) {
             for (int sideSign = -1; sideSign <= 1; sideSign += 2) {
                 boolean isLeftArm = (sideSign > 0);
+                if (isLeftArm && !renderLeftRestingArm) {
+                    continue;
+                }
+                if (!isLeftArm && !renderRightRestingArm) {
+                    continue;
+                }
                 float bobY = MathHelper.sin(animClock * 0.14F + (isLeftArm ? 1.5F : 0.0F)) * 1.15F;
                 float swingX = -24.0F + MathHelper.sin(animClock * 0.10F + (isLeftArm ? 2.1F : 0.0F)) * 4.0F;
                 float splayZ = sideSign * (7.5F + MathHelper.cos(animClock * 0.11F + sideSign) * 1.8F);
@@ -1014,90 +1224,330 @@ public final class AntiColossalAttackRenderer {
             VertexConsumerProvider consumers,
             Vec3d cam,
             ClientAttackState state,
+            boolean phase3Look,
+            float animClock,
             float tickDelta
     ) {
-        float exactTicks = Math.min(state.totalTicks, state.elapsedTicks + tickDelta);
-        float gripFrac = MathHelper.clamp(exactTicks / (float) state.totalTicks, 0.0F, 1.0F);
-        float outcomeProg = MathHelper.clamp(state.staleTicks / 14.0F, 0.0F, 1.0F);
+        for (ClientGrabSlot slot : state.grabs) {
+            renderSingleGrabHand(matrices, consumers, cam, slot, phase3Look, animClock, tickDelta);
+        }
+    }
+
+    private static int scaleColor(int channel, int tint) {
+        return MathHelper.clamp((channel * tint) / 255, 0, 255);
+    }
+
+    private static void renderSingleGrabHand(
+            MatrixStack matrices,
+            VertexConsumerProvider consumers,
+            Vec3d cam,
+            ClientGrabSlot slot,
+            boolean phase3Look,
+            float animClock,
+            float tickDelta
+    ) {
+        float exactTicks = Math.min(AntiLonTerryEntity.HAND_GRAB_DURATION_TICKS, slot.elapsedTicks + tickDelta);
+        float gripFrac = MathHelper.clamp(exactTicks / (float) AntiLonTerryEntity.HAND_GRAB_DURATION_TICKS, 0.0F, 1.0F);
+        float outcomeProg = MathHelper.clamp((slot.aftermathTicks + tickDelta) / 14.0F, 0.0F, 1.0F);
 
         int tintR = 255;
         int tintG = 255;
         int tintB = 255;
-        int tintA = 255;
-        float fingerRadius;
-        float fingerSpreadOut = 0.0F;
+        int alpha = 255;
 
-        if (state.grabOutcome == AntiColossalAttackPayload.GRAB_OUTCOME_ESCAPED) {
-            fingerRadius = 1.6F + outcomeProg * 2.8F;
-            fingerSpreadOut = 20.0F + outcomeProg * 55.0F;
-            tintR = 90;
+        float tapKick = (slot.outcome == AntiColossalAttackPayload.GRAB_OUTCOME_HOLDING)
+                ? (slot.tapFlashTicks / 4.0F) * 7.5F
+                : 0.0F;
+
+        float a1, a2, a3, ta1, ta2;
+        if (slot.outcome == AntiColossalAttackPayload.GRAB_OUTCOME_ESCAPED) {
+            float e = 1.0F - (1.0F - outcomeProg) * (1.0F - outcomeProg);
+            a1 = MathHelper.lerp(e, 60.0F, 15.0F);
+            a2 = MathHelper.lerp(e, 55.0F, 12.0F);
+            a3 = MathHelper.lerp(e, 40.0F, 8.0F);
+            ta1 = MathHelper.lerp(e, 62.0F, 18.0F);
+            ta2 = MathHelper.lerp(e, 50.0F, 12.0F);
+            tintR = 115;
             tintG = 255;
             tintB = 255;
-            tintA = MathHelper.clamp(Math.round((1.0F - outcomeProg) * 230.0F), 0, 230);
-        } else if (state.grabOutcome == AntiColossalAttackPayload.GRAB_OUTCOME_CRUSHED) {
-            float slam = MathHelper.clamp(outcomeProg * 3.2F, 0.0F, 1.0F);
-            fingerRadius = MathHelper.lerp(slam, 0.90F, 0.14F);
-            fingerSpreadOut = MathHelper.lerp(slam, -8.0F, -26.0F);
+            alpha = MathHelper.clamp(Math.round((1.0F - outcomeProg) * 245.0F), 0, 245);
+        } else if (slot.outcome == AntiColossalAttackPayload.GRAB_OUTCOME_CRUSHED) {
+            float slam = MathHelper.clamp(outcomeProg * 3.0F, 0.0F, 1.0F);
+            a1 = MathHelper.lerp(slam, 84.0F, 96.0F);
+            a2 = MathHelper.lerp(slam, 74.0F, 86.0F);
+            a3 = MathHelper.lerp(slam, 54.0F, 65.0F);
+            ta1 = MathHelper.lerp(slam, 82.0F, 95.0F);
+            ta2 = MathHelper.lerp(slam, 68.0F, 82.0F);
             tintR = 255;
-            tintG = 75;
-            tintB = 135;
-            tintA = MathHelper.clamp(Math.round((1.0F - outcomeProg * 0.7F) * 255.0F), 0, 255);
+            tintG = 85;
+            tintB = 130;
+            alpha = MathHelper.clamp(Math.round(MathHelper.lerp(outcomeProg, 255.0F, 70.0F)), 0, 255);
         } else {
-            fingerRadius = MathHelper.lerp(gripFrac, 1.62F, 0.88F);
-            fingerSpreadOut = MathHelper.lerp(gripFrac, 6.0F, -10.0F);
+            a1 = MathHelper.lerp(gripFrac, 62.0F, 84.0F) - tapKick;
+            a2 = MathHelper.lerp(gripFrac, 58.0F, 74.0F) - tapKick * 0.8F;
+            a3 = MathHelper.lerp(gripFrac, 42.0F, 54.0F) - tapKick * 0.5F;
+            ta1 = MathHelper.lerp(gripFrac, 64.0F, 82.0F) - tapKick;
+            ta2 = MathHelper.lerp(gripFrac, 52.0F, 68.0F) - tapKick * 0.7F;
         }
-        if (tintA <= 4) {
+        if (alpha <= 4) {
             return;
         }
 
-        double jitterX = (state.grabOutcome == AntiColossalAttackPayload.GRAB_OUTCOME_HOLDING)
-                ? Math.sin(exactTicks * 1.9D) * (0.04D + gripFrac * 0.11D) : 0.0D;
-        double jitterZ = (state.grabOutcome == AntiColossalAttackPayload.GRAB_OUTCOME_HOLDING)
-                ? Math.cos(exactTicks * 2.3D) * (0.04D + gripFrac * 0.11D) : 0.0D;
+        double jitterX = (slot.outcome == AntiColossalAttackPayload.GRAB_OUTCOME_HOLDING)
+                ? Math.sin(exactTicks * 1.9D) * (0.03D + gripFrac * 0.09D)
+                : 0.0D;
+        double jitterZ = (slot.outcome == AntiColossalAttackPayload.GRAB_OUTCOME_HOLDING)
+                ? Math.cos(exactTicks * 2.3D) * (0.03D + gripFrac * 0.09D)
+                : 0.0D;
 
-        for (int pass = 0; pass < 2; pass++) {
-            boolean glowPass = (pass == 1);
-            RenderLayer layer = glowPass
-                    ? RenderLayer.getEntityTranslucentEmissive(GLOW_TEXTURE)
-                    : (tintA < 250 ? RenderLayer.getEntityTranslucent(CLEAN_TEXTURE) : RenderLayer.getEntityCutoutNoCull(CLEAN_TEXTURE));
-            VertexConsumer vc = consumers.getBuffer(layer);
+        float handSign = slot.leftHand ? -1.0F : 1.0F;
+
+        int skinR = scaleColor(0xDC, tintR), skinG = scaleColor(0xEB, tintG), skinB = scaleColor(0xFF, tintB);
+        int knuckleR = scaleColor(0xBD, tintR), knuckleG = scaleColor(0xD4, tintG), knuckleB = scaleColor(0xF5, tintB);
+        int armR = scaleColor(0x26, tintR), armG = scaleColor(0x13, tintG), armB = scaleColor(0x51, tintB);
+        int darkR = scaleColor(0x14, tintR), darkG = scaleColor(0x09, tintG), darkB = scaleColor(0x2E, tintB);
+        int portalR = scaleColor(0x07, tintR), portalG = scaleColor(0x03, tintG), portalB = scaleColor(0x12, tintB);
+
+        // Pass 1: Mano gigante articulada (palma, guantelete, 4 dedos articulados, pulgar opuesto y antebrazo desde brecha)
+        RenderLayer baseLayer = alpha < 250
+                ? RenderLayer.getEntityTranslucent(WHITE_TEXTURE)
+                : RenderLayer.getEntityCutoutNoCull(WHITE_TEXTURE);
+        VertexConsumer vc = consumers.getBuffer(baseLayer);
+
+        matrices.push();
+        matrices.translate(slot.x + jitterX - cam.x, slot.y - cam.y, slot.z + jitterZ - cam.z);
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotation(slot.handYawRad));
+
+        // Palma vertical detrás del jugador, por debajo de los ojos (y = 0.18..1.48)
+        drawShadedBox(vc, matrices.peek(), -0.82F, 0.18F, -1.06F, 1.64F, 1.30F, 0.50F,
+                skinR, skinG, skinB, alpha);
+        // Placa trasera del guantelete morado
+        drawShadedBox(vc, matrices.peek(), -0.68F, 0.30F, -1.14F, 1.36F, 1.06F, 0.10F,
+                armR, armG, armB, alpha);
+        drawShadedBox(vc, matrices.peek(), -0.46F, 0.48F, -1.19F, 0.92F, 0.70F, 0.06F,
+                darkR, darkG, darkB, alpha);
+        // Cresta de nudillos en el borde de los dedos
+        float knuckleX = handSign > 0 ? 0.68F : -0.88F;
+        drawShadedBox(vc, matrices.peek(), knuckleX, 0.22F, -1.04F, 0.20F, 1.24F, 0.50F,
+                knuckleR, knuckleG, knuckleB, alpha);
+
+        // Muñeca, antebrazo y entrada de portal dimensional
+        matrices.push();
+        matrices.translate(-handSign * 0.78F, 0.78F, -0.78F);
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-handSign * 18.0F));
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(handSign * 28.0F));
+        float cuffOx = handSign > 0 ? -0.52F : 0.0F;
+        drawShadedBox(vc, matrices.peek(), cuffOx, -0.62F, -0.56F, 0.52F, 1.24F, 1.12F,
+                darkR, darkG, darkB, alpha);
+        float sleeveOx = handSign > 0 ? -4.15F : 0.45F;
+        drawShadedBox(vc, matrices.peek(), sleeveOx, -0.54F, -0.49F, 3.70F, 1.08F, 0.98F,
+                armR, armG, armB, alpha);
+        float bandOx = handSign > 0 ? -2.35F : 1.75F;
+        drawShadedBox(vc, matrices.peek(), bandOx, -0.57F, -0.52F, 0.60F, 1.14F, 1.04F,
+                darkR, darkG, darkB, alpha);
+        float portalX = -handSign * 4.15F;
+        drawShadedBox(vc, matrices.peek(), portalX - 0.06F, -1.30F, -1.30F, 0.12F, 2.60F, 2.60F,
+                portalR, portalG, portalB, alpha);
+        matrices.pop();
+
+        // 4 dedos articulados (Índice, Medio, Anular, Meñique)
+        float[] fingerY = {1.32F, 1.00F, 0.68F, 0.37F};
+        float[] len1 = {0.84F, 0.90F, 0.84F, 0.70F};
+        float[] len2 = {0.68F, 0.74F, 0.68F, 0.56F};
+        float[] len3 = {0.48F, 0.52F, 0.48F, 0.42F};
+        float[] thick = {0.25F, 0.26F, 0.25F, 0.22F};
+        float[] stagger = {-3.0F, 0.0F, 3.0F, 6.0F};
+
+        for (int f = 0; f < 4; f++) {
+            float l1 = len1[f];
+            float l2 = len2[f];
+            float l3 = len3[f];
+            float th = thick[f];
+            float half = th * 0.5F;
+            float f1 = a1 + stagger[f];
+            float f2 = a2 + stagger[f] * 0.6F;
+            float f3 = a3;
 
             matrices.push();
-            matrices.translate(state.grabX + jitterX - cam.x, state.grabY - cam.y, state.grabZ + jitterZ - cam.z);
-            matrices.multiply(RotationAxis.POSITIVE_Y.rotation(state.grabHandYawRad));
+            matrices.translate(handSign * 0.76F, fingerY[f], -0.68F);
+            // Nudillo
+            drawShadedBox(vc, matrices.peek(), -half * 0.85F, -half * 1.1F, -half * 1.1F,
+                    th * 0.85F, th * 1.1F, th * 1.1F, armR, armG, armB, alpha);
 
-            // Antebrazo glitch emergiendo desde abajo
-            matrices.push();
-            matrices.translate(0.0F, -1.0F, -1.1F);
-            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-24.0F));
-            drawSingleColorUvBox(vc, matrices.peek(), -1.2F, -7.2F, -1.2F, 2.4F, 7.2F, 2.4F, 88, 40, 8, 24, tintR, tintG, tintB, tintA);
+            // Falange 1
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-handSign * f1));
+            float ox1 = handSign > 0 ? 0.0F : -l1;
+            drawShadedBox(vc, matrices.peek(), ox1, -half, -half, l1, th, th, skinR, skinG, skinB, alpha);
+
+            // Falange 2
+            matrices.translate(handSign * l1, 0.0F, 0.0F);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-handSign * f2));
+            float th2 = th * 0.92F;
+            float half2 = th2 * 0.5F;
+            float ox2 = handSign > 0 ? 0.0F : -l2;
+            drawShadedBox(vc, matrices.peek(), ox2, -half2, -half2, l2, th2, th2, skinR, skinG, skinB, alpha);
+
+            // Falange 3 + garra oscura
+            matrices.translate(handSign * l2, 0.0F, 0.0F);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-handSign * f3));
+            float th3 = th * 0.84F;
+            float half3 = th3 * 0.5F;
+            float ox3 = handSign > 0 ? 0.0F : -l3;
+            drawShadedBox(vc, matrices.peek(), ox3, -half3, -half3, l3, th3, th3, skinR, skinG, skinB, alpha);
+            float nailOx = handSign > 0 ? (l3 - 0.14F) : -l3;
+            drawShadedBox(vc, matrices.peek(), nailOx, -half3 * 0.85F, -half3 - 0.04F,
+                    0.14F, th3 * 0.85F, 0.06F, darkR, darkG, darkB, alpha);
+
             matrices.pop();
-
-            // Palma gigante debajo del jugador
-            drawSingleColorUvBox(vc, matrices.peek(), -1.65F, -1.25F, -1.65F, 3.3F, 1.05F, 3.3F, 88, 56, 8, 8, tintR, tintG, tintB, tintA);
-
-            // Sección auxiliar
-            float[] anglesDeg = {32.0F, 92.0F, 152.0F, 212.0F, 290.0F};
-            for (int f = 0; f < anglesDeg.length; f++) {
-                matrices.push();
-                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(anglesDeg[f]));
-                matrices.translate(0.0F, -0.35F, fingerRadius);
-                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(fingerSpreadOut));
-                // Falange inferior
-                drawSingleColorUvBox(vc, matrices.peek(), -0.34F, 0.0F, -0.32F, 0.68F, 1.55F, 0.64F, 88, 56, 8, 8, tintR, tintG, tintB, tintA);
-                // Punta articulada inclinándose hacia adentro sobre los hombros
-                matrices.translate(0.0F, 1.48F, 0.0F);
-                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-26.0F + fingerSpreadOut * 0.5F));
-                drawSingleColorUvBox(vc, matrices.peek(), -0.30F, 0.0F, -0.28F, 0.60F, 1.15F, 0.56F, 88, 56, 8, 8, tintR, tintG, tintB, tintA);
-                matrices.pop();
-            }
-
-            matrices.pop();
-
-            if (consumers instanceof VertexConsumerProvider.Immediate imm) {
-                imm.draw(layer);
-            }
         }
+
+        // Pulgar opuesto envolviendo el costado contrario
+        matrices.push();
+        matrices.translate(-handSign * 0.66F, 1.24F, -0.58F);
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-handSign * 14.0F));
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(10.0F));
+        drawShadedBox(vc, matrices.peek(), -0.15F, -0.18F, -0.18F, 0.30F, 0.36F, 0.36F, armR, armG, armB, alpha);
+
+        float tl1 = 0.74F;
+        float tl2 = 0.56F;
+        float tTh1 = 0.29F;
+        float tHalf1 = tTh1 * 0.5F;
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(handSign * ta1));
+        float tox1 = handSign > 0 ? -tl1 : 0.0F;
+        drawShadedBox(vc, matrices.peek(), tox1, -tHalf1, -tHalf1, tl1, tTh1, tTh1, skinR, skinG, skinB, alpha);
+
+        matrices.translate(-handSign * tl1, 0.0F, 0.0F);
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(handSign * ta2));
+        float tTh2 = 0.25F;
+        float tHalf2 = tTh2 * 0.5F;
+        float tox2 = handSign > 0 ? -tl2 : 0.0F;
+        drawShadedBox(vc, matrices.peek(), tox2, -tHalf2, -tHalf2, tl2, tTh2, tTh2, skinR, skinG, skinB, alpha);
+        float tNailOx = handSign > 0 ? -tl2 : (tl2 - 0.14F);
+        drawShadedBox(vc, matrices.peek(), tNailOx, -tHalf2 * 0.85F, -tHalf2 - 0.04F,
+                0.14F, tTh2 * 0.85F, 0.06F, darkR, darkG, darkB, alpha);
+        matrices.pop();
+
+        matrices.pop();
+        if (consumers instanceof VertexConsumerProvider.Immediate imm) {
+            imm.draw(baseLayer);
+        }
+
+        // Pass 2: Circuitos emisivos cian/morado/dorado y marcos glitch del portal dimensional
+        RenderLayer glowLayer = RenderLayer.getEntityTranslucentEmissive(WHITE_TEXTURE, false);
+        VertexConsumer gvc = consumers.getBuffer(glowLayer);
+
+        boolean panicColors = slot.outcome == AntiColossalAttackPayload.GRAB_OUTCOME_CRUSHED
+                || (slot.outcome == AntiColossalAttackPayload.GRAB_OUTCOME_HOLDING && gripFrac > 0.65F);
+        int cyR = panicColors ? 255 : (slot.outcome == AntiColossalAttackPayload.GRAB_OUTCOME_ESCAPED ? 160 : 9);
+        int cyG = panicColors ? 34 : 254;
+        int cyB = panicColors ? 85 : 246;
+        int purR = phase3Look ? 255 : 176;
+        int purG = phase3Look ? 200 : 38;
+        int purB = phase3Look ? 69 : 255;
+        int glowA = MathHelper.clamp(Math.round(alpha * 0.90F), 0, 235);
+
+        matrices.push();
+        matrices.translate(slot.x + jitterX - cam.x, slot.y - cam.y, slot.z + jitterZ - cam.z);
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotation(slot.handYawRad));
+
+        // Líneas brillantes en la placa trasera del guantelete
+        drawShadedBox(gvc, matrices.peek(), -0.58F, 0.38F, -1.21F, 1.16F, 0.07F, 0.05F, cyR, cyG, cyB, glowA);
+        drawShadedBox(gvc, matrices.peek(), -0.58F, 1.19F, -1.21F, 1.16F, 0.07F, 0.05F, purR, purG, purB, glowA);
+        drawShadedBox(gvc, matrices.peek(), -0.10F, 0.56F, -1.23F, 0.20F, 0.52F, 0.05F, cyR, cyG, cyB, glowA);
+
+        // Anillo luminoso de muñeca y marcos rotatorios de brecha en la entrada del antebrazo
+        matrices.push();
+        matrices.translate(-handSign * 0.78F, 0.78F, -0.78F);
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-handSign * 18.0F));
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(handSign * 28.0F));
+        float ringOx = handSign > 0 ? -0.44F : 0.26F;
+        drawShadedBox(gvc, matrices.peek(), ringOx, -0.66F, -0.60F, 0.18F, 1.32F, 1.20F, cyR, cyG, cyB, glowA);
+
+        matrices.push();
+        matrices.translate(portalX, 0.0F, 0.0F);
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(animClock * 4.0F));
+        drawShadedBox(gvc, matrices.peek(), -0.04F, 1.30F, -1.42F, 0.08F, 0.14F, 2.84F, cyR, cyG, cyB, glowA);
+        drawShadedBox(gvc, matrices.peek(), -0.04F, -1.44F, -1.42F, 0.08F, 0.14F, 2.84F, cyR, cyG, cyB, glowA);
+        drawShadedBox(gvc, matrices.peek(), -0.04F, -1.30F, -1.42F, 0.08F, 2.60F, 0.14F, cyR, cyG, cyB, glowA);
+        drawShadedBox(gvc, matrices.peek(), -0.04F, -1.30F, 1.28F, 0.08F, 2.60F, 0.14F, cyR, cyG, cyB, glowA);
+        matrices.pop();
+
+        matrices.push();
+        matrices.translate(portalX + handSign * 0.06F, 0.0F, 0.0F);
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-animClock * 5.5F + 22.0F));
+        drawShadedBox(gvc, matrices.peek(), -0.03F, 1.02F, -1.14F, 0.06F, 0.12F, 2.28F, purR, purG, purB, glowA);
+        drawShadedBox(gvc, matrices.peek(), -0.03F, -1.14F, -1.14F, 0.06F, 0.12F, 2.28F, purR, purG, purB, glowA);
+        drawShadedBox(gvc, matrices.peek(), -0.03F, -1.02F, -1.14F, 0.06F, 2.04F, 0.12F, purR, purG, purB, glowA);
+        drawShadedBox(gvc, matrices.peek(), -0.03F, -1.02F, 1.02F, 0.06F, 2.04F, 0.12F, purR, purG, purB, glowA);
+        matrices.pop();
+        matrices.pop();
+
+        // Puntas brillantes en cada dedo para que se lea la silueta de la garra incluso de noche
+        for (int f = 0; f < 4; f++) {
+            float l1 = len1[f], l2 = len2[f], l3 = len3[f];
+            float th3 = thick[f] * 0.84F;
+            float f1 = a1 + stagger[f], f2 = a2 + stagger[f] * 0.6F, f3 = a3;
+            matrices.push();
+            matrices.translate(handSign * 0.76F, fingerY[f], -0.68F);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-handSign * f1));
+            matrices.translate(handSign * l1, 0.0F, 0.0F);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-handSign * f2));
+            matrices.translate(handSign * l2, 0.0F, 0.0F);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-handSign * f3));
+            float tipOx = handSign > 0 ? (l3 - 0.10F) : -l3;
+            drawShadedBox(gvc, matrices.peek(), tipOx, -th3 * 0.55F, -th3 * 0.55F,
+                    0.10F, th3 * 1.10F, th3 * 1.10F, cyR, cyG, cyB, glowA);
+            matrices.pop();
+        }
+
+        matrices.pop();
+        if (consumers instanceof VertexConsumerProvider.Immediate imm) {
+            imm.draw(glowLayer);
+        }
+    }
+
+    private static void drawShadedBox(
+            VertexConsumer vc,
+            MatrixStack.Entry entry,
+            float ox, float oy, float oz,
+            float sx, float sy, float sz,
+            int r, int g, int b, int a
+    ) {
+        Matrix4f mat = entry.getPositionMatrix();
+        float x1 = ox + sx, y1 = oy + sy, z1 = oz + sz;
+
+        int topR = r, topG = g, topB = b;
+        int fzR = Math.round(r * 0.88F), fzG = Math.round(g * 0.88F), fzB = Math.round(b * 0.88F);
+        int bzR = Math.round(r * 0.78F), bzG = Math.round(g * 0.78F), bzB = Math.round(b * 0.78F);
+        int sxR = Math.round(r * 0.72F), sxG = Math.round(g * 0.72F), sxB = Math.round(b * 0.72F);
+        int botR = Math.round(r * 0.56F), botG = Math.round(g * 0.56F), botB = Math.round(b * 0.56F);
+
+        emitSolidQuad(vc, mat, entry, ox, oy, z1, x1, oy, z1, x1, y1, z1, ox, y1, z1, 0, 0, 1, fzR, fzG, fzB, a);
+        emitSolidQuad(vc, mat, entry, x1, oy, oz, ox, oy, oz, ox, y1, oz, x1, y1, oz, 0, 0, -1, bzR, bzG, bzB, a);
+        emitSolidQuad(vc, mat, entry, x1, oy, z1, x1, oy, oz, x1, y1, oz, x1, y1, z1, 1, 0, 0, sxR, sxG, sxB, a);
+        emitSolidQuad(vc, mat, entry, ox, oy, oz, ox, oy, z1, ox, y1, z1, ox, y1, oz, -1, 0, 0, sxR, sxG, sxB, a);
+        emitSolidQuad(vc, mat, entry, ox, y1, z1, x1, y1, z1, x1, y1, oz, ox, y1, oz, 0, 1, 0, topR, topG, topB, a);
+        emitSolidQuad(vc, mat, entry, ox, oy, oz, x1, oy, oz, x1, oy, z1, ox, oy, z1, 0, -1, 0, botR, botG, botB, a);
+    }
+
+    private static void emitSolidQuad(
+            VertexConsumer vc, Matrix4f mat, MatrixStack.Entry entry,
+            float x0, float y0, float z0,
+            float x1, float y1, float z1,
+            float x2, float y2, float z2,
+            float x3, float y3, float z3,
+            float nx, float ny, float nz,
+            int r, int g, int b, int a
+    ) {
+        vc.vertex(mat, x0, y0, z0).color(r, g, b, a).texture(0.0F, 1.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, nx, ny, nz);
+        vc.vertex(mat, x1, y1, z1).color(r, g, b, a).texture(1.0F, 1.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, nx, ny, nz);
+        vc.vertex(mat, x2, y2, z2).color(r, g, b, a).texture(1.0F, 0.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, nx, ny, nz);
+        vc.vertex(mat, x3, y3, z3).color(r, g, b, a).texture(0.0F, 0.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, nx, ny, nz);
+
+        vc.vertex(mat, x3, y3, z3).color(r, g, b, a).texture(0.0F, 0.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, -nx, -ny, -nz);
+        vc.vertex(mat, x2, y2, z2).color(r, g, b, a).texture(1.0F, 0.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, -nx, -ny, -nz);
+        vc.vertex(mat, x1, y1, z1).color(r, g, b, a).texture(1.0F, 1.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, -nx, -ny, -nz);
+        vc.vertex(mat, x0, y0, z0).color(r, g, b, a).texture(0.0F, 1.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, -nx, -ny, -nz);
     }
 
     private static void renderChromaticLaserSweepWorld(

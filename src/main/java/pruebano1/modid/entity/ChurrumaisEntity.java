@@ -32,6 +32,7 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.world.DungeonProgressionState;
 import pruebano1.modid.world.StoryDialogueManager;
+import pruebano1.modid.world.StoryNpcManager;
 import pruebano1.modid.world.StoryProgressionState;
 import pruebano1.modid.world.StoryProgressionState.StoryStep;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -42,6 +43,7 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /** Entidad personalizada del mod. */
@@ -233,7 +235,36 @@ public class ChurrumaisEntity extends PathAwareEntity implements GeoEntity {
             }
         }
 
+        if (StoryNpcManager.isHeldInScene(this.getUuid(), world)) {
+            this.getNavigation().stop();
+            this.setVelocity(Vec3d.ZERO);
+            PlayerEntity nearest = world.getClosestPlayer(this, 16.0D);
+            if (nearest != null && !nearest.isSpectator()) {
+                this.getLookControl().lookAt(nearest, 26.0F, 26.0F);
+            }
+            return;
+        }
+
+        StoryNpcManager.recordChurrumaisEscortTrack(this, leader.getUuid());
+
         if (leader.getServerWorld() != world) {
+            ServerWorld targetWorld = leader.getServerWorld();
+            BlockPos safe = findSafeGroundNear(targetWorld, leader.getBlockPos());
+            if (safe == null) {
+                safe = CharlieKirkAllyEntity.findSafeSpotNear(targetWorld, leader.getBlockPos());
+            }
+            Vec3d dest = safe != null
+                    ? new Vec3d(safe.getX() + 0.5D, safe.getY(), safe.getZ() + 0.5D)
+                    : leader.getPos();
+            targetWorld.getChunk(MathHelper.floor(dest.x) >> 4, MathHelper.floor(dest.z) >> 4);
+            UUID uuid = this.getUuid();
+            this.getNavigation().stop();
+            this.teleport(targetWorld, dest.x, dest.y, dest.z, Set.of(), leader.getYaw(), 0.0F, false);
+            Entity moved = targetWorld.getEntity(uuid);
+            ChurrumaisEntity live = (moved instanceof ChurrumaisEntity movedDog && movedDog.isAlive()) ? movedDog : this;
+            live.setVelocity(Vec3d.ZERO);
+            live.fallDistance = 0.0F;
+            StoryNpcManager.recordChurrumaisEscortTrack(live, leader.getUuid());
             return;
         }
 

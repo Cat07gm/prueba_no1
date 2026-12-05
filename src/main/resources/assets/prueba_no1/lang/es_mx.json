@@ -421,7 +421,7 @@
   "tooltip.prueba_no1.astralita_cromica.set_bonus_pierce": "Corte Penetrante: ignora 30% de mitigación por armadura",
   "tooltip.prueba_no1.astralita_cromica.set_bonus_elements": "Inmunidad total al fuego y a la congelación",
   "tooltip.prueba_no1.astralita_cromica.set_bonus_miracle": "20% prob. sin tótem de destruir 1 pieza como LonTotem extra",
-  "tooltip.prueba_no1.astralita_cromica.chest_fury": "Espinas Cósmicas: crecen con cada golpe acertado (+0.8 de daño base por carga, hasta +8.0)",
+  "tooltip.prueba_no1.astralita_cromica.chest_fury": "Espinas Cósmicas: crecen con cada golpe acertado o proyectil disparado (+0.8 de daño base por carga, hasta +8.0)",
   "tooltip.prueba_no1.astralita_cromica_sword.ability": "Corte Penetrante: ignora 30% de armadura y desata tajo estelar crómico",
   "message.prueba_no1.white_house_prisons_unlocked": "¡Se revelaron dos celdas ocultas en la Sala de Conferencias de La Casa Blanca! Intercambia con Maduro en la celda Este.",
   "message.prueba_no1.chapito_prisoner_line": "El Chapito: Aquí seguimos esperando nuestro turno... luego te encargo un jale.",
@@ -655,8 +655,6 @@
   "item.prueba_no1.baliza_terry": "Baliza Rastreadora de Terry",
   "block.prueba_no1.brecha_glitch": "Brecha Glitch",
   "item.prueba_no1.brecha_glitch": "Brecha Glitch",
-  "block.prueba_no1.altar_ecos_anti": "Altar de Ecos Anti",
-  "item.prueba_no1.altar_ecos_anti": "Altar de Ecos Anti",
   "item.prueba_no1.agua_de_coco": "Agua de Coco",
   "item.prueba_no1.aguacate": "Aguacate",
   "item.prueba_no1.limon": "Limón",
@@ -826,5 +824,5 @@
   "tooltip.prueba_no1.astralita_anti_bow.stage": "Etapa VI · Zona Anti (Final)",
   "tooltip.prueba_no1.astralita_anti_bow.stats": "Tensado ultrarrápido (0.65 s) · Autosustento de flechas · Submarino · Perforación +2",
   "tooltip.prueba_no1.astralita_anti_bow.ability": "Rompebarreras Anti: atraviesa Campo de Fuerza Anti, +25% a entidades Anti e ignora 30% de armadura",
-  "tooltip.prueba_no1.astralita_anti_bow.obtain": "Obtención: Altar de Ecos Anti (Arco de Anorita + 2 Astralita Crómica + 1 Fulgurita Eléctrica)"
+  "tooltip.prueba_no1.astralita_anti_bow.obtain": "Obtención: Pararrayos a cielo abierto (Arco de Anorita + 2 Astralita Crómica + 1 Fulgurita Eléctrica)"
 }

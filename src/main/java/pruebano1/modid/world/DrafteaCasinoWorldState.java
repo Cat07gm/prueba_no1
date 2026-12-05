@@ -2,12 +2,18 @@ package pruebano1.modid.world;
 
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.PersistentState;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 /** Gestión de estado y lógica del sistema. */
 public class DrafteaCasinoWorldState extends PersistentState {
@@ -41,8 +47,14 @@ public class DrafteaCasinoWorldState extends PersistentState {
     private int startChunkX;
     private int startChunkZ;
     private int baseY;
+    private final Map<UUID, Integer> playerBets = new HashMap<>();
+    private final Map<UUID, Integer> playerLosses = new HashMap<>();
 
     public DrafteaCasinoWorldState() {
+    }
+
+    public static DrafteaCasinoWorldState get(MinecraftServer server) {
+        return get(server.getOverworld());
     }
 
     public static DrafteaCasinoWorldState get(ServerWorld overworld) {
@@ -62,7 +74,32 @@ public class DrafteaCasinoWorldState extends PersistentState {
         state.startChunkX = nbt.getInt("StartChunkX");
         state.startChunkZ = nbt.getInt("StartChunkZ");
         state.baseY = nbt.getInt("BaseY");
+        readIntMap(nbt, "PlayerBets", state.playerBets);
+        readIntMap(nbt, "PlayerLosses", state.playerLosses);
         return state;
+    }
+
+    private static void readIntMap(NbtCompound nbt, String key, Map<UUID, Integer> out) {
+        if (!nbt.contains(key, NbtElement.COMPOUND_TYPE)) {
+            return;
+        }
+        NbtCompound compound = nbt.getCompound(key);
+        for (String k : compound.getKeys()) {
+            try {
+                out.put(UUID.fromString(k), compound.getInt(k));
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+    }
+
+    private static NbtCompound writeIntMap(Map<UUID, Integer> in) {
+        NbtCompound compound = new NbtCompound();
+        for (Map.Entry<UUID, Integer> entry : in.entrySet()) {
+            if (entry.getKey() != null && entry.getValue() != null && entry.getValue() > 0) {
+                compound.putInt(entry.getKey().toString(), entry.getValue());
+            }
+        }
+        return compound;
     }
 
     @Override
@@ -78,7 +115,37 @@ public class DrafteaCasinoWorldState extends PersistentState {
         nbt.putInt("StartChunkX", this.startChunkX);
         nbt.putInt("StartChunkZ", this.startChunkZ);
         nbt.putInt("BaseY", this.baseY);
+        nbt.put("PlayerBets", writeIntMap(this.playerBets));
+        nbt.put("PlayerLosses", writeIntMap(this.playerLosses));
         return nbt;
+    }
+
+    public int incrementPlayerBets(UUID uuid) {
+        if (uuid == null) {
+            return 0;
+        }
+        int next = this.playerBets.getOrDefault(uuid, 0) + 1;
+        this.playerBets.put(uuid, next);
+        this.markDirty();
+        return next;
+    }
+
+    public int incrementPlayerLosses(UUID uuid) {
+        if (uuid == null) {
+            return 0;
+        }
+        int next = this.playerLosses.getOrDefault(uuid, 0) + 1;
+        this.playerLosses.put(uuid, next);
+        this.markDirty();
+        return next;
+    }
+
+    public int getPlayerBets(UUID uuid) {
+        return uuid != null ? this.playerBets.getOrDefault(uuid, 0) : 0;
+    }
+
+    public int getPlayerLosses(UUID uuid) {
+        return uuid != null ? this.playerLosses.getOrDefault(uuid, 0) : 0;
     }
 
     public boolean isInitialized() {

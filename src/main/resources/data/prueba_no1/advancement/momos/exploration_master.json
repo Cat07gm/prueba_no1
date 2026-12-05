@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/end_whale",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:scarty"
+    },
+    "title": {
+      "text": "Enciclopedista Supremo"
+    },
+    "description": {
+      "text": "Completa el 100% de la exploración en tu Enciclopedia."
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

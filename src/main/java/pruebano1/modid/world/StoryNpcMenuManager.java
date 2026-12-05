@@ -46,6 +46,10 @@ public final class StoryNpcMenuManager {
         }
 
         String resolvedKey = resolveNpcKey(npc, npcKey);
+        if (("chapito".equals(resolvedKey) || "pi_didi".equals(resolvedKey))
+                && !WhiteHousePrisonManager.arePrisonerInteractionsUnlocked(server)) {
+            return;
+        }
         StoryProgressionState story = StoryProgressionState.get(server);
         long aidCooldownSec = AllyProgressionManager.getAidCooldownSecondsRemaining(server, player.getUuid(), resolvedKey);
         NpcCompanionMotor motor = resolveMotor(npc);
@@ -124,13 +128,14 @@ public final class StoryNpcMenuManager {
             case "chapito" -> {
                 displayName = "El Chapito";
                 borderColorArgb = 0xFF66E382;
+                int req = StorySideQuestManager.CHAPITO_REQUIRED_MERCANCIA;
                 int delivered = story != null ? story.getChapitoMercanciaDelivered() : 0;
                 questCompleted = story != null && story.isChapitoQuestCompleted();
-                subtitle = questCompleted ? "Trato 16/16" : "Mercancía " + delivered + "/16";
+                subtitle = questCompleted ? "+8 protección activa" : "Mercancía " + delivered + "/" + req;
                 showQuestButton = true;
                 questButtonLabel = questCompleted
-                        ? "✅ Mercancía Completa (16/16)"
-                        : "📦 Entregar Mercancía (" + delivered + "/16)";
+                        ? "✅ Mercancía Completa (+8 Prot.)"
+                        : "📦 Entregar Mercancía (" + delivered + "/" + req + ")";
                 aidButtonLabel = "🌿 Muestra del Patrón";
             }
             case "pi_didi" -> {
@@ -295,14 +300,24 @@ public final class StoryNpcMenuManager {
 
         if (npc instanceof RoqueEntity roque) {
             overworld.getChunk(MathHelper.floor(preferred.x) >> 4, MathHelper.floor(preferred.z) >> 4);
+            java.util.UUID id = roque.getUuid();
             if (roque.getWorld() != overworld || roque.squaredDistanceTo(preferred) > 1.0D) {
                 roque.teleport(overworld, preferred.x, preferred.y, preferred.z, Set.of(), yaw, 0.0F, false);
+                Entity moved = overworld.getEntity(id);
+                if (moved instanceof RoqueEntity movedRoque && movedRoque.isAlive()) {
+                    roque = movedRoque;
+                }
             }
             roque.anchorAt(preferred, yaw, roque.isUniqueLobbyNpc());
         } else if (npc instanceof ZioxEntity ziox) {
             overworld.getChunk(MathHelper.floor(preferred.x) >> 4, MathHelper.floor(preferred.z) >> 4);
+            java.util.UUID id = ziox.getUuid();
             if (ziox.getWorld() != overworld || ziox.squaredDistanceTo(preferred) > 1.0D) {
                 ziox.teleport(overworld, preferred.x, preferred.y, preferred.z, Set.of(), yaw, 0.0F, false);
+                Entity moved = overworld.getEntity(id);
+                if (moved instanceof ZioxEntity movedZiox && movedZiox.isAlive()) {
+                    ziox = movedZiox;
+                }
             }
             ziox.anchorAt(preferred, yaw, ZioxEntity.MODE_LOBBY_HOME, ziox.isUniqueStoryNpc());
         } else {
@@ -376,7 +391,8 @@ public final class StoryNpcMenuManager {
                         player,
                         npc,
                         "El Chapito",
-                        List.of("Ya quedaron esos 16 bloques de Mercancía, plebes. Aquí sigo firme por si ocupan otra muestra del patrón."),
+                        List.of("Ya quedaron esos " + StorySideQuestManager.CHAPITO_REQUIRED_MERCANCIA
+                                + " bloques de Mercancía, plebes. Disfruten esos +8 de protección permanente y aquí sigo firme por si ocupan otra muestra del patrón."),
                         true
                 );
             } else {

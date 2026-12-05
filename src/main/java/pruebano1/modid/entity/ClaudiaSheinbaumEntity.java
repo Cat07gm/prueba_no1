@@ -669,6 +669,9 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
             return null;
         }
         escort.addCommandTag(CLAUDIA_SUMMON_TAG);
+        if (this.isAntiClone()) {
+            escort.addCommandTag(AntiLonTerryDungeonManager.ANTI_SUMMON_TAG);
+        }
         escort.refreshPositionAndAngles(
                 spawnPos.getX() + 0.5D,
                 spawnPos.getY(),

@@ -34,7 +34,7 @@ public final class ClientStoryProgression {
     private static boolean prepQuestCompleted = false;
     private static boolean armandoQuestAccepted = true;
     private static boolean armandoQuestCompleted = false;
-    private static int antiEchoesDefeated = 0;
+    private static int chromicLightningStrikes = 0;
 
     private ClientStoryProgression() {
     }
@@ -71,7 +71,7 @@ public final class ClientStoryProgression {
         prepQuestCompleted = payload.prepQuestCompleted();
         armandoQuestAccepted = payload.armandoQuestAccepted();
         armandoQuestCompleted = payload.armandoQuestCompleted();
-        antiEchoesDefeated = payload.antiEchoesDefeated();
+        chromicLightningStrikes = payload.chromicLightningStrikes();
     }
 
     public static void reset() {
@@ -100,12 +100,12 @@ public final class ClientStoryProgression {
         prepQuestCompleted = false;
         armandoQuestAccepted = true;
         armandoQuestCompleted = false;
-        antiEchoesDefeated = 0;
+        chromicLightningStrikes = 0;
     }
 
     public static int getLupaInvestigatedCount() { return lupaInvestigatedCount; }
     public static int getSealedGlitchBreaches() { return sealedGlitchBreaches; }
-    public static int getAntiEchoesDefeated() { return antiEchoesDefeated; }
+    public static int getChromicLightningStrikes() { return chromicLightningStrikes; }
     public static boolean isRoqueQuestAccepted() { return roqueQuestAccepted; }
     public static int getRoqueKitsDelivered() { return roqueKitsDelivered; }
     public static boolean isRoqueQuestCompleted() { return roqueQuestCompleted; }
