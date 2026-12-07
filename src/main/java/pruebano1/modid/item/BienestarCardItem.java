@@ -22,7 +22,6 @@ import pruebano1.modid.entity.BienestarCardProjectileEntity;
 
 import java.util.List;
 
-/** Objeto personalizado del mod. */
 public class BienestarCardItem extends Item implements ProjectileItem {
 
     public BienestarCardItem(Item.Settings settings) {

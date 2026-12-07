@@ -21,7 +21,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
-/** Entidad personalizada del mod. */
 public class DeathMuralBlockEntity extends BlockEntity {
 
     private int totalDeaths = 0;
@@ -158,7 +157,6 @@ public class DeathMuralBlockEntity extends BlockEntity {
                 this.topCounts.add(c);
             }
         } else if (!this.topLines.isEmpty()) {
-            // Sección auxiliar
             for (int i = 0; i < this.topLines.size(); i++) {
                 String raw = this.topLines.get(i);
                 int sep = raw.lastIndexOf(" · ");

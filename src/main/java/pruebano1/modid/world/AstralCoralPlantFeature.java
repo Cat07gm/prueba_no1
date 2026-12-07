@@ -18,7 +18,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** Generación y estructura del mundo. */
 public class AstralCoralPlantFeature extends Feature<DefaultFeatureConfig> {
 
     public AstralCoralPlantFeature(Codec<DefaultFeatureConfig> configCodec) {

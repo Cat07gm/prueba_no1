@@ -9,7 +9,6 @@ import net.minecraft.util.math.MathHelper;
 import pruebano1.modid.ModSounds;
 import pruebano1.modid.Prueba_no1;
 
-/** Interfaz gráfica y superposición en cliente. */
 public final class CharlieEpsteinPopupOverlay {
 
     private static final Identifier POPUP_TEXTURE = Identifier.of(

@@ -27,7 +27,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Gestión de estado y lógica del sistema. */
 public final class CisternaHordeManager {
 
     private static final int[] HORDE_COUNTS = {6, 7, 9, 11, 13, 15, 17, 19, 22};
@@ -65,7 +64,6 @@ public final class CisternaHordeManager {
             return;
         }
 
-        // Sección auxiliar
         DungeonProgressionState prog = DungeonProgressionState.get(server);
         boolean dungeonDone = prog != null && prog.isDungeonCompleted(DungeonProgressionState.DungeonStage.CISTERNA);
         boolean hasFinalBoss = ActiveBossTracker.hasServerBoss(
@@ -92,7 +90,6 @@ public final class CisternaHordeManager {
             return;
         }
 
-        // Control de cámara y cinemática
         boolean bossActiveOrCinematic = ActiveBossTracker.hasServerBoss(
                 overworld, DamaDelAbismoEntity.class, anchor.finalBossFloorPos(), 180.0D,
                 b -> b.isAlive() && (b.isInAnyCinematic() || (b.getTarget() != null && b.getTarget().isAlive()))
@@ -103,7 +100,6 @@ public final class CisternaHordeManager {
 
         int connectedPlayers = Math.max(1, server.getPlayerManager().getPlayerList().size());
 
-        // Sección auxiliar
         int topCheckY = anchor.baseY() - 14;
         int bottomCheckY = CisternaPiece.BOTTOM_Y + 14;
         int span = Math.max(24, topCheckY - bottomCheckY);
@@ -206,7 +202,6 @@ public final class CisternaHordeManager {
             }
         }
 
-        // Sección auxiliar
         int betitosDesired = 0;
         if (tier >= 6) {
             betitosDesired = 1 + (connectedPlayers >= 3 ? 1 : 0);

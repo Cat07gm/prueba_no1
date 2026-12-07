@@ -139,7 +139,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Módulo principal e implementación del sistema. */
 public final class DrafteaCasinoProtection {
 
     private static final Set<UUID> PLAYERS_IN_CASINO = ConcurrentHashMap.newKeySet();
@@ -201,7 +200,6 @@ public final class DrafteaCasinoProtection {
             return ActionResult.PASS;
         });
 
-        // Reglas de protección
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
             if (!world.isClient() && shouldCancelEntityAttack(world, player, entity)) {
                 return ActionResult.FAIL;
@@ -240,10 +238,7 @@ public final class DrafteaCasinoProtection {
                 PLAYERS_IN_LOBBY.remove(handler.getPlayer().getUuid())
         );
         net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register(
-                (oldPlayer, newPlayer, alive) -> {
-                    LobbyTowerManager.onPlayerRespawn(newPlayer, alive);
-                    StoryNpcManager.onPlayerRespawnAfterDeath(newPlayer);
-                }
+                (oldPlayer, newPlayer, alive) -> LobbyTowerManager.onPlayerRespawn(newPlayer, alive)
         );
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
@@ -375,7 +370,6 @@ public final class DrafteaCasinoProtection {
         BlockState state = world.getBlockState(pos);
         Block block = state.getBlock();
 
-        // Sección auxiliar
         // bloqueando el menú de edición (Shift + click derecho) en supervivencia.
         if (pruebano1.modid.compat.WaystonesIntegration.isWaystoneBlock(block)) {
             return player.shouldCancelInteraction();
@@ -432,7 +426,6 @@ public final class DrafteaCasinoProtection {
                 || entity instanceof TonyCasinoNpcEntity
                 || entity instanceof VehicleEntity
                 || isInteractiveStoryNpc(entity);
-        // Progresión y eventos
         if (!(entity instanceof net.minecraft.entity.mob.Monster)
                 && LobbyTowerManager.isProtected(world, entity.getBlockPos())) {
             return true;
@@ -460,7 +453,6 @@ public final class DrafteaCasinoProtection {
         if (entity instanceof TonyCasinoNpcEntity || isInteractiveStoryNpc(entity)) {
             return isEntityGriefItem(player.getStackInHand(hand));
         }
-        // Definición de bloques
         if (LobbyTowerManager.isProtected(world, entity.getBlockPos())) {
             boolean decoration = entity instanceof ArmorStandEntity
                     || entity instanceof ItemFrameEntity
@@ -614,7 +606,7 @@ public final class DrafteaCasinoProtection {
 
     private static void tickSafeZone(MinecraftServer server) {
         zoneCheckTimer++;
-        if (zoneCheckTimer < 5) {
+        if (zoneCheckTimer < 20) {
             return;
         }
         zoneCheckTimer = 0;
@@ -637,7 +629,7 @@ public final class DrafteaCasinoProtection {
                     player.extinguish();
                 }
                 StatusEffectInstance curRes = player.getStatusEffect(StatusEffects.RESISTANCE);
-                if (curRes == null || curRes.getAmplifier() < 4 || curRes.getDuration() <= 15) {
+                if (curRes == null || curRes.getAmplifier() < 4 || curRes.getDuration() <= 25) {
                     player.addStatusEffect(new StatusEffectInstance(
                             StatusEffects.RESISTANCE,
                             45,

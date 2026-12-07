@@ -8,7 +8,6 @@ import net.minecraft.util.Formatting;
 
 import java.util.List;
 
-/** Objeto personalizado del mod. */
 public class Top1TitleItem extends Item {
 
     public Top1TitleItem(Settings settings) {

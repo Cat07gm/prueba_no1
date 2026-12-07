@@ -87,7 +87,6 @@ public abstract class ScartyElytraRendererMixin<S extends BipedEntityRenderState
         );
         matrixStack.pop();
 
-        // Sección auxiliar
         ci.cancel();
     }
 }

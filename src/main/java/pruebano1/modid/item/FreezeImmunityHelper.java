@@ -5,7 +5,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Item;
 import pruebano1.modid.ModItem;
 
-/** Gestión de estado y lógica del sistema. */
 public final class FreezeImmunityHelper {
 
     private FreezeImmunityHelper() {

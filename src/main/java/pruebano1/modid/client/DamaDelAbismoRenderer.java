@@ -18,7 +18,6 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.object.Color;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/** Componente de renderizado en cliente. */
 public class DamaDelAbismoRenderer extends GeoEntityRenderer<DamaDelAbismoEntity> {
 
     private static final Identifier PHASE_1_TEXTURE = Identifier.of(
@@ -50,7 +49,8 @@ public class DamaDelAbismoRenderer extends GeoEntityRenderer<DamaDelAbismoEntity
 
     @Override
     protected int getBlockLight(DamaDelAbismoEntity entity, BlockPos pos) {
-        if (isGlowingPhase2(entity)) {
+        if (isGlowingPhase2(entity)
+                || (entity.isAlive() && entity.deathTime == 0 && entity.getActiveSpecial() != DamaDelAbismoEntity.SPECIAL_NONE)) {
             return 15;
         }
         return super.getBlockLight(entity, pos);
@@ -58,7 +58,8 @@ public class DamaDelAbismoRenderer extends GeoEntityRenderer<DamaDelAbismoEntity
 
     @Override
     protected int getSkyLight(DamaDelAbismoEntity entity, BlockPos pos) {
-        if (isGlowingPhase2(entity)) {
+        if (isGlowingPhase2(entity)
+                || (entity.isAlive() && entity.deathTime == 0 && entity.getActiveSpecial() != DamaDelAbismoEntity.SPECIAL_NONE)) {
             return 15;
         }
         return super.getSkyLight(entity, pos);
@@ -105,6 +106,18 @@ public class DamaDelAbismoRenderer extends GeoEntityRenderer<DamaDelAbismoEntity
             int renderColor
     ) {
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, renderColor);
+        if (!animatable.isDormant()
+                && !animatable.isInSpawnCinematic()
+                && animatable.getActiveSpecial() == DamaDelAbismoEntity.SPECIAL_NONE) {
+            model.getBone("head").ifPresent(head -> {
+                float headYaw = MathHelper.lerpAngleDegrees(partialTick, animatable.prevHeadYaw, animatable.headYaw);
+                float bodyYaw = MathHelper.lerpAngleDegrees(partialTick, animatable.prevBodyYaw, animatable.bodyYaw);
+                float pitch = MathHelper.lerp(partialTick, animatable.prevPitch, animatable.getPitch());
+                float netYaw = MathHelper.clamp(MathHelper.wrapDegrees(headYaw - bodyYaw), -42.0F, 42.0F);
+                head.setRotY((float) Math.toRadians(-netYaw));
+                head.setRotX((float) Math.toRadians(MathHelper.clamp(-pitch, -32.0F, 32.0F)));
+            });
+        }
         if (animatable.isAntiClone()) {
             AntiCloneGlitchRenderHelper.applyPreRenderJitter(poseStack, animatable, partialTick);
         }
@@ -137,6 +150,28 @@ public class DamaDelAbismoRenderer extends GeoEntityRenderer<DamaDelAbismoEntity
                     LightmapTextureManager.MAX_LIGHT_COORDINATE,
                     OverlayTexture.DEFAULT_UV,
                     renderColor
+            );
+        } else if (!this.renderingAntiOverlay
+                && !animatable.isAntiClone()
+                && animatable.isAlive()
+                && animatable.deathTime == 0
+                && animatable.getActiveSpecial() != DamaDelAbismoEntity.SPECIAL_NONE) {
+            float time = animatable.age + partialTick;
+            float pulse = 0.5F + 0.5F * MathHelper.sin(time * 0.35F);
+            int alpha = Math.round(70.0F + 45.0F * pulse);
+            RenderLayer emissiveLayer = RenderLayer.getEntityTranslucentEmissive(PHASE_1_TEXTURE, false);
+            int tint = Color.ofRGBA(90, 225, 255, alpha).argbInt();
+            this.reRender(
+                    model,
+                    poseStack,
+                    bufferSource,
+                    animatable,
+                    emissiveLayer,
+                    bufferSource.getBuffer(emissiveLayer),
+                    partialTick,
+                    LightmapTextureManager.MAX_LIGHT_COORDINATE,
+                    OverlayTexture.DEFAULT_UV,
+                    tint
             );
         }
 

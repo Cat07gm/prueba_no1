@@ -2,7 +2,6 @@ package pruebano1.modid.client;
 
 import net.minecraft.util.Arm;
 
-/** Módulo principal e implementación del sistema. */
 public interface PlayerPoseRenderStateAccess {
 
     int CONSUME_NONE = 0;
@@ -49,8 +48,38 @@ public interface PlayerPoseRenderStateAccess {
 
     void pruebaNo1$setCombatBlend(float value);
 
-    /** Evalúa o resuelve información del estado actual. */
+    float pruebaNo1$getSprintBlend();
+
+    void pruebaNo1$setSprintBlend(float value);
+
+    float pruebaNo1$getIdleBlend();
+
+    void pruebaNo1$setIdleBlend(float value);
+
+    float pruebaNo1$getIdleTicks();
+
+    void pruebaNo1$setIdleTicks(float ticks);
+
+    float pruebaNo1$getFreefallBlend();
+
+    void pruebaNo1$setFreefallBlend(float value);
+
+    float pruebaNo1$getFreefallTicks();
+
+    void pruebaNo1$setFreefallTicks(float ticks);
+
+    float pruebaNo1$getLandingBlend();
+
+    void pruebaNo1$setLandingBlend(float value);
+
+    float pruebaNo1$getLandingProgress();
+
+    void pruebaNo1$setLandingProgress(float progress);
+
     default float pruebaNo1$getEffectiveSneak() {
-        return pruebaNo1$getSneakBlend() * (1.0F - 0.35F * pruebaNo1$getJumpBlend());
+        return pruebaNo1$getSneakBlend()
+                * (1.0F - 0.35F * pruebaNo1$getJumpBlend())
+                * (1.0F - 0.80F * pruebaNo1$getFreefallBlend())
+                * (1.0F - pruebaNo1$getLandingBlend());
     }
 }

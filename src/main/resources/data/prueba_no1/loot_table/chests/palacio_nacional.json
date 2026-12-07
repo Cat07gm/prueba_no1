@@ -1,0 +1,621 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 6.0,
+        "max": 9.0
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:chocolate_del_bienestar",
+          "weight": 16,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 1.0, "max": 3.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:taco_carne_asada",
+          "weight": 14,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 1.0, "max": 2.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:kilo_de_tortillas",
+          "weight": 13,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 1.0, "max": 3.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:brocheta_asada",
+          "weight": 11,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 1.0, "max": 2.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:aguacate",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 1.0, "max": 2.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:limon",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 1.0, "max": 3.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:sopa_maruchan",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 1.0, "max": 2.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:cafe_andatti",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 1.0, "max": 2.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:coca_cola_3l",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": 1.0
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:bienestar_card",
+          "weight": 16,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 2.0, "max": 5.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:arrow",
+          "weight": 11,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 6.0, "max": 12.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_ingot",
+          "weight": 11,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 1.0, "max": 3.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_ingot",
+          "weight": 11,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 2.0, "max": 4.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:lapis_lazuli",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 2.0, "max": 5.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:amethyst_shard",
+          "weight": 7,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 1.0, "max": 3.0 }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bonus_rolls": 0.0,
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2.0,
+        "max": 4.0
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:salariado_minimo",
+          "weight": 14,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 1.0, "max": 2.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:bolivar_venezolano",
+          "weight": 15,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 1.0, "max": 3.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:dolar_estadounidense",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 1.0, "max": 2.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:botiquin_tactico",
+          "weight": 14,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 1.0, "max": 2.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:scarlet_ingot",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 1.0, "max": 3.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:refined_scarlet_ingot",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 1.0, "max": 2.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:jade_volcanico",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": 1.0
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:salario_imperial_ingot",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": 1.0
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 2.0, "max": 4.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "weight": 7,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 1.0, "max": 2.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:experience_bottle",
+          "weight": 11,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 3.0, "max": 6.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:golden_apple",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": 1.0
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:capsula_retorno",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": 1.0
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:gancho_impulso",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": 1.0
+            }
+          ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 22
+        }
+      ]
+    },
+    {
+      "bonus_rolls": 0.0,
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1.0,
+        "max": 2.0
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:golden_chocolate_del_bienestar",
+          "weight": 5,
+          "functions": [
+            { "function": "minecraft:set_count", "add": false, "count": 1.0 }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:golden_kilo_de_tortillas",
+          "weight": 5,
+          "functions": [
+            { "function": "minecraft:set_count", "add": false, "count": 1.0 }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:banana_jade_volcanica",
+          "weight": 4,
+          "functions": [
+            { "function": "minecraft:set_count", "add": false, "count": 1.0 }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:manzana_esmeralda",
+          "weight": 6,
+          "functions": [
+            { "function": "minecraft:set_count", "add": false, "count": 1.0 }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:shot_de_yakult",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 1.0, "max": 2.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:tony_coin",
+          "weight": 9,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 1.0, "max": 3.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:ender_pearl",
+          "weight": 9,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "add": false,
+              "count": { "type": "minecraft:uniform", "min": 1.0, "max": 2.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:potion",
+          "weight": 9,
+          "functions": [
+            { "function": "minecraft:set_count", "add": false, "count": 1.0 },
+            { "function": "minecraft:set_potion", "id": "minecraft:strong_healing" }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:potion",
+          "weight": 7,
+          "functions": [
+            { "function": "minecraft:set_count", "add": false, "count": 1.0 },
+            { "function": "minecraft:set_potion", "id": "minecraft:strong_regeneration" }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:potion",
+          "weight": 8,
+          "functions": [
+            { "function": "minecraft:set_count", "add": false, "count": 1.0 },
+            { "function": "minecraft:set_potion", "id": "minecraft:strength" }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:potion",
+          "weight": 7,
+          "functions": [
+            { "function": "minecraft:set_count", "add": false, "count": 1.0 },
+            { "function": "minecraft:set_potion", "id": "minecraft:strong_swiftness" }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:potion",
+          "weight": 6,
+          "functions": [
+            { "function": "minecraft:set_count", "add": false, "count": 1.0 },
+            { "function": "minecraft:set_potion", "id": "minecraft:long_fire_resistance" }
+          ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 30
+        }
+      ]
+    },
+    {
+      "bonus_rolls": 0.0,
+      "rolls": 1.0,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.25
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:enchant_with_levels",
+              "levels": { "type": "minecraft:uniform", "min": 20.0, "max": 30.0 },
+              "options": "#minecraft:on_random_loot"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:kit_tuneo_moto",
+          "weight": 6,
+          "functions": [
+            { "function": "minecraft:set_count", "add": false, "count": 1.0 }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:refined_scarlet_upgrade_smithing_template",
+          "weight": 5,
+          "functions": [
+            { "function": "minecraft:set_count", "add": false, "count": 1.0 }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:salario_imperial_upgrade_smithing_template",
+          "weight": 3,
+          "functions": [
+            { "function": "minecraft:set_count", "add": false, "count": 1.0 }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:megafono",
+          "weight": 4,
+          "functions": [
+            { "function": "minecraft:set_count", "add": false, "count": 1.0 }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:mexico_green_shirt",
+          "weight": 4,
+          "functions": [
+            { "function": "minecraft:set_count", "add": false, "count": 1.0 }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:mexico_white_shirt",
+          "weight": 4,
+          "functions": [
+            { "function": "minecraft:set_count", "add": false, "count": 1.0 }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:golden_scarlet_bracelet",
+          "weight": 4,
+          "functions": [
+            { "function": "minecraft:set_count", "add": false, "count": 1.0 }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:caja_misteriosa_draftea",
+          "weight": 2,
+          "functions": [
+            { "function": "minecraft:set_count", "add": false, "count": 1.0 }
+          ]
+        }
+      ]
+    },
+    {
+      "bonus_rolls": 0.0,
+      "rolls": 1.0,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.05
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:cuacktotem",
+          "weight": 3,
+          "functions": [
+            { "function": "minecraft:set_count", "add": false, "count": 1.0 }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "prueba_no1:isratotem",
+          "weight": 2,
+          "functions": [
+            { "function": "minecraft:set_count", "add": false, "count": 1.0 }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "prueba_no1:chests/palacio_nacional"
+}

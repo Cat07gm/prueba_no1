@@ -31,7 +31,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Gestión de estado y lógica del sistema. */
 public final class PibbleManager {
 
     private static final Set<PibbleEntity> LOADED_PIBBLES = ConcurrentHashMap.newKeySet();
@@ -132,7 +131,6 @@ public final class PibbleManager {
 
         if (activeGuide != null) {
             releasePendingForcedChunk();
-            // Limpieza de entidades
             for (PibbleEntity other : LOADED_PIBBLES) {
                 if (!other.isRemoved()
                         && other.getWorld() instanceof ServerWorld otherWorld
@@ -155,7 +153,6 @@ public final class PibbleManager {
             return;
         }
 
-        // Mantenimiento periódico de chunks
         UUID followingUuid = state.getPibbleFollowingUuid();
         if (followingUuid == null) {
             releasePendingForcedChunk();
@@ -191,7 +188,6 @@ public final class PibbleManager {
             }
         }
 
-        // Progresión y eventos
         if (pendingRecoveryTicks >= 4) {
             releasePendingForcedChunk();
             ServerWorld targetWorld = followedPlayer.getServerWorld();
@@ -576,6 +572,14 @@ public final class PibbleManager {
                     return found;
                 }
             }
+        }
+        return findAnyLoadedAliveGuide(server);
+    }
+
+    @Nullable
+    public static PibbleEntity findAnyLoadedAliveGuide(@Nullable MinecraftServer server) {
+        if (server == null) {
+            return null;
         }
         for (PibbleEntity p : LOADED_PIBBLES) {
             if (p.isAlive() && !p.isRemoved() && p.getWorld() instanceof ServerWorld sw

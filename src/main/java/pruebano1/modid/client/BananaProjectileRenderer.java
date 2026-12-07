@@ -7,7 +7,6 @@ import pruebano1.modid.entity.BananaProjectileEntity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/** Componente de renderizado en cliente. */
 public class BananaProjectileRenderer extends GeoEntityRenderer<BananaProjectileEntity> {
 
     public BananaProjectileRenderer(EntityRendererFactory.Context renderManager) {

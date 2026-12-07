@@ -2,7 +2,6 @@ package pruebano1.modid.client;
 
 import net.minecraft.item.ItemStack;
 
-/** Módulo principal e implementación del sistema. */
 public final class PocketTotemClientCache {
 
     private static ItemStack recentPocketTotem = ItemStack.EMPTY;

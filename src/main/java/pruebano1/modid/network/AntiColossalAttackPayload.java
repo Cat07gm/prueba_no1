@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** Paquete de datos para sincronización de red. */
 public record AntiColossalAttackPayload(
         int bossEntityId,
         int mode,
@@ -31,7 +30,8 @@ public record AntiColossalAttackPayload(
         List<GrabEntry> grabs,
         int phase3Side,
         int phase3TeleportTicks,
-        MechanicHudState mechanicHud
+        MechanicHudState mechanicHud,
+        List<TetherEntry> tethers
 ) implements CustomPayload {
 
     public record GrabEntry(
@@ -45,6 +45,17 @@ public record AntiColossalAttackPayload(
             int outcome,
             float handYawRad,
             boolean leftHand
+    ) {}
+
+    public record TetherEntry(
+            @Nullable UUID playerAUuid,
+            @Nullable UUID playerBUuid,
+            double anchorX,
+            double anchorY,
+            double anchorZ,
+            int ticksLeft,
+            int totalTicks,
+            float maxDist
     ) {}
 
     public record MechanicHudState(
@@ -78,6 +89,8 @@ public record AntiColossalAttackPayload(
     public static final int MODE_PHASE3_PRESENCE = 3;
     public static final int MODE_LASER_SWEEP = 4;
     public static final int MODE_MECHANIC_HUD = 5;
+    public static final int MODE_OVERWORLD_FIST_SLAM = 6;
+    public static final int MODE_SKY_LASER = 7;
 
     public static final int GRAB_OUTCOME_HOLDING = 0;
     public static final int GRAB_OUTCOME_ESCAPED = 1;
@@ -144,6 +157,21 @@ public record AntiColossalAttackPayload(
                         virusActive, virusIsCarrier, virusLeft, padX, padY, padZ
                 );
             }
+            int tetherCount = Math.min(16, Math.max(0, buf.readVarInt()));
+            List<TetherEntry> tethers = new ArrayList<>(tetherCount);
+            for (int i = 0; i < tetherCount; i++) {
+                boolean hasA = buf.readBoolean();
+                UUID playerAUuid = hasA ? buf.readUuid() : null;
+                boolean hasB = buf.readBoolean();
+                UUID playerBUuid = hasB ? buf.readUuid() : null;
+                double ax = buf.readDouble();
+                double ay = buf.readDouble();
+                double az = buf.readDouble();
+                int tLeft = buf.readVarInt();
+                int tTotal = Math.max(1, buf.readVarInt());
+                float tMaxDist = buf.readFloat();
+                tethers.add(new TetherEntry(playerAUuid, playerBUuid, ax, ay, az, tLeft, tTotal, tMaxDist));
+            }
             return new AntiColossalAttackPayload(
                     bossEntityId, mode, elapsedTicks, totalTicks,
                     arenaCenterX, arenaBaseY, arenaCenterZ, arenaHalfSpan,
@@ -152,7 +180,8 @@ public record AntiColossalAttackPayload(
                     crushRadius,
                     List.copyOf(grabs),
                     phase3Side, phase3TeleportTicks,
-                    hud
+                    hud,
+                    List.copyOf(tethers)
             );
         }
 
@@ -210,6 +239,26 @@ public record AntiColossalAttackPayload(
                 buf.writeDouble(hud.virusPadY());
                 buf.writeDouble(hud.virusPadZ());
             }
+            List<TetherEntry> tethers = value.tethers() != null ? value.tethers() : List.of();
+            buf.writeVarInt(tethers.size());
+            for (TetherEntry t : tethers) {
+                boolean hasA = t.playerAUuid() != null;
+                buf.writeBoolean(hasA);
+                if (hasA) {
+                    buf.writeUuid(t.playerAUuid());
+                }
+                boolean hasB = t.playerBUuid() != null;
+                buf.writeBoolean(hasB);
+                if (hasB) {
+                    buf.writeUuid(t.playerBUuid());
+                }
+                buf.writeDouble(t.anchorX());
+                buf.writeDouble(t.anchorY());
+                buf.writeDouble(t.anchorZ());
+                buf.writeVarInt(t.ticksLeft());
+                buf.writeVarInt(Math.max(1, t.totalTicks()));
+                buf.writeFloat(t.maxDist());
+            }
         }
     };
 
@@ -222,7 +271,8 @@ public record AntiColossalAttackPayload(
                 5.75F,
                 List.of(),
                 -1, 0,
-                MechanicHudState.NONE
+                MechanicHudState.NONE,
+                List.of()
         );
     }
 

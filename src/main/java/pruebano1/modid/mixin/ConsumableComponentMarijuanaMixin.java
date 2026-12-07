@@ -12,7 +12,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pruebano1.modid.item.MarijuanaFoodHelper;
 import pruebano1.modid.world.MarijuanaFoodBoostManager;
 
-/** Mixin de integración con el motor base. */
 @Mixin(ConsumableComponent.class)
 public abstract class ConsumableComponentMarijuanaMixin {
 
@@ -29,10 +28,13 @@ public abstract class ConsumableComponentMarijuanaMixin {
             ItemStack stack,
             CallbackInfoReturnable<ItemStack> cir
     ) {
-        if (!world.isClient()
-                && user instanceof ServerPlayerEntity serverPlayer
-                && MarijuanaFoodHelper.isMarijuanaInfused(stack)) {
-            MarijuanaFoodBoostManager.onEatInfusedFood(serverPlayer);
+        if (!world.isClient() && user instanceof ServerPlayerEntity serverPlayer) {
+            if (MarijuanaFoodHelper.isMarijuanaInfused(stack)) {
+                MarijuanaFoodBoostManager.onEatInfusedFood(serverPlayer);
+            }
+            if (stack.isOf(pruebano1.modid.ModItem.GOLDEN_COCA_COLA_3L)) {
+                pruebano1.modid.world.ModAdvancements.grant(serverPlayer, "food_coca_dorada");
+            }
         }
     }
 }

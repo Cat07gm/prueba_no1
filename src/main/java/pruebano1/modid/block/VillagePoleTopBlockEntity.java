@@ -17,7 +17,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** Entidad personalizada del mod. */
 public class VillagePoleTopBlockEntity extends BlockEntity {
 
     private static final String TAG_TARGETS = "Targets";

@@ -15,7 +15,6 @@ import net.minecraft.util.math.Position;
 import net.minecraft.world.World;
 import pruebano1.modid.entity.IceBallProjectileEntity;
 
-/** Objeto personalizado del mod. */
 public class IceBallItem extends Item implements ProjectileItem {
 
     public IceBallItem(Item.Settings settings) {

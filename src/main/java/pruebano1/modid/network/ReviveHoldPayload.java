@@ -8,7 +8,6 @@ import pruebano1.modid.Prueba_no1;
 
 import java.util.UUID;
 
-/** Paquete de datos para sincronización de red. */
 public record ReviveHoldPayload(UUID targetUuid, boolean holding) implements CustomPayload {
 
     public static final CustomPayload.Id<ReviveHoldPayload> ID = new CustomPayload.Id<>(

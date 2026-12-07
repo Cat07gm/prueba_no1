@@ -22,7 +22,6 @@ import pruebano1.modid.ModItem;
 
 import java.util.List;
 
-/** Entidad personalizada del mod. */
 public class GuardRocketProjectileEntity extends ThrownItemEntity implements FlyingItemEntity {
 
     public static final float DIRECT_HIT_DAMAGE = 12.0F;
@@ -59,27 +58,14 @@ public class GuardRocketProjectileEntity extends ThrownItemEntity implements Fly
     @Override
     public void tick() {
         super.tick();
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
-            serverWorld.spawnParticles(
-                    ParticleTypes.FLAME,
-                    this.getX(), this.getY(), this.getZ(),
-                    2, 0.06D, 0.06D, 0.06D, 0.015D
-            );
-            serverWorld.spawnParticles(
-                    ParticleTypes.LARGE_SMOKE,
-                    this.getX(), this.getY(), this.getZ(),
-                    2, 0.08D, 0.08D, 0.08D, 0.01D
-            );
+        if (this.getWorld().isClient) {
+            this.getWorld().addParticle(ParticleTypes.FLAME, this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
+            this.getWorld().addParticle(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
             if (this.age % 3 == 0) {
-                serverWorld.spawnParticles(
-                        ParticleTypes.CAMPFIRE_COSY_SMOKE,
-                        this.getX(), this.getY(), this.getZ(),
-                        1, 0.05D, 0.05D, 0.05D, 0.01D
-                );
+                this.getWorld().addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, this.getX(), this.getY(), this.getZ(), 0.0D, 0.01D, 0.0D);
             }
-            if (this.age > 120) {
-                this.discard();
-            }
+        } else if (this.age > 120) {
+            this.discard();
         }
     }
 
@@ -117,7 +103,6 @@ public class GuardRocketProjectileEntity extends ThrownItemEntity implements Fly
         }
     }
 
-    /** Procesa el evento o acción solicitada. */
     private void detonateSafely(ServerWorld serverWorld, Vec3d center, Entity directTarget) {
         Entity owner = this.getOwner();
 

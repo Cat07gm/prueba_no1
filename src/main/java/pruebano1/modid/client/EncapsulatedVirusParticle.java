@@ -8,7 +8,6 @@ import net.minecraft.client.particle.SpriteProvider;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
 
-/** Partícula visual personalizada. */
 public class EncapsulatedVirusParticle extends SpriteBillboardParticle {
 
     protected EncapsulatedVirusParticle(

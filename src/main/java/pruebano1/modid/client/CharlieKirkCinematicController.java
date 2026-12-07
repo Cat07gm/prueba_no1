@@ -146,7 +146,6 @@ public final class CharlieKirkCinematicController {
                 && (localElapsedTicks + 1) < CharlieKirkEntity.BLACKOUT_START_TICK;
     }
 
-    /** Evalúa o resuelve información del estado actual. */
     public static float getBlackoutAlpha(float tickDelta) {
         if (!inSpawnCinematic || activeTick <= 0) {
             return 0.0F;
@@ -181,7 +180,6 @@ public final class CharlieKirkCinematicController {
         double cz = centerPos.getZ() + 0.5D;
 
         if (sec < 5.5D) {
-            // Sección auxiliar
             double u = smoothstep(sec / 5.5D);
             Vec3d cam = lerpVec(
                     new Vec3d(cx + 10.0D, by + 3.2D, cz + 165.0D),
@@ -206,7 +204,6 @@ public final class CharlieKirkCinematicController {
         }
 
         if (sec < 15.0D) {
-            // Control de cámara y cinemática
             double u = smoothstep((sec - 9.5D) / 5.5D);
             Vec3d cam = lerpVec(
                     new Vec3d(cx - 20.0D, by + 6.0D, cz + 110.0D),
@@ -223,7 +220,6 @@ public final class CharlieKirkCinematicController {
         }
 
         if (sec < 19.5D) {
-            // Sección auxiliar
             double u = smoothstep((sec - 15.0D) / 4.5D);
             Vec3d cam = lerpVec(
                     new Vec3d(cx - 76.0D, by + 11.0D, cz + 96.0D),

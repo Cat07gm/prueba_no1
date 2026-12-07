@@ -19,7 +19,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import pruebano1.modid.ModItem;
 
-/** Bloque o entidad de bloque personalizada. */
 public class MarijuanaCropBlock extends CropBlock {
 
     public static final MapCodec<MarijuanaCropBlock> CODEC = createCodec(MarijuanaCropBlock::new);

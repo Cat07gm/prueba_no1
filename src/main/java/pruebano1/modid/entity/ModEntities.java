@@ -455,7 +455,7 @@ public class ModEntities {
             EntityType.Builder.<ValiiMagicProjectileEntity>create(ValiiMagicProjectileEntity::new, SpawnGroup.MISC)
                     .dimensions(0.30F, 0.30F)
                     .maxTrackingRange(5)
-                    .trackingTickInterval(4)
+                    .trackingTickInterval(10)
                     .build(VALII_MAGIC_PROJECTILE_KEY)
     );
 
@@ -624,7 +624,7 @@ public class ModEntities {
             EntityType.Builder.<SoccerBallProjectileEntity>create(SoccerBallProjectileEntity::new, SpawnGroup.MISC)
                     .dimensions(0.35F, 0.35F)
                     .maxTrackingRange(5)
-                    .trackingTickInterval(4)
+                    .trackingTickInterval(10)
                     .build(SOCCER_BALL_PROJECTILE_KEY)
     );
 
@@ -639,7 +639,7 @@ public class ModEntities {
             EntityType.Builder.<MolotovProjectileEntity>create(MolotovProjectileEntity::new, SpawnGroup.MISC)
                     .dimensions(0.30F, 0.30F)
                     .maxTrackingRange(5)
-                    .trackingTickInterval(4)
+                    .trackingTickInterval(10)
                     .build(MOLOTOV_PROJECTILE_KEY)
     );
 
@@ -654,7 +654,7 @@ public class ModEntities {
             EntityType.Builder.<AbyssalWaterBoltEntity>create(AbyssalWaterBoltEntity::new, SpawnGroup.MISC)
                     .dimensions(0.40F, 0.40F)
                     .maxTrackingRange(6)
-                    .trackingTickInterval(4)
+                    .trackingTickInterval(10)
                     .build(ABYSSAL_WATER_BOLT_PROJECTILE_KEY)
     );
 
@@ -668,7 +668,7 @@ public class ModEntities {
             EntityType.Builder.<AnoritaTridentEntity>create(AnoritaTridentEntity::new, SpawnGroup.MISC)
                     .dimensions(0.5F, 0.5F)
                     .maxTrackingRange(5)
-                    .trackingTickInterval(4)
+                    .trackingTickInterval(10)
                     .build(ANORITA_TRIDENT_KEY)
     );
 
@@ -697,7 +697,7 @@ public class ModEntities {
             EntityType.Builder.<BetitoVomitEntity>create(BetitoVomitEntity::new, SpawnGroup.MISC)
                     .dimensions(0.38F, 0.38F)
                     .maxTrackingRange(5)
-                    .trackingTickInterval(4)
+                    .trackingTickInterval(10)
                     .build(BETITO_VOMIT_PROJECTILE_KEY)
     );
 
@@ -772,6 +772,21 @@ public class ModEntities {
                     .build(MANGO_PROJECTILE_KEY)
     );
 
+    public static final RegistryKey<EntityType<?>> TEAR_GAS_PROJECTILE_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "tear_gas_projectile")
+    );
+
+    public static final EntityType<TearGasProjectileEntity> TEAR_GAS_PROJECTILE = Registry.register(
+            Registries.ENTITY_TYPE,
+            TEAR_GAS_PROJECTILE_KEY,
+            EntityType.Builder.<TearGasProjectileEntity>create(TearGasProjectileEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.32F, 0.32F)
+                    .maxTrackingRange(6)
+                    .trackingTickInterval(10)
+                    .build(TEAR_GAS_PROJECTILE_KEY)
+    );
+
     public static final RegistryKey<EntityType<?>> AMLO_KEY = RegistryKey.of(
             RegistryKeys.ENTITY_TYPE,
             Identifier.of(Prueba_no1.MOD_ID, "amlo")
@@ -811,7 +826,7 @@ public class ModEntities {
             EntityType.Builder.<BienestarCardProjectileEntity>create(BienestarCardProjectileEntity::new, SpawnGroup.MISC)
                     .dimensions(0.38F, 0.25F)
                     .maxTrackingRange(6)
-                    .trackingTickInterval(4)
+                    .trackingTickInterval(10)
                     .build(BIENESTAR_CARD_PROJECTILE_KEY)
     );
 
@@ -826,7 +841,7 @@ public class ModEntities {
             EntityType.Builder.<DespensaDifProjectileEntity>create(DespensaDifProjectileEntity::new, SpawnGroup.MISC)
                     .dimensions(1.65F, 1.45F)
                     .maxTrackingRange(6)
-                    .trackingTickInterval(3)
+                    .trackingTickInterval(10)
                     .build(DESPENSA_DIF_PROJECTILE_KEY)
     );
 
@@ -960,8 +975,8 @@ public class ModEntities {
             EntityType.Builder.create(EndWhaleEntity::new, SpawnGroup.AMBIENT)
                     .dimensions(22.0F, 12.0F)
                     .makeFireImmune()
-                    .maxTrackingRange(64)
-                    .trackingTickInterval(2)
+                    .maxTrackingRange(32)
+                    .trackingTickInterval(4)
                     .build(END_WHALE_KEY)
     );
 
@@ -1001,7 +1016,8 @@ public class ModEntities {
         FabricDefaultAttributeRegistry.register(CHARLIE_KIRK, CharlieKirkEntity.createCharlieKirkAttributes());
         FabricDefaultAttributeRegistry.register(WHITE_HOUSE_GUARD_PISTOL, WhiteHouseGuardEntity.createGuardAttributes());
         FabricDefaultAttributeRegistry.register(WHITE_HOUSE_GUARD_RIFLE, WhiteHouseGuardEntity.createGuardAttributes());
-        FabricDefaultAttributeRegistry.register(WHITE_HOUSE_GUARD_BAZOOKA, WhiteHouseGuardEntity.createGuardAttributes());
+        FabricDefaultAttributeRegistry.register(WHITE_HOUSE_GUARD_BAZOOKA,
+                WhiteHouseGuardEntity.createGuardAttributes(WhiteHouseGuardEntity.WeaponStyle.BAZOOKA));
         FabricDefaultAttributeRegistry.register(DAMA_DEL_ABISMO, DamaDelAbismoEntity.createDamaDelAbismoAttributes());
         FabricDefaultAttributeRegistry.register(NINA_FUBOLITA, NinaFubolitaEntity.createNinaFubolitaAttributes());
         FabricDefaultAttributeRegistry.register(NINA_FUTBOLISTA, NinaFutbolistaEntity.createNinaFutbolistaAttributes());
@@ -1016,8 +1032,6 @@ public class ModEntities {
         FabricDefaultAttributeRegistry.register(CARLITA, CasaJoseTorresMobEntity.createAttributes(CasaJoseTorresMobEntity.Member.CARLITA));
         FabricDefaultAttributeRegistry.register(GRUPO_FIRME, CasaJoseTorresMobEntity.createAttributes(CasaJoseTorresMobEntity.Member.GRUPO_FIRME));
 
-        // Sección auxiliar
-        // Definición de bloques
         SpawnRestriction.register(YOSTIN_BIBER, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canIslandChildSpawn);
         SpawnRestriction.register(VITOR_JUGO, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canIslandChildSpawn);
         SpawnRestriction.register(FER_OVILLA, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canIslandChildSpawn);
@@ -1038,6 +1052,34 @@ public class ModEntities {
         SpawnRestriction.register(PALACIO_GRANADERO, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canPalacioMobSpawn);
     }
 
+    private static final java.util.Map<net.minecraft.server.world.ServerWorld, long[]> DUNGEON_SPAWN_COUNT_CACHE =
+            new java.util.WeakHashMap<>();
+
+    private static int getCachedDungeonMobCount(
+            ServerWorldAccess worldAccess,
+            int slotIndex,
+            BlockPos pos,
+            java.util.function.IntSupplier recompute
+    ) {
+        net.minecraft.server.world.ServerWorld sw = worldAccess.toServerWorld();
+        long now = sw.getTime();
+        long[] cache = DUNGEON_SPAWN_COUNT_CACHE.computeIfAbsent(sw, k -> {
+            long[] arr = new long[8];
+            arr[0] = -100L;
+            arr[2] = -100L;
+            arr[4] = -100L;
+            arr[6] = -100L;
+            return arr;
+        });
+        int tickIdx = slotIndex * 2;
+        int countIdx = tickIdx + 1;
+        if (now < cache[tickIdx] || now - cache[tickIdx] >= 15L) {
+            cache[tickIdx] = now;
+            cache[countIdx] = recompute.getAsInt();
+        }
+        return (int) cache[countIdx];
+    }
+
     public static boolean canPalacioMobSpawn(
             EntityType<? extends HostileEntity> type,
             ServerWorldAccess world,
@@ -1054,14 +1096,19 @@ public class ModEntities {
         if (!PalacioNacionalStructure.isPosInPalacioNacional(world, pos)) {
             return false;
         }
-        if (world.getEntitiesByClass(PalacioNacionalMobEntity.class, new Box(pos).expand(7.0D), LivingEntity::isAlive).size() >= 2) {
+        Box closeBox = new Box(pos).expand(7.0D);
+        var nearby = world.getEntitiesByClass(PalacioNacionalMobEntity.class, new Box(pos).expand(30.0D), LivingEntity::isAlive);
+        if (nearby.size() >= 14) {
             return false;
         }
-        int nearby28 = world.getEntitiesByClass(PalacioNacionalMobEntity.class, new Box(pos).expand(30.0D), LivingEntity::isAlive).size();
-        if (nearby28 >= 14) {
-            return false;
+        int closeCount = 0;
+        for (PalacioNacionalMobEntity mob : nearby) {
+            if (mob.getBoundingBox().intersects(closeBox) && ++closeCount >= 2) {
+                return false;
+            }
         }
-        int totalPalacioMobs = world.getEntitiesByClass(PalacioNacionalMobEntity.class, new Box(pos).expand(140.0D), LivingEntity::isAlive).size();
+        int totalPalacioMobs = getCachedDungeonMobCount(world, 0, pos, () ->
+                world.getEntitiesByClass(PalacioNacionalMobEntity.class, new Box(pos).expand(140.0D), LivingEntity::isAlive).size());
         return totalPalacioMobs < 26;
     }
 
@@ -1081,14 +1128,19 @@ public class ModEntities {
         if (!CasaJoseTorresStructure.isPosInCasaJoseTorres(world, pos)) {
             return false;
         }
-        if (world.getEntitiesByClass(CasaJoseTorresMobEntity.class, new Box(pos).expand(7.0D), LivingEntity::isAlive).size() >= 2) {
+        Box closeBox = new Box(pos).expand(7.0D);
+        var nearby = world.getEntitiesByClass(CasaJoseTorresMobEntity.class, new Box(pos).expand(28.0D), LivingEntity::isAlive);
+        if (nearby.size() >= 12) {
             return false;
         }
-        int nearby28 = world.getEntitiesByClass(CasaJoseTorresMobEntity.class, new Box(pos).expand(28.0D), LivingEntity::isAlive).size();
-        if (nearby28 >= 12) {
-            return false;
+        int closeCount = 0;
+        for (CasaJoseTorresMobEntity mob : nearby) {
+            if (mob.getBoundingBox().intersects(closeBox) && ++closeCount >= 2) {
+                return false;
+            }
         }
-        int totalEstateMobs = world.getEntitiesByClass(CasaJoseTorresMobEntity.class, new Box(pos).expand(140.0D), LivingEntity::isAlive).size();
+        int totalEstateMobs = getCachedDungeonMobCount(world, 1, pos, () ->
+                world.getEntitiesByClass(CasaJoseTorresMobEntity.class, new Box(pos).expand(140.0D), LivingEntity::isAlive).size());
         return totalEstateMobs < 24;
     }
 
@@ -1108,15 +1160,19 @@ public class ModEntities {
         if (!CasaBlancaStructure.isPosInCasaBlanca(world, pos)) {
             return false;
         }
-        // Sección auxiliar
-        if (world.getEntitiesByClass(WhiteHouseGuardEntity.class, new Box(pos).expand(7.0D), LivingEntity::isAlive).size() >= 2) {
+        Box closeBox = new Box(pos).expand(7.0D);
+        var nearby = world.getEntitiesByClass(WhiteHouseGuardEntity.class, new Box(pos).expand(28.0D), LivingEntity::isAlive);
+        if (nearby.size() >= 13) {
             return false;
         }
-        int nearby28 = world.getEntitiesByClass(WhiteHouseGuardEntity.class, new Box(pos).expand(28.0D), LivingEntity::isAlive).size();
-        if (nearby28 >= 13) {
-            return false;
+        int closeCount = 0;
+        for (WhiteHouseGuardEntity mob : nearby) {
+            if (mob.getBoundingBox().intersects(closeBox) && ++closeCount >= 2) {
+                return false;
+            }
         }
-        int totalDungeonGuards = world.getEntitiesByClass(WhiteHouseGuardEntity.class, new Box(pos).expand(140.0D), LivingEntity::isAlive).size();
+        int totalDungeonGuards = getCachedDungeonMobCount(world, 2, pos, () ->
+                world.getEntitiesByClass(WhiteHouseGuardEntity.class, new Box(pos).expand(140.0D), LivingEntity::isAlive).size());
         return totalDungeonGuards < 28;
     }
 
@@ -1140,21 +1196,24 @@ public class ModEntities {
         if (pos.getY() < 62 || !world.getBlockState(pos.down()).isSolidBlock(world, pos.down())) {
             return false;
         }
-        // Definición de bloques
         if (!IslaPensteinStructure.isPosOnIsland(world, pos)) {
             return false;
         }
-        // Sección auxiliar
-        if (world.getEntitiesByClass(HostileEntity.class, new Box(pos).expand(7.0D),
-                m -> m.isAlive() && isIslandChildMob(m)).size() >= 3) {
+        Box closeBox = new Box(pos).expand(7.0D);
+        var nearby = world.getEntitiesByClass(HostileEntity.class, new Box(pos).expand(28.0D),
+                m -> m.isAlive() && isIslandChildMob(m));
+        if (nearby.size() >= 10) {
             return false;
         }
-        int nearbyCount = world.getEntitiesByClass(HostileEntity.class, new Box(pos).expand(28.0D),
-                m -> m.isAlive() && isIslandChildMob(m)).size();
-        if (nearbyCount >= 10) {
-            return false;
+        int closeCount = 0;
+        for (HostileEntity mob : nearby) {
+            if (mob.getBoundingBox().intersects(closeBox) && ++closeCount >= 3) {
+                return false;
+            }
         }
-        return world.getEntitiesByClass(HostileEntity.class, new Box(pos).expand(140.0D),
-                m -> m.isAlive() && isIslandChildMob(m)).size() < 36;
+        int totalIslandMobs = getCachedDungeonMobCount(world, 3, pos, () ->
+                world.getEntitiesByClass(HostileEntity.class, new Box(pos).expand(140.0D),
+                        m -> m.isAlive() && isIslandChildMob(m)).size());
+        return totalIslandMobs < 36;
     }
 }

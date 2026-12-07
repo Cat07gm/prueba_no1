@@ -32,7 +32,6 @@ import pruebano1.modid.block.CasinoSofaBlock;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Generación y estructura del mundo. */
 public class CasaBlancaPiece extends StructurePiece {
 
     /** Radio cuadrado interior plano que cubre toda la reja (160x160) y torres de esquina (±164). */
@@ -44,14 +43,11 @@ public class CasaBlancaPiece extends StructurePiece {
     public static final int TOTAL_RADIUS = ESTATE_RADIUS + GRADE_RANGE;
     /** Radio de despeje de árboles salvajes (cubre la propiedad + borde de transición). */
     public static final int TREE_CLEAR_RADIUS = ESTATE_RADIUS + 12; // 198
-    /** Método auxiliar del módulo. */
     public static final int TREE_BLOCKER_RADIUS = ESTATE_RADIUS + 20; // 206
 
-    /** Método auxiliar del módulo. */
     public static final int MAILBOX_REL_X = 14;
     public static final int MAILBOX_REL_Z = 156;
 
-    /** Método auxiliar del módulo. */
     public static final int CONFERENCE_SPAWN_REL_X = 0;
     public static final int CONFERENCE_SPAWN_REL_Y = 2;
     public static final int CONFERENCE_SPAWN_REL_Z = -14;
@@ -106,7 +102,6 @@ public class CasaBlancaPiece extends StructurePiece {
             ChunkPos chunkPos,
             BlockPos pivot
     ) {
-        // Sección auxiliar
     }
 
     public static void generateChunkForWhiteHouse(
@@ -142,10 +137,8 @@ public class CasaBlancaPiece extends StructurePiece {
             boolean useTreeBlockerPlaceholder,
             boolean applyTreesAndEdits
     ) {
-        // Definición de bloques
         prepareEstateTerrainAndBlending(world, chunkBox, centerX, baseY, centerZ, useTreeBlockerPlaceholder);
 
-        // Sección auxiliar
         buildWhiteHouseGroundsAndGardens(world, chunkBox, centerX, baseY, centerZ, random, useTreeBlockerPlaceholder);
 
         buildWhiteHouseExteriorShellAndPorticos(world, chunkBox, centerX, baseY, centerZ);
@@ -162,7 +155,6 @@ public class CasaBlancaPiece extends StructurePiece {
         }
     }
 
-    /** Inicializa o genera los componentes del módulo. */
     public static void upgradeChunkInPlace(
             ServerWorld world,
             int chunkX,
@@ -332,7 +324,6 @@ public class CasaBlancaPiece extends StructurePiece {
                     }
                     surfaceY = capY;
                 } else {
-                    // Limpieza de entidades
                     for (int y = topClearY; y > solidTopY; y--) {
                         pos.set(wx, y, wz);
                         BlockState st = world.getBlockState(pos);
@@ -393,7 +384,6 @@ public class CasaBlancaPiece extends StructurePiece {
                         }
                     }
                 } else {
-                    // Sección auxiliar
                     for (int y = Math.max(bottomY, surfaceY + 1); y <= topClearY; y++) {
                         pos.set(wx, y, wz);
                         BlockState st = world.getBlockState(pos);
@@ -486,7 +476,6 @@ public class CasaBlancaPiece extends StructurePiece {
             for (int wz = chunkBox.getMinZ(); wz <= chunkBox.getMaxZ(); wz++) {
                 int dz = wz - centerZ;
 
-                // Definición de bloques
                 boolean onFenceX = Math.abs(dx) == fenceRadius && Math.abs(dz) <= fenceRadius;
                 boolean onFenceZ = Math.abs(dz) == fenceRadius && Math.abs(dx) <= fenceRadius;
                 boolean isSouthGate = dz == fenceRadius && Math.abs(dx) <= 13;
@@ -521,7 +510,6 @@ public class CasaBlancaPiece extends StructurePiece {
                 boolean inSouthEllipticalDrive = dz >= 42 && dz <= 138 && southDriveNorm <= 1.05D && southDriveNorm >= 0.72D;
                 boolean inSouthPorticoApron = dz >= 42 && dz <= 58 && Math.abs(dx) <= 42;
 
-                // Sección auxiliar
                 double northDriveNorm = ((double) dx * dx) / (78.0D * 78.0D) + ((double) (dz + 82) * (dz + 82)) / (54.0D * 54.0D);
                 boolean inNorthEllipticalDrive = dz >= -138 && dz <= -42 && northDriveNorm <= 1.05D && northDriveNorm >= 0.72D;
                 boolean inNorthPorticoApron = dz >= -58 && dz <= -42 && Math.abs(dx) <= 42;
@@ -564,7 +552,6 @@ public class CasaBlancaPiece extends StructurePiece {
             }
         }
 
-        // Sección auxiliar
         int mbX = centerX + MAILBOX_REL_X;
         int mbZ = centerZ + MAILBOX_REL_Z;
         fillBox(world, chunkBox, mbX - 2, baseY, mbZ - 2, mbX + 2, baseY, mbZ + 2, quartz);
@@ -815,7 +802,6 @@ public class CasaBlancaPiece extends StructurePiece {
         fillBox(world, chunkBox, hx + 3, baseY, hz - 5, hx + 4, baseY, hz + 5, yellow);
         fillBox(world, chunkBox, hx - 2, baseY, hz - 1, hx + 2, baseY, hz + 1, yellow);
 
-        // Sección auxiliar
         BlockState greenHull = Blocks.GREEN_CONCRETE.getDefaultState();
         BlockState whiteTop = Blocks.WHITE_CONCRETE.getDefaultState();
         BlockState glass = Blocks.BLACK_STAINED_GLASS.getDefaultState();
@@ -929,7 +915,6 @@ public class CasaBlancaPiece extends StructurePiece {
         BlockState chiseled = Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState();
         BlockState gold = Blocks.YELLOW_WOOL.getDefaultState();
 
-        // Sección auxiliar
         for (int side : new int[]{-1, 1}) {
             int mx = centerX + side * 92;
             int mz = centerZ - 112;
@@ -976,7 +961,6 @@ public class CasaBlancaPiece extends StructurePiece {
                 placeStreetLamp(world, chunkBox, centerX + 123, baseY, centerZ + dz);
             }
         }
-        // Sección auxiliar
         for (int dx = -48; dx <= 48; dx += 8) {
             if (Math.abs(dx) > 20) {
                 setBlock(world, chunkBox, centerX + dx, baseY, centerZ + 36, seaLantern);
@@ -1012,6 +996,9 @@ public class CasaBlancaPiece extends StructurePiece {
             int baseY,
             int centerZ
     ) {
+        if (!intersectsXZ(chunkBox, centerX - 109, centerZ - 51, centerX + 109, centerZ + 52)) {
+            return;
+        }
         BlockState quartz = Blocks.SMOOTH_QUARTZ.getDefaultState();
         BlockState quartzBricks = Blocks.QUARTZ_BRICKS.getDefaultState();
         BlockState chiseled = Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState();
@@ -1031,7 +1018,6 @@ public class CasaBlancaPiece extends StructurePiece {
         // Limpiar el enorme volumen interior (y = baseY+1..baseY+15)
         fillBox(world, chunkBox, centerX - 51, baseY + 1, centerZ - 33, centerX + 51, baseY + 15, centerZ + 33, Blocks.AIR.getDefaultState());
 
-        // Sección auxiliar
         for (int ry = 1; ry <= 16; ry++) {
             BlockState wallMat = (ry <= 3) ? quartzBricks : ((ry == 8 || ry == 15 || ry == 16) ? chiseled : quartz);
             // Fachada Sur (dz = +34) & Fachada Norte (dz = -34)
@@ -1079,7 +1065,6 @@ public class CasaBlancaPiece extends StructurePiece {
             placeDoubleWoodDoor(world, chunkBox, centerX - 1, baseY + 1, centerZ + pz, doorFace, false);
             placeDoubleWoodDoor(world, chunkBox, centerX, baseY + 1, centerZ + pz, doorFace, true);
         }
-        // Sección auxiliar
         fillBox(world, chunkBox, centerX - 2, baseY + 9, centerZ + 34, centerX + 2, baseY + 13, centerZ + 34, Blocks.AIR.getDefaultState());
         fillBox(world, chunkBox, centerX - 2, baseY + 12, centerZ + 34, centerX + 2, baseY + 13, centerZ + 34, glass);
         placeDoubleWoodDoor(world, chunkBox, centerX - 1, baseY + 9, centerZ + 34, Direction.NORTH, false);
@@ -1132,7 +1117,6 @@ public class CasaBlancaPiece extends StructurePiece {
             setBlock(world, chunkBox, centerX + colX, baseY + 1, centerZ - 47, chiseled);
             setBlock(world, chunkBox, centerX + colX, baseY + 14, centerZ - 47, chiseled);
         }
-        // Sección auxiliar
         for (int step = 0; step <= 6; step++) {
             int halfW = 20 - step * 3;
             fillBox(world, chunkBox, centerX - halfW, baseY + 17 + step, centerZ - 48,
@@ -1190,7 +1174,6 @@ public class CasaBlancaPiece extends StructurePiece {
                 setBlock(world, chunkBox, centerX + cx, baseY + 27, centerZ + cz, Blocks.CAMPFIRE.getDefaultState());
             }
         }
-        // Sección auxiliar
         fillBox(world, chunkBox, centerX, baseY + 26, centerZ, centerX, baseY + 42, centerZ, Blocks.IRON_BARS.getDefaultState());
         setBlock(world, chunkBox, centerX, baseY + 26, centerZ, gold);
         setBlock(world, chunkBox, centerX, baseY + 43, centerZ, gold);
@@ -1221,6 +1204,11 @@ public class CasaBlancaPiece extends StructurePiece {
             int centerZ,
             int side
     ) {
+        int fullMinX = side < 0 ? centerX - 108 : centerX + 53;
+        int fullMaxX = side < 0 ? centerX - 53 : centerX + 108;
+        if (!intersectsXZ(chunkBox, fullMinX - 1, centerZ - 25, fullMaxX + 1, centerZ + 25)) {
+            return;
+        }
         BlockState quartz = Blocks.SMOOTH_QUARTZ.getDefaultState();
         BlockState chiseled = Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState();
         BlockState pillar = Blocks.QUARTZ_PILLAR.getDefaultState();
@@ -1233,9 +1221,6 @@ public class CasaBlancaPiece extends StructurePiece {
         BlockState lanternHang = Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true);
         BlockState ochreGlow = Blocks.OCHRE_FROGLIGHT.getDefaultState();
 
-        // Sección auxiliar
-        int fullMinX = side < 0 ? centerX - 108 : centerX + 53;
-        int fullMaxX = side < 0 ? centerX - 53 : centerX + 108;
         int cMinX = side < 0 ? centerX - 66 : centerX + 53;
         int cMaxX = side < 0 ? centerX - 53 : centerX + 66;
         int wMinX = side < 0 ? centerX - 108 : centerX + 67;
@@ -1274,7 +1259,6 @@ public class CasaBlancaPiece extends StructurePiece {
             }
         }
 
-        // Sección auxiliar
         int innerWallX = side < 0 ? centerX - 52 : centerX + 52;
         Direction doorDir = side < 0 ? Direction.EAST : Direction.WEST;
         for (int az : new int[]{-10, 14}) {
@@ -1320,7 +1304,6 @@ public class CasaBlancaPiece extends StructurePiece {
         // Puerta exterior al jardín en el extremo del ala
         placeDoubleDoorPair(world, chunkBox, outerX, baseY + 1, centerZ, false, doorDir);
 
-        // Sección auxiliar
         placeRug(world, chunkBox, cMinX + 2, baseY + 1, centerZ - 18, cMaxX - 2, centerZ + 18, side < 0 ? blueCarpet : redCarpet, yellowCarpet);
         placeRug(world, chunkBox, cMinX + 2, baseY + 9, centerZ - 18, cMaxX - 2, centerZ + 18, redCarpet, yellowCarpet);
         int midConnX = (cMinX + cMaxX) / 2;
@@ -1337,6 +1320,9 @@ public class CasaBlancaPiece extends StructurePiece {
     }
 
     private static void buildOvalOfficeSouthBay(StructureWorldAccess world, BlockBox chunkBox, int ox, int baseY, int oz) {
+        if (!intersectsXZ(chunkBox, ox - 12, oz, ox + 12, oz + 8)) {
+            return;
+        }
         BlockState quartz = Blocks.SMOOTH_QUARTZ.getDefaultState();
         BlockState chiseled = Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState();
         BlockState pillar = Blocks.QUARTZ_PILLAR.getDefaultState();
@@ -1388,6 +1374,14 @@ public class CasaBlancaPiece extends StructurePiece {
             int centerZ,
             Random random
     ) {
+        if (!intersectsXZ(chunkBox, centerX - 108, centerZ - 34, centerX + 108, centerZ + 34)) {
+            return;
+        }
+        if (!intersectsXZ(chunkBox, centerX - 52, centerZ - 34, centerX + 52, centerZ + 34)) {
+            buildWestWingInterior(world, chunkBox, centerX, baseY, centerZ, random);
+            buildEastWingInterior(world, chunkBox, centerX, baseY, centerZ, random);
+            return;
+        }
         BlockState quartz = Blocks.SMOOTH_QUARTZ.getDefaultState();
         BlockState chiseled = Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState();
         BlockState pillar = Blocks.QUARTZ_PILLAR.getDefaultState();
@@ -1404,7 +1398,6 @@ public class CasaBlancaPiece extends StructurePiece {
         BlockState lanternHang = Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true);
         BlockState lanternStand = Blocks.LANTERN.getDefaultState();
 
-        // Sección auxiliar
         for (int dx = -51; dx <= 51; dx++) {
             for (int dz = -33; dz <= 33; dz++) {
                 boolean insideConferenceArena = Math.abs(dx) <= 38 && dz >= -28 && dz <= 20;
@@ -1438,7 +1431,6 @@ public class CasaBlancaPiece extends StructurePiece {
                 setBlock(world, chunkBox, centerX + 39, baseY + ry, centerZ + dz, mat);
             }
         }
-        // Sección auxiliar
         for (int dx = -38; dx <= 38; dx++) {
             for (int ry = 1; ry <= 7; ry++) {
                 if (Math.abs(dx) <= 10 && ry <= 5) {
@@ -1474,7 +1466,6 @@ public class CasaBlancaPiece extends StructurePiece {
                 fillBox(world, chunkBox, centerX + side * 8, baseY + 1, centerZ + cz,
                         centerX + side * 8, baseY + 7, centerZ + cz, pillar);
             }
-            // Sección auxiliar
             for (int step = 0; step < 7; step++) {
                 int sy = baseY + 1 + step;
                 int sz = centerZ + 23 + step;
@@ -1538,7 +1529,6 @@ public class CasaBlancaPiece extends StructurePiece {
             }
         }
 
-        // Sección auxiliar
         fillBox(world, chunkBox, centerX - 18, baseY + 1, centerZ - 27, centerX + 18, baseY + 1, centerZ - 13, darkOak);
         fillBox(world, chunkBox, centerX - 16, baseY + 1, centerZ - 26, centerX + 16, baseY + 1, centerZ - 14, quartz);
         // Focos empotrados en el escenario y bajo su alfombra
@@ -1557,7 +1547,6 @@ public class CasaBlancaPiece extends StructurePiece {
         // Escalones suaves al frente y costados del escenario (dz = -12)
         fillBox(world, chunkBox, centerX - 18, baseY + 1, centerZ - 12, centerX + 18, baseY + 1, centerZ - 12,
                 Blocks.SMOOTH_QUARTZ_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.NORTH));
-        // Control de aparición y oleadas
         setBlock(world, chunkBox, centerX, baseY + 2, centerZ - 13, Blocks.DARK_OAK_PLANKS.getDefaultState());
         setBlock(world, chunkBox, centerX, baseY + 3, centerZ - 13, Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState());
         setBlock(world, chunkBox, centerX - 1, baseY + 2, centerZ - 13, Blocks.LANTERN.getDefaultState());
@@ -1586,7 +1575,6 @@ public class CasaBlancaPiece extends StructurePiece {
             // Plantas del escenario
             setBlock(world, chunkBox, centerX + side * 17, baseY + 2, centerZ - 25, ModBlocks.CASINO_PALM_POT.getDefaultState());
         }
-        // Sección auxiliar
         fillBox(world, chunkBox, centerX - 3, baseY + 4, centerZ - 27, centerX + 3, baseY + 10, centerZ - 27, Blocks.BLUE_CONCRETE.getDefaultState());
         fillBox(world, chunkBox, centerX - 2, baseY + 5, centerZ - 27, centerX + 2, baseY + 9, centerZ - 27, gold);
         setBlock(world, chunkBox, centerX, baseY + 7, centerZ - 27, Blocks.WHITE_CONCRETE.getDefaultState());
@@ -1623,8 +1611,6 @@ public class CasaBlancaPiece extends StructurePiece {
             }
         }
 
-        // Persistencia y estado
-        // Sección auxiliar
         placeRug(world, chunkBox, centerX - 49, baseY + 1, centerZ + 8, centerX - 41, centerZ + 28, redCarpet, yellowCarpet);
         placeSofaRow(world, chunkBox, centerX - 48, baseY + 1, centerZ + 22, 4, false, Direction.NORTH);
         setBlock(world, chunkBox, centerX - 46, baseY + 1, centerZ + 19, ModBlocks.CASINO_COFFEE_TABLE.getDefaultState());
@@ -1663,7 +1649,6 @@ public class CasaBlancaPiece extends StructurePiece {
         placeDoubleBed(world, chunkBox, centerX + 47, f2, centerZ - 3, Direction.EAST, Blocks.BLUE_BED);
         placeFireplace(world, chunkBox, centerX + 51, f2, centerZ + 12, Direction.WEST);
 
-        // Sección auxiliar
         for (int side : new int[]{-1, 1}) {
             for (int lz : new int[]{-26, -16, -6, 4, 14, 24, 30}) {
                 setBlock(world, chunkBox, centerX + side * 45, baseY + 7, centerZ + lz, lanternHang);
@@ -1683,7 +1668,6 @@ public class CasaBlancaPiece extends StructurePiece {
 
         buildWestWingInterior(world, chunkBox, centerX, baseY, centerZ, random);
 
-        // Persistencia y estado
         buildEastWingInterior(world, chunkBox, centerX, baseY, centerZ, random);
     }
 
@@ -1695,6 +1679,9 @@ public class CasaBlancaPiece extends StructurePiece {
             int centerZ,
             Random random
     ) {
+        if (!intersectsXZ(chunkBox, centerX - 108, centerZ - 25, centerX - 67, centerZ + 29)) {
+            return;
+        }
         BlockState darkOak = Blocks.DARK_OAK_PLANKS.getDefaultState();
         BlockState quartz = Blocks.SMOOTH_QUARTZ.getDefaultState();
         BlockState chiseled = Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState();
@@ -1703,7 +1690,6 @@ public class CasaBlancaPiece extends StructurePiece {
         BlockState yellowCarpet = Blocks.YELLOW_CARPET.getDefaultState();
         BlockState lanternHang = Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true);
 
-        // Sección auxiliar
         for (int dx = -107; dx <= -68; dx++) {
             for (int ry = 1; ry <= 7; ry++) {
                 boolean isDoor = (dx == -84 || dx == -83) && ry <= 3;
@@ -1772,7 +1758,6 @@ public class CasaBlancaPiece extends StructurePiece {
         // Consolas de mando
         fillBox(world, chunkBox, centerX - 94, f2, centerZ - 10, centerX - 80, f2, centerZ + 2, Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState());
         fillBox(world, chunkBox, centerX - 92, f2, centerZ - 8, centerX - 82, f2, centerZ, Blocks.CARTOGRAPHY_TABLE.getDefaultState());
-        // Sección auxiliar
         for (int lx : new int[]{-98, -87, -76}) {
             for (int lz : new int[]{-16, -4, 10, 20}) {
                 setBlock(world, chunkBox, centerX + lx, baseY + 7, centerZ + lz, lanternHang);
@@ -1792,6 +1777,9 @@ public class CasaBlancaPiece extends StructurePiece {
             int centerZ,
             Random random
     ) {
+        if (!intersectsXZ(chunkBox, centerX + 67, centerZ - 25, centerX + 108, centerZ + 25)) {
+            return;
+        }
         BlockState darkOak = Blocks.DARK_OAK_PLANKS.getDefaultState();
         BlockState quartz = Blocks.SMOOTH_QUARTZ.getDefaultState();
         BlockState chiseled = Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState();
@@ -1800,7 +1788,6 @@ public class CasaBlancaPiece extends StructurePiece {
         BlockState gold = Blocks.YELLOW_WOOL.getDefaultState();
         BlockState lanternHang = Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true);
 
-        // Persistencia y estado
         for (int dx = 68; dx <= 107; dx++) {
             for (int ry = 1; ry <= 7; ry++) {
                 boolean isDoor = (dx == 84 || dx == 85) && ry <= 3;
@@ -1859,7 +1846,6 @@ public class CasaBlancaPiece extends StructurePiece {
             setBlock(world, chunkBox, centerX + vx, f2 + 1, centerZ, gold);
             setBlock(world, chunkBox, centerX + vx, f2 + 2, centerZ, Blocks.GLASS.getDefaultState());
         }
-        // Persistencia y estado
         for (int lx : new int[]{76, 87, 98}) {
             for (int lz : new int[]{-16, -4, 10, 18}) {
                 setBlock(world, chunkBox, centerX + lx, baseY + 7, centerZ + lz, lanternHang);
@@ -1909,13 +1895,20 @@ public class CasaBlancaPiece extends StructurePiece {
     }
 
     private static void buildWhiteHouseTrees(StructureWorldAccess world, BlockBox chunkBox, int centerX, int baseY, int centerZ) {
-        // Sección auxiliar
         for (int[] c : OAK_TREE_COORDS) {
-            buildMonumentalOakTree(world, chunkBox, centerX + c[0], baseY + 1, centerZ + c[1], 13, false);
+            int tx = centerX + c[0];
+            int tz = centerZ + c[1];
+            if (intersectsXZ(chunkBox, tx - 4, tz - 4, tx + 4, tz + 4)) {
+                buildMonumentalOakTree(world, chunkBox, tx, baseY + 1, tz, 13, false);
+            }
         }
 
         for (int[] m : MAGNOLIA_TREE_COORDS) {
-            buildMonumentalOakTree(world, chunkBox, centerX + m[0], baseY + 1, centerZ + m[1], 11, true);
+            int tx = centerX + m[0];
+            int tz = centerZ + m[1];
+            if (intersectsXZ(chunkBox, tx - 4, tz - 4, tx + 4, tz + 4)) {
+                buildMonumentalOakTree(world, chunkBox, tx, baseY + 1, tz, 11, true);
+            }
         }
     }
 
@@ -1949,9 +1942,7 @@ public class CasaBlancaPiece extends StructurePiece {
         }
     }
 
-    // Mantenimiento periódico de chunks
-
-    private static void buildClassicalWindow(
+private static void buildClassicalWindow(
             StructureWorldAccess world,
             BlockBox chunkBox,
             int cx,
@@ -2191,6 +2182,12 @@ public class CasaBlancaPiece extends StructurePiece {
         setBlock(world, chunkBox, x, y + 1, z, upper);
     }
 
+    private static final ThreadLocal<BlockPos.Mutable> TEMP_POS = ThreadLocal.withInitial(BlockPos.Mutable::new);
+
+    private static boolean intersectsXZ(BlockBox box, int minX, int minZ, int maxX, int maxZ) {
+        return box.getMaxX() >= minX && box.getMinX() <= maxX && box.getMaxZ() >= minZ && box.getMinZ() <= maxZ;
+    }
+
     private static void setBlock(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -2200,7 +2197,7 @@ public class CasaBlancaPiece extends StructurePiece {
             BlockState state
     ) {
         if (chunkBox.contains(wx, wy, wz)) {
-            world.setBlockState(new BlockPos(wx, wy, wz), state, Block.NOTIFY_LISTENERS);
+            world.setBlockState(TEMP_POS.get().set(wx, wy, wz), state, Block.NOTIFY_LISTENERS);
         }
     }
 
@@ -2237,9 +2234,7 @@ public class CasaBlancaPiece extends StructurePiece {
         }
     }
 
-    // Limpieza de entidades
-
-    public static boolean shouldKeepClearOfWildVegetation(int dx, int dz) {
+public static boolean shouldKeepClearOfWildVegetation(int dx, int dz) {
         return getEffectiveEstateDistance(dx, dz) <= TREE_CLEAR_RADIUS;
     }
 
@@ -2387,7 +2382,6 @@ public class CasaBlancaPiece extends StructurePiece {
             }
         }
 
-        // Sección auxiliar
         buildWhiteHouseTrees(world, chunkBox, centerX, baseY, centerZ);
         CasaBlancaCustomEdits.applyCustomChunkIfPresent(world, chunkBox, centerX, baseY, centerZ);
     }

@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/mazi_base_raid",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:expediente_cifrado_mazi"
+    },
+    "title": {
+      "text": "Archivos Desclasificados"
+    },
+    "description": {
+      "text": "Consigue tanto el Expediente Cifrado Mazi como la Credencial Diplomática Mazi."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

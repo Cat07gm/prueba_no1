@@ -16,7 +16,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import pruebano1.modid.world.AstralCoralPlantFeature;
 
-/** Bloque o entidad de bloque personalizada. */
 public class BroteCoralinoAstralBlock extends PlantBlock implements Fertilizable {
 
     public static final MapCodec<BroteCoralinoAstralBlock> CODEC = createCodec(BroteCoralinoAstralBlock::new);

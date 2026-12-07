@@ -19,10 +19,9 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import pruebano1.modid.ModItem;
 
-/** Entidad personalizada del mod. */
 public class MangoProjectileEntity extends ThrownItemEntity implements FlyingItemEntity {
 
-    public static final float DEFAULT_DAMAGE = 7.5F;
+    public static final float DEFAULT_DAMAGE = 7.0F;
     private static final DustParticleEffect MANGO_DUST = new DustParticleEffect(0xFFA000, 1.0F);
     private static final ItemStack MANGO_PARTICLE_STACK = new ItemStack(ModItem.MANGO);
 
@@ -50,13 +49,12 @@ public class MangoProjectileEntity extends ThrownItemEntity implements FlyingIte
     @Override
     public void tick() {
         super.tick();
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
-            if (this.age % 2 == 0) {
-                serverWorld.spawnParticles(MANGO_DUST, this.getX(), this.getY(), this.getZ(), 1, 0.03D, 0.03D, 0.03D, 0.0D);
+        if (this.getWorld().isClient) {
+            if ((this.age & 1) == 0) {
+                this.getWorld().addParticle(MANGO_DUST, this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
             }
-            if (this.age > 90) {
-                this.discard();
-            }
+        } else if (this.age > 90) {
+            this.discard();
         }
     }
 

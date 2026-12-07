@@ -18,9 +18,9 @@ Quien junte los seis objetos y los fusione se queda con el Título TOP 1 de Reyn
 Para que la serie dure muchas sesiones y cada etapa te haga explorar, minar, negociar y coordinarte con el grupo, cada dungeon tiene su arco y sus herramientas de preparación:
 - Etapa I (Isla Penstein): Lupa, Botiquín Táctico (comestible, recupera 5 corazones al instante), Radar de Estructuras, Expediente Cifrado Mazi y Arco Corto Escarlata (forjado con Escarlata y cuerda).
 - Etapa II (Casa de José Torres): Baliza Rastreadora de Terry (base 3x3 de Bloques de Escarlata para despejar la interferencia del mapa de Etapa II), ruta de Toallas Kotex con Netanyahu, contramedida térmica Jotwils (Diamante Térmico, Brazalete de Calor y Armadura Escarlata Jotwils), el martillo de soporte Mionlir (repara poco a poco las 4 piezas de armadura de un compa gastando XP por clic) y el Arco Acústico del Podcast (afinado en el Micrófono del Estudio con 4 Bolas de Hielo y 2 FireBalls).
-- Etapa III (La Casa Blanca): Comida infusionada con Marihuana, Credencial Diplomática Mazi (con Hipler en raids o bóvedas mazis), blindaje de Escarlata Refinado y el Arco Táctico Presidencial (contrabando con Nicolás Maduro en las celdas del sótano por 12 Dólares y 4 Escarlata Refinada).
+- Etapa III (La Casa Blanca): Comida infusionada con Marihuana, Credencial Diplomática Mazi (con Hipler en raids o bóvedas mazis), blindaje de Escarlata Refinado y el Arco Táctico Presidencial (prueba de calibración balística en Diana a 22+ bloques con 4 Escarlata Refinada, Catalejo, Ballesta y Credencial Diplomática, o contrabando con Nicolás Maduro en las celdas del sótano por 12 Dólares y 4 Escarlata Refinada).
 - Etapa IV (El Palacio Nacional): Contrabando de divisas con Maduro (Dólar a Bolívar y a Salariado Mínimo) junto con Jade Volcánico para sacar Salario Imperial, Arco de Salario Imperial (mesa de herrería), munición de Tarjetas del Banco del Bienestar y briefing de Draftea sobre Cabecita de algodón -> INE -> Casilla Electoral.
-- Etapa V (La Cisterna): Minería profunda de Anorita (Y=-50 a Y=20), Gancho de Impulso, Cócteles Molotov, Tridente de Anorita (con Núcleo Hidrostático) y Arco Abisal de Anorita (botín de Betito y Debani, sin freno bajo el agua).
+- Etapa V (La Cisterna): Minería profunda de Anorita (Y=-50 a Y=20), Gancho de Impulso, Cócteles Molotov, Tridente de Anorita (con Núcleo Hidrostático) y Arco Abisal de Anorita (inmersión sónica en Canalizador submarino sobre Bloque de Anorita, Prismarina y Amatista con Arco de Salario Imperial + 3 Lingotes de Anorita + 4 Fragmentos de Eco + 8 Esferas Abisales + 10 niveles de XP, o botín de Betito y Debani, sin freno bajo el agua).
 - Etapa VI (Zona Anti): 4 Brechas Glitch, cristalización de Astralita Crómica y Fulgurita Eléctrica, Altar de Ecos Anti (tumbar 3 Ecos corruptos), Alas Scarty, transmutación con 2 Astralita Crómica y 1 Fulgurita Eléctrica para sacar el Arco Crómico Rompebarreras (atraviesa el Campo de Fuerza de la fase 3 de Anti Lon Terry) y el pleito final en El End.
 
 ### Reglas del mundo e historia:
@@ -223,6 +223,7 @@ Paso 17 - Credencial Diplomática (`step:intercept_mazi_commander`):
 Paso 18 - Blindaje de Escarlata Refinado (`step:forge_refined_scarlet_gear`):
 - Ziox: Eso mero chavales, el Escarlata Refinado ya aguanta las ráfagas de las bazookas sin deshacerse al primer misilazo.
 - Valii Uwu: Acuérdense de usar el Mionlir entre oleadas allá adentro pa no gastar piezas en vano, y dupliquen las plantillas de herrería pa que vayan los cuatro bien parejos.
+- Ziox: Tip extra pa los tiradores: si quieren sacar el Arco Táctico Presidencial antes de entrar, claven 3 tiros cargados al centro de una Diana desde 22+ bloques trayendo 4 Escarlata Refinada, Catalejo, Ballesta y Credencial Diplomática.
 - Pibble: Tómense estos 2 Botiquines Tácticos cada uno por si un francotirador mazi les pega de esquina en esquina.
 - Ziox: Ya nomás falta revisar sus raciones antes de la misión. Dense la vuelta aquí al lado con Roque pa que cheque qué tragazón traen preparada.
 
@@ -264,7 +265,7 @@ Paso 24 - Briefing de Draftea para el Zócalo (`step:talk_tony_palacio_briefing`
 - Guardia Tony: Quiúbole banda, ya me avisó Roque por radio que andan forrados en Salario Imperial pa ir a sacar su moto del Zócalo.
 - Bartender Tony: Pongan atención porque El Palacio Nacional tiene truco político: primero cómprenle el mapa a Netanyahu en cualquier aldea israelita.
 - Guardia Tony: Al llegar al Zócalo usen la Cabecita de algodón en la Estatua de AMLO pa que salga y les dé la INE tras tumbarlo. Con esa INE activan la Casilla Electoral donde se atrincheró Claudia Sheinbaum.
-- Churrumais: Guau... aguas con la frase de 'no voy a responder' y los granaderos que avienta Claudia, pegan duro si se quedan amontonados en la puerta.
+- Churrumais: Guau... aguas con la frase de 'No voy a responder a eso' y los granaderos que avienta Claudia, pegan duro si se quedan amontonados en la puerta.
 - Guardia Tony: Ahí les van 3 Tacos de Carne Asada a cada uno pa aguantar el desmadre — y no le den ni un taco a Churrumais —. Vayan juntos y tráiganle su moto a Roque.
 
 Paso 25 - Alianza con AMLO (`step:recruit_amlo_post_claudia`):
@@ -302,7 +303,7 @@ Paso 29 - Equipo Táctico en Draftea (`step:stock_cisterna_utilities_tony`):
 
 Paso 30 - Revisión Abisal con Charlie Kirk (`step:check_cisterna_armor_charlie`):
 - Charlie Kirk: A ver esa forja weyes... con armadura, tridente o armas de Anorita ya tienen el aguante mínimo pa no ahogarse a golpes frente a Debani.
-- Valii Uwu: Acuérdense que allá abajo Betito suelta Residuos y el Arco Abisal de Anorita, cuyas flechas no pierden velocidad debajo del agua igual que el Tridente de Anorita.
+- Valii Uwu: Allá abajo Betito y Debani sueltan el Arco Abisal de Anorita, pero si quieren ir preparados antes de bajar, sumerjan un Canalizador sobre 1 Bloque de Anorita, 4 de Prismarina y 4 de Amatista y témplenlo con su Arco de Salario Imperial, 3 Lingotes de Anorita, 4 Fragmentos de Eco, 8 Esferas Abisales y 10 niveles de XP.
 - Ziox: Guárdense ese Arco Abisal de Anorita como oro molido porque lo vamos a necesitar después cuando abran las grietas finales.
 - Charlie Kirk: Denle la última vuelta al lado con AMLO pa que les dé su bendición del Bienestar y repasen el ritual completo de La Cisterna.
 

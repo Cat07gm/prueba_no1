@@ -208,6 +208,9 @@ public class MionlirItem extends Item {
             targetSp.getInventory().markDirty();
             targetSp.playerScreenHandler.sendContentUpdates();
         }
+        if (totalRepaired > 0) {
+            pruebano1.modid.world.ModAdvancements.grant(healer, "support_mionlir");
+        }
 
         if (!healer.isCreative()) {
             EquipmentSlot handSlot = hand == Hand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;

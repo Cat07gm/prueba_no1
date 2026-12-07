@@ -2,7 +2,6 @@ package pruebano1.modid.client.encyclopedia;
 
 import net.minecraft.util.math.MathHelper;
 
-/** Módulo principal e implementación del sistema. */
 public enum EncyclopediaRarity {
     COMMON("COMÚN", 0xFF6B8199, 0xFFA4BCD4, 0xFFD2E0EE, 0xFF202C3D),
     UNCOMMON("POCO COMÚN", 0xFF32D674, 0xFF66FF99, 0xFF70FFA3, 0xFF143825),
@@ -43,7 +42,6 @@ public enum EncyclopediaRarity {
         return badgeBackground;
     }
 
-    /** Evalúa o resuelve información del estado actual. */
     public int getDynamicBorderColor(boolean selectedOrHovered, float animTimeSeconds) {
         if (this == EPIC) {
             float wave = 0.5F + 0.5F * MathHelper.sin(animTimeSeconds * 3.2F);

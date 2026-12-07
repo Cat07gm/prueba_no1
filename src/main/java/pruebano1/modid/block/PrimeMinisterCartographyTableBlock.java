@@ -16,7 +16,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import pruebano1.modid.ModBlocks;
 
-/** Bloque o entidad de bloque personalizada. */
 public class PrimeMinisterCartographyTableBlock extends Block {
 
     public static final MapCodec<PrimeMinisterCartographyTableBlock> CODEC = createCodec(PrimeMinisterCartographyTableBlock::new);

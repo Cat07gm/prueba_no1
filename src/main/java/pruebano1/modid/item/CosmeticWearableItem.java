@@ -8,7 +8,6 @@ import net.minecraft.util.Formatting;
 
 import java.util.List;
 
-/** Objeto personalizado del mod. */
 public class CosmeticWearableItem extends Item {
 
     public CosmeticWearableItem(Settings settings) {

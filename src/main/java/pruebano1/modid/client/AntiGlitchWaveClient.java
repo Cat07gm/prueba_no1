@@ -98,11 +98,11 @@ public final class AntiGlitchWaveClient {
     private static final Identifier TEX_GLITCH = Identifier.of(Prueba_no1.MOD_ID, "block/anti_glitch_block");
     private static final Identifier TEX_VOID = Identifier.of(Prueba_no1.MOD_ID, "block/anti_corrupted_void");
     private static final Identifier TEX_CORE = Identifier.of(Prueba_no1.MOD_ID, "block/anti_error_core");
+    private static final RenderLayer BLOCK_CUTOUT_LAYER = RenderLayer.getEntityCutout(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
 
     private static final DustParticleEffect CYAN_GLITCH_DUST = new DustParticleEffect(0x00F5FF, 1.15F);
     private static final DustParticleEffect PURPLE_GLITCH_DUST = new DustParticleEffect(0x9D00FF, 1.25F);
 
-    // Sección auxiliar
     private static final int[] COL_WX = new int[MAX_GRID_COLUMNS];
     private static final int[] COL_WZ = new int[MAX_GRID_COLUMNS];
     private static final float[] COL_DIST = new float[MAX_GRID_COLUMNS];
@@ -176,9 +176,15 @@ public final class AntiGlitchWaveClient {
         clearActiveWave();
     }
 
-    private static void clearActiveWave() {
+    public static void clearActiveWave() {
         activeWave = null;
         activeCount = 0;
+        if (activeCapacity > 16384) {
+            activeCapacity = 16384;
+            activePackedPos = new long[activeCapacity];
+            activeDist = new float[activeCapacity];
+            activeMeta = new short[activeCapacity];
+        }
     }
 
     public static void tick(MinecraftClient client) {
@@ -297,7 +303,6 @@ public final class AntiGlitchWaveClient {
         float scanOuter = wave.currentRadius + BAND_HALF_WIDTH + PREFETCH_PAD;
         float cullInner = wave.currentRadius - BAND_HALF_WIDTH - PREFETCH_PAD;
 
-        // Definición de bloques
         int writeIdx = 0;
         for (int i = 0; i < activeCount; i++) {
             if (activeDist[i] >= cullInner) {
@@ -311,7 +316,6 @@ public final class AntiGlitchWaveClient {
         }
         activeCount = writeIdx;
 
-        // Sección auxiliar
         int targetBucket = Math.min(wave.maxBucketUsed,
                 Math.max(0, (int) Math.ceil((scanOuter - wave.minBucketDist) * 2.0F)));
 
@@ -326,20 +330,27 @@ public final class AntiGlitchWaveClient {
         double playerX = player.getX();
         double playerZ = player.getZ();
         int particleBudget = 8;
+        int processedColumns = 0;
 
+        bucketLoop:
         while (wave.currentBucket <= targetBucket) {
-            int colIdx = BUCKET_HEAD[wave.currentBucket];
-            wave.currentBucket++;
+            int curBucket = wave.currentBucket;
+            int colIdx = BUCKET_HEAD[curBucket];
 
             while (colIdx != -1) {
+                float colDist = COL_DIST[colIdx];
+                if (colDist >= cullInner && processedColumns >= 650) {
+                    BUCKET_HEAD[curBucket] = colIdx;
+                    break bucketLoop;
+                }
                 int wx = COL_WX[colIdx];
                 int wz = COL_WZ[colIdx];
-                float colDist = COL_DIST[colIdx];
                 colIdx = COL_NEXT[colIdx];
 
                 if (colDist < cullInner) {
                     continue;
                 }
+                processedColumns++;
                 WorldChunk chunk = world.getChunkManager().getWorldChunk(wx >> 4, wz >> 4);
                 if (chunk == null) {
                     continue;
@@ -391,6 +402,8 @@ public final class AntiGlitchWaveClient {
                     }
                 }
             }
+            BUCKET_HEAD[curBucket] = -1;
+            wave.currentBucket++;
         }
 
         // Efecto visual de borde HUD y sonido de impacto al cruzar al jugador
@@ -408,7 +421,6 @@ public final class AntiGlitchWaveClient {
             }
         }
 
-        // Sección auxiliar
         if (wave.currentRadius > wave.endRadius && activeCount == 0) {
             clearActiveWave();
         }
@@ -453,8 +465,7 @@ public final class AntiGlitchWaveClient {
             matrices = new MatrixStack();
         }
 
-        RenderLayer layer = RenderLayer.getEntityCutout(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
-        VertexConsumer vc = consumers.getBuffer(layer);
+        VertexConsumer vc = consumers.getBuffer(BLOCK_CUTOUT_LAYER);
 
         matrices.push();
         matrices.translate(-camPos.x, -camPos.y, -camPos.z);
@@ -559,7 +570,7 @@ public final class AntiGlitchWaveClient {
         matrices.pop();
 
         if (consumers instanceof VertexConsumerProvider.Immediate immediate) {
-            immediate.draw(layer);
+            immediate.draw(BLOCK_CUTOUT_LAYER);
         }
     }
 

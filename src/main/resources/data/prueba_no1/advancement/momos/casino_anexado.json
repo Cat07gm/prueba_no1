@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/casino_yakult_mutante",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:anexador"
+    },
+    "title": {
+      "text": "Directo al Anexo"
+    },
+    "description": {
+      "text": "Usa un Anexador sobre otro jugador para mandarlo al anexo por 6 segundos."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

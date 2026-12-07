@@ -38,7 +38,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Módulo principal e implementación del sistema. */
 public class CasaBlancaCustomEdits {
 
     public static final int MIN_REL_Y = -8;
@@ -75,12 +74,13 @@ public class CasaBlancaCustomEdits {
     private static volatile Set<WhiteHouseChestKey> whiteHouseChestKeys = Set.of();
     private static volatile boolean initialized = false;
 
+    private static final int PLACE_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS;
+
     public record SavedBlockEntity(int relX, int relY, int relZ, NbtCompound nbt) {}
 
     public record SavedChunkData(
-            List<NbtCompound> paletteNbt,
             List<BlockState> decodedPalette,
-            int[] blockIndices,
+            short[] blockIndices,
             List<SavedBlockEntity> blockEntities
     ) {}
 
@@ -187,7 +187,7 @@ public class CasaBlancaCustomEdits {
                     }
 
                     if (indices.length == 16 * 16 * Y_COUNT) {
-                        SAVED_CHUNKS.put(key, new SavedChunkData(palette, decodePalette(palette), indices, beList));
+                        SAVED_CHUNKS.put(key, new SavedChunkData(List.copyOf(decodePalette(palette)), IslaPensteinCustomEdits.toShortIndices(indices), List.copyOf(beList)));
                     }
                 }
                 Collections.sort(collectedChests);
@@ -243,7 +243,7 @@ public class CasaBlancaCustomEdits {
                         BlockState state = decodedPalette.get(palIndex);
                         pos.set(wx, wy, wz);
                         if (world.getBlockState(pos) != state) {
-                            world.setBlockState(pos, state, Block.NOTIFY_LISTENERS);
+                            world.setBlockState(pos, state, PLACE_FLAGS);
                         }
                     }
                 }
@@ -513,13 +513,20 @@ public class CasaBlancaCustomEdits {
                     }
                 }
 
-                SAVED_CHUNKS.put(chunkKey(relChunkX, relChunkZ), new SavedChunkData(palette, decodedPalette, indices, blockEntities));
+                SAVED_CHUNKS.put(chunkKey(relChunkX, relChunkZ), new SavedChunkData(List.copyOf(decodedPalette), IslaPensteinCustomEdits.toShortIndices(indices), List.copyOf(blockEntities)));
                 savedCount++;
             }
         }
 
         writeToDisk();
         return savedCount;
+    }
+
+    public static synchronized void unloadMemoryCache() {
+        SAVED_CHUNKS.clear();
+        sortedWhiteHouseChests = List.of();
+        whiteHouseChestKeys = Set.of();
+        initialized = false;
     }
 
     public static synchronized void clearAllSavedEdits() {
@@ -544,9 +551,11 @@ public class CasaBlancaCustomEdits {
             for (Map.Entry<String, SavedChunkData> entry : SAVED_CHUNKS.entrySet()) {
                 NbtCompound cTag = new NbtCompound();
                 NbtList palList = new NbtList();
-                palList.addAll(entry.getValue().paletteNbt());
+                for (BlockState state : entry.getValue().decodedPalette()) {
+                    palList.add(NbtHelper.fromBlockState(state));
+                }
                 cTag.put("Palette", palList);
-                cTag.putIntArray("Blocks", entry.getValue().blockIndices());
+                cTag.putIntArray("Blocks", IslaPensteinCustomEdits.toIntIndices(entry.getValue().blockIndices()));
 
                 NbtList beList = new NbtList();
                 if (entry.getValue().blockEntities() != null) {

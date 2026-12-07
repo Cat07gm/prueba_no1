@@ -7,7 +7,9 @@ import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.block.enums.SlabType;
 import net.minecraft.item.ItemStack;
+import net.minecraft.loot.LootTable;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
@@ -25,7 +27,6 @@ import net.minecraft.world.gen.chunk.ChunkGenerator;
 import pruebano1.modid.ModBlocks;
 import pruebano1.modid.ModItem;
 
-/** Generación y estructura del mundo. */
 public class PalacioNacionalPiece extends StructurePiece {
 
     /** Radio cuadrado interior plano que cubre rejas perimetrales (±184) y jardines del Zócalo. */
@@ -37,10 +38,8 @@ public class PalacioNacionalPiece extends StructurePiece {
     public static final int TOTAL_RADIUS = ESTATE_RADIUS + GRADE_RANGE;
     /** Radio de despeje de árboles salvajes. */
     public static final int TREE_CLEAR_RADIUS = ESTATE_RADIUS + 12; // 212
-    /** Método auxiliar del módulo. */
     public static final int TREE_BLOCKER_RADIUS = ESTATE_RADIUS + 20; // 220
 
-    /** Método auxiliar del módulo. */
     public static final int MINI_BOSS_SPAWN_REL_X = 0;
     public static final int MINI_BOSS_SPAWN_REL_Y = 1;
     public static final int MINI_BOSS_SPAWN_REL_Z = 46;
@@ -50,7 +49,6 @@ public class PalacioNacionalPiece extends StructurePiece {
     public static final int FINAL_BOSS_SPAWN_REL_Y = 3;
     public static final int FINAL_BOSS_SPAWN_REL_Z = -114;
 
-    // Definición de bloques
     private static final int PALACE_MIN_X = -116;
     private static final int PALACE_MAX_X = 116;
     private static final int PALACE_MIN_Z = -156;
@@ -58,7 +56,6 @@ public class PalacioNacionalPiece extends StructurePiece {
 
     private static final int CLEAR_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS;
 
-    // Sección auxiliar
     private static final int[][] MONUMENTAL_TREES = {
             {-166, 20}, {-166, 52}, {-166, 84}, {-166, 116}, {-166, 148},
             {166, 20}, {166, 52}, {166, 84}, {166, 116}, {166, 148},
@@ -115,7 +112,6 @@ public class PalacioNacionalPiece extends StructurePiece {
             ChunkPos chunkPos,
             BlockPos pivot
     ) {
-        // Sección auxiliar
     }
 
     public static void generateChunkForPalacio(
@@ -140,7 +136,6 @@ public class PalacioNacionalPiece extends StructurePiece {
             boolean useTreeBlockerPlaceholder,
             boolean applyTreesAndEdits
     ) {
-        // Definición de bloques
         prepareEstateTerrainAndBlending(world, chunkBox, centerX, baseY, centerZ, useTreeBlockerPlaceholder);
 
         buildZocaloPlazaAndGrounds(world, chunkBox, centerX, baseY, centerZ, random, useTreeBlockerPlaceholder);
@@ -153,7 +148,6 @@ public class PalacioNacionalPiece extends StructurePiece {
             // Árboles ornamentales en alamedas perimetrales y patios interiores
             buildPalacioTrees(world, chunkBox, centerX, baseY, centerZ);
 
-            // Sección auxiliar
             if (!useTreeBlockerPlaceholder) {
                 PalacioNacionalCustomEdits.applyCustomChunkIfPresent(world, chunkBox, centerX, baseY, centerZ);
             }
@@ -475,7 +469,6 @@ public class PalacioNacionalPiece extends StructurePiece {
                     }
                 }
 
-                // Sección auxiliar
                 if (dx >= PALACE_MIN_X && dx <= PALACE_MAX_X && dz >= PALACE_MIN_Z && dz <= PALACE_MAX_Z) {
                     continue;
                 }
@@ -508,7 +501,6 @@ public class PalacioNacionalPiece extends StructurePiece {
                 if (inNorthAve || inSouthAve || inWestAve || inEastAve || inSouthGateApproach) {
                     BlockState road = ((dx * 31 + dz * 17) % 11 == 0) ? darkAsphalt : asphalt;
 
-                    // Sección auxiliar
                     if (inNorthAve && Math.abs(dx) <= 16) {
                         road = (Math.floorMod(dz, 2) == 0) ? whiteLine : polAndesite;
                     } else if (inNorthAve && (Math.abs(dx - 68) <= 6 || Math.abs(dx + 68) <= 6)) {
@@ -552,7 +544,6 @@ public class PalacioNacionalPiece extends StructurePiece {
 
         buildMiniBossPlazaPerimeterMarkers(world, chunkBox, centerX, baseY, centerZ);
 
-        // Sección auxiliar
         setBlock(
                 world,
                 chunkBox,
@@ -596,7 +587,6 @@ public class PalacioNacionalPiece extends StructurePiece {
             BlockState ochreLight,
             BlockState seaLantern
     ) {
-        // Sección auxiliar
         int mdx = dx - MINI_BOSS_SPAWN_REL_X;
         int mdz = dz - MINI_BOSS_SPAWN_REL_Z;
         double mDist = Math.sqrt((double) mdx * mdx + (double) mdz * mdz);
@@ -626,7 +616,6 @@ public class PalacioNacionalPiece extends StructurePiece {
             return ((mdx + mdz) & 1) == 0 ? polAndesite : chiseledTuff;
         }
 
-        // Definición de bloques
         if (Math.floorMod(dx, 14) == 0 && Math.floorMod(dz, 14) == 0) {
             return seaLantern;
         }
@@ -686,7 +675,6 @@ public class PalacioNacionalPiece extends StructurePiece {
         setBlock(world, chunkBox, fx, baseY + 59, fz, gold);
         setBlock(world, chunkBox, fx, baseY + 60, fz, Blocks.END_ROD.getDefaultState());
 
-        // Definición de bloques
         BlockState greenCloth = Blocks.GREEN_WOOL.getDefaultState();
         BlockState whiteCloth = Blocks.WHITE_WOOL.getDefaultState();
         BlockState redCloth = Blocks.RED_WOOL.getDefaultState();
@@ -709,7 +697,6 @@ public class PalacioNacionalPiece extends StructurePiece {
                     cloth = greenCloth;
                 } else if (col <= 24) {
                     cloth = whiteCloth;
-                    // Sección auxiliar
                     int ec = col - 18; // -5..+6
                     int er = row - 10; // -10..+10
                     if (er >= -5 && er <= -3 && Math.abs(ec) <= 3) {
@@ -845,6 +832,9 @@ public class PalacioNacionalPiece extends StructurePiece {
         setBlock(world, chunkBox, mx - 3, baseY + 2, mz - 6, polAndesite);
         setBlock(world, chunkBox, mx - 3, baseY + 3, mz - 6, orangeSign);
         setBlock(world, chunkBox, mx - 3, baseY + 4, mz - 6, Blocks.OCHRE_FROGLIGHT.getDefaultState());
+
+        // Cofre de suministros subterráneos del Metro Zócalo
+        placePalacioLootChest(world, chunkBox, mx + 4, baseY - 4, mz + 5, Direction.NORTH, PalacioNacionalCustomEdits.CHEST_LOOT_TABLE);
     }
 
     private static void buildTalaveraFountain(StructureWorldAccess world, BlockBox chunkBox, int fx, int baseY, int fz, int radius) {
@@ -892,7 +882,6 @@ public class PalacioNacionalPiece extends StructurePiece {
             setBlock(world, chunkBox, tx + armDir * 3, baseY + 7, tz, Blocks.LIME_CONCRETE.getDefaultState());
         }
 
-        // Sección auxiliar
         buildMexicanBus(world, chunkBox, centerX + 140, baseY + 1, centerZ + 88, Blocks.YELLOW_CONCRETE.getDefaultState());
         buildMexicanBus(world, chunkBox, centerX - 142, baseY + 1, centerZ + 62, Blocks.RED_CONCRETE.getDefaultState());
 
@@ -934,7 +923,6 @@ public class PalacioNacionalPiece extends StructurePiece {
             int baseY,
             int centerZ
     ) {
-        // Sección auxiliar
         for (int dx = -126; dx <= 126; dx += 18) {
             if (Math.abs(dx) > 8) {
                 placeHistoricDoubleLamp(world, chunkBox, centerX + dx, baseY + 1, centerZ - 5);
@@ -964,7 +952,6 @@ public class PalacioNacionalPiece extends StructurePiece {
             int baseY,
             int centerZ
     ) {
-        // Mantenimiento periódico de chunks
         if (chunkBox.getMaxX() < centerX + PALACE_MIN_X - 3
                 || chunkBox.getMinX() > centerX + PALACE_MAX_X + 3
                 || chunkBox.getMaxZ() < centerZ + PALACE_MIN_Z - 3
@@ -987,7 +974,6 @@ public class PalacioNacionalPiece extends StructurePiece {
         BlockState floorMarble = Blocks.SMOOTH_QUARTZ.getDefaultState();
         BlockState air = Blocks.AIR.getDefaultState();
 
-        // Gestión de audio
         int minWx = Math.max(centerX + PALACE_MIN_X, chunkBox.getMinX());
         int maxWx = Math.min(centerX + PALACE_MAX_X, chunkBox.getMaxX());
         int minWz = Math.max(centerZ + PALACE_MIN_Z, chunkBox.getMinZ());
@@ -1020,7 +1006,6 @@ public class PalacioNacionalPiece extends StructurePiece {
                     setBlock(world, chunkBox, wx, baseY + 20, wz, polDiorite);
                 }
 
-                // Sección auxiliar
                 if (!inCentralArena && !inWestCourtyard && !inEastCourtyard) {
                     setBlock(world, chunkBox, wx, baseY + 27, wz, roofTile);
                 }
@@ -1082,7 +1067,6 @@ public class PalacioNacionalPiece extends StructurePiece {
             return;
         }
 
-        // Sección auxiliar
         if (Math.abs(dx) >= 104) {
             return;
         }
@@ -1122,7 +1106,6 @@ public class PalacioNacionalPiece extends StructurePiece {
             setBlock(world, chunkBox, wx, baseY + 12, outZ, ironBars);
         }
 
-        // Sección auxiliar
         for (int ry = 12; ry <= 19; ry++) {
             BlockState wall = isPilaster ? chiluca : (((dx + ry) % 4 == 0) ? darkTezontle : tezontle);
             if (ry >= 12 && ry <= 16 && isWindowInner) {
@@ -1277,7 +1260,6 @@ public class PalacioNacionalPiece extends StructurePiece {
         BlockState tezontle = Blocks.RED_NETHER_BRICKS.getDefaultState();
         BlockState glass = Blocks.GLASS_PANE.getDefaultState();
 
-        // Definición de bloques
         for (int ox = -6; ox <= 6; ox++) {
             for (int oz = -5; oz <= 5; oz++) {
                 boolean onEdge = Math.abs(ox) == 6 || Math.abs(oz) == 5;
@@ -1317,7 +1299,6 @@ public class PalacioNacionalPiece extends StructurePiece {
         }
     }
 
-    /** Inicializa o genera los componentes del módulo. */
     private static void buildCentralPresidentialPortal(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -1339,7 +1320,6 @@ public class PalacioNacionalPiece extends StructurePiece {
         fillBox(world, chunkBox, px - 4, baseY + 1, pz - 2, px + 4, baseY + 6, pz + 1, Blocks.AIR.getDefaultState());
         fillBox(world, chunkBox, px - 3, baseY + 7, pz - 2, px + 3, baseY + 7, pz + 1, Blocks.AIR.getDefaultState());
 
-        // Sección auxiliar
         for (int colX : new int[]{-9, -6, 6, 9}) {
             fillBox(world, chunkBox, px + colX, baseY + 1, pz + 1, px + colX, baseY + 27, pz + 1, pillar);
             setBlock(world, chunkBox, px + colX, baseY + 11, pz + 1, chiseled);
@@ -1394,7 +1374,6 @@ public class PalacioNacionalPiece extends StructurePiece {
         int outZ = pz + (isSouthFront ? 1 : -1);
 
         fillBox(world, chunkBox, px - 8, baseY + 1, pz - (isSouthFront ? 1 : 0), px + 8, baseY + 29, pz + (isSouthFront ? 0 : 1), stoneBricks);
-        // Definición de bloques
         fillBox(world, chunkBox, px - 2, baseY + 1, pz - 2, px + 2, baseY + 6, pz + 2, Blocks.AIR.getDefaultState());
 
         for (int colX : new int[]{-6, -4, 4, 6}) {
@@ -1429,13 +1408,10 @@ public class PalacioNacionalPiece extends StructurePiece {
 
         buildGrandVestibuleAndMurals(world, chunkBox, centerX, baseY, centerZ);
 
-        // Definición de bloques
         buildColossalFinalBossArena(world, chunkBox, centerX, baseY, centerZ);
 
-        // Sección auxiliar
         buildWestWingRooms(world, chunkBox, centerX, baseY, centerZ, random);
 
-        // Persistencia y estado
         buildEastWingRooms(world, chunkBox, centerX, baseY, centerZ, random);
 
         buildNorthGuardWing(world, chunkBox, centerX, baseY, centerZ, random);
@@ -1464,7 +1440,6 @@ public class PalacioNacionalPiece extends StructurePiece {
             }
         }
 
-        // Sección auxiliar
         placeRug(world, chunkBox, centerX - 4, baseY + 1, centerZ - 45, centerX + 4, centerZ - 17, redCarpet, yellowCarpet);
 
         // Columnata imperial del vestíbulo
@@ -1505,7 +1480,6 @@ public class PalacioNacionalPiece extends StructurePiece {
             }
         }
 
-        // Sección auxiliar
         for (int side : new int[]{-48, 48}) {
             buildHistoricalMuralWall(world, chunkBox, centerX + side, baseY + 12, centerZ - 42, centerZ - 20);
         }
@@ -1545,7 +1519,6 @@ public class PalacioNacionalPiece extends StructurePiece {
         }
     }
 
-    /** Inicializa o genera los componentes del módulo. */
     private static void buildColossalFinalBossArena(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -1609,7 +1582,6 @@ public class PalacioNacionalPiece extends StructurePiece {
             }
         }
 
-        // Sección auxiliar
         // Galerías perimetrales en 2.º piso (ry=10) y 3.er piso (ry=20)
         for (int wx = Math.max(centerX - 50, chunkBox.getMinX()); wx <= Math.min(centerX + 50, chunkBox.getMaxX()); wx++) {
             int dx = wx - centerX;
@@ -1674,7 +1646,6 @@ public class PalacioNacionalPiece extends StructurePiece {
             }
         }
 
-        // Sección auxiliar
         BlockState domeFrame = Blocks.DEEPSLATE_TILES.getDefaultState();
         BlockState domeGlass = Blocks.TINTED_GLASS.getDefaultState();
         BlockState clearSkylight = Blocks.WHITE_STAINED_GLASS.getDefaultState();
@@ -1714,13 +1685,11 @@ public class PalacioNacionalPiece extends StructurePiece {
         fillBox(world, chunkBox, centerX - 10, baseY + 2, centerZ - 111, centerX + 10, baseY + 2, centerZ - 111,
                 Blocks.SMOOTH_QUARTZ_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.NORTH));
 
-        // Sección auxiliar
         fillBox(world, chunkBox, centerX - 1, baseY + 3, centerZ - 112, centerX + 1, baseY + 3, centerZ - 112, Blocks.DARK_OAK_PLANKS.getDefaultState());
         setBlock(world, chunkBox, centerX, baseY + 4, centerZ - 112, Blocks.LECTERN.getDefaultState().with(LecternBlock.FACING, Direction.SOUTH));
         setBlock(world, chunkBox, centerX - 1, baseY + 4, centerZ - 112, gold);
         setBlock(world, chunkBox, centerX + 1, baseY + 4, centerZ - 112, gold);
 
-        // Control de aparición y oleadas
         setBlock(
                 world,
                 chunkBox,
@@ -1751,7 +1720,6 @@ public class PalacioNacionalPiece extends StructurePiece {
             setBlock(world, chunkBox, centerX + sx, baseY + 4, centerZ - 112, ochreLight);
         }
 
-        // Sección auxiliar
         buildRoyalChandelier(world, chunkBox, centerX - 22, baseY + 30, centerZ - 68, 4);
         buildRoyalChandelier(world, chunkBox, centerX + 22, baseY + 30, centerZ - 68, 4);
         buildRoyalChandelier(world, chunkBox, centerX - 22, baseY + 30, centerZ - 104, 4);
@@ -1784,7 +1752,6 @@ public class PalacioNacionalPiece extends StructurePiece {
             fillBox(world, chunkBox, centerX - 61, baseY + floorY, centerZ - 106, centerX - 55, baseY + floorY + 4, centerZ - 106, Blocks.AIR.getDefaultState());
         }
 
-        // Sección auxiliar
         buildInternalWingStairwell(world, chunkBox, centerX - 108, baseY, centerZ - 85);
 
         fillBox(world, chunkBox, centerX - 102, baseY + 1, centerZ - 42, centerX - 68, baseY + 1, centerZ - 42, darkOak);
@@ -1796,6 +1763,7 @@ public class PalacioNacionalPiece extends StructurePiece {
         fillBox(world, chunkBox, centerX - 109, baseY + 1, centerZ - 59, centerX - 106, baseY + 3, centerZ - 57, gold);
         fillBox(world, chunkBox, centerX - 102, baseY + 1, centerZ - 59, centerX - 100, baseY + 2, centerZ - 57, Blocks.GREEN_TERRACOTTA.getDefaultState());
         setBlock(world, chunkBox, centerX - 103, baseY + 5, centerZ - 55, Blocks.SEA_LANTERN.getDefaultState());
+        placePalacioLootChest(world, chunkBox, centerX - 110, baseY + 1, centerZ - 50, Direction.NORTH, PalacioNacionalCustomEdits.TECLATOTEM_CHEST_LOOT_TABLE);
 
         buildInteriorCourtyardGarden(world, chunkBox, centerX - 83, baseY, centerZ - 85, true);
 
@@ -1826,8 +1794,8 @@ public class PalacioNacionalPiece extends StructurePiece {
         }
         setBlock(world, chunkBox, centerX - 95, baseY + 11, centerZ - 45, ModBlocks.CASINO_COFFEE_TABLE.getDefaultState());
         setBlock(world, chunkBox, centerX - 112, baseY + 11, centerZ - 22, ModBlocks.CASINO_PALM_POT.getDefaultState());
+        placePalacioLootChest(world, chunkBox, centerX - 108, baseY + 11, centerZ - 24, Direction.NORTH, PalacioNacionalCustomEdits.CHEST_LOOT_TABLE);
 
-        // Sección auxiliar
         fillBox(world, chunkBox, centerX - 70, baseY + 11, centerZ - 54, centerX - 66, baseY + 11, centerZ - 26, darkOak);
         fillBox(world, chunkBox, centerX - 70, baseY + 12, centerZ - 54, centerX - 66, baseY + 12, centerZ - 26, Blocks.GREEN_CARPET.getDefaultState());
         for (int cz = -52; cz <= -28; cz += 3) {
@@ -1856,6 +1824,7 @@ public class PalacioNacionalPiece extends StructurePiece {
         }
         setBlock(world, chunkBox, centerX - 84, baseY + 21, centerZ - 130, Blocks.ENCHANTING_TABLE.getDefaultState());
         fillBox(world, chunkBox, centerX - 86, baseY + 21, centerZ - 132, centerX - 82, baseY + 22, centerZ - 132, bookshelf);
+        placePalacioLootChest(world, chunkBox, centerX - 88, baseY + 21, centerZ - 130, Direction.EAST, PalacioNacionalCustomEdits.CHEST_LOOT_TABLE);
     }
 
     private static void buildEastWingRooms(
@@ -1906,7 +1875,7 @@ public class PalacioNacionalPiece extends StructurePiece {
         for (int bx = centerX + 106; bx <= centerX + 112; bx++) {
             for (int by = baseY + 1; by <= baseY + 2; by++) {
                 if ((bx + by) % 2 == 0) {
-                    stockBienestarBarrel(world, chunkBox, new BlockPos(bx, by, centerZ - 146), random);
+                    stockPalacioBarrel(world, chunkBox, new BlockPos(bx, by, centerZ - 146), random);
                 }
             }
         }
@@ -1918,11 +1887,10 @@ public class PalacioNacionalPiece extends StructurePiece {
         setBlock(world, chunkBox, centerX + 110, baseY + 12, centerZ - 40,
                 ModBlocks.CASINO_CHAIR.getDefaultState().with(HorizontalFacingBlock.FACING, Direction.WEST));
         fillBox(world, chunkBox, centerX + 113, baseY + 12, centerZ - 43, centerX + 113, baseY + 17, centerZ - 37, Blocks.RED_WOOL.getDefaultState());
+        placePalacioLootChest(world, chunkBox, centerX + 108, baseY + 11, centerZ - 26, Direction.NORTH, PalacioNacionalCustomEdits.CHEST_LOOT_TABLE);
         buildRoyalChandelier(world, chunkBox, centerX + 76, baseY + 18, centerZ - 40, 3);
         buildRoyalChandelier(world, chunkBox, centerX + 94, baseY + 18, centerZ - 40, 3);
 
-        // Persistencia y estado
-        // Sección auxiliar
         int tribX = centerX + 82;
         int tribZ = centerZ - 148;
         fillBox(world, chunkBox, tribX - 8, baseY + 11, tribZ - 3, tribX + 8, baseY + 12, tribZ, marble);
@@ -1977,6 +1945,7 @@ public class PalacioNacionalPiece extends StructurePiece {
         // Mesa táctica al Este (dx = +16..+40)
         fillBox(world, chunkBox, centerX + 22, baseY + 1, centerZ - 144, centerX + 32, baseY + 1, centerZ - 138, Blocks.DARK_OAK_PLANKS.getDefaultState());
         setBlock(world, chunkBox, centerX + 27, baseY + 2, centerZ - 141, Blocks.CARTOGRAPHY_TABLE.getDefaultState());
+        placePalacioLootChest(world, chunkBox, centerX + 35, baseY + 1, centerZ - 144, Direction.WEST, PalacioNacionalCustomEdits.CHEST_LOOT_TABLE);
     }
 
     private static void buildInteriorCourtyardGarden(
@@ -2030,7 +1999,6 @@ public class PalacioNacionalPiece extends StructurePiece {
     }
 
     private static void buildInternalWingStairwell(StructureWorldAccess world, BlockBox chunkBox, int sx, int baseY, int sz) {
-        // Sección auxiliar
         fillBox(world, chunkBox, sx - 3, baseY + 9, sz - 5, sx + 3, baseY + 20, sz + 5, Blocks.AIR.getDefaultState());
         for (int i = 0; i < 10; i++) {
             fillBox(world, chunkBox, sx - 3, baseY + 1 + i, sz - 4 + i, sx - 1, baseY + 1 + i, sz - 4 + i,
@@ -2563,9 +2531,7 @@ public class PalacioNacionalPiece extends StructurePiece {
         return false;
     }
 
-    // Definición de bloques
-
-    private static void placeRug(
+private static void placeRug(
             StructureWorldAccess world,
             BlockBox chunkBox,
             int minX,
@@ -2611,7 +2577,27 @@ public class PalacioNacionalPiece extends StructurePiece {
         }
     }
 
-    private static void stockBienestarBarrel(
+    private static void placePalacioLootChest(
+            StructureWorldAccess world,
+            BlockBox chunkBox,
+            int wx,
+            int wy,
+            int wz,
+            Direction facing,
+            RegistryKey<LootTable> lootTable
+    ) {
+        BlockPos pos = new BlockPos(wx, wy, wz);
+        if (!chunkBox.contains(pos)) {
+            return;
+        }
+        world.setBlockState(pos, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, facing), Block.NOTIFY_LISTENERS);
+        if (world.getBlockEntity(pos) instanceof LootableContainerBlockEntity container) {
+            container.setLootTable(lootTable, world.getSeed() ^ pos.asLong());
+            container.markDirty();
+        }
+    }
+
+    public static void stockPalacioBarrel(
             StructureWorldAccess world,
             BlockBox chunkBox,
             BlockPos pos,
@@ -2620,20 +2606,31 @@ public class PalacioNacionalPiece extends StructurePiece {
         if (!chunkBox.contains(pos)) {
             return;
         }
-        if (world.getBlockEntity(pos) instanceof LootableContainerBlockEntity container) {
-            for (int i = 0; i < container.size(); i++) {
-                if (container.getStack(i).isOf(ModItem.CHOCOLATE_DEL_BIENESTAR)) {
-                    return;
-                }
+        if (world.getBlockEntity(pos) instanceof LootableContainerBlockEntity container
+                && container.getLootTable() == null
+                && container.isEmpty()
+                && container.size() >= 27) {
+            Random roll = random != null ? random : Random.create(pos.asLong() ^ 0x50414C42L);
+            container.setStack(13, new ItemStack(ModItem.CHOCOLATE_DEL_BIENESTAR, 2 + roll.nextInt(3)));
+            container.setStack(11, new ItemStack(
+                    roll.nextBoolean() ? ModItem.TACO_CARNE_ASADA : ModItem.KILO_DE_TORTILLAS,
+                    1 + roll.nextInt(2)
+            ));
+            container.setStack(15, new ItemStack(
+                    roll.nextBoolean() ? ModItem.SALARIADO_MINIMO : ModItem.BOLIVAR_VENEZOLANO,
+                    1 + roll.nextInt(2)
+            ));
+            if (roll.nextBoolean()) {
+                container.setStack(4, new ItemStack(ModItem.BIENESTAR_CARD, 2 + roll.nextInt(4)));
             }
-            if (container.size() >= 18) {
-                container.setStack(13, new ItemStack(ModItem.CHOCOLATE_DEL_BIENESTAR, 2 + random.nextInt(4)));
-                if (random.nextBoolean()) {
-                    container.setStack(11, new ItemStack(ModItem.CHOCOLATE_DEL_BIENESTAR, 1 + random.nextInt(3)));
-                }
+            if (roll.nextInt(3) == 0) {
+                container.setStack(22, new ItemStack(ModItem.BOTIQUIN_TACTICO, 1));
             }
+            container.markDirty();
         }
     }
+
+    private static final ThreadLocal<BlockPos.Mutable> TEMP_POS = ThreadLocal.withInitial(BlockPos.Mutable::new);
 
     private static void setBlock(
             StructureWorldAccess world,
@@ -2644,7 +2641,7 @@ public class PalacioNacionalPiece extends StructurePiece {
             BlockState state
     ) {
         if (chunkBox.contains(wx, wy, wz)) {
-            world.setBlockState(new BlockPos(wx, wy, wz), state, Block.NOTIFY_LISTENERS);
+            world.setBlockState(TEMP_POS.get().set(wx, wy, wz), state, Block.NOTIFY_LISTENERS);
         }
     }
 

@@ -22,7 +22,6 @@ import pruebano1.modid.world.CisternaStructure;
 import pruebano1.modid.world.DrafteaCasinoManager;
 import pruebano1.modid.world.PalacioNacionalStructure;
 
-/** Mixin de integración con el motor base. */
 @Mixin(LightningEntity.class)
 public abstract class LightningFulguriteMixin extends Entity {
 

@@ -13,7 +13,6 @@ import pruebano1.modid.ModItem;
 
 import java.util.List;
 
-/** Objeto personalizado del mod. */
 public class AnoritaArmorItem extends ArmorItem {
 
     public AnoritaArmorItem(ArmorMaterial material, EquipmentType type, Settings settings) {

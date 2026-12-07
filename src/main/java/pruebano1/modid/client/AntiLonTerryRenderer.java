@@ -21,7 +21,6 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.object.Color;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/** Componente de renderizado en cliente. */
 public class AntiLonTerryRenderer extends GeoEntityRenderer<AntiLonTerryEntity> {
 
     private static final Identifier CLEAN_TEXTURE = Identifier.of(

@@ -45,7 +45,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Bloque o entidad de bloque personalizada. */
 public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
 
     public static final MapCodec<MesaDrafteaDiazBlock> CODEC = createCodec(MesaDrafteaDiazBlock::new);
@@ -71,7 +70,6 @@ public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
     private static final int PURPLE = 0x9B5CFF;
     private static final Map<BlockPos, ActiveBettor> ACTIVE_BETTORS = new ConcurrentHashMap<>();
 
-    // Sección auxiliar
     private static final VoxelShape TOP = Block.createCuboidShape(0, 10, 0, 16, 13, 16);
     private static final VoxelShape TOP_RAIL = Block.createCuboidShape(0, 10, 0, 16, 15, 16);
     private static final VoxelShape PEDESTAL_NS = Block.createCuboidShape(0, 0, 3, 16, 10, 13);
@@ -102,7 +100,6 @@ public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
 
     // Geometría de las 15 partes
 
-    /** Método auxiliar del módulo. */
     public static int partX(int part) {
         return part % LENGTH - HALF_LENGTH;
     }
@@ -152,7 +149,6 @@ public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
 
     @Override
     public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
-        // Sección auxiliar
         Direction facing = ctx.getHorizontalPlayerFacing().getOpposite();
         BlockPos center = ctx.getBlockPos();
         World world = ctx.getWorld();
@@ -213,7 +209,6 @@ public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
             if (inside && !(neighborState.isOf(this)
                     && neighborState.get(FACING) == facing
                     && neighborState.get(PART) == toPart(nx, nz))) {
-                // Sección auxiliar
                 return Blocks.AIR.getDefaultState();
             }
         }
@@ -247,12 +242,12 @@ public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
         }
     }
 
-    /** Procesa el evento o acción solicitada. */
     @Override
     public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-        if (!world.isClient() && player.isCreative() && state.get(PART) != CENTER_PART) {
+        if (!world.isClient()) {
             BlockPos centerPos = centerOf(pos, state);
-            if (world.getBlockState(centerPos).isOf(this)) {
+            ACTIVE_BETTORS.remove(centerPos);
+            if (player.isCreative() && state.get(PART) != CENTER_PART && world.getBlockState(centerPos).isOf(this)) {
                 world.setBlockState(centerPos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS);
             }
         }

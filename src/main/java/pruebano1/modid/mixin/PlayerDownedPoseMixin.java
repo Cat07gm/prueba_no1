@@ -8,7 +8,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.world.DownedStateManager;
 
-/** Mixin de integración con el motor base. */
 @Mixin(PlayerEntity.class)
 public abstract class PlayerDownedPoseMixin {
 

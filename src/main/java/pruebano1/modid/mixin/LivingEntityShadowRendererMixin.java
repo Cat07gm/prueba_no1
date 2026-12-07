@@ -7,28 +7,39 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
+import net.minecraft.client.render.entity.feature.FeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.state.EndermanEntityRenderState;
+import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.render.entity.state.LivingEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.RotationAxis;
+import net.minecraft.world.World;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.client.ArmandoElOrdenClient;
+import pruebano1.modid.client.DesarmandoClient;
+import pruebano1.modid.client.DesarmandoGhostRenderHelper;
 import pruebano1.modid.client.LivingEntityShadowRenderStateAccess;
+import pruebano1.modid.world.WorldDayDifficultyManager;
 
-/** Mixin de integración con el motor base. */
+import java.util.WeakHashMap;
+
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityShadowRendererMixin {
+
+    @Unique
+    private static final WeakHashMap<EntityModel<?>, Byte> MODEL_EYE_ANCHOR_CACHE = new WeakHashMap<>();
 
     @Unique
     private static final Identifier ARMANDO_SHADOW_EYES_TEX = Identifier.of(
@@ -43,7 +54,40 @@ public abstract class LivingEntityShadowRendererMixin {
     private void pruebaNo1$captureShadowFlag(LivingEntity entity, LivingEntityRenderState state, float tickDelta, CallbackInfo ci) {
         if (state instanceof LivingEntityShadowRenderStateAccess access) {
             access.pruebaNo1$setArmandoShadow(ArmandoElOrdenClient.resolveShadowForRender(entity.getId()));
+            boolean desarmandoGhost = DesarmandoClient.isActive()
+                    && !ArmandoElOrdenClient.isActive()
+                    && entity.getWorld().getRegistryKey() == World.OVERWORLD
+                    && entity.isInvisible()
+                    && WorldDayDifficultyManager.isScalableCommonMob(entity);
+            access.pruebaNo1$setDesarmandoGhost(desarmandoGhost);
         }
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    @Redirect(
+            method = "render(Lnet/minecraft/client/render/entity/state/LivingEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/render/entity/feature/FeatureRenderer;render(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;ILnet/minecraft/client/render/entity/state/EntityRenderState;FF)V"
+            )
+    )
+    private void pruebaNo1$wrapDesarmandoFeatureRender(
+            FeatureRenderer feature,
+            MatrixStack matrices,
+            VertexConsumerProvider vertexConsumers,
+            int light,
+            EntityRenderState state,
+            float yawDegrees,
+            float pitch
+    ) {
+        VertexConsumerProvider effective = vertexConsumers;
+        if (state instanceof LivingEntityShadowRenderStateAccess access
+                && !access.pruebaNo1$isArmandoShadow()
+                && access.pruebaNo1$isDesarmandoGhost()
+                && DesarmandoGhostRenderHelper.shouldDimFeature(feature)) {
+            effective = DesarmandoGhostRenderHelper.wrap(vertexConsumers, feature);
+        }
+        feature.render(matrices, effective, light, state, yawDegrees, pitch);
     }
 
     @Inject(
@@ -92,23 +136,38 @@ public abstract class LivingEntityShadowRendererMixin {
 
         EntityModel<?> entityModel = ((FeatureRendererContext<?, ?>) (Object) this).getModel();
         if (entityModel != null) {
-            boolean[] drawn = {false};
-            entityModel.getRootPart().forEachCuboid(matrices, (entry, path, index, cuboid) -> {
-                if (!drawn[0] && index == 0 && (path.equals("/head") || path.endsWith("/head"))) {
-                    drawn[0] = true;
-                    drawEyesOnCuboidFront(vertexConsumers, entry, cuboid);
-                }
-            });
-            if (!drawn[0]) {
-                entityModel.getRootPart().forEachCuboid(matrices, (entry, path, index, cuboid) -> {
-                    if (!drawn[0] && index == 0 && (path.equals("/cube") || path.equals("/body") || path.endsWith("/body"))) {
-                        drawn[0] = true;
-                        drawEyesOnCuboidFront(vertexConsumers, entry, cuboid);
+            byte cachedMode = MODEL_EYE_ANCHOR_CACHE.getOrDefault(entityModel, (byte) 0);
+            if (cachedMode != 3) {
+                boolean[] drawn = {false};
+                if (cachedMode == 0 || cachedMode == 1) {
+                    entityModel.getRootPart().forEachCuboid(matrices, (entry, path, index, cuboid) -> {
+                        if (!drawn[0] && index == 0 && (path.equals("/head") || path.endsWith("/head"))) {
+                            drawn[0] = true;
+                            drawEyesOnCuboidFront(vertexConsumers, entry, cuboid);
+                        }
+                    });
+                    if (drawn[0]) {
+                        if (cachedMode == 0) {
+                            MODEL_EYE_ANCHOR_CACHE.put(entityModel, (byte) 1);
+                        }
+                        return;
                     }
-                });
-            }
-            if (drawn[0]) {
-                return;
+                }
+                if (cachedMode == 0 || cachedMode == 2) {
+                    entityModel.getRootPart().forEachCuboid(matrices, (entry, path, index, cuboid) -> {
+                        if (!drawn[0] && index == 0 && (path.equals("/cube") || path.equals("/body") || path.endsWith("/body"))) {
+                            drawn[0] = true;
+                            drawEyesOnCuboidFront(vertexConsumers, entry, cuboid);
+                        }
+                    });
+                    if (drawn[0]) {
+                        if (cachedMode == 0) {
+                            MODEL_EYE_ANCHOR_CACHE.put(entityModel, (byte) 2);
+                        }
+                        return;
+                    }
+                }
+                MODEL_EYE_ANCHOR_CACHE.put(entityModel, (byte) 3);
             }
         }
 

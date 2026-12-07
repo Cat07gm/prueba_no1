@@ -30,13 +30,13 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Componente de renderizado en cliente. */
 public final class AntiForceFieldRenderer {
 
     private static final Identifier FORCE_FIELD_GRID = Identifier.of(
             Prueba_no1.MOD_ID,
             "textures/misc/anti_force_field_grid.png"
     );
+    private static final RenderLayer FORCE_FIELD_LAYER = RenderLayer.getEntityTranslucentEmissive(FORCE_FIELD_GRID, false);
 
     private static final double REVEAL_RADIUS = 8.5D;
     private static final double REVEAL_RADIUS_SQ = REVEAL_RADIUS * REVEAL_RADIUS;
@@ -237,12 +237,11 @@ public final class AntiForceFieldRenderer {
         float scrollU = (animTime * 0.012F) % 1.0F;
         float scrollV = (animTime * 0.018F) % 1.0F;
 
-        RenderLayer layer = RenderLayer.getEntityTranslucentEmissive(FORCE_FIELD_GRID, false);
         VertexConsumerProvider consumers = context.consumers();
         if (consumers == null) {
             return;
         }
-        VertexConsumer vc = consumers.getBuffer(layer);
+        VertexConsumer vc = consumers.getBuffer(FORCE_FIELD_LAYER);
 
         matrices.push();
         matrices.translate(-cam.x, -cam.y, -cam.z);
@@ -281,7 +280,7 @@ public final class AntiForceFieldRenderer {
         matrices.pop();
 
         if (consumers instanceof VertexConsumerProvider.Immediate immediate) {
-            immediate.draw(layer);
+            immediate.draw(FORCE_FIELD_LAYER);
         }
     }
 
@@ -511,16 +510,9 @@ public final class AntiForceFieldRenderer {
         int r2 = 255; int g2 = 216 + (a2 >> 4); int b2 = 110 + (a2 >> 1);
         int r3 = 255; int g3 = 216 + (a3 >> 4); int b3 = 110 + (a3 >> 1);
 
-        // Front face
         vc.vertex(mat, x0, y0, z0).color(r0, g0, b0, a0).texture(u0, v0).overlay(ov).light(light).normal(entry, nx, ny, nz);
         vc.vertex(mat, x1, y1, z1).color(r1, g1, b1, a1).texture(u0, v1).overlay(ov).light(light).normal(entry, nx, ny, nz);
         vc.vertex(mat, x2, y2, z2).color(r2, g2, b2, a2).texture(u1, v1).overlay(ov).light(light).normal(entry, nx, ny, nz);
         vc.vertex(mat, x3, y3, z3).color(r3, g3, b3, a3).texture(u1, v0).overlay(ov).light(light).normal(entry, nx, ny, nz);
-
-        // Back face (reversed winding)
-        vc.vertex(mat, x3, y3, z3).color(r3, g3, b3, a3).texture(u1, v0).overlay(ov).light(light).normal(entry, -nx, -ny, -nz);
-        vc.vertex(mat, x2, y2, z2).color(r2, g2, b2, a2).texture(u1, v1).overlay(ov).light(light).normal(entry, -nx, -ny, -nz);
-        vc.vertex(mat, x1, y1, z1).color(r1, g1, b1, a1).texture(u0, v1).overlay(ov).light(light).normal(entry, -nx, -ny, -nz);
-        vc.vertex(mat, x0, y0, z0).color(r0, g0, b0, a0).texture(u0, v0).overlay(ov).light(light).normal(entry, -nx, -ny, -nz);
     }
 }

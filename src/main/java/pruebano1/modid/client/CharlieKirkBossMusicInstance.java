@@ -7,10 +7,8 @@ import net.minecraft.sound.SoundCategory;
 import pruebano1.modid.ModSounds;
 import pruebano1.modid.entity.CharlieKirkEntity;
 
-/** Módulo principal e implementación del sistema. */
 public class CharlieKirkBossMusicInstance extends MovingSoundInstance {
 
-    // Sección auxiliar
     private static final int INTRO_FULL_DURATION_TICKS = 4500;
 
     private final CharlieKirkEntity boss;

@@ -15,11 +15,12 @@ import pruebano1.modid.Prueba_no1;
 /** Superposición de KO: pantalla completa solo para el caído y alerta PiP compacta para compañeros vivos. */
 public class PlayerDeathKoOverlay {
 
-    private static final int FRAME_COUNT = 80;
-    private static final Identifier[] FRAMES = new Identifier[FRAME_COUNT];
+    private static final int UNIQUE_FRAME_COUNT = 40;
+    private static final int VIRTUAL_FRAME_COUNT = 80;
+    private static final Identifier[] FRAMES = new Identifier[UNIQUE_FRAME_COUNT];
 
     static {
-        for (int i = 0; i < FRAME_COUNT; i++) {
+        for (int i = 0; i < UNIQUE_FRAME_COUNT; i++) {
             FRAMES[i] = Identifier.of(
                     Prueba_no1.MOD_ID,
                     String.format("textures/gui/ko_frames/frame_%03d.png", i)
@@ -35,6 +36,9 @@ public class PlayerDeathKoOverlay {
     private static int localRespawnLockTicks = 0;
     private static boolean localPlayerDied = false;
     private static String activeDeadName = "";
+    private static String cachedLabelName = null;
+    private static Text cachedPipLabel = Text.empty();
+    private static int lastBoundFrame = -1;
 
     public static void onDeathScreenInit() {
         localRespawnLockTicks = TOTAL_DURATION_TICKS;
@@ -71,6 +75,7 @@ public class PlayerDeathKoOverlay {
             ticksRemaining--;
             if (ticksRemaining == 0) {
                 localPlayerDied = false;
+                destroyLoadedFrames();
             }
         }
         if (localRespawnLockTicks > 0) {
@@ -99,6 +104,20 @@ public class PlayerDeathKoOverlay {
         localRespawnLockTicks = 0;
         localPlayerDied = false;
         activeDeadName = "";
+        cachedLabelName = null;
+        cachedPipLabel = Text.empty();
+        destroyLoadedFrames();
+    }
+
+    private static void destroyLoadedFrames() {
+        if (lastBoundFrame < 0) {
+            return;
+        }
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client != null && client.getTextureManager() != null) {
+            client.getTextureManager().destroyTexture(FRAMES[lastBoundFrame]);
+        }
+        lastBoundFrame = -1;
     }
 
     public static void render(DrawContext context, float tickDelta) {
@@ -111,7 +130,18 @@ public class PlayerDeathKoOverlay {
 
         float elapsed = (TOTAL_DURATION_TICKS - ticksRemaining) + tickDelta;
         float progress = MathHelper.clamp(elapsed / (float) TOTAL_DURATION_TICKS, 0.0F, 1.0F);
-        int frameIndex = MathHelper.clamp((int) (progress * FRAME_COUNT), 0, FRAME_COUNT - 1);
+        int virtualFrame = MathHelper.clamp((int) (progress * VIRTUAL_FRAME_COUNT), 0, VIRTUAL_FRAME_COUNT - 1);
+        int frameIndex = virtualFrame % UNIQUE_FRAME_COUNT;
+
+        if (frameIndex != lastBoundFrame) {
+            if (lastBoundFrame >= 0) {
+                MinecraftClient client = MinecraftClient.getInstance();
+                if (client != null && client.getTextureManager() != null) {
+                    client.getTextureManager().destroyTexture(FRAMES[lastBoundFrame]);
+                }
+            }
+            lastBoundFrame = frameIndex;
+        }
 
         float alpha = 1.0F;
         if (elapsed < FADE_IN_TICKS) {
@@ -161,11 +191,14 @@ public class PlayerDeathKoOverlay {
 
         MinecraftClient client = MinecraftClient.getInstance();
         if (client != null && client.textRenderer != null) {
-            Text label = Text.literal("☠ " + activeDeadName + " cayó").formatted(Formatting.RED);
+            if (!activeDeadName.equals(cachedLabelName)) {
+                cachedLabelName = activeDeadName;
+                cachedPipLabel = Text.literal("☠ " + activeDeadName + " cayó").formatted(Formatting.RED);
+            }
             int textColor = (alphaByte << 24) | 0xFFD6D6;
-            int lw = client.textRenderer.getWidth(label);
+            int lw = client.textRenderer.getWidth(cachedPipLabel);
             int tx = pipX + Math.max(0, (pipW - lw) / 2);
-            context.drawTextWithShadow(client.textRenderer, label, tx, pipY + pipH + 4, textColor);
+            context.drawTextWithShadow(client.textRenderer, cachedPipLabel, tx, pipY + pipH + 4, textColor);
         }
     }
 }

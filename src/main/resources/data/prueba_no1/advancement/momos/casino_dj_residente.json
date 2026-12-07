@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/casino_barra_libre",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:dj_controller"
+    },
+    "title": {
+      "text": "DJ Residente"
+    },
+    "description": {
+      "text": "Pon música para todo el casino desde el Controlador DJ Principal."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

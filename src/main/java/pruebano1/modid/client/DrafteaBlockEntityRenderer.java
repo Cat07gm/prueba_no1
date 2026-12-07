@@ -19,10 +19,8 @@ import org.joml.Quaternionf;
 import pruebano1.modid.block.DrafteaBlock;
 import pruebano1.modid.block.DrafteaBlockEntity;
 
-/** Componente de renderizado en cliente. */
 public class DrafteaBlockEntityRenderer implements BlockEntityRenderer<DrafteaBlockEntity> {
 
-    /** Método auxiliar del módulo. */
     private static final float[] REEL_X = {12.0F, 8.0F, 4.0F};
     /** Altura del centro de los rodillos dentro de la mitad superior. */
     private static final float REEL_Y = 7.0F;

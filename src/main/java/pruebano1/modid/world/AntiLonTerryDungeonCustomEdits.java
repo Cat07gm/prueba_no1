@@ -52,9 +52,8 @@ public final class AntiLonTerryDungeonCustomEdits {
     }
 
     public record SavedChunkData(
-            List<NbtCompound> paletteNbt,
             List<BlockState> decodedPalette,
-            int[] blockIndices,
+            short[] blockIndices,
             List<SavedBlockEntity> blockEntities
     ) {
     }
@@ -141,7 +140,7 @@ public final class AntiLonTerryDungeonCustomEdits {
                     }
 
                     if (indices.length == 16 * 16 * Y_COUNT) {
-                        SAVED_CHUNKS.put(key, new SavedChunkData(palette, decodePalette(palette), indices, beList));
+                        SAVED_CHUNKS.put(key, new SavedChunkData(List.copyOf(decodePalette(palette)), IslaPensteinCustomEdits.toShortIndices(indices), List.copyOf(beList)));
                     }
                 }
                 Prueba_no1.LOGGER.info("Cargados " + SAVED_CHUNKS.size() + " chunks personalizados de Zona Anti.");
@@ -337,13 +336,18 @@ public final class AntiLonTerryDungeonCustomEdits {
                     }
                 }
 
-                SAVED_CHUNKS.put(chunkKey(relChunkX, relChunkZ), new SavedChunkData(palette, decodedPalette, indices, blockEntities));
+                SAVED_CHUNKS.put(chunkKey(relChunkX, relChunkZ), new SavedChunkData(List.copyOf(decodedPalette), IslaPensteinCustomEdits.toShortIndices(indices), List.copyOf(blockEntities)));
                 savedCount++;
             }
         }
 
         writeToDisk();
         return savedCount;
+    }
+
+    public static synchronized void unloadMemoryCache() {
+        SAVED_CHUNKS.clear();
+        initialized = false;
     }
 
     public static synchronized void clearAllSavedEdits() {
@@ -365,9 +369,11 @@ public final class AntiLonTerryDungeonCustomEdits {
             for (Map.Entry<String, SavedChunkData> entry : SAVED_CHUNKS.entrySet()) {
                 NbtCompound cTag = new NbtCompound();
                 NbtList palList = new NbtList();
-                palList.addAll(entry.getValue().paletteNbt());
+                for (BlockState state : entry.getValue().decodedPalette()) {
+                    palList.add(NbtHelper.fromBlockState(state));
+                }
                 cTag.put("Palette", palList);
-                cTag.putIntArray("Blocks", entry.getValue().blockIndices());
+                cTag.putIntArray("Blocks", IslaPensteinCustomEdits.toIntIndices(entry.getValue().blockIndices()));
 
                 NbtList beList = new NbtList();
                 if (entry.getValue().blockEntities() != null) {

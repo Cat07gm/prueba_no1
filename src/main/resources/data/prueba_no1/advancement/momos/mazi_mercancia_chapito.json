@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/mazi_inteligencia",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:mercancia"
+    },
+    "title": {
+      "text": "Negocios con El Chapito"
+    },
+    "description": {
+      "text": "Entrega los 45 bloques de Mercancía a El Chapito en La Casa Blanca."
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

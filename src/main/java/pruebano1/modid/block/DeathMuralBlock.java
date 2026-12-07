@@ -27,7 +27,6 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.world.DeathMuralState;
 
-/** Bloque o entidad de bloque personalizada. */
 public class DeathMuralBlock extends HorizontalFacingBlock implements BlockEntityProvider {
 
     public static final MapCodec<DeathMuralBlock> CODEC = createCodec(DeathMuralBlock::new);

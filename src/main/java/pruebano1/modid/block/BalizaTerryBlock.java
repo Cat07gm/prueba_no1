@@ -12,7 +12,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import pruebano1.modid.world.StoryActInterludeManager;
 
-/** Bloque o entidad de bloque personalizada. */
 public class BalizaTerryBlock extends Block {
 
     public static final MapCodec<BalizaTerryBlock> CODEC = createCodec(BalizaTerryBlock::new);

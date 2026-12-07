@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/armor_salario_imperial",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:anorita_chestplate"
+    },
+    "title": {
+      "text": "Buzo Sónico"
+    },
+    "description": {
+      "text": "Consigue el set completo de armadura de Anorita para dominar las profundidades."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

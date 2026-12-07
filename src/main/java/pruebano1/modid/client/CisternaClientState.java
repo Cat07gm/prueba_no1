@@ -7,7 +7,6 @@ import pruebano1.modid.entity.ActiveBossTracker;
 import pruebano1.modid.entity.DamaDelAbismoEntity;
 import pruebano1.modid.network.CisternaBoundsPayload;
 
-/** Gestión de estado y lógica del sistema. */
 public final class CisternaClientState {
 
     @Nullable
@@ -33,7 +32,6 @@ public final class CisternaClientState {
         return bounds;
     }
 
-    /** Evalúa o resuelve información del estado actual. */
     public static boolean isPhase2BlackoutAffecting(@Nullable Entity entity) {
         if (entity == null || entity.getWorld() == null) {
             return false;

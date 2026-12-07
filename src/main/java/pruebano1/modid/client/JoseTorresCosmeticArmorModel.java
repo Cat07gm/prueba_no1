@@ -11,7 +11,6 @@ import net.minecraft.client.render.entity.model.ArmorEntityModel;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.state.BipedEntityRenderState;
 
-/** Componente de renderizado en cliente. */
 public class JoseTorresCosmeticArmorModel<S extends BipedEntityRenderState> extends ArmorEntityModel<S> {
 
     public JoseTorresCosmeticArmorModel(ModelPart root) {
@@ -39,7 +38,6 @@ public class JoseTorresCosmeticArmorModel<S extends BipedEntityRenderState> exte
         ModelPartData root = modelData.getRoot();
         ModelPartData head = root.getChild("head");
 
-        // Sección auxiliar
         head.addChild("hat_crown",
                 ModelPartBuilder.create()
                         .uv(0, 32).cuboid(-4.0F, -12.2F, -4.0F, 8.0F, 5.0F, 8.0F, new Dilation(0.25F)),
@@ -94,7 +92,6 @@ public class JoseTorresCosmeticArmorModel<S extends BipedEntityRenderState> exte
     public static TexturedModelData getJerseyShirtTexturedModelData(boolean baby) {
         ModelData modelData = ArmorEntityModel.getModelData(new Dilation(0.30F));
         ModelPartData root = modelData.getRoot();
-        // Sección auxiliar
         root.addChild("left_arm",
                 ModelPartBuilder.create()
                         .uv(0, 32).cuboid(-1.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, new Dilation(0.30F)),
@@ -108,7 +105,6 @@ public class JoseTorresCosmeticArmorModel<S extends BipedEntityRenderState> exte
         ModelPartData root = modelData.getRoot();
         ModelPartData head = root.getChild("head");
 
-        // Renderizado e interfaz
         head.addChild("mask_base",
                 ModelPartBuilder.create()
                         .uv(0, 32).cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new Dilation(0.12F)),

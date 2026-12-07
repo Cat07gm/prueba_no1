@@ -12,7 +12,6 @@ import pruebano1.modid.network.CasinoMusicControlPayload;
 import pruebano1.modid.network.CasinoMusicStatePayload;
 import pruebano1.modid.world.DrafteaCasinoManager;
 
-/** Control de reproducción de audio. */
 public final class CasinoMusicClient {
 
     /** Cuánto cambia el volumen por tick al entrar/salir o al cambiar de canción (20 ticks = 1 segundo). */
@@ -201,7 +200,6 @@ public final class CasinoMusicClient {
                 return;
             }
 
-            // Gestión de audio
             if (inside && sameSong) {
                 client.getMusicTracker().stop();
             }

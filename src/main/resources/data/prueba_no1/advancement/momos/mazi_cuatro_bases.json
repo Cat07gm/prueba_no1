@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/mazi_base_raid",
+  "display": {
+    "icon": {
+      "id": "minecraft:polished_blackstone_bricks"
+    },
+    "title": {
+      "text": "Reconocimiento Total"
+    },
+    "description": {
+      "text": "Infiltra las 4 variantes de Bases Militares Mazis (Clásica, Torre Vigía, Cuartel Blindado y Depósito)."
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

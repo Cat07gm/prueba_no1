@@ -8,8 +8,7 @@ import pruebano1.modid.Prueba_no1;
 
 import java.util.UUID;
 
-/** Paquete de datos para sincronización de red. */
-public record AstralitaSpikeChargePayload(UUID playerUuid, int stacks) implements CustomPayload {
+public record AstralitaSpikeChargePayload(UUID playerUuid, float charge, boolean decaying) implements CustomPayload {
 
     public static final CustomPayload.Id<AstralitaSpikeChargePayload> ID = new CustomPayload.Id<>(
             Identifier.of(Prueba_no1.MOD_ID, "astralita_spike_charge")
@@ -22,11 +21,12 @@ public record AstralitaSpikeChargePayload(UUID playerUuid, int stacks) implement
 
     private static void write(RegistryByteBuf buf, AstralitaSpikeChargePayload payload) {
         buf.writeUuid(payload.playerUuid());
-        buf.writeVarInt(payload.stacks());
+        buf.writeFloat(payload.charge());
+        buf.writeBoolean(payload.decaying());
     }
 
     private static AstralitaSpikeChargePayload read(RegistryByteBuf buf) {
-        return new AstralitaSpikeChargePayload(buf.readUuid(), buf.readVarInt());
+        return new AstralitaSpikeChargePayload(buf.readUuid(), buf.readFloat(), buf.readBoolean());
     }
 
     @Override

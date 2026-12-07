@@ -31,7 +31,6 @@ import pruebano1.modid.block.JefriMailboxBlock;
 import pruebano1.modid.entity.ModEntities;
 import pruebano1.modid.entity.PiDidiEntity;
 
-/** Generación y estructura del mundo. */
 public class IslaPensteinPiece extends StructurePiece {
 
     public static final int SCALE = 5;
@@ -88,7 +87,6 @@ public class IslaPensteinPiece extends StructurePiece {
             ChunkPos chunkPos,
             BlockPos pivot
     ) {
-        // Sección auxiliar
     }
 
     public static void generateChunkForIsland(
@@ -98,14 +96,12 @@ public class IslaPensteinPiece extends StructurePiece {
             int centerZ,
             Random random
     ) {
-        // Reglas de protección
         generateIslandTerrain(world, chunkBox, centerX, centerZ, random);
 
         generateCourtyardAndPool(world, chunkBox, centerX, centerZ);
 
         generateBoatDock(world, chunkBox, centerX, centerZ);
 
-        // Definición de bloques
         generateGuestCabin(world, chunkBox, centerX, centerZ, -116, PLATEAU_Y, -100, 26, 26, Direction.SOUTH);
         generateGuestCabin(world, chunkBox, centerX, centerZ, -74, PLATEAU_Y, -104, 26, 26, Direction.SOUTH);
         generateGuestCabin(world, chunkBox, centerX, centerZ, -32, PLATEAU_Y, -104, 26, 26, Direction.SOUTH);
@@ -119,7 +115,6 @@ public class IslaPensteinPiece extends StructurePiece {
 
         generatePalmTrees(world, chunkBox, centerX, centerZ);
 
-        // Sección auxiliar
         IslaPensteinCustomEdits.applyCustomChunkIfPresent(world, chunkBox, centerX, centerZ);
 
         // Spawnear a Pi Didi y patrullas iniciales de los 4 niños
@@ -130,7 +125,6 @@ public class IslaPensteinPiece extends StructurePiece {
         return value * value;
     }
 
-    /** Evalúa o resuelve información del estado actual. */
     public static double getIslandShapeFactor(int dx, int dz) {
         double sx = dx / (double) SCALE;
         double sz = dz / (double) SCALE;
@@ -159,19 +153,16 @@ public class IslaPensteinPiece extends StructurePiece {
         return shape + coastWave;
     }
 
-    /** Evalúa o resuelve información del estado actual. */
     public static int getIslandSurfaceYFromShape(double shape) {
         if (shape <= 0.0) {
             return SEA_LEVEL - 4;
         }
 
-        // Sección auxiliar
         double t = Math.min(1.0, shape / 0.38);
         double smooth = t * t * (3.0 - 2.0 * t);
         return SEA_LEVEL + (int) Math.round(smooth * (PLATEAU_Y - SEA_LEVEL));
     }
 
-    /** Evalúa o resuelve información del estado actual. */
     public static int getIslandSurfaceY(int dx, int dz) {
         return getIslandSurfaceYFromShape(getIslandShapeFactor(dx, dz));
     }
@@ -228,7 +219,6 @@ public class IslaPensteinPiece extends StructurePiece {
                 double shape = getIslandShapeFactor(dx, dz);
 
                 if (shape <= 0.0) {
-                    // Sección auxiliar
                     // Nunca colocar arena flotante sobre agua profunda del océano.
                     int floorDepth = SEA_LEVEL - 1 - (int) Math.min(10.0, Math.round(-shape * 28.0));
                     int oceanFloorTopY = world.getTopY(Heightmap.Type.OCEAN_FLOOR_WG, x, z);
@@ -295,7 +285,6 @@ public class IslaPensteinPiece extends StructurePiece {
                     }
                 }
 
-                // Sección auxiliar
                 if (!isBeach && !isRockySlope && surfaceY >= 68) {
                     boolean inCompoundZone = (dx >= -124 && dx <= 96 && dz >= -108 && dz <= 146);
                     if (!inCompoundZone && random.nextInt(8) == 0) {
@@ -310,7 +299,6 @@ public class IslaPensteinPiece extends StructurePiece {
         }
     }
 
-    /** Inicializa o genera los componentes del módulo. */
     private static void generateCourtyardAndPool(StructureWorldAccess world, BlockBox chunkBox, int centerX, int centerZ) {
         int courtY = PLATEAU_Y; // Y = 74
         int minCourtDx = -120;
@@ -337,7 +325,6 @@ public class IslaPensteinPiece extends StructurePiece {
 
                 if (isBorder) {
                     setRel(world, chunkBox, centerX, centerZ, dx, courtY, dz, Blocks.STONE_BRICKS.getDefaultState());
-                    // Sección auxiliar
                     boolean isDockEntrance = (dx == maxCourtDx && dz >= -66 && dz <= -52);
                     boolean isSouthWalkway = (dz == maxCourtDz && dx >= -20 && dx <= 35);
                     if (!isDockEntrance && !isSouthWalkway) {
@@ -372,7 +359,6 @@ public class IslaPensteinPiece extends StructurePiece {
             fillClipped(world, chunkBox, centerX, centerZ, dx, courtY - 4, -54, dx, courtY - 4, -12, Blocks.SEA_LANTERN.getDefaultState());
         }
 
-        // Sección auxiliar
         fillClipped(world, chunkBox, centerX, centerZ, -80, courtY + 1, -60, -78, courtY + 1, -55, Blocks.SMOOTH_QUARTZ_SLAB.getDefaultState());
 
         for (int dz = -50; dz <= -16; dz += 11) {
@@ -404,7 +390,6 @@ public class IslaPensteinPiece extends StructurePiece {
         setRel(world, chunkBox, centerX, centerZ, -2, courtY + 6, -45, Blocks.WATER.getDefaultState());
     }
 
-    /** Inicializa o genera los componentes del módulo. */
     private static void generateBoatDock(StructureWorldAccess world, BlockBox chunkBox, int centerX, int centerZ) {
         int dockY = SEA_LEVEL + 2; // Y = 64
 
@@ -448,7 +433,6 @@ public class IslaPensteinPiece extends StructurePiece {
         }
         setRel(world, chunkBox, centerX, centerZ, 207, dockY + 5, -59, Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true));
 
-        // Sección auxiliar
         fillClipped(world, chunkBox, centerX, centerZ, 130, SEA_LEVEL, -80, 168, SEA_LEVEL + 1, -70, Blocks.SMOOTH_QUARTZ.getDefaultState());
         fillClipped(world, chunkBox, centerX, centerZ, 136, SEA_LEVEL + 2, -79, 162, SEA_LEVEL + 4, -71, Blocks.QUARTZ_BRICKS.getDefaultState());
         fillClipped(world, chunkBox, centerX, centerZ, 138, SEA_LEVEL + 3, -79, 160, SEA_LEVEL + 3, -71, Blocks.BLACK_STAINED_GLASS.getDefaultState());
@@ -463,10 +447,8 @@ public class IslaPensteinPiece extends StructurePiece {
             fillClipped(world, chunkBox, centerX, centerZ, dxStart, 58, -68, dxEnd, y - 1, -50, Blocks.STONE_BRICKS.getDefaultState());
             // Escalón de arenisca lisa
             fillClipped(world, chunkBox, centerX, centerZ, dxStart, y, -66, dxEnd, y, -52, Blocks.SMOOTH_SANDSTONE.getDefaultState());
-            // Limpieza de entidades
             fillClipped(world, chunkBox, centerX, centerZ, dxStart, y + 1, -68, dxEnd, 110, -50, Blocks.AIR.getDefaultState());
 
-            // Reglas de protección
             // para cubrir toda la ladera lateral y que nunca se vea tierra cortada
             int wallTop = Math.max(y + 2, PLATEAU_Y + 1);
             fillClipped(world, chunkBox, centerX, centerZ, dxStart, y, -68, dxEnd, wallTop, -67, Blocks.STONE_BRICKS.getDefaultState());
@@ -476,7 +458,6 @@ public class IslaPensteinPiece extends StructurePiece {
         }
     }
 
-    /** Inicializa o genera los componentes del módulo. */
     private static void generateGuestCabin(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -498,7 +479,6 @@ public class IslaPensteinPiece extends StructurePiece {
             return;
         }
 
-        // Sección auxiliar
         fillClipped(world, chunkBox, centerX, centerZ, startDx - 1, 62, startDz - 1, endDx + 1, baseY - 1, endDz + 1, Blocks.STONE_BRICKS.getDefaultState());
 
         // Piso de madera de roble y vaciado interior
@@ -564,7 +544,6 @@ public class IslaPensteinPiece extends StructurePiece {
         }
     }
 
-    /** Inicializa o genera los componentes del módulo. */
     private static void generateMainResidence(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -584,7 +563,6 @@ public class IslaPensteinPiece extends StructurePiece {
             return;
         }
 
-        // Sección auxiliar
         fillClipped(world, chunkBox, centerX, centerZ, minDx - 5, 62, minDz - 5, maxDx + 5, baseY - 1, maxDz + 5, Blocks.STONE_BRICKS.getDefaultState());
         fillClipped(world, chunkBox, centerX, centerZ, minDx - 5, baseY, minDz - 5, maxDx + 5, baseY, maxDz + 5, Blocks.SMOOTH_QUARTZ.getDefaultState());
 
@@ -622,7 +600,6 @@ public class IslaPensteinPiece extends StructurePiece {
             }
         }
 
-        // Sección auxiliar
         fillClipped(world, chunkBox, centerX, centerZ, 4, baseY + 1, 50, 10, baseY + 1, 56, Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState());
         fillClipped(world, chunkBox, centerX, centerZ, 6, baseY + 2, 54, 8, baseY + 5, 55, Blocks.YELLOW_CONCRETE.getDefaultState());
 
@@ -648,7 +625,6 @@ public class IslaPensteinPiece extends StructurePiece {
             );
         }
 
-        // Reglas de protección
         fillClipped(world, chunkBox, centerX, centerZ, 5, PLATEAU_Y, 6, 9, PLATEAU_Y, 10, Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState());
         setRel(world, chunkBox, centerX, centerZ, 7, PLATEAU_Y + 1, 8, Blocks.SMOOTH_QUARTZ.getDefaultState());
         setRel(
@@ -663,7 +639,6 @@ public class IslaPensteinPiece extends StructurePiece {
         );
     }
 
-    /** Inicializa o genera los componentes del módulo. */
     private static void generateLowerHelipadTerrace(StructureWorldAccess world, BlockBox chunkBox, int centerX, int centerZ) {
         int terraceY = 70;
 
@@ -679,12 +654,10 @@ public class IslaPensteinPiece extends StructurePiece {
 
         for (int dx = minDx; dx <= maxDx; dx++) {
             for (int dz = minDz; dz <= maxDz; dz++) {
-                // Sección auxiliar
                 if (getIslandShapeFactor(dx, dz) < 0.22) {
                     continue;
                 }
 
-                // Reglas de protección
                 if (dz <= 93) {
                     if (dx >= 22 && dx <= 34) {
                         int stepY = (dz == 92) ? 73 : 71;
@@ -706,12 +679,10 @@ public class IslaPensteinPiece extends StructurePiece {
                 for (int y = 60; y < terraceY; y++) {
                     setRel(world, chunkBox, centerX, centerZ, dx, y, dz, Blocks.MOSSY_STONE_BRICKS.getDefaultState());
                 }
-                // Limpieza de entidades
                 for (int y = terraceY + 1; y <= 85; y++) {
                     setRel(world, chunkBox, centerX, centerZ, dx, y, dz, Blocks.AIR.getDefaultState());
                 }
 
-                // Gestión de audio
                 double dist1 = Math.hypot(dx - 12, dz - 118);
                 double dist2 = Math.hypot(dx - 52, dz - 118);
 
@@ -746,7 +717,6 @@ public class IslaPensteinPiece extends StructurePiece {
         }
     }
 
-    /** Inicializa o genera los componentes del módulo. */
     private static void generateWestPerimeterRoad(StructureWorldAccess world, BlockBox chunkBox, int centerX, int centerZ) {
         if (chunkBox.getMaxX() < centerX - 155 || chunkBox.getMinX() > centerX - 125
                 || chunkBox.getMaxZ() < centerZ - 95 || chunkBox.getMinZ() > centerZ + 95) {
@@ -782,7 +752,6 @@ public class IslaPensteinPiece extends StructurePiece {
         }
     }
 
-    /** Inicializa o genera los componentes del módulo. */
     private static void generatePalmTrees(StructureWorldAccess world, BlockBox chunkBox, int centerX, int centerZ) {
         int[][] basePalmCoords = {
                 {-4, -9}, {4, -9},
@@ -803,7 +772,6 @@ public class IslaPensteinPiece extends StructurePiece {
                 int dx = basePalmCoords[i][0] * SCALE + offsets[j][0];
                 int dz = basePalmCoords[i][1] * SCALE + offsets[j][1];
 
-                // Sección auxiliar
                 if (dx >= -112 && dx <= -44 && dz >= -64 && dz <= -2) continue;
                 if (dx >= -120 && dx <= 0 && dz >= -108 && dz <= -72) continue;
                 if (dx >= 56 && dx <= 92 && dz >= -28 && dz <= 16) continue;
@@ -857,7 +825,6 @@ public class IslaPensteinPiece extends StructurePiece {
             int centerZ,
             Random random
     ) {
-        // Sección auxiliar
         BlockPos bossPos = new BlockPos(centerX + 7, PLATEAU_Y + 3, centerZ + 48);
         if (chunkBox.contains(bossPos)) {
             PiDidiEntity piDidi = ModEntities.PI_DIDI.create(world.toServerWorld(), SpawnReason.STRUCTURE);
@@ -955,7 +922,6 @@ public class IslaPensteinPiece extends StructurePiece {
         return true;
     }
 
-    /** Evalúa o resuelve información del estado actual. */
     public static int sanitizeLegacyIslandChunk(
             ServerWorld world,
             int chunkX,
@@ -1054,7 +1020,6 @@ public class IslaPensteinPiece extends StructurePiece {
                     }
                 }
 
-                // Sección auxiliar
                 for (int i = removeCount - 1; i >= 0; i--) {
                     pos.set(wx, removeYs[i], wz);
                     world.setBlockState(pos, waterState, TERRAFORM_FLAGS);

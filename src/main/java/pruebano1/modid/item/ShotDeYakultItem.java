@@ -12,7 +12,6 @@ import net.minecraft.util.Hand;
 import net.minecraft.world.World;
 import pruebano1.modid.world.CasinoPrankManager;
 
-/** Objeto personalizado del mod. */
 public class ShotDeYakultItem extends Item {
 
     public ShotDeYakultItem(Settings settings) {

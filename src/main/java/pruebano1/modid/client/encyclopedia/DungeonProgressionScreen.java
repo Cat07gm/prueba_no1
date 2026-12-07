@@ -32,7 +32,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-/** Interfaz gráfica y superposición en cliente. */
 public class DungeonProgressionScreen extends Screen {
 
     private static final class ProgressionNode {
@@ -680,7 +679,6 @@ public class DungeonProgressionScreen extends Screen {
 
         this.renderBackground(context, mouseX, mouseY, delta);
 
-        // Sección auxiliar
         EncyclopediaTheme.drawBookOuterFrame(context, winX, winY, winW, winH);
 
         renderTopHeader(context, mouseX, mouseY);
@@ -756,7 +754,6 @@ public class DungeonProgressionScreen extends Screen {
             // Rosa de los vientos decorativa en la esquina del pergamino
             drawCompassWatermark(context, innerX + 26, innerY + innerH - 28);
 
-            // Sección auxiliar
             for (int i = 0; i < NODES.size(); i++) {
                 ProgressionNode to = NODES.get(i);
                 if (to.connectFromIndex() < 0 || to.connectFromIndex() >= NODES.size()) {
@@ -808,7 +805,6 @@ public class DungeonProgressionScreen extends Screen {
                         node.frameKind(), state, hovered, selected, animTimeSec
                 );
 
-                // Sección auxiliar
                 renderNodePortraitContent(context, node, state, nx, ny, scaledSize, innerX, innerY, innerX + innerW, innerY + innerH);
 
                 // Sello de número romano arriba del nodo
@@ -820,7 +816,6 @@ public class DungeonProgressionScreen extends Screen {
                         cx, ny - 10, node.isMiniBoss() ? 0.72F : 0.78F, EncyclopediaTheme.INK_MUTED, false
                 );
 
-                // Actualización periódica
                 boolean hideTitle = node.stage() == null
                         || (node.isAntiClone() && !isBossDiscovered(node));
                 String displayTitle = hideTitle ? "???" : node.revealedTitle();
@@ -1020,7 +1015,6 @@ public class DungeonProgressionScreen extends Screen {
             }
         }
 
-        // Sección auxiliar
         context.enableScissor(scL, scT, scR, scB);
         try {
             EncyclopediaTheme.drawMysteryBossEmblem(

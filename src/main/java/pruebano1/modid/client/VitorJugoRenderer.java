@@ -7,7 +7,6 @@ import pruebano1.modid.entity.VitorJugoEntity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/** Componente de renderizado en cliente. */
 public class VitorJugoRenderer extends GeoEntityRenderer<VitorJugoEntity> {
 
     public VitorJugoRenderer(EntityRendererFactory.Context renderManager) {

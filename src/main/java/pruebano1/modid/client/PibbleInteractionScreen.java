@@ -10,6 +10,7 @@ import pruebano1.modid.entity.PibbleDialogues;
 import pruebano1.modid.entity.PibbleEntity;
 import pruebano1.modid.network.PibbleActionPayload;
 import pruebano1.modid.network.PibbleOpenMenuPayload;
+import pruebano1.modid.world.AllyProgressionManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -145,8 +146,13 @@ public class PibbleInteractionScreen extends Screen {
                         false
                 ));
             } else {
+                int coins = AllyProgressionManager.getUpgradeCostCoins("pibble", lv);
+                int scarlet = AllyProgressionManager.getUpgradeCostScarletIngots("pibble", lv);
+                String label = scarlet > 0
+                        ? "Subir Nv.2 (" + coins + " Coins+" + scarlet + " Esc.)"
+                        : "Subir Nivel (" + coins + " Coins)";
                 mainButtons.add(new ButtonSpec(
-                        Text.literal("Subir Nivel (" + (4 * lv) + " Coins)").formatted(Formatting.GREEN),
+                        Text.literal(label).formatted(Formatting.GREEN),
                         PibbleActionPayload.ACTION_UPGRADE_LEVEL,
                         true
                 ));

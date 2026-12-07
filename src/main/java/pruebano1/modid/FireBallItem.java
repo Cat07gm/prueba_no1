@@ -20,7 +20,6 @@ import pruebano1.modid.entity.FireBallProjectileEntity;
 
 import java.util.List;
 
-/** Objeto personalizado del mod. */
 public class FireBallItem extends Item implements ProjectileItem {
 
     public FireBallItem(Item.Settings settings) {

@@ -17,7 +17,6 @@ import pruebano1.modid.world.PalacioNacionalStructure;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Mixin de integración con el motor base. */
 @Mixin(ExplosionImpl.class)
 public abstract class CasinoExplosionMixin {
 
@@ -25,11 +24,14 @@ public abstract class CasinoExplosionMixin {
     @Final
     private ServerWorld world;
 
-    private static boolean isExplosionProtected(ServerWorld world, BlockPos pos) {
+    private static boolean isExplosionProtected(ServerWorld world, net.minecraft.registry.RegistryKey<net.minecraft.world.World> dim, BlockPos pos) {
+        if (dim == net.minecraft.world.World.END) {
+            return AntiLonTerryDungeonManager.isProtectedBlock(world, pos)
+                    || pruebano1.modid.compat.WaystonesIntegration.isUnbreakableWaystone(world, pos);
+        }
         return DrafteaCasinoManager.isProtectedBlock(world, pos)
                 || PalacioNacionalStructure.isPosInPalacioNacional(world, pos)
                 || CisternaStructure.isPosInCisterna(world, pos)
-                || AntiLonTerryDungeonManager.isProtectedBlock(world, pos)
                 || pruebano1.modid.compat.WaystonesIntegration.isUnbreakableWaystone(world, pos);
     }
 
@@ -48,7 +50,7 @@ public abstract class CasinoExplosionMixin {
         int size = blocks.size();
         for (int i = 0; i < size; i++) {
             BlockPos pos = blocks.get(i);
-            if (isExplosionProtected(this.world, pos)) {
+            if (isExplosionProtected(this.world, dim, pos)) {
                 if (filtered == null) {
                     filtered = new ArrayList<>(size);
                     for (int j = 0; j < i; j++) {

@@ -17,7 +17,6 @@ import net.minecraft.world.World;
 import pruebano1.modid.block.CasinoSeat;
 import pruebano1.modid.block.CasinoChairBlock;
 
-/** Entidad personalizada del mod. */
 public class SeatEntity extends Entity {
 
     private int emptyTicks = 0;
@@ -78,7 +77,6 @@ public class SeatEntity extends Entity {
 
     @Override
     protected Vec3d getPassengerAttachmentPos(Entity passenger, EntityDimensions dimensions, float scaleFactor) {
-        // Sección auxiliar
         BlockState state = this.getWorld().getBlockState(this.getBlockPos());
         double height = state.getBlock() instanceof CasinoSeat seat ? seat.getSeatHeight() : 0.59;
         return new Vec3d(0.0, height, 0.0);

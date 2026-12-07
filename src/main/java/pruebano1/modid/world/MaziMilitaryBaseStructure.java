@@ -14,7 +14,6 @@ import net.minecraft.world.gen.structure.StructureType;
 import java.util.Arrays;
 import java.util.Optional;
 
-/** Generación y estructura del mundo. */
 public class MaziMilitaryBaseStructure extends Structure {
 
     public static final MapCodec<MaziMilitaryBaseStructure> CODEC = RecordCodecBuilder.mapCodec(instance ->

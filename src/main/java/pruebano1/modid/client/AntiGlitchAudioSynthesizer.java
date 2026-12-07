@@ -11,7 +11,6 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.concurrent.CompletableFuture;
 
-/** Módulo principal e implementación del sistema. */
 public final class AntiGlitchAudioSynthesizer {
 
     private static final float SAMPLE_RATE = 44100.0F;
@@ -60,7 +59,7 @@ public final class AntiGlitchAudioSynthesizer {
         if (CRUNCH_SOUND_PATH.equals(path)) {
             return CompletableFuture.supplyAsync(
                     AntiGlitchAudioSynthesizer::createBoneCrunchSound,
-                    Util.getDownloadWorkerExecutor()
+                    Util.getMainWorkerExecutor()
             );
         }
         final int fastGlitchVariant;
@@ -83,7 +82,7 @@ public final class AntiGlitchAudioSynthesizer {
                     }
                     return impact ? createImpactSound() : createWaveSound();
                 },
-                Util.getDownloadWorkerExecutor()
+                Util.getMainWorkerExecutor()
         );
     }
 
@@ -256,7 +255,6 @@ public final class AntiGlitchAudioSynthesizer {
 
             double raw;
             if (variant == 1) {
-                // Sección auxiliar
                 double freqCarrier = normT < 0.34D
                         ? 1480.0D - (normT / 0.34D) * 1090.0D
                         : (normT < 0.68D ? 390.0D + ((normT - 0.34D) / 0.34D) * 1570.0D : 1960.0D - (normT - 0.68D) * 1400.0D);
@@ -305,7 +303,6 @@ public final class AntiGlitchAudioSynthesizer {
                 double dual = (sqA * 0.55D + sqB * 0.45D) * 0.64D + white * 0.28D;
                 raw = Math.round(dual * 10.0D) / 10.0D;
             } else {
-                // Lógica de combate y habilidades
                 int slice = Math.min(4, (int) (normT * 5.0D));
                 double freqHop = switch (slice) {
                     case 0 -> 920.0D;

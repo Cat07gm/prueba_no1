@@ -16,7 +16,6 @@ import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 import pruebano1.modid.Prueba_no1;
 
-/** Componente de renderizado en cliente. */
 public class GuardProjectileRenderer extends EntityRenderer<ThrownItemEntity, ProjectileEntityRenderState> {
 
     private static final Identifier WHITE_TEXTURE = Identifier.of(

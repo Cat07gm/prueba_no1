@@ -78,7 +78,6 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Gestión de estado y lógica del sistema. */
 public final class DailyMissionManager {
 
     private record StatBaseline(int cycleId, long travelCmBase, int fishBase, int breedBase) {
@@ -106,6 +105,7 @@ public final class DailyMissionManager {
     private static final Map<UUID, StatBaseline> FIVE_DAY_BASELINES = new ConcurrentHashMap<>();
     private static final Map<UUID, Float> FIVE_DAY_DAMAGE_BUFFER = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_SHRINE_INTERACT_TICK = new ConcurrentHashMap<>();
+    private static final java.util.Set<UUID> PENDING_SYNC_PLAYERS = ConcurrentHashMap.newKeySet();
     private static int serverTickCounter = 0;
 
     private DailyMissionManager() {
@@ -117,6 +117,7 @@ public final class DailyMissionManager {
         FIVE_DAY_BASELINES.clear();
         FIVE_DAY_DAMAGE_BUFFER.clear();
         LAST_SHRINE_INTERACT_TICK.clear();
+        PENDING_SYNC_PLAYERS.clear();
         serverTickCounter = 0;
     }
 
@@ -426,6 +427,7 @@ public final class DailyMissionManager {
             FIVE_DAY_BASELINES.remove(playerUuid);
             FIVE_DAY_DAMAGE_BUFFER.remove(playerUuid);
             LAST_SHRINE_INTERACT_TICK.remove(playerUuid);
+            PENDING_SYNC_PLAYERS.remove(playerUuid);
         }
     }
 
@@ -483,6 +485,18 @@ public final class DailyMissionManager {
                     tickStatProgressForRecord(state, player, fiveRec, fiveCycle, FIVE_DAY_BASELINES, true);
                 }
             }
+        }
+        if (!PENDING_SYNC_PLAYERS.isEmpty()) {
+            state.markDirty();
+            for (UUID syncId : PENDING_SYNC_PLAYERS) {
+                ServerPlayerEntity sp = server.getPlayerManager().getPlayer(syncId);
+                if (sp != null) {
+                    PlayerMissionRecord dailyRec = cycle > 0 ? state.getRecords().get(syncId) : null;
+                    PlayerMissionRecord fiveRec = fiveCycle > 0 ? state.getFiveDayRecords().get(syncId) : null;
+                    syncToPlayer(sp, state, dailyRec, fiveRec, false);
+                }
+            }
+            PENDING_SYNC_PLAYERS.clear();
         }
     }
 
@@ -714,6 +728,8 @@ public final class DailyMissionManager {
             allDrops.addAll(r);
         }
         state.markDirty();
+        ModAdvancementState.get(server).incrementDailyClaimed(player.getUuid());
+        ModAdvancements.grant(player, "daily_mission_claimed");
 
         ServerWorld world = shrine.getWorld() instanceof ServerWorld sw ? sw : player.getServerWorld();
         Vec3d spawnOrigin = new Vec3d(shrine.getX(), shrine.getY() + 0.50D, shrine.getZ());
@@ -1065,10 +1081,15 @@ public final class DailyMissionManager {
             rec.setCompleted(true);
             justCompleted = true;
         }
-        state.markDirty();
-        PlayerMissionRecord dailyRec = state.getActiveCycleId() > 0 ? state.getRecords().get(player.getUuid()) : null;
-        PlayerMissionRecord fiveRec = state.getActiveFiveDayCycleId() > 0 ? state.getFiveDayRecords().get(player.getUuid()) : null;
-        syncToPlayer(player, state, dailyRec, fiveRec, justCompleted);
+        if (justCompleted) {
+            state.markDirty();
+            PENDING_SYNC_PLAYERS.remove(player.getUuid());
+            PlayerMissionRecord dailyRec = state.getActiveCycleId() > 0 ? state.getRecords().get(player.getUuid()) : null;
+            PlayerMissionRecord fiveRec = state.getActiveFiveDayCycleId() > 0 ? state.getFiveDayRecords().get(player.getUuid()) : null;
+            syncToPlayer(player, state, dailyRec, fiveRec, true);
+        } else {
+            PENDING_SYNC_PLAYERS.add(player.getUuid());
+        }
     }
 
     public static void syncToPlayer(
@@ -1174,7 +1195,6 @@ public final class DailyMissionManager {
             }
         }
 
-        // Progresión y eventos
         if (isBigDaily) {
             rewards.add(new ItemStack(ModItem.TONY_COIN, 4 + random.nextInt(5)));
             if (random.nextFloat() < 0.40F) {

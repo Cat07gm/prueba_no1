@@ -11,7 +11,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.client.PlayerPoseAnimator;
 
-/** Mixin de integración con el motor base. */
 @Mixin(HeldItemRenderer.class)
 public abstract class HeldItemConsumeAnimationMixin {
 

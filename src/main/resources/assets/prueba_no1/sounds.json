@@ -546,7 +546,7 @@
   "anti_clones_boss_music": {
     "sounds": [
       {
-        "name": "prueba_no1:anti_clones_boss_music",
+        "name": "prueba_no1:pi_didi_boss_music",
         "stream": true,
         "pitch": 0.88
       }
@@ -556,6 +556,14 @@
     "sounds": [
       {
         "name": "prueba_no1:anti_lon_terry_boss_music",
+        "stream": true
+      }
+    ]
+  },
+  "anti_lon_terry_boss_music_loop": {
+    "sounds": [
+      {
+        "name": "prueba_no1:anti_lon_terry_boss_music_loop",
         "stream": true
       }
     ]
@@ -581,36 +589,42 @@
     "sounds": [
       {
         "name": "minecraft:ambient/underwater/additions/bass_whale1",
+        "stream": true,
         "pitch": 0.62,
         "volume": 1.35,
         "attenuation_distance": 440
       },
       {
         "name": "minecraft:ambient/underwater/additions/bass_whale2",
+        "stream": true,
         "pitch": 0.56,
         "volume": 1.35,
         "attenuation_distance": 440
       },
       {
         "name": "minecraft:ambient/underwater/additions/bass_whale1",
+        "stream": true,
         "pitch": 0.48,
         "volume": 1.40,
         "attenuation_distance": 440
       },
       {
         "name": "minecraft:ambient/underwater/additions/bass_whale2",
+        "stream": true,
         "pitch": 0.72,
         "volume": 1.30,
         "attenuation_distance": 440
       },
       {
         "name": "minecraft:ambient/underwater/additions/animal1",
+        "stream": true,
         "pitch": 0.52,
         "volume": 1.25,
         "attenuation_distance": 440
       },
       {
         "name": "minecraft:ambient/underwater/additions/animal2",
+        "stream": true,
         "pitch": 0.56,
         "volume": 1.25,
         "attenuation_distance": 440
@@ -634,36 +648,42 @@
     "sounds": [
       {
         "name": "minecraft:ambient/underwater/additions/dark1",
+        "stream": true,
         "pitch": 0.50,
         "volume": 1.35,
         "attenuation_distance": 440
       },
       {
         "name": "minecraft:ambient/underwater/additions/dark2",
+        "stream": true,
         "pitch": 0.52,
         "volume": 1.35,
         "attenuation_distance": 440
       },
       {
         "name": "minecraft:ambient/underwater/additions/dark3",
+        "stream": true,
         "pitch": 0.48,
         "volume": 1.35,
         "attenuation_distance": 440
       },
       {
         "name": "minecraft:ambient/underwater/additions/dark4",
+        "stream": true,
         "pitch": 0.46,
         "volume": 1.40,
         "attenuation_distance": 440
       },
       {
         "name": "minecraft:ambient/underwater/additions/earth_crack",
+        "stream": true,
         "pitch": 0.44,
         "volume": 1.30,
         "attenuation_distance": 440
       },
       {
         "name": "minecraft:mob/warden/ambient_1",
+        "stream": true,
         "pitch": 0.45,
         "volume": 1.25,
         "attenuation_distance": 440
@@ -675,30 +695,35 @@
     "sounds": [
       {
         "name": "minecraft:ambient/cave/cave11",
+        "stream": true,
         "pitch": 0.54,
         "volume": 1.20,
         "attenuation_distance": 440
       },
       {
         "name": "minecraft:ambient/cave/cave14",
+        "stream": true,
         "pitch": 0.52,
         "volume": 1.20,
         "attenuation_distance": 440
       },
       {
         "name": "minecraft:ambient/cave/cave18",
+        "stream": true,
         "pitch": 0.50,
         "volume": 1.20,
         "attenuation_distance": 440
       },
       {
         "name": "minecraft:ambient/nether/warped_forest/mood3",
+        "stream": true,
         "pitch": 0.52,
         "volume": 1.20,
         "attenuation_distance": 440
       },
       {
         "name": "minecraft:ambient/nether/warped_forest/mood6",
+        "stream": true,
         "pitch": 0.48,
         "volume": 1.20,
         "attenuation_distance": 440
@@ -734,6 +759,7 @@
       },
       {
         "name": "minecraft:ambient/underwater/additions/earth_crack",
+        "stream": true,
         "pitch": 0.38,
         "volume": 1.35,
         "attenuation_distance": 440

@@ -8,7 +8,6 @@ import pruebano1.modid.ModBlocks;
 
 import java.util.concurrent.CompletableFuture;
 
-/** Módulo principal e implementación del sistema. */
 public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 
     public ModBlockTagProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registriesFuture) {
@@ -49,7 +48,6 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 .add(ModBlocks.ANTI_ERROR_CORE)
                 .add(ModBlocks.ANTI_CORRUPTED_VOID);
 
-        // Sección auxiliar
         getOrCreateTagBuilder(BlockTags.AXE_MINEABLE)
                 .add(ModBlocks.MESA_DRAFTEA_DIAZ);
 

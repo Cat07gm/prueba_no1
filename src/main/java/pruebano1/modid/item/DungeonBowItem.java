@@ -1,5 +1,6 @@
 package pruebano1.modid.item;
 
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ItemEnchantmentsComponent;
@@ -23,6 +24,8 @@ import net.minecraft.item.Items;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -35,8 +38,11 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Unit;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import pruebano1.modid.ModBlocks;
 import pruebano1.modid.ModItem;
@@ -51,9 +57,12 @@ import pruebano1.modid.entity.ValentinaPrietaEntity;
 import pruebano1.modid.entity.VitorJugoEntity;
 import pruebano1.modid.entity.WhiteHouseGuardEntity;
 import pruebano1.modid.entity.YostinBiberEntity;
+import pruebano1.modid.world.AnoritaCraftLockHelper;
 import pruebano1.modid.world.AntiLonTerryDungeonManager;
 import pruebano1.modid.world.DungeonProgressionState;
 import pruebano1.modid.world.DungeonProgressionState.DungeonStage;
+import pruebano1.modid.world.StoryDialogueManager;
+import pruebano1.modid.world.StoryProgressionState;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -130,8 +139,22 @@ public class DungeonBowItem extends BowItem {
     private static final long IMPERIAL_ABSORPTION_COOLDOWN_TICKS = 100L;
     private static final int TUNE_ICE_BALL_COST = 4;
     private static final int TUNE_FIRE_BALL_COST = 2;
+    private static final int ANORITA_RITUAL_INGOT_COST = 3;
+    private static final int ANORITA_RITUAL_ECHO_COST = 4;
+    private static final int ANORITA_RITUAL_BOLT_COST = 8;
+    private static final int ANORITA_RITUAL_XP_LEVELS = 10;
+    private static final double SNIPER_TRIAL_MIN_DIST = 22.0D;
+    private static final int SNIPER_TRIAL_MIN_POWER = 8;
+    private static final int SNIPER_TRIAL_REQUIRED_HITS = 3;
+    private static final long SNIPER_TRIAL_WINDOW_TICKS = 1800L;
+    private static final int SNIPER_REFINED_COST = 4;
+    private static final int SNIPER_SPYGLASS_COST = 1;
+    private static final int SNIPER_CROSSBOW_COST = 1;
+    private static final int SNIPER_CREDENTIAL_COST = 1;
     private static final int ANTI_INGOT_COST = 2;
     private static final int ANTI_FULGURITE_COST = 1;
+
+    private record SniperTrialState(int hits, long lastHitTick, RegistryKey<World> dim) {}
 
     private static final DustParticleEffect SCARLET_DUST = new DustParticleEffect(0xDC2626, 1.15F);
     private static final DustParticleEffect PRESIDENTIAL_BLUE_DUST = new DustParticleEffect(0x1D4ED8, 1.10F);
@@ -146,6 +169,7 @@ public class DungeonBowItem extends BowItem {
 
     private static final Map<UUID, Long> LAST_IMPERIAL_ABSORPTION_TICK = new ConcurrentHashMap<>();
     private static final Map<UUID, Integer> ACOUSTIC_SHOT_COUNTER = new ConcurrentHashMap<>();
+    private static final Map<UUID, SniperTrialState> SNIPER_TRIAL_PROGRESS = new ConcurrentHashMap<>();
 
     private final Kind kind;
 
@@ -198,6 +222,14 @@ public class DungeonBowItem extends BowItem {
     public ActionResult useOnBlock(ItemUsageContext context) {
         World world = context.getWorld();
         BlockPos pos = context.getBlockPos();
+        if (this.kind == Kind.SALARIO_IMPERIAL && world.getBlockState(pos).isOf(Blocks.CONDUIT)) {
+            if (world.isClient()) {
+                return ActionResult.SUCCESS;
+            }
+            if (world instanceof ServerWorld serverWorld && context.getPlayer() instanceof ServerPlayerEntity sp) {
+                return trySubmergeAtConduit(serverWorld, pos, sp, context.getHand());
+            }
+        }
         if (this.kind == Kind.ANORITA_SONIC && world.getBlockState(pos).isOf(Blocks.LIGHTNING_ROD)) {
             if (world.isClient()) {
                 return ActionResult.SUCCESS;
@@ -501,7 +533,7 @@ public class DungeonBowItem extends BowItem {
     }
 
     public void spawnFlightTrail(World world, PersistentProjectileEntity arrow) {
-        if (!(world instanceof ServerWorld serverWorld) || arrow.age % 2 != 0) {
+        if (!world.isClient || (arrow.age & 1) != 0) {
             return;
         }
         double x = arrow.getX();
@@ -510,35 +542,27 @@ public class DungeonBowItem extends BowItem {
         switch (this.kind) {
             case SCARLET -> {
                 if (arrow.isCritical()) {
-                    serverWorld.spawnParticles(SCARLET_DUST, x, y, z, 1, 0.02D, 0.02D, 0.02D, 0.01D);
+                    world.addParticle(SCARLET_DUST, x, y, z, 0.0D, 0.0D, 0.0D);
                 }
             }
-            case JOTWILS_ACOUSTIC -> {
-                serverWorld.spawnParticles(
-                        (arrow.age & 2) == 0 ? ParticleTypes.FLAME : ParticleTypes.SNOWFLAKE,
-                        x, y, z, 1, 0.02D, 0.02D, 0.02D, 0.01D
-                );
-            }
-            case PRESIDENTIAL_SNIPER -> {
-                serverWorld.spawnParticles(PRESIDENTIAL_BLUE_DUST, x, y, z, 1, 0.01D, 0.01D, 0.01D, 0.0D);
-            }
-            case SALARIO_IMPERIAL -> {
-                serverWorld.spawnParticles(
-                        (arrow.age & 2) == 0 ? IMPERIAL_EMERALD_DUST : IMPERIAL_CYAN_DUST,
-                        x, y, z, 1, 0.02D, 0.02D, 0.02D, 0.01D
-                );
-            }
-            case ANORITA_SONIC -> {
-                serverWorld.spawnParticles(
-                        arrow.isTouchingWater() ? ParticleTypes.BUBBLE : ANORITA_VIOLET_DUST,
-                        x, y, z, 1, 0.02D, 0.02D, 0.02D, 0.01D
-                );
-            }
+            case JOTWILS_ACOUSTIC -> world.addParticle(
+                    (arrow.age & 2) == 0 ? ParticleTypes.FLAME : ParticleTypes.SNOWFLAKE,
+                    x, y, z, 0.0D, 0.0D, 0.0D
+            );
+            case PRESIDENTIAL_SNIPER -> world.addParticle(PRESIDENTIAL_BLUE_DUST, x, y, z, 0.0D, 0.0D, 0.0D);
+            case SALARIO_IMPERIAL -> world.addParticle(
+                    (arrow.age & 2) == 0 ? IMPERIAL_EMERALD_DUST : IMPERIAL_CYAN_DUST,
+                    x, y, z, 0.0D, 0.0D, 0.0D
+            );
+            case ANORITA_SONIC -> world.addParticle(
+                    arrow.isTouchingWater() ? ParticleTypes.BUBBLE : ANORITA_VIOLET_DUST,
+                    x, y, z, 0.0D, 0.0D, 0.0D
+            );
             case ASTRALITA_ANTI -> {
-                serverWorld.spawnParticles(ModParticles.ASTRALITA_STAR, x, y, z, 1, 0.02D, 0.02D, 0.02D, 0.01D);
-                serverWorld.spawnParticles(
+                world.addParticle(ModParticles.ASTRALITA_STAR, x, y, z, 0.0D, 0.0D, 0.0D);
+                world.addParticle(
                         (arrow.age & 2) == 0 ? ANTI_CYAN_DUST : ANTI_PURPLE_DUST,
-                        x, y, z, 1, 0.02D, 0.02D, 0.02D, 0.01D
+                        x, y, z, 0.0D, 0.0D, 0.0D
                 );
             }
         }
@@ -701,6 +725,370 @@ public class DungeonBowItem extends BowItem {
         return ActionResult.SUCCESS;
     }
 
+    public static ActionResult trySubmergeAtConduit(
+            ServerWorld world,
+            BlockPos pos,
+            ServerPlayerEntity player,
+            Hand hand
+    ) {
+        if (StoryDialogueManager.isPlayerInStoryBox(player)) {
+            return ActionResult.SUCCESS;
+        }
+        MinecraftServer server = world.getServer();
+        if (!player.isCreative() && !AnoritaCraftLockHelper.isAnoritaForgingUnlocked(server)) {
+            AnoritaCraftLockHelper.notifyLockedAttempt(player);
+            return ActionResult.SUCCESS;
+        }
+
+        boolean conduitSubmerged = world.getFluidState(pos).isIn(FluidTags.WATER)
+                && world.getFluidState(pos.north()).isIn(FluidTags.WATER)
+                && world.getFluidState(pos.south()).isIn(FluidTags.WATER)
+                && world.getFluidState(pos.east()).isIn(FluidTags.WATER)
+                && world.getFluidState(pos.west()).isIn(FluidTags.WATER);
+        if (!conduitSubmerged || !player.isTouchingWater()) {
+            world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.BLOCKS, 0.95F, 0.65F);
+            player.sendMessage(
+                    Text.literal("Inmersión Abisal: ")
+                            .formatted(Formatting.DARK_AQUA)
+                            .append(Text.literal("el Canalizador debe estar completamente rodeado de agua (4 lados) y tú debes estar sumergido en el agua.")
+                                    .formatted(Formatting.YELLOW)),
+                    false
+            );
+            return ActionResult.SUCCESS;
+        }
+
+        if (!isValidConduitPedestal(world, pos)) {
+            world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.BLOCKS, 0.95F, 0.65F);
+            player.sendMessage(
+                    Text.literal("Altar Submarino incompleto: ")
+                            .formatted(Formatting.DARK_AQUA)
+                            .append(Text.literal("debajo del Canalizador arma una base 3x3 con 1 Bloque de Anorita al centro, 4 bloques de Prismarina en cruz y 4 Bloques de Amatista en las esquinas.")
+                                    .formatted(Formatting.YELLOW)),
+                    false
+            );
+            return ActionResult.SUCCESS;
+        }
+
+        ItemStack held = player.getStackInHand(hand);
+        if (!held.isOf(ModItem.SALARIO_IMPERIAL_BOW)) {
+            return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
+        }
+
+        if (!player.isCreative()) {
+            int ingots = countItemInInventory(player, ModItem.ANORITA_INGOT);
+            int echoes = countItemInInventory(player, Items.ECHO_SHARD);
+            int bolts = countItemInInventory(player, ModItem.ABYSSAL_WATER_BOLT);
+            int xpLevels = player.experienceLevel;
+            if (ingots < ANORITA_RITUAL_INGOT_COST
+                    || echoes < ANORITA_RITUAL_ECHO_COST
+                    || bolts < ANORITA_RITUAL_BOLT_COST
+                    || xpLevels < ANORITA_RITUAL_XP_LEVELS) {
+                world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.BLOCKS, 0.95F, 0.65F);
+                player.sendMessage(
+                        Text.literal("Inmersión Abisal: ")
+                                .formatted(Formatting.LIGHT_PURPLE)
+                                .append(Text.literal("necesitas "
+                                        + ANORITA_RITUAL_INGOT_COST + " Lingotes de Anorita (" + ingots + "/" + ANORITA_RITUAL_INGOT_COST + "), "
+                                        + ANORITA_RITUAL_ECHO_COST + " Fragmentos de Eco (" + echoes + "/" + ANORITA_RITUAL_ECHO_COST + "), "
+                                        + ANORITA_RITUAL_BOLT_COST + " Esferas de Presión Abisal (" + bolts + "/" + ANORITA_RITUAL_BOLT_COST + ") y "
+                                        + ANORITA_RITUAL_XP_LEVELS + " niveles de XP (" + xpLevels + "/" + ANORITA_RITUAL_XP_LEVELS + ").")
+                                        .formatted(Formatting.YELLOW)),
+                        false
+                );
+                return ActionResult.SUCCESS;
+            }
+            consumeItemFromInventory(player, ModItem.ANORITA_INGOT, ANORITA_RITUAL_INGOT_COST);
+            consumeItemFromInventory(player, Items.ECHO_SHARD, ANORITA_RITUAL_ECHO_COST);
+            consumeItemFromInventory(player, ModItem.ABYSSAL_WATER_BOLT, ANORITA_RITUAL_BOLT_COST);
+            player.addExperienceLevels(-ANORITA_RITUAL_XP_LEVELS);
+        }
+
+        ItemStack abyssalBow = createUpgradedBow(held, ModItem.ANORITA_SONIC_BOW);
+        player.setStackInHand(hand, abyssalBow);
+        player.getInventory().markDirty();
+        player.currentScreenHandler.sendContentUpdates();
+        player.addStatusEffect(new StatusEffectInstance(StatusEffects.WATER_BREATHING, 10 * 20, 0, false, true, true));
+
+        double cx = pos.getX() + 0.5D;
+        double cy = pos.getY() + 0.5D;
+        double cz = pos.getZ() + 0.5D;
+        world.playSound(null, pos, SoundEvents.BLOCK_CONDUIT_ACTIVATE, SoundCategory.BLOCKS, 1.35F, 1.15F);
+        world.playSound(null, pos, SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.BLOCKS, 1.25F, 1.20F);
+        world.playSound(null, pos, SoundEvents.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.BLOCKS, 0.65F, 1.45F);
+        world.spawnParticles(ParticleTypes.SONIC_BOOM, cx, cy + 0.3D, cz, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+        world.spawnParticles(ParticleTypes.BUBBLE_COLUMN_UP, cx, cy, cz, 28, 0.65D, 0.65D, 0.65D, 0.08D);
+        world.spawnParticles(ANORITA_VIOLET_DUST, cx, cy, cz, 24, 0.55D, 0.55D, 0.55D, 0.05D);
+
+        player.sendMessage(
+                Text.literal("[Inmersión Sónica] ")
+                        .formatted(Formatting.DARK_AQUA)
+                        .append(Text.literal("¡El Canalizador resonó con el abismo y templó tu Arco de Salario Imperial en el ")
+                                .formatted(Formatting.AQUA))
+                        .append(Text.literal("Arco Abisal de Anorita").formatted(Formatting.LIGHT_PURPLE))
+                        .append(Text.literal("!").formatted(Formatting.AQUA)),
+                false
+        );
+        return ActionResult.SUCCESS;
+    }
+
+    private static boolean isValidConduitPedestal(ServerWorld world, BlockPos conduitPos) {
+        BlockPos centerBase = conduitPos.down();
+        if (!world.getBlockState(centerBase).isOf(ModBlocks.ANORITA_BLOCK)) {
+            return false;
+        }
+        BlockPos[] cross = {
+                centerBase.north(),
+                centerBase.south(),
+                centerBase.east(),
+                centerBase.west()
+        };
+        for (BlockPos p : cross) {
+            if (!isPrismarineBase(world.getBlockState(p))) {
+                return false;
+            }
+        }
+        BlockPos[] corners = {
+                centerBase.add(1, 0, 1),
+                centerBase.add(1, 0, -1),
+                centerBase.add(-1, 0, 1),
+                centerBase.add(-1, 0, -1)
+        };
+        for (BlockPos p : corners) {
+            if (!world.getBlockState(p).isOf(Blocks.AMETHYST_BLOCK)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isPrismarineBase(BlockState state) {
+        return state.isOf(Blocks.PRISMARINE)
+                || state.isOf(Blocks.PRISMARINE_BRICKS)
+                || state.isOf(Blocks.DARK_PRISMARINE)
+                || state.isOf(Blocks.SEA_LANTERN);
+    }
+
+    public void onArrowHitBlock(ServerWorld world, PersistentProjectileEntity arrow, BlockHitResult blockHitResult) {
+        if (this.kind != Kind.SCARLET && this.kind != Kind.JOTWILS_ACOUSTIC) {
+            return;
+        }
+        if (arrow.getItemStack().contains(DataComponentTypes.INTANGIBLE_PROJECTILE)) {
+            return;
+        }
+        BlockPos targetPos = blockHitResult.getBlockPos();
+        if (!world.getBlockState(targetPos).isOf(Blocks.TARGET)) {
+            return;
+        }
+        if (!(arrow.getOwner() instanceof ServerPlayerEntity player)) {
+            return;
+        }
+        if (StoryDialogueManager.isPlayerInStoryBox(player)) {
+            return;
+        }
+
+        UUID playerId = player.getUuid();
+        boolean activelyAttempting = player.isCreative()
+                || SNIPER_TRIAL_PROGRESS.containsKey(playerId)
+                || countItemInInventory(player, ModItem.CREDENCIAL_DIPLOMATICA) >= 1
+                || (countItemInInventory(player, ModItem.REFINED_SCARLET_INGOT) >= 1
+                && countItemInInventory(player, Items.SPYGLASS) >= 1);
+        if (!activelyAttempting) {
+            return;
+        }
+
+        MinecraftServer server = world.getServer();
+        DungeonProgressionState dungeonProg = server != null ? DungeonProgressionState.get(server) : null;
+        StoryProgressionState story = server != null ? StoryProgressionState.get(server) : null;
+        boolean stage3Unlocked = player.isCreative()
+                || (dungeonProg != null && dungeonProg.isDungeonCompleted(DungeonStage.CASA_JOSE_TORRES))
+                || (story != null && story.getCurrentStep().ordinal() >= StoryProgressionState.StoryStep.TALK_TONY_WHITE_HOUSE_TIPS.ordinal());
+        if (!stage3Unlocked) {
+            player.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.PLAYERS, 0.85F, 0.65F);
+            player.sendMessage(
+                    Text.literal("Calibración Táctica: derrota primero a José Torres (Etapa II) para habilitar el ensamblaje presidencial.")
+                            .formatted(Formatting.RED),
+                    true
+            );
+            return;
+        }
+
+        Vec3d origin = (arrow instanceof DungeonBowArrowAccess access && access.prueba_no1$getLaunchPos() != null)
+                ? access.prueba_no1$getLaunchPos()
+                : player.getPos();
+        double dist = origin.distanceTo(Vec3d.ofCenter(targetPos));
+        if (dist < SNIPER_TRIAL_MIN_DIST) {
+            player.sendMessage(
+                    Text.literal("Calibración Táctica: aléjate al menos 22 bloques de la Diana (actual: " + (int) Math.floor(dist) + " m).")
+                            .formatted(Formatting.YELLOW),
+                    true
+            );
+            return;
+        }
+
+        if (!arrow.isCritical()) {
+            player.sendMessage(
+                    Text.literal("Calibración Táctica: tensa el arco al máximo para registrar el disparo.")
+                            .formatted(Formatting.YELLOW),
+                    true
+            );
+            return;
+        }
+
+        int power = calculateTargetPower(blockHitResult);
+        if (power < SNIPER_TRIAL_MIN_POWER) {
+            player.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.PLAYERS, 0.85F, 0.70F);
+            player.sendMessage(
+                    Text.literal("Calibración Táctica: impacto en el borde (" + power + "/15); acierta en los anillos internos (8+/15).")
+                            .formatted(Formatting.YELLOW),
+                    true
+            );
+            return;
+        }
+
+        if (!player.isCreative()) {
+            int refined = countItemInInventory(player, ModItem.REFINED_SCARLET_INGOT);
+            int spyglass = countItemInInventory(player, Items.SPYGLASS);
+            int crossbow = countItemInInventory(player, Items.CROSSBOW);
+            int cred = countItemInInventory(player, ModItem.CREDENCIAL_DIPLOMATICA);
+            if (refined < SNIPER_REFINED_COST
+                    || spyglass < SNIPER_SPYGLASS_COST
+                    || crossbow < SNIPER_CROSSBOW_COST
+                    || cred < SNIPER_CREDENTIAL_COST) {
+                player.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.PLAYERS, 0.85F, 0.65F);
+                player.sendMessage(
+                        Text.literal("Calibración Táctica: necesitas "
+                                + SNIPER_REFINED_COST + " Escarlata Refinada (" + refined + "/" + SNIPER_REFINED_COST + "), "
+                                + SNIPER_SPYGLASS_COST + " Catalejo (" + spyglass + "/" + SNIPER_SPYGLASS_COST + "), "
+                                + SNIPER_CROSSBOW_COST + " Ballesta (" + crossbow + "/" + SNIPER_CROSSBOW_COST + ") y "
+                                + SNIPER_CREDENTIAL_COST + " Credencial Diplomática Mazi (" + cred + "/" + SNIPER_CREDENTIAL_COST + ").")
+                                .formatted(Formatting.YELLOW),
+                        false
+                );
+                return;
+            }
+        }
+
+        long now = world.getTime();
+        SniperTrialState prev = SNIPER_TRIAL_PROGRESS.get(playerId);
+        int prevHits = (prev != null && prev.dim() == world.getRegistryKey() && now >= prev.lastHitTick()
+                && now - prev.lastHitTick() <= SNIPER_TRIAL_WINDOW_TICKS)
+                ? prev.hits()
+                : 0;
+        int nextHits = prevHits + 1;
+
+        Vec3d hitPos = blockHitResult.getPos();
+        world.spawnParticles(PRESIDENTIAL_BLUE_DUST, hitPos.x, hitPos.y, hitPos.z, 8, 0.25D, 0.25D, 0.25D, 0.03D);
+        world.spawnParticles(PRESIDENTIAL_WHITE_DUST, hitPos.x, hitPos.y, hitPos.z, 6, 0.25D, 0.25D, 0.25D, 0.03D);
+        world.spawnParticles(PRESIDENTIAL_RED_DUST, hitPos.x, hitPos.y, hitPos.z, 8, 0.25D, 0.25D, 0.25D, 0.03D);
+
+        if (nextHits < SNIPER_TRIAL_REQUIRED_HITS) {
+            SNIPER_TRIAL_PROGRESS.put(playerId, new SniperTrialState(nextHits, now, world.getRegistryKey()));
+            player.playSoundToPlayer(SoundEvents.ITEM_SPYGLASS_USE, SoundCategory.PLAYERS, 0.90F, 1.15F);
+            player.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), SoundCategory.PLAYERS, 0.95F, 1.0F + nextHits * 0.2F);
+            Text progressMsg = Text.literal("[Calibración Táctica " + nextHits + "/" + SNIPER_TRIAL_REQUIRED_HITS + "] ")
+                    .formatted(Formatting.BLUE)
+                    .append(Text.literal("Tiro certero desde " + (int) Math.round(dist) + " m (precisión " + power + "/15).")
+                            .formatted(Formatting.AQUA));
+            player.sendMessage(progressMsg, true);
+            player.sendMessage(progressMsg, false);
+            return;
+        }
+
+        Item preferredItem = (arrow.getWeaponStack() != null && !arrow.getWeaponStack().isEmpty())
+                ? arrow.getWeaponStack().getItem()
+                : this;
+        int sourceSlot = findSniperSourceBowSlot(player, preferredItem);
+        if (sourceSlot < 0 && !player.isCreative()) {
+            player.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.PLAYERS, 0.85F, 0.65F);
+            player.sendMessage(
+                    Text.literal("Calibración Táctica: necesitas llevar tu Arco Corto Escarlata o Arco Acústico en el inventario para ensamblarlo.")
+                            .formatted(Formatting.RED),
+                    false
+            );
+            return;
+        }
+
+        SNIPER_TRIAL_PROGRESS.remove(playerId);
+        if (!player.isCreative()) {
+            consumeItemFromInventory(player, ModItem.REFINED_SCARLET_INGOT, SNIPER_REFINED_COST);
+            consumeItemFromInventory(player, Items.SPYGLASS, SNIPER_SPYGLASS_COST);
+            consumeItemFromInventory(player, Items.CROSSBOW, SNIPER_CROSSBOW_COST);
+            consumeItemFromInventory(player, ModItem.CREDENCIAL_DIPLOMATICA, SNIPER_CREDENTIAL_COST);
+        }
+
+        if (sourceSlot >= 0) {
+            ItemStack sourceBow = player.getInventory().getStack(sourceSlot);
+            ItemStack presidentialBow = createUpgradedBow(sourceBow, ModItem.PRESIDENTIAL_SNIPER_BOW);
+            player.getInventory().setStack(sourceSlot, presidentialBow);
+        } else {
+            ItemStack presidentialBow = new ItemStack(ModItem.PRESIDENTIAL_SNIPER_BOW);
+            if (!player.getInventory().insertStack(presidentialBow)) {
+                player.dropItem(presidentialBow, false);
+            }
+        }
+        player.getInventory().markDirty();
+        player.currentScreenHandler.sendContentUpdates();
+
+        world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                ModSounds.GUARD_PISTOL_SHOT, SoundCategory.PLAYERS, 0.90F, 1.25F);
+        world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.BLOCK_ANVIL_USE, SoundCategory.PLAYERS, 0.85F, 1.15F);
+        player.playSoundToPlayer(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 0.85F, 1.15F);
+        world.spawnParticles(PRESIDENTIAL_BLUE_DUST, player.getX(), player.getBodyY(0.6D), player.getZ(), 12, 0.4D, 0.5D, 0.4D, 0.05D);
+        world.spawnParticles(PRESIDENTIAL_WHITE_DUST, player.getX(), player.getBodyY(0.6D), player.getZ(), 10, 0.4D, 0.5D, 0.4D, 0.05D);
+        world.spawnParticles(PRESIDENTIAL_RED_DUST, player.getX(), player.getBodyY(0.6D), player.getZ(), 12, 0.4D, 0.5D, 0.4D, 0.05D);
+
+        player.sendMessage(
+                Text.literal("[Calibración Táctica 3/3] ")
+                        .formatted(Formatting.BLUE)
+                        .append(Text.literal("¡Mira telescópica calibrada! Ensamblaste el ")
+                                .formatted(Formatting.WHITE))
+                        .append(Text.literal("Arco Táctico Presidencial").formatted(Formatting.AQUA))
+                        .append(Text.literal("!").formatted(Formatting.WHITE)),
+                false
+        );
+    }
+
+    private static int calculateTargetPower(BlockHitResult hit) {
+        Vec3d p = hit.getPos();
+        double dx = Math.abs(MathHelper.fractionalPart(p.x) - 0.5D);
+        double dy = Math.abs(MathHelper.fractionalPart(p.y) - 0.5D);
+        double dz = Math.abs(MathHelper.fractionalPart(p.z) - 0.5D);
+        double offset = switch (hit.getSide().getAxis()) {
+            case Y -> Math.max(dx, dz);
+            case Z -> Math.max(dx, dy);
+            case X -> Math.max(dy, dz);
+        };
+        return Math.max(1, MathHelper.ceil(15.0D * MathHelper.clamp((0.5D - offset) / 0.5D, 0.0D, 1.0D)));
+    }
+
+    private static int findSniperSourceBowSlot(PlayerEntity player, Item preferredItem) {
+        int preferredSlot = findItemSlot(player, preferredItem);
+        if (preferredSlot >= 0) {
+            return preferredSlot;
+        }
+        int acousticSlot = findItemSlot(player, ModItem.JOTWILS_ACOUSTIC_BOW);
+        if (acousticSlot >= 0) {
+            return acousticSlot;
+        }
+        return findItemSlot(player, ModItem.SCARLET_BOW);
+    }
+
+    private static int findItemSlot(PlayerEntity player, Item item) {
+        if (player.getMainHandStack().isOf(item)) {
+            return player.getInventory().selectedSlot;
+        }
+        if (player.getOffHandStack().isOf(item)) {
+            return 40;
+        }
+        for (int i = 0; i < player.getInventory().size(); i++) {
+            if (player.getInventory().getStack(i).isOf(item)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     private static ItemStack createUpgradedBow(ItemStack source, Item targetItem) {
         ItemStack upgraded = new ItemStack(targetItem);
         ItemEnchantmentsComponent ench = source.get(DataComponentTypes.ENCHANTMENTS);
@@ -773,6 +1161,15 @@ public class DungeonBowItem extends BowItem {
     public static void clearServerCaches() {
         LAST_IMPERIAL_ABSORPTION_TICK.clear();
         ACOUSTIC_SHOT_COUNTER.clear();
+        SNIPER_TRIAL_PROGRESS.clear();
+    }
+
+    public static void onPlayerDisconnect(UUID uuid) {
+        if (uuid != null) {
+            LAST_IMPERIAL_ABSORPTION_TICK.remove(uuid);
+            ACOUSTIC_SHOT_COUNTER.remove(uuid);
+            SNIPER_TRIAL_PROGRESS.remove(uuid);
+        }
     }
 
     @Override

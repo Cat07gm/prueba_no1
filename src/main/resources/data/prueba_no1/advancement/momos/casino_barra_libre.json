@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/casino_primera_apuesta",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:cafe_andatti"
+    },
+    "title": {
+      "text": "Salud con el Tony"
+    },
+    "description": {
+      "text": "Cómprale una bebida o comida a Tony Fase 1 en el Lounge Bar usando Tony Coins."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

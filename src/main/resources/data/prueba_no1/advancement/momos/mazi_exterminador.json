@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/mazi_inmortal",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_axe"
+    },
+    "title": {
+      "text": "Escuadrón Antimazi"
+    },
+    "description": {
+      "text": "Elimina a 30 Mazis entre patrullas, bases militares y raids."
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -10,7 +10,6 @@ import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.client.encyclopedia.EncyclopediaRarity;
 import pruebano1.modid.client.encyclopedia.EncyclopediaTheme;
 
-/** Componente de renderizado en cliente. */
 public final class ArmorOverflowHudRenderer {
 
     public static final int VANILLA_MAX_ARMOR = 20;
@@ -46,7 +45,6 @@ public final class ArmorOverflowHudRenderer {
             return;
         }
 
-        // Sección auxiliar
         int y = topY - (heartRows - 1) * heartRowHeight - 10;
 
         int overflow = armor - VANILLA_MAX_ARMOR;

@@ -44,7 +44,6 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 
-/** Entidad personalizada del mod. */
 public class CasaJoseTorresMobEntity extends HostileEntity implements GeoEntity {
 
     public enum Member {
@@ -87,7 +86,6 @@ public class CasaJoseTorresMobEntity extends HostileEntity implements GeoEntity 
     private int abilityCooldown;
     private int windupTicks = -1;
 
-    // Definición de bloques
     private Vec3d wavePos = null;
     private Vec3d waveDir = null;
     private int waveTicksRemaining = 0;
@@ -215,7 +213,11 @@ public class CasaJoseTorresMobEntity extends HostileEntity implements GeoEntity 
         }
 
         double distSq = this.squaredDistanceTo(target);
-        boolean canSeeTarget = this.canSee(target);
+        if ((this.age + this.getId()) % 10 == 0 || this.cachedLosTargetId != target.getId()) {
+            this.cachedLosTargetId = target.getId();
+            this.cachedCanSee = this.canSee(target);
+        }
+        boolean canSeeTarget = this.cachedCanSee;
 
         switch (this.member) {
             case GUSGRI -> tickGusgri(world, target, distSq, canSeeTarget);
@@ -224,6 +226,9 @@ public class CasaJoseTorresMobEntity extends HostileEntity implements GeoEntity 
             case GRUPO_FIRME -> tickGrupoFirme(world, distSq);
         }
     }
+
+    private int cachedLosTargetId = -1;
+    private boolean cachedCanSee = false;
 
     private void tickGusgri(ServerWorld world, LivingEntity target, double distSq, boolean canSeeTarget) {
         if (this.windupTicks >= 0) {
@@ -244,15 +249,20 @@ public class CasaJoseTorresMobEntity extends HostileEntity implements GeoEntity 
             return;
         }
 
+        boolean repath = (this.age + this.getId()) % 5 == 0 || this.getNavigation().isIdle();
         if (distSq < GUSGRI_RETREAT_SQ && canSeeTarget) {
-            Vec3d away = this.getPos().subtract(target.getPos());
-            Vec3d horiz = new Vec3d(away.x, 0.0D, away.z);
-            if (horiz.lengthSquared() > 0.001D) {
-                Vec3d retreatPos = this.getPos().add(horiz.normalize().multiply(6.0D));
-                this.getNavigation().startMovingTo(retreatPos.x, retreatPos.y, retreatPos.z, 1.05D);
+            if (repath) {
+                Vec3d away = this.getPos().subtract(target.getPos());
+                Vec3d horiz = new Vec3d(away.x, 0.0D, away.z);
+                if (horiz.lengthSquared() > 0.001D) {
+                    Vec3d retreatPos = this.getPos().add(horiz.normalize().multiply(6.0D));
+                    this.getNavigation().startMovingTo(retreatPos.x, retreatPos.y, retreatPos.z, 1.05D);
+                }
             }
         } else if (distSq > GUSGRI_IDEAL_MAX_SQ || !canSeeTarget) {
-            this.getNavigation().startMovingTo(target, 1.02D);
+            if (repath) {
+                this.getNavigation().startMovingTo(target, 1.02D);
+            }
         } else if (distSq >= GUSGRI_IDEAL_MIN_SQ) {
             this.getNavigation().stop();
         }
@@ -319,7 +329,7 @@ public class CasaJoseTorresMobEntity extends HostileEntity implements GeoEntity 
             );
             if (!victims.isEmpty()) {
                 LivingEntity victim = victims.get(0);
-                victim.damage(world, this.getDamageSources().mobAttack(this), getScaledSpecialDamage(8.0F));
+                victim.damage(world, this.getDamageSources().mobAttack(this), getScaledSpecialDamage(7.0F));
                 victim.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 50, 0), this);
                 Vec3d kb = new Vec3d(this.waveDir.x, 0.0D, this.waveDir.z);
                 if (kb.lengthSquared() > 1.0E-4D) {
@@ -455,7 +465,7 @@ public class CasaJoseTorresMobEntity extends HostileEntity implements GeoEntity 
                 if (this.squaredDistanceTo(living) > 5.2D * 5.2D) {
                     continue;
                 }
-                living.damage(world, this.getDamageSources().mobAttack(this), getScaledSpecialDamage(8.5F));
+                living.damage(world, this.getDamageSources().mobAttack(this), getScaledSpecialDamage(8.0F));
                 Vec3d away = living.getPos().subtract(this.getPos());
                 Vec3d horiz = new Vec3d(away.x, 0.0D, away.z);
                 if (horiz.lengthSquared() < 1.0E-4D) {
@@ -554,6 +564,9 @@ public class CasaJoseTorresMobEntity extends HostileEntity implements GeoEntity 
                     this.dropStack(world, new ItemStack(Items.GOLD_INGOT, 1));
                 }
             }
+        }
+        if (this.random.nextFloat() < 0.35F) {
+            this.dropStack(world, new ItemStack(this.random.nextBoolean() ? ModItem.ICE_BALL : ModItem.FIRE_BALL, 1));
         }
     }
 

@@ -26,7 +26,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/** Gestión de estado y lógica del sistema. */
 public class StoryProgressionState extends PersistentState {
 
     private static final String STATE_KEY = Prueba_no1.MOD_ID + "_story_progression";

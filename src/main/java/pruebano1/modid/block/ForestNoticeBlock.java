@@ -14,7 +14,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 
-/** Bloque o entidad de bloque personalizada. */
 public class ForestNoticeBlock extends HorizontalFacingBlock {
 
     public static final MapCodec<ForestNoticeBlock> CODEC = RecordCodecBuilder.mapCodec(instance ->

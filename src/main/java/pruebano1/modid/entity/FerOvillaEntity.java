@@ -24,7 +24,6 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** Entidad personalizada del mod. */
 public class FerOvillaEntity extends HostileEntity implements GeoEntity {
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
@@ -90,17 +89,26 @@ public class FerOvillaEntity extends HostileEntity implements GeoEntity {
 
         this.getLookControl().lookAt(target, 30.0F, 30.0F);
         double distSq = this.squaredDistanceTo(target);
+        if ((this.age + this.getId()) % 10 == 0 || this.cachedLosTargetId != target.getId()) {
+            this.cachedLosTargetId = target.getId();
+            this.cachedCanSee = this.canSee(target);
+        }
+        boolean canSeeTarget = this.cachedCanSee;
 
         // Movimiento de Francotiradora:
-        // Definición de bloques
         // Entre 8 y 18 bloques, mantiene su posición para apuntar y disparar.
         if (this.attackWindup < 0) {
+            boolean repath = (this.age + this.getId()) % 5 == 0 || this.getNavigation().isIdle();
             if (distSq < RETREAT_DISTANCE_SQ) {
-                Vec3d awayDir = this.getPos().subtract(target.getPos()).normalize();
-                Vec3d retreatPos = this.getPos().add(awayDir.multiply(7.0D));
-                this.getNavigation().startMovingTo(retreatPos.x, retreatPos.y, retreatPos.z, 1.1D);
-            } else if (distSq > 18.0D * 18.0D || !this.canSee(target)) {
-                this.getNavigation().startMovingTo(target, 1.0D);
+                if (repath) {
+                    Vec3d awayDir = this.getPos().subtract(target.getPos()).normalize();
+                    Vec3d retreatPos = this.getPos().add(awayDir.multiply(7.0D));
+                    this.getNavigation().startMovingTo(retreatPos.x, retreatPos.y, retreatPos.z, 1.1D);
+                }
+            } else if (distSq > 18.0D * 18.0D || !canSeeTarget) {
+                if (repath) {
+                    this.getNavigation().startMovingTo(target, 1.0D);
+                }
             } else if (distSq >= IDEAL_MIN_DIST_SQ) {
                 this.getNavigation().stop();
             }
@@ -116,7 +124,6 @@ public class FerOvillaEntity extends HostileEntity implements GeoEntity {
         if (this.attackWindup >= 0) {
             this.attackWindup++;
 
-            // Lógica de combate y habilidades
             if (this.attackWindup == 10) {
                 throwBananaBoomerang(world, target);
             }
@@ -126,11 +133,14 @@ public class FerOvillaEntity extends HostileEntity implements GeoEntity {
                 this.attackWindup = -1;
                 this.attackCooldown = 70;
             }
-        } else if (this.attackCooldown <= 0 && distSq <= MAX_ATTACK_RANGE_SQ && this.canSee(target)) {
+        } else if (this.attackCooldown <= 0 && distSq <= MAX_ATTACK_RANGE_SQ && canSeeTarget) {
             this.attackWindup = 0;
             this.triggerAnim("controller", "attack");
         }
     }
+
+    private int cachedLosTargetId = -1;
+    private boolean cachedCanSee = false;
 
     private void throwBananaBoomerang(ServerWorld world, LivingEntity target) {
         BananaProjectileEntity banana = new BananaProjectileEntity(world, this);
@@ -159,7 +169,6 @@ public class FerOvillaEntity extends HostileEntity implements GeoEntity {
             this.dropStack(world, new ItemStack(ModItem.BANANA, 1 + this.random.nextInt(2)));
         }
 
-        // Sección auxiliar
         int roll = this.random.nextInt(100);
         if (roll < 8) {
             this.dropStack(world, new ItemStack(Items.GOLD_INGOT, 1));

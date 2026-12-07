@@ -9,6 +9,7 @@ import net.blay09.mods.waystones.api.Waystone;
 import net.blay09.mods.waystones.api.WaystoneOrigin;
 import net.blay09.mods.waystones.api.WaystoneStyles;
 import net.blay09.mods.waystones.api.WaystoneVisibility;
+import net.blay09.mods.waystones.api.event.GenerateWaystoneNameEvent;
 import net.blay09.mods.waystones.block.WaystoneBlockBase;
 import net.blay09.mods.waystones.block.entity.WaystoneBlockEntityBase;
 import net.blay09.mods.waystones.config.WaystonesConfig;
@@ -33,12 +34,16 @@ import pruebano1.modid.Prueba_no1;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
-/** Módulo principal e implementación del sistema. */
 final class WaystonesCompat {
+
+    private static final String VILLAGE_NAME_PREFIX = "Israel ";
+    private static volatile MinecraftServer activeServer;
 
     private static final EnumSet<WaystoneOrigin> RESTRICTED_ORIGINS = EnumSet.of(
             WaystoneOrigin.PLAYER,
@@ -56,11 +61,58 @@ final class WaystonesCompat {
         try {
             Balm.getEvents().onEvent(ConfigLoadedEvent.class, event -> applyLonTerryConfig(), EventPriority.High);
             Balm.getEvents().onEvent(ServerStartingEvent.class, event -> applyLonTerryConfig(), EventPriority.High);
+            Balm.getEvents().onEvent(GenerateWaystoneNameEvent.class, WaystonesCompat::onGenerateWaystoneName, EventPriority.High);
         } catch (Throwable t) {
             Prueba_no1.LOGGER.warn("No se pudieron registrar los eventos Balm de prioridad alta para Waystones.", t);
         }
-        ServerLifecycleEvents.SERVER_STARTING.register(server -> applyLonTerryConfig());
-        ServerLifecycleEvents.SERVER_STARTED.register(server -> applyLonTerryConfig());
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+            activeServer = server;
+            applyLonTerryConfig();
+        });
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            activeServer = server;
+            applyLonTerryConfig();
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            if (activeServer == server) {
+                activeServer = null;
+            }
+        });
+    }
+
+    private static synchronized void onGenerateWaystoneName(GenerateWaystoneNameEvent event) {
+        if (event == null || event.getWaystone() == null || event.getWaystone().getOrigin() != WaystoneOrigin.VILLAGE) {
+            return;
+        }
+        try {
+            Set<Integer> usedNumbers = new HashSet<>();
+            UUID currentUid = event.getWaystone().getWaystoneUid();
+            WaystoneManagerImpl manager = activeServer != null ? WaystoneManagerImpl.get(activeServer) : null;
+            if (manager != null) {
+                manager.getWaystones().forEach(ws -> {
+                    if (ws == null || (currentUid != null && currentUid.equals(ws.getWaystoneUid()))) {
+                        return;
+                    }
+                    String existing = ws.getName() != null ? ws.getName().getString().trim() : "";
+                    if (existing.startsWith(VILLAGE_NAME_PREFIX)) {
+                        try {
+                            int n = Integer.parseInt(existing.substring(VILLAGE_NAME_PREFIX.length()).trim());
+                            if (n >= 1) {
+                                usedNumbers.add(n);
+                            }
+                        } catch (NumberFormatException ignored) {
+                        }
+                    }
+                });
+            }
+            int next = 1;
+            while (usedNumbers.contains(next)) {
+                next++;
+            }
+            event.setName(Text.literal(VILLAGE_NAME_PREFIX + next));
+        } catch (Throwable t) {
+            Prueba_no1.LOGGER.warn("No se pudo asignar el nombre secuencial de aldea al Waystone.", t);
+        }
     }
 
     static void applyLonTerryConfig() {
@@ -81,7 +133,6 @@ final class WaystonesCompat {
             }
 
             Balm.getConfig().updateLocalConfig(WaystonesConfigData.class, cfg -> {
-                // Sección auxiliar
                 cfg.worldGen.chunksBetweenWildWaystones = 0;
                 cfg.worldGen.spawnInVillages = WaystonesConfigData.VillageWaystoneGeneration.FREQUENT;
 

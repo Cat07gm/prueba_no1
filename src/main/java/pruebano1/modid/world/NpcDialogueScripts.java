@@ -381,7 +381,14 @@ public final class NpcDialogueScripts {
                 PibbleDialogues.DEFAULT_TICKS_PER_LINE
         ));
         player.playSoundToPlayer(ModSounds.PIBBLE_TALK, SoundCategory.NEUTRAL, 0.7F, 1.0F);
-        NpcAmbientTipsManager.markDialogueBusy(player, Math.max(160, lines.size() * PibbleDialogues.DEFAULT_TICKS_PER_LINE));
+        int totalTicks = 0;
+        for (String line : lines) {
+            totalTicks += Math.max(
+                    pruebano1.modid.network.StoryDialoguePayload.computeReadTicks(line),
+                    PibbleDialogues.DEFAULT_TICKS_PER_LINE
+            );
+        }
+        NpcAmbientTipsManager.markDialogueBusy(player, Math.max(160, totalTicks + 40));
     }
 
     public static void executeNpcAid(ServerPlayerEntity player, LivingEntity npc, String npcKey) {

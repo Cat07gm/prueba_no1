@@ -20,10 +20,8 @@ import pruebano1.modid.world.DailyMissionManager;
 
 import java.util.function.BooleanSupplier;
 
-/** Entidad personalizada del mod. */
 public class LonTerryMaskShrineEntity extends Entity {
 
-    /** Procesa el evento o acción solicitada. */
     public static BooleanSupplier clientReadyChecker = () -> false;
 
     public LonTerryMaskShrineEntity(EntityType<? extends LonTerryMaskShrineEntity> type, World world) {

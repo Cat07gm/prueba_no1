@@ -21,12 +21,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Generación y estructura del mundo. */
 public class AntiLonTerryDungeonStructure extends Structure {
 
     public static final MapCodec<AntiLonTerryDungeonStructure> CODEC = createCodec(AntiLonTerryDungeonStructure::new);
 
-    // Sección auxiliar
     public static final RandomSpreadStructurePlacement PLACEMENT = new RandomSpreadStructurePlacement(
             220,
             90,
@@ -184,7 +182,6 @@ public class AntiLonTerryDungeonStructure extends Structure {
             }
 
             SiteCandidate best = null;
-            // Definición de bloques
             for (int ring = 1; ring <= 4 && best == null; ring++) {
                 SiteCandidate ringBest = null;
                 for (int rx = -ring; rx <= ring; rx++) {
@@ -228,7 +225,6 @@ public class AntiLonTerryDungeonStructure extends Structure {
                         false
                 );
             } else {
-                // Sección auxiliar
                 ChunkPos fb = PLACEMENT.getStartChunk(seed, 220, 220);
                 if ((long) fb.getCenterX() * fb.getCenterX() + (long) fb.getCenterZ() * fb.getCenterZ() < 1450L * 1450L) {
                     fb = PLACEMENT.getStartChunk(seed, 440, 220);
@@ -319,7 +315,6 @@ public class AntiLonTerryDungeonStructure extends Structure {
                 if (h < 42 || h > 82) {
                     continue;
                 }
-                // Sección auxiliar
                 int support = 0;
                 int sumY = 0;
                 for (int ox = -8; ox <= 8; ox += 8) {

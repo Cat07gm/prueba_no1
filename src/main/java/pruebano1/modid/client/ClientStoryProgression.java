@@ -6,7 +6,6 @@ import pruebano1.modid.world.StoryProgressionState.StoryStep;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-/** Módulo principal e implementación del sistema. */
 public final class ClientStoryProgression {
 
     private static StoryStep currentStep = StoryStep.TALK_PIBBLE_INTRO;

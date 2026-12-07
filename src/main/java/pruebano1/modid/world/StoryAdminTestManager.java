@@ -347,6 +347,7 @@ public final class StoryAdminTestManager {
             CisternaWorldState.get(overworld).setNinaSummoned(false);
             CasaJoseTorresHordeManager.resetHordes(overworld);
             CasaBlancaHordeManager.resetHordes(overworld);
+            PalacioNacionalHordeManager.resetHordes(overworld);
             if (story != null) {
                 StoryNpcManager.ensureLobbyNpcsOnPlace(overworld);
             }

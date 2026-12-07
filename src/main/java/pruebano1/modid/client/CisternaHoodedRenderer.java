@@ -7,7 +7,6 @@ import pruebano1.modid.entity.CisternaHoodedEntity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/** Componente de renderizado en cliente. */
 public class CisternaHoodedRenderer extends GeoEntityRenderer<CisternaHoodedEntity> {
 
     private CisternaHoodedRenderer(EntityRendererFactory.Context renderManager, String modelName, float shadowRadius) {

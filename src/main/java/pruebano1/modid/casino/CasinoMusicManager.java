@@ -17,7 +17,6 @@ import pruebano1.modid.network.CasinoMusicControlPayload;
 import pruebano1.modid.network.CasinoMusicStatePayload;
 import pruebano1.modid.world.DrafteaCasinoManager;
 
-/** Gestión de estado y lógica del sistema. */
 public final class CasinoMusicManager {
 
     public static final int DEFAULT_VOLUME = 70;
@@ -50,15 +49,13 @@ public final class CasinoMusicManager {
         }
 
         BlockPos pos = payload.controllerPos();
-        // Sección auxiliar
-        if (!world.getBlockState(pos).isOf(ModBlocks.DJ_CONTROLLER)) {
-            Prueba_no1.LOGGER.warn("[Casino DJ] Orden rechazada: en {} no hay un DJ Controller (hay {})",
-                    pos, world.getBlockState(pos));
-            return;
-        }
         if (player.squaredDistanceTo(pos.toCenterPos()) > MAX_CONTROL_DISTANCE * MAX_CONTROL_DISTANCE) {
             Prueba_no1.LOGGER.warn("[Casino DJ] Orden rechazada: {} está demasiado lejos del DJ Controller",
                     player.getName().getString());
+            return;
+        }
+        if (!world.isChunkLoaded(pos) || !world.getBlockState(pos).isOf(ModBlocks.DJ_CONTROLLER)) {
+            Prueba_no1.LOGGER.warn("[Casino DJ] Orden rechazada: en {} no hay un DJ Controller válido", pos);
             return;
         }
         Prueba_no1.LOGGER.debug("[Casino DJ] {} -> acción {} canción {} volumen {}",
@@ -74,6 +71,7 @@ public final class CasinoMusicManager {
                 state.songElapsedTicks = 0;
                 state.songElapsedMs = 0L;
                 state.playSerial++;
+                pruebano1.modid.world.ModAdvancements.grant(player, "casino_dj_residente");
             }
             case CasinoMusicControlPayload.ACTION_STOP -> {
                 state.songIndex = -1;
@@ -90,16 +88,15 @@ public final class CasinoMusicManager {
         broadcast(player.getServer());
     }
 
-    /** Ejecuta la actualización periódica. */
     public static void tickServer(MinecraftServer server) {
-        if (server == null) {
+        if (server == null || server.getTicks() % 10 != 0) {
             return;
         }
         long now = System.currentTimeMillis();
-        long deltaMs = (lastServerTickWallMs > 0L) ? (now - lastServerTickWallMs) : 50L;
+        long deltaMs = (lastServerTickWallMs > 0L) ? (now - lastServerTickWallMs) : 500L;
         lastServerTickWallMs = now;
-        if (deltaMs < 20L || deltaMs > 500L) {
-            deltaMs = 50L;
+        if (deltaMs < 20L || deltaMs > 2000L) {
+            deltaMs = 500L;
         }
 
         MusicState state = MusicState.get(server);
@@ -113,8 +110,6 @@ public final class CasinoMusicManager {
         int duration = Math.max(40, CasinoSongs.SONGS.get(state.songIndex).durationTicks());
         if (state.songElapsedTicks >= duration) {
             advanceToNextSong(server, state);
-        } else if (state.songElapsedTicks > 0 && state.songElapsedTicks % 200 == 0) {
-            state.markDirty();
         }
     }
 

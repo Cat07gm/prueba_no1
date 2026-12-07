@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/top1_reynosa",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:lontotem"
+    },
+    "title": {
+      "text": "Verdugo de Los MoMos"
+    },
+    "description": {
+      "text": "Derrota a todos los jefes, subjefes y comandantes del mod (incluyendo a Betito y Hipler)."
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

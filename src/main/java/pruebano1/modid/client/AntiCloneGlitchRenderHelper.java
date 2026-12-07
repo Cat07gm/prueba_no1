@@ -8,7 +8,6 @@ import net.minecraft.util.math.MathHelper;
 import pruebano1.modid.Prueba_no1;
 import software.bernie.geckolib.object.Color;
 
-/** Gestión de estado y lógica del sistema. */
 public final class AntiCloneGlitchRenderHelper {
 
     public static final Identifier GLITCH_OVERLAY_TEXTURE = Identifier.of(

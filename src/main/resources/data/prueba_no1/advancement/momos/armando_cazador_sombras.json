@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/explore_oxxo_taqueria",
+  "display": {
+    "icon": {
+      "id": "minecraft:clock"
+    },
+    "title": {
+      "text": "Vigilante de la Séptima Noche"
+    },
+    "description": {
+      "text": "Derrota a una Sombra durante la noche de Armando el Orden."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

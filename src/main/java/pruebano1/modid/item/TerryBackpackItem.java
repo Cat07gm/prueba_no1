@@ -24,7 +24,6 @@ import pruebano1.modid.screen.TerryBackpackScreenHandler;
 
 import java.util.List;
 
-/** Objeto personalizado del mod. */
 public class TerryBackpackItem extends Item {
 
     private final TerryBackpackTier tier;

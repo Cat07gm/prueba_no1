@@ -5,12 +5,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.Arm;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
+import pruebano1.modid.client.ElectrifiedRenderStateAccess;
 import pruebano1.modid.client.PlayerPoseRenderStateAccess;
 import pruebano1.modid.client.PocketSlotRenderStateAccess;
 
-/** Mixin de integración con el motor base. */
 @Mixin(PlayerEntityRenderState.class)
-public abstract class PlayerEntityRenderStatePoseMixin implements PlayerPoseRenderStateAccess, PocketSlotRenderStateAccess {
+public abstract class PlayerEntityRenderStatePoseMixin implements PlayerPoseRenderStateAccess, PocketSlotRenderStateAccess, ElectrifiedRenderStateAccess {
 
     @Unique
     private ItemStack pruebaNo1$pocketRenderStack = ItemStack.EMPTY;
@@ -44,6 +44,39 @@ public abstract class PlayerEntityRenderStatePoseMixin implements PlayerPoseRend
 
     @Unique
     private float pruebaNo1$combatBlend;
+
+    @Unique
+    private float pruebaNo1$sprintBlend;
+
+    @Unique
+    private float pruebaNo1$idleBlend;
+
+    @Unique
+    private float pruebaNo1$idleTicks;
+
+    @Unique
+    private float pruebaNo1$freefallBlend;
+
+    @Unique
+    private float pruebaNo1$freefallTicks;
+
+    @Unique
+    private float pruebaNo1$landingBlend;
+
+    @Unique
+    private float pruebaNo1$landingProgress;
+
+    @Unique
+    private boolean pruebaNo1$electrified;
+
+    @Unique
+    private float pruebaNo1$electrifiedStrength;
+
+    @Unique
+    private int pruebaNo1$electrifiedSeed;
+
+    @Unique
+    private float pruebaNo1$electrifiedAnimTime;
 
     @Override
     public float pruebaNo1$getSneakBlend() {
@@ -146,6 +179,76 @@ public abstract class PlayerEntityRenderStatePoseMixin implements PlayerPoseRend
     }
 
     @Override
+    public float pruebaNo1$getSprintBlend() {
+        return this.pruebaNo1$sprintBlend;
+    }
+
+    @Override
+    public void pruebaNo1$setSprintBlend(float value) {
+        this.pruebaNo1$sprintBlend = value;
+    }
+
+    @Override
+    public float pruebaNo1$getIdleBlend() {
+        return this.pruebaNo1$idleBlend;
+    }
+
+    @Override
+    public void pruebaNo1$setIdleBlend(float value) {
+        this.pruebaNo1$idleBlend = value;
+    }
+
+    @Override
+    public float pruebaNo1$getIdleTicks() {
+        return this.pruebaNo1$idleTicks;
+    }
+
+    @Override
+    public void pruebaNo1$setIdleTicks(float ticks) {
+        this.pruebaNo1$idleTicks = ticks;
+    }
+
+    @Override
+    public float pruebaNo1$getFreefallBlend() {
+        return this.pruebaNo1$freefallBlend;
+    }
+
+    @Override
+    public void pruebaNo1$setFreefallBlend(float value) {
+        this.pruebaNo1$freefallBlend = value;
+    }
+
+    @Override
+    public float pruebaNo1$getFreefallTicks() {
+        return this.pruebaNo1$freefallTicks;
+    }
+
+    @Override
+    public void pruebaNo1$setFreefallTicks(float ticks) {
+        this.pruebaNo1$freefallTicks = ticks;
+    }
+
+    @Override
+    public float pruebaNo1$getLandingBlend() {
+        return this.pruebaNo1$landingBlend;
+    }
+
+    @Override
+    public void pruebaNo1$setLandingBlend(float value) {
+        this.pruebaNo1$landingBlend = value;
+    }
+
+    @Override
+    public float pruebaNo1$getLandingProgress() {
+        return this.pruebaNo1$landingProgress;
+    }
+
+    @Override
+    public void pruebaNo1$setLandingProgress(float progress) {
+        this.pruebaNo1$landingProgress = progress;
+    }
+
+    @Override
     public ItemStack pruebaNo1$getPocketRenderStack() {
         return this.pruebaNo1$pocketRenderStack;
     }
@@ -153,5 +256,45 @@ public abstract class PlayerEntityRenderStatePoseMixin implements PlayerPoseRend
     @Override
     public void pruebaNo1$setPocketRenderStack(ItemStack stack) {
         this.pruebaNo1$pocketRenderStack = (stack == null || stack.isEmpty()) ? ItemStack.EMPTY : stack;
+    }
+
+    @Override
+    public boolean pruebaNo1$isElectrified() {
+        return this.pruebaNo1$electrified;
+    }
+
+    @Override
+    public void pruebaNo1$setElectrified(boolean value) {
+        this.pruebaNo1$electrified = value;
+    }
+
+    @Override
+    public float pruebaNo1$getElectrifiedStrength() {
+        return this.pruebaNo1$electrifiedStrength;
+    }
+
+    @Override
+    public void pruebaNo1$setElectrifiedStrength(float value) {
+        this.pruebaNo1$electrifiedStrength = value;
+    }
+
+    @Override
+    public int pruebaNo1$getElectrifiedSeed() {
+        return this.pruebaNo1$electrifiedSeed;
+    }
+
+    @Override
+    public void pruebaNo1$setElectrifiedSeed(int value) {
+        this.pruebaNo1$electrifiedSeed = value;
+    }
+
+    @Override
+    public float pruebaNo1$getElectrifiedAnimTime() {
+        return this.pruebaNo1$electrifiedAnimTime;
+    }
+
+    @Override
+    public void pruebaNo1$setElectrifiedAnimTime(float value) {
+        this.pruebaNo1$electrifiedAnimTime = value;
     }
 }

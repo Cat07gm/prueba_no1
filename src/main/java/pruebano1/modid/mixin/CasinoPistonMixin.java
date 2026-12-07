@@ -11,7 +11,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pruebano1.modid.world.DrafteaCasinoManager;
 
-/** Mixin de integración con el motor base. */
 @Mixin(PistonBlock.class)
 public abstract class CasinoPistonMixin {
 
@@ -25,6 +24,9 @@ public abstract class CasinoPistonMixin {
             Direction pistonDir,
             CallbackInfoReturnable<Boolean> cir
     ) {
+        if (world.getRegistryKey() != World.OVERWORLD) {
+            return;
+        }
         if (DrafteaCasinoManager.isProtectedBlock(world, pos)
                 || DrafteaCasinoManager.isProtectedBlock(
                         world,

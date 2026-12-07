@@ -7,7 +7,6 @@ import pruebano1.modid.entity.ValentinaPrietaEntity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/** Componente de renderizado en cliente. */
 public class ValentinaPrietaRenderer extends GeoEntityRenderer<ValentinaPrietaEntity> {
 
     public ValentinaPrietaRenderer(EntityRendererFactory.Context renderManager) {

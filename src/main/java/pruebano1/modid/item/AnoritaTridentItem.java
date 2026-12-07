@@ -34,7 +34,6 @@ import pruebano1.modid.entity.AnoritaTridentEntity;
 
 import java.util.List;
 
-/** Objeto personalizado del mod. */
 public class AnoritaTridentItem extends TridentItem {
 
     public static final double MELEE_ATTACK_DAMAGE = 10.0D;
@@ -103,7 +102,6 @@ public class AnoritaTridentItem extends TridentItem {
             return true;
         }
 
-        // Sección auxiliar
         float enchSpin = EnchantmentHelper.getTridentSpinAttackStrength(stack, player);
         float impulse = enchSpin > 0.0F
                 ? Math.min(MAX_ENCH_PROPULSION_STRENGTH, NATURAL_PROPULSION_STRENGTH + enchSpin * 0.22F)

@@ -21,7 +21,6 @@ import pruebano1.modid.world.DungeonProgressionState;
 
 import java.util.List;
 
-/** Objeto personalizado del mod. */
 public class CajaMisteriosaDrafteaItem extends Item {
 
     public CajaMisteriosaDrafteaItem(Settings settings) {

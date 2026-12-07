@@ -31,7 +31,6 @@ import pruebano1.modid.world.CasaBlancaStructure;
 
 import java.util.List;
 
-/** Bloque o entidad de bloque personalizada. */
 public class WhiteHouseMailboxBlock extends HorizontalFacingBlock {
 
     public static final MapCodec<WhiteHouseMailboxBlock> CODEC = createCodec(WhiteHouseMailboxBlock::new);
@@ -145,7 +144,6 @@ public class WhiteHouseMailboxBlock extends HorizontalFacingBlock {
 
                 if (anchor != null) {
                     BlockPos stagePos = anchor.conferenceStageSpawnPos();
-                    // Mantenimiento periódico de chunks
                     serverWorld.getChunk(stagePos.getX() >> 4, stagePos.getZ() >> 4);
                     double spawnX = stagePos.getX() + 0.5D;
                     double spawnY = stagePos.getY();

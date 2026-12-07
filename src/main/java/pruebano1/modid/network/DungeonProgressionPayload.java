@@ -10,7 +10,6 @@ import pruebano1.modid.Prueba_no1;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Paquete de datos para sincronización de red. */
 public record DungeonProgressionPayload(
         List<String> completedDungeonIds,
         List<String> briefedDungeonIds,

@@ -39,7 +39,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Gestión de estado y lógica del sistema. */
 public class NetanyahuDungeonMapState extends PersistentState {
 
     private static final String STATE_KEY = Prueba_no1.MOD_ID + "_netanyahu_dungeon_maps";

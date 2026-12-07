@@ -38,11 +38,11 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** Entidad personalizada del mod. */
 public class BetitoEntity extends HostileEntity implements GeoEntity {
 
     private static final Identifier DEPTH_HEALTH_MOD = Identifier.of(Prueba_no1.MOD_ID, "betito_depth_hp");
     private static final Identifier DEPTH_DAMAGE_MOD = Identifier.of(Prueba_no1.MOD_ID, "betito_depth_dmg");
+    private static final Identifier DEPTH_ARMOR_MOD = Identifier.of(Prueba_no1.MOD_ID, "betito_depth_armor");
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("walk");
@@ -65,10 +65,11 @@ public class BetitoEntity extends HostileEntity implements GeoEntity {
 
     public static DefaultAttributeContainer.Builder createBetitoAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.MAX_HEALTH, 80.0D)
-                .add(EntityAttributes.ARMOR, 7.0D)
+                .add(EntityAttributes.MAX_HEALTH, 140.0D)
+                .add(EntityAttributes.ARMOR, 14.0D)
+                .add(EntityAttributes.ARMOR_TOUGHNESS, 2.0D)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.11D)
-                .add(EntityAttributes.ATTACK_DAMAGE, 9.5D)
+                .add(EntityAttributes.ATTACK_DAMAGE, 14.0D)
                 .add(EntityAttributes.FOLLOW_RANGE, 44.0D)
                 .add(EntityAttributes.STEP_HEIGHT, 1.25D)
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, 0.95D);
@@ -101,6 +102,15 @@ public class BetitoEntity extends HostileEntity implements GeoEntity {
             if (mult > 0.0D) {
                 dmgAttr.addPersistentModifier(new EntityAttributeModifier(
                         DEPTH_DAMAGE_MOD, mult, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+                ));
+            }
+        }
+        EntityAttributeInstance armorAttr = this.getAttributeInstance(EntityAttributes.ARMOR);
+        if (armorAttr != null) {
+            armorAttr.removeModifier(DEPTH_ARMOR_MOD);
+            if (this.depthTier > 0) {
+                armorAttr.addPersistentModifier(new EntityAttributeModifier(
+                        DEPTH_ARMOR_MOD, this.depthTier, EntityAttributeModifier.Operation.ADD_VALUE
                 ));
             }
         }
@@ -170,7 +180,6 @@ public class BetitoEntity extends HostileEntity implements GeoEntity {
             }
         }
 
-        // Sección auxiliar
         if (this.isTouchingWater()) {
             Vec3d v = this.getVelocity();
             double downY = this.isOnGround() ? -0.05D : Math.min(v.y - 0.05D, -0.14D);
@@ -195,7 +204,6 @@ public class BetitoEntity extends HostileEntity implements GeoEntity {
         this.getLookControl().lookAt(target, 25.0F, 25.0F);
         double distSq = this.squaredDistanceTo(target);
 
-        // Definición de bloques
         if (this.contactBurstCooldown <= 0) {
             Box touchBox = this.getBoundingBox().expand(0.95D);
             boolean hasContact = false;
@@ -220,7 +228,8 @@ public class BetitoEntity extends HostileEntity implements GeoEntity {
     }
 
     private void spitToxicVomit(ServerWorld world, LivingEntity target) {
-        float vomitDmg = 7.5F * (1.0F + this.depthTier * 0.10F);
+        double scale = this.getAttributeValue(EntityAttributes.ATTACK_DAMAGE) / 14.0D;
+        float vomitDmg = (float) (12.5D * Math.max(0.5D, scale));
         this.triggerAnim("controller", "vomit");
 
         world.playSound(null, this.getX(), this.getEyeY(), this.getZ(),

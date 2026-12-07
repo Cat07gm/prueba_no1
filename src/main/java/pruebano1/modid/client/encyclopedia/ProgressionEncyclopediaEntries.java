@@ -22,7 +22,6 @@ import static pruebano1.modid.client.encyclopedia.EncyclopediaRegistry.buildEnti
 import static pruebano1.modid.client.encyclopedia.EncyclopediaRegistry.buildGearStats;
 import static pruebano1.modid.client.encyclopedia.EncyclopediaRegistry.patternGrid;
 
-/** Módulo principal e implementación del sistema. */
 final class ProgressionEncyclopediaEntries {
 
     private ProgressionEncyclopediaEntries() {
@@ -296,7 +295,7 @@ final class ProgressionEncyclopediaEntries {
                 .obtaining(ObtainingMethod.info(
                         "Tormenta o Pararrayos con Perla",
                         SlotRef.of(Blocks.LIGHTNING_ROD),
-                        "Al caer un rayo natural o canalizar una descarga sobre el Pararrayos con una Perla de Ender (desde Acto 5), la arena cercana cristaliza en Bloque de Fulgurita."
+                        "Al caer un rayo natural o canalizar una descarga sobre el Pararrayos con una Perla de Ender (desde Acto 5), la arena cercana cristaliza en Bloque de Fulgurita e invoca una oleada reforzada de Anomalías Eléctricas cuyos ataques aplican Electrificación (paraliza brevemente y desgasta armadura y herramienta en mano)."
                 ))
                 .related("fulgurite_block", "Ver Bloque de Fulgurita")
                 .keywords("fulgurita electrica pararrayos tormenta rayo arena astralita")
@@ -594,7 +593,6 @@ final class ProgressionEncyclopediaEntries {
     }
 
     private static void registerTierGearSets(List<EncyclopediaEntry> list) {
-        // Sección auxiliar
         registerTierGearEntries(
                 list,
                 "salario_imperial",
@@ -606,7 +604,7 @@ final class ProgressionEncyclopediaEntries {
                 ModItem.SALARIO_IMPERIAL_INGOT,
                 "salario_imperial_ingot",
                 "refined_scarlet",
-                "4.5 por pieza",
+                "5.0 por pieza",
                 "15 por ciento por pieza",
                 new Item[]{ModItem.SALARIO_IMPERIAL_SWORD, ModItem.SALARIO_IMPERIAL_PICKAXE, ModItem.SALARIO_IMPERIAL_AXE, ModItem.SALARIO_IMPERIAL_SHOVEL, ModItem.SALARIO_IMPERIAL_HOE},
                 new Item[]{ModItem.REFINED_SCARLET_SWORD, ModItem.REFINED_SCARLET_PICKAXE, ModItem.REFINED_SCARLET_AXE, ModItem.REFINED_SCARLET_SHOVEL, ModItem.REFINED_SCARLET_HOE},
@@ -620,10 +618,10 @@ final class ProgressionEncyclopediaEntries {
                         "Azada imperial de altísima durabilidad para preparar cultivos extensos sin preocuparte por repararla."
                 },
                 new String[]{
-                        "Casco ceremonial verde esmeralda con cuernos barridos, penacho de jade y cristales azules intermitentes. Protege la cabeza con siete puntos de defensa y resiste el empuje enemigo.",
-                        "Coraza principal de Salario Imperial en verde esmeralda con hombreras blindadas, placas dorsales y fragmentos azules palpitantes. Aporta trece puntos de defensa para soportar explosiones y magia del Palacio.",
-                        "Grebas de basalto y jade verde con escarcelas laterales y fragmentos azules luminosos. Brindan once puntos de armadura y estabilidad firme contra golpes pesados.",
-                        "Botas blindadas verdes con espinilleras esmeralda y fragmentos azules que cierran el conjunto con siete puntos de defensa y activan los efectos completos del set."
+                        "Casco ceremonial verde esmeralda con cuernos barridos, penacho de jade y cristales azules intermitentes. Protege la cabeza con ocho puntos de defensa y resiste el empuje enemigo.",
+                        "Coraza principal de Salario Imperial en verde esmeralda con hombreras blindadas, placas dorsales y fragmentos azules palpitantes. Aporta catorce puntos de defensa para soportar explosiones y magia del Palacio.",
+                        "Grebas de basalto y jade verde con escarcelas laterales y fragmentos azules luminosos. Brindan doce puntos de armadura y estabilidad firme contra golpes pesados.",
+                        "Botas blindadas verdes con espinilleras esmeralda y fragmentos azules que cierran el conjunto con ocho puntos de defensa y activan los efectos completos del set."
                 },
                 List.of(
                         new EffectInfo("Set completo, Inmunidad ígnea", "Concede resistencia total al fuego y permite pisar lava sin quemarte.", EncyclopediaEntry.GOLD_STAT_COLOR),
@@ -632,7 +630,6 @@ final class ProgressionEncyclopediaEntries {
                 )
         );
 
-        // Sección auxiliar
         registerTierGearEntries(
                 list,
                 "anorita",
@@ -644,7 +641,7 @@ final class ProgressionEncyclopediaEntries {
                 ModItem.ANORITA_INGOT,
                 "anorita_ingot",
                 "salario_imperial",
-                "5.5 por pieza",
+                "6.0 por pieza",
                 "18 por ciento por pieza",
                 new Item[]{ModItem.ANORITA_SWORD, ModItem.ANORITA_PICKAXE, ModItem.ANORITA_AXE, ModItem.ANORITA_SHOVEL, ModItem.ANORITA_HOE},
                 new Item[]{ModItem.SALARIO_IMPERIAL_SWORD, ModItem.SALARIO_IMPERIAL_PICKAXE, ModItem.SALARIO_IMPERIAL_AXE, ModItem.SALARIO_IMPERIAL_SHOVEL, ModItem.SALARIO_IMPERIAL_HOE},
@@ -659,9 +656,9 @@ final class ProgressionEncyclopediaEntries {
                 },
                 new String[]{
                         "Yelmo oscuro de acero y plata con dos antenas tentaculares curvas que perciben el entorno marino. Con el set completo despeja la oscuridad y te deja respirar bajo el agua.",
-                        "Coraza acorazada de dieciséis puntos de defensa equipada con cuatro tentáculos largos curvos en brazos y espalda que ondean con fuerza al nadar. Aguanta los embates de Betito y Debani.",
-                        "Grebas sónicas con catorce puntos de protección y cinturón magenta que mantienen firme tu postura en combate submarino.",
-                        "Botas pesadas de nueve puntos de defensa con dos tentáculos curvos tras las pantorrillas que se despliegan al nadar dentro de La Cisterna."
+                        "Coraza acorazada de diecisiete puntos de defensa con tentáculos que permanecen enroscados y respirando sobre torso y brazos en reposo, y se despliegan con fuerza al nadar. Aguanta los embates de Betito y Debani.",
+                        "Grebas sónicas con quince puntos de protección, cinturón magenta y tentáculos enroscados en los muslos que mantienen firme tu postura en combate submarino.",
+                        "Botas pesadas de diez puntos de defensa con tentáculos enroscados alrededor de las pantorrillas que se despliegan al nadar dentro de La Cisterna."
                 },
                 List.of(
                         new EffectInfo("Set completo, Visión clara", "Otorga Visión Nocturna, Respiración Acuática e inmunidad a Ceguera, Oscuridad, Náusea y Veneno. El apagón de luces en fase dos de Debani anula temporalmente cualquier Visión Nocturna.", EncyclopediaEntry.PURPLE_STAT_COLOR),
@@ -704,7 +701,6 @@ final class ProgressionEncyclopediaEntries {
                 .keywords("tridente anorita nucleo hidrostatico eco propulsion retorno")
                 .build());
 
-        // Sección auxiliar
         registerTierGearEntries(
                 list,
                 "astralita_cromica",
@@ -731,7 +727,7 @@ final class ProgressionEncyclopediaEntries {
                 },
                 new String[]{
                         "Yelmo platino con visor cian y once puntos de defensa. Encabeza la armadura máxima capaz de llenar por completo la barra morada de protección.",
-                        "Pechera cromada con veinte puntos de armadura y hombreras aladas. Sostiene sesenta puntos totales al vestirse con todo el conjunto.",
+                        "Pechera cromada con veinte puntos de armadura, hombreras aladas y cuernos dorsales que crecen con cada golpe o disparo hasta rodear tu barbilla y aumentar tu daño hasta un máximo de ocho puntos extra, manteniéndose ocho segundos tras salir de combate antes de reducirse poco a poco.",
                         "Grebas estelares de dieciocho puntos de defensa con resistencia al empuje superior para mantenerte firme frente a Anti Lon Terry.",
                         "Botas aladas con once puntos de armadura que completan los sesenta puntos de protección y reducen drásticamente el daño al caer."
                 },
@@ -951,10 +947,10 @@ final class ProgressionEncyclopediaEntries {
                 .stage(DungeonStage.CASA_BLANCA)
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModItem.PRESIDENTIAL_SNIPER_BOW)
-                .description("Arco compuesto de francotirador contrabandeado desde las celdas de La Casa Blanca. Sacrifica cadencia por mira telescópica profunda, trayectoria casi recta y perforación natural de objetivos.")
+                .description("Arco compuesto de francotirador contrabandeado desde las celdas de La Casa Blanca o ensamblado mediante una prueba de calibración balística antes de entrar. Sacrifica cadencia por mira telescópica profunda, trayectoria casi recta y perforación natural de objetivos.")
                 .mystery(
-                        "Arco táctico de largo alcance guardado como contrabando por un prisionero de La Casa Blanca.",
-                        "Derrota a Charlie Kirk para abrir las celdas o examínalo con la Lupa."
+                        "Arco táctico de largo alcance calibrado a distancia sobre una Diana o contrabandeado por un prisionero de La Casa Blanca.",
+                        "Completa la Etapa II y examínalo con la Lupa o derrota a Charlie Kirk para abrir las celdas."
                 )
                 .statsSupplier(() -> buildGearStats(ModItem.PRESIDENTIAL_SNIPER_BOW, List.of(
                         new StatInfo("Tiempo de tensado", "1.15 s (23 ticks)", EncyclopediaEntry.CYAN_STAT_COLOR),
@@ -965,14 +961,21 @@ final class ProgressionEncyclopediaEntries {
                         new EffectInfo("Mira Telescópica y Baja Gravedad", "Aumenta el zoom al apuntar y dispara proyectiles casi rectos capaces de perforar un objetivo adicional.", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new EffectInfo("Tiro de Francotirador", "Inflige +12% contra guardias, Trump y Charlie Kirk, más +25% de daño adicional a 14 bloques o más de distancia.", EncyclopediaEntry.GOLD_STAT_COLOR)
                 )
-                .obtaining(ObtainingMethod.info(
-                        "Contrabando con Maduro",
-                        SlotRef.link(ModItem.MADURO_SPAWN_EGG, "entity_maduro"),
-                        "Derrota a Charlie Kirk en La Casa Blanca y entrégale a Maduro en la celda este 12 Dólares Estadounidenses y 4 Lingotes de Escarlata Refinada."
-                ))
+                .obtaining(
+                        ObtainingMethod.info(
+                                "Prueba de Calibración Balística (Pre-Casa Blanca)",
+                                SlotRef.of(Blocks.TARGET),
+                                "Tras vencer a José Torres, acierta 3 tiros cargados al centro (precisión 8+/15) de una Diana desde 22+ bloques con Arco Corto Escarlata o Arco Acústico llevando 4 Lingotes de Escarlata Refinada, 1 Catalejo, 1 Ballesta y 1 Credencial Diplomática Mazi. Conserva encantamientos."
+                        ),
+                        ObtainingMethod.info(
+                                "Contrabando con Maduro",
+                                SlotRef.link(ModItem.MADURO_SPAWN_EGG, "entity_maduro"),
+                                "Derrota a Charlie Kirk en La Casa Blanca y entrégale a Maduro en la celda este 12 Dólares Estadounidenses y 4 Lingotes de Escarlata Refinada."
+                        )
+                )
                 .related("salario_imperial_bow", "Siguiente mejora: Arco de Salario Imperial")
                 .related("entity_maduro", "Ver trueques de Maduro")
-                .keywords("arco tactico presidencial sniper casa blanca maduro francotirador")
+                .keywords("arco tactico presidencial sniper casa blanca maduro francotirador diana calibracion")
                 .build());
 
         list.add(EncyclopediaEntry.builder("salario_imperial_bow", "Arco de Salario Imperial")
@@ -1014,10 +1017,10 @@ final class ProgressionEncyclopediaEntries {
                 .stage(DungeonStage.CISTERNA)
                 .rarity(EncyclopediaRarity.EPIC)
                 .icon(ModItem.ANORITA_SONIC_BOW)
-                .description("Arco cristalino rescatado de los abismos inundados de La Cisterna. Ignora por completo la fricción del agua, potencia munición abisal y libera pulsos sónicos de Anorita con cada impacto crítico.")
+                .description("Arco cristalino rescatado de los abismos inundados de La Cisterna o templado antes de bajar mediante inmersión sónica en un Canalizador submarino. Ignora por completo la fricción del agua, potencia munición abisal y libera pulsos sónicos de Anorita con cada impacto crítico.")
                 .mystery(
-                        "Reliquia sónica capaz de disparar con precisión letal incluso en el fondo de La Cisterna.",
-                        "Llega a La Cisterna o examínalo con la Lupa."
+                        "Reliquia sónica capaz de disparar con precisión letal bajo el agua y resonar con un Canalizador sumergido.",
+                        "Desbloquea la forja de Anorita (Paso 29), llega a La Cisterna o examínalo con la Lupa."
                 )
                 .statsSupplier(() -> buildGearStats(ModItem.ANORITA_SONIC_BOW, List.of(
                         new StatInfo("Tiempo de tensado", "0.80 s (16 ticks)", EncyclopediaEntry.CYAN_STAT_COLOR),
@@ -1028,14 +1031,21 @@ final class ProgressionEncyclopediaEntries {
                         new EffectInfo("Balística Submarina", "Mantiene su trayectoria bajo el agua sin frenado hidrodinámico y potencia en +30% las esferas de Cisterna, cócteles y vómito de Betito.", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new EffectInfo("Pulso Sónico de Anorita", "Los disparos críticos aplican Debilidad I (4 s) y detonan cristales resonantes que infligen 4.0 de daño en área.", EncyclopediaEntry.PURPLE_STAT_COLOR)
                 )
-                .obtaining(ObtainingMethod.info(
-                        "Trofeo de La Cisterna",
-                        SlotRef.link(ModItem.DAMA_DEL_ABISMO_SPAWN_EGG, "entity_dama_del_abismo"),
-                        "Botín garantizado al derrotar a Debani (Dama del Abismo) y 35% de probabilidad al vencer a Betito en las profundidades de La Cisterna."
-                ))
+                .obtaining(
+                        ObtainingMethod.info(
+                                "Inmersión Sónica en Canalizador (Pre-Cisterna)",
+                                SlotRef.of(Blocks.CONDUIT),
+                                "Tras desbloquear la forja de Anorita (Paso 29), sumerge un Canalizador rodeado de agua sobre una base 3x3 (1 Bloque de Anorita al centro, 4 bloques de Prismarina en cruz y 4 Bloques de Amatista en las esquinas). Sumérgete y haz clic derecho con el Arco de Salario Imperial llevando 3 Lingotes de Anorita, 4 Fragmentos de Eco, 8 Esferas de Presión Abisal y 10 niveles de XP. Conserva encantamientos."
+                        ),
+                        ObtainingMethod.info(
+                                "Trofeo de La Cisterna",
+                                SlotRef.link(ModItem.DAMA_DEL_ABISMO_SPAWN_EGG, "entity_dama_del_abismo"),
+                                "Botín garantizado al derrotar a Debani y 35% de probabilidad al vencer a Betito en las profundidades de La Cisterna."
+                        )
+                )
                 .related("astralita_anti_bow", "Siguiente ritual: Arco Crómico Rompebarreras")
                 .related("entity_betito", "Ver Betito")
-                .keywords("arco abisal anorita sonico cisterna submarino agua debani betito")
+                .keywords("arco abisal anorita sonico cisterna submarino agua debani betito canalizador inmersion")
                 .build());
 
         list.add(EncyclopediaEntry.builder("astralita_anti_bow", "Arco Crómico Rompebarreras")

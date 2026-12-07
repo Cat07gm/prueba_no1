@@ -12,7 +12,6 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
-/** Módulo principal e implementación del sistema. */
 public final class ActiveBossTracker {
 
     private static final Set<LivingEntity> SERVER_BOSSES = ConcurrentHashMap.newKeySet();
@@ -110,6 +109,35 @@ public final class ActiveBossTracker {
             }
         }
         return false;
+    }
+
+    public static void collectClientBosses(
+            @Nullable World world,
+            java.util.List<ClaudiaSheinbaumEntity> claudias,
+            java.util.List<DamaDelAbismoEntity> debanis,
+            double camX,
+            double camY,
+            double camZ,
+            double maxDistSq
+    ) {
+        if (world == null || CLIENT_BOSSES.isEmpty()) {
+            return;
+        }
+        for (LivingEntity entry : CLIENT_BOSSES) {
+            if (entry.isRemoved() || !entry.isAlive() || entry.deathTime != 0 || entry.getWorld() != world) {
+                continue;
+            }
+            if (entry.squaredDistanceTo(camX, camY, camZ) > maxDistSq) {
+                continue;
+            }
+            if (entry instanceof ClaudiaSheinbaumEntity claudia) {
+                claudias.add(claudia);
+            } else if (entry instanceof DamaDelAbismoEntity debani
+                    && !debani.isDormant()
+                    && !debani.isInSpawnCinematic()) {
+                debanis.add(debani);
+            }
+        }
     }
 
     public static <T extends LivingEntity> boolean hasServerBoss(

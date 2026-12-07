@@ -9,7 +9,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 
-/** Interfaz gráfica y superposición en cliente. */
 public final class SprayPaintHudOverlay {
 
     private static final int MAX_SPLATTERS = 4;
@@ -100,7 +99,6 @@ public final class SprayPaintHudOverlay {
         int edgeXMargin = Math.max(18, Math.round(w * 0.14F));
         int edgeYMargin = Math.max(16, Math.round(h * 0.14F));
 
-        // Sección auxiliar
         for (int i = 0; i < 5; i++) {
             int zone = (Math.abs(seed) + i) % 4;
             int cx;

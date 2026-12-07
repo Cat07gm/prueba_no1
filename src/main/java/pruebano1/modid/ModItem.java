@@ -73,14 +73,12 @@ import java.util.List;
 
 public class ModItem {
 
-    // Sección auxiliar
     public static final RegistryKey<Item> RAW_SCARLET_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "raw_scarlet"));
     public static final Item RAW_SCARLET = new Item(new Item.Settings().registryKey(RAW_SCARLET_KEY));
 
     public static final RegistryKey<Item> SCARLET_INGOT_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "scarlet_ingot"));
     public static final Item SCARLET_INGOT = new Item(new Item.Settings().registryKey(SCARLET_INGOT_KEY));
 
-    // Definición de bloques
     public static final RegistryKey<Item> SCARLET_SWORD_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "scarlet_sword"));
     public static final RegistryKey<Item> SCARLET_PICKAXE_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "scarlet_pickaxe"));
     public static final RegistryKey<Item> SCARLET_AXE_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "scarlet_axe"));
@@ -94,7 +92,6 @@ public class ModItem {
     public static final Item SCARLET_SHOVEL = new ShovelItem(ModToolMaterials.SCARLET, 1.5F, -3.0F, new Item.Settings().registryKey(SCARLET_SHOVEL_KEY));
     public static final Item SCARLET_HOE = new HoeItem(ModToolMaterials.SCARLET, -3.0F, 0.0F, new Item.Settings().registryKey(SCARLET_HOE_KEY));
 
-    // Definición de objetos
     public static final RegistryKey<Item> SCARLET_HELMET_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "scarlet_helmet"));
     public static final RegistryKey<Item> SCARLET_CHESTPLATE_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "scarlet_chestplate"));
     public static final RegistryKey<Item> SCARLET_LEGGINGS_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "scarlet_leggings"));
@@ -121,7 +118,6 @@ public class ModItem {
             new Item.Settings().registryKey(SCARLET_BOOTS_KEY)
     );
 
-    // Sección auxiliar
     public static final RegistryKey<Item> FIRE_BALL_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "fire_ball")
@@ -234,7 +230,6 @@ public class ModItem {
             new Item.Settings().registryKey(JOTWILS_SCARLET_BOOTS_KEY).rarity(Rarity.RARE).fireproof()
     );
 
-    // Sección auxiliar
     public static final RegistryKey<Item> REFINED_SCARLET_INGOT_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet_ingot")
@@ -335,7 +330,6 @@ public class ModItem {
             new Item.Settings().registryKey(REFINED_SCARLET_BOOTS_KEY).rarity(Rarity.RARE).fireproof()
     );
 
-    // Sección auxiliar
     public static final RegistryKey<Item> SCARTY_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "scarty"));
 
     public static final Item SCARTY = new Item(
@@ -401,7 +395,6 @@ public class ModItem {
                     )
     );
 
-    // Sección auxiliar
     public static final RegistryKey<Item> SCARLET_BRACELET_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "scarlet_bracelet")
@@ -502,7 +495,6 @@ public class ModItem {
                     .repairable(ModToolMaterials.ASTRALITA_CROMICA_REPAIR)
     );
 
-    // Sección auxiliar
     public static final RegistryKey<Item> TERRY_BACKPACK_WHITE_KEY = RegistryKey.of(
             RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "terry_backpack_white"));
     public static final RegistryKey<Item> TERRY_BACKPACK_CYAN_KEY = RegistryKey.of(
@@ -697,7 +689,6 @@ public class ModItem {
                     )
     );
 
-    // Control de aparición y oleadas
     public static final RegistryKey<Item> ARREST_WARRANT_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "arrest_warrant")
@@ -732,7 +723,6 @@ public class ModItem {
                     .rarity(Rarity.EPIC)
     );
 
-    // Sección auxiliar
     public static final RegistryKey<Item> TONY_COIN_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "tony_coin")
@@ -783,7 +773,6 @@ public class ModItem {
             new Item.Settings().registryKey(MARIJUANA_KEY).useItemPrefixedTranslationKey()
     );
 
-    // Sección auxiliar
     public static final RegistryKey<Item> FER_OVILLA_SPAWN_EGG_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "fer_ovilla_spawn_egg")
@@ -861,7 +850,6 @@ public class ModItem {
             new Item.Settings().registryKey(TONY_FASE3_SPAWN_EGG_KEY)
     );
 
-    // Sección auxiliar
     public static final RegistryKey<Item> CHARLIE_KIRK_SPAWN_EGG_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "charlie_kirk_spawn_egg")
@@ -914,7 +902,6 @@ public class ModItem {
             new Item.Settings().registryKey(WHITE_HOUSE_GUARD_BAZOOKA_SPAWN_EGG_KEY)
     );
 
-    // Lógica de combate y habilidades
     public static final RegistryKey<Item> TOALLA_KOTEX_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "toalla_kotex")
@@ -923,7 +910,6 @@ public class ModItem {
             new Item.Settings().registryKey(TOALLA_KOTEX_KEY)
     );
 
-    // Progresión y eventos
     public static final RegistryKey<Item> PIBBLE_SPAWN_EGG_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "pibble_spawn_egg")
@@ -987,7 +973,6 @@ public class ModItem {
             new Item.Settings().registryKey(AMLO_ALLY_SPAWN_EGG_KEY)
     );
 
-    // Sección auxiliar
     public static final RegistryKey<Item> DONALD_TRUMP_SPAWN_EGG_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "donald_trump_spawn_egg")
@@ -1016,7 +1001,6 @@ public class ModItem {
                     .fireproof()
     );
 
-    // Progresión y eventos
     public static final RegistryKey<Item> LUPA_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "lupa")
@@ -1025,7 +1009,6 @@ public class ModItem {
             new Item.Settings().registryKey(LUPA_KEY).maxCount(1).rarity(Rarity.UNCOMMON)
     );
 
-    // Lógica de combate y habilidades
     public static final RegistryKey<Item> ICE_BALL_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "ice_ball")
@@ -1037,7 +1020,6 @@ public class ModItem {
                     .rarity(Rarity.UNCOMMON)
     );
 
-    // Definición de objetos
     public static final RegistryKey<Item> SHOT_DE_YAKULT_KEY = RegistryKey.of(
             RegistryKeys.ITEM,
             Identifier.of(Prueba_no1.MOD_ID, "shot_de_yakult")
@@ -1817,7 +1799,6 @@ public class ModItem {
             )
     );
 
-    // Definición de objetos
     public static final RegistryKey<Item> AGUA_DE_COCO_KEY = itemKey("agua_de_coco");
     public static final Item AGUA_DE_COCO = new Item(
             new Item.Settings().registryKey(AGUA_DE_COCO_KEY).maxCount(16).food(
@@ -2029,7 +2010,6 @@ public class ModItem {
             new Item.Settings().registryKey(END_WHALE_SPAWN_EGG_KEY).rarity(Rarity.EPIC)
     );
 
-    // Progresión y eventos
     public static final RegistryKey<Item> LON_TERRY_MASK_KEY = itemKey("lon_terry_mask");
     public static final Item LON_TERRY_MASK = new CosmeticWearableItem(
             new Item.Settings()
@@ -2053,7 +2033,6 @@ public class ModItem {
         }
     };
 
-    // Definición de objetos
     private static Item.Settings top1ObjectSettings(RegistryKey<Item> key) {
         return new Item.Settings()
                 .registryKey(key)
@@ -2239,7 +2218,6 @@ public class ModItem {
         registerItem(SCARLET_SHOVEL_KEY, SCARLET_SHOVEL);
         registerItem(SCARLET_HOE_KEY, SCARLET_HOE);
 
-        // Definición de objetos
         registerItem(SCARLET_HELMET_KEY, SCARLET_HELMET);
         registerItem(SCARLET_CHESTPLATE_KEY, SCARLET_CHESTPLATE);
         registerItem(SCARLET_LEGGINGS_KEY, SCARLET_LEGGINGS);
@@ -2270,7 +2248,6 @@ public class ModItem {
         registerItem(REFINED_SCARLET_LEGGINGS_KEY, REFINED_SCARLET_LEGGINGS);
         registerItem(REFINED_SCARLET_BOOTS_KEY, REFINED_SCARLET_BOOTS);
 
-        // Sección auxiliar
         registerItem(SCARTY_KEY, SCARTY);
 
         registerItem(SCARLET_BRACELET_KEY, SCARLET_BRACELET);

@@ -19,7 +19,6 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 
-/** Componente de renderizado en cliente. */
 public final class AntiLonTerryBossBarRenderer {
 
     private static final String KEY_PHASE_1 = "entity.prueba_no1.anti_lon_terry";
@@ -62,6 +61,10 @@ public final class AntiLonTerryBossBarRenderer {
     private static final Map<UUID, BarAnimState> BAR_STATES = new HashMap<>();
 
     private AntiLonTerryBossBarRenderer() {
+    }
+
+    public static void clear() {
+        BAR_STATES.clear();
     }
 
     public static boolean isAntiLonTerryBossBar(@Nullable BossBar bossBar) {
@@ -109,7 +112,6 @@ public final class AntiLonTerryBossBarRenderer {
         AntiLonTerryEntity liveEntity = findLiveEntity(client);
         int phase = resolvePhase(bossBar, liveEntity);
 
-        // Lógica de combate y habilidades
         float glitchStrength = 0.0F;
         int glitchMode = 0;
         int glitchSeed = 0;
@@ -143,7 +145,6 @@ public final class AntiLonTerryBossBarRenderer {
         int barX = centerX - (BAR_WIDTH / 2);
         int barY = vanillaY + 1;
 
-        // Renderizado e interfaz
         if (isGlitching) {
             int ghostShift = 2 + Math.floorMod(glitchHash(glitchSeed, subFrame, 4), 4);
             int cyanGhostAlpha = MathHelper.clamp(Math.round(glitchStrength * 115.0F), 0, 180);
@@ -154,7 +155,6 @@ public final class AntiLonTerryBossBarRenderer {
             context.fill(barX + ghostShift - 1, barY, barX + BAR_WIDTH + ghostShift + 1, barY + BAR_HEIGHT, magGhost);
         }
 
-        // Sección auxiliar
         int topShift = computeBandShift(isGlitching, glitchMode, glitchStrength, glitchSeed, subFrame, 0);
         int coreShift = computeBandShift(isGlitching, glitchMode, glitchStrength, glitchSeed, subFrame, 1);
         int botShift = computeBandShift(isGlitching, glitchMode, glitchStrength, glitchSeed, subFrame, 2);
@@ -474,7 +474,6 @@ public final class AntiLonTerryBossBarRenderer {
         context.fill(sx, sy + 10, sx + 2, sy + 12, cornerCol);
         context.fill(sx + 10, sy + 10, sx + 12, sy + 12, cornerCol);
 
-        // Renderizado e interfaz
         Identifier faceTex = corruptedFace ? CORRUPTED_FACE_TEXTURE : CLEAN_FACE_TEXTURE;
         context.getMatrices().push();
         context.getMatrices().translate(sx + 1.0F, sy + 1.0F, 0.0F);
@@ -571,7 +570,6 @@ public final class AntiLonTerryBossBarRenderer {
         int textX = centerX - (textW / 2) + jitterX;
         int textY = titleY + jitterY;
 
-        // Sección auxiliar
         context.fill(textX - 4, textY - 1, textX + textW + 4, textY + 9, 0x8806030D);
 
         if (isGlitching) {
@@ -641,7 +639,6 @@ public final class AntiLonTerryBossBarRenderer {
         }
 
         if (phase >= 3) {
-            // Sección auxiliar
             int waveSlot = (int) ((nowMs / 110L) + segIndex);
             if ((isGlitching && Math.floorMod(glitchHash(seed, subFrame, 150 + segIndex), 5) == 0)
                     || (!isGlitching && Math.floorMod(waveSlot, 13) == 0)) {

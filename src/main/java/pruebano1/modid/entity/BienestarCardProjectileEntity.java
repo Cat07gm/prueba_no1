@@ -22,8 +22,8 @@ import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import pruebano1.modid.ModItem;
+import pruebano1.modid.network.BossAttackVfxPayload;
 
-/** Entidad personalizada del mod. */
 public class BienestarCardProjectileEntity extends ThrownItemEntity implements FlyingItemEntity {
 
     private static final DustParticleEffect GUINDA_DUST = new DustParticleEffect(0x881337, 1.15F);
@@ -71,14 +71,13 @@ public class BienestarCardProjectileEntity extends ThrownItemEntity implements F
     @Override
     public void tick() {
         super.tick();
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
-            serverWorld.spawnParticles(GUINDA_DUST, this.getX(), this.getY(), this.getZ(), 1, 0.04D, 0.04D, 0.04D, 0.01D);
-            if (this.age % 2 == 0) {
-                serverWorld.spawnParticles(GOLD_DUST, this.getX(), this.getY(), this.getZ(), 1, 0.04D, 0.04D, 0.04D, 0.01D);
+        if (this.getWorld().isClient) {
+            this.getWorld().addParticle(GUINDA_DUST, this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
+            if ((this.age & 1) == 0) {
+                this.getWorld().addParticle(GOLD_DUST, this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
             }
-            if (this.age > 120) {
-                this.discard();
-            }
+        } else if (this.age > 120) {
+            this.discard();
         }
     }
 
@@ -119,7 +118,15 @@ public class BienestarCardProjectileEntity extends ThrownItemEntity implements F
 
             if (hit instanceof LivingEntity living && living.isAlive()) {
                 boolean isBossCard = !(owner instanceof PalacioNacionalMobEntity) && !(owner instanceof AmloAllyEntity);
-                if (isBossCard) {
+                if (owner instanceof ClaudiaSheinbaumEntity) {
+                    Vec3d vel = living.getVelocity();
+                    living.setVelocity(vel.x * 0.45D, Math.min(0.0D, vel.y), vel.z * 0.45D);
+                    living.velocityModified = true;
+                    if (living instanceof ServerPlayerEntity sp) {
+                        sp.networkHandler.sendPacket(new EntityVelocityUpdateS2CPacket(sp));
+                    }
+                    living.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 20, 1, false, true, true), owner);
+                } else if (isBossCard) {
                     // Frenar al enemigo por unos instantes
                     living.setVelocity(0.0D, Math.min(0.0D, living.getVelocity().y), 0.0D);
                     living.velocityModified = true;
@@ -144,6 +151,8 @@ public class BienestarCardProjectileEntity extends ThrownItemEntity implements F
             );
             serverWorld.spawnParticles(GUINDA_DUST, pos.x, hit.getBodyY(0.5D), pos.z, 10, 0.25D, 0.3D, 0.25D, 0.04D);
             serverWorld.spawnParticles(GOLD_DUST, pos.x, hit.getBodyY(0.5D), pos.z, 8, 0.25D, 0.3D, 0.25D, 0.04D);
+            serverWorld.spawnParticles(ParticleTypes.END_ROD, pos.x, hit.getBodyY(0.5D), pos.z, 3, 0.15D, 0.2D, 0.15D, 0.04D);
+            sendImpactRing(serverWorld, new Vec3d(pos.x, hit.getBodyY(0.45D), pos.z));
             this.discard();
         }
     }
@@ -159,7 +168,20 @@ public class BienestarCardProjectileEntity extends ThrownItemEntity implements F
             );
             serverWorld.spawnParticles(GUINDA_DUST, p.x, p.y, p.z, 6, 0.15D, 0.15D, 0.15D, 0.03D);
             serverWorld.spawnParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 2, 0.08D, 0.08D, 0.08D, 0.02D);
+            sendImpactRing(serverWorld, p);
             this.discard();
         }
+    }
+
+    private void sendImpactRing(ServerWorld world, Vec3d pos) {
+        int theme = pruebano1.modid.world.AntiLonTerryDungeonManager.isAntiTeam(this.getOwner())
+                ? BossAttackVfxPayload.THEME_ANTI_GLITCH
+                : BossAttackVfxPayload.THEME_CLAUDIA_GUINDA_GOLD;
+        BossAttackVfxPayload.sendToNearby(world, pos, 64.0D, new BossAttackVfxPayload(
+                BossAttackVfxPayload.TYPE_SHOCK_RING,
+                pos.x, pos.y, pos.z,
+                0.3D, 0.0D, 0.0D,
+                1.65F, 8, theme
+        ));
     }
 }

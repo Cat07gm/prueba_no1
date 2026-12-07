@@ -62,7 +62,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Gestión de estado y lógica del sistema. */
 public final class AntiLonTerryDungeonManager {
 
     public static final String ANTI_SUMMON_TAG = "anti_boss_summon";
@@ -101,6 +100,7 @@ public final class AntiLonTerryDungeonManager {
 
     public static void onPlayerDisconnect(UUID playerId) {
         PLAYERS_IN_DUNGEON_AREA.remove(playerId);
+        ZONA_ANTI_WAIT_WARN_UNTIL.remove(playerId);
     }
 
     public static boolean isProtectedBlock(@Nullable World world, @Nullable BlockPos pos) {
@@ -456,18 +456,20 @@ public final class AntiLonTerryDungeonManager {
                     }
                 }
             }
-            clampArenaBossInsideEsplanade(endWorld, anchor);
-            if (stage == AntiLonTerryDungeonWorldState.STAGE_WAVE1_CLONES
-                    || stage == AntiLonTerryDungeonWorldState.STAGE_WAVE2_CLONES) {
-                clampAntiClonesInsideEsplanade(endWorld, anchor);
-            }
-            if (stage == AntiLonTerryDungeonWorldState.STAGE_INTRO
-                    || stage == AntiLonTerryDungeonWorldState.STAGE_BOSS_PHASE1
-                    || stage == AntiLonTerryDungeonWorldState.STAGE_WAVE1_CLONES
-                    || stage == AntiLonTerryDungeonWorldState.STAGE_BOSS_PHASE2
-                    || stage == AntiLonTerryDungeonWorldState.STAGE_WAVE2_CLONES
-                    || stage == AntiLonTerryDungeonWorldState.STAGE_BOSS_PHASE3) {
-                clampZonaAntiAlliesInsideEsplanade(endWorld, anchor);
+            if (server.getTicks() % 5 == 0) {
+                clampArenaBossInsideEsplanade(endWorld, anchor);
+                if (stage == AntiLonTerryDungeonWorldState.STAGE_WAVE1_CLONES
+                        || stage == AntiLonTerryDungeonWorldState.STAGE_WAVE2_CLONES) {
+                    clampAntiClonesInsideEsplanade(endWorld, anchor);
+                }
+                if (stage == AntiLonTerryDungeonWorldState.STAGE_INTRO
+                        || stage == AntiLonTerryDungeonWorldState.STAGE_BOSS_PHASE1
+                        || stage == AntiLonTerryDungeonWorldState.STAGE_WAVE1_CLONES
+                        || stage == AntiLonTerryDungeonWorldState.STAGE_BOSS_PHASE2
+                        || stage == AntiLonTerryDungeonWorldState.STAGE_WAVE2_CLONES
+                        || stage == AntiLonTerryDungeonWorldState.STAGE_BOSS_PHASE3) {
+                    clampZonaAntiAlliesInsideEsplanade(endWorld, anchor);
+                }
             }
 
             if (validRemaining == 0) {
@@ -1108,7 +1110,6 @@ public final class AntiLonTerryDungeonManager {
             return;
         }
         if (state.isBossSpawned()) {
-            // Sección auxiliar
             return;
         }
 

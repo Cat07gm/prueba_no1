@@ -20,7 +20,6 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import pruebano1.modid.ModItem;
 
-/** Entidad personalizada del mod. */
 public class BetitoVomitEntity extends ThrownItemEntity implements FlyingItemEntity {
 
     private static final DustParticleEffect LIME_BILE_DUST = new DustParticleEffect(0x84CC16, 1.25F);
@@ -64,13 +63,12 @@ public class BetitoVomitEntity extends ThrownItemEntity implements FlyingItemEnt
         if (this.isTouchingWater()) {
             this.setVelocity(this.getVelocity().multiply(1.16D));
         }
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
-            serverWorld.spawnParticles(ParticleTypes.ITEM_SLIME, this.getX(), this.getY(), this.getZ(), 1, 0.06D, 0.06D, 0.06D, 0.01D);
-            if (this.age % 2 == 0) {
-                serverWorld.spawnParticles(LIME_BILE_DUST, this.getX(), this.getY(), this.getZ(), 1, 0.05D, 0.05D, 0.05D, 0.0D);
+        if (this.getWorld().isClient) {
+            this.getWorld().addParticle(ParticleTypes.ITEM_SLIME, this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
+            if ((this.age & 1) == 0) {
+                this.getWorld().addParticle(LIME_BILE_DUST, this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
             }
-        }
-        if (this.age > 110) {
+        } else if (this.age > 110) {
             this.discard();
         }
     }

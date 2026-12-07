@@ -53,9 +53,14 @@ public final class EmotecraftVfxClient {
     private static final DustParticleEffect FLASH_YELLOW_DUST = new DustParticleEffect(0xFFE600, 1.20F);
     private static final DustParticleEffect FLASH_CRIMSON_DUST = new DustParticleEffect(0xFF2A2A, 1.20F);
 
+    private static final RenderLayer LIGHTNING_LAYER = RenderLayer.getLightning();
     private static final Map<UUID, ActiveEmoteVfx> ACTIVE_EMOTES = new ConcurrentHashMap<>();
     private static volatile boolean hooked = false;
     private static long clientTickCounter = 0L;
+
+    public static void clearClientCaches() {
+        ACTIVE_EMOTES.clear();
+    }
 
     public enum VfxProfile {
         SIX_SEVEN,
@@ -598,7 +603,7 @@ public final class EmotecraftVfxClient {
         }
 
         if (flushImmediate) {
-            ((VertexConsumerProvider.Immediate) consumers).draw(RenderLayer.getLightning());
+            ((VertexConsumerProvider.Immediate) consumers).draw(LIGHTNING_LAYER);
         }
     }
 
@@ -614,7 +619,7 @@ public final class EmotecraftVfxClient {
             ActiveEmoteVfx vfx,
             boolean firstPersonSelf
     ) {
-        VertexConsumer vc = consumers.getBuffer(RenderLayer.getLightning());
+        VertexConsumer vc = consumers.getBuffer(LIGHTNING_LAYER);
         float pulse = 0.72F + 0.28F * MathHelper.sin(time * 0.22F);
 
         switch (vfx.profile) {

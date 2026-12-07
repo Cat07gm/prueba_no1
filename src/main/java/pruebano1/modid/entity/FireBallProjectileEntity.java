@@ -25,7 +25,6 @@ import pruebano1.modid.world.DrafteaCasinoManager;
 
 import java.util.List;
 
-/** Entidad personalizada del mod. */
 public class FireBallProjectileEntity extends ThrownItemEntity implements FlyingItemEntity {
 
     private static final DustParticleEffect HEAT_EMBER_DUST = new DustParticleEffect(0xFF6A00, 0.9F);
@@ -54,6 +53,15 @@ public class FireBallProjectileEntity extends ThrownItemEntity implements Flying
     public void tick() {
         super.tick();
 
+        if (this.getWorld().isClient) {
+            if ((this.age & 1) == 0) {
+                this.getWorld().addParticle(ParticleTypes.FLAME, this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
+                this.getWorld().addParticle(ParticleTypes.SMOKE, this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
+                this.getWorld().addParticle(HEAT_EMBER_DUST, this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
+            }
+            return;
+        }
+
         if (this.getWorld() instanceof ServerWorld serverWorld) {
             if (this.isTouchingWater()) {
                 serverWorld.playSound(
@@ -67,24 +75,6 @@ public class FireBallProjectileEntity extends ThrownItemEntity implements Flying
                 );
                 this.discard();
                 return;
-            }
-
-            if (this.age % 2 == 0) {
-                serverWorld.spawnParticles(
-                        ParticleTypes.FLAME,
-                        this.getX(), this.getY(), this.getZ(),
-                        1, 0.06D, 0.06D, 0.06D, 0.01D
-                );
-                serverWorld.spawnParticles(
-                        ParticleTypes.SMOKE,
-                        this.getX(), this.getY(), this.getZ(),
-                        1, 0.05D, 0.05D, 0.05D, 0.01D
-                );
-                serverWorld.spawnParticles(
-                        HEAT_EMBER_DUST,
-                        this.getX(), this.getY(), this.getZ(),
-                        1, 0.05D, 0.05D, 0.05D, 0.01D
-                );
             }
 
             if (this.age > 160) {

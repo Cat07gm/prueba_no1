@@ -7,7 +7,6 @@ import pruebano1.modid.entity.BetitoEntity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/** Componente de renderizado en cliente. */
 public class BetitoRenderer extends GeoEntityRenderer<BetitoEntity> {
 
     public BetitoRenderer(EntityRendererFactory.Context renderManager) {

@@ -27,7 +27,6 @@ import pruebano1.modid.network.PocketTotemPopPayload;
 
 import java.util.List;
 
-/** Objeto personalizado del mod. */
 public class AstralitaCromicaArmorItem extends ArmorItem {
 
     private static final EquipmentSlot[] ARMOR_SLOTS = {
@@ -52,7 +51,6 @@ public class AstralitaCromicaArmorItem extends ArmorItem {
                 && entity.getEquippedStack(EquipmentSlot.FEET).isOf(ModItem.ASTRALITA_CROMICA_BOOTS);
     }
 
-    /** Procesa el evento o acción solicitada. */
     public static boolean tryTriggerMiracleLonTotem(LivingEntity entity, DamageSource source) {
         if (!hasFullSet(entity) || !(entity.getWorld() instanceof ServerWorld serverWorld)) {
             return false;

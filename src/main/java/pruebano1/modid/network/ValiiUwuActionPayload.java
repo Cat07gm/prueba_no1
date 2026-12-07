@@ -7,7 +7,6 @@ import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 import pruebano1.modid.Prueba_no1;
 
-/** Paquete de datos para sincronización de red. */
 public record ValiiUwuActionPayload(int entityId, int action, String topicId) implements CustomPayload {
 
     public static final int ACTION_FOLLOW = 0;

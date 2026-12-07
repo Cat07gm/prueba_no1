@@ -418,12 +418,18 @@ public class EndWhaleEntity extends MobEntity {
         float targetRoll = MathHelper.clamp(-this.turnRate * 24.0F, -0.26F, 0.26F);
         float targetFlex = MathHelper.clamp(this.turnRate * 26.0F, -0.28F, 0.28F);
 
-        this.dataTracker.set(BODY_PITCH, nextPitch);
-        this.dataTracker.set(PITCH_LEAD, MathHelper.lerp(0.12F, getPitchLead(), targetPitchLead));
-        this.dataTracker.set(SWIM_EFFORT, MathHelper.lerp(0.08F, getSwimEffort(), targetSwimEffort));
-        this.dataTracker.set(BODY_ROLL, MathHelper.lerp(0.08F, getBodyRoll(), targetRoll));
-        this.dataTracker.set(TURN_FLEX, MathHelper.lerp(0.08F, getTurnFlex(), targetFlex));
-        this.dataTracker.set(HEAD_YAW_OFFSET, MathHelper.lerp(0.06F, getHeadYawOffset(), desiredHeadOffset));
+        float pitchLead = MathHelper.lerp(0.12F, getPitchLead(), targetPitchLead);
+        float swimEffort = MathHelper.lerp(0.08F, getSwimEffort(), targetSwimEffort);
+        float bodyRoll = MathHelper.lerp(0.08F, getBodyRoll(), targetRoll);
+        float turnFlex = MathHelper.lerp(0.08F, getTurnFlex(), targetFlex);
+        float headYaw = MathHelper.lerp(0.06F, getHeadYawOffset(), desiredHeadOffset);
+
+        if (Math.abs(nextPitch - currentPitch) > 0.012F) this.dataTracker.set(BODY_PITCH, nextPitch);
+        if (Math.abs(pitchLead - getPitchLead()) > 0.012F) this.dataTracker.set(PITCH_LEAD, pitchLead);
+        if (Math.abs(swimEffort - getSwimEffort()) > 0.012F) this.dataTracker.set(SWIM_EFFORT, swimEffort);
+        if (Math.abs(bodyRoll - getBodyRoll()) > 0.012F) this.dataTracker.set(BODY_ROLL, bodyRoll);
+        if (Math.abs(turnFlex - getTurnFlex()) > 0.012F) this.dataTracker.set(TURN_FLEX, turnFlex);
+        if (Math.abs(headYaw - getHeadYawOffset()) > 0.012F) this.dataTracker.set(HEAD_YAW_OFFSET, headYaw);
 
         // Cantos profundos en capas audibles desde gran distancia para generar presencia de megalofobia.
         if (this.ambientSoundCooldown > 0) {

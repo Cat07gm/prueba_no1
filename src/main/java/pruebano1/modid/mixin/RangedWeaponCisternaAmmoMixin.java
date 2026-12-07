@@ -12,7 +12,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pruebano1.modid.item.BienestarCardItem;
 import pruebano1.modid.item.CisternaProjectileAmmoItem;
 
-/** Mixin de integración con el motor base. */
 @Mixin(RangedWeaponItem.class)
 public abstract class RangedWeaponCisternaAmmoMixin {
 

@@ -639,6 +639,7 @@ public final class StoryDialogueRegistry {
         addEntry("step:forge_refined_scarlet_gear", CAT_STORY, "Paso 18 · Blindaje de Escarlata Refinado",
                 l("Ziox", "Eso mero chavales, el Escarlata Refinado ya aguanta las ráfagas de las bazookas sin deshacerse al primer misilazo."),
                 l("Valii Uwu", "Acuérdense de usar el Mionlir entre oleadas allá adentro pa no gastar piezas en vano, y dupliquen las plantillas de herrería pa que vayan los cuatro bien parejos."),
+                l("Ziox", "Tip extra pa los tiradores: si quieren sacar el Arco Táctico Presidencial antes de entrar, claven 3 tiros cargados al centro de una Diana desde 22+ bloques trayendo 4 Escarlata Refinada, Catalejo, Ballesta y Credencial Diplomática."),
                 l("Pibble", "Tómense estos 2 Botiquines del Fri Fayer cada uno por si un francotirador mazi les pega de esquina en esquina."),
                 l("Ziox", "Ya nomás falta revisar sus raciones antes de la misión. Dense la vuelta aquí al lado con Roque pa que cheque qué tragazón traen preparada.")
         );
@@ -684,7 +685,7 @@ public final class StoryDialogueRegistry {
                 l("Guardia Tony", "Quiúbole banda, ya me avisó Roque por radio que andan forrados en Salario Imperial pa ir a sacar su moto del Zócalo."),
                 l("Bartender Tony", "Pongan atención porque El Palacio Nacional tiene truco político: primero cómprenle el mapa a Netanyahu en cualquier aldea israelita."),
                 l("Guardia Tony", "Al llegar al Zócalo usen la Cabecita de algodón en la Estatua de AMLO pa que salga y les dé la INE tras tumbarlo. Con esa INE activan la Casilla Electoral donde se atrincheró Claudia Sheinbaum."),
-                l("Churrumais", "Guau... aguas con la frase de 'no voy a responder' y los granaderos que avienta Claudia, pegan duro si se quedan amontonados en la puerta."),
+                l("Churrumais", "Guau... aguas con la frase de 'No voy a responder a eso' y los granaderos que avienta Claudia, pegan duro si se quedan amontonados en la puerta."),
                 l("Guardia Tony", "Ahí les van 3 Tacos de Carne Asada a cada uno pa aguantar el desmadre — y no le den ni un taco a Churrumais —. Vayan juntos y tráiganle su moto a Roque.")
         );
 
@@ -726,7 +727,7 @@ public final class StoryDialogueRegistry {
 
         addEntry("step:check_cisterna_armor_charlie", CAT_STORY, "Paso 30 · Revisión Abisal con Charlie Kirk",
                 l("Charlie Kirk", "A ver esa forja weyes... con armadura, tridente o armas de Anorita ya tienen el aguante mínimo pa no ahogarse a golpes frente a Debani."),
-                l("Valii Uwu", "Acuérdense que allá abajo Betito suelta Residuos y el Arco Abisal de Anorita, cuyas flechas no pierden velocidad debajo del agua igual que el Tridente de Anorita."),
+                l("Valii Uwu", "Allá abajo Betito y Debani sueltan el Arco Abisal de Anorita, pero si quieren ir preparados antes de bajar, sumerjan un Canalizador sobre 1 Bloque de Anorita, 4 de Prismarina y 4 de Amatista y témprenlo con su Arco de Salario Imperial, 3 Lingotes de Anorita, 4 Fragmentos de Eco, 8 Esferas Abisales y 10 niveles de XP."),
                 l("Ziox", "Guárdense ese Arco Abisal de Anorita como oro molido porque lo vamos a necesitar después cuando abran las grietas finales."),
                 l("Charlie Kirk", "Denle la última vuelta al lado con AMLO pa que les dé su bendición del Bienestar y repasen el ritual completo de La Cisterna.")
         );
@@ -1085,7 +1086,7 @@ public final class StoryDialogueRegistry {
                 l("Valii Uwu", "Después de vencer a Charlie en La Casa Blanca bajen a las celdas subterráneas a hablar con El Chapito, Pi Didi y Maduro."),
                 l("Roque", "Con Jade Volcánico de minas profundas fundan Salario Imperial; su arco y armadura aguantan sin pedos el Zócalo."),
                 l("Guardia Tony", "En El Palacio Nacional usen primero la Cabecita de algodón en la Estatua de AMLO pa ganar la INE y abrir la Casilla Electoral."),
-                l("AMLO", "Contra Claudia Sheinbaum sepárense en el Salón Magno para que sus granaderos y gritos de 'no voy a responder' no encierren al grupo.")
+                l("AMLO", "Contra Claudia Sheinbaum sepárense en el Salón Magno para que sus granaderos y gritos de 'No voy a responder a eso' no encierren al grupo.")
         );
 
         addEntry("tips:etapa_abismo", CAT_TIPS, "Consejos · Etapa Abisal (La Cisterna)",

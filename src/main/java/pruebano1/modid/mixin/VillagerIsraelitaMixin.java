@@ -26,7 +26,6 @@ import pruebano1.modid.village.NetanyahuTradesHelper;
 
 import java.util.UUID;
 
-/** Mixin de integración con el motor base. */
 @Mixin(VillagerEntity.class)
 public abstract class VillagerIsraelitaMixin {
 

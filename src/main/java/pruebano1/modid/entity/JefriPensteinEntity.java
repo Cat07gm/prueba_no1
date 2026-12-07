@@ -64,7 +64,6 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Entidad personalizada del mod. */
 public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
@@ -109,14 +108,12 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
     private boolean spawnInitialized = false;
     private double anchorGroundY = 64.0D;
 
-    // Control de aparición y oleadas
     private int activeSpecialType = 0;
     private int activeSpecialTicks = 0;
     private int specialCooldown = 70;
     private int lastSpecialUsed = 0;
     private int childrenToSummonCount = 5;
 
-    // Lógica de combate y habilidades
     private int recentDamageWindowTicks = 0;
     private int groundDamageAccumTicks = 0;
 
@@ -216,7 +213,6 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true, BossScalingHelper::isValidCombatTarget));
     }
 
-    /** Procesa el evento o acción solicitada. */
     public void startSpawnCinematic(ServerWorld world, double groundX, double groundY, double groundZ) {
         this.spawnInitialized = true;
         this.anchorGroundY = groundY;
@@ -242,7 +238,6 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
 
         this.bossBar.setPercent(Math.max(0.0F, this.getHealth() / this.getMaxHealth()));
 
-        // Control de cámara y cinemática
         if (!this.spawnInitialized) {
             double groundY = findGroundY(world, this.getBlockPos());
             if (this.isAntiClone()) {
@@ -258,7 +253,6 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
             world.spawnParticles(ANTI_PURPLE_DUST, this.getX(), this.getBodyY(0.55D), this.getZ(), 2, 0.4D, 0.55D, 0.4D, 0.01D);
         }
 
-        // Gestión de audio
         if (this.isDyingCinematic()) {
             tickDeathCageCinematic(world);
             return;
@@ -277,7 +271,6 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
             activateDevilMode(world);
         }
 
-        // Efectos de partículas
         if (this.isDevilMode() && this.age % 2 == 0) {
             world.spawnParticles(
                     RED_AURA_DUST,
@@ -291,7 +284,6 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
             );
         }
 
-        // Lógica de combate y habilidades
         if (!this.isDevilMode() && this.activeSpecialType == 0) {
             if (this.recentDamageWindowTicks > 0) {
                 this.recentDamageWindowTicks--;
@@ -328,7 +320,6 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         this.dataTracker.set(IN_COMBAT, true);
         this.getLookControl().lookAt(target, 30.0F, 30.0F);
 
-        // Lógica de combate y habilidades
         if (this.activeSpecialType != 0) {
             tickActiveSpecialAttack(world, target);
             return;
@@ -341,7 +332,9 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
             this.setNoGravity(false);
             double distSq = this.squaredDistanceTo(target);
             if (distSq > 81.0D) {
-                this.getNavigation().startMovingTo(target, 1.05D);
+                if ((this.age + this.getId()) % 5 == 0 || this.getNavigation().isIdle()) {
+                    this.getNavigation().startMovingTo(target, 1.05D);
+                }
             } else if (distSq < 25.0D) {
                 this.getNavigation().stop();
             }
@@ -356,19 +349,20 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
 
     private static final String CINEMATIC_FROZEN_TAG = "jefri_cinematic_frozen";
 
-    /** Procesa el evento o acción solicitada. */
     private void applyCinematicPlayerImmunityAndFreezeMobs(ServerWorld world) {
-        Box area = this.getBoundingBox().expand(80.0D);
-
+        if (this.age % 10 != 0) {
+            return;
+        }
         // Inmunidad a los jugadores cercanos (sin daño por caída, fuego o ataques)
-        List<PlayerEntity> players = world.getEntitiesByClass(PlayerEntity.class, area, PlayerEntity::isAlive);
-        for (PlayerEntity player : players) {
-            player.fallDistance = 0.0F;
-            player.setFireTicks(0);
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 10, 4, true, false, false));
+        for (ServerPlayerEntity player : world.getPlayers()) {
+            if (player.isAlive() && player.squaredDistanceTo(this) <= 6400.0D) {
+                player.fallDistance = 0.0F;
+                player.setFireTicks(0);
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 25, 4, true, false, false));
+            }
         }
 
-        // Control de cámara y cinemática
+        Box area = this.getBoundingBox().expand(80.0D);
         List<MobEntity> mobs = world.getEntitiesByClass(
                 MobEntity.class,
                 area,
@@ -386,7 +380,6 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    /** Método auxiliar del módulo. */
     private void releaseCinematicFrozenMobs(ServerWorld world) {
         Box area = this.getBoundingBox().expand(100.0D);
         List<MobEntity> frozenMobs = world.getEntitiesByClass(
@@ -400,7 +393,6 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    /** Ejecuta la actualización periódica. */
     private void tickSpawnCinematic(ServerWorld world) {
         int ticks = this.getSpawnCinematicTicks();
         this.getNavigation().stop();
@@ -433,7 +425,6 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
             }
 
             if (ticks == 70) {
-                // Sección auxiliar
                 this.setPosition(this.getX(), this.anchorGroundY, this.getZ());
                 world.spawnParticles(
                         ParticleTypes.EXPLOSION,
@@ -467,7 +458,6 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    /** Procesa el evento o acción solicitada. */
     private void triggerGroundPushWave(ServerWorld world) {
         this.triggerAnim("actionController", "push_wave");
         world.playSound(
@@ -501,7 +491,6 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    /** Método auxiliar del módulo. */
     private void activateDevilMode(ServerWorld world) {
         this.dataTracker.set(DEVIL_MODE, true);
         this.bossBar.setColor(BossBar.Color.PURPLE);
@@ -520,7 +509,6 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
     }
 
     private void startNextSpecialAttack(ServerWorld world, LivingEntity target) {
-        // Sección auxiliar
         int nextAttack = 1 + this.random.nextInt(3);
         if (nextAttack == this.lastSpecialUsed) {
             nextAttack = (nextAttack % 3) + 1;
@@ -531,7 +519,6 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         this.anchorGroundY = findGroundY(world, this.getBlockPos());
 
         if (nextAttack == 1) {
-            // Lógica de combate y habilidades
             this.childrenToSummonCount = 2 + this.random.nextInt(3) + Math.min(4, this.scaledExtraPlayers);
             this.triggerAnim("actionController", "special_summon");
             world.playSound(
@@ -558,7 +545,6 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
             double targetHeight = this.isDevilMode() ? 10.0D : 5.0D;
             maintainHoverHeight(world, targetHeight, target);
 
-            // Efectos de partículas
             if (this.activeSpecialTicks % 2 == 0) {
                 world.spawnParticles(
                         ModParticles.WEED_LEAF,
@@ -579,7 +565,6 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
                 finishSpecialAttack();
             }
         } else if (this.activeSpecialType == 2) {
-            // Lógica de combate y habilidades
             if (this.isDevilMode()) {
                 maintainHoverHeight(world, 10.0D, target);
             } else {
@@ -619,7 +604,6 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
                     }
                 }
             } else if (this.activeSpecialTicks == 36) {
-                // Definición de bloques
                 world.playSound(
                         null, this.getX(), this.getY(), this.getZ(),
                         ModSounds.SONIDO_ATAQUE_ESPECIAL_1, SoundCategory.HOSTILE, 2.5F, 1.0F
@@ -692,24 +676,21 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    /** Método auxiliar del módulo. */
     private void spawnKotexBarrageInSky(ServerWorld world, LivingEntity target) {
         double centerX = target.getX();
         double centerZ = target.getZ();
         double skyY = findGroundY(world, target.getBlockPos()) + 12.0D;
-        float dmg = 8.0F * this.getDamageMultiplier();
+        float dmg = 9.0F * this.getDamageMultiplier();
 
         world.playSound(
                 null, centerX, skyY, centerZ,
                 SoundEvents.ENTITY_ILLUSIONER_PREPARE_MIRROR, SoundCategory.HOSTILE, 1.8F, 1.1F
         );
 
-        // Definición de bloques
         for (int gx = -4; gx <= 4; gx++) {
             for (int gz = -4; gz <= 4; gz++) {
                 double px = centerX + (gx * 3.75D) + ((this.random.nextDouble() - 0.5D) * 1.4D);
                 double pz = centerZ + (gz * 3.75D) + ((this.random.nextDouble() - 0.5D) * 1.4D);
-                // Sección auxiliar
                 boolean allowPickup = this.random.nextInt(7) == 0;
                 KotexProjectileEntity kotex = new KotexProjectileEntity(world, this, px, skyY, pz, 22, dmg, allowPickup);
                 world.spawnEntity(kotex);
@@ -768,7 +749,6 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
             return false;
         }
 
-        // Lógica de combate y habilidades
         if (!this.isAntiClone() && this.getHealth() - amount <= 0.0F) {
             this.setHealth(1.0F);
             startDeathCageCinematic(world);
@@ -841,13 +821,12 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
             );
         }
 
-        // Gestión de audio
         if (this.deathCageTicks >= 100) {
-            // Reglas de protección
-            Box area = this.getBoundingBox().expand(80.0D);
-            for (PlayerEntity player : world.getEntitiesByClass(PlayerEntity.class, area, PlayerEntity::isAlive)) {
-                player.fallDistance = 0.0F;
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 40, 4, true, false, false));
+            for (ServerPlayerEntity player : world.getPlayers()) {
+                if (player.isAlive() && player.squaredDistanceTo(this) <= 6400.0D) {
+                    player.fallDistance = 0.0F;
+                    player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 40, 4, true, false, false));
+                }
             }
 
             removeTemporaryCageBars(world);
@@ -951,7 +930,8 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
 
     @Override
     public void remove(RemovalReason reason) {
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if ((reason.shouldDestroy() || this.isInAnyCinematic())
+                && this.getWorld() instanceof ServerWorld serverWorld) {
             removeTemporaryCageBars(serverWorld);
             releaseCinematicFrozenMobs(serverWorld);
         }

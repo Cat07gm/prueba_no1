@@ -58,7 +58,6 @@ public abstract class TotemUseMixin extends Entity {
         }
     }
 
-    /** Método auxiliar del módulo. */
     @Inject(method = "tryUseDeathProtector", at = @At("HEAD"))
     private void captureTotemBeforeUse(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
         this.pruebaNo1$consumedTotem = ItemStack.EMPTY;
@@ -71,7 +70,6 @@ public abstract class TotemUseMixin extends Entity {
         }
     }
 
-    /** Método auxiliar del módulo. */
     @Inject(method = "tryUseDeathProtector", at = @At("RETURN"), cancellable = true)
     private void onTotemConsumed(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
         if (!cir.getReturnValue()) {
@@ -127,6 +125,10 @@ public abstract class TotemUseMixin extends Entity {
 
         // Ajustar curación, absorción y bonos según el tótem personalizado
         TotemEffectsHelper.applyCustomTotemBonuses((LivingEntity) (Object) this, totemStack);
+        if ((Object) this instanceof ServerPlayerEntity sp
+                && pruebano1.modid.world.ModAdvancements.isModTotem(totemStack.getItem())) {
+            pruebano1.modid.world.ModAdvancements.grant(sp, "totem_bolsillo");
+        }
 
         // Anuncio en el chat y sonido global de explosión en el servidor
         if (this.getWorld() instanceof ServerWorld serverWorld) {
@@ -158,14 +160,11 @@ public abstract class TotemUseMixin extends Entity {
             // Enviar mensaje a todos los jugadores en el chat
             server.getPlayerManager().broadcast(chatMessage, false);
 
-            // Gestión de audio
             for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-                // Lógica de combate y habilidades
                 player.playSoundToPlayer(SoundEvents.ITEM_MACE_SMASH_GROUND_HEAVY, SoundCategory.PLAYERS, 1.5F, 0.85F);
                 player.playSoundToPlayer(SoundEvents.ENTITY_FIREWORK_ROCKET_LARGE_BLAST, SoundCategory.PLAYERS, 1.3F, 0.70F);
                 player.playSoundToPlayer(SoundEvents.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.PLAYERS, 1.2F, 0.75F);
 
-                // Sección auxiliar
                 player.playSoundToPlayer(SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.PLAYERS, 1.4F, 0.60F);
                 player.playSoundToPlayer(SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, SoundCategory.PLAYERS, 1.4F, 0.65F);
                 player.playSoundToPlayer(SoundEvents.ENTITY_DRAGON_FIREBALL_EXPLODE, SoundCategory.PLAYERS, 1.2F, 0.75F);

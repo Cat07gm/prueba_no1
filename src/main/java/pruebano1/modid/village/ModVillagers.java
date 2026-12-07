@@ -13,7 +13,6 @@ import net.minecraft.world.poi.PointOfInterestType;
 import pruebano1.modid.ModBlocks;
 import pruebano1.modid.Prueba_no1;
 
-/** Módulo principal e implementación del sistema. */
 public final class ModVillagers {
 
     public static final Identifier PRIME_MINISTER_POI_ID = Identifier.of(Prueba_no1.MOD_ID, "prime_minister_poi");

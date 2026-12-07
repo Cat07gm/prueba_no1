@@ -26,11 +26,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-/** Componente de renderizado en cliente. */
 public class VillagePoleCableRenderer implements BlockEntityRenderer<VillagePoleTopBlockEntity> {
 
     private static final Identifier CABLE_TEXTURE = Identifier.of(
-            Prueba_no1.MOD_ID, "textures/block/village_cable.png");
+            Prueba_no1.MOD_ID, "textures/misc/village_cable.png");
     private static final RenderLayer CABLE_LAYER = RenderLayer.getEntityCutoutNoCull(CABLE_TEXTURE);
     private static final int SEGMENTS = 6;
     private static final float HALF_THICKNESS = 0.024F;
@@ -44,7 +43,7 @@ public class VillagePoleCableRenderer implements BlockEntityRenderer<VillagePole
 
     @Override
     public boolean rendersOutsideBoundingBox(VillagePoleTopBlockEntity entity) {
-        return true;
+        return !entity.getConnectedTargets().isEmpty();
     }
 
     @Override

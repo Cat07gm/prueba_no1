@@ -16,7 +16,6 @@ import pruebano1.modid.network.StoryDialoguePayload;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Interfaz gráfica y superposición en cliente. */
 public final class PibbleDialogueOverlay {
 
     private static final float SUBTITLE_SCALE = 1.0F;
@@ -31,6 +30,13 @@ public final class PibbleDialogueOverlay {
     private static boolean ambientTip = false;
     private static int currentLineIndex = 0;
     private static int ticksInLine = 0;
+    private static String cachedSubKey = null;
+    private static int cachedSubWrapW = -1;
+    private static List<OrderedText> cachedSubWrapped = List.of();
+    private static int cachedSubTextW = 0;
+    private static String cachedTipKey = null;
+    private static int cachedTipWrapW = -1;
+    private static List<OrderedText> cachedTipWrapped = List.of();
 
     private PibbleDialogueOverlay() {
     }
@@ -78,6 +84,13 @@ public final class PibbleDialogueOverlay {
         ambientTip = false;
         currentLineIndex = 0;
         ticksInLine = 0;
+        cachedSubKey = null;
+        cachedSubWrapW = -1;
+        cachedSubWrapped = List.of();
+        cachedSubTextW = 0;
+        cachedTipKey = null;
+        cachedTipWrapW = -1;
+        cachedTipWrapped = List.of();
         StoryDialogueCameraController.clear();
     }
 
@@ -108,7 +121,9 @@ public final class PibbleDialogueOverlay {
         if (client != null && client.isPaused()) {
             return;
         }
-        int currentDuration = Math.max(115, activeEntries.get(currentLineIndex).durationTicks());
+        int currentDuration = StoryDialoguePayload.effectiveDurationTicks(
+                activeEntries.get(currentLineIndex).durationTicks()
+        );
         ticksInLine++;
         if (ticksInLine >= currentDuration) {
             ticksInLine = 0;
@@ -180,7 +195,7 @@ public final class PibbleDialogueOverlay {
         }
 
         StoryDialoguePayload.DialogueLine entry = activeEntries.get(currentLineIndex);
-        int lineDuration = Math.max(115, entry.durationTicks());
+        int lineDuration = StoryDialoguePayload.effectiveDurationTicks(entry.durationTicks());
 
         float elapsed = ticksInLine + tickDelta;
         float alpha = 1.0F;
@@ -207,14 +222,22 @@ public final class PibbleDialogueOverlay {
         String speaker = (entry.speakerName() != null && !entry.speakerName().isEmpty())
                 ? entry.speakerName()
                 : "NPC";
-        Text styledLine = Text.literal(speaker + ": ").formatted(Formatting.GOLD)
-                .append(Text.literal(entry.text()).formatted(Formatting.WHITE));
-
-        List<OrderedText> wrapped = client.textRenderer.wrapLines(styledLine, maxTextWidth);
-        int textW = 0;
-        for (OrderedText ot : wrapped) {
-            textW = Math.max(textW, client.textRenderer.getWidth(ot));
+        String bodyText = entry.text() != null ? entry.text() : "";
+        String subKey = speaker + "\0" + bodyText;
+        if (!subKey.equals(cachedSubKey) || maxTextWidth != cachedSubWrapW) {
+            Text styledLine = Text.literal(speaker + ": ").formatted(Formatting.GOLD)
+                    .append(Text.literal(bodyText).formatted(Formatting.WHITE));
+            cachedSubWrapped = client.textRenderer.wrapLines(styledLine, maxTextWidth);
+            int maxW = 0;
+            for (OrderedText ot : cachedSubWrapped) {
+                maxW = Math.max(maxW, client.textRenderer.getWidth(ot));
+            }
+            cachedSubTextW = maxW;
+            cachedSubKey = subKey;
+            cachedSubWrapW = maxTextWidth;
         }
+        List<OrderedText> wrapped = cachedSubWrapped;
+        int textW = cachedSubTextW;
 
         int padX = 8;
         int padY = 5;
@@ -279,7 +302,12 @@ public final class PibbleDialogueOverlay {
         int wrapW = Math.max(100, Math.round((cardW - 18) / TIP_SCALE));
 
         String rawText = entry.text() != null ? entry.text() : "";
-        List<OrderedText> wrapped = client.textRenderer.wrapLines(Text.literal(rawText), wrapW);
+        if (!rawText.equals(cachedTipKey) || wrapW != cachedTipWrapW) {
+            cachedTipWrapped = client.textRenderer.wrapLines(Text.literal(rawText), wrapW);
+            cachedTipKey = rawText;
+            cachedTipWrapW = wrapW;
+        }
+        List<OrderedText> wrapped = cachedTipWrapped;
         int lineH = 9;
         int boxH = 20 + wrapped.size() * lineH;
 

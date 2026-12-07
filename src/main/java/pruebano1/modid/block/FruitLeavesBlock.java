@@ -3,12 +3,10 @@ package pruebano1.modid.block;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.ArrayDeque;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Queue;
-import java.util.Set;
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
+import it.unimi.dsi.fastutil.longs.LongIterator;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.LeavesBlock;
@@ -117,29 +115,40 @@ public class FruitLeavesBlock extends LeavesBlock {
     /** Repara hojas frutales generadas previamente con distance=7 si siguen unidas a un tronco. */
     private static boolean healFruitCanopyIfSupported(ServerWorld world, BlockPos origin) {
         final int maxScan = 96;
-        Queue<BlockPos> searchQueue = new ArrayDeque<>();
-        Map<BlockPos, Integer> hopFromOrigin = new HashMap<>();
-        Set<BlockPos> foundLogs = new HashSet<>();
+        LongArrayFIFOQueue searchQueue = new LongArrayFIFOQueue();
+        Long2IntOpenHashMap hopFromOrigin = new Long2IntOpenHashMap();
+        hopFromOrigin.defaultReturnValue(-1);
+        LongOpenHashSet foundLogs = new LongOpenHashSet();
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        searchQueue.add(origin);
-        hopFromOrigin.put(origin, 0);
+        long originKey = origin.asLong();
+        searchQueue.enqueue(originKey);
+        hopFromOrigin.put(originKey, 0);
 
         while (!searchQueue.isEmpty() && hopFromOrigin.size() < maxScan) {
-            BlockPos cur = searchQueue.poll();
-            int hop = hopFromOrigin.get(cur);
+            long curKey = searchQueue.dequeueLong();
+            int hop = hopFromOrigin.get(curKey);
             if (hop >= MAX_DISTANCE - 1) {
                 continue;
             }
+            int cx = BlockPos.unpackLongX(curKey);
+            int cy = BlockPos.unpackLongY(curKey);
+            int cz = BlockPos.unpackLongZ(curKey);
             for (Direction dir : Direction.values()) {
-                BlockPos next = cur.offset(dir);
-                BlockState nextState = world.getBlockState(next);
+                int nx = cx + dir.getOffsetX();
+                int ny = cy + dir.getOffsetY();
+                int nz = cz + dir.getOffsetZ();
+                mutable.set(nx, ny, nz);
+                BlockState nextState = world.getBlockState(mutable);
                 if (PalmLeavesBlock.isTrunkLog(nextState)) {
-                    foundLogs.add(next);
+                    foundLogs.add(BlockPos.asLong(nx, ny, nz));
                 } else if ((nextState.isIn(BlockTags.LEAVES) || nextState.contains(DISTANCE))
-                        && !hopFromOrigin.containsKey(next)
                         && hopFromOrigin.size() < maxScan) {
-                    hopFromOrigin.put(next, hop + 1);
-                    searchQueue.add(next);
+                    long nextKey = BlockPos.asLong(nx, ny, nz);
+                    if (hopFromOrigin.get(nextKey) < 0) {
+                        hopFromOrigin.put(nextKey, hop + 1);
+                        searchQueue.enqueue(nextKey);
+                    }
                 }
             }
         }
@@ -148,31 +157,41 @@ public class FruitLeavesBlock extends LeavesBlock {
             return false;
         }
 
-        Queue<BlockPos> distQueue = new ArrayDeque<>();
-        Map<BlockPos, Integer> distFromLog = new HashMap<>();
-        for (BlockPos logPos : foundLogs) {
-            distQueue.add(logPos);
-            distFromLog.put(logPos, 0);
+        LongArrayFIFOQueue distQueue = new LongArrayFIFOQueue();
+        Long2IntOpenHashMap distFromLog = new Long2IntOpenHashMap();
+        distFromLog.defaultReturnValue(-1);
+        LongIterator logIt = foundLogs.iterator();
+        while (logIt.hasNext()) {
+            long logKey = logIt.nextLong();
+            distQueue.enqueue(logKey);
+            distFromLog.put(logKey, 0);
         }
 
         while (!distQueue.isEmpty()) {
-            BlockPos cur = distQueue.poll();
-            int curDist = distFromLog.get(cur);
+            long curKey = distQueue.dequeueLong();
+            int curDist = distFromLog.get(curKey);
             if (curDist >= MAX_DISTANCE - 1) {
                 continue;
             }
             int nextDist = curDist + 1;
+            int cx = BlockPos.unpackLongX(curKey);
+            int cy = BlockPos.unpackLongY(curKey);
+            int cz = BlockPos.unpackLongZ(curKey);
             for (Direction dir : Direction.values()) {
-                BlockPos next = cur.offset(dir);
-                if (!hopFromOrigin.containsKey(next) || distFromLog.containsKey(next)) {
+                int nx = cx + dir.getOffsetX();
+                int ny = cy + dir.getOffsetY();
+                int nz = cz + dir.getOffsetZ();
+                long nextKey = BlockPos.asLong(nx, ny, nz);
+                if (hopFromOrigin.get(nextKey) < 0 || distFromLog.get(nextKey) >= 0) {
                     continue;
                 }
-                BlockState nextState = world.getBlockState(next);
+                mutable.set(nx, ny, nz);
+                BlockState nextState = world.getBlockState(mutable);
                 if (nextState.contains(DISTANCE)) {
-                    distQueue.add(next);
-                    distFromLog.put(next, nextDist);
+                    distQueue.enqueue(nextKey);
+                    distFromLog.put(nextKey, nextDist);
                     if (nextState.get(DISTANCE) != nextDist) {
-                        world.setBlockState(next, nextState.with(DISTANCE, nextDist), Block.NOTIFY_ALL);
+                        world.setBlockState(mutable.toImmutable(), nextState.with(DISTANCE, nextDist), Block.NOTIFY_ALL);
                     }
                 }
             }

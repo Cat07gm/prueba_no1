@@ -17,10 +17,8 @@ import pruebano1.modid.ModItem;
 
 import java.util.List;
 
-/** Módulo principal e implementación del sistema. */
 public final class MesaDrafteaDiazRewards {
 
-    /** Módulo principal e implementación del sistema. */
     public record Bet(Item item, int count, int tier) {
     }
 
@@ -49,7 +47,6 @@ public final class MesaDrafteaDiazRewards {
     /** Probabilidad de que la casa gane y no salga nada, por nivel de la apuesta*/
     public static final int[] LOSE_CHANCE = {75, 65, 55, 15};
 
-    /** Método auxiliar del módulo. */
     public static final int[][] CATEGORY_WEIGHTS = {
             {90, 9, 1},
             {70, 27, 3},

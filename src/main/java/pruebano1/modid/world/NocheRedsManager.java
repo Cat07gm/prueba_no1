@@ -18,12 +18,17 @@ import net.minecraft.block.SugarCaneBlock;
 import net.minecraft.block.SweetBerryBushBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.Monster;
+import net.minecraft.entity.projectile.ProjectileEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtString;
 import net.minecraft.network.packet.s2c.play.SubtitleS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitleS2CPacket;
@@ -43,6 +48,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.PersistentState;
 import net.minecraft.world.World;
 import pruebano1.modid.ModEffects;
+import pruebano1.modid.ModItem;
 import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.block.ExploreSaplingBlock;
 import pruebano1.modid.block.FruitLeavesBlock;
@@ -62,6 +68,8 @@ import java.util.UUID;
 public final class NocheRedsManager {
 
     private static final String STATE_KEY = Prueba_no1.MOD_ID + "_noche_reds";
+    private static final int BASE_REQUIRED_KILLS = 20;
+    private static final int REQUIRED_KILLS_PER_EXTRA_PLAYER = 5;
     private static boolean lastActive = false;
     private static int pulseTimer = 0;
     private static int cropTimer = 0;
@@ -74,6 +82,12 @@ public final class NocheRedsManager {
 
         private final Long2LongMap scheduledDayByWeek = new Long2LongOpenHashMap();
         private long forcedActiveDay = -1L;
+        private boolean questCompleted = false;
+        private boolean everStarted = false;
+        private int nightKills = 0;
+        private int nightRequired = BASE_REQUIRED_KILLS;
+        private long activeDay = -1L;
+        private final Set<String> rewardClaimed = new HashSet<>();
 
         public State() {
             this.scheduledDayByWeek.defaultReturnValue(-1L);
@@ -82,11 +96,22 @@ public final class NocheRedsManager {
         public static State fromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup lookup) {
             State state = new State();
             state.forcedActiveDay = nbt.contains("ForcedActiveDay") ? nbt.getLong("ForcedActiveDay") : -1L;
+            state.questCompleted = nbt.getBoolean("QuestCompleted");
+            state.everStarted = nbt.getBoolean("EverStarted");
+            state.nightKills = Math.max(0, nbt.getInt("NightKills"));
+            state.nightRequired = nbt.contains("NightRequired") ? Math.max(1, nbt.getInt("NightRequired")) : BASE_REQUIRED_KILLS;
+            state.activeDay = nbt.contains("ActiveDay") ? nbt.getLong("ActiveDay") : -1L;
             if (nbt.contains("Weeks", NbtElement.LIST_TYPE)) {
                 NbtList list = nbt.getList("Weeks", NbtElement.COMPOUND_TYPE);
                 for (int i = 0; i < list.size(); i++) {
                     NbtCompound entry = list.getCompound(i);
                     state.scheduledDayByWeek.put(entry.getLong("Week"), entry.getLong("Day"));
+                }
+            }
+            if (nbt.contains("RewardClaimed", NbtElement.LIST_TYPE)) {
+                NbtList list = nbt.getList("RewardClaimed", NbtElement.STRING_TYPE);
+                for (int i = 0; i < list.size(); i++) {
+                    state.rewardClaimed.add(list.getString(i));
                 }
             }
             return state;
@@ -95,6 +120,11 @@ public final class NocheRedsManager {
         @Override
         public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup lookup) {
             nbt.putLong("ForcedActiveDay", this.forcedActiveDay);
+            nbt.putBoolean("QuestCompleted", this.questCompleted);
+            nbt.putBoolean("EverStarted", this.everStarted);
+            nbt.putInt("NightKills", this.nightKills);
+            nbt.putInt("NightRequired", this.nightRequired);
+            nbt.putLong("ActiveDay", this.activeDay);
             NbtList list = new NbtList();
             for (Long2LongMap.Entry e : this.scheduledDayByWeek.long2LongEntrySet()) {
                 NbtCompound tag = new NbtCompound();
@@ -103,6 +133,11 @@ public final class NocheRedsManager {
                 list.add(tag);
             }
             nbt.put("Weeks", list);
+            NbtList claimed = new NbtList();
+            for (String id : this.rewardClaimed) {
+                claimed.add(NbtString.of(id));
+            }
+            nbt.put("RewardClaimed", claimed);
             return nbt;
         }
 
@@ -172,15 +207,45 @@ public final class NocheRedsManager {
         return scheduledDay == day;
     }
 
+    private static int computeRequired(MinecraftServer server) {
+        int players = Math.max(1, server.getCurrentPlayerCount());
+        return BASE_REQUIRED_KILLS + REQUIRED_KILLS_PER_EXTRA_PLAYER * (players - 1);
+    }
+
+    private static NocheRedsSyncPayload buildPayload(ServerWorld overworld) {
+        State s = getState(overworld);
+        boolean active = isNocheRedsActive(overworld);
+        int req = active ? s.nightRequired : (overworld.getServer() != null ? computeRequired(overworld.getServer()) : s.nightRequired);
+        return new NocheRedsSyncPayload(active, s.nightKills, req, s.questCompleted, s.everStarted);
+    }
+
+    private static void syncAll(MinecraftServer server) {
+        ServerWorld ow = server.getOverworld();
+        if (ow == null) {
+            return;
+        }
+        NocheRedsSyncPayload payload = buildPayload(ow);
+        for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
+            ServerPlayNetworking.send(sp, payload);
+        }
+    }
+
     public static void onPlayerJoin(ServerPlayerEntity player) {
         if (player == null || player.getServer() == null) {
             return;
         }
         ServerWorld overworld = player.getServer().getOverworld();
+        if (overworld == null) {
+            return;
+        }
         boolean active = isNocheRedsActive(overworld);
-        ServerPlayNetworking.send(player, new NocheRedsSyncPayload(active));
+        ServerPlayNetworking.send(player, buildPayload(overworld));
         if (active && player.isAlive() && !player.isSpectator()) {
             applyRedsBlessing(player);
+        }
+        State state = getState(overworld);
+        if (state.questCompleted) {
+            grantRewardIfUnclaimed(player, state);
         }
     }
 
@@ -202,20 +267,27 @@ public final class NocheRedsManager {
             return;
         }
 
-        if (!lastActive && server.getTicks() % 20 != 0) {
+        int step = lastActive ? 10 : 20;
+        if (server.getTicks() % step != 0) {
             return;
         }
 
         boolean active = isNocheRedsActive(overworld);
         if (active != lastActive) {
             lastActive = active;
-            NocheRedsSyncPayload sync = new NocheRedsSyncPayload(active);
-            for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
-                ServerPlayNetworking.send(sp, sync);
-            }
-
+            State state = getState(overworld);
             if (active) {
                 long day = (Math.max(0L, overworld.getTimeOfDay()) / 24000L) + 1L;
+                if (state.activeDay != day) {
+                    state.activeDay = day;
+                    state.nightKills = 0;
+                    state.nightRequired = computeRequired(server);
+                }
+                state.everStarted = true;
+                state.markDirty();
+                syncAll(server);
+
+                boolean missionPending = !state.questCompleted;
                 Text startMsg = Text.literal("[" + day + " · NOCHE REDS] ")
                         .formatted(Formatting.RED, Formatting.BOLD)
                         .append(Text.literal("¡La Noche reds ilumina el cielo! La noche es más clara, los cultivos crecen acelerados, los enemigos se debilitan y todos reciben Efecto reds.")
@@ -223,19 +295,30 @@ public final class NocheRedsManager {
                 for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
                     sp.sendMessage(startMsg, false);
                     sp.playSoundToPlayer(SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.AMBIENT, 0.85F, 1.18F);
+                    if (missionPending) {
+                        sp.sendMessage(Text.literal("[Misión de Equipo · Noche reds] ")
+                                .formatted(Formatting.RED, Formatting.BOLD)
+                                .append(Text.literal("Derroten al menos " + state.nightRequired
+                                        + " mobs entre todos y sobrevivan hasta el amanecer para recibir su recompensa.")
+                                        .formatted(Formatting.YELLOW)), false);
+                    }
                     sp.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 65, 20));
                     sp.networkHandler.sendPacket(new TitleS2CPacket(
                             Text.literal("NOCHE REDS").formatted(Formatting.RED, Formatting.BOLD)
                     ));
                     sp.networkHandler.sendPacket(new SubtitleS2CPacket(
-                            Text.literal("Efecto reds activo · Cultivos acelerados · Enemigos debilitados")
+                            Text.literal(missionPending
+                                            ? "Misión: derrota " + state.nightRequired + " mobs y sobrevive"
+                                            : "Efecto reds activo · Cultivos acelerados · Enemigos debilitados")
                                     .formatted(Formatting.GOLD)
                     ));
                 }
                 applyPlayersAndEnemiesPulse(server);
             } else {
-                State state = getState(overworld);
-                state.setForcedActiveDay(-1L);
+                state.forcedActiveDay = -1L;
+                state.activeDay = -1L;
+                state.markDirty();
+
                 Text endMsg = Text.literal("[Noche reds] ")
                         .formatted(Formatting.RED)
                         .append(Text.literal("Sale el sol y concluye el resplandor de la Noche reds.")
@@ -243,6 +326,39 @@ public final class NocheRedsManager {
                 for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
                     sp.sendMessage(endMsg, false);
                 }
+
+                if (!state.questCompleted && state.everStarted) {
+                    if (state.nightKills >= state.nightRequired && hasSurvivingTeamMember(server)) {
+                        state.questCompleted = true;
+                        state.markDirty();
+                        StoryProgressionState.broadcastToAll(server);
+                        for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
+                            sp.sendMessage(Text.literal("[Misión Completada · Noche reds] ")
+                                    .formatted(Formatting.GREEN, Formatting.BOLD)
+                                    .append(Text.literal("¡Derrotaron " + state.nightKills + " mobs y sobrevivieron! Aquí tienen su recompensa.")
+                                            .formatted(Formatting.YELLOW)), false);
+                            grantRewardIfUnclaimed(sp, state);
+                            sp.sendMessage(Text.literal("[Aviso] ").formatted(Formatting.GOLD, Formatting.BOLD)
+                                    .append(Text.literal("La Noche reds volverá en una noche aleatoria cada semana.")
+                                            .formatted(Formatting.AQUA)), false);
+                            sp.playSoundToPlayer(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.95F, 1.05F);
+                            sp.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 75, 20));
+                            sp.networkHandler.sendPacket(new TitleS2CPacket(
+                                    Text.literal("¡NOCHE REDS SUPERADA!").formatted(Formatting.GOLD, Formatting.BOLD)
+                            ));
+                            sp.networkHandler.sendPacket(new SubtitleS2CPacket(
+                                    Text.literal("Volverá en una noche aleatoria cada semana").formatted(Formatting.AQUA)
+                            ));
+                        }
+                    } else {
+                        for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
+                            sp.sendMessage(Text.literal("[Noche reds] ").formatted(Formatting.RED)
+                                    .append(Text.literal("Misión fallida: derrotaron " + state.nightKills + "/" + state.nightRequired
+                                            + " mobs. Lo podrán reintentar la próxima Noche reds.").formatted(Formatting.GRAY)), false);
+                        }
+                    }
+                }
+                syncAll(server);
             }
         }
 
@@ -250,16 +366,86 @@ public final class NocheRedsManager {
             return;
         }
 
-        pulseTimer++;
+        pulseTimer += 10;
         if (pulseTimer >= 80) {
             pulseTimer = 0;
             applyPlayersAndEnemiesPulse(server);
         }
 
-        cropTimer++;
+        cropTimer += 10;
         if (cropTimer >= 30) {
             cropTimer = 0;
             accelerateNearbyCrops(overworld);
+        }
+    }
+
+    private static boolean hasSurvivingTeamMember(MinecraftServer server) {
+        for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
+            if (sp.isAlive() && !sp.isSpectator() && !DownedStateManager.isDowned(sp)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static void onEntityKilled(ServerWorld world, LivingEntity victim, DamageSource source) {
+        if (world == null || victim == null || source == null || world.getRegistryKey() != World.OVERWORLD) {
+            return;
+        }
+        if (!isNocheRedsActive(world) || !WorldDayDifficultyManager.isScalableCommonMob(victim)) {
+            return;
+        }
+        ServerPlayerEntity killer = null;
+        if (source.getAttacker() instanceof ServerPlayerEntity sp) {
+            killer = sp;
+        } else if (source.getSource() instanceof ProjectileEntity proj && proj.getOwner() instanceof ServerPlayerEntity sp) {
+            killer = sp;
+        }
+        if (killer == null) {
+            return;
+        }
+        MinecraftServer server = world.getServer();
+        if (server == null) {
+            return;
+        }
+        State state = getState(world);
+        state.nightKills++;
+        state.markDirty();
+        if (!state.questCompleted) {
+            int shown = Math.min(state.nightKills, state.nightRequired);
+            Text progress = Text.literal("Noche reds: " + shown + "/" + state.nightRequired + " mobs")
+                    .formatted(state.nightKills >= state.nightRequired ? Formatting.GREEN : Formatting.RED);
+            for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
+                sp.sendMessage(progress, true);
+            }
+            if (state.nightKills == state.nightRequired) {
+                for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
+                    sp.sendMessage(Text.literal("[Noche reds] ").formatted(Formatting.RED)
+                            .append(Text.literal("¡Mínimo de mobs alcanzado! Ahora sobrevivan hasta el amanecer.")
+                                    .formatted(Formatting.GREEN)), false);
+                }
+            }
+        }
+        syncAll(server);
+    }
+
+    private static void grantRewardIfUnclaimed(ServerPlayerEntity player, State state) {
+        String id = player.getUuid().toString();
+        if (!state.rewardClaimed.add(id)) {
+            return;
+        }
+        state.markDirty();
+        giveOrDrop(player, new ItemStack(ModItem.TONY_COIN, 5));
+        giveOrDrop(player, new ItemStack(ModItem.SCARLET_INGOT, 3));
+        giveOrDrop(player, new ItemStack(ModItem.BOTIQUIN_TACTICO, 2));
+        giveOrDrop(player, new ItemStack(Items.GOLDEN_APPLE, 2));
+        player.addExperience(120);
+        player.playSoundToPlayer(SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.85F, 1.15F);
+    }
+
+    private static void giveOrDrop(ServerPlayerEntity player, ItemStack stack) {
+        if (!player.getInventory().insertStack(stack)) {
+            player.dropItem(stack, false);
         }
     }
 
@@ -434,11 +620,15 @@ public final class NocheRedsManager {
                                     long day = (Math.max(0L, ow.getTimeOfDay()) / 24000L) + 1L;
                                     long week = (day - 1L) / 7L;
                                     long scheduled = getState(ow).getOrRollDayForWeek(week, ow.random);
+                                    State s = getState(ow);
                                     boolean active = isNocheRedsActive(ow);
+                                    int req = active ? s.nightRequired : computeRequired(ctx.getSource().getServer());
                                     ctx.getSource().sendFeedback(
                                             () -> Text.literal("[Noche reds] Día actual: " + day
                                                             + " | Programada en esta semana: Día " + scheduled
-                                                            + " | Activa ahora: " + (active ? "Sí" : "No"))
+                                                            + " | Activa ahora: " + (active ? "Sí" : "No")
+                                                            + " | Mobs: " + s.nightKills + "/" + req
+                                                            + " | Misión: " + (s.questCompleted ? "Completada" : "Pendiente"))
                                                     .formatted(Formatting.GOLD),
                                             false
                                     );

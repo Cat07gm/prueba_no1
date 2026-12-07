@@ -19,7 +19,6 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.object.Color;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/** Componente de renderizado en cliente. */
 public class CharlieKirkRenderer extends GeoEntityRenderer<CharlieKirkEntity> {
 
     private static final Identifier NORMAL_TEXTURE = Identifier.of(Prueba_no1.MOD_ID, "textures/entity/charlie_kirk.png");
@@ -182,7 +181,6 @@ public class CharlieKirkRenderer extends GeoEntityRenderer<CharlieKirkEntity> {
         }
     }
 
-    /** Renderiza los elementos correspondientes. */
     private static void renderBazookaModel(MatrixStack.Entry entry, VertexConsumer vc, int light, boolean loaded) {
         // Campana trasera ensanchada
         drawBox(entry, vc, light, -0.105F, -0.105F, -0.78F, 0.105F, 0.105F, -0.62F, 62, 82, 42);
@@ -206,7 +204,6 @@ public class CharlieKirkRenderer extends GeoEntityRenderer<CharlieKirkEntity> {
         }
     }
 
-    /** Renderiza los elementos correspondientes. */
     private static void renderGunModel(MatrixStack.Entry entry, VertexConsumer vc, int light, int slot) {
         int variant = slot % 4;
         switch (variant) {

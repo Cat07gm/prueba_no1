@@ -94,7 +94,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Entidad personalizada del mod. */
 public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
 
     public static final double PHASE_1_SCALE = 1.0D;
@@ -339,7 +338,6 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
     private int slamWaveTicks = 0;
     private final Set<UUID> slamWaveHitPlayers = new HashSet<>();
 
-    // Lógica de combate y habilidades
     private int colossalCrushCooldown = 140;
     private Vec3d colossalReturnPos = Vec3d.ZERO;
     private double arenaCenterX;
@@ -452,7 +450,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         return HostileEntity.createHostileAttributes()
                 .add(EntityAttributes.MAX_HEALTH, 4200.0D)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.33D)
-                .add(EntityAttributes.ATTACK_DAMAGE, 15.0D)
+                .add(EntityAttributes.ATTACK_DAMAGE, 18.0D)
                 .add(EntityAttributes.ARMOR, 25.0D)
                 .add(EntityAttributes.ARMOR_TOUGHNESS, 6.0D)
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, 0.80D)
@@ -591,7 +589,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
             return MUSIC_INTRO;
         }
         if (scene == SCENE_PHASE3_ASCENSION || this.getPhase() >= 3) {
-            return MUSIC_PHASE3;
+            return MUSIC_BOSS;
         }
         if (this.isAlive() && !this.isRemoved()) {
             return MUSIC_BOSS;
@@ -1283,7 +1281,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         this.bossBar.setVisible(true);
         applyAttributeBase(EntityAttributes.SCALE, PHASE_2_SCALE);
         applyAttributeBase(EntityAttributes.MOVEMENT_SPEED, 0.355D);
-        applyAttributeBase(EntityAttributes.ATTACK_DAMAGE, 18.0D);
+        applyAttributeBase(EntityAttributes.ATTACK_DAMAGE, 21.0D);
         applyAttributeBase(EntityAttributes.STEP_HEIGHT, 2.2D);
         applyAttributeBase(EntityAttributes.KNOCKBACK_RESISTANCE, 0.95D);
         this.calculateDimensions();
@@ -1331,6 +1329,10 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         if (player == null || !player.isAlive() || player.isSpectator()) {
             return;
         }
+        if (bossId < 0 || pruebano1.modid.world.AntiGlitchOverworldAttackManager.isPlayerGrabbed(player.getUuid())) {
+            pruebano1.modid.world.AntiGlitchOverworldAttackManager.handleGrabTap(player, bossId);
+            return;
+        }
         AntiLonTerryEntity boss = ACTIVE_GRAB_BY_PLAYER.get(player.getUuid());
         if (boss == null || !boss.isAlive()) {
             ACTIVE_GRAB_BY_PLAYER.remove(player.getUuid());
@@ -1347,10 +1349,16 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         if (player == null || player.isSpectator() || player.isCreative()) {
             return;
         }
-        if (!ACTIVE_GRAB_BY_PLAYER.containsKey(player.getUuid()) && player.hasNoGravity()) {
+        if (!ACTIVE_GRAB_BY_PLAYER.containsKey(player.getUuid())
+                && !pruebano1.modid.world.AntiGlitchOverworldAttackManager.isPlayerGrabbed(player.getUuid())
+                && player.hasNoGravity()) {
             player.setNoGravity(false);
             player.fallDistance = 0.0F;
         }
+    }
+
+    public static boolean isPlayerCurrentlyGrabbed(@Nullable ServerPlayerEntity player) {
+        return player != null && ACTIVE_GRAB_BY_PLAYER.containsKey(player.getUuid());
     }
 
     public static void onPlayerDisconnect(@Nullable ServerPlayerEntity player) {
@@ -1371,7 +1379,6 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         ACTIVE_GRAB_BY_PLAYER.clear();
     }
 
-    /** Evalúa o resuelve información del estado actual. */
     public void setClientPreviewPhase(int phase) {
         if (this.getWorld().isClient()) {
             this.clientPreviewPhase = MathHelper.clamp(phase, 1, 3);
@@ -1577,7 +1584,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         this.triggerAnim("actionController", "phase_transition");
 
         applyAttributeBase(EntityAttributes.MOVEMENT_SPEED, 0.355D);
-        applyAttributeBase(EntityAttributes.ATTACK_DAMAGE, 18.0D);
+        applyAttributeBase(EntityAttributes.ATTACK_DAMAGE, 21.0D);
         applyAttributeBase(EntityAttributes.STEP_HEIGHT, 2.2D);
         applyAttributeBase(EntityAttributes.KNOCKBACK_RESISTANCE, 0.95D);
         syncBossBarForPhase(2);
@@ -1829,9 +1836,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         return pool.get(this.random.nextInt(pool.size()));
     }
 
-    // ======================================================================
     // Mecánicas únicas: Mirada Corrupta, Enlace de Datos y Virus de Datos
-    // ======================================================================
 
     private static final int GAZE_CHARGE_TICKS = 50;
     private static final int TETHER_DURATION_TICKS = 160;
@@ -1994,7 +1999,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
             return;
         }
         if (this.specialTicks == GAZE_CHARGE_TICKS) {
-            float dmg = uniqueDamage(this.getPhase() >= 3 ? 22.0F : 18.0F);
+            float dmg = uniqueDamage(this.getPhase() >= 3 ? 25.0F : 21.0F);
             for (ServerPlayerEntity p : uniqueMechanicTargets(world)) {
                 Vec3d toBoss = eye.subtract(p.getEyePos());
                 if (toBoss.lengthSquared() < 0.01D) {
@@ -2133,14 +2138,11 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
             double dist = pa.distanceTo(pb);
 
             if (t.ticksLeft % 2 == 0) {
-                int steps = Math.max(4, (int) (dist * 2.0D));
-                boolean strained = dist > TETHER_MAX_DIST * 0.75D;
-                for (int i = 0; i <= steps; i++) {
+                int steps = Math.max(4, (int) (dist * 1.5D));
+                boolean strained = dist > TETHER_MAX_DIST * 0.72D;
+                for (int i = 0; i <= steps; i += 2) {
                     Vec3d p = pa.lerp(pb, i / (double) steps);
                     world.spawnParticles(strained ? CRIMSON_SLASH_DUST : CYAN_GLITCH_DUST, p.x, p.y, p.z, 1, 0.02D, 0.02D, 0.02D, 0.0D);
-                }
-                if (b == null) {
-                    world.spawnParticles(PURPLE_GLITCH_DUST, pb.x, pb.y, pb.z, 6, 0.3D, 0.6D, 0.3D, 0.0D);
                 }
             }
             if (t.ticksLeft % 20 == 0 && t.ticksLeft > 0) {
@@ -2153,7 +2155,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
             }
 
             if (dist > TETHER_MAX_DIST) {
-                float dmg = uniqueDamage(this.getPhase() >= 3 ? 20.0F : 16.0F);
+                float dmg = uniqueDamage(this.getPhase() >= 3 ? 23.0F : 19.0F);
                 for (ServerPlayerEntity victim : b != null ? List.of(a, b) : List.of(a)) {
                     victim.damage(world, world.getDamageSources().indirectMagic(this, this), dmg);
                     victim.addStatusEffect(new StatusEffectInstance(StatusEffects.LEVITATION, 25, 1, false, true, true));
@@ -2163,6 +2165,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                 world.playSound(null, a.getX(), a.getY(), a.getZ(),
                         SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.HOSTILE, 1.2F, 1.4F);
                 it.remove();
+                broadcastMechanicHudIfNeeded(world);
                 continue;
             }
             if (t.ticksLeft <= 0) {
@@ -2174,6 +2177,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                 world.playSound(null, a.getX(), a.getY(), a.getZ(),
                         SoundEvents.BLOCK_BEACON_DEACTIVATE, SoundCategory.HOSTILE, 1.0F, 1.5F);
                 it.remove();
+                broadcastMechanicHudIfNeeded(world);
             }
         }
     }
@@ -2229,7 +2233,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
 
         if (carrierGone || this.virusTicksLeft <= 0) {
             Vec3d blast = carrierGone ? pad : carrier.getPos();
-            float dmg = uniqueDamage(this.getPhase() >= 3 ? 26.0F : 22.0F);
+            float dmg = uniqueDamage(this.getPhase() >= 3 ? 28.0F : 24.0F);
             for (ServerPlayerEntity p : uniqueMechanicTargets(world)) {
                 if (p.squaredDistanceTo(blast) <= 6.0D * 6.0D) {
                     p.damage(world, world.getDamageSources().indirectMagic(this, this), dmg);
@@ -2267,7 +2271,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                     ModSounds.ANTI_GLITCH_IMPACT, SoundCategory.HOSTILE, 1.35F, 1.15F);
             triggerGlitchBurst(world, GLITCH_TYPE_PHANTOM_ECHO);
         } else if (this.specialTicks == 10) {
-            float dmg = (this.getPhase() >= 3 ? 20.0F : (this.getPhase() == 2 ? 18.0F : 15.0F))
+            float dmg = (this.getPhase() >= 3 ? 24.0F : (this.getPhase() == 2 ? 21.0F : 18.0F))
                     * BossScalingHelper.totalSpecialDamageMultiplier(this, this.scaledExtraPlayers);
             double cleaveRadius = 3.2D + this.getScale() * 0.9D;
             for (ServerPlayerEntity player : world.getPlayers(p ->
@@ -2305,7 +2309,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                 }
                 double spreadAngle = (idx - (orbCount - 1) / 2.0D) * 0.095D;
                 Vec3d dir = rotateHorizontal(aim.normalize(), spreadAngle);
-                float dmg = (phase >= 3 ? 16.0F : (phase == 2 ? 13.5F : 12.0F))
+                float dmg = (phase >= 3 ? 19.0F : (phase == 2 ? 16.0F : 14.0F))
                         * BossScalingHelper.totalSpecialDamageMultiplier(this, this.scaledExtraPlayers);
                 double orbSpeed = (phase >= 3) ? 1.15D : 0.85D;
                 int orbTicks = (phase >= 3) ? 95 : 55;
@@ -2343,7 +2347,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
             double maxRangeSq = (phase >= 3 ? 96.0D : 42.0D);
             List<ServerPlayerEntity> candidates = world.getPlayers(p ->
                     BossScalingHelper.isValidCombatPlayer(p) && p.squaredDistanceTo(this) <= maxRangeSq * maxRangeSq);
-            float dmg = (phase >= 3 ? 18.0F : 16.0F)
+            float dmg = (phase >= 3 ? 22.0F : 19.0F)
                     * BossScalingHelper.totalSpecialDamageMultiplier(this, this.scaledExtraPlayers);
             for (int i = 0; i < count; i++) {
                 double px;
@@ -2408,7 +2412,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         }
 
         if (this.specialTicks == 15 || this.specialTicks == 23) {
-            float slashDmg = (this.getPhase() >= 2 ? 17.5F : 14.0F)
+            float slashDmg = (this.getPhase() >= 2 ? 21.0F : 17.0F)
                     * BossScalingHelper.totalSpecialDamageMultiplier(this, this.scaledExtraPlayers);
             double rSq = 7.2D * 7.2D;
             boolean pushOut = (this.specialTicks == 23);
@@ -2438,7 +2442,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
 
         if (this.specialTicks == 23) {
             // 8 orbes rasantes en espiral saliendo hacia el suelo
-            float orbDmg = (this.getPhase() >= 2 ? 12.5F : 10.0F)
+            float orbDmg = (this.getPhase() >= 2 ? 16.0F : 13.0F)
                     * BossScalingHelper.totalSpecialDamageMultiplier(this, this.scaledExtraPlayers);
             double baseAngle = this.random.nextDouble() * Math.PI * 2.0D;
             for (int i = 0; i < 8; i++) {
@@ -2529,7 +2533,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                 world.playSound(null, this.arenaCenterX, this.arenaBaseY + 1.5D, this.arenaCenterZ,
                         ModSounds.ANTI_GLITCH_IMPACT, SoundCategory.HOSTILE, 1.8F, 0.85F);
             }
-            float beamDmg = (this.getPhase() >= 2 ? 15.0F : 12.0F)
+            float beamDmg = (this.getPhase() >= 2 ? 20.0F : 16.0F)
                     * BossScalingHelper.totalSpecialDamageMultiplier(this, this.scaledExtraPlayers);
             Vec3d centerVec = new Vec3d(this.arenaCenterX, this.arenaBaseY + 1.1D, this.arenaCenterZ);
             for (Vec3d spot : this.phantomSpotPositions) {
@@ -2641,7 +2645,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                 world.spawnParticles(CYAN_GLITCH_DUST, ix, this.arenaBaseY + 0.55D, iz, 4, 0.35D, 0.25D, 0.35D, 0.04D);
             }
 
-            float laserDmg = (this.getPhase() >= 3 ? 21.0F : 17.0F)
+            float laserDmg = (this.getPhase() >= 3 ? 25.0F : 20.0F)
                     * BossScalingHelper.totalSpecialDamageMultiplier(this, this.scaledExtraPlayers);
             for (ServerPlayerEntity player : world.getPlayers(p ->
                     BossScalingHelper.isValidCombatPlayer(p) && !this.isGrabbedPlayer(p))) {
@@ -2750,7 +2754,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                 world.playSound(null, tx, this.arenaBaseY + 1.0D, tz,
                         SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.HOSTILE, 1.8F, 0.78F);
 
-                float meteorDmg = (this.getPhase() >= 3 ? 21.0F : 17.5F)
+                float meteorDmg = (this.getPhase() >= 3 ? 25.0F : 21.0F)
                         * BossScalingHelper.totalSpecialDamageMultiplier(this, this.scaledExtraPlayers);
                 for (ServerPlayerEntity player : world.getPlayers(p ->
                         BossScalingHelper.isValidCombatPlayer(p) && !this.isGrabbedPlayer(p))) {
@@ -2760,7 +2764,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                         player.networkHandler.sendPacket(new EntityVelocityUpdateS2CPacket(player));
                     }
                 }
-                float ringDmg = (this.getPhase() >= 3 ? 16.0F : 13.0F)
+                float ringDmg = (this.getPhase() >= 3 ? 20.0F : 16.0F)
                         * BossScalingHelper.totalSpecialDamageMultiplier(this, this.scaledExtraPlayers);
                 this.activeShockwaveRings.add(new ShockwaveRing(tx, this.arenaBaseY, tz, 2.5D, 24.0D, 0.78D, ringDmg));
             }
@@ -2829,7 +2833,6 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                 x2 = this.arenaCenterX + Math.min(11.0D, usable * 0.6D);
             }
 
-            // Sección auxiliar
             if (x1 <= x2) {
                 this.leftTargetX = x1;
                 this.leftTargetZ = z1;
@@ -3709,8 +3712,29 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         return List.copyOf(list);
     }
 
+    private List<AntiColossalAttackPayload.TetherEntry> buildTetherEntries() {
+        if (this.activeTethers.isEmpty()) {
+            return List.of();
+        }
+        List<AntiColossalAttackPayload.TetherEntry> list = new ArrayList<>(this.activeTethers.size());
+        for (DataTether t : this.activeTethers) {
+            list.add(new AntiColossalAttackPayload.TetherEntry(
+                    t.a,
+                    t.b,
+                    t.anchor.x,
+                    t.anchor.y,
+                    t.anchor.z,
+                    Math.max(0, t.ticksLeft),
+                    TETHER_DURATION_TICKS,
+                    (float) TETHER_MAX_DIST
+            ));
+        }
+        return List.copyOf(list);
+    }
+
     private void broadcastColossalState(ServerWorld world, int mode, int elapsedTicks, int totalTicks) {
         List<AntiColossalAttackPayload.GrabEntry> grabEntries = buildGrabEntries();
+        List<AntiColossalAttackPayload.TetherEntry> tetherEntries = buildTetherEntries();
         int phase3Side = this.getPhase3Side();
         int phase3Tp = this.getPhase3TeleportTicks();
         for (ServerPlayerEntity p : world.getPlayers(sp -> sp.squaredDistanceTo(this) <= 220.0D * 220.0D)) {
@@ -3733,7 +3757,8 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                     grabEntries,
                     phase3Side,
                     phase3Tp,
-                    buildMechanicHudFor(world, p)
+                    buildMechanicHudFor(world, p),
+                    tetherEntries
             );
             ServerPlayNetworking.send(p, payload);
         }
@@ -3747,6 +3772,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
             }
         }
         List<AntiColossalAttackPayload.GrabEntry> grabEntries = buildGrabEntries();
+        List<AntiColossalAttackPayload.TetherEntry> tetherEntries = buildTetherEntries();
         int phase3Side = this.getPhase3Side();
         int phase3Tp = this.getPhase3TeleportTicks();
         for (ServerPlayerEntity p : world.getPlayers(sp -> sp.squaredDistanceTo(this) <= 220.0D * 220.0D)) {
@@ -3765,7 +3791,8 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                     grabEntries,
                     phase3Side,
                     phase3Tp,
-                    buildMechanicHudFor(world, p)
+                    buildMechanicHudFor(world, p),
+                    tetherEntries
             );
             ServerPlayNetworking.send(p, payload);
         }
@@ -3893,7 +3920,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
             }
         }
 
-        float dmg = (this.getPhase() >= 3 ? 19.0F : 16.0F)
+        float dmg = (this.getPhase() >= 3 ? 23.0F : 19.0F)
                 * BossScalingHelper.totalSpecialDamageMultiplier(this, this.scaledExtraPlayers);
         for (ServerPlayerEntity player : world.getPlayers(p ->
                 BossScalingHelper.isValidCombatPlayer(p) && !this.isGrabbedPlayer(p))) {
@@ -3923,13 +3950,15 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         while (it.hasNext()) {
             ShockwaveRing ring = it.next();
             ring.radius += ring.speedPerTick;
-            int pts = Math.max(18, (int) Math.round(ring.radius * 3.0D));
-            for (int i = 0; i < pts; i++) {
-                double a = i * (Math.PI * 2.0D / pts);
-                double px = ring.x + Math.cos(a) * ring.radius;
-                double pz = ring.z + Math.sin(a) * ring.radius;
-                world.spawnParticles((i & 1) == 0 ? GOLD_REYNOSA_DUST : CYAN_GLITCH_DUST,
-                        px, ring.y + 0.35D, pz, 1, 0.04D, 0.05D, 0.04D, 0.0D);
+            if ((this.age & 1) == 0) {
+                int pts = Math.min(48, Math.max(12, (int) Math.round(ring.radius * 2.0D)));
+                for (int i = 0; i < pts; i++) {
+                    double a = i * (Math.PI * 2.0D / pts);
+                    double px = ring.x + Math.cos(a) * ring.radius;
+                    double pz = ring.z + Math.sin(a) * ring.radius;
+                    world.spawnParticles((i & 1) == 0 ? GOLD_REYNOSA_DUST : CYAN_GLITCH_DUST,
+                            px, ring.y + 0.35D, pz, 1, 0.04D, 0.05D, 0.04D, 0.0D);
+                }
             }
             for (ServerPlayerEntity player : world.getPlayers(p ->
                     BossScalingHelper.isValidCombatPlayer(p) && !this.isGrabbedPlayer(p))) {

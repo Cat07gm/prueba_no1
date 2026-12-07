@@ -133,7 +133,6 @@ public final class CisternaCinematicController {
         double cz = surfaceCenterPos.getZ() + 0.5D;
 
         if (sec < 9.0D) {
-            // Control de cámara y cinemática
             double u = smoothstep(sec / 9.0D);
             Vec3d cam = lerpVec(
                     new Vec3d(cx + 2.8D, by + 2.35D, cz + 88.0D),
@@ -184,7 +183,6 @@ public final class CisternaCinematicController {
         }
 
         if (sec < 35.5D) {
-            // Control de cámara y cinemática
             Vec3d cam = new Vec3d(bossX, bossY + 1.9D, bossZ + 4.0D);
             Vec3d look = new Vec3d(bossX, bossY + 1.65D, bossZ);
             return buildPose(cam, look);

@@ -11,7 +11,6 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import pruebano1.modid.ModBlocks;
 
-/** Bloque o entidad de bloque personalizada. */
 public class VillageLightPoleBlock extends Block {
 
     public static final MapCodec<VillageLightPoleBlock> CODEC = createCodec(VillageLightPoleBlock::new);

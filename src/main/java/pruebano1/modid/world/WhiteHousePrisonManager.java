@@ -5,6 +5,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LanternBlock;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
@@ -27,7 +28,6 @@ import pruebano1.modid.world.StoryProgressionState.StoryStep;
 import java.util.List;
 import java.util.UUID;
 
-/** Gestión de estado y lógica del sistema. */
 public final class WhiteHousePrisonManager {
 
     private static final int CELL_OFFSET_X = 31;
@@ -221,14 +221,8 @@ public final class WhiteHousePrisonManager {
         if (!local.isEmpty()) {
             return local.get(0);
         }
-        Box worldBox = new Box(-30_000_000.0D, -2048.0D, -30_000_000.0D, 30_000_000.0D, 2048.0D, 30_000_000.0D);
-        for (ServerWorld sw : overworld.getServer().getWorlds()) {
-            List<ChapitoEntity> found = sw.getEntitiesByClass(ChapitoEntity.class, worldBox, Entity::isAlive);
-            if (!found.isEmpty()) {
-                return found.get(0);
-            }
-        }
-        return null;
+        LivingEntity tracked = StoryNpcManager.findNpcByKey(overworld.getServer(), "chapito");
+        return tracked instanceof ChapitoEntity c && c.isAlive() ? c : null;
     }
 
     @Nullable
@@ -251,18 +245,10 @@ public final class WhiteHousePrisonManager {
         if (!local.isEmpty()) {
             return local.get(0);
         }
-        Box worldBox = new Box(-30_000_000.0D, -2048.0D, -30_000_000.0D, 30_000_000.0D, 2048.0D, 30_000_000.0D);
-        for (ServerWorld sw : overworld.getServer().getWorlds()) {
-            List<WhiteHousePrisonerEntity> found = sw.getEntitiesByClass(
-                    WhiteHousePrisonerEntity.class,
-                    worldBox,
-                    e -> e.isAlive() && e.getKind() == WhiteHousePrisonerEntity.Kind.PI_DIDI
-            );
-            if (!found.isEmpty()) {
-                return found.get(0);
-            }
-        }
-        return null;
+        LivingEntity tracked = StoryNpcManager.findNpcByKey(overworld.getServer(), "pi_didi");
+        return tracked instanceof WhiteHousePrisonerEntity p
+                && p.isAlive()
+                && p.getKind() == WhiteHousePrisonerEntity.Kind.PI_DIDI ? p : null;
     }
 
     private static Box createCellBox(int centerX, int floorY, int centerZ) {
@@ -298,7 +284,6 @@ public final class WhiteHousePrisonManager {
                         if (dy == 4) {
                             world.setBlockState(mutable, blackstone, Block.NOTIFY_ALL);
                         } else if (Math.abs(dx) <= 1 && dy == 2) {
-                            // Sección auxiliar
                             world.setBlockState(mutable, air, Block.NOTIFY_ALL);
                         } else {
                             world.setBlockState(mutable, bars, Block.NOTIFY_ALL);

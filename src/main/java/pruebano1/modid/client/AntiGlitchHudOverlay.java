@@ -6,7 +6,6 @@ import net.minecraft.util.math.MathHelper;
 
 import java.util.Random;
 
-/** Interfaz gráfica y superposición en cliente. */
 public final class AntiGlitchHudOverlay {
 
     private static final int[] PALETTE = {
@@ -97,7 +96,6 @@ public final class AntiGlitchHudOverlay {
             return;
         }
 
-        // Sección auxiliar
         int safeLeft = Math.round(w * 0.14F);
         int safeRight = Math.round(w * 0.86F);
         int bannerSafeBottom = Math.round(h * 0.39F);
@@ -118,7 +116,6 @@ public final class AntiGlitchHudOverlay {
             context.fill(0, h - 5, w, h, purpleGlow);
         }
 
-        // Definición de bloques
         int sideBars = 6 + Math.round(strength * 9.0F);
         for (int i = 0; i < sideBars; i++) {
             boolean leftSide = (i % 2 == 0);
@@ -154,7 +151,6 @@ public final class AntiGlitchHudOverlay {
             }
         }
 
-        // Sección auxiliar
         int bottomBars = 3 + Math.round(strength * 5.0F);
         for (int i = 0; i < bottomBars; i++) {
             int bw = 12 + rng.nextInt(36);

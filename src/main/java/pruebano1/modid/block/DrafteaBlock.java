@@ -46,14 +46,12 @@ import pruebano1.modid.world.ModAdvancements;
 
 import java.util.UUID;
 
-/** Bloque o entidad de bloque personalizada. */
 public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityProvider {
 
     public static final MapCodec<DrafteaBlock> CODEC = createCodec(DrafteaBlock::new);
 
     public static final EnumProperty<DoubleBlockHalf> HALF = Properties.DOUBLE_BLOCK_HALF;
 
-    /** Método auxiliar del módulo. */
     private static final int[] SPIN_DELAYS = {
             2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
             3, 3, 3, 3,
@@ -65,7 +63,6 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
     /** 0 = en reposo; 1..N = paso actual del giro (solo se usa en la mitad inferior). */
     public static final IntProperty SPIN = IntProperty.of("spin", 0, SPIN_DELAYS.length);
 
-    /** Método auxiliar del módulo. */
     private static final int[] REEL_STOP_STEPS = {SPIN_DELAYS.length - 6, SPIN_DELAYS.length - 3, SPIN_DELAYS.length};
 
     private static final VoxelShape SHAPE = Block.createCuboidShape(1.0D, 0.0D, 1.0D, 15.0D, 16.0D, 15.0D);
@@ -146,7 +143,6 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
             BlockPos otherPos = upper ? pos.down() : pos.up();
             BlockState other = world.getBlockState(otherPos);
             if (other.isOf(this) && other.get(HALF) != state.get(HALF)) {
-                // Sección auxiliar
                 world.setBlockState(otherPos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.SKIP_DROPS);
                 world.syncWorldEvent(player, WorldEvents.BLOCK_BROKEN, otherPos, Block.getRawIdFromState(other));
             }
@@ -184,7 +180,6 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
             world.setBlockState(lowerPos, lower.with(SPIN, 1), Block.NO_REDRAW);
             world.scheduleBlockTick(lowerPos, this, SPIN_DELAYS[0]);
 
-            // Sección auxiliar
             DrafteaBlockEntity screen = getScreen(world, lowerPos);
             if (screen != null) {
                 Random random = world.getRandom();
@@ -226,7 +221,6 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
         float pitch = 1.8F - 1.1F * step / SPIN_DELAYS.length;
         world.playSound(null, pos, ModSounds.DRAFTEA_SPIN, SoundCategory.BLOCKS, 0.8F, pitch);
 
-        // Sección auxiliar
         DrafteaBlockEntity screen = getScreen(world, pos);
         int rewardIndex = screen != null ? screen.getPendingReward() : -1;
         if (!DrafteaRewards.isValidResult(rewardIndex)) {
@@ -241,7 +235,6 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
         String spinnerName = screen != null ? screen.getLastPlayerName() : "";
         UUID spinnerUuid = screen != null ? screen.getLastPlayerUuid() : null;
 
-        // Renderizado e interfaz
         if (screen != null) {
             for (int i = 0; i < DrafteaBlockEntity.REELS; i++) {
                 if (step >= REEL_STOP_STEPS[i]) {
@@ -251,7 +244,6 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
                     if (!lose) {
                         screen.setReel(i, reward.item());
                     } else if (step == REEL_STOP_STEPS[i]) {
-                        // Definición de objetos
                         screen.setReel(i, differentFromStopped(screen, i, random));
                     }
                 } else {

@@ -25,7 +25,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Gestión de estado y lógica del sistema. */
 public final class ValiiUwuManager {
 
     private static final Set<ValiiUwuEntity> LOADED_VALIIS = ConcurrentHashMap.newKeySet();
@@ -57,7 +56,6 @@ public final class ValiiUwuManager {
             return;
         }
 
-        // Sección auxiliar
         ValiiUwuEntity existingLoaded = findAnyLoadedAliveValii(server);
         if (existingLoaded != null) {
             existingLoaded.setUniqueWorldCompanion(true);
@@ -219,7 +217,6 @@ public final class ValiiUwuManager {
             return;
         }
 
-        // Sección auxiliar
         loaded.setUniqueWorldCompanion(true);
         updateTrackedLocation((ServerWorld) loaded.getWorld(), loaded);
     }
@@ -273,10 +270,8 @@ public final class ValiiUwuManager {
             return;
         }
 
-        // Sección auxiliar
         discardAllExcept(server, trackedUuid);
 
-        // Mantenimiento periódico de chunks
         UUID followingUuid = state.getValiiFollowingUuid();
         if (followingUuid == null) {
             releasePendingForcedChunk();
@@ -312,7 +307,6 @@ public final class ValiiUwuManager {
             }
         }
 
-        // Sección auxiliar
         if (pendingRecoveryTicks >= 12) {
             releasePendingForcedChunk();
             discardAllExcept(server, null);
@@ -539,7 +533,7 @@ public final class ValiiUwuManager {
     }
 
     @Nullable
-    private static ValiiUwuEntity findAnyLoadedAliveValii(MinecraftServer server) {
+    public static ValiiUwuEntity findAnyLoadedAliveValii(MinecraftServer server) {
         for (ValiiUwuEntity valii : LOADED_VALIIS) {
             if (valii.isAlive()
                     && !valii.isRemoved()

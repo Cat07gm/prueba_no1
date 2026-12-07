@@ -6,10 +6,12 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.EndermanEntity;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -42,7 +44,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Gestión de estado y lógica del sistema. */
 public final class StoryActInterludeManager {
 
     private static final String BREACH_WAVE_TAG = "prueba_no1_breach_wave";
@@ -415,23 +416,79 @@ public final class StoryActInterludeManager {
         return converted;
     }
 
+    public static boolean isElectricStormMob(@Nullable Entity entity) {
+        return entity != null && entity.getCommandTags().contains(CHROMIC_STORM_TAG);
+    }
+
     private static void spawnChromicStormWave(ServerWorld world, BlockPos pos, ServerPlayerEntity player) {
-        EntityType<?>[] types = {EntityType.BREEZE, EntityType.ENDERMAN, EntityType.STRAY};
-        for (int i = 0; i < types.length; i++) {
-            double angle = (Math.PI * 2.0D * i) / types.length + world.random.nextDouble() * 0.6D;
-            double sx = pos.getX() + 0.5D + Math.cos(angle) * (5.0D + world.random.nextDouble() * 2.0D);
-            double sz = pos.getZ() + 0.5D + Math.sin(angle) * (5.0D + world.random.nextDouble() * 2.0D);
-            double sy = pos.getY() + 1.0D;
-            Entity created = types[i].create(world, SpawnReason.EVENT);
+        int nearbyPlayers = world.getPlayers(p -> !p.isSpectator() && p.isAlive()
+                && p.squaredDistanceTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D) <= 48.0D * 48.0D).size();
+        int extraPlayers = Math.max(0, nearbyPlayers - 1);
+        int count = 5 + world.random.nextInt(3) + 2 * extraPlayers;
+
+        for (int i = 0; i < count; i++) {
+            double angle = (Math.PI * 2.0D * i) / count + world.random.nextDouble() * 0.45D;
+            double radius = 4.5D + world.random.nextDouble() * 3.0D;
+            double sx = pos.getX() + 0.5D + Math.cos(angle) * radius;
+            double sz = pos.getZ() + 0.5D + Math.sin(angle) * radius;
+            double sy = findSpawnYNear(world, BlockPos.ofFloored(sx, pos.getY(), sz), pos.getY() + 1.0D);
+
+            Entity created = switch (i % 6) {
+                case 0, 3 -> EntityType.BREEZE.create(world, SpawnReason.EVENT);
+                case 1 -> EntityType.ENDERMAN.create(world, SpawnReason.EVENT);
+                case 2 -> EntityType.STRAY.create(world, SpawnReason.EVENT);
+                case 4 -> EntityType.VINDICATOR.create(world, SpawnReason.EVENT);
+                default -> EntityType.BOGGED.create(world, SpawnReason.EVENT);
+            };
             if (created instanceof MobEntity mob) {
                 mob.refreshPositionAndAngles(sx, sy, sz, world.random.nextFloat() * 360.0F, 0.0F);
+                mob.setPersistent();
                 mob.addCommandTag(CHROMIC_STORM_TAG);
                 mob.setCustomName(Text.literal("Anomalía Eléctrica").formatted(Formatting.AQUA));
-                mob.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 20 * 120, 0, true, false, false));
-                mob.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 20 * 120, 0, true, false, false));
+                equipElectricStormMob(mob, player);
+                mob.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 20 * 180, 0, true, false, false));
+                mob.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 20 * 180, 1, true, false, false));
+                mob.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 20 * 180, 0, true, false, false));
+                mob.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 20 * 180, 0, true, false, false));
+                mob.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 20 * 180, 0, true, false, false));
                 mob.setTarget(player);
-                world.spawnEntity(mob);
+                if (world.spawnEntity(mob)) {
+                    world.spawnParticles(
+                            ParticleTypes.ELECTRIC_SPARK,
+                            sx, sy + 0.9D, sz,
+                            12, 0.35D, 0.5D, 0.35D, 0.12D
+                    );
+                }
             }
+        }
+    }
+
+    private static double findSpawnYNear(ServerWorld world, BlockPos basePos, double fallbackY) {
+        BlockPos.Mutable cursor = new BlockPos.Mutable();
+        for (int dy = 3; dy >= -3; dy--) {
+            cursor.set(basePos.getX(), basePos.getY() + dy, basePos.getZ());
+            if (!world.isChunkLoaded(cursor)) {
+                continue;
+            }
+            if (!world.getBlockState(cursor.down()).getCollisionShape(world, cursor.down()).isEmpty()
+                    && world.getBlockState(cursor).getCollisionShape(world, cursor).isEmpty()
+                    && world.getBlockState(cursor.up()).getCollisionShape(world, cursor.up()).isEmpty()) {
+                return cursor.getY();
+            }
+        }
+        return fallbackY;
+    }
+
+    private static void equipElectricStormMob(MobEntity mob, ServerPlayerEntity player) {
+        if (mob.getType() == EntityType.STRAY || mob.getType() == EntityType.BOGGED) {
+            mob.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+            mob.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
+        } else if (mob.getType() == EntityType.VINDICATOR) {
+            mob.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
+            mob.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
+        } else if (mob instanceof EndermanEntity enderman) {
+            enderman.setAngryAt(player.getUuid());
+            enderman.setProvoked();
         }
     }
 
@@ -524,6 +581,9 @@ public final class StoryActInterludeManager {
             StoryProgressionState story = StoryProgressionState.get(server);
             if (story != null) {
                 int sealed = story.incrementSealedGlitchBreaches();
+                if (sealed >= REQUIRED_BREACHES) {
+                    ModAdvancements.grantTeam(server, "story_brechas_selladas");
+                }
                 if (sealed >= REQUIRED_BREACHES && story.getCurrentStep() == StoryStep.SEAL_GLITCH_BREACHES) {
                     story.advancePast(StoryStep.SEAL_GLITCH_BREACHES);
                     DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.ANTI_LON_TERRY);

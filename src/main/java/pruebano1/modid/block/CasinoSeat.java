@@ -14,7 +14,6 @@ import pruebano1.modid.entity.SeatEntity;
 
 import java.util.List;
 
-/** Módulo principal e implementación del sistema. */
 public interface CasinoSeat {
 
     /** Altura (en bloques) de la superficie del asiento, donde queda sentado el jugador. */

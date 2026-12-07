@@ -21,7 +21,6 @@ import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import org.jetbrains.annotations.Nullable;
 
-/** Bloque o entidad de bloque personalizada. */
 public class VillageLightPoleTopBlock extends BlockWithEntity {
 
     public static final MapCodec<VillageLightPoleTopBlock> CODEC = createCodec(VillageLightPoleTopBlock::new);

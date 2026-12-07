@@ -9,6 +9,7 @@ import net.minecraft.util.Formatting;
 import pruebano1.modid.entity.ValiiUwuEntity;
 import pruebano1.modid.network.ValiiUwuActionPayload;
 import pruebano1.modid.network.ValiiUwuOpenMenuPayload;
+import pruebano1.modid.world.AllyProgressionManager;
 import pruebano1.modid.world.NpcDialogueScripts;
 
 import java.util.ArrayList;
@@ -145,8 +146,13 @@ public class ValiiUwuInteractionScreen extends Screen {
                         false
                 ));
             } else {
+                int coins = AllyProgressionManager.getUpgradeCostCoins("valii_uwu", lv);
+                int scarlet = AllyProgressionManager.getUpgradeCostScarletIngots("valii_uwu", lv);
+                String label = scarlet > 0
+                        ? "Subir Nv.2 (" + coins + " Coins+" + scarlet + " Esc.)"
+                        : "Subir Nivel (" + coins + " Coins)";
                 actionButtons.add(new MenuButtonSpec(
-                        Text.literal("Subir Nivel (" + (4 * lv) + " Coins)").formatted(Formatting.GREEN),
+                        Text.literal(label).formatted(Formatting.GREEN),
                         ValiiUwuActionPayload.ACTION_UPGRADE_LEVEL,
                         true
                 ));

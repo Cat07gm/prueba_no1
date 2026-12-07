@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/casino_ludopata",
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond_block"
+    },
+    "title": {
+      "text": "El Dueño del Casino"
+    },
+    "description": {
+      "text": "Realiza 100 apuestas en las máquinas, mesas o ruletas del Casino Draftea."
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

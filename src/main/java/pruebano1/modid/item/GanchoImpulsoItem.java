@@ -21,7 +21,6 @@ import net.minecraft.world.World;
 
 import java.util.List;
 
-/** Objeto personalizado del mod. */
 public class GanchoImpulsoItem extends Item {
 
     public GanchoImpulsoItem(Settings settings) {

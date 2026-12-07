@@ -1,9 +1,12 @@
 package pruebano1.modid.mixin;
 
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.tooltip.Tooltip;
+import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.TextWidget;
 import net.minecraft.client.sound.PositionedSoundInstance;
@@ -17,8 +20,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.client.PauseMenuBannerRenderer;
+import pruebano1.modid.network.RefreshRenderedBlocksPayload;
 
-/** Mixin de integración con el motor base. */
 @Mixin(GameMenuScreen.class)
 public abstract class GameMenuScreenMixin extends Screen {
 
@@ -78,6 +81,32 @@ public abstract class GameMenuScreenMixin extends Screen {
         this.pruebaNo1$firstButtonY = minButtonY < Integer.MAX_VALUE ? minButtonY : 78;
         if (this.pruebaNo1$bannerOpenTimeMs == 0L) {
             this.pruebaNo1$bannerOpenTimeMs = Util.getMeasuringTimeMs();
+        }
+
+        if (this.client != null
+                && this.client.world != null
+                && ClientPlayNetworking.canSend(RefreshRenderedBlocksPayload.ID)) {
+            int btnW = 128;
+            int btnH = 20;
+            int btnX = this.width - btnW - 8;
+            int btnY = this.height - btnH - 8;
+            this.addDrawableChild(
+                    ButtonWidget.builder(Text.literal("Actualizar Bloques"), button -> {
+                                int viewDist = this.client != null && this.client.options != null
+                                        ? this.client.options.getClampedViewDistance()
+                                        : 0;
+                                ClientPlayNetworking.send(new RefreshRenderedBlocksPayload(viewDist));
+                                if (this.client != null) {
+                                    this.client.setScreen(null);
+                                    this.client.mouse.lockCursor();
+                                }
+                            })
+                            .dimensions(btnX, btnY, btnW, btnH)
+                            .tooltip(Tooltip.of(Text.literal(
+                                    "Reconecta ventanas, muros, vallas y escaleras en los chunks cargados (/actualizarbloques)."
+                            )))
+                            .build()
+            );
         }
     }
 

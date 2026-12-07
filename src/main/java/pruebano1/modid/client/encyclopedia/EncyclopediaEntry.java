@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
 
-/** Módulo principal e implementación del sistema. */
 public final class EncyclopediaEntry {
 
     public static final int GOLD_STAT_COLOR = 0xFFF1C40F;
@@ -196,7 +195,6 @@ public final class EncyclopediaEntry {
         }
     }
 
-    /** Módulo principal e implementación del sistema. */
     public record EntityPreviewConfig(
             Supplier<? extends EntityType<? extends LivingEntity>> entityTypeSupplier,
             float showcaseScale,

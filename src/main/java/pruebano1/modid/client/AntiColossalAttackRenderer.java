@@ -14,6 +14,8 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.world.ClientWorld;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -39,7 +41,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Componente de renderizado en cliente. */
 public final class AntiColossalAttackRenderer {
 
     private static final Identifier CLEAN_TEXTURE = Identifier.of(
@@ -63,6 +64,14 @@ public final class AntiColossalAttackRenderer {
     private static final Identifier WHITE_TEXTURE = Identifier.of(
             Prueba_no1.MOD_ID, "textures/entity/guard_projectile_white.png"
     );
+
+    private static final RenderLayer WHITE_EMISSIVE_LAYER = RenderLayer.getEntityTranslucentEmissive(WHITE_TEXTURE, false);
+    private static final RenderLayer WHITE_TRANSLUCENT_LAYER = RenderLayer.getEntityTranslucent(WHITE_TEXTURE);
+    private static final RenderLayer WHITE_CUTOUT_LAYER = RenderLayer.getEntityCutoutNoCull(WHITE_TEXTURE);
+    private static final RenderLayer REYNOSA_BADGE_MAIN_LAYER = RenderLayer.getEntityTranslucent(REYNOSA_BADGE_TEXTURE);
+    private static final RenderLayer REYNOSA_BADGE_GLOW_LAYER = RenderLayer.getEntityTranslucentEmissive(REYNOSA_BADGE_TEXTURE, false);
+    private static final RenderLayer PHASE3_CLEAN_LAYER = RenderLayer.getEntityCutoutNoCull(PHASE3_CLEAN_TEXTURE);
+    private static final RenderLayer PHASE3_GLOW_LAYER = RenderLayer.getEntityTranslucentEmissive(PHASE3_GLOW_TEXTURE);
 
     private static final int LIGHT_FULL = LightmapTextureManager.MAX_LIGHT_COORDINATE;
     private static final int OVERLAY_DEFAULT = OverlayTexture.DEFAULT_UV;
@@ -91,6 +100,15 @@ public final class AntiColossalAttackRenderer {
 
     private record LocalGrabRef(int bossEntityId, int totalTicks, ClientGrabSlot slot) {}
 
+    private static final class ClientTetherSlot {
+        @Nullable UUID playerAUuid;
+        @Nullable UUID playerBUuid;
+        double anchorX, anchorY, anchorZ;
+        int ticksLeft;
+        int totalTicks;
+        float maxDist;
+    }
+
     private static final class ClientAttackState {
         final int bossEntityId;
         int mode;
@@ -108,6 +126,7 @@ public final class AntiColossalAttackRenderer {
         double rightTargetZ;
         float crushRadius;
         final List<ClientGrabSlot> grabs = new ArrayList<>();
+        final List<ClientTetherSlot> tethers = new ArrayList<>();
         int phase3Side = -1;
         int phase3TeleportTicks = 0;
         AntiColossalAttackPayload.MechanicHudState mechanicHud = AntiColossalAttackPayload.MechanicHudState.NONE;
@@ -208,7 +227,21 @@ public final class AntiColossalAttackRenderer {
                 localOptimisticTaps = Math.max(localOptimisticTaps, incoming.currentTaps());
             }
         }
-        if (!localFoundHolding) {
+        state.tethers.clear();
+        List<AntiColossalAttackPayload.TetherEntry> incomingTethers = payload.tethers() != null ? payload.tethers() : List.of();
+        for (AntiColossalAttackPayload.TetherEntry t : incomingTethers) {
+            ClientTetherSlot slot = new ClientTetherSlot();
+            slot.playerAUuid = t.playerAUuid();
+            slot.playerBUuid = t.playerBUuid();
+            slot.anchorX = t.anchorX();
+            slot.anchorY = t.anchorY();
+            slot.anchorZ = t.anchorZ();
+            slot.ticksLeft = Math.max(0, t.ticksLeft());
+            slot.totalTicks = Math.max(1, t.totalTicks());
+            slot.maxDist = Math.max(1.0F, t.maxDist());
+            state.tethers.add(slot);
+        }
+        if (!localFoundHolding && findLocalActiveGrab(mc) == null) {
             localOptimisticTaps = 0;
         }
     }
@@ -276,6 +309,16 @@ public final class AntiColossalAttackRenderer {
                     }
                 } else {
                     g.aftermathTicks++;
+                }
+            }
+            Iterator<ClientTetherSlot> tetherIt = s.tethers.iterator();
+            while (tetherIt.hasNext()) {
+                ClientTetherSlot t = tetherIt.next();
+                if (t.ticksLeft > 0) {
+                    t.ticksLeft--;
+                }
+                if (t.ticksLeft <= 0) {
+                    tetherIt.remove();
                 }
             }
             if (s.staleTicks > 240) {
@@ -352,9 +395,7 @@ public final class AntiColossalAttackRenderer {
         wasJumpKeyDown = down;
     }
 
-    // Renderizado e interfaz
-
-    public static void renderHud(DrawContext context, float tickDelta) {
+public static void renderHud(DrawContext context, float tickDelta) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null || client.player == null || (client.options != null && client.options.hudHidden)) {
             return;
@@ -364,9 +405,6 @@ public final class AntiColossalAttackRenderer {
         if (ref == null) {
             return;
         }
-
-        // Sección auxiliar
-        pollSpaceTapEdge(client);
 
         int w = context.getScaledWindowWidth();
         int h = context.getScaledWindowHeight();
@@ -451,14 +489,52 @@ public final class AntiColossalAttackRenderer {
         if (ACTIVE_STATES.isEmpty() || client.player == null) {
             return;
         }
-        AntiColossalAttackPayload.MechanicHudState activeHud = null;
+        UUID selfUuid = client.player.getUuid();
+        int gazeTicksLeft = 0;
+        int gazeTotalTicks = 1;
+        boolean tetherActive = false;
+        int tetherTicksLeft = 0;
+        float tetherDistance = 0.0F;
+        float tetherMaxDist = 7.0F;
+        ClientTetherSlot localTetherSlot = null;
+        boolean virusActive = false;
+        boolean virusIsCarrier = false;
+        int virusTicksLeft = 0;
+        double virusPadX = 0.0D;
+        double virusPadY = 0.0D;
+        double virusPadZ = 0.0D;
+
         for (ClientAttackState s : ACTIVE_STATES.values()) {
-            if (s.mechanicHud != null && s.mechanicHud.hasAny()) {
-                activeHud = s.mechanicHud;
-                break;
+            for (ClientTetherSlot t : s.tethers) {
+                if (selfUuid.equals(t.playerAUuid) || selfUuid.equals(t.playerBUuid)) {
+                    localTetherSlot = t;
+                    break;
+                }
+            }
+            AntiColossalAttackPayload.MechanicHudState m = s.mechanicHud;
+            if (m == null || !m.hasAny()) {
+                continue;
+            }
+            if (m.gazeTicksLeft() > gazeTicksLeft) {
+                gazeTicksLeft = m.gazeTicksLeft();
+                gazeTotalTicks = Math.max(1, m.gazeTotalTicks());
+            }
+            if (m.tetherActive() && (!tetherActive || s.bossEntityId > 0 || localTetherSlot != null)) {
+                tetherActive = true;
+                tetherTicksLeft = Math.max(tetherTicksLeft, m.tetherTicksLeft());
+                tetherDistance = m.tetherDistance();
+                tetherMaxDist = Math.max(1.0F, m.tetherMaxDist());
+            }
+            if (m.virusActive() && (!virusActive || (!virusIsCarrier && m.virusIsCarrier()))) {
+                virusActive = true;
+                virusIsCarrier = m.virusIsCarrier();
+                virusTicksLeft = m.virusTicksLeft();
+                virusPadX = m.virusPadX();
+                virusPadY = m.virusPadY();
+                virusPadZ = m.virusPadZ();
             }
         }
-        if (activeHud == null) {
+        if (gazeTicksLeft <= 0 && !tetherActive && !virusActive) {
             return;
         }
 
@@ -468,15 +544,15 @@ public final class AntiColossalAttackRenderer {
             return;
         }
         TextRenderer tr = client.textRenderer;
-        int panelW = Math.min(w - 24, 276);
+        int panelW = Math.min(w - 24, 286);
         int px = (w - panelW) / 2;
         int y = 38;
         boolean blink = ((client.player.age / 4) & 1) == 0;
 
         // 1) Mirada Corrupta
-        if (activeHud.gazeTicksLeft() > 0) {
-            float sec = Math.max(0.0F, (activeHud.gazeTicksLeft() - tickDelta) / 20.0F);
-            float frac = MathHelper.clamp(activeHud.gazeTicksLeft() / (float) Math.max(1, activeHud.gazeTotalTicks()), 0.0F, 1.0F);
+        if (gazeTicksLeft > 0) {
+            float sec = Math.max(0.0F, (gazeTicksLeft - tickDelta) / 20.0F);
+            float frac = MathHelper.clamp(gazeTicksLeft / (float) gazeTotalTicks, 0.0F, 1.0F);
             int boxH = 26;
             int border = blink ? 0xFFFF2277 : 0xFFB026FF;
             context.fill(px - 1, y - 1, px + panelW + 1, y + boxH + 1, border);
@@ -491,14 +567,48 @@ public final class AntiColossalAttackRenderer {
             y += boxH + 5;
         }
 
-        // 2) Enlace de Datos
-        if (activeHud.tetherActive()) {
-            float dist = activeHud.tetherDistance();
-            float maxDist = Math.max(1.0F, activeHud.tetherMaxDist());
-            float dangerFrac = MathHelper.clamp(dist / maxDist, 0.0F, 1.0F);
+        // 2) Enlace de Datos (HUD mejorado con flecha direccional, estado de tensión y marcador de umbral)
+        if (tetherActive) {
+            float liveDist = tetherDistance;
+            String targetName = "Nodo Glitch";
+            String dirArrow = "";
+            if (localTetherSlot != null && client.world != null) {
+                tetherMaxDist = localTetherSlot.maxDist;
+                tetherTicksLeft = Math.max(tetherTicksLeft, localTetherSlot.ticksLeft);
+                Vec3d targetPos = null;
+                UUID otherUuid = selfUuid.equals(localTetherSlot.playerAUuid)
+                        ? localTetherSlot.playerBUuid
+                        : localTetherSlot.playerAUuid;
+                if (otherUuid != null) {
+                    PlayerEntity other = client.world.getPlayerByUuid(otherUuid);
+                    if (other != null) {
+                        targetPos = other.getPos().add(0.0D, 1.0D, 0.0D);
+                        targetName = other.getName().getString();
+                    } else {
+                        targetName = "Compañero";
+                    }
+                } else {
+                    targetPos = new Vec3d(localTetherSlot.anchorX, localTetherSlot.anchorY + 1.0D, localTetherSlot.anchorZ);
+                }
+                if (targetPos != null) {
+                    Vec3d selfPos = client.player.getPos().add(0.0D, 1.0D, 0.0D);
+                    liveDist = (float) selfPos.distanceTo(targetPos);
+                    double dx = targetPos.x - selfPos.x;
+                    double dz = targetPos.z - selfPos.z;
+                    if (dx * dx + dz * dz >= 0.09D) {
+                        double targetYaw = Math.toDegrees(Math.atan2(-dx, dz));
+                        float relDeg = MathHelper.wrapDegrees((float) (targetYaw - client.player.getYaw()));
+                        String[] arrows = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
+                        dirArrow = arrows[MathHelper.floorMod(Math.round(relDeg / 45.0F), 8)] + " ";
+                    }
+                }
+            }
+
+            float dangerFrac = MathHelper.clamp(liveDist / tetherMaxDist, 0.0F, 1.0F);
+            boolean warning = dangerFrac >= 0.55F && dangerFrac < 0.72F;
             boolean danger = dangerFrac >= 0.72F;
             if (danger) {
-                int alpha = MathHelper.clamp(Math.round((blink ? 0.30F : 0.16F) * 255.0F), 24, 95);
+                int alpha = MathHelper.clamp(Math.round((blink ? 0.34F : 0.18F) * 255.0F), 28, 105);
                 int edgeCol = (alpha << 24) | 0xFF1530;
                 int borderThick = Math.max(6, Math.round(w * 0.018F));
                 context.fill(0, 0, w, borderThick, edgeCol);
@@ -506,33 +616,55 @@ public final class AntiColossalAttackRenderer {
                 context.fill(0, borderThick, borderThick, h - borderThick, edgeCol);
                 context.fill(w - borderThick, borderThick, w, h - borderThick, edgeCol);
             }
-            float sec = Math.max(0.0F, activeHud.tetherTicksLeft() / 20.0F);
-            int boxH = 26;
-            int border = danger ? (blink ? 0xFFFF2244 : 0xFFFF8833) : 0xFF09FEF6;
-            context.fill(px - 1, y - 1, px + panelW + 1, y + boxH + 1, border);
-            context.fill(px, y, px + panelW, y + boxH, 0xCC041422);
-            String title = String.format(java.util.Locale.US, "Enlace de Datos · Dist: %.1fm / %.0fm (%.1fs)", dist, maxDist, sec);
-            context.drawTextWithShadow(tr, title, px + (panelW - tr.getWidth(title)) / 2, y + 4, danger ? 0xFFFF6677 : 0xFF66FFFF);
+
+            float sec = Math.max(0.0F, (tetherTicksLeft - tickDelta) / 20.0F);
+            int boxH = 34;
+            int borderCol = danger
+                    ? (blink ? 0xFFFF2244 : 0xFFFF8833)
+                    : (warning ? 0xFFFFBB33 : 0xFF09FEF6);
+            int accentCol = danger ? 0xFFFF3355 : (warning ? 0xFFFFCC44 : 0xFFB026FF);
+            int titleCol = danger ? (blink ? 0xFFFFFFFF : 0xFFFF5577) : (warning ? 0xFFFFDD66 : 0xFF77FFFF);
+
+            context.fill(px - 2, y - 1, px + panelW + 2, y + boxH + 1, 0xCC040D18);
+            context.fill(px, y, px + panelW, y + 1, borderCol);
+            context.fill(px, y + boxH - 1, px + panelW, y + boxH, borderCol);
+            context.fill(px, y, px + 2, y + boxH, borderCol);
+            context.fill(px + panelW - 2, y, px + panelW, y + boxH, accentCol);
+
+            String header = danger ? "⚠ ¡TENSIÓN CRÍTICA! ACÉRCATE ⚠" : "⚡ ENLACE DE DATOS ACTIVO";
+            context.drawTextWithShadow(tr, header, px + (panelW - tr.getWidth(header)) / 2, y + 3, titleCol);
+
+            String sub = String.format(java.util.Locale.US, "%s%s · %.1fm / %.0fm · %.1fs",
+                    dirArrow, targetName, liveDist, tetherMaxDist, sec);
+            context.drawTextWithShadow(tr, sub, px + (panelW - tr.getWidth(sub)) / 2, y + 13, 0xFFE6FAFF);
+
             int barX = px + 8;
-            int barY = y + 16;
+            int barY = y + 25;
             int barW = panelW - 16;
-            context.fill(barX, barY, barX + barW, barY + 5, 0xFF0B2234);
-            context.fill(barX, barY, barX + Math.round(barW * dangerFrac), barY + 5, danger ? 0xFFFF2244 : 0xFF09FEF6);
+            context.fill(barX - 1, barY - 1, barX + barW + 1, barY + 6, 0xFF0D2D44);
+            context.fill(barX, barY, barX + barW, barY + 5, 0xFF071624);
+            int fillW = Math.round(barW * dangerFrac);
+            int fillCol = danger ? (blink ? 0xFFFF2244 : 0xFFFF5566) : (warning ? 0xFFFFAA22 : 0xFF09FEF6);
+            if (fillW > 0) {
+                context.fill(barX, barY, barX + fillW, barY + 5, fillCol);
+                context.fill(barX, barY, barX + fillW, barY + 2, 0xAAFFFFFF);
+            }
+            int threshX = barX + Math.round(barW * 0.72F);
+            context.fill(threshX, barY - 1, threshX + 1, barY + 6, 0xFFFF4466);
             y += boxH + 5;
         }
 
         // 3) Virus de Datos
-        if (activeHud.virusActive()) {
-            float sec = Math.max(0.0F, activeHud.virusTicksLeft() / 20.0F);
+        if (virusActive) {
+            float sec = Math.max(0.0F, (virusTicksLeft - tickDelta) / 20.0F);
             int boxH = 26;
-            boolean carrier = activeHud.virusIsCarrier();
-            int border = carrier ? (blink ? 0xFFFFDD33 : 0xFFFF8800) : 0xFFCC44FF;
+            int border = virusIsCarrier ? (blink ? 0xFFFFDD33 : 0xFFFF8800) : 0xFFCC44FF;
             context.fill(px - 1, y - 1, px + panelW + 1, y + boxH + 1, border);
             context.fill(px, y, px + panelW, y + boxH, 0xCC1E1202);
             String msg;
-            if (carrier) {
-                double dx = activeHud.virusPadX() - client.player.getX();
-                double dz = activeHud.virusPadZ() - client.player.getZ();
+            if (virusIsCarrier) {
+                double dx = virusPadX - client.player.getX();
+                double dz = virusPadZ - client.player.getZ();
                 int dist = Math.max(0, (int) Math.round(Math.hypot(dx, dz)));
                 double targetYaw = Math.toDegrees(Math.atan2(-dx, dz));
                 float relDeg = MathHelper.wrapDegrees((float) (targetYaw - client.player.getYaw()));
@@ -542,7 +674,7 @@ public final class AntiColossalAttackRenderer {
             } else {
                 msg = String.format(java.util.Locale.US, "¡ALÉJATE DEL PORTADOR DEL VIRUS! (%.1fs)", sec);
             }
-            context.drawTextWithShadow(tr, msg, px + (panelW - tr.getWidth(msg)) / 2, y + 9, carrier ? 0xFFFFE066 : 0xFFFF77FF);
+            context.drawTextWithShadow(tr, msg, px + (panelW - tr.getWidth(msg)) / 2, y + 9, virusIsCarrier ? 0xFFFFE066 : 0xFFFF77FF);
             y += boxH + 5;
         }
         if (y > 38) {
@@ -640,6 +772,16 @@ public final class AntiColossalAttackRenderer {
                 }
             } else if (state.mode == AntiColossalAttackPayload.MODE_LASER_SWEEP) {
                 renderChromaticLaserSweepWorld(matrices, consumers, cam, boss, state, liveSide, animClock, tickDelta);
+            } else if (state.mode == AntiColossalAttackPayload.MODE_OVERWORLD_FIST_SLAM) {
+                renderOverworldFistSlamWorld(matrices, consumers, cam, state, tickDelta);
+            } else if (state.mode == AntiColossalAttackPayload.MODE_SKY_LASER) {
+                renderSkyLaserWorld(matrices, consumers, cam, state, animClock, tickDelta);
+            }
+            if (!state.tethers.isEmpty()) {
+                renderDataTethersWorld(matrices, consumers, cam, context.world(), state, animClock, tickDelta);
+            }
+            if (state.mechanicHud != null && state.mechanicHud.virusActive()) {
+                renderVirusDownloadPortWorld(matrices, consumers, cam, state, animClock);
             }
             if (!state.grabs.isEmpty()) {
                 renderGiantHandGrabWorld(matrices, consumers, cam, state, liveSide >= 0, animClock, tickDelta);
@@ -783,7 +925,6 @@ public final class AntiColossalAttackRenderer {
         boolean renderRightRestingArm = baseResting && !hasRightGrab;
         boolean renderLeftRestingArm = baseResting && !hasLeftGrab;
 
-        // Sección auxiliar
         Identifier[] passTex = {PHASE3_CLEAN_TEXTURE, PHASE3_GLOW_TEXTURE, GLITCH_OVERLAY_TEXTURE};
         boolean[] passEmissive = {false, true, true};
         for (int p = 0; p < passTex.length; p++) {
@@ -836,7 +977,7 @@ public final class AntiColossalAttackRenderer {
         float halfW = 14.0F * scaleXZ;
         float halfH = 3.5F * scaleY;
 
-        RenderLayer badgeMainLayer = RenderLayer.getEntityTranslucent(REYNOSA_BADGE_TEXTURE);
+        RenderLayer badgeMainLayer = REYNOSA_BADGE_MAIN_LAYER;
         VertexConsumer badgeVc = consumers.getBuffer(badgeMainLayer);
         matrices.push();
         matrices.translate(badgeX - cam.x, badgeY - cam.y, badgeZ - cam.z);
@@ -849,7 +990,7 @@ public final class AntiColossalAttackRenderer {
         }
 
         int glowAlpha = Math.round((55.0F + 35.0F * Math.abs(MathHelper.sin(animClock * 0.12F))) * alphaScale);
-        RenderLayer badgeGlowLayer = RenderLayer.getEntityTranslucentEmissive(REYNOSA_BADGE_TEXTURE, false);
+        RenderLayer badgeGlowLayer = REYNOSA_BADGE_GLOW_LAYER;
         VertexConsumer glowVc = consumers.getBuffer(badgeGlowLayer);
         matrices.push();
         matrices.translate(badgeX - cam.x, badgeY - cam.y, badgeZ - cam.z);
@@ -913,7 +1054,6 @@ public final class AntiColossalAttackRenderer {
         drawTexturedHeadCube(vc, matrices.peek(), -10.8F, -10.8F, -10.8F, 21.6F, 21.6F, 21.6F, true, r, g, b, a);
         matrices.pop();
 
-        // Sección auxiliar
         if (renderRightRestingArm || renderLeftRestingArm) {
             for (int sideSign = -1; sideSign <= 1; sideSign += 2) {
                 boolean isLeftArm = (sideSign > 0);
@@ -930,7 +1070,6 @@ public final class AntiColossalAttackRenderer {
                 matrices.translate(sideSign * 16.3F, 20.5F + bobY, 0.6F);
                 matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(splayZ));
                 matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(swingX));
-                // Renderizado e interfaz
                 drawTexturedArmCube(vc, matrices.peek(), -4.5F, -21.0F, -4.5F, 9.0F, 24.0F, 9.0F, isLeftArm, false, r, g, b, a);
                 drawTexturedArmCube(vc, matrices.peek(), -4.9F, -21.5F, -4.9F, 9.8F, 25.0F, 9.8F, isLeftArm, true, r, g, b, a);
                 matrices.pop();
@@ -948,7 +1087,7 @@ public final class AntiColossalAttackRenderer {
             float animClock,
             float alphaScale
     ) {
-        RenderLayer layer = RenderLayer.getEntityTranslucentEmissive(WHITE_TEXTURE, false);
+        RenderLayer layer = WHITE_EMISSIVE_LAYER;
         VertexConsumer vc = consumers.getBuffer(layer);
         matrices.push();
         matrices.translate(cx - cam.x, baseY + 21.0D - cam.y, cz - cam.z);
@@ -986,20 +1125,18 @@ public final class AntiColossalAttackRenderer {
         float emergeSmooth = emerge * emerge * (3.0F - 2.0F * emerge);
         float fadeOut = t <= 58.0F ? 1.0F : MathHelper.clamp(1.0F - ((t - 58.0F) / 17.0F), 0.0F, 1.0F);
 
-        RenderLayer cleanLayer = RenderLayer.getEntityCutoutNoCull(PHASE3_CLEAN_TEXTURE);
-        VertexConsumer vcClean = consumers.getBuffer(cleanLayer);
+        VertexConsumer vcClean = consumers.getBuffer(PHASE3_CLEAN_LAYER);
         drawSideCrushHand(matrices, vcClean, cam, state, t, true, emergeSmooth, fadeOut, 255, 255, 255, 255);
         drawSideCrushHand(matrices, vcClean, cam, state, t, false, emergeSmooth, fadeOut, 255, 255, 255, 255);
         if (consumers instanceof VertexConsumerProvider.Immediate imm) {
-            imm.draw(cleanLayer);
+            imm.draw(PHASE3_CLEAN_LAYER);
         }
 
-        RenderLayer glowLayer = RenderLayer.getEntityTranslucentEmissive(PHASE3_GLOW_TEXTURE);
-        VertexConsumer vcGlow = consumers.getBuffer(glowLayer);
+        VertexConsumer vcGlow = consumers.getBuffer(PHASE3_GLOW_LAYER);
         drawSideCrushHand(matrices, vcGlow, cam, state, t, true, emergeSmooth, fadeOut, 255, 255, 255, 255);
         drawSideCrushHand(matrices, vcGlow, cam, state, t, false, emergeSmooth, fadeOut, 255, 255, 255, 255);
         if (consumers instanceof VertexConsumerProvider.Immediate imm) {
-            imm.draw(glowLayer);
+            imm.draw(PHASE3_GLOW_LAYER);
         }
     }
 
@@ -1015,7 +1152,6 @@ public final class AntiColossalAttackRenderer {
         // Zonas de peligro en el suelo de la explanada + onda de choque al impacto
         renderCrushFloorTelegraphs(matrices, consumers, cam, state, t);
 
-        // Sección auxiliar
         float emerge = MathHelper.clamp(t / 13.0F, 0.0F, 1.0F);
         float emergeSmooth = emerge * emerge * (3.0F - 2.0F * emerge);
         float fadeOut = t <= 58.0F ? 1.0F : MathHelper.clamp(1.0F - ((t - 58.0F) / 17.0F), 0.0F, 1.0F);
@@ -1136,7 +1272,6 @@ public final class AntiColossalAttackRenderer {
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(sideSign * -6.0F * (outwardLeanDeg / 18.0F)));
         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-sideSign * outwardLeanDeg));
 
-        // Sección auxiliar
         drawTexturedArmCube(vc, matrices.peek(), -5.3F, 0.0F, -5.3F, 10.6F, 31.8F, 10.6F, isLeftArm, false, r, g, b, a);
         drawTexturedArmCube(vc, matrices.peek(), -5.7F, -0.03F, -5.7F, 11.4F, 32.6F, 11.4F, isLeftArm, true, r, g, b, a);
 
@@ -1153,7 +1288,7 @@ public final class AntiColossalAttackRenderer {
         if (t > 62.0F) {
             return;
         }
-        RenderLayer layer = RenderLayer.getEntityTranslucentEmissive(WHITE_TEXTURE, false);
+        RenderLayer layer = WHITE_EMISSIVE_LAYER;
         VertexConsumer vc = consumers.getBuffer(layer);
 
         float chargeFrac = MathHelper.clamp(t / 48.0F, 0.0F, 1.0F);
@@ -1310,8 +1445,8 @@ public final class AntiColossalAttackRenderer {
 
         // Pass 1: Mano gigante articulada (palma, guantelete, 4 dedos articulados, pulgar opuesto y antebrazo desde brecha)
         RenderLayer baseLayer = alpha < 250
-                ? RenderLayer.getEntityTranslucent(WHITE_TEXTURE)
-                : RenderLayer.getEntityCutoutNoCull(WHITE_TEXTURE);
+                ? WHITE_TRANSLUCENT_LAYER
+                : WHITE_CUTOUT_LAYER;
         VertexConsumer vc = consumers.getBuffer(baseLayer);
 
         matrices.push();
@@ -1433,8 +1568,7 @@ public final class AntiColossalAttackRenderer {
         }
 
         // Pass 2: Circuitos emisivos cian/morado/dorado y marcos glitch del portal dimensional
-        RenderLayer glowLayer = RenderLayer.getEntityTranslucentEmissive(WHITE_TEXTURE, false);
-        VertexConsumer gvc = consumers.getBuffer(glowLayer);
+        VertexConsumer gvc = consumers.getBuffer(WHITE_EMISSIVE_LAYER);
 
         boolean panicColors = slot.outcome == AntiColossalAttackPayload.GRAB_OUTCOME_CRUSHED
                 || (slot.outcome == AntiColossalAttackPayload.GRAB_OUTCOME_HOLDING && gripFrac > 0.65F);
@@ -1502,7 +1636,7 @@ public final class AntiColossalAttackRenderer {
 
         matrices.pop();
         if (consumers instanceof VertexConsumerProvider.Immediate imm) {
-            imm.draw(glowLayer);
+            imm.draw(WHITE_EMISSIVE_LAYER);
         }
     }
 
@@ -1635,7 +1769,7 @@ public final class AntiColossalAttackRenderer {
         }
 
         Vec3d start = new Vec3d(originX, originY, originZ);
-        RenderLayer layer = RenderLayer.getEntityTranslucentEmissive(WHITE_TEXTURE, false);
+        RenderLayer layer = WHITE_EMISSIVE_LAYER;
         VertexConsumer vc = consumers.getBuffer(layer);
 
         // Esfera de carga frente al pecho/manos
@@ -1778,7 +1912,6 @@ public final class AntiColossalAttackRenderer {
         Matrix4f mat = entry.getPositionMatrix();
         float x1 = ox + sx, y1 = oy + sy, z1 = oz + sz;
 
-        // Sección auxiliar
         emitQuad(vc, mat, entry,
                 ox, oy, z1, x1, oy, z1, x1, y1, z1, ox, y1, z1,
                 16 + uOff, 16, 16, 16, 0, 0, 1, r, g, b, a);
@@ -1837,17 +1970,10 @@ public final class AntiColossalAttackRenderer {
         float vTop = vPx / TEX_SIZE;
         float vBot = (vPx + vH) / TEX_SIZE;
 
-        // Sección auxiliar
         vc.vertex(mat, x0, y0, z0).color(r, g, b, a).texture(u0, vBot).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, nx, ny, nz);
         vc.vertex(mat, x1, y1, z1).color(r, g, b, a).texture(u1, vBot).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, nx, ny, nz);
         vc.vertex(mat, x2, y2, z2).color(r, g, b, a).texture(u1, vTop).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, nx, ny, nz);
         vc.vertex(mat, x3, y3, z3).color(r, g, b, a).texture(u0, vTop).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, nx, ny, nz);
-
-        // Cara inversa visible desde cualquier ángulo (culling disabled)
-        vc.vertex(mat, x3, y3, z3).color(r, g, b, a).texture(u0, vTop).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, -nx, -ny, -nz);
-        vc.vertex(mat, x2, y2, z2).color(r, g, b, a).texture(u1, vTop).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, -nx, -ny, -nz);
-        vc.vertex(mat, x1, y1, z1).color(r, g, b, a).texture(u1, vBot).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, -nx, -ny, -nz);
-        vc.vertex(mat, x0, y0, z0).color(r, g, b, a).texture(u0, vBot).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, -nx, -ny, -nz);
     }
 
     private static void emitHorizontalQuad(
@@ -1855,14 +1981,488 @@ public final class AntiColossalAttackRenderer {
             float minX, float minZ, float maxX, float maxZ, float y,
             int r, int g, int b, int a
     ) {
-        vc.vertex(mat, minX, y, minZ).color(r, g, b, a).texture(0.0F, 0.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0, 1, 0);
-        vc.vertex(mat, minX, y, maxZ).color(r, g, b, a).texture(0.0F, 1.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0, 1, 0);
-        vc.vertex(mat, maxX, y, maxZ).color(r, g, b, a).texture(1.0F, 1.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0, 1, 0);
-        vc.vertex(mat, maxX, y, minZ).color(r, g, b, a).texture(1.0F, 0.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0, 1, 0);
+        int outA = a >= 255 ? 255 : Math.min(255, a + ((a * (255 - a) + 127) / 255));
+        vc.vertex(mat, minX, y, minZ).color(r, g, b, outA).texture(0.0F, 0.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0, 1, 0);
+        vc.vertex(mat, minX, y, maxZ).color(r, g, b, outA).texture(0.0F, 1.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0, 1, 0);
+        vc.vertex(mat, maxX, y, maxZ).color(r, g, b, outA).texture(1.0F, 1.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0, 1, 0);
+        vc.vertex(mat, maxX, y, minZ).color(r, g, b, outA).texture(1.0F, 0.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0, 1, 0);
+    }
 
-        vc.vertex(mat, maxX, y, minZ).color(r, g, b, a).texture(1.0F, 0.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0, -1, 0);
-        vc.vertex(mat, maxX, y, maxZ).color(r, g, b, a).texture(1.0F, 1.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0, -1, 0);
-        vc.vertex(mat, minX, y, maxZ).color(r, g, b, a).texture(0.0F, 1.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0, -1, 0);
-        vc.vertex(mat, minX, y, minZ).color(r, g, b, a).texture(0.0F, 0.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0, -1, 0);
+    private static void drawHorizontalRing(
+            MatrixStack matrices,
+            VertexConsumer vc,
+            Vec3d cam,
+            double cx,
+            double y,
+            double cz,
+            double radius,
+            int segments,
+            float tubeHalfRadius,
+            float spinDeg,
+            int r,
+            int g,
+            int b,
+            int a
+    ) {
+        double step = MathHelper.TAU / Math.max(6, segments);
+        double spinRad = Math.toRadians(spinDeg);
+        for (int i = 0; i < segments; i++) {
+            double a0 = spinRad + i * step;
+            double a1 = spinRad + (i + 1) * step;
+            Vec3d p0 = new Vec3d(cx + Math.cos(a0) * radius, y, cz + Math.sin(a0) * radius);
+            Vec3d p1 = new Vec3d(cx + Math.cos(a1) * radius, y, cz + Math.sin(a1) * radius);
+            drawBeamSegment(matrices, vc, cam, p0, p1, tubeHalfRadius, 0.0F, r, g, b, a);
+        }
+    }
+
+    private static Vec3d resolveInterpolatedPlayerPos(ClientWorld world, UUID uuid, float tickDelta) {
+        PlayerEntity p = world.getPlayerByUuid(uuid);
+        if (p == null) {
+            return null;
+        }
+        double x = MathHelper.lerp((double) tickDelta, p.prevX, p.getX());
+        double y = MathHelper.lerp((double) tickDelta, p.prevY, p.getY());
+        double z = MathHelper.lerp((double) tickDelta, p.prevZ, p.getZ());
+        return new Vec3d(x, y, z);
+    }
+
+    private static void renderDataTethersWorld(
+            MatrixStack matrices,
+            VertexConsumerProvider consumers,
+            Vec3d cam,
+            ClientWorld world,
+            ClientAttackState state,
+            float animClock,
+            float tickDelta
+    ) {
+        RenderLayer layer = WHITE_EMISSIVE_LAYER;
+        VertexConsumer vc = consumers.getBuffer(layer);
+
+        for (ClientTetherSlot t : state.tethers) {
+            Vec3d baseA = t.playerAUuid != null ? resolveInterpolatedPlayerPos(world, t.playerAUuid, tickDelta) : null;
+            if (baseA == null) {
+                continue;
+            }
+            Vec3d baseB = t.playerBUuid != null
+                    ? resolveInterpolatedPlayerPos(world, t.playerBUuid, tickDelta)
+                    : new Vec3d(t.anchorX, t.anchorY, t.anchorZ);
+            if (baseB == null) {
+                continue;
+            }
+
+            Vec3d endA = baseA.add(0.0D, 0.95D, 0.0D);
+            Vec3d endB = baseB.add(0.0D, t.playerBUuid != null ? 0.95D : 1.15D, 0.0D);
+            double dist = endA.distanceTo(endB);
+            float tension = MathHelper.clamp((float) (dist / Math.max(1.0F, t.maxDist)), 0.0F, 1.0F);
+            boolean strained = tension >= 0.72F;
+
+            // Transición suave de color: Cian eléctrico -> Ámbar/Magenta -> Carmesí crítico
+            int outerR, outerG, outerB, coreR, coreG, coreB;
+            if (tension < 0.55F) {
+                float u = tension / 0.55F;
+                outerR = Math.round(MathHelper.lerp(u, 9.0F, 176.0F));
+                outerG = Math.round(MathHelper.lerp(u, 254.0F, 68.0F));
+                outerB = Math.round(MathHelper.lerp(u, 246.0F, 255.0F));
+                coreR = 9;
+                coreG = 254;
+                coreB = 246;
+            } else {
+                float u = MathHelper.clamp((tension - 0.55F) / 0.45F, 0.0F, 1.0F);
+                outerR = Math.round(MathHelper.lerp(u, 220.0F, 255.0F));
+                outerG = Math.round(MathHelper.lerp(u, 150.0F, 34.0F));
+                outerB = Math.round(MathHelper.lerp(u, 45.0F, 72.0F));
+                coreR = 255;
+                coreG = Math.round(MathHelper.lerp(u, 220.0F, 90.0F));
+                coreB = Math.round(MathHelper.lerp(u, 85.0F, 110.0F));
+            }
+            float pulse = strained ? (0.72F + 0.28F * MathHelper.sin(animClock * 0.95F)) : 1.0F;
+            int auraAlpha = Math.round((85 + 65 * tension) * pulse);
+            int midAlpha = Math.round((170 + 60 * tension) * pulse);
+
+            // Catenaria reactiva + vibración eléctrica en arco de 10 segmentos
+            int segs = 10;
+            double sag = Math.max(0.05D, (1.0D - tension) * 0.65D);
+            double jitterAmp = 0.04D + tension * 0.16D;
+            Vec3d[] pts = new Vec3d[segs + 1];
+            for (int i = 0; i <= segs; i++) {
+                double frac = i / (double) segs;
+                Vec3d p = endA.lerp(endB, frac);
+                if (i > 0 && i < segs) {
+                    double arcDip = 4.0D * frac * (1.0D - frac);
+                    double jx = Math.sin(animClock * 0.85D + i * 2.1D) * jitterAmp * arcDip;
+                    double jy = Math.cos(animClock * 0.95D + i * 1.7D) * jitterAmp * 0.7D * arcDip - sag * arcDip;
+                    double jz = Math.cos(animClock * 0.75D + i * 2.5D) * jitterAmp * arcDip;
+                    p = p.add(jx, jy, jz);
+                }
+                pts[i] = p;
+            }
+
+            float radiusBoost = 1.0F + tension * 0.45F;
+            for (int i = 0; i < segs; i++) {
+                drawBeamSegment(matrices, vc, cam, pts[i], pts[i + 1], 0.16F * radiusBoost, animClock * 8.0F,
+                        outerR, outerG, outerB, auraAlpha);
+                drawBeamSegment(matrices, vc, cam, pts[i], pts[i + 1], 0.085F * radiusBoost, -animClock * 14.0F,
+                        coreR, coreG, coreB, midAlpha);
+                drawBeamSegment(matrices, vc, cam, pts[i], pts[i + 1], 0.036F * radiusBoost, animClock * 20.0F,
+                        255, 255, 255, 240);
+            }
+
+            // 6 paquetes de datos luminosos viajando bidireccionalmente en espiral por el conducto
+            Vec3d axis = endB.subtract(endA);
+            Vec3d perp1 = new Vec3d(-axis.z, 0.0D, axis.x);
+            if (perp1.lengthSquared() < 1.0E-4D) {
+                perp1 = new Vec3d(1.0D, 0.0D, 0.0D);
+            } else {
+                perp1 = perp1.normalize();
+            }
+            Vec3d perp2 = axis.crossProduct(perp1);
+            if (perp2.lengthSquared() < 1.0E-4D) {
+                perp2 = new Vec3d(0.0D, 1.0D, 0.0D);
+            } else {
+                perp2 = perp2.normalize();
+            }
+            for (int p = 0; p < 6; p++) {
+                boolean forward = (p & 1) == 0;
+                float phase = (animClock * 0.045F + p / 6.0F) % 1.0F;
+                double frac = forward ? phase : (1.0F - phase);
+                double scaled = frac * segs;
+                int idx0 = MathHelper.clamp((int) Math.floor(scaled), 0, segs - 1);
+                double localT = scaled - idx0;
+                Vec3d basePt = pts[idx0].lerp(pts[idx0 + 1], localT);
+                double orbitAng = animClock * 0.35D + p * 1.2D;
+                double orbitR = 0.14D + 0.08D * tension;
+                Vec3d pktPos = basePt
+                        .add(perp1.multiply(Math.cos(orbitAng) * orbitR))
+                        .add(perp2.multiply(Math.sin(orbitAng) * orbitR));
+
+                matrices.push();
+                matrices.translate(pktPos.x - cam.x, pktPos.y - cam.y, pktPos.z - cam.z);
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(animClock * 18.0F + p * 45.0F));
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(animClock * 12.0F));
+                drawSingleColorUvBox(vc, matrices.peek(), -0.09F, -0.09F, -0.09F, 0.18F, 0.18F, 0.18F,
+                        0, 0, 1, 1, forward ? 255 : coreR, forward ? 255 : coreG, forward ? 255 : coreB, 240);
+                matrices.pop();
+            }
+
+            // Anillos holográficos de sujeción en cintura y tobillos del jugador A (y del jugador B si es enlace doble)
+            renderTetherPlayerCuffs(matrices, vc, cam, baseA, animClock, outerR, outerG, outerB, coreR, coreG, coreB, pulse);
+            if (t.playerBUuid != null) {
+                renderTetherPlayerCuffs(matrices, vc, cam, baseB, -animClock, outerR, outerG, outerB, coreR, coreG, coreB, pulse);
+            } else {
+                // Cristal Nodo Glitch rotatorio + marco doble + anillo perimetral de 7m en el suelo
+                double ax = t.anchorX;
+                double ay = t.anchorY;
+                double az = t.anchorZ;
+                double crystalY = ay + 1.15D + Math.sin(animClock * 0.12D) * 0.18D;
+
+                drawBeamSegment(matrices, vc, cam, new Vec3d(ax, ay + 0.05D, az), new Vec3d(ax, crystalY + 0.85D, az),
+                        0.12F, animClock * 10.0F, outerR, outerG, outerB, 145);
+
+                matrices.push();
+                matrices.translate(ax - cam.x, crystalY - cam.y, az - cam.z);
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(animClock * 4.5F));
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(35.0F));
+                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(45.0F));
+                drawSingleColorUvBox(vc, matrices.peek(), -0.32F, -0.32F, -0.32F, 0.64F, 0.64F, 0.64F,
+                        0, 0, 1, 1, coreR, coreG, coreB, 235);
+                drawSingleColorUvBox(vc, matrices.peek(), -0.46F, -0.46F, -0.46F, 0.92F, 0.92F, 0.92F,
+                        0, 0, 1, 1, outerR, outerG, outerB, 120);
+                matrices.pop();
+
+                drawHorizontalRing(matrices, vc, cam, ax, ay + 0.08D, az, t.maxDist, 24,
+                        strained ? 0.095F : 0.065F, animClock * 1.4F,
+                        strained ? 255 : outerR, strained ? 38 : outerG, strained ? 75 : outerB,
+                        Math.round((strained ? 215 : 135) * pulse));
+                drawHorizontalRing(matrices, vc, cam, ax, ay + 0.12D, az, 1.15D, 14,
+                        0.055F, -animClock * 4.0F, coreR, coreG, coreB, 190);
+            }
+        }
+
+        if (consumers instanceof VertexConsumerProvider.Immediate imm) {
+            imm.draw(layer);
+        }
+    }
+
+    private static void renderTetherPlayerCuffs(
+            MatrixStack matrices,
+            VertexConsumer vc,
+            Vec3d cam,
+            Vec3d playerBase,
+            float clock,
+            int outerR, int outerG, int outerB,
+            int coreR, int coreG, int coreB,
+            float pulse
+    ) {
+        drawHorizontalRing(matrices, vc, cam, playerBase.x, playerBase.y + 0.92D, playerBase.z,
+                0.68D, 12, 0.042F, clock * 5.0F, outerR, outerG, outerB, Math.round(185 * pulse));
+        drawHorizontalRing(matrices, vc, cam, playerBase.x, playerBase.y + 0.14D, playerBase.z,
+                0.76D, 12, 0.036F, -clock * 4.0F, coreR, coreG, coreB, Math.round(150 * pulse));
+        for (int i = 0; i < 4; i++) {
+            double ang = clock * 0.14D + i * (Math.PI * 0.5D);
+            double px = playerBase.x + Math.cos(ang) * 0.72D;
+            double pz = playerBase.z + Math.sin(ang) * 0.72D;
+            double py = playerBase.y + 0.92D + Math.sin(clock * 0.25D + i) * 0.12D;
+            matrices.push();
+            matrices.translate(px - cam.x, py - cam.y, pz - cam.z);
+            drawSingleColorUvBox(vc, matrices.peek(), -0.055F, -0.055F, -0.055F, 0.11F, 0.11F, 0.11F,
+                    0, 0, 1, 1, 255, 255, 255, Math.round(220 * pulse));
+            matrices.pop();
+        }
+    }
+
+    private static void renderVirusDownloadPortWorld(
+            MatrixStack matrices,
+            VertexConsumerProvider consumers,
+            Vec3d cam,
+            ClientAttackState state,
+            float animClock
+    ) {
+        double padX = state.mechanicHud.virusPadX();
+        double padY = state.mechanicHud.virusPadY();
+        double padZ = state.mechanicHud.virusPadZ();
+
+        RenderLayer layer = WHITE_EMISSIVE_LAYER;
+        VertexConsumer vc = consumers.getBuffer(layer);
+
+        float pulse = 0.75F + 0.25F * MathHelper.sin(animClock * 0.22F);
+        drawHorizontalRing(matrices, vc, cam, padX, padY + 0.08D, padZ, 1.65D, 18,
+                0.085F, animClock * 3.5F, 255, 205, 65, Math.round(210 * pulse));
+        drawHorizontalRing(matrices, vc, cam, padX, padY + 0.14D, padZ, 1.15D, 14,
+                0.065F, -animClock * 5.0F, 255, 245, 165, Math.round(225 * pulse));
+
+        // Columna vertical luminosa dorada visible a distancia
+        Vec3d colStart = new Vec3d(padX, padY + 0.05D, padZ);
+        Vec3d colEnd = new Vec3d(padX, padY + 18.0D, padZ);
+        drawBeamSegment(matrices, vc, cam, colStart, colEnd, 0.36F, animClock * 4.0F, 255, 185, 45, 65);
+        drawBeamSegment(matrices, vc, cam, colStart, colEnd, 0.16F, -animClock * 6.0F, 255, 245, 175, 125);
+
+        // Cristal rotatorio flotando sobre el Puerto Dorado
+        double crystalY = padY + 1.45D + Math.sin(animClock * 0.14D) * 0.22D;
+        matrices.push();
+        matrices.translate(padX - cam.x, crystalY - cam.y, padZ - cam.z);
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(animClock * 5.0F));
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(35.0F));
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(45.0F));
+        drawSingleColorUvBox(vc, matrices.peek(), -0.30F, -0.30F, -0.30F, 0.60F, 0.60F, 0.60F,
+                0, 0, 1, 1, 255, 225, 105, 235);
+        matrices.pop();
+
+        if (consumers instanceof VertexConsumerProvider.Immediate imm) {
+            imm.draw(layer);
+        }
+    }
+
+    private static void renderOverworldFistSlamWorld(
+            MatrixStack matrices,
+            VertexConsumerProvider consumers,
+            Vec3d cam,
+            ClientAttackState state,
+            float tickDelta
+    ) {
+        float t = Math.min(state.totalTicks, state.elapsedTicks + tickDelta);
+        double tx = state.leftTargetX;
+        double ty = state.leftTargetY;
+        double tz = state.leftTargetZ;
+        float radius = state.crushRadius;
+
+        // 1) Telégrafo de impacto en el suelo + onda de choque
+        if (t <= 62.0F) {
+            VertexConsumer vc = consumers.getBuffer(WHITE_EMISSIVE_LAYER);
+            float chargeFrac = MathHelper.clamp(t / 48.0F, 0.0F, 1.0F);
+            float pulse = 0.72F + 0.28F * MathHelper.sin(t * 0.75F);
+            float fy = (float) ty + 0.06F;
+            float cx = (float) tx;
+            float cz = (float) tz;
+
+            matrices.push();
+            matrices.translate(-cam.x, -cam.y, -cam.z);
+            MatrixStack.Entry entry = matrices.peek();
+            Matrix4f mat = entry.getPositionMatrix();
+
+            if (t < 49.5F) {
+                int baseAlpha = Math.round((55 + chargeFrac * 60) * pulse);
+                emitHorizontalQuad(vc, mat, entry, cx - radius, cz - radius, cx + radius, cz + radius, fy,
+                        180, 35, 255, baseAlpha);
+                float inner = radius * Math.max(0.15F, chargeFrac);
+                int rCol = Math.round(MathHelper.lerp(chargeFrac, 9.0F, 255.0F));
+                int gCol = Math.round(MathHelper.lerp(chargeFrac, 254.0F, 28.0F));
+                int bCol = Math.round(MathHelper.lerp(chargeFrac, 246.0F, 95.0F));
+                emitHorizontalQuad(vc, mat, entry, cx - inner, cz - inner, cx + inner, cz + inner, fy + 0.02F,
+                        rCol, gCol, bCol, 135);
+                float rim = 0.30F;
+                emitHorizontalQuad(vc, mat, entry, cx - radius, cz - radius, cx + radius, cz - radius + rim, fy + 0.04F, 9, 254, 246, 225);
+                emitHorizontalQuad(vc, mat, entry, cx - radius, cz + radius - rim, cx + radius, cz + radius, fy + 0.04F, 9, 254, 246, 225);
+                emitHorizontalQuad(vc, mat, entry, cx - radius, cz - radius, cx - radius + rim, cz + radius, fy + 0.04F, 9, 254, 246, 225);
+                emitHorizontalQuad(vc, mat, entry, cx + radius - rim, cz - radius, cx + radius, cz + radius, fy + 0.04F, 9, 254, 246, 225);
+            } else {
+                float after = MathHelper.clamp((t - 48.0F) / 14.0F, 0.0F, 1.0F);
+                float waveHalf = radius + after * 5.5F;
+                int waveAlpha = Math.round((1.0F - after) * 200.0F);
+                if (waveAlpha > 4) {
+                    emitHorizontalQuad(vc, mat, entry, cx - waveHalf, cz - waveHalf, cx + waveHalf, cz - waveHalf + 0.55F, fy + 0.08F,
+                            9, 254, 246, waveAlpha);
+                    emitHorizontalQuad(vc, mat, entry, cx - waveHalf, cz + waveHalf - 0.55F, cx + waveHalf, cz + waveHalf, fy + 0.08F,
+                            210, 45, 255, waveAlpha);
+                    emitHorizontalQuad(vc, mat, entry, cx - waveHalf, cz - waveHalf, cx - waveHalf + 0.55F, cz + waveHalf, fy + 0.08F,
+                            9, 254, 246, waveAlpha);
+                    emitHorizontalQuad(vc, mat, entry, cx + waveHalf - 0.55F, cz - waveHalf, cx + waveHalf, cz + waveHalf, fy + 0.08F,
+                            210, 45, 255, waveAlpha);
+                }
+            }
+            matrices.pop();
+            if (consumers instanceof VertexConsumerProvider.Immediate imm) {
+                imm.draw(WHITE_EMISSIVE_LAYER);
+            }
+        }
+
+        // 2) Brecha dimensional sobre el cielo + puño colosal cayendo desde arriba
+        float emerge = MathHelper.clamp(t / 12.0F, 0.0F, 1.0F);
+        float emergeSmooth = emerge * emerge * (3.0F - 2.0F * emerge);
+        float fadeOut = t <= 58.0F ? 1.0F : MathHelper.clamp(1.0F - ((t - 58.0F) / 17.0F), 0.0F, 1.0F);
+        float portalScale = emergeSmooth * fadeOut;
+
+        VertexConsumer pvc = consumers.getBuffer(WHITE_EMISSIVE_LAYER);
+        drawHorizontalRing(matrices, pvc, cam, tx, ty + 23.0D, tz, 4.2D * portalScale, 16,
+                0.22F, t * 6.0F, 9, 254, 246, Math.round(210 * portalScale));
+        drawHorizontalRing(matrices, pvc, cam, tx, ty + 22.6D, tz, 3.0D * portalScale, 12,
+                0.18F, -t * 8.0F, 180, 40, 255, Math.round(180 * portalScale));
+        if (consumers instanceof VertexConsumerProvider.Immediate imm) {
+            imm.draw(WHITE_EMISSIVE_LAYER);
+        }
+
+        float hoverY = 12.0F + MathHelper.sin(t * 0.22F) * 0.9F;
+        float handHeight;
+        if (t < 37.0F) {
+            handHeight = MathHelper.lerp(emergeSmooth, 26.0F, hoverY);
+        } else if (t < 43.0F) {
+            float wind = MathHelper.clamp((t - 37.0F) / 6.0F, 0.0F, 1.0F);
+            float smoothWind = wind * wind * (3.0F - 2.0F * wind);
+            handHeight = MathHelper.lerp(smoothWind, hoverY, hoverY + 3.6F);
+        } else if (t < 48.0F) {
+            float drop = MathHelper.clamp((t - 43.0F) / 5.0F, 0.0F, 1.0F);
+            float accel = drop * drop * drop;
+            handHeight = MathHelper.lerp(accel, hoverY + 3.6F, 0.08F);
+        } else {
+            float liftBack = t <= 58.0F ? 0.0F : MathHelper.clamp((t - 58.0F) / 17.0F, 0.0F, 1.0F);
+            handHeight = 0.08F + liftBack * 22.0F;
+        }
+
+        Identifier[] texs = {CLEAN_TEXTURE, GLOW_TEXTURE};
+        for (int p = 0; p < 2; p++) {
+            RenderLayer armLayer = p == 1
+                    ? RenderLayer.getEntityTranslucentEmissive(texs[p])
+                    : RenderLayer.getEntityCutoutNoCull(texs[p]);
+            VertexConsumer armVc = consumers.getBuffer(armLayer);
+            matrices.push();
+            matrices.translate(tx - cam.x, (ty + handHeight) - cam.y, tz - cam.z);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(t * 0.8F));
+            drawTexturedArmCube(armVc, matrices.peek(), -3.6F, 0.0F, -3.6F, 7.2F, 21.6F, 7.2F, false, false, 255, 255, 255, 255);
+            drawTexturedArmCube(armVc, matrices.peek(), -3.9F, -0.04F, -3.9F, 7.8F, 22.2F, 7.8F, false, true, 255, 255, 255, 255);
+            if (p == 1 && ((int) t) % 8 < 2) {
+                drawTexturedArmCube(armVc, matrices.peek(), -4.2F, 0.2F, -3.6F, 7.2F, 21.6F, 7.2F, false, false, 9, 254, 246, 110);
+            }
+            matrices.pop();
+            if (consumers instanceof VertexConsumerProvider.Immediate imm) {
+                imm.draw(armLayer);
+            }
+        }
+    }
+
+    private static void renderSkyLaserWorld(
+            MatrixStack matrices,
+            VertexConsumerProvider consumers,
+            Vec3d cam,
+            ClientAttackState state,
+            float animClock,
+            float tickDelta
+    ) {
+        float t = Math.min(state.totalTicks, state.elapsedTicks + tickDelta);
+        double tx = state.leftTargetX;
+        double ty = state.leftTargetY;
+        double tz = state.leftTargetZ;
+        double skyY = ty + 46.0D;
+        float radius = state.crushRadius;
+
+        RenderLayer layer = WHITE_EMISSIVE_LAYER;
+        VertexConsumer vc = consumers.getBuffer(layer);
+
+        float openFrac = t < 12.0F
+                ? MathHelper.clamp(t / 12.0F, 0.0F, 1.0F)
+                : (t > 74.0F ? MathHelper.clamp(1.0F - (t - 74.0F) / 10.0F, 0.0F, 1.0F) : 1.0F);
+
+        // Apertura orbital en el cielo
+        drawHorizontalRing(matrices, vc, cam, tx, skyY, tz, 4.6D * openFrac, 18,
+                0.24F, animClock * 7.0F, 9, 254, 246, Math.round(220 * openFrac));
+        drawHorizontalRing(matrices, vc, cam, tx, skyY - 0.5D, tz, 3.1D * openFrac, 14,
+                0.18F, -animClock * 9.5F, 185, 40, 255, Math.round(200 * openFrac));
+        matrices.push();
+        matrices.translate(tx - cam.x, skyY - cam.y, tz - cam.z);
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(animClock * 12.0F));
+        float skyCore = 1.15F * openFrac;
+        drawSingleColorUvBox(vc, matrices.peek(), -skyCore, -0.5F, -skyCore, skyCore * 2.0F, 1.0F, skyCore * 2.0F,
+                0, 0, 1, 1, t >= 44.0F ? 255 : 9, t >= 44.0F ? 235 : 254, t >= 44.0F ? 140 : 246, Math.round(230 * openFrac));
+        matrices.pop();
+
+        if (t < 44.0F) {
+            // Fase de rastreo (0..22) y fijado (22..44)
+            boolean locked = t >= 22.0F;
+            float chargeFrac = MathHelper.clamp(t / 44.0F, 0.0F, 1.0F);
+            int ringR = locked ? 255 : 9;
+            int ringG = locked ? 55 : 254;
+            int ringB = locked ? 85 : 246;
+            int ringA = Math.round(145 + 95 * chargeFrac);
+
+            drawHorizontalRing(matrices, vc, cam, tx, ty + 0.12D, tz, radius, 16,
+                    0.095F, animClock * (locked ? 6.0F : 2.5F), ringR, ringG, ringB, ringA);
+            double lockRadius = Math.max(0.45D, radius * (1.0D - chargeFrac * 0.85D));
+            drawHorizontalRing(matrices, vc, cam, tx, ty + 0.18D, tz, lockRadius, 12,
+                    0.075F, -animClock * 8.0F, 255, 220, 95, ringA);
+
+            // Mira de 4 barras en el suelo + láser delgado de apuntado desde el cielo
+            Vec3d groundPt = new Vec3d(tx, ty + 0.15D, tz);
+            Vec3d skyPt = new Vec3d(tx, skyY, tz);
+            drawBeamSegment(matrices, vc, cam, groundPt, skyPt, locked ? 0.14F : 0.08F, animClock * 12.0F,
+                    ringR, ringG, ringB, Math.round(80 + 115 * chargeFrac));
+
+            double crossSpan = radius * 1.15D;
+            drawBeamSegment(matrices, vc, cam, new Vec3d(tx - crossSpan, ty + 0.12D, tz),
+                    new Vec3d(tx + crossSpan, ty + 0.12D, tz), 0.06F, 0.0F, ringR, ringG, ringB, ringA);
+            drawBeamSegment(matrices, vc, cam, new Vec3d(tx, ty + 0.12D, tz - crossSpan),
+                    new Vec3d(tx, ty + 0.12D, tz + crossSpan), 0.06F, 0.0F, ringR, ringG, ringB, ringA);
+        } else {
+            // Fase de disparo (44..74) y disipación (74..84)
+            float beamScale = t <= 74.0F ? 1.0F : MathHelper.clamp(1.0F - (t - 74.0F) / 10.0F, 0.0F, 1.0F);
+            Vec3d groundPt = new Vec3d(tx, ty + 0.05D, tz);
+            Vec3d skyPt = new Vec3d(tx, skyY, tz);
+
+            drawBeamSegment(matrices, vc, cam, groundPt, skyPt, 2.05F * beamScale, animClock * 18.0F,
+                    185, 36, 255, Math.round(105 * beamScale));
+            drawBeamSegment(matrices, vc, cam, groundPt, skyPt, 1.25F * beamScale, -animClock * 24.0F,
+                    9, 254, 246, Math.round(170 * beamScale));
+            drawBeamSegment(matrices, vc, cam, groundPt, skyPt, 0.62F * beamScale, animClock * 30.0F,
+                    255, 210, 95, Math.round(215 * beamScale));
+            drawBeamSegment(matrices, vc, cam, groundPt, skyPt, 0.26F * beamScale, -animClock * 36.0F,
+                    255, 255, 255, Math.round(250 * beamScale));
+
+            // Núcleo de impacto ardiente + ondas expansivas en el piso
+            matrices.push();
+            matrices.translate(tx - cam.x, ty + 0.5D - cam.y, tz - cam.z);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(animClock * 22.0F));
+            float imp = 1.6F * beamScale;
+            drawSingleColorUvBox(vc, matrices.peek(), -imp, -0.45F, -imp, imp * 2.0F, 1.1F, imp * 2.0F,
+                    0, 0, 1, 1, 255, 230, 145, Math.round(230 * beamScale));
+            matrices.pop();
+
+            float ringPhase = ((t - 44.0F) * 0.14F) % 1.0F;
+            double shockR = radius + ringPhase * 4.5D;
+            drawHorizontalRing(matrices, vc, cam, tx, ty + 0.18D, tz, shockR, 18,
+                    0.13F * beamScale, animClock * 6.0F, 9, 254, 246, Math.round((1.0F - ringPhase) * 210 * beamScale));
+            drawHorizontalRing(matrices, vc, cam, tx, ty + 0.12D, tz, radius, 16,
+                    0.12F * beamScale, -animClock * 5.0F, 255, 195, 70, Math.round(200 * beamScale));
+        }
+
+        if (consumers instanceof VertexConsumerProvider.Immediate imm) {
+            imm.draw(layer);
+        }
     }
 }

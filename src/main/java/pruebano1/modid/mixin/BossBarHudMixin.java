@@ -21,7 +21,6 @@ import pruebano1.modid.client.MobHealthHudOverlay;
 import java.util.Map;
 import java.util.UUID;
 
-/** Mixin de integración con el motor base. */
 @Mixin(BossBarHud.class)
 public abstract class BossBarHudMixin {
 

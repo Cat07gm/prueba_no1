@@ -40,6 +40,8 @@ import net.minecraft.item.BowItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket;
+import net.minecraft.network.packet.s2c.play.PositionFlag;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
@@ -50,9 +52,13 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.entity.AmloEntity;
@@ -70,18 +76,22 @@ import pruebano1.modid.mixin.CreeperEntityAccessor;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
 import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 
-/** Gestión de estado y lógica del sistema. */
 public final class WorldDayDifficultyManager {
 
     public static final long TICKS_PER_DAY = 24000L;
     public static final int MAX_TRACKED_DAY = 200;
     public static final int MAX_DIFFICULTY_LEVEL = 20;
     public static final long DIMENSIONAL_BREACH_DAY = 80L;
+    public static final long PHANTOM_GRAB_DAY = 50L;
     public static final float SHULKER_DAMAGE_MULTIPLIER = 2.5F;        // nerf 25% del bonus (antes 3.0)
     public static final long SHULKER_QUAD_DAMAGE_DAY = 150L;
     public static final float SHULKER_QUAD_DAMAGE_MULTIPLIER = 2.875F; // nerf 25% del bonus (antes 3.5)
@@ -126,7 +136,19 @@ public final class WorldDayDifficultyManager {
     private static final String AGGRO_ENDERMAN_TAG = "prueba_no1_aggro_enderman";
     private static final String DAY190_ENRAGED_TAG = "prueba_no1_day190_enraged";
     private static final String DAY200_GLITCH_ELITE_TAG = "prueba_no1_day200_glitch";
+    private static final String PHANTOM_GRABBER_TAG = "prueba_no1_phantom_grabber";
+    private static final String PHANTOM_GRAB_ROLLED_TAG = "prueba_no1_phantom_grab_rolled";
     private static final int LONG_EFFECT_TICKS = 999999;
+
+    private static final float PHANTOM_GRABBER_CHANCE_DAY50 = 0.40F;
+    private static final float PHANTOM_GRABBER_CHANCE_DAY150 = 0.55F;
+    private static final double PHANTOM_LIFT_SPEED = 0.25D;
+    private static final double PHANTOM_MIN_LIFT_HEIGHT = 12.0D;
+    private static final double PHANTOM_EXTRA_LIFT_HEIGHT = 5.0D;
+    private static final double PHANTOM_HOLD_Y_OFFSET = 2.02D;
+    private static final int PHANTOM_MAX_HOLD_TICKS = 68;
+    private static final long PLAYER_GRAB_COOLDOWN_TICKS = 140L;
+    private static final long PHANTOM_GRAB_COOLDOWN_TICKS = 180L;
 
     private static final Identifier DAILY_HP_ID = Identifier.of(Prueba_no1.MOD_ID, "daily_mob_hp");
     private static final Identifier PLAYER_HP_ID = Identifier.of(Prueba_no1.MOD_ID, "player_mob_hp");
@@ -146,6 +168,49 @@ public final class WorldDayDifficultyManager {
     };
 
     private static final Map<MobEntity, Long> APPLIED_SIGNATURES = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<UUID, ActivePhantomGrab> ACTIVE_PHANTOM_GRABS = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> PLAYER_GRAB_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> PHANTOM_GRAB_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+
+    private static final class ActivePhantomGrab {
+        final UUID phantomUuid;
+        final UUID playerUuid;
+        final RegistryKey<World> worldKey;
+        final double startY;
+        final double targetLiftHeight;
+        double carryX;
+        double carryY;
+        double carryZ;
+        double driftX;
+        double driftZ;
+        final float phantomYaw;
+        int ticksHeld;
+
+        ActivePhantomGrab(
+                UUID phantomUuid,
+                UUID playerUuid,
+                RegistryKey<World> worldKey,
+                double startX,
+                double startY,
+                double startZ,
+                double targetLiftHeight,
+                double driftX,
+                double driftZ,
+                float phantomYaw
+        ) {
+            this.phantomUuid = phantomUuid;
+            this.playerUuid = playerUuid;
+            this.worldKey = worldKey;
+            this.startY = startY;
+            this.targetLiftHeight = targetLiftHeight;
+            this.carryX = startX;
+            this.carryY = startY;
+            this.carryZ = startZ;
+            this.driftX = driftX;
+            this.driftZ = driftZ;
+            this.phantomYaw = phantomYaw;
+        }
+    }
 
     private static int tickCounter = 0;
     private static long lastScannedSignature = Long.MIN_VALUE;
@@ -157,6 +222,71 @@ public final class WorldDayDifficultyManager {
         tickCounter = 0;
         lastScannedSignature = Long.MIN_VALUE;
         APPLIED_SIGNATURES.clear();
+        ACTIVE_PHANTOM_GRABS.clear();
+        PLAYER_GRAB_COOLDOWN_UNTIL.clear();
+        PHANTOM_GRAB_COOLDOWN_UNTIL.clear();
+    }
+
+    public static boolean isPhantomHoldingPlayer(@Nullable Entity attacker, @Nullable Entity victim) {
+        if (!(attacker instanceof PhantomEntity) || !(victim instanceof ServerPlayerEntity)) {
+            return false;
+        }
+        ActivePhantomGrab grab = ACTIVE_PHANTOM_GRABS.get(victim.getUuid());
+        return grab != null && grab.phantomUuid.equals(attacker.getUuid());
+    }
+
+    public static boolean isPhantomHoldingAnyPlayer(@Nullable Entity entity) {
+        if (!(entity instanceof PhantomEntity)) {
+            return false;
+        }
+        UUID id = entity.getUuid();
+        for (ActivePhantomGrab grab : ACTIVE_PHANTOM_GRABS.values()) {
+            if (grab.phantomUuid.equals(id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static void onEntityKilled(@Nullable LivingEntity entity) {
+        if (entity == null) {
+            return;
+        }
+        if (entity instanceof ServerPlayerEntity player) {
+            ACTIVE_PHANTOM_GRABS.remove(player.getUuid());
+            return;
+        }
+        if (entity instanceof PhantomEntity phantom) {
+            UUID phantomId = phantom.getUuid();
+            Iterator<Map.Entry<UUID, ActivePhantomGrab>> it = ACTIVE_PHANTOM_GRABS.entrySet().iterator();
+            while (it.hasNext()) {
+                Map.Entry<UUID, ActivePhantomGrab> entry = it.next();
+                ActivePhantomGrab grab = entry.getValue();
+                if (!grab.phantomUuid.equals(phantomId)) {
+                    continue;
+                }
+                it.remove();
+                if (phantom.getWorld() instanceof ServerWorld sw && sw.getServer() != null) {
+                    PLAYER_GRAB_COOLDOWN_UNTIL.put(grab.playerUuid, sw.getTime() + 100L);
+                    ServerPlayerEntity player = sw.getServer().getPlayerManager().getPlayer(grab.playerUuid);
+                    if (player != null && player.isAlive()) {
+                        player.sendMessage(
+                                Text.literal("¡Derrotaste al Fantasma y te liberaste!").formatted(Formatting.GREEN),
+                                true
+                        );
+                        player.playSoundToPlayer(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 0.85F, 1.25F);
+                    }
+                }
+            }
+        }
+    }
+
+    public static void onPlayerDisconnect(@Nullable UUID playerUuid) {
+        if (playerUuid == null) {
+            return;
+        }
+        ACTIVE_PHANTOM_GRABS.remove(playerUuid);
+        PLAYER_GRAB_COOLDOWN_UNTIL.remove(playerUuid);
     }
 
     private static long scaleSignature(long day, int connectedPlayers) {
@@ -329,6 +459,7 @@ public final class WorldDayDifficultyManager {
         if (server == null) {
             return;
         }
+        tickActivePhantomGrabs(server);
         tickCounter++;
         if (tickCounter < 80) {
             return;
@@ -346,7 +477,7 @@ public final class WorldDayDifficultyManager {
         long sig = scaleSignature(day, connected);
         boolean signatureChanged = (sig != lastScannedSignature);
         lastScannedSignature = sig;
-        if (!signatureChanged && eventDay < DIMENSIONAL_BREACH_DAY) {
+        if (!signatureChanged && eventDay < PHANTOM_GRAB_DAY) {
             return;
         }
         double scanRadiusH = signatureChanged ? 48.0D : 24.0D;
@@ -370,6 +501,10 @@ public final class WorldDayDifficultyManager {
                 if (isFirstInit) {
                     mob.addCommandTag(INIT_TAG);
                     applyMilestoneSpawnEvents(mob, world, eventDay);
+                } else if (eventDay >= PHANTOM_GRAB_DAY
+                        && mob instanceof PhantomEntity
+                        && !mob.getCommandTags().contains(PHANTOM_GRAB_ROLLED_TAG)) {
+                    rollPhantomGrabberTrait(mob, world.getRandom(), eventDay);
                 }
                 double endermanRadiusSq = eventDay >= 150L ? 10.5D * 10.5D : 9.0D * 9.0D;
                 if (eventDay >= 80L && mob instanceof EndermanEntity enderman
@@ -439,6 +574,11 @@ public final class WorldDayDifficultyManager {
             } else if (mob instanceof PhantomEntity) {
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 38, 0, false, true, true));
             }
+        }
+        if (day >= PHANTOM_GRAB_DAY && mob instanceof PhantomEntity phantom
+                && phantom.isAlive()
+                && phantom.getCommandTags().contains(PHANTOM_GRABBER_TAG)) {
+            tryStartPhantomGrab(world, phantom, player);
         }
         if (day >= 180L && mob.isAlive()) {
             float healAmt = MathHelper.clamp(damageTaken * 0.15F, 0.75F, 3.75F);
@@ -628,6 +768,9 @@ public final class WorldDayDifficultyManager {
             }
         }
 
+        if (day >= PHANTOM_GRAB_DAY && mob instanceof PhantomEntity) {
+            rollPhantomGrabberTrait(mob, random, day);
+        }
         if (day >= 150L && mob instanceof PhantomEntity) {
             mob.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, LONG_EFFECT_TICKS, 1, true, false, false));
             mob.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, LONG_EFFECT_TICKS, 0, true, false, false));
@@ -781,5 +924,226 @@ public final class WorldDayDifficultyManager {
     ) {
         Registry<Enchantment> registry = world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT);
         registry.getOptional(key).ifPresent(entry -> stack.addEnchantment(entry, level));
+    }
+
+    private static void rollPhantomGrabberTrait(MobEntity mob, Random random, long day) {
+        if (!(mob instanceof PhantomEntity)) {
+            return;
+        }
+        mob.addCommandTag(PHANTOM_GRAB_ROLLED_TAG);
+        float chance = day >= 150L ? PHANTOM_GRABBER_CHANCE_DAY150 : PHANTOM_GRABBER_CHANCE_DAY50;
+        if (random.nextFloat() < chance) {
+            mob.addCommandTag(PHANTOM_GRABBER_TAG);
+        }
+    }
+
+    private static void tryStartPhantomGrab(ServerWorld world, PhantomEntity phantom, ServerPlayerEntity player) {
+        if (ACTIVE_PHANTOM_GRABS.containsKey(player.getUuid())
+                || isPhantomHoldingAnyPlayer(phantom)
+                || player.hasVehicle()
+                || player.hasNoGravity()
+                || DownedStateManager.isDowned(player)) {
+            return;
+        }
+        long now = world.getTime();
+        long playerCooldownUntil = PLAYER_GRAB_COOLDOWN_UNTIL.getOrDefault(player.getUuid(), 0L);
+        long phantomCooldownUntil = PHANTOM_GRAB_COOLDOWN_UNTIL.getOrDefault(phantom.getUuid(), 0L);
+        if (now < playerCooldownUntil || now < phantomCooldownUntil) {
+            return;
+        }
+
+        double liftHeight = PHANTOM_MIN_LIFT_HEIGHT + world.random.nextDouble() * PHANTOM_EXTRA_LIFT_HEIGHT;
+        double angle = world.random.nextDouble() * (Math.PI * 2.0D);
+        double driftX = Math.cos(angle) * 0.045D;
+        double driftZ = Math.sin(angle) * 0.045D;
+        ActivePhantomGrab grab = new ActivePhantomGrab(
+                phantom.getUuid(),
+                player.getUuid(),
+                world.getRegistryKey(),
+                player.getX(),
+                player.getY(),
+                player.getZ(),
+                liftHeight,
+                driftX,
+                driftZ,
+                phantom.getYaw()
+        );
+        ACTIVE_PHANTOM_GRABS.put(player.getUuid(), grab);
+        player.stopGliding();
+        player.fallDistance = 0.0F;
+
+        world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.ENTITY_PHANTOM_BITE, SoundCategory.HOSTILE, 0.9F, 0.85F);
+        world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.ENTITY_PHANTOM_FLAP, SoundCategory.HOSTILE, 1.0F, 0.95F);
+        world.spawnParticles(ParticleTypes.CLOUD, player.getX(), player.getBodyY(0.75D), player.getZ(),
+                10, 0.35D, 0.35D, 0.35D, 0.04D);
+        player.sendMessage(
+                Text.literal("¡Un Fantasma te está elevando! ¡Mátalo antes de que te suelte!")
+                        .formatted(Formatting.RED, Formatting.BOLD),
+                true
+        );
+    }
+
+    private static void tickActivePhantomGrabs(MinecraftServer server) {
+        if (ACTIVE_PHANTOM_GRABS.isEmpty()) {
+            return;
+        }
+        Iterator<Map.Entry<UUID, ActivePhantomGrab>> it = ACTIVE_PHANTOM_GRABS.entrySet().iterator();
+        while (it.hasNext()) {
+            ActivePhantomGrab grab = it.next().getValue();
+            ServerWorld world = server.getWorld(grab.worldKey);
+            ServerPlayerEntity player = server.getPlayerManager().getPlayer(grab.playerUuid);
+            if (world == null
+                    || player == null
+                    || !BossScalingHelper.isValidCombatPlayer(player)
+                    || DownedStateManager.isDowned(player)
+                    || player.hasVehicle()
+                    || player.getServerWorld() != world) {
+                it.remove();
+                continue;
+            }
+
+            Entity rawPhantom = world.getEntity(grab.phantomUuid);
+            if (!(rawPhantom instanceof PhantomEntity phantom) || !phantom.isAlive() || phantom.isRemoved()) {
+                it.remove();
+                PLAYER_GRAB_COOLDOWN_UNTIL.put(grab.playerUuid, world.getTime() + 100L);
+                player.sendMessage(
+                        Text.literal("¡Derrotaste al Fantasma y te liberaste!").formatted(Formatting.GREEN),
+                        true
+                );
+                player.playSoundToPlayer(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 0.85F, 1.25F);
+                continue;
+            }
+
+            if (player.squaredDistanceTo(grab.carryX, grab.carryY, grab.carryZ) > 36.0D) {
+                it.remove();
+                long now = world.getTime();
+                PLAYER_GRAB_COOLDOWN_UNTIL.put(grab.playerUuid, now + PLAYER_GRAB_COOLDOWN_TICKS);
+                PHANTOM_GRAB_COOLDOWN_UNTIL.put(grab.phantomUuid, now + PHANTOM_GRAB_COOLDOWN_TICKS);
+                continue;
+            }
+
+            double nextX = grab.carryX + grab.driftX;
+            double nextY = grab.carryY + PHANTOM_LIFT_SPEED;
+            double nextZ = grab.carryZ + grab.driftZ;
+
+            boolean canMoveFull = canHoldAt(world, player, phantom, nextX, nextY, nextZ);
+            boolean hitCeiling = false;
+            if (canMoveFull) {
+                grab.carryX = nextX;
+                grab.carryY = nextY;
+                grab.carryZ = nextZ;
+            } else {
+                grab.driftX = 0.0D;
+                grab.driftZ = 0.0D;
+                if (canHoldAt(world, player, phantom, grab.carryX, nextY, grab.carryZ)) {
+                    grab.carryY = nextY;
+                } else {
+                    hitCeiling = true;
+                }
+            }
+
+            boolean reachedHeight = grab.carryY >= grab.startY + grab.targetLiftHeight;
+            boolean expired = grab.ticksHeld >= PHANTOM_MAX_HOLD_TICKS;
+            if (reachedHeight || expired || (hitCeiling && grab.ticksHeld >= 8)) {
+                it.remove();
+                releasePhantomGrab(world, phantom, player, grab);
+                continue;
+            }
+
+            phantom.refreshPositionAndAngles(
+                    grab.carryX,
+                    grab.carryY + PHANTOM_HOLD_Y_OFFSET,
+                    grab.carryZ,
+                    grab.phantomYaw,
+                    -18.0F
+            );
+            phantom.setVelocity(grab.driftX, PHANTOM_LIFT_SPEED, grab.driftZ);
+            phantom.velocityModified = true;
+            phantom.fallDistance = 0.0F;
+
+            player.stopGliding();
+            player.fallDistance = 0.0F;
+            Vec3d delta = new Vec3d(
+                    grab.carryX - player.getX(),
+                    grab.carryY - player.getY(),
+                    grab.carryZ - player.getZ()
+            );
+            if (delta.lengthSquared() > 1.35D * 1.35D) {
+                player.teleport(world, grab.carryX, grab.carryY, grab.carryZ, PositionFlag.ROT, 0.0F, 0.0F, false);
+            }
+            player.setVelocity(
+                    MathHelper.clamp(delta.x * 0.50D + grab.driftX, -0.75D, 0.75D),
+                    MathHelper.clamp(delta.y * 0.50D + PHANTOM_LIFT_SPEED + 0.078D, 0.08D, 0.75D),
+                    MathHelper.clamp(delta.z * 0.50D + grab.driftZ, -0.75D, 0.75D)
+            );
+            player.velocityModified = true;
+            player.networkHandler.sendPacket(new EntityVelocityUpdateS2CPacket(player));
+
+            if (grab.ticksHeld % 8 == 0) {
+                world.playSound(null, phantom.getX(), phantom.getY(), phantom.getZ(),
+                        SoundEvents.ENTITY_PHANTOM_FLAP, SoundCategory.HOSTILE, 0.8F, 0.9F);
+                world.spawnParticles(ParticleTypes.CLOUD,
+                        grab.carryX, grab.carryY + 1.85D, grab.carryZ,
+                        3, 0.25D, 0.1D, 0.25D, 0.02D);
+            }
+            if (grab.ticksHeld > 0 && grab.ticksHeld % 15 == 0) {
+                player.sendMessage(
+                        Text.literal("¡Un Fantasma te está elevando! ¡Mátalo antes de que te suelte!")
+                                .formatted(Formatting.RED, Formatting.BOLD),
+                        true
+                );
+            }
+            grab.ticksHeld++;
+        }
+    }
+
+    private static boolean canHoldAt(
+            ServerWorld world,
+            ServerPlayerEntity player,
+            PhantomEntity phantom,
+            double x,
+            double y,
+            double z
+    ) {
+        if (y + PHANTOM_HOLD_Y_OFFSET + phantom.getHeight() >= world.getTopYInclusive()) {
+            return false;
+        }
+        var playerBox = player.getBoundingBox().offset(x - player.getX(), y - player.getY(), z - player.getZ());
+        var phantomBox = phantom.getBoundingBox().offset(
+                x - phantom.getX(),
+                (y + PHANTOM_HOLD_Y_OFFSET) - phantom.getY(),
+                z - phantom.getZ()
+        );
+        return world.isSpaceEmpty(player, playerBox) && world.isSpaceEmpty(phantom, phantomBox);
+    }
+
+    private static void releasePhantomGrab(
+            ServerWorld world,
+            PhantomEntity phantom,
+            ServerPlayerEntity player,
+            ActivePhantomGrab grab
+    ) {
+        long now = world.getTime();
+        PLAYER_GRAB_COOLDOWN_UNTIL.put(grab.playerUuid, now + PLAYER_GRAB_COOLDOWN_TICKS);
+        PHANTOM_GRAB_COOLDOWN_UNTIL.put(grab.phantomUuid, now + PHANTOM_GRAB_COOLDOWN_TICKS);
+
+        player.setVelocity(grab.driftX * 1.4D, -0.15D, grab.driftZ * 1.4D);
+        player.velocityModified = true;
+        player.networkHandler.sendPacket(new EntityVelocityUpdateS2CPacket(player));
+
+        phantom.addVelocity(0.0D, 0.45D, 0.0D);
+        phantom.velocityModified = true;
+
+        world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.ENTITY_PHANTOM_SWOOP, SoundCategory.HOSTILE, 1.0F, 0.85F);
+        world.spawnParticles(ParticleTypes.GUST,
+                player.getX(), player.getBodyY(0.8D), player.getZ(),
+                4, 0.3D, 0.2D, 0.3D, 0.05D);
+        player.sendMessage(
+                Text.literal("¡El Fantasma te soltó desde las alturas!").formatted(Formatting.RED),
+                true
+        );
     }
 }

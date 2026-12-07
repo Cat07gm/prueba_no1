@@ -27,7 +27,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Objeto personalizado del mod. */
 public class AstralitaCromicaSwordItem extends SwordItem {
 
     private static final float ARMOR_PENETRATION_RATIO = 0.30F;
@@ -50,7 +49,6 @@ public class AstralitaCromicaSwordItem extends SwordItem {
         return result;
     }
 
-    /** Procesa el evento o acción solicitada. */
     public static void applyArmorPiercingBonus(
             ServerWorld world,
             @Nullable LivingEntity attacker,

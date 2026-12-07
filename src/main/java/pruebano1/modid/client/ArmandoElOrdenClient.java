@@ -7,10 +7,11 @@ import pruebano1.modid.network.ArmandoShadowEntitySyncPayload;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Módulo principal e implementación del sistema. */
 public final class ArmandoElOrdenClient {
 
     private static volatile boolean active = false;
+    private static volatile int kills = 0;
+    private static volatile int required = 20;
     private static final Set<Integer> SHADOW_ENTITY_IDS = ConcurrentHashMap.newKeySet();
     @Nullable
     private static Boolean previewShadowOverride = null;
@@ -19,7 +20,12 @@ public final class ArmandoElOrdenClient {
     }
 
     public static void applyEventPayload(ArmandoEventSyncPayload payload) {
-        active = payload != null && payload.active();
+        if (payload == null) {
+            return;
+        }
+        active = payload.active();
+        kills = payload.kills();
+        required = payload.required();
         if (!active) {
             SHADOW_ENTITY_IDS.clear();
         }
@@ -44,6 +50,14 @@ public final class ArmandoElOrdenClient {
         return active;
     }
 
+    public static int getKills() {
+        return kills;
+    }
+
+    public static int getRequired() {
+        return required;
+    }
+
     public static boolean isShadowEntity(int entityId) {
         return SHADOW_ENTITY_IDS.contains(entityId);
     }
@@ -58,6 +72,8 @@ public final class ArmandoElOrdenClient {
 
     public static void reset() {
         active = false;
+        kills = 0;
+        required = 20;
         SHADOW_ENTITY_IDS.clear();
         previewShadowOverride = null;
     }

@@ -434,6 +434,9 @@ public final class DesarmandoElDesordenManager {
                 it.remove();
                 continue;
             }
+            if (WorldDayDifficultyManager.isPhantomHoldingAnyPlayer(mob)) {
+                continue;
+            }
             mob.setNoGravity(true);
             LivingEntity target = mob.getTarget();
             Vec3d vel = mob.getVelocity();
@@ -562,7 +565,7 @@ public final class DesarmandoElDesordenManager {
             return;
         }
         state.markDirty();
-        giveOrDrop(player, new ItemStack(ModItem.TONY_COIN, 12));
+        giveOrDrop(player, new ItemStack(ModItem.TONY_COIN, 5));
         giveOrDrop(player, new ItemStack(ModItem.REFINED_SCARLET_INGOT, 3));
         giveOrDrop(player, new ItemStack(ModItem.BOTIQUIN_TACTICO, 2));
         giveOrDrop(player, new ItemStack(Items.GOLDEN_APPLE, 2));

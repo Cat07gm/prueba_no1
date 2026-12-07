@@ -19,7 +19,6 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** Módulo principal e implementación del sistema. */
 public final class EncyclopediaTheme {
 
     private static final Quaternionf SCRATCH_ENTITY_ROTATION = new Quaternionf();
@@ -28,7 +27,6 @@ public final class EncyclopediaTheme {
     private static final SilhouetteVertexConsumerProvider SHARED_SILHOUETTE_PROVIDER =
             new SilhouetteVertexConsumerProvider(20, 12, 8);
 
-    // Sección auxiliar
     public static final int WOOD_OUTER_BORDER = 0xFF140B06;
     public static final int WOOD_SHADOW = 0xFF22130B;
     public static final int WOOD_DARK = 0xFF311D11;
@@ -98,7 +96,6 @@ public final class EncyclopediaTheme {
     private EncyclopediaTheme() {
     }
 
-    /** Renderiza los elementos correspondientes. */
     public static void drawBookOuterFrame(DrawContext context, int x, int y, int w, int h) {
         // Sombra proyectada suave detrás del tomo
         context.fill(x + 3, y + 3, x + w + 3, y + h + 3, 0x66000000);
@@ -113,7 +110,6 @@ public final class EncyclopediaTheme {
         context.fill(x + 1, y + h - 3, x + w - 1, y + h - 1, WOOD_SHADOW);
         context.fill(x + w - 3, y + 1, x + w - 1, y + h - 1, WOOD_SHADOW);
 
-        // Sección auxiliar
         context.drawBorder(x + 4, y + 4, w - 8, h - 8, GOLD_DARK);
 
         drawCornerScarletClasp(context, x, y, false, false);
@@ -122,7 +118,6 @@ public final class EncyclopediaTheme {
         drawCornerScarletClasp(context, x + w - 12, y + h - 12, true, true);
     }
 
-    /** Renderiza los elementos correspondientes. */
     public static void drawCornerScarletClasp(DrawContext context, int x, int y, boolean right, boolean bottom) {
         // Placa base dorada en L
         context.fill(x, y, x + 12, y + 12, WOOD_OUTER_BORDER);
@@ -142,7 +137,6 @@ public final class EncyclopediaTheme {
         context.fill(gemX + 1, gemY + 1, gemX + 2, gemY + 2, SCARLET_BRIGHT);
     }
 
-    /** Renderiza los elementos correspondientes. */
     public static void drawParchmentPage(DrawContext context, int x, int y, int w, int h) {
         if (w <= 4 || h <= 4) {
             return;
@@ -155,7 +149,6 @@ public final class EncyclopediaTheme {
         context.drawBorder(x + 3, y + 3, w - 6, h - 6, PARCHMENT_RULE);
     }
 
-    /** Renderiza los elementos correspondientes. */
     public static void drawBookSpine(DrawContext context, int spineX, int y, int h) {
         context.fill(spineX - 3, y, spineX + 3, y + h, WOOD_DARK);
         context.fill(spineX - 1, y, spineX + 1, y + h, WOOD_SHADOW);
@@ -170,7 +163,6 @@ public final class EncyclopediaTheme {
         }
     }
 
-    /** Renderiza los elementos correspondientes. */
     public static void drawParchmentCard(DrawContext context, int x, int y, int w, int h, boolean hovered, boolean active) {
         int bg = active ? PARCHMENT_BRIGHT : (hovered ? PARCHMENT_CARD_HOVER : PARCHMENT_CARD);
         int border = active ? SCARLET_MAIN : (hovered ? GOLD_DEEP : PARCHMENT_BORDER);
@@ -183,7 +175,6 @@ public final class EncyclopediaTheme {
         }
     }
 
-    /** Renderiza los elementos correspondientes. */
     public static void drawDarkShowcaseAlcove(DrawContext context, int x, int y, int w, int h, int accentBorder) {
         context.fill(x, y, x + w, y + h, WOOD_OUTER_BORDER);
         context.fillGradient(x + 2, y + 2, x + w - 2, y + h - 2, 0xFF1D110A, 0xFF332014);
@@ -203,7 +194,6 @@ public final class EncyclopediaTheme {
         context.fill(x, y, x + 2, y + 2, GOLD_BRIGHT);
     }
 
-    /** Renderiza los elementos correspondientes. */
     public static void drawMinecraftSlot(
             DrawContext context,
             int x,
@@ -216,7 +206,6 @@ public final class EncyclopediaTheme {
         int bg = selected ? 0xFFF2DFBA : (hovered ? PARCHMENT_SLOT_HOVER : PARCHMENT_SLOT_BG);
         context.fill(x, y, x + size, y + size, bg);
 
-        // Sección auxiliar
         context.fill(x, y, x + size - 1, y + 1, PARCHMENT_SHADOW);
         context.fill(x, y, x + 1, y + size - 1, PARCHMENT_SHADOW);
         context.fill(x + 1, y + size - 1, x + size, y + size, PARCHMENT_BRIGHT);
@@ -234,7 +223,6 @@ public final class EncyclopediaTheme {
         }
     }
 
-    /** Renderiza los elementos correspondientes. */
     public static void drawMinecraftButton(
             DrawContext context,
             int x,
@@ -284,7 +272,6 @@ public final class EncyclopediaTheme {
         context.fill(x + w - 2, y + 1, x + w - 1, y + h - 1, botShadow);
     }
 
-    /** Renderiza los elementos correspondientes. */
     public static void drawBookmarkTab(
             DrawContext context,
             int x,
@@ -301,12 +288,10 @@ public final class EncyclopediaTheme {
         context.fill(x + 1, y + 1, x + w - 1, y + h - 1, bg);
         context.fill(x + 1, y + 1, x + w - 2, y + 2, active ? GOLD_BRIGHT : WOOD_HIGHLIGHT);
 
-        // Sección auxiliar
         int ribbonColor = active ? (specialSection ? GOLD_BRIGHT : SCARLET_BRIGHT) : (specialSection ? GOLD_DEEP : SCARLET_DEEP);
         context.fill(x + 1, y + 1, x + 4, y + h - 1, ribbonColor);
     }
 
-    /** Renderiza los elementos correspondientes. */
     public static void drawAdvancementNodeFrame(
             DrawContext context,
             int x,
@@ -404,7 +389,6 @@ public final class EncyclopediaTheme {
             context.fill(x + size / 2 - 2, y - 2, x + size / 2 + 2, y, frameHighlight);
         }
 
-        // Sección auxiliar
         context.fill(x + 2, y, x + size - 2, y + size, outerRim);
         context.fill(x, y + 2, x + size, y + size - 2, outerRim);
 
@@ -429,7 +413,6 @@ public final class EncyclopediaTheme {
         }
     }
 
-    /** Renderiza los elementos correspondientes. */
     public static void drawPixelPadlock(DrawContext context, int cx, int cy) {
         // Arco metálico superior
         context.fill(cx - 3, cy - 6, cx + 3, cy - 2, WOOD_OUTER_BORDER);
@@ -443,7 +426,6 @@ public final class EncyclopediaTheme {
         context.fill(cx - 1, cy + 1, cx + 1, cy + 4, WOOD_OUTER_BORDER);
     }
 
-    /** Renderiza los elementos correspondientes. */
     public static void drawMysteryBossEmblem(DrawContext context, TextRenderer textRenderer, int cx, int cy, float scale, boolean twinBosses) {
         MatrixStack matrices = context.getMatrices();
         matrices.push();
@@ -455,7 +437,6 @@ public final class EncyclopediaTheme {
             int rimColor = 0x44000000;
 
             if (twinBosses) {
-                // Sección auxiliar
                 drawHumanoidSilhouettePixels(context, -8, 2, 0.78F, 0xFF26170F);
                 drawHumanoidSilhouettePixels(context, 5, -2, 1.05F, silColor);
             } else {
@@ -483,7 +464,6 @@ public final class EncyclopediaTheme {
         context.fill(ox - shoulderW + 2, oy + 4, ox + shoulderW - 2, oy + 12, color);
     }
 
-    /** Renderiza los elementos correspondientes. */
     public static void renderEntityViewport(
             DrawContext context,
             int scissorLeft,

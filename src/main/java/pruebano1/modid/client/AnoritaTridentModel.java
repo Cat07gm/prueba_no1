@@ -10,7 +10,6 @@ import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.RenderLayer;
 
-/** Componente de renderizado en cliente. */
 public class AnoritaTridentModel extends Model {
 
     public AnoritaTridentModel(ModelPart root) {
@@ -25,7 +24,6 @@ public class AnoritaTridentModel extends Model {
         ModelData modelData = new ModelData();
         ModelPartData root = modelData.getRoot();
 
-        // Sección auxiliar
         ModelPartData pole = root.addChild("pole",
                 ModelPartBuilder.create().uv(0, 6).cuboid(-0.5F, 2.0F, -0.5F, 1.0F, 24.0F, 1.0F),
                 ModelTransform.NONE);
@@ -71,7 +69,6 @@ public class AnoritaTridentModel extends Model {
                         new Dilation(-0.15F, 0.0F, -0.10F)),
                 ModelTransform.NONE);
 
-        // Sección auxiliar
         pole.addChild("core_gem",
                 ModelPartBuilder.create().uv(16, 0).cuboid(-1.0F, 0.10F, -1.0F, 2.0F, 2.0F, 2.0F,
                         new Dilation(-0.30F, -0.30F, -0.22F)),

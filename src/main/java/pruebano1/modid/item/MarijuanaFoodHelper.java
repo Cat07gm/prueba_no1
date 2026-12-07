@@ -6,7 +6,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import pruebano1.modid.ModItem;
 
-/** Gestión de estado y lógica del sistema. */
 public final class MarijuanaFoodHelper {
 
     public static final String NBT_KEY = "prueba_no1_marijuana_infused";
@@ -19,11 +18,10 @@ public final class MarijuanaFoodHelper {
             return false;
         }
         NbtComponent custom = stack.get(DataComponentTypes.CUSTOM_DATA);
-        if (custom == null) {
+        if (custom == null || !custom.contains(NBT_KEY)) {
             return false;
         }
-        NbtCompound nbt = custom.copyNbt();
-        return nbt.getBoolean(NBT_KEY);
+        return custom.copyNbt().getBoolean(NBT_KEY);
     }
 
     public static boolean canInfuseFood(ItemStack stack) {

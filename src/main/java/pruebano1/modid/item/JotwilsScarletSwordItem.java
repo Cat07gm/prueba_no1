@@ -29,7 +29,6 @@ import pruebano1.modid.world.CasaJoseTorresStructure;
 
 import java.util.List;
 
-/** Objeto personalizado del mod. */
 public class JotwilsScarletSwordItem extends SwordItem {
 
     private static final DustParticleEffect HEAT_SLASH_DUST = new DustParticleEffect(0xFF6D00, 1.0F);

@@ -24,7 +24,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Generación y estructura del mundo. */
 public class IslaPensteinStructure extends Structure {
 
     public static final MapCodec<IslaPensteinStructure> CODEC = createCodec(IslaPensteinStructure::new);
@@ -37,7 +36,6 @@ public class IslaPensteinStructure extends Structure {
             194827364
     );
 
-    // Mantenimiento periódico de chunks
     public static final int CHUNK_RADIUS = 18;
 
     private static final Map<Long, Boolean> VALID_CENTER_CACHE = new ConcurrentHashMap<>();
@@ -51,7 +49,6 @@ public class IslaPensteinStructure extends Structure {
         super(config);
     }
 
-    /** Procesa el evento o acción solicitada. */
     public static ChunkPos findIslandStartChunk(long seed, int chunkX, int chunkZ) {
         return findIslandStartChunkWithin(seed, chunkX, chunkZ, CHUNK_RADIUS);
     }
@@ -88,8 +85,6 @@ public class IslaPensteinStructure extends Structure {
                 return false;
             }
 
-            // Definición de bloques
-            // Sección auxiliar
             for (int ox = -360; ox <= 360; ox += 90) {
                 for (int oz = -360; oz <= 360; oz += 90) {
                     int sampleX = centerX + ox;
@@ -153,7 +148,6 @@ public class IslaPensteinStructure extends Structure {
         return IslaPensteinPiece.getIslandShapeFactor(dx, dz) <= 0.04D;
     }
 
-    /** Procesa el evento o acción solicitada. */
     public static boolean isPosOnIsland(ServerWorldAccess worldAccess, BlockPos pos) {
         ServerWorld serverWorld = worldAccess.toServerWorld();
         if (serverWorld.getRegistryKey() != World.OVERWORLD) {

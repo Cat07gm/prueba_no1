@@ -15,7 +15,6 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.object.Color;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/** Componente de renderizado en cliente. */
 public class JoseTorresRenderer extends GeoEntityRenderer<JoseTorresEntity> {
 
     private static final Identifier PHASE_1_TEXTURE = Identifier.of(Prueba_no1.MOD_ID, "textures/entity/jose_torres.png");

@@ -14,7 +14,6 @@ import net.minecraft.world.gen.structure.StructureType;
 import java.util.Arrays;
 import java.util.Optional;
 
-/** Generación y estructura del mundo. */
 public class ModernEstablishmentStructure extends Structure {
 
     public static final MapCodec<ModernEstablishmentStructure> CODEC = RecordCodecBuilder.mapCodec(instance ->

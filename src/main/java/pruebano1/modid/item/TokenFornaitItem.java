@@ -16,7 +16,6 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import pruebano1.modid.world.CasinoPrankManager;
 
-/** Objeto personalizado del mod. */
 public class TokenFornaitItem extends Item {
 
     public static final String ARMED_TAG = "prueba_no1_armed_fornait";

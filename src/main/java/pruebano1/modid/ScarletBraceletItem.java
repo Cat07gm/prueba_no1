@@ -13,7 +13,6 @@ import net.minecraft.util.Hand;
 import net.minecraft.world.World;
 import pruebano1.modid.item.BraceletHelper;
 
-/** Objeto personalizado del mod. */
 public class ScarletBraceletItem extends Item {
 
     private final float healAmount;
@@ -38,7 +37,6 @@ public class ScarletBraceletItem extends Item {
             // Curar de golpe al jugador (8.0F = 4 corazones / 12.0F = 6 corazones)
             user.heal(this.healAmount);
 
-            // Sección auxiliar
             if (this.giveHaste) {
                 user.addStatusEffect(new StatusEffectInstance(StatusEffects.HASTE, 10 * 20, 0));
             }

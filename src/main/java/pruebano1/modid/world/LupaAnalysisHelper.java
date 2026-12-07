@@ -59,7 +59,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-/** Gestión de estado y lógica del sistema. */
 public final class LupaAnalysisHelper {
 
     public record AnalysisTarget(String entryId, String displayName, Vec3d effectPos) {
@@ -480,7 +479,6 @@ public final class LupaAnalysisHelper {
             }
         }
 
-        // Definición de bloques
         if (blockHit.getType() == HitResult.Type.BLOCK) {
             BlockPos pos = blockHit.getBlockPos();
             Block block = world.getBlockState(pos).getBlock();

@@ -26,7 +26,6 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** Entidad personalizada del mod. */
 public class NinaFutbolistaEntity extends HostileEntity implements GeoEntity {
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
@@ -44,10 +43,10 @@ public class NinaFutbolistaEntity extends HostileEntity implements GeoEntity {
 
     public static DefaultAttributeContainer.Builder createNinaFutbolistaAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.MAX_HEALTH, 26.0D)
+                .add(EntityAttributes.MAX_HEALTH, 44.0D)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.28D)
-                .add(EntityAttributes.ATTACK_DAMAGE, 2.0D)
-                .add(EntityAttributes.ARMOR, 0.0D)
+                .add(EntityAttributes.ATTACK_DAMAGE, 7.5D)
+                .add(EntityAttributes.ARMOR, 7.0D)
                 .add(EntityAttributes.FOLLOW_RANGE, 34.0D)
                 .add(EntityAttributes.STEP_HEIGHT, 1.0D);
     }
@@ -111,6 +110,8 @@ public class NinaFutbolistaEntity extends HostileEntity implements GeoEntity {
         double dz = target.getZ() - this.getZ();
         double horiz = Math.sqrt(dx * dx + dz * dz);
         ball.setPosition(this.getX(), this.getY() + 0.6D, this.getZ());
+        double scale = this.getAttributeValue(EntityAttributes.ATTACK_DAMAGE) / 7.5D;
+        ball.setCustomDamage((float) (6.5D * Math.max(0.5D, scale)));
         ball.setVelocity(dx, dy + horiz * 0.14D, dz, 1.32F, 4.0F);
         world.spawnEntity(ball);
 

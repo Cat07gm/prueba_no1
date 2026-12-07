@@ -19,13 +19,11 @@ public class ModArmorMaterials {
             Identifier.of(Prueba_no1.MOD_ID, "scarlet")
     );
 
-    // Sección auxiliar
     public static final RegistryKey<EquipmentAsset> SCARTY_ASSET_KEY = RegistryKey.of(
             EquipmentAssetKeys.REGISTRY_KEY,
             Identifier.of(Prueba_no1.MOD_ID, "scarty")
     );
 
-    // Definición de objetos
     public static final RegistryKey<EquipmentAsset> REFINED_SCARLET_ASSET_KEY = RegistryKey.of(
             EquipmentAssetKeys.REGISTRY_KEY,
             Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet")
@@ -74,10 +72,10 @@ public class ModArmorMaterials {
     public static final ArmorMaterial SCARLET = new ArmorMaterial(
             33,
             Util.make(new EnumMap<>(EquipmentType.class), map -> {
-                map.put(EquipmentType.BOOTS, 3);
-                map.put(EquipmentType.LEGGINGS, 6);
-                map.put(EquipmentType.CHESTPLATE, 8);
-                map.put(EquipmentType.HELMET, 3);
+                map.put(EquipmentType.BOOTS, 4);
+                map.put(EquipmentType.LEGGINGS, 7);
+                map.put(EquipmentType.CHESTPLATE, 9);
+                map.put(EquipmentType.HELMET, 4);
             }),
             22, // Encantabilidad (Nivel Oro)
             SoundEvents.ITEM_ARMOR_EQUIP_DIAMOND, // Sonido al equipar
@@ -87,20 +85,19 @@ public class ModArmorMaterials {
             SCARLET_ASSET_KEY // Inyectamos la conexión visual
     );
 
-    // Sección auxiliar
     // con inmunidad total al frío/congelamiento al llevar el set completo.
     public static final ArmorMaterial JOTWILS_SCARLET = new ArmorMaterial(
-            33,
+            36,
             Util.make(new EnumMap<>(EquipmentType.class), map -> {
-                map.put(EquipmentType.BOOTS, 3);
-                map.put(EquipmentType.LEGGINGS, 6);
-                map.put(EquipmentType.CHESTPLATE, 8);
-                map.put(EquipmentType.HELMET, 3);
+                map.put(EquipmentType.BOOTS, 5);
+                map.put(EquipmentType.LEGGINGS, 8);
+                map.put(EquipmentType.CHESTPLATE, 10);
+                map.put(EquipmentType.HELMET, 5);
             }),
             22,
             SoundEvents.ITEM_ARMOR_EQUIP_DIAMOND,
-            2.5F,
-            0.0F,
+            3.0F,
+            0.05F,
             ModToolMaterials.JOTWILS_SCARLET_REPAIR,
             JOTWILS_SCARLET_ASSET_KEY
     );
@@ -108,31 +105,30 @@ public class ModArmorMaterials {
     public static final ArmorMaterial REFINED_SCARLET = new ArmorMaterial(
             42,
             Util.make(new EnumMap<>(EquipmentType.class), map -> {
-                map.put(EquipmentType.BOOTS, 5);
-                map.put(EquipmentType.LEGGINGS, 8);
-                map.put(EquipmentType.CHESTPLATE, 10);
-                map.put(EquipmentType.HELMET, 5);
-            }), // 28 puntos de defensa totales
+                map.put(EquipmentType.BOOTS, 6);
+                map.put(EquipmentType.LEGGINGS, 10);
+                map.put(EquipmentType.CHESTPLATE, 12);
+                map.put(EquipmentType.HELMET, 6);
+            }), // 34 puntos de defensa totales
             24, // Encantabilidad
             SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE,
-            3.5F,
+            4.0F,
             0.12F,
             ModToolMaterials.REFINED_SCARLET_REPAIR,
             REFINED_SCARLET_ASSET_KEY
     );
 
-    // Sección auxiliar
     public static final ArmorMaterial SALARIO_IMPERIAL = new ArmorMaterial(
             48,
             Util.make(new EnumMap<>(EquipmentType.class), map -> {
-                map.put(EquipmentType.BOOTS, 7);
-                map.put(EquipmentType.LEGGINGS, 11);
-                map.put(EquipmentType.CHESTPLATE, 13);
-                map.put(EquipmentType.HELMET, 7);
+                map.put(EquipmentType.BOOTS, 8);
+                map.put(EquipmentType.LEGGINGS, 12);
+                map.put(EquipmentType.CHESTPLATE, 14);
+                map.put(EquipmentType.HELMET, 8);
             }),
             25,
             SoundEvents.ITEM_ARMOR_EQUIP_GOLD,
-            4.5F,
+            5.0F,
             0.15F,
             ModToolMaterials.SALARIO_IMPERIAL_REPAIR,
             SALARIO_IMPERIAL_ASSET_KEY
@@ -141,14 +137,14 @@ public class ModArmorMaterials {
     public static final ArmorMaterial ANORITA = new ArmorMaterial(
             55,
             Util.make(new EnumMap<>(EquipmentType.class), map -> {
-                map.put(EquipmentType.BOOTS, 9);
-                map.put(EquipmentType.LEGGINGS, 14);
-                map.put(EquipmentType.CHESTPLATE, 16);
-                map.put(EquipmentType.HELMET, 9);
+                map.put(EquipmentType.BOOTS, 10);
+                map.put(EquipmentType.LEGGINGS, 15);
+                map.put(EquipmentType.CHESTPLATE, 17);
+                map.put(EquipmentType.HELMET, 10);
             }),
             26,
             SoundEvents.ITEM_ARMOR_EQUIP_DIAMOND,
-            5.5F,
+            6.0F,
             0.18F,
             ModToolMaterials.ANORITA_REPAIR,
             ANORITA_ASSET_KEY

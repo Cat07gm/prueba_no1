@@ -19,7 +19,6 @@ import pruebano1.modid.item.AstralitaCromicaArmorItem;
 import pruebano1.modid.item.SalarioImperialArmorItem;
 import pruebano1.modid.world.WorldDayDifficultyManager;
 
-/** Mixin de integración con el motor base. */
 @Mixin(LivingEntity.class)
 public abstract class ProgressionArmorLivingMixin {
 
@@ -37,6 +36,10 @@ public abstract class ProgressionArmorLivingMixin {
             return amount;
         }
         LivingEntity self = (LivingEntity) (Object) this;
+        float spikeProjBonus = pruebano1.modid.world.AstralitaSpikeChargeManager.getProjectileBonusDamage(source, self);
+        if (spikeProjBonus > 0.0F) {
+            amount += spikeProjBonus;
+        }
         float multiplier = 1.0F;
 
         if (!(self instanceof ShulkerEntity)

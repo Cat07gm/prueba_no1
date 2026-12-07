@@ -38,7 +38,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Entidad personalizada del mod. */
 public class VitorJugoEntity extends HostileEntity implements GeoEntity {
 
     private static final RawAnimation FLOAT_ANIM = RawAnimation.begin().thenLoop("float");
@@ -126,7 +125,6 @@ public class VitorJugoEntity extends HostileEntity implements GeoEntity {
             double dz = target.getZ() - this.getZ();
             double horizontalDist = Math.sqrt(dx * dx + dz * dz);
 
-            // Definición de bloques
             double minHeightOffset = target.getHeight() + 1.0D;
             double maxHeightOffset = target.getHeight() + 6.0D;
             double heightFactor = Math.min(1.0D, Math.max(0.0D, (horizontalDist - 2.0D) / 10.0D));
@@ -138,7 +136,6 @@ public class VitorJugoEntity extends HostileEntity implements GeoEntity {
                 this.setVelocity(this.getVelocity().multiply(0.6D));
             }
         } else {
-            // Sección auxiliar
             if (!world.isAir(this.getBlockPos().down(1)) || !world.isAir(this.getBlockPos().down(2)) || !world.isAir(this.getBlockPos().down(3))) {
                 this.setVelocity(this.getVelocity().x, 0.08D, this.getVelocity().z);
             }
@@ -232,7 +229,6 @@ public class VitorJugoEntity extends HostileEntity implements GeoEntity {
         if (this.random.nextFloat() < 0.80F) {
             this.dropStack(world, new ItemStack(Items.ROTTEN_FLESH, 1 + this.random.nextInt(2)));
         }
-        // Sección auxiliar
         if (this.random.nextFloat() < 0.40F) {
             this.dropStack(world, new ItemStack(ModItem.MARIJUANA, 1));
         }

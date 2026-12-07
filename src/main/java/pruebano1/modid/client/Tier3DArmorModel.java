@@ -16,7 +16,6 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** Componente de renderizado en cliente. */
 public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEntityModel<S> {
 
     public enum Tier {
@@ -25,7 +24,6 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
         ASTRALITA_CROMICA
     }
 
-    // Sección auxiliar
     private static final float[] HEAD_TENT_PITCH = {0.10F, 0.04F, -0.04F, -0.06F, -0.04F};
     private static final float[] HEAD_TENT_ROLL  = {2.48F, 0.54F, -0.50F, -0.88F, -0.92F};
 
@@ -48,13 +46,29 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
             1.12F, 1.12F  // ast_sh_side_1 r/l
     };
 
-    // Lógica de combate y habilidades
     private static final float[] AST_BACK_IDLE_PITCH   = {-0.38F, -0.18F,  0.02F,  0.12F,  0.10F};
     private static final float[] AST_BACK_IDLE_YAW     = { 0.00F,  0.00F,  0.00F,  0.00F,  0.00F};
     private static final float[] AST_BACK_IDLE_ROLL    = { 0.96F, -0.26F, -0.22F, -0.16F, -0.12F};
-    private static final float[] AST_BACK_COMBAT_PITCH = {-0.34F,  0.14F,  0.88F,  0.70F,  0.30F};
-    private static final float[] AST_BACK_COMBAT_YAW   = { 0.06F,  0.10F,  0.12F,  0.22F,  0.34F};
-    private static final float[] AST_BACK_COMBAT_ROLL  = { 1.22F, -0.52F, -0.58F, -0.12F, -0.10F};
+    private static final float[] AST_BACK_COMBAT_PITCH = {-0.33F,  0.55F,  1.20F, -0.07F, -0.36F};
+    private static final float[] AST_BACK_COMBAT_YAW   = { 0.00F,  0.00F,  0.00F,  0.00F,  0.00F};
+    private static final float[] AST_BACK_COMBAT_ROLL  = { 1.10F, -0.86F, -0.73F, -0.22F, -1.63F};
+    private static final float[] AST_BACK_IDLE_WSCALE  = { 0.46F,  0.38F,  0.18F,  0.08F,  0.05F};
+    private static final float[] AST_BACK_GROW_START   = { 0.00F,  0.08F,  0.26F,  0.50F,  0.72F};
+    private static final float[] AST_BACK_GROW_SPAN    = { 0.30F,  0.32F,  0.34F,  0.32F,  0.28F};
+    private static final float   AST_BACK_MAX_WSCALE   = 0.99F;
+
+    private record CoilSpec(
+            ModelPart part,
+            float baseRoll,
+            float phaseOffset,
+            float minScaleX,
+            float maxScaleX,
+            float submergeScaleX,
+            float minScaleZ,
+            float maxScaleZ,
+            float submergeScaleZ
+    ) {
+    }
 
     private final Tier tier;
     private final boolean inner;
@@ -66,15 +80,19 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
     private final ModelPart[][] anoritaBackTentacles;
     @Nullable
     private final ModelPart[][] anoritaBootTentacles;
+    @Nullable
+    private final CoilSpec[] anoritaChestCoils;
+    @Nullable
+    private final CoilSpec[] anoritaBootCoils;
+    @Nullable
+    private final CoilSpec[] anoritaLeggingCoils;
 
-    // Sección auxiliar
     private final Quaternionf tmpParentQ = new Quaternionf();
     private final Quaternionf tmpIdleQ = new Quaternionf();
     private final Quaternionf tmpSwimRootQ = new Quaternionf();
     private final Quaternionf tmpWorkQ = new Quaternionf();
     private final Vector3f tmpEuler = new Vector3f();
 
-    // Persistencia y estado
     @Nullable
     private final ModelPart astralitaHaloRing;
     private final float astralitaHaloBaseY;
@@ -110,11 +128,54 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
                     captureChain(this.rightLeg, "ano_tent_boot_r", 6),
                     captureChain(this.leftLeg, "ano_tent_boot_l", 6)
             };
+            this.anoritaChestCoils = new CoilSpec[]{
+                    captureCoil(this.body, "ano_coil_body_0", -0.14F, 0.00F, 4.58F, 2.58F, 5.00F, 2.98F),
+                    captureCoil(this.body, "ano_coil_body_1", -0.11F, 1.05F, 4.58F, 2.58F, 5.00F, 2.98F),
+                    captureCoil(this.body, "ano_coil_body_2", -0.14F, 2.10F, 4.58F, 2.58F, 5.00F, 2.98F),
+                    captureCoil(this.rightArm, "ano_coil_arm_0_r", -0.08F, 0.45F, 2.60F, 2.60F, 2.98F, 2.98F),
+                    captureCoil(this.rightArm, "ano_coil_arm_1_r", -0.10F, 1.50F, 2.60F, 2.60F, 2.98F, 2.98F),
+                    captureCoil(this.rightArm, "ano_coil_arm_2_r",  0.10F, 2.55F, 2.60F, 2.60F, 2.98F, 2.98F),
+                    captureCoil(this.leftArm,  "ano_coil_arm_0_l",  0.08F, 0.70F, 2.60F, 2.60F, 2.98F, 2.98F),
+                    captureCoil(this.leftArm,  "ano_coil_arm_1_l",  0.10F, 1.75F, 2.60F, 2.60F, 2.98F, 2.98F),
+                    captureCoil(this.leftArm,  "ano_coil_arm_2_l", -0.10F, 2.80F, 2.60F, 2.60F, 2.98F, 2.98F)
+            };
+            this.anoritaBootCoils = new CoilSpec[]{
+                    captureCoil(this.rightLeg, "ano_coil_boot_0_r", -0.10F, 0.85F, 3.00F, 3.00F, 3.38F, 3.38F),
+                    captureCoil(this.rightLeg, "ano_coil_boot_1_r", -0.16F, 1.95F, 3.00F, 3.00F, 3.38F, 3.38F),
+                    captureCoil(this.leftLeg,  "ano_coil_boot_0_l",  0.10F, 1.25F, 3.00F, 3.00F, 3.38F, 3.38F),
+                    captureCoil(this.leftLeg,  "ano_coil_boot_1_l",  0.16F, 2.35F, 3.00F, 3.00F, 3.38F, 3.38F)
+            };
+            this.anoritaLeggingCoils = null;
+            for (ModelPart[] chain : this.anoritaArmTentacles) {
+                chain[0].visible = false;
+            }
+            for (ModelPart[] chain : this.anoritaBackTentacles) {
+                chain[0].visible = false;
+            }
+            for (ModelPart[] chain : this.anoritaBootTentacles) {
+                chain[0].visible = false;
+            }
+        } else if (tier == Tier.ANORITA) {
+            this.anoritaHeadTentacles = null;
+            this.anoritaArmTentacles = null;
+            this.anoritaBackTentacles = null;
+            this.anoritaBootTentacles = null;
+            this.anoritaChestCoils = null;
+            this.anoritaBootCoils = null;
+            this.anoritaLeggingCoils = new CoilSpec[]{
+                    captureCoil(this.rightLeg, "ano_coil_thigh_0_r", -0.16F, 0.55F, 2.50F, 2.50F, 2.88F, 2.88F),
+                    captureCoil(this.rightLeg, "ano_coil_thigh_1_r",  0.11F, 1.65F, 2.50F, 2.50F, 2.88F, 2.88F),
+                    captureCoil(this.leftLeg,  "ano_coil_thigh_0_l",  0.16F, 0.95F, 2.50F, 2.50F, 2.88F, 2.88F),
+                    captureCoil(this.leftLeg,  "ano_coil_thigh_1_l", -0.11F, 2.05F, 2.50F, 2.50F, 2.88F, 2.88F)
+            };
         } else {
             this.anoritaHeadTentacles = null;
             this.anoritaArmTentacles = null;
             this.anoritaBackTentacles = null;
             this.anoritaBootTentacles = null;
+            this.anoritaChestCoils = null;
+            this.anoritaBootCoils = null;
+            this.anoritaLeggingCoils = null;
         }
 
         if (tier == Tier.ASTRALITA_CROMICA && !inner) {
@@ -162,6 +223,28 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
         }
     }
 
+    private static CoilSpec captureCoil(
+            ModelPart parent,
+            String name,
+            float baseRoll,
+            float phaseOffset,
+            float surfHalfX,
+            float surfHalfZ,
+            float coilHalfX,
+            float coilHalfZ
+    ) {
+        ModelPart part = parent.getChild(name);
+        float outerX = coilHalfX + 0.18F;
+        float outerZ = coilHalfZ + 0.18F;
+        float minScaleX = (surfHalfX + 0.12F) / outerX;
+        float maxScaleX = (surfHalfX + 0.98F) / outerX;
+        float subScaleX = Math.max(0.55F, (surfHalfX - 0.25F) / outerX);
+        float minScaleZ = (surfHalfZ + 0.12F) / outerZ;
+        float maxScaleZ = (surfHalfZ + 0.92F) / outerZ;
+        float subScaleZ = Math.max(0.55F, (surfHalfZ - 0.25F) / outerZ);
+        return new CoilSpec(part, baseRoll, phaseOffset, minScaleX, maxScaleX, subScaleX, minScaleZ, maxScaleZ, subScaleZ);
+    }
+
     private static float[] captureBaseRolls(ModelPart[] parts) {
         float[] rolls = new float[parts.length];
         for (int i = 0; i < parts.length; i++) {
@@ -189,7 +272,6 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
         return new Tier3DArmorModel<>(getTexturedModelData(tier, 0.5F, true, baby).createModel(), tier, true);
     }
 
-    /** Método auxiliar del módulo. */
     public void animateExtraParts(S state) {
         animateExtraParts(state, null);
     }
@@ -221,29 +303,7 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
                     rawCombat = (state.hurt || state.handSwingProgress > 0.01F || state.usingRiptide) ? 1.0F : 0.0F;
                 }
                 float c = MathHelper.clamp(rawCombat, 0.0F, 1.0F);
-
-                // Sección auxiliar
-                for (int i = 0; i < 2; i++) {
-                    float sign = (i == 0) ? -1.0F : 1.0F;
-                    ModelPart[] chain = this.astralitaBigBackChains[i];
-                    float phase = 3.2F + i * 0.55F;
-                    float wave = state.age * 0.135F + phase;
-                    float breath = MathHelper.sin(wave) * 0.085F + MathHelper.sin(wave * 2.1F + 0.6F) * 0.025F;
-                    float sxz = MathHelper.lerp(c, 0.42F, 1.12F) * (1.0F + breath * 0.40F);
-                    float sy  = MathHelper.lerp(c, 0.31F, 1.24F) * (1.0F + breath * 0.65F);
-                    chain[0].xScale = sxz;
-                    chain[0].yScale = sy;
-                    chain[0].zScale = sxz;
-                    float amp = 0.35F + 0.65F * c;
-                    for (int k = 0; k < chain.length; k++) {
-                        float p = MathHelper.lerp(c, AST_BACK_IDLE_PITCH[k], AST_BACK_COMBAT_PITCH[k]);
-                        float y = sign * MathHelper.lerp(c, AST_BACK_IDLE_YAW[k], AST_BACK_COMBAT_YAW[k]);
-                        float r = sign * MathHelper.lerp(c, AST_BACK_IDLE_ROLL[k], AST_BACK_COMBAT_ROLL[k]);
-                        chain[k].pitch = p + breath * 0.09F * amp * (k == 0 ? 0.5F : 1.0F);
-                        chain[k].yaw = y;
-                        chain[k].roll = r + sign * breath * 0.12F * amp * (k == 0 ? 0.5F : 1.0F);
-                    }
-                }
+                applyAstralitaBackHorns(c, state.age);
 
                 for (int i = 0; i < 2; i++) {
                     ModelPart part = this.astralitaLowBackFlames[i];
@@ -257,6 +317,43 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
                     part.zScale = baseScale * (1.0F + breath * 0.75F);
                     part.roll = this.astralitaLowBackBaseRolls[i] + sign * breath * 0.18F * (0.45F + 0.55F * c);
                 }
+            }
+        }
+    }
+
+    private void applyAstralitaBackHorns(float c, float ageTicks) {
+        if (this.astralitaBigBackChains == null) {
+            return;
+        }
+        float breathScale = MathHelper.lerp(c, 0.45F, 0.16F);
+        for (int i = 0; i < 2; i++) {
+            float sign = (i == 0) ? -1.0F : 1.0F;
+            ModelPart[] chain = this.astralitaBigBackChains[i];
+            float phase = 3.2F + i * 0.55F;
+            float wave = ageTicks * 0.135F + phase;
+            float breath = MathHelper.sin(wave) * 0.085F + MathHelper.sin(wave * 2.1F + 0.6F) * 0.025F;
+            float prevWScale = 1.0F;
+            for (int k = 0; k < chain.length; k++) {
+                float rawGrow = MathHelper.clamp((c - AST_BACK_GROW_START[k]) / AST_BACK_GROW_SPAN[k], 0.0F, 1.0F);
+                float segGrow = rawGrow * rawGrow * (3.0F - 2.0F * rawGrow);
+                float wScale = MathHelper.lerp(segGrow, AST_BACK_IDLE_WSCALE[k], AST_BACK_MAX_WSCALE)
+                        * (1.0F + breath * (k == 0 ? 0.25F : 0.06F));
+                float locScale = wScale / Math.max(0.001F, prevWScale);
+                prevWScale = wScale;
+                chain[k].xScale = locScale;
+                chain[k].yScale = locScale;
+                chain[k].zScale = locScale;
+
+                float rawPose = (k <= 1)
+                        ? MathHelper.clamp(c / 0.32F, 0.0F, 1.0F)
+                        : MathHelper.clamp((c - AST_BACK_GROW_START[k] + 0.06F) / 0.30F, 0.0F, 1.0F);
+                float poseT = rawPose * rawPose * (3.0F - 2.0F * rawPose);
+                float p = MathHelper.lerp(poseT, AST_BACK_IDLE_PITCH[k], AST_BACK_COMBAT_PITCH[k]);
+                float y = sign * MathHelper.lerp(poseT, AST_BACK_IDLE_YAW[k], AST_BACK_COMBAT_YAW[k]);
+                float r = sign * MathHelper.lerp(poseT, AST_BACK_IDLE_ROLL[k], AST_BACK_COMBAT_ROLL[k]);
+                chain[k].pitch = p + breath * 0.06F * breathScale * (k == 0 ? 0.5F : 1.0F);
+                chain[k].yaw = y;
+                chain[k].roll = r + sign * breath * 0.08F * breathScale * (k == 0 ? 0.5F : 1.0F);
             }
         }
     }
@@ -275,8 +372,68 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
         }
     }
 
+    public void animateAnoritaRestByTime(long timeMs, @Nullable EquipmentSlot slot) {
+        float ageTicks = ((timeMs % 100000L) / 1000.0F) * 20.0F;
+        if (this.tier == Tier.ASTRALITA_CROMICA) {
+            if (this.inner) {
+                return;
+            }
+            if ((slot == null || slot == EquipmentSlot.HEAD) && this.astralitaHaloRing != null) {
+                this.astralitaHaloRing.pivotY = this.astralitaHaloBaseY + MathHelper.sin(ageTicks * 0.050F) * 0.60F;
+            }
+            if (slot == null || slot == EquipmentSlot.CHEST) {
+                if (this.astralitaShoulderFlames != null && this.astralitaShoulderBaseRolls != null) {
+                    pulseFlameGroup(this.astralitaShoulderFlames, this.astralitaShoulderBaseRolls, ASTRALITA_SHOULDER_PULSE_SCALES, ageTicks);
+                }
+                applyAstralitaBackHorns(0.0F, ageTicks);
+                if (this.astralitaLowBackFlames != null && this.astralitaLowBackBaseRolls != null) {
+                    for (int i = 0; i < 2; i++) {
+                        ModelPart part = this.astralitaLowBackFlames[i];
+                        float sign = (i == 0) ? -1.0F : 1.0F;
+                        float phase = 4.5F + i * 0.45F;
+                        float wave = ageTicks * 0.135F + phase;
+                        float breath = MathHelper.sin(wave) * 0.095F + MathHelper.sin(wave * 2.1F + 0.6F) * 0.028F;
+                        part.xScale = 0.46F * (1.0F + breath * 0.75F);
+                        part.yScale = 0.46F * (1.0F + breath * 1.05F);
+                        part.zScale = 0.46F * (1.0F + breath * 0.75F);
+                        part.roll = this.astralitaLowBackBaseRolls[i] + sign * breath * 0.18F * 0.45F;
+                    }
+                }
+            }
+            return;
+        }
+        if (this.tier != Tier.ANORITA) {
+            return;
+        }
+        if (this.inner) {
+            if (slot == null || slot == EquipmentSlot.LEGS) {
+                animateCoils(this.anoritaLeggingCoils, ageTicks, false, 0.0F);
+            }
+            return;
+        }
+        if (slot == null || slot == EquipmentSlot.CHEST) {
+            animateCoils(this.anoritaChestCoils, ageTicks, false, 0.0F);
+            setSwimChainActive(this.anoritaArmTentacles, 0.0F);
+            setSwimChainActive(this.anoritaBackTentacles, 0.0F);
+        }
+        if (slot == null || slot == EquipmentSlot.FEET) {
+            animateCoils(this.anoritaBootCoils, ageTicks, false, 0.0F);
+            setSwimChainActive(this.anoritaBootTentacles, 0.0F);
+        }
+    }
+
     private void animateAnoritaParts(S state, @Nullable EquipmentSlot slot) {
-        if (this.inner || slot == EquipmentSlot.LEGS
+        float swim = MathHelper.clamp(state.usingRiptide ? 1.0F : state.leaningPitch, 0.0F, 1.0F);
+        boolean wet = state.touchingWater || swim > 0.02F;
+
+        if (this.inner) {
+            if (slot == null || slot == EquipmentSlot.LEGS) {
+                animateCoils(this.anoritaLeggingCoils, state.age, wet, swim);
+            }
+            return;
+        }
+
+        if (slot == EquipmentSlot.LEGS
                 || this.anoritaHeadTentacles == null
                 || this.anoritaArmTentacles == null
                 || this.anoritaBackTentacles == null
@@ -284,9 +441,6 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
             return;
         }
 
-        // Sección auxiliar
-        float swim = MathHelper.clamp(state.usingRiptide ? 1.0F : state.leaningPitch, 0.0F, 1.0F);
-        boolean wet = state.touchingWater || swim > 0.02F;
         float idleFreq = wet ? 0.065F : 0.038F;
         float swimFreq = 0.175F;
         float moveDrag = MathHelper.clamp(state.limbAmplitudeMultiplier, 0.0F, 0.85F) * (1.0F - swim);
@@ -319,97 +473,151 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
             }
         }
 
-        // Sección auxiliar
+        // Pechera: tentáculos enroscados con respiración en reposo; tentáculos largos solo al nadar
         if (slot == null || slot == EquipmentSlot.CHEST) {
-            ModelPart[] arms = {this.rightArm, this.leftArm};
-            for (int i = 0; i < 2; i++) {
-                float sign = i == 0 ? -1.0F : 1.0F;
-                float phase = 0.95F + i * 2.15F;
-                float idleWave = state.age * idleFreq + phase;
-                float swimWave = state.age * swimFreq + phase;
-                ModelPart arm = arms[i];
-                ModelPart[] chain = this.anoritaArmTentacles[i];
+            animateCoils(this.anoritaChestCoils, state.age, wet, swim);
+            boolean swimActive = swim > 0.02F;
+            setSwimChainActive(this.anoritaArmTentacles, swim);
+            setSwimChainActive(this.anoritaBackTentacles, swim);
 
-                float pIdle0 = ARM_TENT_PITCH[0] + MathHelper.sin(idleWave) * (wet ? 0.055F : 0.032F) + moveDrag * 0.10F;
-                float rIdle0 = -sign * ARM_TENT_ROLL[0] + MathHelper.cos(idleWave * 0.88F) * 0.045F;
-                float pSwimRoot0 = 0.16F + MathHelper.sin(swimWave) * 0.11F;
-                float rSwimRoot0 = -sign * 0.18F + MathHelper.cos(swimWave * 0.88F) * 0.065F;
-                applyRootAlignedSeg0(arm, chain[0], pIdle0, rIdle0, pSwimRoot0, 0.0F, rSwimRoot0, swim);
+            if (swimActive) {
+                ModelPart[] arms = {this.rightArm, this.leftArm};
+                for (int i = 0; i < 2; i++) {
+                    float sign = i == 0 ? -1.0F : 1.0F;
+                    float phase = 0.95F + i * 2.15F;
+                    float idleWave = state.age * idleFreq + phase;
+                    float swimWave = state.age * swimFreq + phase;
+                    ModelPart arm = arms[i];
+                    ModelPart[] chain = this.anoritaArmTentacles[i];
 
-                for (int k = 1; k < chain.length; k++) {
-                    float curlScale = 1.0F - moveDrag * 0.18F;
-                    float pIdle = ARM_TENT_PITCH[k] * curlScale + MathHelper.sin(idleWave - k * 0.55F) * (wet ? 0.060F : 0.036F);
-                    float rIdle = -sign * ARM_TENT_ROLL[k] + MathHelper.cos(idleWave * 0.88F - k * 0.50F) * 0.045F;
+                    float pIdle0 = ARM_TENT_PITCH[0] + MathHelper.sin(idleWave) * (wet ? 0.055F : 0.032F) + moveDrag * 0.10F;
+                    float rIdle0 = -sign * ARM_TENT_ROLL[0] + MathHelper.cos(idleWave * 0.88F) * 0.045F;
+                    float pSwimRoot0 = 0.16F + MathHelper.sin(swimWave) * 0.11F;
+                    float rSwimRoot0 = -sign * 0.18F + MathHelper.cos(swimWave * 0.88F) * 0.065F;
+                    applyRootAlignedSeg0(arm, chain[0], pIdle0, rIdle0, pSwimRoot0, 0.0F, rSwimRoot0, swim);
 
-                    float pSwim = MathHelper.sin(swimWave - k * 0.62F) * (0.065F + 0.030F * k);
-                    float rSwim = -sign * -0.02F + MathHelper.cos(swimWave * 0.88F - k * 0.58F) * (0.045F + 0.022F * k);
+                    for (int k = 1; k < chain.length; k++) {
+                        float curlScale = 1.0F - moveDrag * 0.18F;
+                        float pIdle = ARM_TENT_PITCH[k] * curlScale + MathHelper.sin(idleWave - k * 0.55F) * (wet ? 0.060F : 0.036F);
+                        float rIdle = -sign * ARM_TENT_ROLL[k] + MathHelper.cos(idleWave * 0.88F - k * 0.50F) * 0.045F;
 
-                    chain[k].pitch = MathHelper.lerp(swim, pIdle, pSwim);
-                    chain[k].yaw = 0.0F;
-                    chain[k].roll = MathHelper.lerp(swim, rIdle, rSwim);
+                        float pSwim = MathHelper.sin(swimWave - k * 0.62F) * (0.065F + 0.030F * k);
+                        float rSwim = -sign * -0.02F + MathHelper.cos(swimWave * 0.88F - k * 0.58F) * (0.045F + 0.022F * k);
+
+                        chain[k].pitch = MathHelper.lerp(swim, pIdle, pSwim);
+                        chain[k].yaw = 0.0F;
+                        chain[k].roll = MathHelper.lerp(swim, rIdle, rSwim);
+                    }
                 }
-            }
 
-            for (int i = 0; i < 2; i++) {
-                float sign = i == 0 ? -1.0F : 1.0F;
-                float phase = 1.70F + i * 2.75F;
-                float idleWave = state.age * idleFreq + phase;
-                float swimWave = state.age * swimFreq + phase;
-                ModelPart[] chain = this.anoritaBackTentacles[i];
-                float coilBias = i == 0 ? 1.03F : 0.96F;
+                for (int i = 0; i < 2; i++) {
+                    float sign = i == 0 ? -1.0F : 1.0F;
+                    float phase = 1.70F + i * 2.75F;
+                    float idleWave = state.age * idleFreq + phase;
+                    float swimWave = state.age * swimFreq + phase;
+                    ModelPart[] chain = this.anoritaBackTentacles[i];
+                    float coilBias = i == 0 ? 1.03F : 0.96F;
 
-                float pIdle0 = BACK_TENT_PITCH[0] * coilBias + moveDrag * 0.16F + MathHelper.sin(idleWave) * (wet ? 0.065F : 0.038F);
-                float rIdle0 = -sign * BACK_TENT_ROLL[0] + MathHelper.cos(idleWave * 0.86F) * 0.045F;
-                float pSwimRoot0 = 0.20F + MathHelper.sin(swimWave) * 0.115F;
-                float rSwimRoot0 = -sign * 0.12F + MathHelper.cos(swimWave * 0.88F) * 0.060F;
-                applyRootAlignedSeg0(this.body, chain[0], pIdle0, rIdle0, pSwimRoot0, 0.0F, rSwimRoot0, swim);
+                    float pIdle0 = BACK_TENT_PITCH[0] * coilBias + moveDrag * 0.16F + MathHelper.sin(idleWave) * (wet ? 0.065F : 0.038F);
+                    float rIdle0 = -sign * BACK_TENT_ROLL[0] + MathHelper.cos(idleWave * 0.86F) * 0.045F;
+                    float pSwimRoot0 = 0.20F + MathHelper.sin(swimWave) * 0.115F;
+                    float rSwimRoot0 = -sign * 0.12F + MathHelper.cos(swimWave * 0.88F) * 0.060F;
+                    applyRootAlignedSeg0(this.body, chain[0], pIdle0, rIdle0, pSwimRoot0, 0.0F, rSwimRoot0, swim);
 
-                for (int k = 1; k < chain.length; k++) {
-                    float curlScale = 1.0F - moveDrag * 0.22F;
-                    float pIdle = BACK_TENT_PITCH[k] * coilBias * curlScale
-                            + MathHelper.sin(idleWave - k * 0.52F) * (wet ? 0.068F : 0.040F);
-                    float rIdle = -sign * BACK_TENT_ROLL[k] + MathHelper.cos(idleWave * 0.86F - k * 0.48F) * 0.048F;
+                    for (int k = 1; k < chain.length; k++) {
+                        float curlScale = 1.0F - moveDrag * 0.22F;
+                        float pIdle = BACK_TENT_PITCH[k] * coilBias * curlScale
+                                + MathHelper.sin(idleWave - k * 0.52F) * (wet ? 0.068F : 0.040F);
+                        float rIdle = -sign * BACK_TENT_ROLL[k] + MathHelper.cos(idleWave * 0.86F - k * 0.48F) * 0.048F;
 
-                    float pSwim = MathHelper.sin(swimWave - k * 0.60F) * (0.070F + 0.032F * k);
-                    float rSwim = -sign * -0.015F + MathHelper.cos(swimWave * 0.88F - k * 0.56F) * (0.048F + 0.024F * k);
+                        float pSwim = MathHelper.sin(swimWave - k * 0.60F) * (0.070F + 0.032F * k);
+                        float rSwim = -sign * -0.015F + MathHelper.cos(swimWave * 0.88F - k * 0.56F) * (0.048F + 0.024F * k);
 
-                    chain[k].pitch = MathHelper.lerp(swim, pIdle, pSwim);
-                    chain[k].yaw = 0.0F;
-                    chain[k].roll = MathHelper.lerp(swim, rIdle, rSwim);
+                        chain[k].pitch = MathHelper.lerp(swim, pIdle, pSwim);
+                        chain[k].yaw = 0.0F;
+                        chain[k].roll = MathHelper.lerp(swim, rIdle, rSwim);
+                    }
                 }
             }
         }
 
-        // Sección auxiliar
+        // Botas: tentáculos enroscados con respiración en reposo; tentáculos largos solo al nadar
         if (slot == null || slot == EquipmentSlot.FEET) {
-            ModelPart[] legs = {this.rightLeg, this.leftLeg};
-            for (int i = 0; i < 2; i++) {
-                float sign = i == 0 ? -1.0F : 1.0F;
-                float phase = 2.45F + i * 2.25F;
-                float idleWave = state.age * idleFreq + phase;
-                float swimWave = state.age * swimFreq + phase;
-                ModelPart leg = legs[i];
-                ModelPart[] chain = this.anoritaBootTentacles[i];
+            animateCoils(this.anoritaBootCoils, state.age, wet, swim);
+            boolean swimActive = swim > 0.02F;
+            setSwimChainActive(this.anoritaBootTentacles, swim);
 
-                float pIdle0 = BOOT_TENT_PITCH[0] + MathHelper.sin(idleWave) * (wet ? 0.055F : 0.032F) + moveDrag * 0.12F;
-                float rIdle0 = -sign * BOOT_TENT_ROLL[0] + MathHelper.cos(idleWave * 0.88F) * 0.040F;
-                float pSwimRoot0 = 0.18F + MathHelper.sin(swimWave) * 0.11F;
-                float rSwimRoot0 = -sign * 0.14F + MathHelper.cos(swimWave * 0.88F) * 0.060F;
-                applyRootAlignedSeg0(leg, chain[0], pIdle0, rIdle0, pSwimRoot0, 0.0F, rSwimRoot0, swim);
+            if (swimActive) {
+                ModelPart[] legs = {this.rightLeg, this.leftLeg};
+                for (int i = 0; i < 2; i++) {
+                    float sign = i == 0 ? -1.0F : 1.0F;
+                    float phase = 2.45F + i * 2.25F;
+                    float idleWave = state.age * idleFreq + phase;
+                    float swimWave = state.age * swimFreq + phase;
+                    ModelPart leg = legs[i];
+                    ModelPart[] chain = this.anoritaBootTentacles[i];
 
-                for (int k = 1; k < chain.length; k++) {
-                    float curlScale = 1.0F - moveDrag * 0.16F;
-                    float pIdle = BOOT_TENT_PITCH[k] * curlScale + MathHelper.sin(idleWave - k * 0.54F) * (wet ? 0.058F : 0.034F);
-                    float rIdle = -sign * BOOT_TENT_ROLL[k] + MathHelper.cos(idleWave * 0.88F - k * 0.50F) * 0.042F;
+                    float pIdle0 = BOOT_TENT_PITCH[0] + MathHelper.sin(idleWave) * (wet ? 0.055F : 0.032F) + moveDrag * 0.12F;
+                    float rIdle0 = -sign * BOOT_TENT_ROLL[0] + MathHelper.cos(idleWave * 0.88F) * 0.040F;
+                    float pSwimRoot0 = 0.18F + MathHelper.sin(swimWave) * 0.11F;
+                    float rSwimRoot0 = -sign * 0.14F + MathHelper.cos(swimWave * 0.88F) * 0.060F;
+                    applyRootAlignedSeg0(leg, chain[0], pIdle0, rIdle0, pSwimRoot0, 0.0F, rSwimRoot0, swim);
 
-                    float pSwim = MathHelper.sin(swimWave - k * 0.62F) * (0.065F + 0.030F * k);
-                    float rSwim = -sign * -0.02F + MathHelper.cos(swimWave * 0.88F - k * 0.58F) * (0.045F + 0.022F * k);
+                    for (int k = 1; k < chain.length; k++) {
+                        float curlScale = 1.0F - moveDrag * 0.16F;
+                        float pIdle = BOOT_TENT_PITCH[k] * curlScale + MathHelper.sin(idleWave - k * 0.54F) * (wet ? 0.058F : 0.034F);
+                        float rIdle = -sign * BOOT_TENT_ROLL[k] + MathHelper.cos(idleWave * 0.88F - k * 0.50F) * 0.042F;
 
-                    chain[k].pitch = MathHelper.lerp(swim, pIdle, pSwim);
-                    chain[k].yaw = 0.0F;
-                    chain[k].roll = MathHelper.lerp(swim, rIdle, rSwim);
+                        float pSwim = MathHelper.sin(swimWave - k * 0.62F) * (0.065F + 0.030F * k);
+                        float rSwim = -sign * -0.02F + MathHelper.cos(swimWave * 0.88F - k * 0.58F) * (0.045F + 0.022F * k);
+
+                        chain[k].pitch = MathHelper.lerp(swim, pIdle, pSwim);
+                        chain[k].yaw = 0.0F;
+                        chain[k].roll = MathHelper.lerp(swim, rIdle, rSwim);
+                    }
                 }
             }
+        }
+    }
+
+    private static void setSwimChainActive(@Nullable ModelPart[][] chains, float swim) {
+        if (chains == null) {
+            return;
+        }
+        boolean active = swim > 0.02F;
+        float scale = active ? MathHelper.clamp((swim - 0.02F) / 0.35F, 0.0F, 1.0F) : 0.0F;
+        for (ModelPart[] chain : chains) {
+            chain[0].visible = active;
+            chain[0].xScale = scale;
+            chain[0].yScale = scale;
+            chain[0].zScale = scale;
+        }
+    }
+
+    private static void animateCoils(@Nullable CoilSpec[] coils, float age, boolean wet, float swim) {
+        if (coils == null) {
+            return;
+        }
+        float freq = wet ? 0.145F : 0.105F;
+        float swimHide = MathHelper.clamp((swim - 0.05F) / 0.30F, 0.0F, 1.0F);
+        boolean visible = swim < 0.92F;
+
+        for (CoilSpec c : coils) {
+            c.part.visible = visible;
+            if (!visible) {
+                continue;
+            }
+            float raw = 0.5F + 0.5F * MathHelper.sin(age * freq - c.phaseOffset);
+            float breath01 = raw * raw * (3.0F - 2.0F * raw); // smoothstep orgánico
+
+            float restX = MathHelper.lerp(breath01, c.minScaleX, c.maxScaleX);
+            float restZ = MathHelper.lerp(breath01, c.minScaleZ, c.maxScaleZ);
+            float restY = MathHelper.lerp(breath01, 0.64F, 1.25F);
+
+            c.part.xScale = MathHelper.lerp(swimHide, restX, c.submergeScaleX);
+            c.part.zScale = MathHelper.lerp(swimHide, restZ, c.submergeScaleZ);
+            c.part.yScale = MathHelper.lerp(swimHide, restY, 0.52F);
+            c.part.roll = c.baseRoll + (breath01 - 0.5F) * 0.055F * (1.0F - swimHide);
         }
     }
 
@@ -443,7 +651,6 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
         ModelData modelData = ArmorEntityModel.getModelData(new Dilation(dilation));
         ModelPartData root = modelData.getRoot();
 
-        // Sección auxiliar
         if (!inner) {
             root.addChild("body",
                     ModelPartBuilder.create().uv(16, 16).cuboid(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F,
@@ -489,7 +696,6 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
         return TexturedModelData.of(modelData, 64, 64);
     }
 
-    // Sección auxiliar
     private static void buildSalarioOuter(ModelPartData root) {
         ModelPartData head = root.getChild("head");
 
@@ -597,28 +803,57 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
         }
     }
 
-    // Sección auxiliar
     private static void buildAnoritaOuter(ModelPartData root) {
         ModelPartData head = root.getChild("head");
         addAnoritaHeadTentacle(head, "ano_tent_head_r", -1.0F);
         addAnoritaHeadTentacle(head, "ano_tent_head_l",  1.0F);
 
-        // Pechera (brazos): 2 tentáculos grandes encorvados en bíceps exteriores
-        addAnoritaArmTentacle(root.getChild("right_arm"), "ano_tent_arm_r", -1.0F);
-        addAnoritaArmTentacle(root.getChild("left_arm"),  "ano_tent_arm_l",  1.0F);
+        // Pechera (brazos): tentáculos largos para nado + espirales enroscados para reposo
+        ModelPartData rightArm = root.getChild("right_arm");
+        ModelPartData leftArm = root.getChild("left_arm");
+        addAnoritaArmTentacle(rightArm, "ano_tent_arm_r", -1.0F);
+        addAnoritaArmTentacle(leftArm,  "ano_tent_arm_l",  1.0F);
 
-        // Pechera (espalda): 2 tentáculos dorsales extra-largos (7 segmentos)
+        addWrappedLimbCoil(rightArm, "ano_coil_arm_0_r", -1.0F, 0.70F, -1.0F, 0.68F, -0.08F, 2.60F, 2.60F, 2.98F, 2.98F, 0.58F);
+        addWrappedLimbCoil(rightArm, "ano_coil_arm_1_r", -1.0F, 3.40F, -1.0F, 1.00F, -0.10F, 2.60F, 2.60F, 2.98F, 2.98F, 0.62F);
+        addWrappedLimbCoil(rightArm, "ano_coil_arm_2_r", -1.0F, 6.10F,  1.0F, 0.64F,  0.10F, 2.60F, 2.60F, 2.98F, 2.98F, 0.56F);
+
+        addWrappedLimbCoil(leftArm,  "ano_coil_arm_0_l",  1.0F, 0.70F,  1.0F, 0.68F,  0.08F, 2.60F, 2.60F, 2.98F, 2.98F, 0.58F);
+        addWrappedLimbCoil(leftArm,  "ano_coil_arm_1_l",  1.0F, 3.40F,  1.0F, 1.00F,  0.10F, 2.60F, 2.60F, 2.98F, 2.98F, 0.62F);
+        addWrappedLimbCoil(leftArm,  "ano_coil_arm_2_l",  1.0F, 6.10F, -1.0F, 0.64F, -0.10F, 2.60F, 2.60F, 2.98F, 2.98F, 0.56F);
+
+        // Pechera (torso): 2 tentáculos dorsales de nado + 3 espirales enroscados sobre el torso
         ModelPartData body = root.getChild("body");
         addAnoritaBackTentacle(body, "ano_tent_back_r", -1.0F, -2.15F, 3.40F, 1.92F);
         addAnoritaBackTentacle(body, "ano_tent_back_l",  1.0F,  2.15F, 2.90F, 1.92F);
 
-        // Botas: 2 tentáculos curvos tras pantorrillas (6 segmentos)
-        addAnoritaBootTentacle(root.getChild("right_leg"), "ano_tent_boot_r", -1.0F);
-        addAnoritaBootTentacle(root.getChild("left_leg"),  "ano_tent_boot_l",  1.0F);
+        addWrappedLimbCoil(body, "ano_coil_body_0", 0.0F, 3.10F, -1.0F, 0.66F, -0.14F, 4.58F, 2.58F, 5.00F, 2.98F, 0.62F);
+        addWrappedLimbCoil(body, "ano_coil_body_1", 0.0F, 6.00F, -1.0F, 1.00F, -0.11F, 4.58F, 2.58F, 5.00F, 2.98F, 0.66F);
+        addWrappedLimbCoil(body, "ano_coil_body_2", 0.0F, 8.80F,  1.0F, 0.64F, -0.14F, 4.58F, 2.58F, 5.00F, 2.98F, 0.60F);
+
+        // Botas: tentáculos de nado + espirales enroscados alrededor de las pantorrillas
+        ModelPartData rightLeg = root.getChild("right_leg");
+        ModelPartData leftLeg = root.getChild("left_leg");
+        addAnoritaBootTentacle(rightLeg, "ano_tent_boot_r", -1.0F);
+        addAnoritaBootTentacle(leftLeg,  "ano_tent_boot_l",  1.0F);
+
+        addWrappedLimbCoil(rightLeg, "ano_coil_boot_0_r", 0.0F,  7.70F,  1.0F, 0.74F, -0.10F, 3.00F, 3.00F, 3.38F, 3.38F, 0.56F);
+        addWrappedLimbCoil(rightLeg, "ano_coil_boot_1_r", 0.0F, 10.10F, -1.0F, 0.72F, -0.16F, 3.00F, 3.00F, 3.38F, 3.38F, 0.56F);
+
+        addWrappedLimbCoil(leftLeg,  "ano_coil_boot_0_l", 0.0F,  7.70F, -1.0F, 0.74F,  0.10F, 3.00F, 3.00F, 3.38F, 3.38F, 0.56F);
+        addWrappedLimbCoil(leftLeg,  "ano_coil_boot_1_l", 0.0F, 10.10F,  1.0F, 0.72F,  0.16F, 3.00F, 3.00F, 3.38F, 3.38F, 0.56F);
     }
 
     private static void buildAnoritaInner(ModelPartData root) {
-        // Grebas: silueta 100% vanilla sin partes 3D extra
+        // Grebas: espirales enroscados en los muslos que respiran en 3D y se sumergen en la extremidad
+        ModelPartData rightLeg = root.getChild("right_leg");
+        ModelPartData leftLeg = root.getChild("left_leg");
+
+        addWrappedLimbCoil(rightLeg, "ano_coil_thigh_0_r", 0.0F, 2.10F, -1.0F, 0.68F, -0.16F, 2.50F, 2.50F, 2.88F, 2.88F, 0.56F);
+        addWrappedLimbCoil(rightLeg, "ano_coil_thigh_1_r", 0.0F, 4.70F,  1.0F, 0.74F,  0.11F, 2.50F, 2.50F, 2.88F, 2.88F, 0.56F);
+
+        addWrappedLimbCoil(leftLeg,  "ano_coil_thigh_0_l", 0.0F, 2.10F,  1.0F, 0.68F,  0.16F, 2.50F, 2.50F, 2.88F, 2.88F, 0.56F);
+        addWrappedLimbCoil(leftLeg,  "ano_coil_thigh_1_l", 0.0F, 4.70F, -1.0F, 0.74F, -0.11F, 2.50F, 2.50F, 2.88F, 2.88F, 0.56F);
     }
 
     private static void buildAstralitaOuter(ModelPartData root) {
@@ -638,7 +873,6 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
         addAstralitaStaticHeadHorn(head, "ast_head_horn_r", -1.0F);
         addAstralitaStaticHeadHorn(head, "ast_head_horn_l",  1.0F);
 
-        // Sección auxiliar
         ModelPartData haloRing = head.addChild("ast_halo_ring",
                 ModelPartBuilder.create(),
                 ModelTransform.of(0.0F, -12.05F, 0.0F, -MathHelper.HALF_PI, 0.0F, 0.0F));
@@ -680,7 +914,6 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
             }
         }
 
-        // Sección auxiliar
         ModelPartData body = root.getChild("body");
         ModelPartData momo = body.addChild("ast_momo_sigil",
                 ModelPartBuilder.create(),
@@ -716,7 +949,6 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
         addAstralitaLowerBackFlame(body, "ast_back_flame_low_r", -1.0F);
         addAstralitaLowerBackFlame(body, "ast_back_flame_low_l",  1.0F);
 
-        // Sección auxiliar
         for (float sign : new float[]{-1.0F, 1.0F}) {
             ModelPartData arm = root.getChild(sign < 0 ? "right_arm" : "left_arm");
             String tag = sign < 0 ? "r" : "l";
@@ -865,7 +1097,6 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
                 ModelTransform.of(0.0F, -3.10F, 0.0F, 0.28F, 0.0F, sign * -0.66F));
     }
 
-    /** Método auxiliar del módulo. */
     private static void addAnoritaHeadTentacle(ModelPartData head, String name, float sign) {
         ModelPartData seg0 = head.addChild(name,
                 ModelPartBuilder.create().uv(10, 34).cuboid(-1.0F, 0.0F, -1.0F, 2, 3, 2,
@@ -901,7 +1132,78 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
         buildLongTaperedTentacle(leg, name, sign * 2.10F, 5.60F, 2.15F, sign, BOOT_TENT_PITCH, BOOT_TENT_ROLL, false, 0.00F, 0.90F);
     }
 
-    /** Inicializa o genera los componentes del módulo. */
+    /** Construye un tentáculo enroscado alrededor de una extremidad con puntas que se sumergen dentro de la armadura. */
+    private static void addWrappedLimbCoil(
+            ModelPartData parent,
+            String name,
+            float limbCenterX,
+            float bandY,
+            float sideSign,
+            float spanFrac,
+            float tiltRoll,
+            float surfHalfX,
+            float surfHalfZ,
+            float coilHalfX,
+            float coilHalfZ,
+            float bandHalfY
+    ) {
+        if (spanFrac >= 0.99F) {
+            ModelPartData coil = parent.addChild(name,
+                    ModelPartBuilder.create().uv(20, 34).cuboid(-1.0F, -1.5F, -1.0F, 2, 3, 2,
+                            new Dilation(coilHalfX - 1.0F, bandHalfY - 1.5F, coilHalfZ - 1.0F)),
+                    ModelTransform.of(limbCenterX, bandY, 0.0F, 0.0F, 0.0F, tiltRoll));
+
+            coil.addChild("crest",
+                    ModelPartBuilder.create().uv(10, 34).cuboid(-1.0F, -1.5F, -1.0F, 2, 3, 2,
+                            new Dilation(coilHalfX + 0.18F - 1.0F, bandHalfY * 0.62F - 1.5F, coilHalfZ + 0.18F - 1.0F)),
+                    ModelTransform.NONE);
+
+            float lapX = sideSign * surfHalfX * 0.36F;
+            coil.addChild("overlap_tip",
+                    ModelPartBuilder.create().uv(10, 34).cuboid(-1.0F, -1.5F, -1.0F, 2, 3, 2,
+                            new Dilation(surfHalfX * 0.24F - 1.0F, bandHalfY * 0.44F - 1.5F, 0.48F - 1.0F)),
+                    ModelTransform.of(lapX, -bandHalfY * 0.38F, -coilHalfZ * 0.72F, 0.16F, sideSign * -0.24F, sideSign * 0.16F));
+            return;
+        }
+
+        float totalSpanX = surfHalfX * 2.0F * spanFrac;
+        float halfSpanX = totalSpanX * 0.5F;
+        float centerX = sideSign * (coilHalfX - halfSpanX);
+        float innerEndX = centerX - sideSign * (halfSpanX - 0.35F);
+
+        ModelPartData coil = parent.addChild(name,
+                ModelPartBuilder.create(),
+                ModelTransform.of(limbCenterX, bandY, 0.0F, 0.0F, 0.0F, tiltRoll));
+
+        // Desplazamos la geometría dentro del grupo manteniendo el pivote en (limbCenterX, bandY, 0)
+        // para que al animar xScale/zScale en respiración la banda entre y salga radialmente respecto a la extremidad.
+        coil.addChild("band_body",
+                ModelPartBuilder.create().uv(20, 34).cuboid(-1.0F, -1.5F, -1.0F, 2, 3, 2,
+                        new Dilation(halfSpanX - 1.0F, bandHalfY - 1.5F, coilHalfZ - 1.0F)),
+                ModelTransform.pivot(centerX, 0.0F, 0.0F));
+
+        coil.addChild("band_crest",
+                ModelPartBuilder.create().uv(10, 34).cuboid(-1.0F, -1.5F, -1.0F, 2, 3, 2,
+                        new Dilation(halfSpanX + 0.10F - 1.0F, bandHalfY * 0.62F - 1.5F, coilHalfZ + 0.18F - 1.0F)),
+                ModelTransform.pivot(centerX + sideSign * 0.08F, 0.0F, 0.0F));
+
+        // Puntas delantera y trasera giradas hacia dentro (z=0) para sumergirse bajo la armadura
+        float tipHalfW = Math.max(0.55F, surfHalfX * 0.22F);
+        float tipHalfH = bandHalfY * 0.56F;
+        float tipHalfD = 0.58F;
+        float tipZ = surfHalfZ * 0.80F;
+
+        coil.addChild("tip_f",
+                ModelPartBuilder.create().uv(10, 34).cuboid(-1.0F, -1.5F, -1.0F, 2, 3, 2,
+                        new Dilation(tipHalfW - 1.0F, tipHalfH - 1.5F, tipHalfD - 1.0F)),
+                ModelTransform.of(innerEndX, 0.0F, -tipZ, 0.0F, sideSign * -0.44F, 0.0F));
+
+        coil.addChild("tip_b",
+                ModelPartBuilder.create().uv(10, 34).cuboid(-1.0F, -1.5F, -1.0F, 2, 3, 2,
+                        new Dilation(tipHalfW - 1.0F, tipHalfH - 1.5F, tipHalfD - 1.0F)),
+                ModelTransform.of(innerEndX, 0.0F, tipZ, 0.0F, sideSign * 0.44F, 0.0F));
+    }
+
     private static void buildLongTaperedTentacle(
             ModelPartData parent,
             String name,

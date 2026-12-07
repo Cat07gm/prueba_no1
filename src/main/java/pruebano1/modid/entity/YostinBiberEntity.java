@@ -22,7 +22,6 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** Entidad personalizada del mod. */
 public class YostinBiberEntity extends HostileEntity implements GeoEntity {
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
@@ -48,13 +47,11 @@ public class YostinBiberEntity extends HostileEntity implements GeoEntity {
     @Override
     protected void initGoals() {
         this.goalSelector.add(0, new SwimGoal(this));
-        // Lógica de combate y habilidades
         this.goalSelector.add(2, new MeleeAttackGoal(this, 1.0D, false));
         this.goalSelector.add(3, new WanderAroundFarGoal(this, 1.0D));
         this.goalSelector.add(4, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.add(5, new LookAroundGoal(this));
 
-        // Sección auxiliar
         this.targetSelector.add(1, new RevengeGoal(this));
         this.targetSelector.add(2, new ActiveTargetGoal<>(
                 this,
@@ -92,7 +89,6 @@ public class YostinBiberEntity extends HostileEntity implements GeoEntity {
     protected void dropLoot(ServerWorld world, DamageSource damageSource, boolean causedByPlayer) {
         super.dropLoot(world, damageSource, causedByPlayer);
 
-        // Sección auxiliar
         // 70% de probabilidad: 0 lingotes
         // 18% de probabilidad: 1 lingote
         // 9% de probabilidad: 2 lingotes

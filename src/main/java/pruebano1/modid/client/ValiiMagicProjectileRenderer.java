@@ -15,7 +15,6 @@ import net.minecraft.util.math.RotationAxis;
 import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.entity.ValiiMagicProjectileEntity;
 
-/** Componente de renderizado en cliente. */
 public class ValiiMagicProjectileRenderer extends EntityRenderer<ValiiMagicProjectileEntity, ProjectileEntityRenderState> {
 
     private static final Identifier WHITE_TEXTURE = Identifier.of(

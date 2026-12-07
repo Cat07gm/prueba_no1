@@ -30,7 +30,6 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** Entidad personalizada del mod. */
 public class PiDidiEntity extends HostileEntity implements GeoEntity {
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
@@ -84,7 +83,7 @@ public class PiDidiEntity extends HostileEntity implements GeoEntity {
         return HostileEntity.createHostileAttributes()
                 .add(EntityAttributes.MAX_HEALTH, 300.0D)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.27D)
-                .add(EntityAttributes.ATTACK_DAMAGE, 10.0D) // 5 corazones base
+                .add(EntityAttributes.ATTACK_DAMAGE, 8.5D) // 4.25 corazones base
                 .add(EntityAttributes.ARMOR, 6.0D) // 6 puntos de armadura
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, 0.5D)
                 .add(EntityAttributes.FOLLOW_RANGE, 32.0D);
@@ -135,9 +134,7 @@ public class PiDidiEntity extends HostileEntity implements GeoEntity {
         this.getLookControl().lookAt(target, 30.0F, 30.0F);
         double distanceSq = this.squaredDistanceTo(target);
 
-        // Lógica de combate y habilidades
-
-        if (this.specialChargeTicks >= 0) {
+if (this.specialChargeTicks >= 0) {
             this.specialChargeTicks++;
             this.getNavigation().stop();
 
@@ -156,7 +153,6 @@ public class PiDidiEntity extends HostileEntity implements GeoEntity {
                 }
             }
 
-            // Actualización periódica
             if (this.specialChargeTicks == 68) {
                 launchSpecialMoneyProjectile(world, target);
             }
@@ -169,9 +165,10 @@ public class PiDidiEntity extends HostileEntity implements GeoEntity {
             return;
         }
 
-        // Definición de bloques
         if (distanceSq > 36.0D) {
-            this.getNavigation().startMovingTo(target, 1.15D);
+            if ((this.age + this.getId()) % 5 == 0 || this.getNavigation().isIdle()) {
+                this.getNavigation().startMovingTo(target, 1.15D);
+            }
         } else {
             this.getNavigation().stop();
         }
@@ -184,7 +181,6 @@ public class PiDidiEntity extends HostileEntity implements GeoEntity {
             this.normalAttackCooldown--;
         }
 
-        // Lógica de combate y habilidades
         if (this.specialCooldown <= 0 && distanceSq <= 400.0D && this.normalAttackWindup < 0) {
             this.specialChargeTicks = 0;
             this.triggerAnim("controller", "special");
@@ -198,7 +194,6 @@ public class PiDidiEntity extends HostileEntity implements GeoEntity {
         if (this.normalAttackWindup >= 0) {
             this.normalAttackWindup++;
 
-            // Actualización periódica
             if (this.normalAttackWindup == 18) {
                 launchOilBottleAttack(world, target);
             }
@@ -215,7 +210,6 @@ public class PiDidiEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    /** Método auxiliar del módulo. */
     private void launchOilBottleAttack(ServerWorld world, LivingEntity target) {
         world.playSound(
                 null, this.getX(), this.getY(), this.getZ(),
@@ -232,8 +226,7 @@ public class PiDidiEntity extends HostileEntity implements GeoEntity {
             world.spawnParticles(ParticleTypes.DRIPPING_HONEY, p.x, p.y, p.z, 2, 0.05D, 0.05D, 0.05D, 0.0D);
         }
 
-        // Sección auxiliar
-        float oilDmg = 10.0F * BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
+        float oilDmg = 8.0F * BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
         target.damage(world, this.getDamageSources().mobAttack(this), oilDmg);
         target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 3 * 20, 1), this);
 
@@ -248,7 +241,6 @@ public class PiDidiEntity extends HostileEntity implements GeoEntity {
         );
     }
 
-    /** Procesa el evento o acción solicitada. */
     private void launchSpecialMoneyProjectile(ServerWorld world, LivingEntity target) {
         // Sonido especial de disparo del dinero gigante
         world.playSound(
@@ -260,7 +252,6 @@ public class PiDidiEntity extends HostileEntity implements GeoEntity {
                 SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.HOSTILE, 1.5F, 0.6F
         );
 
-        // Lógica de combate y habilidades
         Vec3d start = new Vec3d(this.getX(), this.getY() + 2.4D, this.getZ());
         Vec3d end = new Vec3d(target.getX(), target.getBodyY(0.5D), target.getZ());
         Vec3d diff = end.subtract(start);
@@ -270,8 +261,8 @@ public class PiDidiEntity extends HostileEntity implements GeoEntity {
             world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, p.x, p.y, p.z, 5, 0.15D, 0.15D, 0.15D, 0.02D);
         }
 
-        // Quitar 12 corazones base escalados
-        float moneyDmg = 24.0F * BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
+        // Quitar 7 corazones base escalados
+        float moneyDmg = 14.0F * BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
         target.damage(world, this.getDamageSources().mobAttack(this), moneyDmg);
 
         // Empujar fuerte hacia atrás y arriba
@@ -279,7 +270,6 @@ public class PiDidiEntity extends HostileEntity implements GeoEntity {
         target.addVelocity(knockbackDir.x * 1.8D, 0.65D, knockbackDir.z * 1.8D);
         target.velocityModified = true;
 
-        // Efectos de partículas
         world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, end.x, end.y, end.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
         world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, end.x, end.y, end.z, 60, 1.2D, 1.2D, 1.2D, 0.15D);
 
@@ -296,7 +286,6 @@ public class PiDidiEntity extends HostileEntity implements GeoEntity {
     @Override
     protected void dropLoot(ServerWorld world, DamageSource damageSource, boolean causedByPlayer) {
         super.dropLoot(world, damageSource, causedByPlayer);
-        // Control de aparición y oleadas
         this.dropItem(world, ModItem.ARREST_WARRANT);
         if (this.scaledExtraPlayers > 0) {
             this.dropStack(world, new ItemStack(ModItem.TONY_COIN, 2 * this.scaledExtraPlayers));

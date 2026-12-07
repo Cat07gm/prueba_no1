@@ -10,7 +10,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** Paquete de datos para sincronización de red. */
 public record AntiArenaStatePayload(
         boolean present,
         int centerX,

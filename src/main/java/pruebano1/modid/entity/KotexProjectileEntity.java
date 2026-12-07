@@ -22,7 +22,6 @@ import pruebano1.modid.ModItem;
 
 import java.util.List;
 
-/** Entidad personalizada del mod. */
 public class KotexProjectileEntity extends PersistentProjectileEntity implements FlyingItemEntity {
 
     private static final TrackedData<Boolean> RELEASED = DataTracker.registerData(
@@ -52,7 +51,6 @@ public class KotexProjectileEntity extends PersistentProjectileEntity implements
         this.dataTracker.set(RELEASED, true);
     }
 
-    /** Método auxiliar del módulo. */
     public KotexProjectileEntity(World world, LivingEntity owner, double x, double y, double z, int hoverTicks, float damageAmount, boolean allowPlayerPickup) {
         super(ModEntities.KOTEX_PROJECTILE, x, y, z, world, new ItemStack(ModItem.TOALLA_KOTEX), null);
         this.setOwner(owner);
@@ -71,6 +69,8 @@ public class KotexProjectileEntity extends PersistentProjectileEntity implements
         builder.add(RELEASED, true);
     }
 
+    private static final ItemStack DEFAULT_RENDER_STACK = new ItemStack(ModItem.TOALLA_KOTEX);
+
     @Override
     protected ItemStack getDefaultItemStack() {
         return new ItemStack(ModItem.TOALLA_KOTEX);
@@ -78,7 +78,7 @@ public class KotexProjectileEntity extends PersistentProjectileEntity implements
 
     @Override
     public ItemStack getStack() {
-        return new ItemStack(ModItem.TOALLA_KOTEX);
+        return DEFAULT_RENDER_STACK;
     }
 
     @Override
@@ -114,7 +114,6 @@ public class KotexProjectileEntity extends PersistentProjectileEntity implements
         if (!this.getWorld().isClient()) {
             if (this.isInGround()) {
                 this.groundLifeTicks++;
-                // Sección auxiliar
                 int maxGroundTicks = this.fromBossSkyBarrage ? 120 : 400;
                 if (this.groundLifeTicks >= maxGroundTicks) {
                     this.discard();
@@ -153,7 +152,6 @@ public class KotexProjectileEntity extends PersistentProjectileEntity implements
     protected void onBlockHit(BlockHitResult blockHitResult) {
         super.onBlockHit(blockHitResult);
         if (this.fromBossSkyBarrage && this.getWorld() instanceof ServerWorld serverWorld && this.groundLifeTicks == 0) {
-            // Lógica de combate y habilidades
             Entity owner = this.getOwner();
             List<LivingEntity> nearby = serverWorld.getEntitiesByClass(
                     LivingEntity.class,

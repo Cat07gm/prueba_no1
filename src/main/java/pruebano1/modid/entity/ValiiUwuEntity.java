@@ -61,7 +61,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Entidad personalizada del mod. */
 public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
 
     public static final int MODE_STAY = 0;
@@ -158,7 +157,6 @@ public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
 
     @Override
     protected void initGoals() {
-        // Sección auxiliar
     }
 
     public int getMode() {
@@ -298,7 +296,7 @@ public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
             if (nearest != null) {
                 faceTargetSmoothly(nearest, 18.0F);
             }
-            if (this.uniqueWorldCompanion && this.isAlive()) {
+            if (this.uniqueWorldCompanion && this.isAlive() && this.age % 20 == 0) {
                 ValiiUwuManager.updateTrackedLocation(world, this);
             }
             return;
@@ -314,7 +312,7 @@ public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
             tickHoverMode(world);
         }
 
-        if (this.uniqueWorldCompanion && this.isAlive()) {
+        if (this.uniqueWorldCompanion && this.isAlive() && this.age % 20 == 0) {
             ValiiUwuManager.updateTrackedLocation(world, this);
         }
     }
@@ -386,7 +384,6 @@ public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
                     ? server.getPlayerManager().getPlayer(targetId)
                     : null;
             if (followed != null && (!followed.isAlive() || followed.isSpectator() || followed.getServerWorld() != world)) {
-                // Sección auxiliar
                 this.setTarget(null);
                 this.targetUnreachableTicks = 0;
                 return null;
@@ -558,6 +555,9 @@ public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
         return true;
     }
 
+    private int cachedLosTargetId = -1;
+    private boolean cachedCanSee = false;
+
     private void tickCombatMode(ServerWorld world, LivingEntity target) {
         if (this.isSpinning()) {
             this.setSpinning(false);
@@ -574,7 +574,11 @@ public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
         double dz = target.getZ() - this.getZ();
         double horizDist = Math.sqrt(dx * dx + dz * dz);
         double strikeReach = 0.5D * target.getWidth() + 1.35D;
-        boolean canSeeTarget = this.canSee(target);
+        if ((this.age + this.getId()) % 10 == 0 || this.cachedLosTargetId != target.getId()) {
+            this.cachedLosTargetId = target.getId();
+            this.cachedCanSee = this.canSee(target);
+        }
+        boolean canSeeTarget = this.cachedCanSee;
         boolean rangedEngagement = canSeeTarget && horizDist > strikeReach + 0.6D;
         double standoff = rangedEngagement
                 ? Math.min(7.0D, Math.max(4.2D, horizDist))

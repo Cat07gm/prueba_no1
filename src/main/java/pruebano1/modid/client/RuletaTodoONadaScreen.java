@@ -17,7 +17,6 @@ import pruebano1.modid.network.RuletaOpenPayload;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Interfaz gráfica y superposición en cliente. */
 public class RuletaTodoONadaScreen extends Screen {
 
     private static final int[] BET_VALUES = {1, 2, 4, 8, 16};

@@ -34,7 +34,6 @@ import pruebano1.modid.world.DungeonProgressionState;
 import pruebano1.modid.world.PalacioNacionalStructure;
 import pruebano1.modid.world.PalacioNacionalWorldState;
 
-/** Bloque o entidad de bloque personalizada. */
 public class AmloStatueBlock extends HorizontalFacingBlock {
 
     public static final MapCodec<AmloStatueBlock> CODEC = createCodec(AmloStatueBlock::new);

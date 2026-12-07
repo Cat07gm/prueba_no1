@@ -12,7 +12,6 @@ import pruebano1.modid.world.DungeonProgressionState.DungeonStage;
 
 import java.util.List;
 
-/** Gestión de estado y lógica del sistema. */
 public final class NpcMissionBriefingHelper {
 
     private NpcMissionBriefingHelper() {

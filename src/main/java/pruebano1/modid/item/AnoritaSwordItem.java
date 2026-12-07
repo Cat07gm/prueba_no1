@@ -20,7 +20,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Objeto personalizado del mod. */
 public class AnoritaSwordItem extends SwordItem {
 
     private static final int SONIC_COOLDOWN_TICKS = 40;
@@ -90,6 +89,12 @@ public class AnoritaSwordItem extends SwordItem {
 
     public static void clearServerCaches() {
         LAST_SONIC_TICK.clear();
+    }
+
+    public static void onPlayerDisconnect(UUID uuid) {
+        if (uuid != null) {
+            LAST_SONIC_TICK.remove(uuid);
+        }
     }
 
     @Override

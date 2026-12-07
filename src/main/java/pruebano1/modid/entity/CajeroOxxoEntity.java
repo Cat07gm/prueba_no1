@@ -37,7 +37,6 @@ import pruebano1.modid.world.DungeonProgressionState;
 import java.util.List;
 import java.util.Optional;
 
-/** Entidad personalizada del mod. */
 public class CajeroOxxoEntity extends PathAwareEntity implements Merchant {
 
     private static final List<String> QUIPS = List.of(
@@ -158,7 +157,7 @@ public class CajeroOxxoEntity extends PathAwareEntity implements Merchant {
         list.add(offerCoin(1, new ItemStack(Items.APPLE, 3), 64));
         list.add(offerCoin(1, new ItemStack(Items.COOKIE, 6), 64));
         list.add(offerCoin(1, new ItemStack(Items.TORCH, 8), 64));
-        list.add(new TradeOffer(new TradedItem(Items.EMERALD, 3), Optional.empty(), new ItemStack(ModItem.TONY_COIN, 2), 64, 0, 0.0F));
+        list.add(new TradeOffer(new TradedItem(Items.EMERALD, 25), Optional.empty(), new ItemStack(ModItem.TONY_COIN, 1), 64, 0, 0.0F));
         return list;
     }
 

@@ -16,7 +16,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Gestión de estado y lógica del sistema. */
 public final class VoidSkyRescueManager {
 
     public static final double VOID_RESCUE_DEPTH_BELOW_BOTTOM = 32.0D;
@@ -32,9 +31,14 @@ public final class VoidSkyRescueManager {
         LAST_RESCUE_TICK.clear();
     }
 
-    /** Ejecuta la actualización periódica. */
+    public static void onPlayerDisconnect(UUID uuid) {
+        if (uuid != null) {
+            LAST_RESCUE_TICK.remove(uuid);
+        }
+    }
+
     public static void tickServer(MinecraftServer server) {
-        if (server == null) {
+        if (server == null || server.getTicks() % 4 != 0) {
             return;
         }
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
@@ -48,7 +52,6 @@ public final class VoidSkyRescueManager {
             if (player.getY() >= world.getBottomY() - VOID_RESCUE_DEPTH_BELOW_BOTTOM) {
                 continue;
             }
-            // Definición de bloques
             if (world.getRegistryKey() == World.OVERWORLD
                     && player.getY() >= world.getBottomY() - CISTERNA_PRIORITY_DEPTH
                     && CisternaStructure.isPosInCisterna(world, player.getBlockPos())
@@ -59,7 +62,6 @@ public final class VoidSkyRescueManager {
         }
     }
 
-    /** Método auxiliar del módulo. */
     public static boolean rescueToOverworldSky(ServerPlayerEntity player) {
         if (player == null || !player.isAlive() || player.isSpectator() || player.getServer() == null) {
             return false;
@@ -104,7 +106,6 @@ public final class VoidSkyRescueManager {
         player.stopRiding();
         player.fallDistance = 0.0F;
         player.teleport(overworld, safeX, skyY, safeZ, Set.of(), player.getYaw(), player.getPitch(), true);
-        // Sección auxiliar
         player.onLanding();
         player.fallDistance = 0.0F;
         player.setVelocity(keepVx, startVy, keepVz);

@@ -26,7 +26,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Generación y estructura del mundo. */
 public class PalacioNacionalStructure extends Structure {
 
     public static final MapCodec<PalacioNacionalStructure> CODEC = createCodec(PalacioNacionalStructure::new);
@@ -181,7 +180,6 @@ public class PalacioNacionalStructure extends Structure {
             int seaLevel = chunkGenerator.getSeaLevel();
             SiteEval chosenEval = null;
 
-            // Control de aparición y oleadas
             for (int ring = 1; ring <= 5; ring++) {
                 SiteEval bestInRing = null;
                 for (int rx = -ring; rx <= ring; rx++) {
@@ -249,7 +247,6 @@ public class PalacioNacionalStructure extends Structure {
                 }
             }
 
-            // Sección auxiliar
             if (chosenEval == null) {
                 int[][] fallbackCells = {{-720, -720}, {720, -720}, {-720, 720}, {720, 720}};
                 for (int[] cell : fallbackCells) {
@@ -398,7 +395,6 @@ public class PalacioNacionalStructure extends Structure {
         return validLandMatches >= 5;
     }
 
-    /** Procesa el evento o acción solicitada. */
     public static boolean isPosInPalacioNacional(ServerWorldAccess worldAccess, BlockPos pos) {
         ServerWorld serverWorld = worldAccess.toServerWorld();
         if (serverWorld.getRegistryKey() != World.OVERWORLD) {

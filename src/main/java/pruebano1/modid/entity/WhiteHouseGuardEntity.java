@@ -28,7 +28,6 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** Entidad personalizada del mod. */
 public class WhiteHouseGuardEntity extends HostileEntity implements GeoEntity {
 
     public enum WeaponStyle {
@@ -87,13 +86,27 @@ public class WhiteHouseGuardEntity extends HostileEntity implements GeoEntity {
     }
 
     public static DefaultAttributeContainer.Builder createGuardAttributes() {
+        return createGuardAttributes(WeaponStyle.PISTOL);
+    }
+
+    public static DefaultAttributeContainer.Builder createGuardAttributes(WeaponStyle style) {
+        double maxHp = (style == WeaponStyle.BAZOOKA) ? 36.0D : 34.0D;
+        double armor = (style == WeaponStyle.BAZOOKA) ? 7.0D : 6.0D;
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.MAX_HEALTH, 34.0D)
-                .add(EntityAttributes.ARMOR, 6.0D)
+                .add(EntityAttributes.MAX_HEALTH, maxHp)
+                .add(EntityAttributes.ARMOR, armor)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.24D)      // Velocidad táctica equilibrada
                 .add(EntityAttributes.ATTACK_DAMAGE, 7.0D)
                 .add(EntityAttributes.FOLLOW_RANGE, 38.0D)
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, 0.25D);
+    }
+
+    private int cachedLosTargetId = -1;
+    private boolean cachedCanSee = false;
+
+    private float getScaledRangedDamage(float baseDamage) {
+        double scale = this.getAttributeValue(EntityAttributes.ATTACK_DAMAGE) / 7.0D;
+        return (float) (baseDamage * Math.max(0.5D, scale));
     }
 
     @Override
@@ -139,19 +152,28 @@ public class WhiteHouseGuardEntity extends HostileEntity implements GeoEntity {
 
         this.getLookControl().lookAt(target, 32.0F, 32.0F);
         double distSq = this.squaredDistanceTo(target);
-        boolean hasLineOfSight = this.canSee(target);
+        if ((this.age + this.getId()) % 10 == 0 || this.cachedLosTargetId != target.getId()) {
+            this.cachedLosTargetId = target.getId();
+            this.cachedCanSee = this.canSee(target);
+        }
+        boolean hasLineOfSight = this.cachedCanSee;
+        boolean repath = (this.age + this.getId()) % 5 == 0 || this.getNavigation().isIdle();
 
         if (this.burstRemaining > 0) {
             this.getNavigation().stop();
         } else if (distSq < RETREAT_DISTANCE_SQ && hasLineOfSight) {
-            Vec3d away = this.getPos().subtract(target.getPos());
-            Vec3d horiz = new Vec3d(away.x, 0.0D, away.z);
-            if (horiz.lengthSquared() > 0.001D) {
-                Vec3d retreat = this.getPos().add(horiz.normalize().multiply(6.0D));
-                this.getNavigation().startMovingTo(retreat.x, retreat.y, retreat.z, 1.05D);
+            if (repath) {
+                Vec3d away = this.getPos().subtract(target.getPos());
+                Vec3d horiz = new Vec3d(away.x, 0.0D, away.z);
+                if (horiz.lengthSquared() > 0.001D) {
+                    Vec3d retreat = this.getPos().add(horiz.normalize().multiply(6.0D));
+                    this.getNavigation().startMovingTo(retreat.x, retreat.y, retreat.z, 1.05D);
+                }
             }
         } else if (distSq > APPROACH_DIST_SQ || !hasLineOfSight) {
-            this.getNavigation().startMovingTo(target, 1.05D);
+            if (repath) {
+                this.getNavigation().startMovingTo(target, 1.05D);
+            }
         } else if (distSq >= IDEAL_MIN_DIST_SQ) {
             this.getNavigation().stop();
         }
@@ -167,7 +189,7 @@ public class WhiteHouseGuardEntity extends HostileEntity implements GeoEntity {
                 this.burstTickTimer--;
             }
             if (this.burstTickTimer <= 0) {
-                fireBullet(world, target, GuardBulletProjectileEntity.RIFLE_BULLET_DAMAGE, 2.6F);
+                fireBullet(world, target, getScaledRangedDamage(GuardBulletProjectileEntity.RIFLE_BULLET_DAMAGE), 2.6F);
                 this.triggerAnim("controller", "attack");
                 this.burstRemaining--;
                 if (this.burstRemaining > 0) {
@@ -187,14 +209,14 @@ public class WhiteHouseGuardEntity extends HostileEntity implements GeoEntity {
         if (distSq <= MAX_ATTACK_RANGE_SQ && hasLineOfSight) {
             switch (this.weaponStyle) {
                 case PISTOL -> {
-                    fireBullet(world, target, GuardBulletProjectileEntity.PISTOL_BULLET_DAMAGE, 2.35F);
+                    fireBullet(world, target, getScaledRangedDamage(GuardBulletProjectileEntity.PISTOL_BULLET_DAMAGE), 2.35F);
                     this.triggerAnim("controller", "attack");
                     this.attackCooldown = PISTOL_COOLDOWN_TICKS;
                 }
                 case ASSAULT_RIFLE -> {
                     this.burstRemaining = RIFLE_BURST_SHOTS - 1;
                     this.burstTickTimer = RIFLE_BURST_INTERVAL_TICKS;
-                    fireBullet(world, target, GuardBulletProjectileEntity.RIFLE_BULLET_DAMAGE, 2.6F);
+                    fireBullet(world, target, getScaledRangedDamage(GuardBulletProjectileEntity.RIFLE_BULLET_DAMAGE), 2.6F);
                     this.triggerAnim("controller", "attack");
                 }
                 case BAZOOKA -> {
@@ -237,7 +259,12 @@ public class WhiteHouseGuardEntity extends HostileEntity implements GeoEntity {
     }
 
     private void fireBazookaRocket(ServerWorld world, LivingEntity target) {
-        GuardRocketProjectileEntity rocket = new GuardRocketProjectileEntity(world, this);
+        GuardRocketProjectileEntity rocket = new GuardRocketProjectileEntity(
+                world,
+                this,
+                getScaledRangedDamage(GuardRocketProjectileEntity.DIRECT_HIT_DAMAGE),
+                getScaledRangedDamage(GuardRocketProjectileEntity.MAX_SPLASH_DAMAGE)
+        );
         Vec3d muzzle = getMuzzlePosition().add(0.0D, 0.25D, 0.0D);
         rocket.setPosition(muzzle.x, muzzle.y, muzzle.z);
 

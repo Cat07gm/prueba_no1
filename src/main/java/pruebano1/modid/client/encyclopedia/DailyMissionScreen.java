@@ -20,7 +20,6 @@ import pruebano1.modid.world.DailyMissionCatalog.DailyMissionDef;
 
 import java.util.List;
 
-/** Interfaz gráfica y superposición en cliente. */
 public class DailyMissionScreen extends Screen {
 
     @Nullable

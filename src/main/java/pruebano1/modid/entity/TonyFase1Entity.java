@@ -26,7 +26,6 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 
-/** Entidad personalizada del mod. */
 public class TonyFase1Entity extends TonyCasinoNpcEntity implements Merchant {
 
     public static final int ACTION_SHAKE_DRINKS = 0;
@@ -70,7 +69,6 @@ public class TonyFase1Entity extends TonyCasinoNpcEntity implements Merchant {
 
     @Override
     protected void initGoals() {
-        // Sección auxiliar
     }
 
     public int getActionMode() {
@@ -148,7 +146,15 @@ public class TonyFase1Entity extends TonyCasinoNpcEntity implements Merchant {
             pruebano1.modid.world.DungeonProgressionState.recordNpcDiscoveredForPlayer(serverPlayer, "entity_tony_fase1");
         }
         // Sesión independiente por jugador para que los ~4 MoMos compren al mismo tiempo
-        net.minecraft.village.SimpleMerchant session = new net.minecraft.village.SimpleMerchant(player);
+        net.minecraft.village.SimpleMerchant session = new net.minecraft.village.SimpleMerchant(player) {
+            @Override
+            public void trade(TradeOffer offer) {
+                super.trade(offer);
+                if (player instanceof net.minecraft.server.network.ServerPlayerEntity sp) {
+                    pruebano1.modid.world.ModAdvancements.grant(sp, "casino_barra_libre");
+                }
+            }
+        };
         session.getOffers().addAll(TonyBarTrades.create());
         session.sendOffers(player, Text.literal("Lounge Bar - Tony").formatted(Formatting.DARK_PURPLE), 0);
         return ActionResult.SUCCESS;
@@ -219,7 +225,6 @@ public class TonyFase1Entity extends TonyCasinoNpcEntity implements Merchant {
     @Override
     public void tick() {
         super.tick();
-        // Sección auxiliar
         if (this.customer != null && !this.getWorld().isClient()
                 && (!this.customer.isAlive() || this.customer.isRemoved() || this.customer.squaredDistanceTo(this) > 8.0D * 8.0D)) {
             this.customer = null;

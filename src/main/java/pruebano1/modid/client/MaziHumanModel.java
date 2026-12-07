@@ -11,7 +11,6 @@ import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.entity.mob.IllagerEntity;
 import net.minecraft.util.math.MathHelper;
 
-/** Componente de renderizado en cliente. */
 public class MaziHumanModel extends BipedEntityModel<MaziRenderState> {
 
     public MaziHumanModel(ModelPart root) {

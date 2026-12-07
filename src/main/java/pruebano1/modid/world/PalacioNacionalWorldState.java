@@ -3,6 +3,7 @@ package pruebano1.modid.world;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateManager;
 import org.jetbrains.annotations.Nullable;
@@ -11,7 +12,6 @@ import pruebano1.modid.Prueba_no1;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Gestión de estado y lógica del sistema. */
 public class PalacioNacionalWorldState extends PersistentState {
 
     public static final int CURRENT_LAYOUT_VERSION = 2;
@@ -24,8 +24,11 @@ public class PalacioNacionalWorldState extends PersistentState {
     private volatile int startChunkZ = 0;
     private volatile int layoutVersion = 0;
     private volatile boolean amloSummoned = false;
+    private volatile boolean postClaudiaHordesUnlocked = false;
+    private volatile boolean postClaudiaHordesCompleted = false;
     private volatile boolean allRadiusChunksUpgraded = false;
     private final Set<Long> upgradedChunks = ConcurrentHashMap.newKeySet();
+    private final Set<Long> stockedChests = ConcurrentHashMap.newKeySet();
 
     public static final Type<PalacioNacionalWorldState> TYPE = new Type<>(
             PalacioNacionalWorldState::new,
@@ -52,6 +55,13 @@ public class PalacioNacionalWorldState extends PersistentState {
         state.baseY = nbt.getInt("BaseY");
         state.startChunkZ = nbt.getInt("StartChunkZ");
         state.amloSummoned = nbt.getBoolean("AmloSummoned");
+        state.postClaudiaHordesUnlocked = nbt.getBoolean("PostClaudiaHordesUnlocked");
+        state.postClaudiaHordesCompleted = nbt.getBoolean("PostClaudiaHordesCompleted");
+        if (nbt.contains("StockedChests")) {
+            for (long packedPos : nbt.getLongArray("StockedChests")) {
+                state.stockedChests.add(packedPos);
+            }
+        }
         int loadedVersion = nbt.getInt("LayoutVersion");
         if (loadedVersion >= CURRENT_LAYOUT_VERSION && nbt.contains("UpgradedChunks")) {
             state.layoutVersion = loadedVersion;
@@ -73,6 +83,9 @@ public class PalacioNacionalWorldState extends PersistentState {
         nbt.putInt("StartChunkZ", this.startChunkZ);
         nbt.putInt("LayoutVersion", this.layoutVersion);
         nbt.putBoolean("AmloSummoned", this.amloSummoned);
+        nbt.putBoolean("PostClaudiaHordesUnlocked", this.postClaudiaHordesUnlocked);
+        nbt.putBoolean("PostClaudiaHordesCompleted", this.postClaudiaHordesCompleted);
+        nbt.putLongArray("StockedChests", this.stockedChests.stream().mapToLong(Long::longValue).toArray());
         long[] arr = this.upgradedChunks.stream().mapToLong(Long::longValue).toArray();
         nbt.putLongArray("UpgradedChunks", arr);
         return nbt;
@@ -116,6 +129,38 @@ public class PalacioNacionalWorldState extends PersistentState {
     public void setAmloSummoned(boolean summoned) {
         if (this.amloSummoned != summoned) {
             this.amloSummoned = summoned;
+            this.markDirty();
+        }
+    }
+
+    public boolean isPostClaudiaHordesUnlocked() {
+        return this.postClaudiaHordesUnlocked;
+    }
+
+    public void setPostClaudiaHordesUnlocked(boolean unlocked) {
+        if (this.postClaudiaHordesUnlocked != unlocked) {
+            this.postClaudiaHordesUnlocked = unlocked;
+            this.markDirty();
+        }
+    }
+
+    public boolean arePostClaudiaHordesCompleted() {
+        return this.postClaudiaHordesCompleted;
+    }
+
+    public void setPostClaudiaHordesCompleted(boolean completed) {
+        if (this.postClaudiaHordesCompleted != completed) {
+            this.postClaudiaHordesCompleted = completed;
+            this.markDirty();
+        }
+    }
+
+    public boolean isChestStocked(BlockPos pos) {
+        return this.stockedChests.contains(pos.asLong());
+    }
+
+    public void markChestStocked(BlockPos pos) {
+        if (this.stockedChests.add(pos.asLong())) {
             this.markDirty();
         }
     }

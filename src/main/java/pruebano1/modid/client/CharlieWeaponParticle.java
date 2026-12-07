@@ -8,7 +8,6 @@ import net.minecraft.client.particle.SpriteProvider;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
 
-/** Partícula visual personalizada. */
 public class CharlieWeaponParticle extends SpriteBillboardParticle {
 
     protected CharlieWeaponParticle(
@@ -25,7 +24,6 @@ public class CharlieWeaponParticle extends SpriteBillboardParticle {
         this.velocityZ = velocityZ;
         this.scale = 0.48F + (this.random.nextFloat() * 0.22F);
         this.maxAge = 40 + this.random.nextInt(25);
-        // Efectos de partículas
         this.setSprite(spriteProvider.getSprite(this.random));
     }
 

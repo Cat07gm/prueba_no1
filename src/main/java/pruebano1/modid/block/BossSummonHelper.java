@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
-/** Gestión de estado y lógica del sistema. */
 public final class BossSummonHelper {
 
     private BossSummonHelper() {

@@ -26,6 +26,7 @@ public final class AntiLonTerryCinematicRenderer {
     private static final Identifier WHITE_TEXTURE = Identifier.of(
             Prueba_no1.MOD_ID, "textures/entity/guard_projectile_white.png"
     );
+    private static final RenderLayer WHITE_EMISSIVE_LAYER = RenderLayer.getEntityTranslucentEmissive(WHITE_TEXTURE, false);
     private static final int LIGHT_FULL = LightmapTextureManager.MAX_LIGHT_COORDINATE;
     private static final int OVERLAY_DEFAULT = OverlayTexture.DEFAULT_UV;
 
@@ -272,8 +273,7 @@ public final class AntiLonTerryCinematicRenderer {
         }
         float len = 2.6F + progress * 1.4F;
         float thick = 0.22F * (1.0F - progress * 0.45F);
-        RenderLayer layer = RenderLayer.getEntityTranslucentEmissive(WHITE_TEXTURE, false);
-        VertexConsumer vc = consumers.getBuffer(layer);
+        VertexConsumer vc = consumers.getBuffer(WHITE_EMISSIVE_LAYER);
 
         for (int arm = 0; arm < 2; arm++) {
             float angleDeg = arm == 0 ? 42.0F : -42.0F;
@@ -287,7 +287,7 @@ public final class AntiLonTerryCinematicRenderer {
             matrices.pop();
         }
         if (consumers instanceof VertexConsumerProvider.Immediate imm) {
-            imm.draw(layer);
+            imm.draw(WHITE_EMISSIVE_LAYER);
         }
     }
 
@@ -333,7 +333,7 @@ public final class AntiLonTerryCinematicRenderer {
         if (alpha <= 2) {
             return;
         }
-        RenderLayer layer = RenderLayer.getEntityTranslucentEmissive(WHITE_TEXTURE, false);
+        RenderLayer layer = WHITE_EMISSIVE_LAYER;
         VertexConsumer vc = consumers.getBuffer(layer);
 
         matrices.push();
@@ -359,14 +359,11 @@ public final class AntiLonTerryCinematicRenderer {
             float x1, float y1, float z1,
             int r, int g, int b, int a
     ) {
-        vc.vertex(mat, x0, y0, z0).color(r, g, b, a).texture(0.0F, 0.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0.0F, 1.0F, 0.0F);
-        vc.vertex(mat, x1, y0, z1).color(r, g, b, a).texture(1.0F, 0.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0.0F, 1.0F, 0.0F);
-        vc.vertex(mat, x1, y1, z1).color(r, g, b, Math.max(0, a / 3)).texture(1.0F, 1.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0.0F, 1.0F, 0.0F);
-        vc.vertex(mat, x0, y1, z0).color(r, g, b, Math.max(0, a / 3)).texture(0.0F, 1.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0.0F, 1.0F, 0.0F);
-
-        vc.vertex(mat, x0, y1, z0).color(r, g, b, Math.max(0, a / 3)).texture(0.0F, 1.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0.0F, -1.0F, 0.0F);
-        vc.vertex(mat, x1, y1, z1).color(r, g, b, Math.max(0, a / 3)).texture(1.0F, 1.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0.0F, -1.0F, 0.0F);
-        vc.vertex(mat, x1, y0, z1).color(r, g, b, a).texture(1.0F, 0.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0.0F, -1.0F, 0.0F);
-        vc.vertex(mat, x0, y0, z0).color(r, g, b, a).texture(0.0F, 0.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0.0F, -1.0F, 0.0F);
+        int outA = a >= 255 ? 255 : Math.min(255, a + ((a * (255 - a) + 127) / 255));
+        int topA = Math.max(0, outA / 3);
+        vc.vertex(mat, x0, y0, z0).color(r, g, b, outA).texture(0.0F, 0.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0.0F, 1.0F, 0.0F);
+        vc.vertex(mat, x1, y0, z1).color(r, g, b, outA).texture(1.0F, 0.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0.0F, 1.0F, 0.0F);
+        vc.vertex(mat, x1, y1, z1).color(r, g, b, topA).texture(1.0F, 1.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0.0F, 1.0F, 0.0F);
+        vc.vertex(mat, x0, y1, z0).color(r, g, b, topA).texture(0.0F, 1.0F).overlay(OVERLAY_DEFAULT).light(LIGHT_FULL).normal(entry, 0.0F, 1.0F, 0.0F);
     }
 }

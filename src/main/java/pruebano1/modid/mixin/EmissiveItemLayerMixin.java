@@ -13,7 +13,6 @@ import pruebano1.modid.Prueba_no1;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Mixin de integración con el motor base. */
 @Mixin(GeneratedItemModel.class)
 public abstract class EmissiveItemLayerMixin {
 

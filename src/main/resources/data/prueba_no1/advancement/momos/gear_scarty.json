@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/armor_scarlet",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:scarty"
+    },
+    "title": {
+      "text": "Alas Carmesí"
+    },
+    "description": {
+      "text": "Consigue una Scarty para planear por los cielos con blindaje y daño extra."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

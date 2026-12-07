@@ -33,7 +33,6 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 
-/** Entidad personalizada del mod. */
 public class TonyFase2Entity extends TonyCasinoNpcEntity {
 
     private static final TrackedData<Boolean> AT_MACHINE = DataTracker.registerData(
@@ -76,7 +75,6 @@ public class TonyFase2Entity extends TonyCasinoNpcEntity {
         this.dataTracker.set(AT_MACHINE, atMachine);
     }
 
-    /** Inicializa o genera los componentes del módulo. */
     public void assignInitialSlotSpot(BlockPos standPos, BlockPos machinePos, Direction machineFacing) {
         float lookYaw = machineFacing.getOpposite().getPositiveHorizontalDegrees();
         this.anchorAt(new Vec3d(standPos.getX() + 0.5, standPos.getY(), standPos.getZ() + 0.5), lookYaw, true);
@@ -171,7 +169,6 @@ public class TonyFase2Entity extends TonyCasinoNpcEntity {
         }));
     }
 
-    /** Entidad personalizada del mod. */
     private static final class StayInsideCasinoGoal extends Goal {
         private final TonyFase2Entity entity;
 
@@ -202,7 +199,6 @@ public class TonyFase2Entity extends TonyCasinoNpcEntity {
         }
     }
 
-    /** Entidad personalizada del mod. */
     private static final class UseDrafteaMachineGoal extends Goal {
         private final TonyFase2Entity entity;
         private int searchCooldown;

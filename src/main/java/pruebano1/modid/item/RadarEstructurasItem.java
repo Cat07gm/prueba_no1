@@ -32,7 +32,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** Objeto personalizado del mod. */
 public class RadarEstructurasItem extends Item {
 
     private static final String MODE_TAG = "RadarMode";
@@ -170,7 +169,10 @@ public class RadarEstructurasItem extends Item {
 
     private static int getMode(ItemStack stack) {
         NbtComponent custom = stack.get(DataComponentTypes.CUSTOM_DATA);
-        return custom == null ? MODE_MODERN : Math.floorMod(custom.copyNbt().getInt(MODE_TAG), 3);
+        if (custom == null || !custom.contains(MODE_TAG)) {
+            return MODE_MODERN;
+        }
+        return Math.floorMod(custom.copyNbt().getInt(MODE_TAG), 3);
     }
 
     private static void setMode(ItemStack stack, int mode) {

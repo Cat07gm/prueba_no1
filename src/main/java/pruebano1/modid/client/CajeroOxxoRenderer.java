@@ -14,7 +14,6 @@ import net.minecraft.util.Identifier;
 import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.entity.CajeroOxxoEntity;
 
-/** Componente de renderizado en cliente. */
 public class CajeroOxxoRenderer extends BipedEntityRenderer<CajeroOxxoEntity, BipedEntityRenderState, CajeroOxxoRenderer.CajeroModel> {
 
     private static final Identifier TEXTURE = Identifier.of(Prueba_no1.MOD_ID, "textures/entity/cajero_oxxo.png");

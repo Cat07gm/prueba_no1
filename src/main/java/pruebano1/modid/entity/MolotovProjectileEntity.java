@@ -29,7 +29,6 @@ import pruebano1.modid.world.CisternaStructure;
 import pruebano1.modid.world.DrafteaCasinoManager;
 import pruebano1.modid.world.PalacioNacionalStructure;
 
-/** Entidad personalizada del mod. */
 public class MolotovProjectileEntity extends ThrownItemEntity implements FlyingItemEntity {
 
     private float impactDamage = 7.0F;
@@ -77,15 +76,15 @@ public class MolotovProjectileEntity extends ThrownItemEntity implements FlyingI
             this.underwaterChemical = true;
             this.setVelocity(this.getVelocity().multiply(1.15D));
         }
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getWorld().isClient) {
             if (this.isTouchingWater() || this.underwaterChemical) {
-                serverWorld.spawnParticles(ParticleTypes.BUBBLE_POP, this.getX(), this.getY(), this.getZ(), 1, 0.06D, 0.06D, 0.06D, 0.01D);
-                serverWorld.spawnParticles(ParticleTypes.SQUID_INK, this.getX(), this.getY(), this.getZ(), 1, 0.04D, 0.04D, 0.04D, 0.0D);
+                this.getWorld().addParticle(ParticleTypes.BUBBLE_POP, this.getX(), this.getY(), this.getZ(), 0.0D, 0.01D, 0.0D);
+                this.getWorld().addParticle(ParticleTypes.SQUID_INK, this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
             } else {
-                serverWorld.spawnParticles(ParticleTypes.FLAME, this.getX(), this.getY(), this.getZ(), 1, 0.05D, 0.05D, 0.05D, 0.01D);
+                this.getWorld().addParticle(ParticleTypes.FLAME, this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
             }
         }
-        if (this.age > 120) {
+        if (!this.getWorld().isClient && this.age > 120) {
             this.discard();
         }
     }
@@ -167,7 +166,6 @@ public class MolotovProjectileEntity extends ThrownItemEntity implements FlyingI
             }
         }
 
-        // Reglas de protección
         BlockPos.Mutable scan = new BlockPos.Mutable();
         BlockPos.Mutable belowPos = new BlockPos.Mutable();
         for (int dx = -1; dx <= 1; dx++) {

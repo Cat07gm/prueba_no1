@@ -28,7 +28,6 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** Entidad personalizada del mod. */
 public class ValentinaPrietaEntity extends HostileEntity implements GeoEntity {
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
@@ -84,7 +83,6 @@ public class ValentinaPrietaEntity extends HostileEntity implements GeoEntity {
     public void tickMovement() {
         super.tickMovement();
 
-        // Sección auxiliar
         if (this.isTouchingWater() || this.isSubmergedIn(FluidTags.WATER)) {
             Vec3d vel = this.getVelocity();
             double floatUpY = Math.max(0.10D, vel.y + 0.08D);
@@ -125,8 +123,6 @@ public class ValentinaPrietaEntity extends HostileEntity implements GeoEntity {
             return;
         }
 
-        // Actualización periódica
-        // Definición de objetos
         double horizontalSpeedSq = this.getVelocity().horizontalLengthSquared();
         boolean isMoving = horizontalSpeedSq > 0.0008D || this.getNavigation().isFollowingPath();
         boolean playerNearbyOrTargeting = (this.getTarget() != null && this.getTarget().isAlive())
@@ -172,7 +168,6 @@ public class ValentinaPrietaEntity extends HostileEntity implements GeoEntity {
                 1.1F
         );
 
-        // Lógica de combate y habilidades
         this.damage(world, this.getDamageSources().fall(), 2.0F);
     }
 
@@ -220,7 +215,6 @@ public class ValentinaPrietaEntity extends HostileEntity implements GeoEntity {
         if (!this.getWorld().isClient() && !this.hasExplodedOnDeath && this.getWorld() instanceof ServerWorld serverWorld) {
             this.hasExplodedOnDeath = true;
 
-            // Lógica de combate y habilidades
             serverWorld.createExplosion(
                     this,
                     this.getX(),
@@ -230,7 +224,6 @@ public class ValentinaPrietaEntity extends HostileEntity implements GeoEntity {
                     World.ExplosionSourceType.NONE
             );
 
-            // Gestión de audio
             serverWorld.playSound(
                     null,
                     this.getX(),
@@ -312,7 +305,6 @@ public class ValentinaPrietaEntity extends HostileEntity implements GeoEntity {
             this.dropStack(world, new ItemStack(Items.GUNPOWDER, 1 + this.random.nextInt(2)));
         }
 
-        // Sección auxiliar
         int goldRoll = this.random.nextInt(100);
         if (goldRoll < 8) {
             this.dropStack(world, new ItemStack(Items.GOLD_INGOT, 1));

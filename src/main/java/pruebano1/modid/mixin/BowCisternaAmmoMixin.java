@@ -12,7 +12,6 @@ import pruebano1.modid.item.CisternaProjectileAmmoItem;
 
 import java.util.function.Predicate;
 
-/** Mixin de integración con el motor base. */
 @Mixin(BowItem.class)
 public abstract class BowCisternaAmmoMixin {
 

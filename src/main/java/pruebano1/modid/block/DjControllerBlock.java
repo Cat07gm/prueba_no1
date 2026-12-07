@@ -11,12 +11,10 @@ import net.minecraft.world.World;
 
 import java.util.function.Consumer;
 
-/** Bloque o entidad de bloque personalizada. */
 public class DjControllerBlock extends DjComponentBlock {
 
     public static final MapCodec<DjControllerBlock> CONTROLLER_CODEC = createCodec(DjControllerBlock::new);
 
-    /** Procesa el evento o acción solicitada. */
     public static Consumer<BlockPos> clientScreenOpener = pos -> {
     };
 

@@ -112,6 +112,8 @@ public class IsraelitaVillageProcessor extends StructureProcessor {
             )
     };
 
+    private static final java.util.Map<Block, Block> MINERAL_STRIP_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+
     private final Mode mode;
 
     public IsraelitaVillageProcessor(Mode mode) {
@@ -164,6 +166,16 @@ public class IsraelitaVillageProcessor extends StructureProcessor {
 
     /** Elimina cualquier bloque mineral o mena de las aldeas para mantener la progresión justa. */
     private static @Nullable Block stripMineralBlock(Block block) {
+        Block cached = MINERAL_STRIP_CACHE.get(block);
+        if (cached != null) {
+            return cached == block ? null : cached;
+        }
+        Block computed = computeMineralStrip(block);
+        MINERAL_STRIP_CACHE.put(block, computed != null ? computed : block);
+        return computed;
+    }
+
+    private static @Nullable Block computeMineralStrip(Block block) {
         if (block == Blocks.IRON_BLOCK
                 || block == Blocks.COAL_BLOCK
                 || block == Blocks.NETHERITE_BLOCK

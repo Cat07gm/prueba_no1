@@ -15,7 +15,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Gestión de estado y lógica del sistema. */
 public class DrafteaCasinoWorldState extends PersistentState {
 
     public static final String STATE_ID = "prueba_no1_draftea_casino";

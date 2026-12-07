@@ -14,7 +14,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 
-/** Gestión de estado y lógica del sistema. */
 public final class BeeFollowHelper {
 
     public static final double COMFORT_RADIUS = 2.85D;
@@ -108,7 +107,6 @@ public final class BeeFollowHelper {
         double dy = npc.getY() - player.getY();
         boolean playerLookingAtNpc = isPlayerLookingNear(player, npc, horizDist);
 
-        // Actualización periódica
         state.wanderTimer--;
         if (state.wanderTimer <= 0) {
             state.wanderTimer = 55 + npc.getRandom().nextInt(50);
@@ -127,7 +125,6 @@ public final class BeeFollowHelper {
             state.stuckTicks = 0;
 
             if (playerLookingAtNpc && horizDist >= 0.85D) {
-                // Sección auxiliar
                 Vec3d cur = npc.getVelocity();
                 double vy = MathHelper.clamp((targetY - npc.getY()) * 0.14D, -0.10D, 0.10D);
                 npc.setVelocity(cur.x * 0.65D, vy, cur.z * 0.65D);
@@ -165,7 +162,6 @@ public final class BeeFollowHelper {
             return;
         }
 
-        // Control de cámara y cinemática
         double approachAngle = horizDist > 0.08D
                 ? MathHelper.atan2(dzFromPlayer, dxFromPlayer)
                 : state.preferredAngleRad;
@@ -228,7 +224,6 @@ public final class BeeFollowHelper {
         }
     }
 
-    /** Evalúa o resuelve información del estado actual. */
     public static Vec3d computeNaturalFollowSpot(ServerWorld world, ServerPlayerEntity player, @Nullable MobEntity npc) {
         double baseAngle;
         if (npc != null) {

@@ -9,7 +9,6 @@ import net.minecraft.util.Formatting;
 
 import java.util.List;
 
-/** Objeto personalizado del mod. */
 public class CosmeticBlockItem extends BlockItem {
 
     public CosmeticBlockItem(Block block, Settings settings) {

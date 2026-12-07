@@ -11,7 +11,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.client.Top1TooltipRenderer;
 import pruebano1.modid.item.Top1SpecialItemHelper;
 
-/** Mixin de integración con el motor base. */
 @Mixin(TooltipBackgroundRenderer.class)
 public abstract class Top1TooltipBackgroundMixin {
 

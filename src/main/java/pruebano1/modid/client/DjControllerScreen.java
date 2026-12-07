@@ -15,14 +15,12 @@ import pruebano1.modid.network.CasinoMusicControlPayload;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Interfaz gráfica y superposición en cliente. */
 public class DjControllerScreen extends Screen {
 
     private static final int PANEL_WIDTH = 260;
     private static final int ROW_HEIGHT = 22;
     private static final int BUTTON_WIDTH = 230;
 
-    // Sección auxiliar
     private static final int COLOR_PANEL = 0xEE0B0B0D;
     private static final int COLOR_BORDER = 0xFF9B5CFF;
     private static final int COLOR_HEADER = 0xFF2A1450;
@@ -62,7 +60,6 @@ public class DjControllerScreen extends Screen {
         }
         int songs = CasinoSongs.SONGS.size();
 
-        // Sección auxiliar
         int fixedHeight = 34 + 8 + ROW_HEIGHT + 12 + ROW_HEIGHT * 2 + 8;
         int perPage = MathHelper.clamp((this.height - 16 - fixedHeight - ROW_HEIGHT) / ROW_HEIGHT, 3, 8);
         if (songs <= perPage + 1) {
@@ -79,7 +76,6 @@ public class DjControllerScreen extends Screen {
         int shown = Math.min(perPage, songs - first);
         boolean paged = pages > 1;
 
-        // Gestión de audio
         panelHeight = fixedHeight + perPage * ROW_HEIGHT + (paged ? ROW_HEIGHT : 0);
         panelTop = Math.max(8, (this.height - panelHeight) / 2);
         int x = (this.width - BUTTON_WIDTH) / 2;

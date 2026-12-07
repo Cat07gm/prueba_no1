@@ -9,7 +9,6 @@ import pruebano1.modid.ModToolMaterials;
 
 import java.util.concurrent.CompletableFuture;
 
-/** Módulo principal e implementación del sistema. */
 public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
 
     public ModItemTagProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> completableFuture) {
@@ -18,7 +17,6 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
 
     @Override
     protected void configure(RegistryWrapper.WrapperLookup wrapperLookup) {
-        // Sección auxiliar
         getOrCreateTagBuilder(ModToolMaterials.SCARLET_REPAIR)
                 .add(ModItem.SCARLET_INGOT);
         getOrCreateTagBuilder(ModToolMaterials.JOTWILS_SCARLET_REPAIR)
@@ -69,7 +67,6 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
                 .add(ModItem.ANORITA_HOE)
                 .add(ModItem.ASTRALITA_CROMICA_HOE);
 
-        // Sección auxiliar
         getOrCreateTagBuilder(ItemTags.HEAD_ARMOR)
                 .add(ModItem.SCARLET_HELMET)
                 .add(ModItem.JOTWILS_SCARLET_HELMET)

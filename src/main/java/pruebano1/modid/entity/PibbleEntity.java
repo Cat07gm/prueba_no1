@@ -42,7 +42,6 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Entidad personalizada del mod. */
 public class PibbleEntity extends PathAwareEntity implements GeoEntity {
 
     public static final int MODE_LOBBY_WAIT = 0;
@@ -101,7 +100,6 @@ public class PibbleEntity extends PathAwareEntity implements GeoEntity {
 
     @Override
     protected void initGoals() {
-        // Sección auxiliar
     }
 
     public int getMode() {
@@ -204,7 +202,7 @@ public class PibbleEntity extends PathAwareEntity implements GeoEntity {
             if (nearest != null) {
                 faceTargetSmoothly(nearest, 18.0F);
             }
-            if (this.uniqueWorldGuide) {
+            if (this.uniqueWorldGuide && this.age % 20 == 0) {
                 PibbleManager.updateTrackedLocation(world, this);
             }
             return;
@@ -217,7 +215,7 @@ public class PibbleEntity extends PathAwareEntity implements GeoEntity {
             tickHoverMode(world);
         }
 
-        if (this.uniqueWorldGuide) {
+        if (this.uniqueWorldGuide && this.age % 20 == 0) {
             PibbleManager.updateTrackedLocation(world, this);
         }
     }
@@ -311,7 +309,6 @@ public class PibbleEntity extends PathAwareEntity implements GeoEntity {
                 : null;
 
         if (followed == null || !followed.isAlive() || followed.isSpectator()) {
-            // Sección auxiliar
             tickHoverMode(world);
             return;
         }

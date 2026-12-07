@@ -26,7 +26,6 @@ import pruebano1.modid.entity.MolotovProjectileEntity;
 
 import java.util.List;
 
-/** Objeto personalizado del mod. */
 public class CisternaProjectileAmmoItem extends Item implements ProjectileItem {
 
     public enum Kind {

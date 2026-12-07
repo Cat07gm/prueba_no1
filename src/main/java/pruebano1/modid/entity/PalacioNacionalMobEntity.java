@@ -4,6 +4,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.ProjectileDeflection;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
@@ -48,13 +49,12 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 
-/** Entidad personalizada del mod. */
 public class PalacioNacionalMobEntity extends HostileEntity implements GeoEntity {
 
     public enum Variant {
-        ABANDERADO(42.0D, 8.0D, 0.265D, 9.5D, 0.30D, 10),
-        SERVIDOR_NACION(38.0D, 8.0D, 0.250D, 8.0D, 0.22D, 10),
-        VOCERO_MANANERA(40.0D, 9.0D, 0.240D, 8.5D, 0.28D, 11),
+        ABANDERADO(44.0D, 9.0D, 0.265D, 9.5D, 0.30D, 10),
+        SERVIDOR_NACION(40.0D, 8.0D, 0.250D, 8.0D, 0.22D, 10),
+        VOCERO_MANANERA(42.0D, 9.0D, 0.240D, 8.5D, 0.28D, 11),
         GRANADERO(48.0D, 11.0D, 0.235D, 10.5D, 0.50D, 12);
 
         final double maxHealth;
@@ -82,6 +82,7 @@ public class PalacioNacionalMobEntity extends HostileEntity implements GeoEntity
     private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("walk");
     private static final RawAnimation ATTACK_ANIM = RawAnimation.begin().thenPlay("attack");
     private static final RawAnimation SPECIAL_ANIM = RawAnimation.begin().thenPlay("special");
+    private static final RawAnimation THROW_GAS_ANIM = RawAnimation.begin().thenPlay("throw_gas");
     private static final RawAnimation DATOS_GUARD_ANIM = RawAnimation.begin().thenLoop("datos_guard");
 
     private static final DustParticleEffect GUINDA_DUST = new DustParticleEffect(0x881337, 1.25F);
@@ -167,6 +168,15 @@ public class PalacioNacionalMobEntity extends HostileEntity implements GeoEntity
                 .add(EntityAttributes.ATTACK_DAMAGE, variant.attackDamage)
                 .add(EntityAttributes.FOLLOW_RANGE, 40.0D)
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, variant.knockbackRes);
+    }
+
+    private float getScaledSpecialDamage(float baseSpecialDamage) {
+        double baseAttr = this.variant.attackDamage;
+        if (baseAttr <= 0.0D) {
+            return baseSpecialDamage;
+        }
+        double scale = this.getAttributeValue(EntityAttributes.ATTACK_DAMAGE) / baseAttr;
+        return (float) (baseSpecialDamage * Math.max(0.5D, scale));
     }
 
     @Override
@@ -270,7 +280,11 @@ public class PalacioNacionalMobEntity extends HostileEntity implements GeoEntity
         }
 
         double distSq = this.squaredDistanceTo(target);
-        boolean canSeeTarget = this.canSee(target);
+        if ((this.age + this.getId()) % 10 == 0 || this.cachedLosTargetId != target.getId()) {
+            this.cachedLosTargetId = target.getId();
+            this.cachedCanSee = this.canSee(target);
+        }
+        boolean canSeeTarget = this.cachedCanSee;
 
         switch (this.variant) {
             case ABANDERADO -> tickAbanderado(world, target, distSq, canSeeTarget);
@@ -289,7 +303,7 @@ public class PalacioNacionalMobEntity extends HostileEntity implements GeoEntity
             }
             if (!this.lungeHitLanded && this.getBoundingBox().expand(0.75D).intersects(target.getBoundingBox())) {
                 this.lungeHitLanded = true;
-                target.damage(world, this.getDamageSources().mobAttack(this), 11.0F);
+                target.damage(world, this.getDamageSources().mobAttack(this), getScaledSpecialDamage(11.0F));
                 target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 0), this);
                 pushTargetHorizontal(target, this.getPos(), 1.05D, 0.26D);
                 world.playSound(null, target.getX(), target.getY(), target.getZ(),
@@ -323,7 +337,6 @@ public class PalacioNacionalMobEntity extends HostileEntity implements GeoEntity
             return;
         }
 
-        // Lógica de combate y habilidades
         if (this.secondaryCooldown <= 0 && distSq <= 14.0D * 14.0D) {
             this.secondaryCooldown = 190; // 9.5 s
             this.triggerAnim("controller", "special");
@@ -348,7 +361,6 @@ public class PalacioNacionalMobEntity extends HostileEntity implements GeoEntity
         }
     }
 
-    // Sección auxiliar
     private void tickServidorNacion(ServerWorld world, LivingEntity target, double distSq, boolean canSeeTarget) {
         if (this.windupTicks >= 0) {
             this.getNavigation().stop();
@@ -396,7 +408,7 @@ public class PalacioNacionalMobEntity extends HostileEntity implements GeoEntity
             Vec3d shotDir = new Vec3d(baseDir.x * cos - baseDir.z * sin, baseDir.y + 0.03D, baseDir.x * sin + baseDir.z * cos);
 
             BienestarCardProjectileEntity card = new BienestarCardProjectileEntity(
-                    world, this, new ItemStack(ModItem.BIENESTAR_CARD), 7.0F
+                    world, this, new ItemStack(ModItem.BIENESTAR_CARD), getScaledSpecialDamage(7.0F)
             );
             card.setPosition(origin.x + shotDir.x * 0.65D, origin.y, origin.z + shotDir.z * 0.65D);
             card.setVelocity(shotDir.x, shotDir.y, shotDir.z, 1.65F, 1.5F);
@@ -420,7 +432,7 @@ public class PalacioNacionalMobEntity extends HostileEntity implements GeoEntity
         target.addStatusEffect(new StatusEffectInstance(StatusEffects.MINING_FATIGUE, 90, 1), this);
         target.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 90, 0), this);
         if (alreadyMarked) {
-            target.damage(world, world.getDamageSources().indirectMagic(this, this), 4.0F);
+            target.damage(world, world.getDamageSources().indirectMagic(this, this), getScaledSpecialDamage(4.0F));
         }
         target.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 120, 0), this);
 
@@ -507,7 +519,7 @@ public class PalacioNacionalMobEntity extends HostileEntity implements GeoEntity
             );
             if (!victims.isEmpty()) {
                 LivingEntity victim = victims.get(0);
-                victim.damage(world, world.getDamageSources().indirectMagic(this, this), 9.5F);
+                victim.damage(world, world.getDamageSources().indirectMagic(this, this), getScaledSpecialDamage(9.5F));
                 victim.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 0), this);
                 pushTargetHorizontal(victim, this.getPos(), 0.58D, 0.18D);
                 world.playSound(null, victim.getX(), victim.getY(), victim.getZ(),
@@ -525,7 +537,7 @@ public class PalacioNacionalMobEntity extends HostileEntity implements GeoEntity
         }
     }
 
-    // GRANADERO DEL ZÓCALO (Muro antidisturbios + Escudazo Rompe-Guardia)
+    // GRANADERO DEL ZÓCALO (Inmune a proyectiles + Escudazo + Gas lacrimógeno ocasional)
     private void tickGranadero(ServerWorld world, LivingEntity target, double distSq, boolean canSeeTarget) {
         if (this.windupTicks >= 0) {
             this.getNavigation().stop();
@@ -546,7 +558,35 @@ public class PalacioNacionalMobEntity extends HostileEntity implements GeoEntity
             this.triggerAnim("controller", "special");
             world.playSound(null, this.getX(), this.getY(), this.getZ(),
                     SoundEvents.ITEM_ARMOR_EQUIP_IRON.value(), SoundCategory.HOSTILE, 1.15F, 0.80F);
+            return;
         }
+
+        if (this.secondaryCooldown <= 0 && canSeeTarget && distSq >= 3.5D * 3.5D && distSq <= RANGED_MAX_RANGE_SQ) {
+            if (this.random.nextFloat() < 0.35F) {
+                this.secondaryCooldown = 190 + this.random.nextInt(90);
+                launchTearGasCanister(world, target);
+            } else {
+                this.secondaryCooldown = 25;
+            }
+        }
+    }
+
+    private void launchTearGasCanister(ServerWorld world, LivingEntity target) {
+        this.triggerAnim("controller", "throw_gas");
+        Vec3d origin = new Vec3d(this.getX(), this.getEyeY() - 0.15D, this.getZ());
+        Vec3d aimPos = new Vec3d(target.getX(), target.getY() + 0.35D, target.getZ());
+        Vec3d delta = aimPos.subtract(origin);
+        double horizDist = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
+        Vec3d launchVel = new Vec3d(delta.x, delta.y + horizDist * 0.24D, delta.z);
+
+        TearGasProjectileEntity canister = new TearGasProjectileEntity(world, this);
+        canister.setPosition(origin.x, origin.y, origin.z);
+        canister.setVelocity(launchVel.x, launchVel.y, launchVel.z, 1.05F, 3.0F);
+        world.spawnEntity(canister);
+
+        world.playSound(null, origin.x, origin.y, origin.z,
+                SoundEvents.ENTITY_SNOWBALL_THROW, SoundCategory.HOSTILE, 1.1F, 0.68F);
+        world.spawnParticles(ParticleTypes.SMOKE, origin.x, origin.y, origin.z, 5, 0.15D, 0.15D, 0.15D, 0.02D);
     }
 
     private void executeShieldBash(ServerWorld world) {
@@ -582,26 +622,34 @@ public class PalacioNacionalMobEntity extends HostileEntity implements GeoEntity
                     activeShield.damage(8, player, LivingEntity.getSlotForHand(player.getActiveHand()));
                     player.disableShield(activeShield.copy());
                 }
-                player.damage(world, slamSource, 6.0F);
+                player.damage(world, slamSource, getScaledSpecialDamage(6.0F));
                 world.playSound(null, player.getX(), player.getY(), player.getZ(),
                         SoundEvents.ITEM_SHIELD_BREAK, SoundCategory.PLAYERS, 1.1F, 0.95F);
             } else {
-                living.damage(world, slamSource, 12.5F);
+                living.damage(world, slamSource, getScaledSpecialDamage(12.5F));
             }
             pushTargetHorizontal(living, this.getPos(), 1.25D, 0.36D);
         }
     }
 
+    private int cachedLosTargetId = -1;
+    private boolean cachedCanSee = false;
+
     private void handleRangedPositioning(LivingEntity target, double distSq, boolean canSeeTarget, double speed) {
+        boolean repath = (this.age + this.getId()) % 5 == 0 || this.getNavigation().isIdle();
         if (distSq < RANGED_RETREAT_SQ && canSeeTarget) {
-            Vec3d away = this.getPos().subtract(target.getPos());
-            Vec3d horiz = new Vec3d(away.x, 0.0D, away.z);
-            if (horiz.lengthSquared() > 1.0E-3D) {
-                Vec3d retreat = this.getPos().add(horiz.normalize().multiply(6.0D));
-                this.getNavigation().startMovingTo(retreat.x, retreat.y, retreat.z, speed * 1.04D);
+            if (repath) {
+                Vec3d away = this.getPos().subtract(target.getPos());
+                Vec3d horiz = new Vec3d(away.x, 0.0D, away.z);
+                if (horiz.lengthSquared() > 1.0E-3D) {
+                    Vec3d retreat = this.getPos().add(horiz.normalize().multiply(6.0D));
+                    this.getNavigation().startMovingTo(retreat.x, retreat.y, retreat.z, speed * 1.04D);
+                }
             }
         } else if (distSq > RANGED_IDEAL_MAX_SQ || !canSeeTarget) {
-            this.getNavigation().startMovingTo(target, speed);
+            if (repath) {
+                this.getNavigation().startMovingTo(target, speed);
+            }
         } else if (distSq >= RANGED_IDEAL_MIN_SQ) {
             this.getNavigation().stop();
         }
@@ -639,18 +687,29 @@ public class PalacioNacionalMobEntity extends HostileEntity implements GeoEntity
     }
 
     @Override
+    public ProjectileDeflection getProjectileDeflection(ProjectileEntity projectile) {
+        if (this.variant == Variant.GRANADERO) {
+            if (this.getWorld() instanceof ServerWorld serverWorld) {
+                serverWorld.playSound(null, this.getX(), this.getBodyY(0.5D), this.getZ(),
+                        SoundEvents.ITEM_SHIELD_BLOCK, SoundCategory.HOSTILE, 0.95F, 0.95F);
+                serverWorld.spawnParticles(ParticleTypes.CRIT, this.getX(), this.getBodyY(0.6D), this.getZ(),
+                        5, 0.25D, 0.25D, 0.25D, 0.05D);
+            }
+            return ProjectileDeflection.SIMPLE;
+        }
+        return super.getProjectileDeflection(projectile);
+    }
+
+    @Override
     public boolean damage(ServerWorld world, DamageSource source, float amount) {
         if (!source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            if (this.variant == Variant.GRANADERO && source.getSource() instanceof ProjectileEntity proj) {
-                Vec3d look = new Vec3d(this.getRotationVec(1.0F).x, 0.0D, this.getRotationVec(1.0F).z).normalize();
-                Vec3d incoming = new Vec3d(proj.getX() - this.getX(), 0.0D, proj.getZ() - this.getZ());
-                if (incoming.lengthSquared() > 1.0E-4D && look.dotProduct(incoming.normalize()) > 0.15D) {
-                    amount *= 0.45F;
-                    world.playSound(null, this.getX(), this.getBodyY(0.5D), this.getZ(),
-                            SoundEvents.ITEM_SHIELD_BLOCK, SoundCategory.HOSTILE, 0.95F, 0.90F);
-                    world.spawnParticles(ParticleTypes.CRIT, this.getX(), this.getBodyY(0.6D), this.getZ(),
-                            5, 0.25D, 0.25D, 0.25D, 0.05D);
-                }
+            if (this.variant == Variant.GRANADERO
+                    && (source.isIn(DamageTypeTags.IS_PROJECTILE) || source.getSource() instanceof ProjectileEntity)) {
+                world.playSound(null, this.getX(), this.getBodyY(0.5D), this.getZ(),
+                        SoundEvents.ITEM_SHIELD_BLOCK, SoundCategory.HOSTILE, 0.95F, 0.95F);
+                world.spawnParticles(ParticleTypes.CRIT, this.getX(), this.getBodyY(0.6D), this.getZ(),
+                        6, 0.28D, 0.28D, 0.28D, 0.06D);
+                return false;
             } else if (this.variant == Variant.VOCERO_MANANERA && this.isShieldingDatos()) {
                 amount *= 0.40F;
                 world.playSound(null, this.getX(), this.getBodyY(0.6D), this.getZ(),
@@ -787,6 +846,7 @@ public class PalacioNacionalMobEntity extends HostileEntity implements GeoEntity
                 })
                         .triggerableAnim("attack", ATTACK_ANIM)
                         .triggerableAnim("special", SPECIAL_ANIM)
+                        .triggerableAnim("throw_gas", THROW_GAS_ANIM)
         );
     }
 

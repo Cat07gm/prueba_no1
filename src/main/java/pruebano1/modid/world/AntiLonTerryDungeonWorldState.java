@@ -17,7 +17,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Gestión de estado y lógica del sistema. */
 public class AntiLonTerryDungeonWorldState extends PersistentState {
 
     public static final int CURRENT_LAYOUT_VERSION = 2;
@@ -277,8 +276,11 @@ public class AntiLonTerryDungeonWorldState extends PersistentState {
     public void setRestTicksRemaining(int ticks) {
         int clamped = Math.max(0, ticks);
         if (this.restTicksRemaining != clamped) {
+            boolean largeDelta = Math.abs(this.restTicksRemaining - clamped) > 1;
             this.restTicksRemaining = clamped;
-            this.markDirty();
+            if (clamped == 0 || largeDelta || clamped % 100 == 0) {
+                this.markDirty();
+            }
         }
     }
 
@@ -289,8 +291,11 @@ public class AntiLonTerryDungeonWorldState extends PersistentState {
     public void setIntroTicksRemaining(int ticks) {
         int clamped = Math.max(0, ticks);
         if (this.introTicksRemaining != clamped) {
+            boolean largeDelta = Math.abs(this.introTicksRemaining - clamped) > 1;
             this.introTicksRemaining = clamped;
-            this.markDirty();
+            if (clamped == 0 || largeDelta || clamped % 100 == 0) {
+                this.markDirty();
+            }
         }
     }
 

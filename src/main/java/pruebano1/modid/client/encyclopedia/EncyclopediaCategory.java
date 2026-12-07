@@ -7,7 +7,6 @@ import pruebano1.modid.ModItem;
 
 import java.util.function.Supplier;
 
-/** Módulo principal e implementación del sistema. */
 public enum EncyclopediaCategory {
     ALL("TODOS", "Todos los Elementos", () -> new ItemStack(Items.KNOWLEDGE_BOOK), false),
     RESOURCES("RECURSOS", "Recursos y Minerales", () -> new ItemStack(ModItem.SCARLET_INGOT), false),

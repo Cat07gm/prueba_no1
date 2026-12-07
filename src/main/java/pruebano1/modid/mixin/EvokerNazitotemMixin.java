@@ -9,7 +9,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import pruebano1.modid.ModItem;
 
-/** Mixin de integración con el motor base. */
 @Mixin(Entity.class)
 public abstract class EvokerNazitotemMixin {
 

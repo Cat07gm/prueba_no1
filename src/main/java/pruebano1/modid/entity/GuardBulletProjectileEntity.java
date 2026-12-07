@@ -17,7 +17,6 @@ import net.minecraft.world.World;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.ModSounds;
 
-/** Entidad personalizada del mod. */
 public class GuardBulletProjectileEntity extends ThrownItemEntity implements FlyingItemEntity {
 
     /** Daño normal de pistola. */
@@ -49,17 +48,12 @@ public class GuardBulletProjectileEntity extends ThrownItemEntity implements Fly
     @Override
     public void tick() {
         super.tick();
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
-            if (this.age % 2 == 0) {
-                serverWorld.spawnParticles(
-                        ParticleTypes.SMOKE,
-                        this.getX(), this.getY(), this.getZ(),
-                        1, 0.02D, 0.02D, 0.02D, 0.005D
-                );
+        if (this.getWorld().isClient) {
+            if ((this.age & 1) == 0) {
+                this.getWorld().addParticle(ParticleTypes.SMOKE, this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
             }
-            if (this.age > 80) {
-                this.discard();
-            }
+        } else if (this.age > 80) {
+            this.discard();
         }
     }
 

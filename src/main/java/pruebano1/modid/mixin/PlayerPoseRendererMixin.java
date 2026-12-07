@@ -10,11 +10,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import pruebano1.modid.client.ElectrificationClientState;
+import pruebano1.modid.client.ElectrifiedRenderStateAccess;
 import pruebano1.modid.client.PlayerPoseAnimator;
 import pruebano1.modid.client.PocketSlotRenderStateAccess;
 import pruebano1.modid.inventory.PlayerPocketSlotAccess;
 
-/** Mixin de integración con el motor base. */
 @Mixin(PlayerEntityRenderer.class)
 public abstract class PlayerPoseRendererMixin {
 
@@ -38,6 +39,17 @@ public abstract class PlayerPoseRendererMixin {
                 }
             } else if (prev == null || !ItemStack.areEqual(prev, pocket)) {
                 renderAccess.pruebaNo1$setPocketRenderStack(pocket.copy());
+            }
+        }
+        if (state instanceof ElectrifiedRenderStateAccess elecAccess) {
+            boolean electrified = ElectrificationClientState.isPlayerElectrified(player);
+            elecAccess.pruebaNo1$setElectrified(electrified);
+            if (electrified) {
+                elecAccess.pruebaNo1$setElectrifiedStrength(ElectrificationClientState.getElectrifiedStrength(player, tickDelta));
+                elecAccess.pruebaNo1$setElectrifiedSeed(ElectrificationClientState.getElectrifiedSeed(player));
+                elecAccess.pruebaNo1$setElectrifiedAnimTime(ElectrificationClientState.getAnimTime(tickDelta));
+            } else {
+                elecAccess.pruebaNo1$setElectrifiedStrength(0.0F);
             }
         }
     }

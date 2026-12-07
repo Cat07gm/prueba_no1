@@ -7,7 +7,6 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import pruebano1.modid.entity.AmloEntity;
 
-/** Control de reproducción de audio. */
 public class AmloVoiceSoundInstance extends MovingSoundInstance {
 
     private final AmloEntity boss;

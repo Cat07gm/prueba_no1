@@ -77,7 +77,6 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-/** Gestión de estado y lógica del sistema. */
 public final class StoryNpcManager {
 
     private static final Box WHOLE_WORLD_SEARCH = new Box(
@@ -193,6 +192,8 @@ public final class StoryNpcManager {
                 || entity instanceof CharlieKirkAllyEntity
                 || entity instanceof AmloAllyEntity
                 || entity instanceof ChapitoEntity
+                || entity instanceof TonyFase3Entity
+                || entity instanceof pruebano1.modid.entity.TonyFase1Entity
                 || (entity instanceof WhiteHousePrisonerEntity prisoner
                 && prisoner.getKind() == WhiteHousePrisonerEntity.Kind.PI_DIDI);
     }
@@ -204,6 +205,8 @@ public final class StoryNpcManager {
                 || clazz == CharlieKirkAllyEntity.class
                 || clazz == AmloAllyEntity.class
                 || clazz == ChapitoEntity.class
+                || clazz == TonyFase3Entity.class
+                || clazz == pruebano1.modid.entity.TonyFase1Entity.class
                 || clazz == WhiteHousePrisonerEntity.class;
     }
 
@@ -1140,13 +1143,8 @@ public final class StoryNpcManager {
                     int prio = 0;
                     if (st.isOf(ModBlocks.PRIME_MINISTER_CARTOGRAPHY_TABLE)) {
                         prio = 3;
-                    } else if (st.isOf(Blocks.BELL)) {
+                    } else if (st.isOf(Blocks.BELL) || pruebano1.modid.compat.WaystonesIntegration.isWaystoneBlock(st.getBlock())) {
                         prio = 2;
-                    } else {
-                        Identifier blockId = Registries.BLOCK.getId(st.getBlock());
-                        if (blockId != null && blockId.getPath().contains("waystone")) {
-                            prio = 2;
-                        }
                     }
                     if (prio > 0) {
                         double dSq = ox * ox + oz * oz;
@@ -1299,6 +1297,7 @@ public final class StoryNpcManager {
                 ensurePlayerClaimedChurrumaisReward(p, storyRef);
             }
         }
+        ModAdvancements.grantTeam(server, "story_churrumais");
     }
 
     public static void ensurePlayerClaimedChurrumaisReward(ServerPlayerEntity player, @Nullable StoryProgressionState story) {
@@ -2708,8 +2707,8 @@ public final class StoryNpcManager {
         }
         StoryProgressionState story = StoryProgressionState.get(server);
         return switch (npcKey) {
-            case "pibble" -> findUniqueInLoadedWorlds(server, PibbleEntity.class, PibbleEntity::isUniqueWorldGuide);
-            case "valii_uwu" -> findUniqueInLoadedWorlds(server, ValiiUwuEntity.class, ValiiUwuEntity::isUniqueWorldCompanion);
+            case "pibble" -> PibbleManager.findAnyLoadedAliveGuide(server);
+            case "valii_uwu" -> ValiiUwuManager.findAnyLoadedAliveValii(server);
             case "roque" -> {
                 RoqueEntity byUuid = (story != null && story.getRoqueUuid() != null)
                         ? findLoaded(server, story.getRoqueUuid(), RoqueEntity.class) : null;

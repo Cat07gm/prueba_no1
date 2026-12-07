@@ -11,7 +11,6 @@ import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
-/** Generación y estructura del mundo. */
 public class DrafteaCasinoFeature extends Feature<DefaultFeatureConfig> {
 
     public DrafteaCasinoFeature(Codec<DefaultFeatureConfig> configCodec) {

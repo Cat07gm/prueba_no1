@@ -6,9 +6,9 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.network.AntiGlitchWavePayload;
 
-/** Gestión de estado y lógica del sistema. */
 public final class AntiGlitchWaveManager {
 
     private static final long TICKS_PER_DAY = 24000L;
@@ -19,6 +19,7 @@ public final class AntiGlitchWaveManager {
 
     public static void reset() {
         lastObservedDay = -1L;
+        AntiGlitchOverworldAttackManager.clearServerCaches();
     }
 
     public static boolean isMilestoneDay(long day) {
@@ -33,6 +34,8 @@ public final class AntiGlitchWaveManager {
         if (overworld == null) {
             return;
         }
+
+        AntiGlitchOverworldAttackManager.tickServer(server);
 
         long currentDay = (Math.max(0L, overworld.getTimeOfDay()) / TICKS_PER_DAY) + 1L;
         if (lastObservedDay < 0L) {
@@ -68,6 +71,14 @@ public final class AntiGlitchWaveManager {
     }
 
     public static void triggerManualForPlayer(ServerPlayerEntity player, long day) {
+        triggerManualForPlayer(player, day, null);
+    }
+
+    public static void triggerManualForPlayer(
+            ServerPlayerEntity player,
+            long day,
+            @Nullable AntiGlitchOverworldAttackManager.OverworldAttackType forcedType
+    ) {
         if (player == null || player.getServer() == null) {
             return;
         }
@@ -75,8 +86,10 @@ public final class AntiGlitchWaveManager {
         if (overworld == null) {
             return;
         }
+        long effectiveDay = Math.max(10L, day);
         double[] spawn = resolveSpawnCoords(player.getServer(), overworld);
-        ServerPlayNetworking.send(player, new AntiGlitchWavePayload(Math.max(10L, day), spawn[0], spawn[1], true));
+        ServerPlayNetworking.send(player, new AntiGlitchWavePayload(effectiveDay, spawn[0], spawn[1], true));
+        AntiGlitchOverworldAttackManager.scheduleManualAttackForPlayer(player, effectiveDay, forcedType);
     }
 
     private static int triggerForOverworldPlayers(MinecraftServer server, ServerWorld overworld, long day, boolean immediate) {
@@ -88,6 +101,11 @@ public final class AntiGlitchWaveManager {
                 ServerPlayNetworking.send(player, payload);
                 sent++;
             }
+        }
+        if (sent > 0) {
+            AntiGlitchOverworldAttackManager.scheduleWaveAttacksForOverworld(
+                    server, overworld, day, spawn[0], spawn[1], immediate, null
+            );
         }
         return sent;
     }

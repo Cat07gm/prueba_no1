@@ -31,6 +31,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.entity.ActiveBossTracker;
@@ -40,9 +41,11 @@ import pruebano1.modid.entity.ModEntities;
 import pruebano1.modid.entity.WhiteHouseGuardEntity;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -54,7 +57,7 @@ public final class CasaBlancaHordeManager {
 
     private static final int TICK_INTERVAL = 10;
     private static final int INTERMISSION_TICKS = 100;
-    private static final int IDLE_RESET_TICKS = 400;
+    private static final int IDLE_RESET_TICKS = 120;
     private static final double STRAGGLER_RELOCATE_DIST_SQ = 60.0D * 60.0D;
 
     private static final Identifier HORDE_HEALTH_MODIFIER_ID = Identifier.of(Prueba_no1.MOD_ID, "cb_horde_health");
@@ -64,7 +67,7 @@ public final class CasaBlancaHordeManager {
     private static final Identifier HORDE_FOLLOW_MODIFIER_ID = Identifier.of(Prueba_no1.MOD_ID, "cb_horde_follow");
 
     private static final double[] WAVE_HEALTH_BONUS = {0.10D, 0.25D, 0.45D, 0.70D};
-    private static final double[] WAVE_DAMAGE_BONUS = {0.05D, 0.18D, 0.30D, 0.45D};
+    private static final double[] WAVE_DAMAGE_BONUS = {0.08D, 0.20D, 0.34D, 0.48D};
     private static final double[] WAVE_SPEED_BONUS = {0.04D, 0.08D, 0.12D, 0.16D};
     private static final double[] WAVE_ARMOR_BONUS = {1.0D, 2.0D, 3.0D, 4.0D};
 
@@ -94,6 +97,7 @@ public final class CasaBlancaHordeManager {
     }
 
     private static final Set<UUID> activeMobUuids = new HashSet<>();
+    private static final Map<UUID, BlockPos> activeMobPositions = new HashMap<>();
     private static int tickCounter = 0;
     private static int activeWave = 0;
     private static int intermissionTicks = 0;
@@ -114,7 +118,47 @@ public final class CasaBlancaHordeManager {
         idleNoPlayerTicks = 0;
         waveTotalSpawned = 0;
         activeMobUuids.clear();
+        activeMobPositions.clear();
         clearBossBarViewers();
+    }
+
+    /** Descarta mobs huérfanos de oleadas pasadas al recargar chunks si no pertenecen a la oleada activa. */
+    public static void onEntityLoaded(Entity entity, ServerWorld world) {
+        if (world.getRegistryKey() != World.OVERWORLD || !(entity instanceof WhiteHouseGuardEntity mob)) {
+            return;
+        }
+        if (!mob.getCommandTags().contains(COMMAND_TAG)) {
+            return;
+        }
+        if (!isEncounterActive() || !activeMobUuids.contains(mob.getUuid())) {
+            mob.discard();
+            return;
+        }
+        activeMobPositions.put(mob.getUuid(), mob.getBlockPos());
+    }
+
+    /** Reinicia el encuentro de inmediato cuando muere el último jugador elegible en la zona exterior. */
+    public static void onPlayerDeath(ServerPlayerEntity deadPlayer) {
+        if (deadPlayer == null || !isEncounterActive()) {
+            return;
+        }
+        ServerWorld overworld = deadPlayer.getServer() != null ? deadPlayer.getServer().getOverworld() : null;
+        if (overworld == null) {
+            return;
+        }
+        CasaBlancaStructure.WhiteHouseAnchor anchor = CasaBlancaStructure.getOrResolveUniqueAnchor(overworld);
+        if (anchor == null) {
+            return;
+        }
+        for (ServerPlayerEntity player : overworld.getPlayers()) {
+            if (player == deadPlayer || !isEligiblePlayer(player)) {
+                continue;
+            }
+            if (isInExteriorGroundsZone(anchor, player.getBlockPos())) {
+                return;
+            }
+        }
+        clearEncounter(overworld, anchor, true);
     }
 
     public static boolean isInsideWhiteHouseBuildingOrPortico(
@@ -294,10 +338,21 @@ public final class CasaBlancaHordeManager {
         while (iterator.hasNext()) {
             UUID mobId = iterator.next();
             Entity entity = overworld.getEntity(mobId);
-            if (!(entity instanceof WhiteHouseGuardEntity mob) || !mob.isAlive() || mob.isRemoved()) {
+            if (entity == null) {
+                BlockPos lastPos = activeMobPositions.get(mobId);
+                if (lastPos != null && !overworld.isChunkLoaded(lastPos.getX() >> 4, lastPos.getZ() >> 4)) {
+                    continue;
+                }
                 iterator.remove();
+                activeMobPositions.remove(mobId);
                 continue;
             }
+            if (!(entity instanceof WhiteHouseGuardEntity mob) || !mob.isAlive() || mob.isRemoved()) {
+                iterator.remove();
+                activeMobPositions.remove(mobId);
+                continue;
+            }
+            activeMobPositions.put(mobId, mob.getBlockPos());
             ensureWaveMobGlowing(mob);
             ServerPlayerEntity closestPlayer = findClosestCombatPlayer(mob, zonePlayers);
             if (closestPlayer == null && !zonePlayers.isEmpty()) {
@@ -317,6 +372,7 @@ public final class CasaBlancaHordeManager {
                     );
                     mob.setVelocity(0.0D, 0.0D, 0.0D);
                     mob.velocityModified = true;
+                    activeMobPositions.put(mobId, relocPos);
                     overworld.spawnParticles(
                             ParticleTypes.CLOUD,
                             mob.getX(),
@@ -382,9 +438,13 @@ public final class CasaBlancaHordeManager {
             int wave,
             List<ServerPlayerEntity> zonePlayers
     ) {
+        if (wave == 1) {
+            discardResidualExteriorHordeMobs(world, anchor);
+        }
         activeWave = wave;
         intermissionTicks = 0;
         activeMobUuids.clear();
+        activeMobPositions.clear();
 
         List<ServerPlayerEntity> spawnTargets = getPreferredSpawnTargets(anchor, zonePlayers);
         if (spawnTargets.isEmpty()) {
@@ -458,6 +518,7 @@ public final class CasaBlancaHordeManager {
 
             if (world.spawnEntity(mob)) {
                 activeMobUuids.add(mob.getUuid());
+                activeMobPositions.put(mob.getUuid(), mob.getBlockPos());
                 world.spawnParticles(
                         isEliteCaptain ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.CLOUD,
                         mob.getX(),
@@ -837,6 +898,7 @@ public final class CasaBlancaHordeManager {
         idleNoPlayerTicks = 0;
         waveTotalSpawned = 0;
         activeMobUuids.clear();
+        activeMobPositions.clear();
         clearBossBarViewers();
 
         for (ServerPlayerEntity player : zonePlayers) {
@@ -892,6 +954,7 @@ public final class CasaBlancaHordeManager {
         idleNoPlayerTicks = 0;
         waveTotalSpawned = 0;
         activeMobUuids.clear();
+        activeMobPositions.clear();
         clearBossBarViewers();
     }
 
@@ -914,5 +977,26 @@ public final class CasaBlancaHordeManager {
     private static void clearBossBarViewers() {
         HORDE_BOSS_BAR.clearPlayers();
         HORDE_BOSS_BAR.setVisible(false);
+    }
+
+    private static void discardResidualExteriorHordeMobs(
+            ServerWorld world,
+            CasaBlancaStructure.WhiteHouseAnchor anchor
+    ) {
+        Box estateBox = new Box(
+                anchor.centerX() - 180.0D,
+                anchor.baseY() - 16.0D,
+                anchor.centerZ() - 180.0D,
+                anchor.centerX() + 180.0D,
+                anchor.baseY() + 48.0D,
+                anchor.centerZ() + 180.0D
+        );
+        for (WhiteHouseGuardEntity mob : world.getEntitiesByClass(
+                WhiteHouseGuardEntity.class,
+                estateBox,
+                e -> e.getCommandTags().contains(COMMAND_TAG)
+        )) {
+            mob.discard();
+        }
     }
 }

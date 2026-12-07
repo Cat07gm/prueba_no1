@@ -57,7 +57,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 
-/** Entidad personalizada del mod. */
 public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
 
     public static final int SPECIAL_NONE = 0;
@@ -191,8 +190,9 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
         return HostileEntity.createHostileAttributes()
                 .add(EntityAttributes.MAX_HEALTH, 800.0D)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.28D)
-                .add(EntityAttributes.ATTACK_DAMAGE, 9.0D)
-                .add(EntityAttributes.ARMOR, 9.0D)
+                .add(EntityAttributes.ATTACK_DAMAGE, 11.0D)
+                .add(EntityAttributes.ARMOR, 10.0D)
+                .add(EntityAttributes.ARMOR_TOUGHNESS, 1.0D)
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, 0.85D)
                 .add(EntityAttributes.FOLLOW_RANGE, 64.0D)
                 .add(EntityAttributes.STEP_HEIGHT, 1.2D);
@@ -200,7 +200,6 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
 
     @Override
     protected void initGoals() {
-        // Lógica de combate y habilidades
         this.goalSelector.add(0, new SwimGoal(this));
         this.goalSelector.add(1, new LookAtEntityGoal(this, PlayerEntity.class, 48.0F));
 
@@ -313,6 +312,9 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
             this.getNavigation().stop();
             return;
         }
+        if ((this.age + this.getId()) % 5 != 0 && !this.getNavigation().isIdle()) {
+            return;
+        }
         double distSq = this.squaredDistanceTo(target);
         if (distSq > 13.5D * 13.5D) {
             this.getNavigation().startMovingTo(target, 1.05D);
@@ -379,13 +381,11 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
         this.pendingStrikeZones.clear();
     }
 
-    // Lógica de combate y habilidades
     private void startWallAttack(ServerWorld world, LivingEntity primaryTarget) {
         this.lastSpecialType = SPECIAL_WALL;
         this.pendingWalls.clear();
         this.pendingWalls.add(buildWallSpecForTarget(world, primaryTarget, 4));
 
-        // Sección auxiliar
         for (ServerPlayerEntity player : collectFightPlayers(world, 36.0D)) {
             if (player != primaryTarget && player.squaredDistanceTo(primaryTarget) > 25.0D) {
                 this.pendingWalls.add(buildWallSpecForTarget(world, player, 2));
@@ -510,7 +510,7 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
             }
             if (nearestSpec != null && bestDistSq <= 2.35D * 2.35D) {
                 float dmgMult = BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
-                player.damage(world, world.getDamageSources().mobAttack(this), 10.5F * dmgMult);
+                player.damage(world, world.getDamageSources().mobAttack(this), 12.0F * dmgMult);
                 player.damage(world, world.getDamageSources().indirectMagic(this, this), 3.5F * dmgMult);
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 1, false, true, true));
                 player.addVelocity(nearestSpec.pushX * 0.85D, 0.45D, nearestSpec.pushZ * 0.85D);
@@ -654,8 +654,8 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
                 }
                 float falloff = (float) Math.max(0.45D, 1.0D - (dist / 3.6D));
                 float dmgMult = BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
-                player.damage(world, world.getDamageSources().mobAttack(this), 11.5F * falloff * dmgMult);
-                player.damage(world, world.getDamageSources().indirectMagic(this, this), 3.5F * falloff * dmgMult);
+                player.damage(world, world.getDamageSources().mobAttack(this), 13.0F * falloff * dmgMult);
+                player.damage(world, world.getDamageSources().indirectMagic(this, this), 4.0F * falloff * dmgMult);
 
                 Vec3d diff = player.getPos().subtract(center);
                 Vec3d horiz = new Vec3d(diff.x, 0.0D, diff.z);
@@ -671,7 +671,6 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    // Lógica de combate y habilidades
     private void startTariffDecreeAttack(ServerWorld world) {
         this.lastSpecialType = SPECIAL_TARIFF_DECREE;
         this.dataTracker.set(ACTIVE_SPECIAL, SPECIAL_TARIFF_DECREE);
@@ -760,8 +759,8 @@ public class DonaldTrumpEntity extends HostileEntity implements GeoEntity {
                 Vec3d playerCenter = new Vec3d(player.getX(), player.getBodyY(0.5D), player.getZ());
                 if (playerCenter.squaredDistanceTo(bolt.pos) <= 1.35D * 1.35D) {
                     float dmgMult = BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
-                    player.damage(world, world.getDamageSources().mobAttack(this), 8.5F * dmgMult);
-                    player.damage(world, world.getDamageSources().indirectMagic(this, this), 3.0F * dmgMult);
+                    player.damage(world, world.getDamageSources().mobAttack(this), 10.0F * dmgMult);
+                    player.damage(world, world.getDamageSources().indirectMagic(this, this), 3.5F * dmgMult);
                     player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 80, 0, false, true, true));
                     player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 50, 0, false, true, true));
                     world.playSound(

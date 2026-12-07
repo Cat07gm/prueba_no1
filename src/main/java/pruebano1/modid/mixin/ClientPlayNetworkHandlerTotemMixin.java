@@ -12,7 +12,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pruebano1.modid.client.PocketTotemClientCache;
 import pruebano1.modid.inventory.PlayerPocketSlotAccess;
 
-/** Mixin de integración con el motor base. */
 @Mixin(ClientPlayNetworkHandler.class)
 public abstract class ClientPlayNetworkHandlerTotemMixin {
 

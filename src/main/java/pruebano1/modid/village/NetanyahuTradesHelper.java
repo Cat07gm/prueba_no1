@@ -21,7 +21,6 @@ import pruebano1.modid.world.NetanyahuDungeonMapState;
 import java.util.List;
 import java.util.Optional;
 
-/** Gestión de estado y lógica del sistema. */
 public final class NetanyahuTradesHelper {
 
     private static final String TAG_STAGE = "NetanyahuStage";

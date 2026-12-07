@@ -28,7 +28,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Gestión de estado y lógica del sistema. */
 public final class LobbyTowerManager {
 
     /** 3 chunks de radio cubren la plaza (radio 24) más el talud de transición al terreno. */
@@ -99,7 +98,6 @@ public final class LobbyTowerManager {
             return new Vec3d(centerX() + 1.65D, baseY + LobbyTowerPiece.ROOF_Y + 2.15D, centerZ() + 1.45D);
         }
 
-        /** Método auxiliar del módulo. */
         public Vec3d valiiHomePos() {
             return new Vec3d(centerX() - 1.65D, baseY + LobbyTowerPiece.ROOF_Y + 2.05D, centerZ() + 1.45D);
         }
@@ -281,7 +279,6 @@ public final class LobbyTowerManager {
         } else if (state.isInitialized()) {
             SERVER_ANCHORS.put(server, new LobbyAnchor(state.getChunkX(), state.getBaseY(), state.getChunkZ()));
         } else if (overworld.getTime() > 0) {
-            // Control de aparición y oleadas
             state.setDisabled(true);
             DISABLED_SERVERS.add(server);
         }
@@ -330,16 +327,20 @@ public final class LobbyTowerManager {
         }
 
         if (!state.isPlaced()) {
-            Set<Long> alreadyBuilt = GENERATED_CHUNKS_IN_SESSION.get(server);
             int completed = 0;
             for (int dx = -CHUNK_RADIUS; dx <= CHUNK_RADIUS; dx++) {
                 for (int dz = -CHUNK_RADIUS; dz <= CHUNK_RADIUS; dz++) {
                     int cx = anchor.chunkX() + dx;
                     int cz = anchor.chunkZ() + dz;
-                    if (alreadyBuilt != null && alreadyBuilt.contains(ChunkPos.toLong(cx, cz))) {
+                    Set<Long> beforeBuilt = GENERATED_CHUNKS_IN_SESSION.get(server);
+                    if (beforeBuilt != null && beforeBuilt.contains(ChunkPos.toLong(cx, cz))) {
                         continue;
                     }
                     overworld.getChunk(cx, cz);
+                    Set<Long> afterBuilt = GENERATED_CHUNKS_IN_SESSION.get(server);
+                    if (afterBuilt != null && afterBuilt.contains(ChunkPos.toLong(cx, cz))) {
+                        continue;
+                    }
                     LobbyTowerPiece.generateChunk(
                             overworld,
                             chunkBox(cx, cz, anchor.baseY()),
@@ -427,7 +428,6 @@ public final class LobbyTowerManager {
             int centerX = (chunkX << 4) + 8;
             int centerZ = (chunkZ << 4) + 8;
 
-            // Sección auxiliar
             int[] heights = new int[49];
             int idx = 0;
             for (int ox = -24; ox <= 24; ox += 8) {

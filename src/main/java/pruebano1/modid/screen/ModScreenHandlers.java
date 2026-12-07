@@ -9,7 +9,6 @@ import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
 import pruebano1.modid.Prueba_no1;
 
-/** Módulo principal e implementación del sistema. */
 public final class ModScreenHandlers {
 
     public static final ExtendedScreenHandlerType<TerryBackpackScreenHandler, BackpackOpenData> TERRY_BACKPACK =

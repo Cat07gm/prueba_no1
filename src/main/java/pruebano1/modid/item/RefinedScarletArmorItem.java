@@ -13,7 +13,6 @@ import pruebano1.modid.ModItem;
 
 import java.util.List;
 
-/** Objeto personalizado del mod. */
 public class RefinedScarletArmorItem extends ArmorItem {
 
     public RefinedScarletArmorItem(ArmorMaterial material, EquipmentType type, Settings settings) {

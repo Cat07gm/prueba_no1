@@ -46,7 +46,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-/** Entidad personalizada del mod. */
 public class ChurrumaisEntity extends PathAwareEntity implements GeoEntity {
 
     public static final int MODE_VILLAGE_WAIT = 0;
@@ -200,11 +199,12 @@ public class ChurrumaisEntity extends PathAwareEntity implements GeoEntity {
                     this.refreshPositionAfterTeleport(this.homePos.x, this.homePos.y, this.homePos.z);
                     this.setVelocity(Vec3d.ZERO);
                 } else {
-                    // Actualización periódica
                     this.homePos = this.getPos();
                 }
             } else if (distSq > maxRadiusSq) {
-                this.getNavigation().startMovingTo(this.homePos.x, this.homePos.y, this.homePos.z, 0.90D);
+                if ((this.age + this.getId()) % 5 == 0 || this.getNavigation().isIdle()) {
+                    this.getNavigation().startMovingTo(this.homePos.x, this.homePos.y, this.homePos.z, 0.90D);
+                }
             } else if (distSq < 1.2D) {
                 this.getNavigation().stop();
             }
@@ -278,8 +278,9 @@ public class ChurrumaisEntity extends PathAwareEntity implements GeoEntity {
                 this.setVelocity(Vec3d.ZERO);
             }
         } else if (distSq > 3.2D * 3.2D) {
-            // Sección auxiliar
-            this.getNavigation().startMovingTo(leader, 0.92D);
+            if ((this.age + this.getId()) % 5 == 0 || this.getNavigation().isIdle()) {
+                this.getNavigation().startMovingTo(leader, 0.92D);
+            }
         } else {
             this.getNavigation().stop();
         }

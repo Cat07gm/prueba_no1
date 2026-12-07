@@ -19,7 +19,6 @@ import net.minecraft.world.World;
 
 import java.util.List;
 
-/** Objeto personalizado del mod. */
 public class RefinedBraceletItem extends Item {
 
     private static final float INSTANT_DAMAGE = 15.0F;

@@ -19,7 +19,6 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
-/** Bloque o entidad de bloque personalizada. */
 public class CasinoBarStoolBlock extends HorizontalFacingBlock implements CasinoSeat {
 
     public static final MapCodec<CasinoBarStoolBlock> CODEC = createCodec(CasinoBarStoolBlock::new);

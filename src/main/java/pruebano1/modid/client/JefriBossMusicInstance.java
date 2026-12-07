@@ -7,7 +7,6 @@ import net.minecraft.sound.SoundCategory;
 import pruebano1.modid.ModSounds;
 import pruebano1.modid.entity.JefriPensteinEntity;
 
-/** Módulo principal e implementación del sistema. */
 public class JefriBossMusicInstance extends MovingSoundInstance {
 
     private final JefriPensteinEntity boss;
@@ -26,7 +25,6 @@ public class JefriBossMusicInstance extends MovingSoundInstance {
     @Override
     public void tick() {
         MinecraftClient client = MinecraftClient.getInstance();
-        // Gestión de audio
         if (this.boss == null
                 || !this.boss.isAlive()
                 || this.boss.isRemoved()

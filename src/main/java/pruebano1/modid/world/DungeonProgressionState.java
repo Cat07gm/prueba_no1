@@ -30,7 +30,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Gestión de estado y lógica del sistema. */
 public class DungeonProgressionState extends PersistentState {
 
     private static final String STATE_KEY = Prueba_no1.MOD_ID + "_dungeon_progression";
@@ -602,17 +601,24 @@ public class DungeonProgressionState extends PersistentState {
         };
     }
 
+    private static final Map<String, DungeonStage> STAGE_BY_ENTITY_ID = buildStageByEntityMap();
+
+    private static Map<String, DungeonStage> buildStageByEntityMap() {
+        Map<String, DungeonStage> map = new HashMap<>();
+        for (DungeonStage stage : DungeonStage.values()) {
+            for (String entityId : entitiesForStage(stage)) {
+                map.put(entityId, stage);
+            }
+        }
+        return Map.copyOf(map);
+    }
+
     @Nullable
     public static DungeonStage requiredStageForEntity(@Nullable String entryId) {
         if (entryId == null || entryId.isEmpty()) {
             return null;
         }
-        for (DungeonStage stage : DungeonStage.values()) {
-            if (entitiesForStage(stage).contains(entryId)) {
-                return stage;
-            }
-        }
-        return null;
+        return STAGE_BY_ENTITY_ID.get(entryId);
     }
 
     public static DungeonProgressionState fromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
@@ -1087,6 +1093,10 @@ public class DungeonProgressionState extends PersistentState {
             if (state.countPersonalExplorationDiscovered(player.getUuid()) >= EXPLORATION_ENTRY_IDS.size()) {
                 ModAdvancements.grant(player, "exploration_master");
             }
+            if (state.isEntryDiscoveredForPlayer(player.getUuid(), "oxxo_store")
+                    && state.isEntryDiscoveredForPlayer(player.getUuid(), "taqueria_urbana")) {
+                ModAdvancements.grant(player, "explore_oxxo_taqueria");
+            }
             Text msg = Text.literal("[Lupa] ").formatted(Formatting.GOLD)
                     .append(Text.literal("Registraste ").formatted(Formatting.GRAY))
                     .append(Text.literal(displayName).formatted(Formatting.YELLOW))
@@ -1151,6 +1161,10 @@ public class DungeonProgressionState extends PersistentState {
             if (state.countPersonalExplorationDiscovered(player.getUuid()) >= EXPLORATION_ENTRY_IDS.size()) {
                 ModAdvancements.grant(player, "exploration_master");
             }
+            if (state.isEntryDiscoveredForPlayer(player.getUuid(), "oxxo_store")
+                    && state.isEntryDiscoveredForPlayer(player.getUuid(), "taqueria_urbana")) {
+                ModAdvancements.grant(player, "explore_oxxo_taqueria");
+            }
         }
     }
 
@@ -1204,12 +1218,11 @@ public class DungeonProgressionState extends PersistentState {
         if (state != null && state.markMiniBossDefeated(miniBossEntryId)) {
             broadcastToAll(server);
         }
-        if (miniBossEntryId.startsWith("anti_")) {
-            ModAdvancements.grantTeam(server, "anti_clone");
+        if (state != null) {
+            ModAdvancements.onMiniBossOrBossRecorded(server, state, miniBossEntryId);
         }
     }
 
-    /** Método auxiliar del módulo. */
     public static void recordBossDefeated(ServerWorld world, DungeonStage stage) {
         MinecraftServer server = world.getServer();
         if (server == null) {
@@ -1236,9 +1249,9 @@ public class DungeonProgressionState extends PersistentState {
                 }
             }
         }
+        ModAdvancements.onMiniBossOrBossRecorded(server, state, null);
     }
 
-    /** Procesa el evento o acción solicitada. */
     public static void checkAndWarnOnDungeonEntry(ServerPlayerEntity player, DungeonStage enteringStage) {
         DungeonStage previous = enteringStage.previous();
         if (previous == null) {

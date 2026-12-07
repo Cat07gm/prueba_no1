@@ -6,7 +6,6 @@ import pruebano1.modid.network.DailyMissionSyncPayload;
 import java.util.Collections;
 import java.util.List;
 
-/** Gestión de estado y lógica del sistema. */
 public final class ClientDailyMissionState {
 
     private static boolean active = false;

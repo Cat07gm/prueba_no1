@@ -33,7 +33,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Gestión de estado y lógica del sistema. */
 public final class DownedStateManager {
 
     public static final int BLEED_OUT_TICKS = 600;
@@ -158,7 +157,6 @@ public final class DownedStateManager {
         return CLIENT_DOWNED;
     }
 
-    /** Método auxiliar del módulo. */
     public static boolean tryEnterDownedState(ServerPlayerEntity player, DamageSource source) {
         if (player == null || player.isSpectator() || player.isCreative()) {
             return false;
@@ -316,6 +314,10 @@ public final class DownedStateManager {
                     );
                 }
                 if (record.reviveTicks >= REVIVE_REQUIRED_TICKS) {
+                    for (ReviveHold hold : activeHolds) {
+                        ServerPlayerEntity reviver = server.getPlayerManager().getPlayer(hold.reviverUuid);
+                        ModAdvancements.grant(reviver, "coop_reanimador");
+                    }
                     toRevive.add(new RevivedPair(record.playerUuid, record.activeReviverName));
                     continue;
                 }
@@ -341,8 +343,12 @@ public final class DownedStateManager {
             executeBleedOut(server, id);
         }
 
-        syncTicker = 0;
-        syncAll(server, !toRevive.isEmpty() || !toBleedOut.isEmpty() || !toClearOnly.isEmpty());
+        boolean stateChanged = !toRevive.isEmpty() || !toBleedOut.isEmpty() || !toClearOnly.isEmpty();
+        syncTicker++;
+        if (stateChanged || syncTicker >= 4) {
+            syncTicker = 0;
+            syncAll(server, stateChanged);
+        }
     }
 
     private record RevivedPair(UUID targetUuid, String reviverName) {
@@ -420,7 +426,6 @@ public final class DownedStateManager {
             player.damage(world, world.getDamageSources().genericKill(), Float.MAX_VALUE);
         } finally {
             EXECUTING_BLEED_OUT.remove(targetUuid);
-            // Limpieza de entidades
             if (player.isAlive()) {
                 CONSUMABLE_BLEED_OUT_ORIGINS.remove(targetUuid);
             }

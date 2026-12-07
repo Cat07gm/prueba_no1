@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/armor_astralita_cromica",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:astralita_cromica_bracelet"
+    },
+    "title": {
+      "text": "Arsenal Estelar Completo"
+    },
+    "description": {
+      "text": "Reúne la Espada de Astralita Crómica, el Arco Crómico Rompebarreras y el Brazalete Crómico Astral."
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

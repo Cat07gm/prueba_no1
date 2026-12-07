@@ -9,7 +9,6 @@ import pruebano1.modid.client.encyclopedia.EncyclopediaTheme.ButtonStyle;
 import pruebano1.modid.network.DeathMuralOpenPayload;
 import pruebano1.modid.world.DeathMuralState;
 
-/** Interfaz gráfica y superposición en cliente. */
 public class DeathMuralScreen extends Screen {
 
     private final DeathMuralOpenPayload data;

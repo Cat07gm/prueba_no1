@@ -29,7 +29,6 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 
-/** Entidad personalizada del mod. */
 public class DespensaDifProjectileEntity extends ProjectileEntity implements GeoEntity {
 
     private static final DustParticleEffect DIF_MAGENTA_DUST = new DustParticleEffect(0xA21CAF, 1.8F);
@@ -88,14 +87,19 @@ public class DespensaDifProjectileEntity extends ProjectileEntity implements Geo
         Vec3d vel = this.getVelocity();
         this.setPosition(this.getX() + vel.x, this.getY() + vel.y, this.getZ() + vel.z);
 
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
-            serverWorld.spawnParticles(DIF_MAGENTA_DUST, this.getX(), this.getY() + 0.7D, this.getZ(), 5, 0.55D, 0.55D, 0.55D, 0.03D);
-            serverWorld.spawnParticles(DIF_WHITE_DUST, this.getX(), this.getY() + 0.7D, this.getZ(), 4, 0.55D, 0.55D, 0.55D, 0.02D);
-            serverWorld.spawnParticles(ParticleTypes.CLOUD, this.getX(), this.getY() + 0.7D, this.getZ(), 2, 0.45D, 0.45D, 0.45D, 0.02D);
-            if (this.age > 120) {
-                detonate(serverWorld, this.getPos());
-                this.discard();
+        if (this.getWorld().isClient) {
+            for (int i = 0; i < 3; i++) {
+                this.getWorld().addParticle(
+                        (i == 2) ? ParticleTypes.CLOUD : ((i == 0) ? DIF_MAGENTA_DUST : DIF_WHITE_DUST),
+                        this.getX() + (this.random.nextDouble() - 0.5D) * 0.9D,
+                        this.getY() + 0.7D + (this.random.nextDouble() - 0.5D) * 0.9D,
+                        this.getZ() + (this.random.nextDouble() - 0.5D) * 0.9D,
+                        0.0D, 0.01D, 0.0D
+                );
             }
+        } else if (this.getWorld() instanceof ServerWorld serverWorld && this.age > 120) {
+            detonate(serverWorld, this.getPos());
+            this.discard();
         }
     }
 

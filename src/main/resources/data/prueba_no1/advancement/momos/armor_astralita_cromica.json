@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/armor_anorita",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:astralita_cromica_chestplate"
+    },
+    "title": {
+      "text": "Armadura de las Estrellas"
+    },
+    "description": {
+      "text": "Consigue el set completo de armadura de Astralita Crómica, la defensa definitiva del mod."
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

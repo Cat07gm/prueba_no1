@@ -20,8 +20,8 @@ import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import pruebano1.modid.ModItem;
+import pruebano1.modid.network.BossAttackVfxPayload;
 
-/** Entidad personalizada del mod. */
 public class AbyssalWaterBoltEntity extends ThrownItemEntity implements FlyingItemEntity {
 
     private float damage = 13.0F;
@@ -73,11 +73,13 @@ public class AbyssalWaterBoltEntity extends ThrownItemEntity implements FlyingIt
         if (this.isTouchingWater() && this.fixedVelocity.lengthSquared() > 1.0E-4D) {
             this.setVelocity(this.fixedVelocity);
         }
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
-            serverWorld.spawnParticles(ParticleTypes.BUBBLE, this.getX(), this.getY(), this.getZ(), 2, 0.1D, 0.1D, 0.1D, 0.01D);
-            serverWorld.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, this.getX(), this.getY(), this.getZ(), 1, 0.05D, 0.05D, 0.05D, 0.01D);
-        }
-        if (this.age > 90) {
+        if (this.getWorld().isClient) {
+            this.getWorld().addParticle(ParticleTypes.BUBBLE, this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
+            this.getWorld().addParticle(ParticleTypes.SOUL_FIRE_FLAME, this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
+            if ((this.age & 1) == 0) {
+                this.getWorld().addParticle(ParticleTypes.GLOW, this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
+            }
+        } else if (this.age > 90) {
             this.discard();
         }
     }
@@ -117,6 +119,8 @@ public class AbyssalWaterBoltEntity extends ThrownItemEntity implements FlyingIt
                     1.0F, 1.3F
             );
             serverWorld.spawnParticles(ParticleTypes.SPLASH, this.getX(), this.getY(), this.getZ(), 18, 0.3D, 0.3D, 0.3D, 0.15D);
+            serverWorld.spawnParticles(ParticleTypes.GLOW_SQUID_INK, this.getX(), this.getY(), this.getZ(), 6, 0.25D, 0.25D, 0.25D, 0.05D);
+            emitImpactRing(serverWorld, this.getPos());
             this.discard();
         }
     }
@@ -126,7 +130,24 @@ public class AbyssalWaterBoltEntity extends ThrownItemEntity implements FlyingIt
         super.onBlockHit(blockHitResult);
         if (this.getWorld() instanceof ServerWorld serverWorld) {
             serverWorld.spawnParticles(ParticleTypes.BUBBLE_POP, this.getX(), this.getY(), this.getZ(), 12, 0.25D, 0.25D, 0.25D, 0.05D);
+            serverWorld.spawnParticles(ParticleTypes.GLOW_SQUID_INK, this.getX(), this.getY(), this.getZ(), 5, 0.22D, 0.22D, 0.22D, 0.04D);
+            emitImpactRing(serverWorld, blockHitResult.getPos());
             this.discard();
         }
+    }
+
+    private void emitImpactRing(ServerWorld world, Vec3d pos) {
+        int theme = BossAttackVfxPayload.THEME_DEBANI_ABYSS_CYAN;
+        if (this.getOwner() instanceof DamaDelAbismoEntity debani) {
+            theme = debani.isAntiClone()
+                    ? BossAttackVfxPayload.THEME_ANTI_GLITCH
+                    : (debani.isPhase2() ? BossAttackVfxPayload.THEME_DEBANI_PHASE2_VIOLET : BossAttackVfxPayload.THEME_DEBANI_ABYSS_CYAN);
+        }
+        BossAttackVfxPayload.sendToNearby(world, pos, 72.0D, new BossAttackVfxPayload(
+                BossAttackVfxPayload.TYPE_SHOCK_RING,
+                pos.x, pos.y + 0.1D, pos.z,
+                0.35D, 0.0D, 0.0D,
+                2.2F, 10, theme
+        ));
     }
 }

@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/armor_scarlet",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:terry_backpack_gold"
+    },
+    "title": {
+      "text": "Espacio de Sobra"
+    },
+    "description": {
+      "text": "Mejora tu equipaje hasta conseguir la Mochila Terry Dorada."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

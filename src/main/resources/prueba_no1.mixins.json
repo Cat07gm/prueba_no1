@@ -41,7 +41,9 @@
 		"ItemStackInfusedFoodMixin",
 		"PlayerDeathGraceAndRescueMixin",
 		"LivingEntityGraceXpMixin",
-		"DungeonBowProjectileMixin"
+		"DungeonBowProjectileMixin",
+		"BreezeElectricWindChargeMixin",
+		"ElectrifiedServerPlayNetworkMixin"
 	],
 	"client": [
 		"HeldItemRendererBowMixin",
@@ -80,9 +82,17 @@
 		"TextFieldWidgetShadowMixin",
 		"LivingEntityRenderStateShadowMixin",
 		"LivingEntityShadowRendererMixin",
+		"RenderLayerMultiPhaseAccessor",
+		"RenderLayerMultiPhaseParametersAccessor",
+		"RenderPhaseTextureBaseAccessor",
 		"SkyRenderingMoonMixin",
 		"ClientWorldNocheRedsMixin",
-		"MapRendererMixin"
+		"MapRendererMixin",
+		"ElectrifiedKeyboardInputMixin",
+		"ElectrifiedMouseMixin",
+		"ElectrifiedMinecraftClientMixin",
+		"TextureManagerAccessor",
+		"GameRendererBlurMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

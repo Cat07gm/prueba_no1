@@ -9,7 +9,6 @@ import pruebano1.modid.client.encyclopedia.EncyclopediaTheme;
 import pruebano1.modid.item.TerryBackpackTier;
 import pruebano1.modid.screen.TerryBackpackScreenHandler;
 
-/** Interfaz gráfica y superposición en cliente. */
 public class TerryBackpackScreen extends HandledScreen<TerryBackpackScreenHandler> {
 
     private final TerryBackpackTier tier;
@@ -84,7 +83,6 @@ public class TerryBackpackScreen extends HandledScreen<TerryBackpackScreenHandle
     }
 
     private void drawLonTerryBackground(DrawContext context, int gx, int gy, int gw, int gh) {
-        // Sección auxiliar
         EncyclopediaTheme.drawBookOuterFrame(context, gx, gy, gw, gh);
         // Páginas interiores de pergamino cálido
         EncyclopediaTheme.drawParchmentPage(context, gx + 6, gy + 6, gw - 12, gh - 12);

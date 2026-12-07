@@ -12,7 +12,6 @@ import pruebano1.modid.block.VillagePoleTopBlockEntity;
 
 public class ModBlockEntities {
 
-    // Renderizado e interfaz
     public static final BlockEntityType<DrafteaBlockEntity> DRAFTEA = Registry.register(
             Registries.BLOCK_ENTITY_TYPE,
             Identifier.of(Prueba_no1.MOD_ID, "draftea"),

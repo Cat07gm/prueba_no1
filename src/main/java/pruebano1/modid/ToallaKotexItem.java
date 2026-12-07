@@ -19,7 +19,6 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.entity.KotexProjectileEntity;
 
-/** Objeto personalizado del mod. */
 public class ToallaKotexItem extends ArrowItem {
 
     public ToallaKotexItem(Item.Settings settings) {
@@ -42,7 +41,6 @@ public class ToallaKotexItem extends ArrowItem {
 
     @Override
     public ActionResult use(World world, PlayerEntity user, Hand hand) {
-        // Sección auxiliar
         Hand otherHand = hand == Hand.MAIN_HAND ? Hand.OFF_HAND : Hand.MAIN_HAND;
         if (user.getStackInHand(otherHand).getItem() instanceof RangedWeaponItem) {
             return ActionResult.PASS;

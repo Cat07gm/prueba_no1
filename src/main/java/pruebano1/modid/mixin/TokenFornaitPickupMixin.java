@@ -14,7 +14,6 @@ import pruebano1.modid.ModItem;
 import pruebano1.modid.item.TokenFornaitItem;
 import pruebano1.modid.world.CasinoPrankManager;
 
-/** Mixin de integración con el motor base. */
 @Mixin(ItemEntity.class)
 public abstract class TokenFornaitPickupMixin {
 

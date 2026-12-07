@@ -25,7 +25,6 @@ import static pruebano1.modid.client.encyclopedia.EncyclopediaRegistry.buildCons
 import static pruebano1.modid.client.encyclopedia.EncyclopediaRegistry.buildConsumableStats;
 import static pruebano1.modid.client.encyclopedia.EncyclopediaRegistry.patternGrid;
 
-/** Módulo principal e implementación del sistema. */
 public final class ExplorationEncyclopediaEntries {
 
     private ExplorationEncyclopediaEntries() {

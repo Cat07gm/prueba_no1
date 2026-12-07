@@ -11,7 +11,6 @@ import pruebano1.modid.Prueba_no1;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Gestión de estado y lógica del sistema. */
 public class CisternaWorldState extends PersistentState {
 
     public static final int CURRENT_LAYOUT_VERSION = 6;

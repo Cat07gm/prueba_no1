@@ -58,6 +58,7 @@ public final class MobHealthHudOverlay {
     private static float fadeAlpha = 0.0F;
     private static long lastFrameTimeMs = 0L;
     private static int activeBossBarsBottomY = 0;
+    private static int raycastSkipTick = 0;
 
     private MobHealthHudOverlay() {
     }
@@ -104,17 +105,19 @@ public final class MobHealthHudOverlay {
             return;
         }
 
-        MobEntity lookedMob = findLookedAtMob(client);
-        if (lookedMob != null) {
-            boolean isNewTarget = lookedMob.getId() != trackedEntityId;
-            updateStats(lookedMob);
-            float hpRatio = computeHpRatio();
-            if (isNewTarget || hpRatio > trailRatio) {
-                trailRatio = hpRatio;
+        if (unwrapMob(client.targetedEntity, client.player) != null || trackedEntityId < 0 || (raycastSkipTick++ & 1) == 0) {
+            MobEntity lookedMob = findLookedAtMob(client);
+            if (lookedMob != null) {
+                boolean isNewTarget = lookedMob.getId() != trackedEntityId;
+                updateStats(lookedMob);
+                float hpRatio = computeHpRatio();
+                if (isNewTarget || hpRatio > trailRatio) {
+                    trailRatio = hpRatio;
+                }
+                trackedEntityId = lookedMob.getId();
+                lingerTicks = LINGER_TICKS;
+                return;
             }
-            trackedEntityId = lookedMob.getId();
-            lingerTicks = LINGER_TICKS;
-            return;
         }
 
         if (lingerTicks > 0) {

@@ -19,7 +19,6 @@ import pruebano1.modid.world.DownedStateManager;
 
 import java.util.List;
 
-/** Gestión de estado y lógica del sistema. */
 public final class BossScalingHelper {
 
     private static final Identifier HEALTH_SCALE_ID = Identifier.of(Prueba_no1.MOD_ID, "momos_health_scale");
@@ -33,7 +32,6 @@ public final class BossScalingHelper {
     private BossScalingHelper() {
     }
 
-    /** Evalúa o resuelve información del estado actual. */
     public static boolean isValidCombatPlayer(@Nullable LivingEntity entity) {
         return entity instanceof PlayerEntity player
                 && player.isAlive()
@@ -77,7 +75,6 @@ public final class BossScalingHelper {
         );
     }
 
-    /** Ejecuta la actualización periódica. */
     public static int updateBossScaling(ServerWorld world, HostileEntity boss, double arenaRadius) {
         int participants = Math.max(1, collectArenaPlayers(world, boss, arenaRadius).size());
         int extraPlayers = participants - 1;
@@ -147,7 +144,6 @@ public final class BossScalingHelper {
         return 1.0F + DAMAGE_BONUS_PER_EXTRA_PLAYER * Math.max(0, extraPlayers);
     }
 
-    /** Método auxiliar del módulo. */
     public static float totalSpecialDamageMultiplier(LivingEntity boss, int extraPlayers) {
         float base = damageMultiplierForExtraPlayers(extraPlayers);
         if (boss != null && boss.hasStatusEffect(StatusEffects.STRENGTH)) {

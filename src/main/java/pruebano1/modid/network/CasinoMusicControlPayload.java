@@ -8,7 +8,6 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import pruebano1.modid.Prueba_no1;
 
-/** Paquete de datos para sincronización de red. */
 public record CasinoMusicControlPayload(BlockPos controllerPos, int action, int songIndex, int volume)
         implements CustomPayload {
 

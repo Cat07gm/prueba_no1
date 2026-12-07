@@ -7,7 +7,6 @@ import pruebano1.modid.entity.FerOvillaEntity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/** Componente de renderizado en cliente. */
 public class FerOvillaRenderer extends GeoEntityRenderer<FerOvillaEntity> {
 
     public FerOvillaRenderer(EntityRendererFactory.Context renderManager) {

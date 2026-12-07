@@ -26,7 +26,6 @@ import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.item.AnoritaSwordItem;
 
-/** Entidad personalizada del mod. */
 public class AnoritaTridentEntity extends PersistentProjectileEntity {
 
     private static final TrackedData<Byte> LOYALTY = DataTracker.registerData(

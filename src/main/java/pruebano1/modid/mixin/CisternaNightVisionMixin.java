@@ -8,7 +8,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pruebano1.modid.client.CisternaClientState;
 
-/** Mixin de integración con el motor base. */
 @Mixin(GameRenderer.class)
 public abstract class CisternaNightVisionMixin {
 

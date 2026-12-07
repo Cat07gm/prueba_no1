@@ -13,7 +13,6 @@ import pruebano1.modid.ModItem;
 
 import java.util.List;
 
-/** Objeto personalizado del mod. */
 public class SalarioImperialArmorItem extends ArmorItem {
 
     public SalarioImperialArmorItem(ArmorMaterial material, EquipmentType type, Settings settings) {

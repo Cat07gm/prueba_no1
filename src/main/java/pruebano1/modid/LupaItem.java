@@ -21,7 +21,6 @@ import pruebano1.modid.world.DungeonProgressionState;
 import pruebano1.modid.world.LupaAnalysisHelper;
 import pruebano1.modid.world.LupaAnalysisHelper.AnalysisTarget;
 
-/** Objeto personalizado del mod. */
 public class LupaItem extends Item {
 
     public static final int ANALYZE_DURATION_TICKS = 28;

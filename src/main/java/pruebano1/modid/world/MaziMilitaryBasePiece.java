@@ -1316,12 +1316,9 @@ public class MaziMilitaryBasePiece extends StructurePiece {
     }
 
     private static void setSafe(StructureWorldAccess world, BlockBox chunkBox, int x, int y, int z, BlockState state) {
-        if (y <= world.getBottomY() || y >= world.getTopYInclusive()) {
+        if (y <= world.getBottomY() || y >= world.getTopYInclusive() || !chunkBox.contains(x, y, z)) {
             return;
         }
-        BlockPos pos = new BlockPos(x, y, z);
-        if (chunkBox.contains(pos)) {
-            world.setBlockState(pos, state, BUILD_FLAGS);
-        }
+        world.setBlockState(new BlockPos(x, y, z), state, BUILD_FLAGS);
     }
 }

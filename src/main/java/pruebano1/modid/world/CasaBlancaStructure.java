@@ -28,7 +28,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Generación y estructura del mundo. */
 public class CasaBlancaStructure extends Structure {
 
     public static final MapCodec<CasaBlancaStructure> CODEC = createCodec(CasaBlancaStructure::new);
@@ -178,7 +177,6 @@ public class CasaBlancaStructure extends Structure {
             int seaLevel = chunkGenerator.getSeaLevel();
             ChunkPos chosenChunk = null;
 
-            // Control de aparición y oleadas
             outerSearch:
             for (int ring = 1; ring <= 4; ring++) {
                 for (int rx = -ring; rx <= ring; rx++) {
@@ -344,7 +342,6 @@ public class CasaBlancaStructure extends Structure {
         return GreenGrassBiomeHelper.isGreenGrassBiomeExcludingSavanna(biomeEntry, pos);
     }
 
-    /** Evalúa o resuelve información del estado actual. */
     public static boolean isPosInCasaBlanca(ServerWorldAccess worldAccess, BlockPos pos) {
         ServerWorld serverWorld = worldAccess.toServerWorld();
         if (serverWorld.getRegistryKey() != World.OVERWORLD) {

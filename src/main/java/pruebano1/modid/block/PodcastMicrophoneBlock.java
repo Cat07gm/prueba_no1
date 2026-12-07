@@ -25,7 +25,6 @@ import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.item.DungeonBowItem;
 
-/** Bloque o entidad de bloque personalizada. */
 public class PodcastMicrophoneBlock extends HorizontalFacingBlock {
 
     public static final MapCodec<PodcastMicrophoneBlock> CODEC = createCodec(PodcastMicrophoneBlock::new);

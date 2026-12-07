@@ -13,7 +13,6 @@ import pruebano1.modid.ModItem;
 
 import java.util.List;
 
-/** Objeto personalizado del mod. */
 public class JotwilsScarletArmorItem extends ArmorItem {
 
     public JotwilsScarletArmorItem(ArmorMaterial material, EquipmentType type, Settings settings) {

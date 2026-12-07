@@ -6,7 +6,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
 
-/** Módulo principal e implementación del sistema. */
 public final class StoryDialogueCameraController {
 
     private static boolean active = false;

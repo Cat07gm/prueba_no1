@@ -8,7 +8,6 @@ import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import pruebano1.modid.client.encyclopedia.EncyclopediaTheme;
 
-/** Componente de renderizado en cliente. */
 public final class PauseMenuBannerRenderer {
 
     private static final Identifier LONTERRY_TITLE_TEXTURE =
@@ -120,7 +119,6 @@ public final class PauseMenuBannerRenderer {
             }
         }
 
-        // Sección auxiliar
         if (u < 0.985F) {
             int rollH = Math.max(2, Math.round(7.0F * (1.0F - u * 0.72F)));
             int rollY = bodyTopY + currentClothH - rollH / 2;
@@ -241,7 +239,6 @@ public final class PauseMenuBannerRenderer {
             }
         }
 
-        // Lógica de combate y habilidades
         float pulse = elapsedMs > 500L
                 ? 0.5F + 0.5F * (float) Math.sin((elapsedMs - 500L) * 0.003F)
                 : 0.4F;
@@ -333,7 +330,6 @@ public final class PauseMenuBannerRenderer {
             int clothLeft = rollLeft + 3;
             int clothRight = rollRight - 3;
 
-            // Sección auxiliar
             if (rollH >= 5) {
                 context.fill(clothLeft, rollY + 1, clothRight, rollY + 2, 0xFF5A0D15);
                 context.fill(clothLeft, rollY + 2, clothRight, bottom - 2, 0xFFB82432);

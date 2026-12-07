@@ -5,7 +5,6 @@ import net.minecraft.client.render.entity.model.ElytraEntityModel;
 import net.minecraft.client.render.entity.state.BipedEntityRenderState;
 import net.minecraft.util.math.MathHelper;
 
-/** Componente de renderizado en cliente. */
 public class ScartyEntityModel extends ElytraEntityModel {
 
     private final ModelPart harness;
@@ -27,7 +26,6 @@ public class ScartyEntityModel extends ElytraEntityModel {
         // ARNÉS CENTRAL EN FORMA DE "H" (Fijo en el centro de la espalda)
 
         ModelPartBuilder harnessBuilder = ModelPartBuilder.create()
-                // Sección auxiliar
                 .uv(16, 12).cuboid(1.5F, 1.5F, 0.4F, 2.0F, 8.5F, 2.0F)
                 .uv(16, 12).cuboid(-3.5F, 1.5F, 0.4F, 2.0F, 8.5F, 2.0F)
                 // Barra horizontal superior (Núcleo de Diamante en relieve 3D)
@@ -48,7 +46,6 @@ public class ScartyEntityModel extends ElytraEntityModel {
         return texturedModelData;
     }
 
-    /** Método auxiliar del módulo. */
     private static void addWingSide(ModelPartData root, String name, float sign) {
         // Nodo raíz del ala (pivote junto al pilar de la "H" en la espalda)
         ModelPartData wing = root.addChild(
@@ -57,7 +54,6 @@ public class ScartyEntityModel extends ElytraEntityModel {
                 ModelTransform.pivot(sign * 3.0F, 5.0F, 1.4F)
         );
 
-        // Sección auxiliar
         float hornX = sign > 0 ? -0.5F : -1.5F;
         float hornTipX = sign > 0 ? 0.0F : -1.5F;
         wing.addChild(
@@ -137,28 +133,38 @@ public class ScartyEntityModel extends ElytraEntityModel {
         float jumpProgress = (state instanceof PlayerPoseRenderStateAccess access)
                 ? access.pruebaNo1$getJumpBlend()
                 : 0.0F;
+        float freefallProgress = (state instanceof PlayerPoseRenderStateAccess access)
+                ? access.pruebaNo1$getFreefallBlend()
+                : 0.0F;
+        float landingProgress = (state instanceof PlayerPoseRenderStateAccess access)
+                ? access.pruebaNo1$getLandingBlend()
+                : 0.0F;
 
-        float sneakOffset = 3.2F * sneakProgress;
+        float crouchProgress = Math.min(1.0F, sneakProgress + landingProgress);
+        float effectiveFreefall = freefallProgress * (1.0F - landingProgress);
+        float effectiveJump = jumpProgress * (1.0F - freefallProgress) * (1.0F - landingProgress);
+
+        float sneakOffset = 3.2F * crouchProgress + 0.65F * effectiveFreefall;
         this.harness.pivotY = sneakOffset;
-        this.harness.pitch = 0.50F * sneakProgress + 0.08F * jumpProgress;
+        this.harness.pivotZ = -0.40F * landingProgress;
+        this.harness.pitch = 0.50F * crouchProgress + 0.08F * effectiveJump + 0.34F * effectiveFreefall;
 
-        // Sección auxiliar
         float openFactor = MathHelper.clamp((Math.abs(state.leftWingRoll) - 0.2618F) / (1.5708F - 0.2618F), 0.0F, 1.0F);
 
         // Posición del pivote de cada ala para que encaje con el arnés central "H"
         this.leftWingPart.pivotX = 3.0F;
         this.leftWingPart.pivotY = 5.0F + sneakOffset;
-        this.leftWingPart.pivotZ = 1.4F;
+        this.leftWingPart.pivotZ = 1.4F + this.harness.pivotZ;
 
         this.rightWingPart.pivotX = -3.0F;
         this.rightWingPart.pivotY = 5.0F + sneakOffset;
-        this.rightWingPart.pivotZ = 1.4F;
+        this.rightWingPart.pivotZ = 1.4F + this.harness.pivotZ;
 
-        float wingPitch = (sneakProgress > 0.01F)
-                ? MathHelper.lerp(sneakProgress, openFactor * 0.25F, 0.48F)
-                : openFactor * 0.25F + 0.10F * jumpProgress;
-        float wingRoll = openFactor * 0.32F;
-        float wingYaw = 0.18F - (openFactor * 0.14F);
+        float wingPitch = (crouchProgress > 0.01F)
+                ? MathHelper.lerp(crouchProgress, openFactor * 0.25F, 0.48F)
+                : openFactor * 0.25F + 0.10F * effectiveJump + 0.32F * effectiveFreefall;
+        float wingRoll = openFactor * 0.32F + 0.18F * effectiveFreefall;
+        float wingYaw = 0.18F - (openFactor * 0.14F) + 0.10F * effectiveFreefall;
 
         this.leftWingPart.pitch = wingPitch;
         this.leftWingPart.roll = -wingRoll;

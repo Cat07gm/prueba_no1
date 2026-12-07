@@ -16,7 +16,6 @@ import pruebano1.modid.world.ModStructures;
 
 public class ModWorldGeneration {
 
-    // Sección auxiliar
     public static final RegistryKey<PlacedFeature> SCARLET_ORE_PLACED_KEY = RegistryKey.of(
             RegistryKeys.PLACED_FEATURE,
             Identifier.of(Prueba_no1.MOD_ID, "scarlet_ore_placed")
@@ -92,21 +91,18 @@ public class ModWorldGeneration {
                 ModStructures.ASTRAL_CORAL_PLANT_PLACED_KEY
         );
 
-        // Sección auxiliar
         BiomeModifications.addFeature(
                 BiomeSelectors.foundInTheEnd(),
                 GenerationStep.Feature.SURFACE_STRUCTURES,
                 ModStructures.ANTI_LON_TERRY_DUNGEON_PLACED_KEY
         );
 
-        // Definición de bloques
         BiomeModifications.addFeature(
                 BiomeSelectors.foundInOverworld(),
                 GenerationStep.Feature.SURFACE_STRUCTURES,
                 ModStructures.ISLA_PENSTEIN_PLACED_KEY
         );
 
-        // Control de aparición y oleadas
         BiomeModifications.addFeature(
                 BiomeSelectors.foundInOverworld(),
                 GenerationStep.Feature.SURFACE_STRUCTURES,
@@ -132,7 +128,6 @@ public class ModWorldGeneration {
                 ModStructures.CASA_BLANCA_PLACED_KEY
         );
 
-        // Definición de bloques
         BiomeModifications.addFeature(
                 BiomeSelectors.foundInOverworld(),
                 GenerationStep.Feature.SURFACE_STRUCTURES,
@@ -145,7 +140,6 @@ public class ModWorldGeneration {
                 ModStructures.CISTERNA_PLACED_KEY
         );
 
-        // Sección auxiliar
         BiomeModifications.addFeature(
                 BiomeSelectors.foundInOverworld(),
                 GenerationStep.Feature.TOP_LAYER_MODIFICATION,
@@ -186,7 +180,6 @@ public class ModWorldGeneration {
                 ModStructures.EXPLORE_TREES_PLACED_KEY
         );
 
-        // Progresión y eventos
         BiomeModifications.addSpawn(
                 BiomeSelectors.includeByKey(BiomeKeys.WARPED_FOREST, BiomeKeys.CRIMSON_FOREST),
                 SpawnGroup.MONSTER, EntityType.CREEPER, 4, 1, 2

@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/story_escuadron_completo",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:brecha_glitch"
+    },
+    "title": {
+      "text": "Control de Anomalías"
+    },
+    "description": {
+      "text": "Sella las 4 Brechas Glitch para despejar el camino hacia la Zona Anti."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

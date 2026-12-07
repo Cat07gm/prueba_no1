@@ -33,7 +33,6 @@ import pruebano1.modid.world.PalacioNacionalStructure;
 
 import java.util.List;
 
-/** Bloque o entidad de bloque personalizada. */
 public class CasillaElectoralBlock extends HorizontalFacingBlock {
 
     public static final MapCodec<CasillaElectoralBlock> CODEC = createCodec(CasillaElectoralBlock::new);

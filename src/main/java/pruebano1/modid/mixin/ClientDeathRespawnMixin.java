@@ -8,7 +8,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pruebano1.modid.client.PlayerDeathKoOverlay;
 
-/** Mixin de integración con el motor base. */
 @Mixin(ClientPlayerEntity.class)
 public abstract class ClientDeathRespawnMixin {
 

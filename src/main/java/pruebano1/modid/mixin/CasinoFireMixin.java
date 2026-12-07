@@ -15,7 +15,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.world.CisternaStructure;
 import pruebano1.modid.world.DrafteaCasinoManager;
 
-/** Mixin de integración con el motor base. */
 @Mixin(FireBlock.class)
 public abstract class CasinoFireMixin {
 

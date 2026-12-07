@@ -6,7 +6,6 @@ import net.minecraft.client.gui.DrawContext;
 import pruebano1.modid.client.encyclopedia.EncyclopediaTheme;
 import pruebano1.modid.world.CasinoPrankManager;
 
-/** Interfaz gráfica y superposición en cliente. */
 public final class PrankHudOverlay {
 
     private PrankHudOverlay() {

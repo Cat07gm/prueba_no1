@@ -14,7 +14,6 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 
-/** Gestión de estado y lógica del sistema. */
 public final class MarijuanaFoodBoostManager {
 
     public static final int BOOST_DURATION_TICKS = 300;
@@ -79,6 +78,7 @@ public final class MarijuanaFoodBoostManager {
                 6,
                 0.35D, 0.35D, 0.35D, 0.02D
         );
+        ModAdvancements.grant(player, "food_infused_weed");
     }
 
     public static void tickServer(MinecraftServer server) {
@@ -163,7 +163,6 @@ public final class MarijuanaFoodBoostManager {
     ) {
         StatusEffectInstance cur = player.getStatusEffect(effect);
         if (cur != null && cur.getAmplifier() > track.boostedAmp) {
-            // Sección auxiliar
             track.hasUnderlying = true;
             track.underlyingAmp = cur.getAmplifier();
             track.underlyingInfinite = cur.isInfinite();

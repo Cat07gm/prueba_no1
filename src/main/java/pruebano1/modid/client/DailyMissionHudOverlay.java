@@ -14,7 +14,6 @@ import pruebano1.modid.client.encyclopedia.EncyclopediaTheme;
 
 import java.util.List;
 
-/** Interfaz gráfica y superposición en cliente. */
 public final class DailyMissionHudOverlay {
 
     private static final int TOTAL_TICKS = 150;
@@ -92,14 +91,12 @@ public final class DailyMissionHudOverlay {
         int x = Math.round(MathHelper.lerp(progress, screenW + 10.0F, (float) finalX));
         int y = 10;
 
-        // Renderizado e interfaz
         context.fill(x + 2, y + 2, x + boxW + 2, y + boxH + 2, 0x66000000);
         context.fill(x, y, x + boxW, y + boxH, EncyclopediaTheme.WOOD_OUTER_BORDER);
         context.fillGradient(x + 1, y + 1, x + boxW - 1, y + boxH - 1, 0xF2281910, 0xF2190F09);
         context.drawBorder(x + 1, y + 1, boxW - 2, boxH - 2, EncyclopediaTheme.GOLD_MAIN);
         context.fill(x + 3, y + 3, x + 5, y + boxH - 3, EncyclopediaTheme.EMERALD_MAIN);
 
-        // Sección auxiliar
         int slotX = x + 10;
         int slotY = y + (boxH - 22) / 2;
         context.fill(slotX, slotY, slotX + 22, slotY + 22, 0xFF140D08);

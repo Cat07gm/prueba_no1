@@ -29,7 +29,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Gestión de estado y lógica del sistema. */
 public final class CasinoPrankManager {
 
     private static final Identifier YAKULT_SCALE_ID = Identifier.of(Prueba_no1.MOD_ID, "yakult_scale");
@@ -95,6 +94,7 @@ public final class CasinoPrankManager {
             );
         }
         syncClientState(player, state);
+        ModAdvancements.grant(player, "casino_yakult_mutante");
     }
 
     public static void applyAnexado(ServerWorld world, ServerPlayerEntity initiator, ServerPlayerEntity target) {
@@ -133,6 +133,9 @@ public final class CasinoPrankManager {
         );
 
         syncClientState(target, state);
+        if (initiator != target) {
+            ModAdvancements.grant(initiator, "casino_anexado");
+        }
     }
 
     public static void detonateTokenFornait(ServerWorld world, ServerPlayerEntity victim, boolean selfOpened) {
@@ -172,6 +175,7 @@ public final class CasinoPrankManager {
                         : "Caíste redondito por un Token Fornait falso").formatted(Formatting.AQUA),
                 true
         );
+        ModAdvancements.grant(victim, "casino_token_falso");
     }
 
     public static void tick(MinecraftServer server) {

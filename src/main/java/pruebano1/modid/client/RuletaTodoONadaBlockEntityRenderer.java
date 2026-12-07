@@ -20,7 +20,6 @@ import org.joml.Quaternionf;
 import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.block.RuletaTodoONadaBlockEntity;
 
-/** Componente de renderizado en cliente. */
 public class RuletaTodoONadaBlockEntityRenderer implements BlockEntityRenderer<RuletaTodoONadaBlockEntity> {
 
     private static final Identifier WHEEL_TEXTURE = Identifier.of(Prueba_no1.MOD_ID, "textures/block/ruleta_wheel.png");

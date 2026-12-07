@@ -28,7 +28,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Módulo principal e implementación del sistema. */
 public class CisternaCustomEdits {
 
     public static final int MIN_REL_Y = -132;
@@ -38,12 +37,13 @@ public class CisternaCustomEdits {
     private static final Map<String, SavedChunkData> SAVED_CHUNKS = new ConcurrentHashMap<>();
     private static volatile boolean initialized = false;
 
+    private static final int PLACE_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS;
+
     public record SavedBlockEntity(int relX, int relY, int relZ, NbtCompound nbt) {}
 
     public record SavedChunkData(
-            List<NbtCompound> paletteNbt,
             List<BlockState> decodedPalette,
-            int[] blockIndices,
+            short[] blockIndices,
             List<SavedBlockEntity> blockEntities
     ) {}
 
@@ -121,7 +121,7 @@ public class CisternaCustomEdits {
                     }
 
                     if (indices.length == 16 * 16 * Y_COUNT) {
-                        SAVED_CHUNKS.put(key, new SavedChunkData(palette, decodePalette(palette), indices, beList));
+                        SAVED_CHUNKS.put(key, new SavedChunkData(List.copyOf(decodePalette(palette)), IslaPensteinCustomEdits.toShortIndices(indices), List.copyOf(beList)));
                     }
                 }
                 Prueba_no1.LOGGER.info("Cargados " + SAVED_CHUNKS.size() + " chunks personalizados de La Cisterna.");
@@ -176,7 +176,7 @@ public class CisternaCustomEdits {
                         BlockState state = decodedPalette.get(palIndex);
                         pos.set(wx, wy, wz);
                         if (world.getBlockState(pos) != state) {
-                            world.setBlockState(pos, state, Block.NOTIFY_LISTENERS);
+                            world.setBlockState(pos, state, PLACE_FLAGS);
                         }
                     }
                 }
@@ -303,13 +303,18 @@ public class CisternaCustomEdits {
                     }
                 }
 
-                SAVED_CHUNKS.put(chunkKey(relChunkX, relChunkZ), new SavedChunkData(palette, decodedPalette, indices, blockEntities));
+                SAVED_CHUNKS.put(chunkKey(relChunkX, relChunkZ), new SavedChunkData(List.copyOf(decodedPalette), IslaPensteinCustomEdits.toShortIndices(indices), List.copyOf(blockEntities)));
                 savedCount++;
             }
         }
 
         writeToDisk();
         return savedCount;
+    }
+
+    public static synchronized void unloadMemoryCache() {
+        SAVED_CHUNKS.clear();
+        initialized = false;
     }
 
     public static synchronized void clearAllSavedEdits() {
@@ -332,9 +337,11 @@ public class CisternaCustomEdits {
             for (Map.Entry<String, SavedChunkData> entry : SAVED_CHUNKS.entrySet()) {
                 NbtCompound cTag = new NbtCompound();
                 NbtList palList = new NbtList();
-                palList.addAll(entry.getValue().paletteNbt());
+                for (BlockState state : entry.getValue().decodedPalette()) {
+                    palList.add(NbtHelper.fromBlockState(state));
+                }
                 cTag.put("Palette", palList);
-                cTag.putIntArray("Blocks", entry.getValue().blockIndices());
+                cTag.putIntArray("Blocks", IslaPensteinCustomEdits.toIntIndices(entry.getValue().blockIndices()));
 
                 NbtList beList = new NbtList();
                 if (entry.getValue().blockEntities() != null) {

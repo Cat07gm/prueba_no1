@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/casino_racha_imparable",
+  "display": {
+    "icon": {
+      "id": "minecraft:emerald_block"
+    },
+    "title": {
+      "text": "Terror de la Banca"
+    },
+    "description": {
+      "text": "Cobra una racha de x32 o superior (5 victorias seguidas) o alcanza el tope en Doble o Nada."
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

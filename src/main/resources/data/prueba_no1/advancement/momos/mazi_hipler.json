@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/mazi_inmortal",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:hipler_spawn_egg"
+    },
+    "title": {
+      "text": "Caída del Comandante"
+    },
+    "description": {
+      "text": "Derrota a Hipler, el líder Mazi, en el último asalto de una Raid."
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -12,7 +12,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.inventory.PlayerPocketSlotAccess;
 
-/** Mixin de integración con el motor base. */
 @Mixin(ServerPlayerEntity.class)
 public abstract class ServerPlayerPocketMixin {
 

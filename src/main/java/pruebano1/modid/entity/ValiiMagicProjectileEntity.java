@@ -16,7 +16,6 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import pruebano1.modid.ModParticles;
 
-/** Entidad personalizada del mod. */
 public class ValiiMagicProjectileEntity extends ThrownItemEntity {
 
     private float damage = 8.0F;
@@ -57,14 +56,13 @@ public class ValiiMagicProjectileEntity extends ThrownItemEntity {
         if (this.isTouchingWater() && this.fixedVelocity.lengthSquared() > 1.0E-4D) {
             this.setVelocity(this.fixedVelocity);
         }
-        if (this.getWorld() instanceof ServerWorld serverWorld && (this.age % 2 == 0)) {
-            serverWorld.spawnParticles(
+        if (this.getWorld().isClient && (this.age & 1) == 0) {
+            this.getWorld().addParticle(
                     ModParticles.VALII_PINK_PETAL,
                     this.getX(), this.getY(), this.getZ(),
-                    1, 0.08D, 0.08D, 0.08D, 0.01D
+                    0.0D, 0.0D, 0.0D
             );
-        }
-        if (this.age > 80) {
+        } else if (!this.getWorld().isClient && this.age > 80) {
             this.discard();
         }
     }

@@ -8,7 +8,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import pruebano1.modid.world.DrafteaCasinoManager;
 
-/** Módulo principal e implementación del sistema. */
 public final class WaystonesIntegration {
 
     public static final String MOD_ID = "waystones";
@@ -31,7 +30,6 @@ public final class WaystonesIntegration {
         if (!isLoaded() || world == null || anchor == null) {
             return false;
         }
-        // Sección auxiliar
         BlockPos waystonePos = new BlockPos(anchor.centerX(), anchor.baseY() + 1, anchor.centerZ() + 32);
         return WaystonesCompat.ensureSafeZoneEntranceWaystone(
                 world,

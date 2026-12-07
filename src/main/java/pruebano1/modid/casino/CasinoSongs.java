@@ -8,7 +8,6 @@ import pruebano1.modid.Prueba_no1;
 
 import java.util.List;
 
-/** Control de reproducción de audio. */
 public final class CasinoSongs {
 
     public record Song(String id, String title, SoundEvent sound, int durationTicks) {

@@ -36,7 +36,6 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** Entidad personalizada del mod. */
 public class NinaFubolitaEntity extends HostileEntity implements GeoEntity {
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
@@ -62,10 +61,12 @@ public class NinaFubolitaEntity extends HostileEntity implements GeoEntity {
 
     public static DefaultAttributeContainer.Builder createNinaFubolitaAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.MAX_HEALTH, 100.0D)
+                .add(EntityAttributes.MAX_HEALTH, 450.0D)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.27D)
-                .add(EntityAttributes.ATTACK_DAMAGE, 2.0D)
-                .add(EntityAttributes.ARMOR, 0.0D)
+                .add(EntityAttributes.ATTACK_DAMAGE, 11.0D)
+                .add(EntityAttributes.ARMOR, 10.0D)
+                .add(EntityAttributes.ARMOR_TOUGHNESS, 1.5D)
+                .add(EntityAttributes.KNOCKBACK_RESISTANCE, 0.45D)
                 .add(EntityAttributes.FOLLOW_RANGE, 36.0D);
     }
 
@@ -125,7 +126,7 @@ public class NinaFubolitaEntity extends HostileEntity implements GeoEntity {
         double dz = target.getZ() - this.getZ();
         double horiz = Math.sqrt(dx * dx + dz * dz);
         ball.setPosition(this.getX(), this.getY() + 0.6D, this.getZ());
-        ball.setCustomDamage(1.5F * BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers));
+        ball.setCustomDamage(10.5F * BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers));
         ball.setVelocity(dx, dy + horiz * 0.14D, dz, 1.35F, 4.0F);
         world.spawnEntity(ball);
 

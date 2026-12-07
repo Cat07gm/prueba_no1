@@ -7,7 +7,6 @@ import net.minecraft.sound.SoundCategory;
 import pruebano1.modid.ModSounds;
 import pruebano1.modid.entity.JoseTorresEntity;
 
-/** Módulo principal e implementación del sistema. */
 public class JoseTorresBossMusicInstance extends MovingSoundInstance {
 
     private static final float NORMAL_VOLUME = 0.85F;
@@ -57,7 +56,6 @@ public class JoseTorresBossMusicInstance extends MovingSoundInstance {
             return;
         }
 
-        // Gestión de audio
         float targetVolume = (this.boss.getActiveSpecialType() != JoseTorresEntity.SPECIAL_NONE)
                 ? DUCKED_VOLUME
                 : NORMAL_VOLUME;

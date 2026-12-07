@@ -47,7 +47,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Gestión de estado y lógica del sistema. */
 public final class AllyProgressionManager {
 
     public static final int MAX_FREE_GRACE_DEATHS = 3;
@@ -171,15 +170,36 @@ public final class AllyProgressionManager {
         return state == null ? 1 : state.getAllyLevel(allyKey);
     }
 
+    public static boolean isLootRescueAlly(String allyKey) {
+        return "pibble".equals(allyKey) || "valii_uwu".equals(allyKey);
+    }
+
     public static int getUpgradeCostCoins(int currentLevel) {
         return Math.max(4, 4 * currentLevel);
+    }
+
+    public static int getUpgradeCostCoins(String allyKey, int currentLevel) {
+        if (isLootRescueAlly(allyKey)) {
+            return currentLevel <= 1 ? 32 : 8 * currentLevel;
+        }
+        return getUpgradeCostCoins(currentLevel);
+    }
+
+    public static int getUpgradeCostScarletIngots(String allyKey, int currentLevel) {
+        return (isLootRescueAlly(allyKey) && currentLevel <= 1) ? 8 : 0;
     }
 
     public static int getRequiredXpForNextLevel(int currentLevel) {
         return Math.max(100, currentLevel * 120);
     }
 
-    /** Procesa el evento o acción solicitada. */
+    public static int getRequiredXpForNextLevel(String allyKey, int currentLevel) {
+        if (isLootRescueAlly(allyKey)) {
+            return currentLevel <= 1 ? 800 : currentLevel * 200;
+        }
+        return getRequiredXpForNextLevel(currentLevel);
+    }
+
     public static boolean handlePlayerDeathDropInventory(ServerPlayerEntity player) {
         ServerWorld world = player.getServerWorld();
         if (world.getGameRules().getBoolean(GameRules.KEEP_INVENTORY) || player.isSpectator()) {
@@ -317,7 +337,21 @@ public final class AllyProgressionManager {
 
     private static void tickSingleRescue(MinecraftServer server, AllyProgressionState state, RescueMissionRecord rec) {
         rec.timerTicks++;
-        state.markDirty();
+        if (rec.timerTicks % 100 == 0) {
+            state.markDirty();
+        }
+
+        if (rec.phase != 0) {
+            ServerPlayerEntity player = server.getPlayerManager().getPlayer(rec.playerUuid);
+            if (player == null || !player.isAlive() || player.isRemoved() || rec.timerTicks < 15) {
+                return;
+            }
+            LivingEntity ally = StoryNpcManager.findNpcByKey(server, rec.allyKey);
+            ServerWorld deathWorld = resolveWorld(server, rec.deathDimId);
+            // Fase 1
+            finishRescuePhase1(server, state, rec, player, ally);
+            return;
+        }
 
         LivingEntity ally = StoryNpcManager.findNpcByKey(server, rec.allyKey);
         ServerWorld deathWorld = resolveWorld(server, rec.deathDimId);
@@ -380,15 +414,16 @@ public final class AllyProgressionManager {
             return;
         }
 
-        // Fase 1
-        ServerPlayerEntity player = server.getPlayerManager().getPlayer(rec.playerUuid);
-        if (player == null || !player.isAlive() || player.isRemoved()) {
-            return;
-        }
-        if (rec.timerTicks < 15) {
-            return;
-        }
+        state.removeRescueMission(rec);
+    }
 
+    private static void finishRescuePhase1(
+            MinecraftServer server,
+            AllyProgressionState state,
+            RescueMissionRecord rec,
+            ServerPlayerEntity player,
+            @Nullable LivingEntity ally
+    ) {
         ServerWorld targetWorld = player.getServerWorld();
         Vec3d ahead = player.getPos().add(player.getRotationVector().multiply(1.4D));
         double dropY = player.getY() + 0.55D;
@@ -444,7 +479,10 @@ public final class AllyProgressionManager {
         if (level < 2) {
             player.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.PLAYERS, 0.85F, 0.72F);
             player.sendMessage(
-                    Text.literal("Sube a " + displayName + " a Nivel 2 con Tony Coins para desbloquear el Rescate de Loot Perdido.")
+                    Text.literal("Sube a " + displayName + " a Nivel 2 ("
+                                    + getUpgradeCostCoins(allyKey, 1) + " Tony Coins y "
+                                    + getUpgradeCostScarletIngots(allyKey, 1)
+                                    + " Lingotes de Escarlata) para desbloquear el Rescate de Loot Perdido.")
                             .formatted(Formatting.YELLOW),
                     false
             );
@@ -621,7 +659,6 @@ public final class AllyProgressionManager {
         return id == null ? server.getOverworld() : server.getWorld(RegistryKey.of(RegistryKeys.WORLD, id));
     }
 
-    /** Método auxiliar del módulo. */
     public static void awardCombatXpNearby(ServerWorld world, LivingEntity killed, DamageSource source) {
         if (!(killed instanceof HostileEntity) || source == null || world.getServer() == null) {
             return;
@@ -666,17 +703,37 @@ public final class AllyProgressionManager {
             return;
         }
 
-        int coinCost = getUpgradeCostCoins(level);
+        int coinCost = getUpgradeCostCoins(allyKey, level);
+        int scarletCost = getUpgradeCostScarletIngots(allyKey, level);
         if (!player.isCreative()) {
-            if (!consumeItemCount(player, ModItem.TONY_COIN, coinCost)) {
-                if (!consumeMarijuanaInfusedFoods(player, 2)) {
+            if (scarletCost > 0) {
+                boolean hasCoins = countItemInInventory(player, ModItem.TONY_COIN) >= coinCost;
+                boolean hasScarlet = countItemInInventory(player, ModItem.SCARLET_INGOT) >= scarletCost;
+                if (!hasCoins || !hasScarlet) {
                     player.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.PLAYERS, 0.8F, 0.7F);
                     player.sendMessage(
-                            Text.literal("Para subir a " + displayName + " a Nv. " + (level + 1) + " necesitas " + coinCost + " Tony Coins o 2 comidas potenciadas con marijuana.")
+                            Text.literal("Para subir a " + displayName + " a Nv. " + (level + 1)
+                                            + " necesitas " + coinCost + " Tony Coins y " + scarletCost + " Lingotes de Escarlata.")
                                     .formatted(Formatting.YELLOW),
                             false
                     );
                     return;
+                }
+                consumeItemCount(player, ModItem.TONY_COIN, coinCost);
+                consumeItemCount(player, ModItem.SCARLET_INGOT, scarletCost);
+            } else {
+                int foodCost = isLootRescueAlly(allyKey) ? 4 : 2;
+                if (!consumeItemCount(player, ModItem.TONY_COIN, coinCost)) {
+                    if (!consumeMarijuanaInfusedFoods(player, foodCost)) {
+                        player.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.PLAYERS, 0.8F, 0.7F);
+                        player.sendMessage(
+                                Text.literal("Para subir a " + displayName + " a Nv. " + (level + 1)
+                                                + " necesitas " + coinCost + " Tony Coins o " + foodCost + " comidas potenciadas con marijuana.")
+                                        .formatted(Formatting.YELLOW),
+                                false
+                        );
+                        return;
+                    }
                 }
             }
         }
@@ -713,7 +770,7 @@ public final class AllyProgressionManager {
             return;
         }
         int xp = state.getAllyXp(allyKey) + gain;
-        int req = getRequiredXpForNextLevel(level);
+        int req = getRequiredXpForNextLevel(allyKey, level);
         if (xp >= req) {
             xp -= req;
             int nextLevel = Math.min(AllyProgressionState.MAX_LEVEL, level + 1);
@@ -771,7 +828,7 @@ public final class AllyProgressionManager {
         };
     }
 
-    private static boolean consumeItemCount(ServerPlayerEntity player, net.minecraft.item.Item item, int count) {
+    private static int countItemInInventory(ServerPlayerEntity player, net.minecraft.item.Item item) {
         PlayerInventory inv = player.getInventory();
         int total = 0;
         for (int i = 0; i < inv.size(); i++) {
@@ -780,7 +837,12 @@ public final class AllyProgressionManager {
                 total += st.getCount();
             }
         }
-        if (total < count) {
+        return total;
+    }
+
+    private static boolean consumeItemCount(ServerPlayerEntity player, net.minecraft.item.Item item, int count) {
+        PlayerInventory inv = player.getInventory();
+        if (countItemInInventory(player, item) < count) {
             return false;
         }
         int remaining = count;

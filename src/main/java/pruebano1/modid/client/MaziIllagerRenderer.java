@@ -12,7 +12,6 @@ import net.minecraft.util.Identifier;
 import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.entity.HiplerEntity;
 
-/** Componente de renderizado en cliente. */
 public class MaziIllagerRenderer<T extends IllagerEntity>
         extends BipedEntityRenderer<T, MaziRenderState, MaziHumanModel> {
 

@@ -25,7 +25,6 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModBlockEntities;
 
-/** Bloque o entidad de bloque personalizada. */
 public class RuletaTodoONadaBlock extends HorizontalFacingBlock implements BlockEntityProvider {
 
     public static final MapCodec<RuletaTodoONadaBlock> CODEC = createCodec(RuletaTodoONadaBlock::new);

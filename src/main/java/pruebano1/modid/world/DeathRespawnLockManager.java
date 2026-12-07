@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Gestión de estado y lógica del sistema. */
 public final class DeathRespawnLockManager {
 
     public static final int LOCK_DURATION_TICKS = 110;

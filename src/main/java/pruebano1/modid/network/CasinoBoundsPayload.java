@@ -7,7 +7,6 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import pruebano1.modid.Prueba_no1;
 
-/** Paquete de datos para sincronización de red. */
 public record CasinoBoundsPayload(
         boolean hasBounds,
         int minX,

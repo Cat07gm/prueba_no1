@@ -31,7 +31,6 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** Entidad personalizada del mod. */
 public class WhiteHousePrisonerEntity extends PathAwareEntity implements GeoEntity {
 
     public enum Kind {

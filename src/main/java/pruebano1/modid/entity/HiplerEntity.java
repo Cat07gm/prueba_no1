@@ -48,7 +48,6 @@ import pruebano1.modid.ModItem;
 
 import java.util.List;
 
-/** Entidad personalizada del mod. */
 public class HiplerEntity extends SpellcastingIllagerEntity {
 
     private static final DustParticleEffect CRIMSON_RALLY_DUST = new DustParticleEffect(0xA61C1C, 1.35F);

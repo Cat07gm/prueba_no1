@@ -8,7 +8,6 @@ import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.village.IsraelitaNames;
 import pruebano1.modid.village.ModVillagers;
 
-/** Componente de renderizado en cliente. */
 public class IsraelitaVillagerRenderer extends BipedEntityRenderer<VillagerEntity, IsraelitaRenderState, IsraelitaHumanModel> {
 
     private static final Identifier NETANYAHU_TEXTURE = Identifier.of(

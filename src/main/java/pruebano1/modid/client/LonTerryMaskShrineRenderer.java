@@ -17,7 +17,6 @@ import net.minecraft.util.math.RotationAxis;
 import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.entity.LonTerryMaskShrineEntity;
 
-/** Componente de renderizado en cliente. */
 public class LonTerryMaskShrineRenderer extends EntityRenderer<LonTerryMaskShrineEntity, LonTerryMaskShrineRenderer.MaskShrineRenderState> {
 
     private static final Identifier MASK_TEXTURE = Identifier.of(
@@ -66,7 +65,6 @@ public class LonTerryMaskShrineRenderer extends EntityRenderer<LonTerryMaskShrin
         matrices.push();
         matrices.translate(0.0F, 0.16F + bob, 0.0F);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - state.baseYaw + sway));
-        // Sección auxiliar
         matrices.scale(-1.45F, -1.45F, 1.45F);
 
         VertexConsumer consumer = vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(MASK_TEXTURE));

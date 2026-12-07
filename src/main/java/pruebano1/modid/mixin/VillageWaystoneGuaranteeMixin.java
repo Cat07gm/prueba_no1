@@ -17,7 +17,6 @@ import pruebano1.modid.world.SinglePoolElementIdAccess;
 
 import java.util.List;
 
-/** Método auxiliar del módulo. */
 @Mixin(targets = "net.minecraft.structure.pool.StructurePoolBasedGenerator$StructurePoolGenerator", priority = 1100)
 public abstract class VillageWaystoneGuaranteeMixin {
 

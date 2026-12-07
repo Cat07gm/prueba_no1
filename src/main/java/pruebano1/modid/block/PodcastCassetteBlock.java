@@ -30,7 +30,6 @@ import pruebano1.modid.world.CasaJoseTorresStructure;
 
 import java.util.List;
 
-/** Bloque o entidad de bloque personalizada. */
 public class PodcastCassetteBlock extends HorizontalFacingBlock {
 
     public static final MapCodec<PodcastCassetteBlock> CODEC = createCodec(PodcastCassetteBlock::new);

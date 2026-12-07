@@ -5,7 +5,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-/** Módulo principal e implementación del sistema. */
 @Mixin(Slot.class)
 public interface SlotAccessor {
 

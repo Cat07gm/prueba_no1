@@ -28,7 +28,6 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Módulo principal e implementación del sistema. */
 public final class LobbyTowerCustomEdits {
 
     private static final String FILE_NAME = "lobby_tower_custom.nbt";
@@ -36,13 +35,13 @@ public final class LobbyTowerCustomEdits {
     private static final int SIZE = RADIUS * 2 + 1;
     private static final int MIN_Y = LobbyTowerPiece.MIN_REL_Y;
     private static final int HEIGHT = LobbyTowerPiece.MAX_REL_Y - MIN_Y + 1;
-    /** Celda que no se toca al aplicar (fuera de la plaza, o un waystone). */
-    private static final int SKIP = -1;
+    private static final int PLACE_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS;
+    private static final short SKIP = -1;
 
     private record SavedBlockEntity(int dx, int relY, int dz, NbtCompound nbt) {
     }
 
-    private record Saved(List<BlockState> palette, int[] blocks, List<SavedBlockEntity> blockEntities) {
+    private record Saved(List<BlockState> palette, short[] blocks, List<SavedBlockEntity> blockEntities) {
     }
 
     private static volatile Saved saved = null;
@@ -109,7 +108,7 @@ public final class LobbyTowerCustomEdits {
                         tag.getInt("dx"), tag.getInt("relY"), tag.getInt("dz"), tag.getCompound("data")
                 ));
             }
-            saved = new Saved(palette, blocks, blockEntities);
+            saved = new Saved(List.copyOf(palette), IslaPensteinCustomEdits.toShortIndices(blocks), List.copyOf(blockEntities));
             Prueba_no1.LOGGER.info("Cargadas las ediciones guardadas de la torre del Lobby.");
         } catch (Exception e) {
             Prueba_no1.LOGGER.error("Error al cargar " + FILE_NAME, e);
@@ -136,7 +135,10 @@ public final class LobbyTowerCustomEdits {
                     int palIndex = data.blocks()[idx + h];
                     if (palIndex >= 0 && palIndex < data.palette().size()) {
                         pos.set(wx, baseY + MIN_Y + h, wz);
-                        world.setBlockState(pos, data.palette().get(palIndex), Block.NOTIFY_LISTENERS);
+                        BlockState state = data.palette().get(palIndex);
+                        if (world.getBlockState(pos) != state) {
+                            world.setBlockState(pos, state, PLACE_FLAGS);
+                        }
                     }
                 }
             }
@@ -190,7 +192,6 @@ public final class LobbyTowerCustomEdits {
                     }
                     pos.set(anchor.centerX() + dx, anchor.baseY() + MIN_Y + h, anchor.centerZ() + dz);
                     BlockState state = world.getBlockState(pos);
-                    // Mantenimiento periódico de chunks
                     if (WaystonesIntegration.isWaystoneBlock(state.getBlock())) {
                         blocks[idx + h] = SKIP;
                         continue;
@@ -242,7 +243,7 @@ public final class LobbyTowerCustomEdits {
             return 0;
         }
 
-        saved = new Saved(palette, blocks, blockEntities);
+        saved = new Saved(List.copyOf(palette), IslaPensteinCustomEdits.toShortIndices(blocks), List.copyOf(blockEntities));
         initialized = true;
         player.sendMessage(
                 Text.literal("Torre del Lobby guardada (" + blockEntities.size() + " elementos especiales). Se aplicará en mundos nuevos.")
@@ -250,6 +251,11 @@ public final class LobbyTowerCustomEdits {
                 false
         );
         return 1;
+    }
+
+    public static synchronized void unloadMemoryCache() {
+        saved = null;
+        initialized = false;
     }
 
     public static synchronized void clearAllSavedEdits() {

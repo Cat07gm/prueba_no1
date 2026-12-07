@@ -22,7 +22,6 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 
-/** Entidad personalizada del mod. */
 public class TonyFase3Entity extends TonyCasinoNpcEntity {
 
     public static final int POSE_CROSSED = 0;

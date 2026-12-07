@@ -11,7 +11,6 @@ import pruebano1.modid.entity.TonyFase1Entity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/** Componente de renderizado en cliente. */
 public class TonyFase1Renderer extends GeoEntityRenderer<TonyFase1Entity> {
 
     private static final double MAX_RENDER_DIST_SQ = 38.0D * 38.0D;

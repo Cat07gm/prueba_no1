@@ -31,7 +31,6 @@ import pruebano1.modid.world.IslaPensteinStructure;
 
 import java.util.List;
 
-/** Bloque o entidad de bloque personalizada. */
 public class JefriMailboxBlock extends HorizontalFacingBlock {
 
     public static final MapCodec<JefriMailboxBlock> CODEC = createCodec(JefriMailboxBlock::new);

@@ -32,6 +32,7 @@ import pruebano1.modid.world.StoryProgressionState.StoryStep;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -45,6 +46,7 @@ public final class StoryDialogueManager {
 
     private static int pendingStarterLupaTicks = -1;
     private static int pendingZioxRescueTeleportTicks = -1;
+    private static int pendingPreZonaAntiLontotemsTicks = -1;
     @Nullable
     private static RegistryKey<World> pendingZioxOriginWorld = null;
     private static int pendingZioxOriginChunkX = 0;
@@ -152,6 +154,7 @@ public final class StoryDialogueManager {
     public static void cancelPendingTimers() {
         pendingStarterLupaTicks = -1;
         pendingZioxRescueTeleportTicks = -1;
+        pendingPreZonaAntiLontotemsTicks = -1;
         pendingZioxOriginWorld = null;
         pendingZioxOriginChunkX = 0;
         pendingZioxOriginChunkZ = 0;
@@ -183,8 +186,12 @@ public final class StoryDialogueManager {
         return pendingZioxRescueTeleportTicks >= 0;
     }
 
+    public static boolean isPreZonaAntiLontotemsPending() {
+        return pendingPreZonaAntiLontotemsTicks >= 0;
+    }
+
     private static int computeDisplayTicks(StoryDialoguePayload.DialogueLine line) {
-        return Math.max(115, line.durationTicks());
+        return StoryDialoguePayload.effectiveDurationTicks(line.durationTicks());
     }
 
     private static int computeDelayUntilLineContaining(
@@ -206,6 +213,34 @@ public final class StoryDialogueManager {
         }
         if (targetIdx < 0) {
             targetIdx = Math.min(fallbackIndex, Math.max(0, lines.size() - 1));
+        }
+        int delay = 0;
+        for (int i = 0; i < targetIdx; i++) {
+            delay += computeDisplayTicks(lines.get(i));
+        }
+        return delay + extraTicks;
+    }
+
+    private static int computeDelayUntilPreZonaAntiLontotemLine(
+            List<StoryDialoguePayload.DialogueLine> lines,
+            int extraTicks
+    ) {
+        if (lines.isEmpty()) {
+            return Math.max(0, extraTicks);
+        }
+        int targetIdx = -1;
+        for (int i = 0; i < lines.size(); i++) {
+            String text = lines.get(i).text();
+            if (text != null) {
+                String lower = text.toLowerCase(Locale.ROOT);
+                if (lower.contains("3 lontotem") || lower.contains("3 lon totem")) {
+                    targetIdx = i;
+                    break;
+                }
+            }
+        }
+        if (targetIdx < 0) {
+            targetIdx = Math.min(5, Math.max(0, lines.size() - 1));
         }
         int delay = 0;
         for (int i = 0; i < targetIdx; i++) {
@@ -245,6 +280,13 @@ public final class StoryDialogueManager {
                 StoryNpcManager.moveZioxToLobbyAfterRescue(server, originWorld, cx, cz);
             }
         }
+        if (pendingPreZonaAntiLontotemsTicks >= 0) {
+            pendingPreZonaAntiLontotemsTicks--;
+            if (pendingPreZonaAntiLontotemsTicks <= 0) {
+                pendingPreZonaAntiLontotemsTicks = -1;
+                grantPreZonaAntiLontotems(server);
+            }
+        }
     }
 
     public static void flushPendingDialogueActionsOnStopping(MinecraftServer server) {
@@ -262,6 +304,10 @@ public final class StoryDialogueManager {
             pendingZioxRescueTeleportTicks = -1;
             pendingZioxOriginWorld = null;
             StoryNpcManager.moveZioxToLobbyAfterRescue(server, originWorld, cx, cz);
+        }
+        if (pendingPreZonaAntiLontotemsTicks >= 0) {
+            pendingPreZonaAntiLontotemsTicks = -1;
+            grantPreZonaAntiLontotems(server);
         }
     }
 
@@ -753,6 +799,7 @@ public final class StoryDialogueManager {
         return hasTeamAnyItemNear(server, npc,
                 ModItem.REFINED_SCARLET_INGOT,
                 ModBlocks.REFINED_SCARLET_BLOCK.asItem(),
+                ModItem.PRESIDENTIAL_SNIPER_BOW,
                 ModItem.REFINED_SCARLET_SWORD,
                 ModItem.REFINED_SCARLET_PICKAXE,
                 ModItem.REFINED_SCARLET_AXE,
@@ -1035,8 +1082,12 @@ public final class StoryDialogueManager {
             }
             case TALK_PIBBLE_POST_DEBANI ->
                     grantBreachStabilizerKitToSquad(server, story, actor);
-            case TALK_ZIOX_ASTRAL_FORGE, TALK_ZIOX_PRE_ZONA_ANTI ->
+            case TALK_ZIOX_ASTRAL_FORGE ->
                     DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.ANTI_LON_TERRY);
+            case TALK_ZIOX_PRE_ZONA_ANTI -> {
+                DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.ANTI_LON_TERRY);
+                pendingPreZonaAntiLontotemsTicks = computeDelayUntilPreZonaAntiLontotemLine(lines, 15);
+            }
             case CHECK_SCARTY_AND_CROMICA_ROQUE -> {
                 DungeonProgressionState.assignCurrentOrStageMission(server, DungeonStage.ANTI_LON_TERRY);
                 giveSquadSupply(server, new ItemStack(ModItem.COCA_COLA_3L, 2));
@@ -1066,6 +1117,28 @@ public final class StoryDialogueManager {
                 }
             }
             p.playSoundToPlayer(SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 0.75F, 1.15F);
+        }
+    }
+
+    private static void grantPreZonaAntiLontotems(MinecraftServer server) {
+        if (server == null) {
+            return;
+        }
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            if (p.isSpectator() || !p.isAlive()) {
+                continue;
+            }
+            for (int i = 0; i < 3; i++) {
+                giveOrDrop(p, new ItemStack(ModItem.LONTOTEM));
+            }
+            p.getInventory().markDirty();
+            p.currentScreenHandler.sendContentUpdates();
+            p.playSoundToPlayer(SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 0.85F, 1.15F);
+            p.sendMessage(
+                    Text.literal("AMLO te dio 3 Lontotems de parte del cartel de jaki.")
+                            .formatted(Formatting.GOLD),
+                    false
+            );
         }
     }
 
@@ -1108,7 +1181,7 @@ public final class StoryDialogueManager {
         int total = 0;
         for (StoryDialogueRegistry.StoredLine line : stored) {
             int dur = StoryDialoguePayload.computeReadTicks(line.text());
-            total += Math.max(115, dur);
+            total += StoryDialoguePayload.effectiveDurationTicks(dur);
         }
         return total + extraTicks;
     }
@@ -1290,7 +1363,7 @@ public final class StoryDialogueManager {
 
         int totalTicks = 0;
         for (StoryDialoguePayload.DialogueLine l : lines) {
-            totalTicks += l.durationTicks();
+            totalTicks += computeDisplayTicks(l);
         }
 
         StoryDialoguePayload payload = new StoryDialoguePayload(lines, true, false);
@@ -1382,8 +1455,9 @@ public final class StoryDialogueManager {
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             ServerPlayNetworking.send(p, payload);
         }
-        markAllPlayersInStoryBox(server, computeTotalDialogueTicks(dialogueLines, 0));
-        NpcAmbientTipsManager.markDialogueBusyForAll(server, Math.max(200, dialogueLines.size() * 150));
+        int totalTicks = computeTotalDialogueTicks(dialogueLines, 0);
+        markAllPlayersInStoryBox(server, totalTicks);
+        NpcAmbientTipsManager.markDialogueBusyForAll(server, Math.max(200, totalTicks + 40));
         speakerNpc.getWorld().playSound(
                 null,
                 speakerNpc.getBlockPos(),
@@ -1414,7 +1488,7 @@ public final class StoryDialogueManager {
             ));
         }
         ServerPlayNetworking.send(player, new StoryDialoguePayload(dialogueLines, focusCamera, true));
-        NpcAmbientTipsManager.markDialogueBusy(player, Math.max(160, dialogueLines.size() * 150));
+        NpcAmbientTipsManager.markDialogueBusy(player, Math.max(160, computeTotalDialogueTicks(dialogueLines, 40)));
         player.playSoundToPlayer(ModSounds.PIBBLE_TALK, SoundCategory.NEUTRAL, 0.7F, 1.0F);
     }
 

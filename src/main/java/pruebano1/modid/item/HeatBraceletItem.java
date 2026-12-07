@@ -20,7 +20,6 @@ import net.minecraft.world.World;
 
 import java.util.List;
 
-/** Objeto personalizado del mod. */
 public class HeatBraceletItem extends Item {
 
     private static final float ENEMY_BURN_SECONDS = 6.0F;

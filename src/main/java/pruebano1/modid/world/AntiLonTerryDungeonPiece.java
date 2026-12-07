@@ -29,7 +29,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Generación y estructura del mundo. */
 public class AntiLonTerryDungeonPiece extends StructurePiece {
 
     public static final int ESPLANADE_HALF_SPAN = 28; // 57x57 explanada central
@@ -38,7 +37,6 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
 
     private static final int CLEAR_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS;
 
-    /** Evalúa o resuelve información del estado actual. */
     private static final BlockState[] CUBE_PALETTE = new BlockState[]{
             Blocks.SMOOTH_QUARTZ.getDefaultState(),
             Blocks.PURPUR_BLOCK.getDefaultState(),
@@ -189,7 +187,6 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
         double ux = Math.cos(angle);
         double uz = Math.sin(angle);
 
-        // Control de cámara y cinemática
         double entryDist = 88.0D;
         int eSize = 19;
         int eHalf = eSize / 2; // 9
@@ -203,8 +200,6 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
                 (int) Math.ceil(eCx) + eHalf + 1, (int) Math.ceil(eCy) + eHalf + 1, (int) Math.ceil(eCz) + eHalf + 1
         );
 
-        // Sección auxiliar
-        // Definición de bloques
         List<ParkourJump> parkour = new ArrayList<>();
         int[] jumpSizes = {5, 4, 5, 4, 5, 4, 5, 4, 4, 5};
         int[] jumpHeights = {by + 6, by + 5, by + 5, by + 4, by + 4, by + 3, by + 3, by + 2, by + 2, by + 1};
@@ -250,7 +245,6 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
                 }
             }
 
-            // Definición de bloques
             if (i == jumpSizes.length - 1) {
                 double exGap = boxHorizontalGap(
                         cx - ESPLANADE_HALF_SPAN, cx + ESPLANADE_HALF_SPAN + 1,
@@ -288,7 +282,6 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
             prevHalfCeil = curHalfCeil;
         }
 
-        // Sección auxiliar
         List<CubeSpec> decoCubes = new ArrayList<>();
         long rngState = (cx * 341873128712L) ^ (cz * 132897987541L) ^ 0x5A17E903L;
         java.util.Random rng = new java.util.Random(rngState);
@@ -334,7 +327,6 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
             double candidateY = yMin + rng.nextDouble() * (yMax - yMin);
 
             double pad = size * 0.72D;
-            // Reglas de protección
             if (Math.abs(candidateX - cx) < ESPLANADE_HALF_SPAN + pad + 4.0D
                     && Math.abs(candidateZ - cz) < ESPLANADE_HALF_SPAN + pad + 4.0D) {
                 continue;
@@ -400,7 +392,6 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
                 style = CubeStyle.SOLID;
             }
 
-            // Sección auxiliar
             int preferredIdx = rng.nextInt(CUBE_PALETTE.length);
             BlockState chosenMat = pickContrastingMaterial(preferredIdx, candidateX, candidateY, candidateZ, decoCubes);
 
@@ -464,16 +455,7 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
             ChunkPos chunkPos,
             BlockPos pivot
     ) {
-        AntiLonTerryDungeonStructure.AntiArenaAnchor anchor = new AntiLonTerryDungeonStructure.AntiArenaAnchor(
-                this.centerX >> 4,
-                this.baseY,
-                this.centerZ >> 4,
-                this.islandX,
-                this.islandY,
-                this.islandZ,
-                this.artificialIsland
-        );
-        generateChunkForDungeon(world, chunkBox, anchor, false);
+        // La generación completa por chunk la ejecuta AntiLonTerryDungeonFeature en el mismo paso.
     }
 
     public static void generateChunkForDungeon(
@@ -494,14 +476,12 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
         Chunk targetChunk = overwriteExisting ? null : world.getChunk(chunkMinX >> 4, chunkMinZ >> 4);
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        // Sección auxiliar
         clearVoidBasinInChunk(world, targetChunk, mutable, chunkMinX, chunkMaxX, chunkMinZ, chunkMaxZ, anchor, overwriteExisting);
 
         carveIslandPlazaInChunk(world, targetChunk, mutable, chunkMinX, chunkMaxX, chunkMinZ, chunkMaxZ, anchor, overwriteExisting);
 
         buildGrandBridgeInChunk(world, targetChunk, mutable, chunkMinX, chunkMaxX, chunkMinZ, chunkMaxZ, layout, overwriteExisting);
 
-        // Mantenimiento periódico de chunks
         if (intersectsHorizontal(layout.entryCube(), chunkMinX, chunkMaxX, chunkMinZ, chunkMaxZ)) {
             stampCubeInChunk(world, targetChunk, mutable, layout.entryCube(), chunkMinX, chunkMaxX, chunkMinZ, chunkMaxZ, layout, overwriteExisting);
         }
@@ -535,7 +515,6 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
             }
         }
 
-        // Sección auxiliar
         int exMinX = cx - ESPLANADE_HALF_SPAN;
         int exMaxX = cx + ESPLANADE_HALF_SPAN;
         int exMinZ = cz - ESPLANADE_HALF_SPAN;
@@ -1346,7 +1325,6 @@ public class AntiLonTerryDungeonPiece extends StructurePiece {
                     for (int y = y0; y <= y1; y++) {
                         double dy = (y + 0.5D) - cube.cy();
 
-                        // Sección auxiliar
                         double x1r = dx * cosY - dz * sinY;
                         double z1r = dx * sinY + dz * cosY;
 

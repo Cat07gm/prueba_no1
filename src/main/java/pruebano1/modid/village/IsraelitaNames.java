@@ -2,7 +2,6 @@ package pruebano1.modid.village;
 
 import java.util.UUID;
 
-/** Módulo principal e implementación del sistema. */
 public final class IsraelitaNames {
 
     public static final int SKIN_COUNT = 8;

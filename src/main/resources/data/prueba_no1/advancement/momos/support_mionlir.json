@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/coop_reanimador",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:mionlir"
+    },
+    "title": {
+      "text": "Herrero de Escuadrón"
+    },
+    "description": {
+      "text": "Repara la armadura dañada de un compañero usando tu XP con el martillo Mionlir."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

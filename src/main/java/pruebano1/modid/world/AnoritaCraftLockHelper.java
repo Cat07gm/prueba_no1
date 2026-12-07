@@ -26,6 +26,16 @@ public final class AnoritaCraftLockHelper {
     private AnoritaCraftLockHelper() {
     }
 
+    public static void clearServerCaches() {
+        LOCK_NOTICE_UNTIL_TICK.clear();
+    }
+
+    public static void onPlayerDisconnect(UUID uuid) {
+        if (uuid != null) {
+            LOCK_NOTICE_UNTIL_TICK.remove(uuid);
+        }
+    }
+
     /** Devuelve {@code true} si el resultado corresponde a Lingote, Bloque, Plantilla o equipo/arma de Anorita. */
     public static boolean isLockedAnoritaResult(@Nullable ItemStack stack) {
         if (stack == null || stack.isEmpty()) {

@@ -19,11 +19,13 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.SubtitleS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitleS2CPacket;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.CommandManager;
@@ -39,11 +41,13 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
+import net.minecraft.world.PersistentState;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModItem;
+import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.network.ArmandoEventSyncPayload;
 import pruebano1.modid.network.ArmandoShadowEntitySyncPayload;
 import pruebano1.modid.world.DungeonProgressionState.DungeonStage;
@@ -52,7 +56,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Gestión de estado y lógica del sistema. */
 public final class ArmandoElOrdenManager {
 
     public enum ShadowMobKind {
@@ -109,6 +112,9 @@ public final class ArmandoElOrdenManager {
 
     public static final String SHADOW_TAG = "prueba_no1_armando_shadow";
     private static final String CHECKED_TAG = "prueba_no1_armando_checked";
+    private static final String STATE_KEY = Prueba_no1.MOD_ID + "_armando_orden";
+    private static final int BASE_REQUIRED_KILLS = 20;
+    private static final int REQUIRED_KILLS_PER_EXTRA_PLAYER = 5;
 
     private static boolean lastActive = false;
     private static int spawnTickCounter = 0;
@@ -117,6 +123,60 @@ public final class ArmandoElOrdenManager {
     private static boolean sleepHookRegistered = false;
 
     private ArmandoElOrdenManager() {
+    }
+
+    public static final class State extends PersistentState {
+        public static final Type<State> TYPE = new Type<>(State::new, State::fromNbt, null);
+
+        private int nightKills = 0;
+        private int nightRequired = BASE_REQUIRED_KILLS;
+        private long activeDay = -1L;
+
+        public State() {
+        }
+
+        public static State fromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup lookup) {
+            State s = new State();
+            s.nightKills = Math.max(0, nbt.getInt("NightKills"));
+            s.nightRequired = nbt.contains("NightRequired") ? Math.max(1, nbt.getInt("NightRequired")) : BASE_REQUIRED_KILLS;
+            s.activeDay = nbt.contains("ActiveDay") ? nbt.getLong("ActiveDay") : -1L;
+            return s;
+        }
+
+        @Override
+        public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup lookup) {
+            nbt.putInt("NightKills", this.nightKills);
+            nbt.putInt("NightRequired", this.nightRequired);
+            nbt.putLong("ActiveDay", this.activeDay);
+            return nbt;
+        }
+    }
+
+    public static State getState(ServerWorld overworld) {
+        return overworld.getPersistentStateManager().getOrCreate(State.TYPE, STATE_KEY);
+    }
+
+    private static int computeRequired(MinecraftServer server) {
+        int players = Math.max(1, server.getCurrentPlayerCount());
+        return BASE_REQUIRED_KILLS + REQUIRED_KILLS_PER_EXTRA_PLAYER * (players - 1);
+    }
+
+    private static ArmandoEventSyncPayload buildPayload(MinecraftServer server, ServerWorld overworld) {
+        boolean active = isArmandoNight(overworld);
+        State s = getState(overworld);
+        int req = active ? s.nightRequired : computeRequired(server);
+        return new ArmandoEventSyncPayload(active, s.nightKills, req);
+    }
+
+    private static void syncAll(MinecraftServer server) {
+        ServerWorld ow = server.getOverworld();
+        if (ow == null) {
+            return;
+        }
+        ArmandoEventSyncPayload payload = buildPayload(server, ow);
+        for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
+            ServerPlayNetworking.send(sp, payload);
+        }
     }
 
     public static void registerEvents() {
@@ -170,6 +230,27 @@ public final class ArmandoElOrdenManager {
                                     return 1;
                                 })
                         )
+                        .then(CommandManager.literal("estado")
+                                .executes(ctx -> {
+                                    MinecraftServer server = ctx.getSource().getServer();
+                                    ServerWorld ow = server.getOverworld();
+                                    long day = (ow.getTimeOfDay() / 24000L) + 1L;
+                                    State s = getState(ow);
+                                    StoryProgressionState story = StoryProgressionState.get(server);
+                                    boolean done = story != null && story.isArmandoQuestCompleted();
+                                    boolean active = isArmandoNight(ow);
+                                    int req = active ? s.nightRequired : computeRequired(server);
+                                    ctx.getSource().sendFeedback(
+                                            () -> Text.literal("[Armando] Día " + day
+                                                            + " | Activa: " + (active ? "Sí" : "No")
+                                                            + " | Mobs: " + s.nightKills + "/" + req
+                                                            + " | Misión: " + (done ? "Completada" : "Pendiente"))
+                                                    .formatted(Formatting.GOLD),
+                                            false
+                                    );
+                                    return 1;
+                                })
+                        )
         );
     }
 
@@ -199,8 +280,10 @@ public final class ArmandoElOrdenManager {
             return;
         }
         MinecraftServer server = player.getServer();
-        boolean active = isArmandoNight(server.getOverworld());
-        ServerPlayNetworking.send(player, new ArmandoEventSyncPayload(active));
+        ServerWorld overworld = server.getOverworld();
+        if (overworld != null) {
+            ServerPlayNetworking.send(player, buildPayload(server, overworld));
+        }
 
         StoryProgressionState story = StoryProgressionState.get(server);
         if (story != null && !story.isArmandoQuestAccepted()) {
@@ -271,7 +354,8 @@ public final class ArmandoElOrdenManager {
         if (server == null) {
             return;
         }
-        if (!lastActive && server.getTicks() % 20 != 0) {
+        int step = lastActive ? 10 : 20;
+        if (server.getTicks() % step != 0) {
             return;
         }
         ServerWorld overworld = server.getOverworld();
@@ -282,21 +366,24 @@ public final class ArmandoElOrdenManager {
         boolean active = isArmandoNight(overworld);
         if (active != lastActive) {
             lastActive = active;
-            ArmandoEventSyncPayload eventPayload = new ArmandoEventSyncPayload(active);
-            for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
-                ServerPlayNetworking.send(sp, eventPayload);
-            }
-
+            State state = getState(overworld);
             StoryProgressionState story = StoryProgressionState.get(server);
             if (active) {
+                long day = (overworld.getTimeOfDay() / 24000L) + 1L;
+                if (state.activeDay != day) {
+                    state.activeDay = day;
+                    state.nightKills = 0;
+                    state.nightRequired = computeRequired(server);
+                    state.markDirty();
+                }
                 activeNightStartFullTime = overworld.getTimeOfDay();
                 firstNightMissionPendingCompletion = story != null && !story.isArmandoQuestCompleted();
                 if (story != null && !story.isArmandoQuestAccepted()) {
                     story.acceptArmandoQuest();
                     StoryProgressionState.broadcastToAll(server);
                 }
+                syncAll(server);
 
-                long day = (overworld.getTimeOfDay() / 24000L) + 1L;
                 Text startMsg = Text.literal("[" + day + " · ARMANDO EL ORDEN] ")
                         .formatted(Formatting.DARK_RED, Formatting.BOLD)
                         .append(Text.literal("¡La luna de Armando se alza sobre el mundo! La mitad de las criaturas son sombras nocturnas con botín especial.")
@@ -306,9 +393,10 @@ public final class ArmandoElOrdenManager {
                     sp.playSoundToPlayer(SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.AMBIENT, 0.7F, 0.65F);
                     if (firstNightMissionPendingCompletion) {
                         sp.sendMessage(
-                                Text.literal("[Misión de Equipo · Primera Noche] ")
+                                Text.literal("[Misión de Equipo · Armando el Orden] ")
                                         .formatted(Formatting.GOLD, Formatting.BOLD)
-                                        .append(Text.literal("¡Sobrevivan hasta el amanecer a esta primera noche de Armando el Orden para recibir su recompensa!")
+                                        .append(Text.literal("Derroten al menos " + state.nightRequired
+                                                + " mobs entre todos y sobrevivan hasta el amanecer para recibir su recompensa.")
                                                 .formatted(Formatting.YELLOW)),
                                 false
                         );
@@ -317,7 +405,7 @@ public final class ArmandoElOrdenManager {
                                 Text.literal("ARMANDO EL ORDEN").formatted(Formatting.DARK_RED, Formatting.BOLD)
                         ));
                         sp.networkHandler.sendPacket(new SubtitleS2CPacket(
-                                Text.literal("Misión: Sobrevive hasta el amanecer").formatted(Formatting.GOLD)
+                                Text.literal("Misión: derrota " + state.nightRequired + " mobs y sobrevive").formatted(Formatting.GOLD)
                         ));
                     }
                 }
@@ -342,10 +430,24 @@ public final class ArmandoElOrdenManager {
                 if (firstNightMissionPendingCompletion
                         && reachedDawnForward
                         && story != null
-                        && !story.isArmandoQuestCompleted()
-                        && hasSurvivingTeamMember(server)) {
-                    completeFirstArmandoNightMission(server, story);
+                        && !story.isArmandoQuestCompleted()) {
+                    if (state.nightKills >= state.nightRequired && hasSurvivingTeamMember(server)) {
+                        completeFirstArmandoNightMission(server, story, state.nightKills);
+                    } else {
+                        for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
+                            sp.sendMessage(
+                                    Text.literal("[Armando el Orden] ").formatted(Formatting.RED)
+                                            .append(Text.literal("Misión fallida: derrotaron " + state.nightKills + "/" + state.nightRequired
+                                                            + " mobs. Lo podrán reintentar la próxima noche de Armando el Orden.")
+                                                    .formatted(Formatting.GRAY)),
+                                    false
+                            );
+                        }
+                    }
                 }
+                state.activeDay = -1L;
+                state.markDirty();
+                syncAll(server);
                 activeNightStartFullTime = -1L;
                 firstNightMissionPendingCompletion = false;
             }
@@ -355,7 +457,7 @@ public final class ArmandoElOrdenManager {
             return;
         }
 
-        spawnTickCounter++;
+        spawnTickCounter += 10;
         if (spawnTickCounter >= 80) {
             spawnTickCounter = 0;
             spawnExtraNightMobs(overworld);
@@ -375,13 +477,13 @@ public final class ArmandoElOrdenManager {
         return false;
     }
 
-    private static void completeFirstArmandoNightMission(MinecraftServer server, StoryProgressionState story) {
+    private static void completeFirstArmandoNightMission(MinecraftServer server, StoryProgressionState story, int kills) {
         story.completeArmandoQuest();
         StoryProgressionState.broadcastToAll(server);
 
         Text rewardBanner = Text.literal("[Misión Completada · Armando el Orden] ")
                 .formatted(Formatting.GREEN, Formatting.BOLD)
-                .append(Text.literal("¡Sobrevivieron a la primera noche de Armando el Orden! Aquí tienen su recompensa de supervivencia.")
+                .append(Text.literal("¡Derrotaron " + kills + " mobs y sobrevivieron a Armando el Orden! Aquí tienen su recompensa.")
                         .formatted(Formatting.YELLOW));
         Text repeatWarning = Text.literal("[Aviso Importante] ")
                 .formatted(Formatting.GOLD, Formatting.BOLD)
@@ -408,7 +510,7 @@ public final class ArmandoElOrdenManager {
             return;
         }
         story.markArmandoRewardClaimed(player.getUuid());
-        giveOrDrop(player, new ItemStack(ModItem.TONY_COIN, 8));
+        giveOrDrop(player, new ItemStack(ModItem.TONY_COIN, 5));
         giveOrDrop(player, new ItemStack(ModItem.SCARLET_INGOT, 3));
         giveOrDrop(player, new ItemStack(ModItem.BOTIQUIN_TACTICO, 2));
         giveOrDrop(player, new ItemStack(Items.GOLDEN_APPLE, 2));
@@ -538,11 +640,15 @@ public final class ArmandoElOrdenManager {
     }
 
     public static void onEntityKilled(ServerWorld world, LivingEntity victim, DamageSource source) {
-        if (world == null || victim == null || source == null || !victim.getCommandTags().contains(SHADOW_TAG)) {
+        if (world == null || victim == null || source == null || world.getRegistryKey() != World.OVERWORLD) {
             return;
         }
         MinecraftServer server = world.getServer();
-        if (server == null || !isArmandoNight(server.getOverworld())) {
+        if (server == null) {
+            return;
+        }
+        ServerWorld overworld = server.getOverworld();
+        if (overworld == null || !isArmandoNight(overworld)) {
             return;
         }
         ServerPlayerEntity killer = null;
@@ -552,6 +658,37 @@ public final class ArmandoElOrdenManager {
             killer = sp;
         }
         if (killer == null) {
+            return;
+        }
+
+        boolean isShadow = victim.getCommandTags().contains(SHADOW_TAG);
+        if (isShadow) {
+            ModAdvancements.grant(killer, "armando_cazador_sombras");
+        }
+        if (isShadow || WorldDayDifficultyManager.isScalableCommonMob(victim)) {
+            State state = getState(overworld);
+            state.nightKills++;
+            state.markDirty();
+            StoryProgressionState story = StoryProgressionState.get(server);
+            if (story != null && !story.isArmandoQuestCompleted()) {
+                int shown = Math.min(state.nightKills, state.nightRequired);
+                Text progress = Text.literal("Armando el Orden: " + shown + "/" + state.nightRequired + " mobs")
+                        .formatted(state.nightKills >= state.nightRequired ? Formatting.GREEN : Formatting.GOLD);
+                for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
+                    sp.sendMessage(progress, true);
+                }
+                if (state.nightKills == state.nightRequired) {
+                    for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
+                        sp.sendMessage(Text.literal("[Armando el Orden] ").formatted(Formatting.GOLD)
+                                .append(Text.literal("¡Mínimo de mobs alcanzado! Ahora sobrevivan hasta el amanecer.")
+                                        .formatted(Formatting.GREEN)), false);
+                    }
+                }
+            }
+            syncAll(server);
+        }
+
+        if (!isShadow) {
             return;
         }
 

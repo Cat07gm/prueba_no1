@@ -46,15 +46,14 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Entidad personalizada del mod. */
 public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
 
     public enum Variant {
-        MOLOTOV(32.0D, 3.0D, 0.23D, 7.0D, 0.068D),
-        SIGN(38.0D, 5.0D, 0.24D, 8.5D, 0.075D),
-        PEPPER_GAS(30.0D, 2.0D, 0.25D, 6.0D, 0.078D),
-        BLOATED_BOMBER(32.0D, 2.0D, 0.08D, 2.0D, 0.038D),
-        FEMINISTA(34.0D, 3.0D, 0.29D, 7.0D, 0.092D);
+        MOLOTOV(52.0D, 10.0D, 0.23D, 11.0D, 0.068D),
+        SIGN(60.0D, 13.0D, 0.24D, 12.5D, 0.075D),
+        PEPPER_GAS(50.0D, 10.0D, 0.25D, 10.5D, 0.078D),
+        BLOATED_BOMBER(44.0D, 7.0D, 0.08D, 2.0D, 0.038D),
+        FEMINISTA(54.0D, 11.0D, 0.29D, 11.5D, 0.092D);
 
         final double baseHealth;
         final double baseArmor;
@@ -73,6 +72,7 @@ public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
 
     private static final Identifier DEPTH_HEALTH_MOD = Identifier.of(Prueba_no1.MOD_ID, "cisterna_depth_hp");
     private static final Identifier DEPTH_DAMAGE_MOD = Identifier.of(Prueba_no1.MOD_ID, "cisterna_depth_dmg");
+    private static final Identifier DEPTH_ARMOR_MOD = Identifier.of(Prueba_no1.MOD_ID, "cisterna_depth_armor");
 
     private static final Set<UUID> INSTAKILL_BYPASS_DOWNED = ConcurrentHashMap.newKeySet();
 
@@ -130,7 +130,6 @@ public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
         INSTAKILL_BYPASS_DOWNED.clear();
     }
 
-    /** Método auxiliar del módulo. */
     public static void popTotemOrInstakillWithoutArmorDamage(
             ServerWorld world,
             LivingEntity attacker,
@@ -165,7 +164,6 @@ public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    /** Método auxiliar del módulo. */
     public static void popTotemOrInstakillUnblockable(
             ServerWorld world,
             LivingEntity attacker,
@@ -235,6 +233,15 @@ public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
             if (mult > 0.0D) {
                 dmgAttr.addPersistentModifier(new EntityAttributeModifier(
                         DEPTH_DAMAGE_MOD, mult, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+                ));
+            }
+        }
+        EntityAttributeInstance armorAttr = this.getAttributeInstance(EntityAttributes.ARMOR);
+        if (armorAttr != null) {
+            armorAttr.removeModifier(DEPTH_ARMOR_MOD);
+            if (this.depthTier > 0) {
+                armorAttr.addPersistentModifier(new EntityAttributeModifier(
+                        DEPTH_ARMOR_MOD, this.depthTier, EntityAttributeModifier.Operation.ADD_VALUE
                 ));
             }
         }
@@ -327,10 +334,13 @@ public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
 
         this.getLookControl().lookAt(target, 30.0F, 30.0F);
         double distSq = this.squaredDistanceTo(target);
-        double scaledDmg = this.variant.baseDamage * (1.0D + this.depthTier * 0.10D);
-        boolean los = this.canSee(target);
+        double scaledDmg = Math.max(this.variant.baseDamage, this.getAttributeValue(EntityAttributes.ATTACK_DAMAGE));
+        if ((this.age + this.getId()) % 10 == 0 || this.cachedLosTargetId != target.getId()) {
+            this.cachedLosTargetId = target.getId();
+            this.cachedCanSee = this.canSee(target);
+        }
+        boolean los = this.cachedCanSee;
 
-        // Lógica de combate y habilidades
         if (this.isTouchingWater() && this.variant != Variant.BLOATED_BOMBER) {
             Vec3d toTarget = target.getPos().add(0.0D, 0.55D, 0.0D).subtract(this.getPos());
             Vec3d desiredImpulse = Vec3d.ZERO;
@@ -392,16 +402,24 @@ public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
         }
     }
 
+    private int cachedLosTargetId = -1;
+    private boolean cachedCanSee = false;
+
     private void tickMolotov(ServerWorld world, LivingEntity target, double distSq, boolean los, float damage) {
         if (!this.isTouchingWater()) {
+            boolean repath = (this.age + this.getId()) % 5 == 0 || this.getNavigation().isIdle();
             if (distSq > 14.0D * 14.0D || !los) {
-                this.getNavigation().startMovingTo(target, 1.0D);
+                if (repath) {
+                    this.getNavigation().startMovingTo(target, 1.0D);
+                }
             } else if (distSq < 8.5D * 8.5D && los) {
-                Vec3d away = this.getPos().subtract(target.getPos());
-                Vec3d horiz = new Vec3d(away.x, 0.0D, away.z);
-                if (horiz.lengthSquared() > 1.0E-4D) {
-                    Vec3d dest = this.getPos().add(horiz.normalize().multiply(6.0D));
-                    this.getNavigation().startMovingTo(dest.x, dest.y, dest.z, 1.12D);
+                if (repath) {
+                    Vec3d away = this.getPos().subtract(target.getPos());
+                    Vec3d horiz = new Vec3d(away.x, 0.0D, away.z);
+                    if (horiz.lengthSquared() > 1.0E-4D) {
+                        Vec3d dest = this.getPos().add(horiz.normalize().multiply(6.0D));
+                        this.getNavigation().startMovingTo(dest.x, dest.y, dest.z, 1.12D);
+                    }
                 }
             } else {
                 this.getNavigation().stop();

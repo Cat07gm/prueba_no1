@@ -255,33 +255,6 @@ public abstract class RefinedScarletArmorRendererMixin<S extends BipedEntityRend
     private long currentRenderTimeMs;
 
     @Inject(
-            method = "<init>(Lnet/minecraft/client/render/entity/feature/FeatureRendererContext;Lnet/minecraft/client/render/entity/model/BipedEntityModel;Lnet/minecraft/client/render/entity/model/BipedEntityModel;Lnet/minecraft/client/render/entity/model/BipedEntityModel;Lnet/minecraft/client/render/entity/model/BipedEntityModel;Lnet/minecraft/client/render/entity/equipment/EquipmentRenderer;)V",
-            at = @At("RETURN")
-    )
-    private void initRefinedScarletArmorModels(
-            FeatureRendererContext<S, M> context,
-            A innerModel,
-            A outerModel,
-            A babyInnerModel,
-            A babyOuterModel,
-            EquipmentRenderer equipmentRenderer,
-            CallbackInfo ci
-    ) {
-        this.refinedOuterModel = RefinedScarletArmorModel.createOuterModel(false);
-        this.refinedInnerModel = RefinedScarletArmorModel.createInnerModel(false);
-        this.refinedBabyOuterModel = RefinedScarletArmorModel.createOuterModel(true);
-        this.refinedBabyInnerModel = RefinedScarletArmorModel.createInnerModel(true);
-        this.cowboyHatModel = JoseTorresCosmeticArmorModel.createCowboyHatModel(false);
-        this.cowboyHatBabyModel = JoseTorresCosmeticArmorModel.createCowboyHatModel(true);
-        this.headphonesModel = JoseTorresCosmeticArmorModel.createHeadphonesModel(false);
-        this.headphonesBabyModel = JoseTorresCosmeticArmorModel.createHeadphonesModel(true);
-        this.jerseyShirtModel = JoseTorresCosmeticArmorModel.createJerseyShirtModel(false);
-        this.jerseyShirtBabyModel = JoseTorresCosmeticArmorModel.createJerseyShirtModel(true);
-        this.lonTerryMaskModel = JoseTorresCosmeticArmorModel.createLonTerryMaskModel(false);
-        this.lonTerryMaskBabyModel = JoseTorresCosmeticArmorModel.createLonTerryMaskModel(true);
-    }
-
-    @Inject(
             method = "render(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;ILnet/minecraft/client/render/entity/state/BipedEntityRenderState;FF)V",
             at = @At("HEAD")
     )
@@ -337,9 +310,7 @@ public abstract class RefinedScarletArmorRendererMixin<S extends BipedEntityRend
         RegistryKey<EquipmentAsset> assetKey = equippable.assetId().orElse(null);
         if (ModArmorMaterials.REFINED_SCARLET_ASSET_KEY.equals(assetKey)) {
             boolean isLegs = slot == EquipmentSlot.LEGS;
-            RefinedScarletArmorModel<S> customModel = isLegs
-                    ? (this.currentRenderBaby ? this.refinedBabyInnerModel : this.refinedInnerModel)
-                    : (this.currentRenderBaby ? this.refinedBabyOuterModel : this.refinedOuterModel);
+            RefinedScarletArmorModel<S> customModel = getOrCreateRefinedModel(isLegs, this.currentRenderBaby);
 
             renderCustomModel(matrices, vertexConsumers, stack, slot, light, customModel,
                     isLegs ? EquipmentModel.LayerType.HUMANOID_LEGGINGS : EquipmentModel.LayerType.HUMANOID,
@@ -391,8 +362,8 @@ public abstract class RefinedScarletArmorRendererMixin<S extends BipedEntityRend
                             evalAstralitaChromaticArgb(baseCycle + slotOffset + 0.66F)
                     );
                 } else if (tier == Tier3DArmorModel.Tier.ANORITA) {
-                    float pulse = 0.42F + 0.10F * MathHelper.sin((nowMs % 2600L) / 2600.0F * MathHelper.TAU);
-                    int alpha = MathHelper.clamp(Math.round(pulse * 255.0F), 80, 132);
+                    float pulse = 0.36F + 0.40F * (0.5F + 0.5F * MathHelper.sin((nowMs % 3000L) / 3000.0F * MathHelper.TAU));
+                    int alpha = MathHelper.clamp(Math.round(pulse * 255.0F), 92, 194);
                     customModel.render(
                             matrices,
                             vertexConsumers.getBuffer(glowLayer),
@@ -401,17 +372,18 @@ public abstract class RefinedScarletArmorRendererMixin<S extends BipedEntityRend
                             (alpha << 24) | 0xFFFFFF
                     );
                 } else {
-                    // Efectos de partículas
                     float wave = 0.5F - 0.5F * MathHelper.cos((nowMs % 2600L) / 2600.0F * MathHelper.TAU);
                     float onOff = wave * wave;
-                    int alpha = MathHelper.clamp(Math.round(onOff * 252.0F), 4, 252);
-                    customModel.render(
-                            matrices,
-                            vertexConsumers.getBuffer(glowLayer),
-                            LightmapTextureManager.MAX_LIGHT_COORDINATE,
-                            OverlayTexture.DEFAULT_UV,
-                            (alpha << 24) | 0xFFFFFF
-                    );
+                    int alpha = MathHelper.clamp(Math.round(onOff * 252.0F), 0, 252);
+                    if (alpha > 8) {
+                        customModel.render(
+                                matrices,
+                                vertexConsumers.getBuffer(glowLayer),
+                                LightmapTextureManager.MAX_LIGHT_COORDINATE,
+                                OverlayTexture.DEFAULT_UV,
+                                (alpha << 24) | 0xFFFFFF
+                        );
+                    }
                 }
             }
             ci.cancel();
@@ -427,22 +399,84 @@ public abstract class RefinedScarletArmorRendererMixin<S extends BipedEntityRend
     }
 
     @Unique
+    private RefinedScarletArmorModel<S> getOrCreateRefinedModel(boolean isLegs, boolean baby) {
+        if (isLegs) {
+            if (baby) {
+                if (this.refinedBabyInnerModel == null) {
+                    this.refinedBabyInnerModel = RefinedScarletArmorModel.createInnerModel(true);
+                }
+                return this.refinedBabyInnerModel;
+            }
+            if (this.refinedInnerModel == null) {
+                this.refinedInnerModel = RefinedScarletArmorModel.createInnerModel(false);
+            }
+            return this.refinedInnerModel;
+        }
+        if (baby) {
+            if (this.refinedBabyOuterModel == null) {
+                this.refinedBabyOuterModel = RefinedScarletArmorModel.createOuterModel(true);
+            }
+            return this.refinedBabyOuterModel;
+        }
+        if (this.refinedOuterModel == null) {
+            this.refinedOuterModel = RefinedScarletArmorModel.createOuterModel(false);
+        }
+        return this.refinedOuterModel;
+    }
+
+    @Unique
     private JoseTorresCosmeticArmorModel<S> resolveCosmeticModel(RegistryKey<EquipmentAsset> assetKey, EquipmentSlot slot) {
         if (assetKey == null) {
             return null;
         }
         if (slot == EquipmentSlot.HEAD && ModArmorMaterials.GRUPO_FIRME_HAT_ASSET_KEY.equals(assetKey)) {
-            return this.currentRenderBaby ? this.cowboyHatBabyModel : this.cowboyHatModel;
+            if (this.currentRenderBaby) {
+                if (this.cowboyHatBabyModel == null) {
+                    this.cowboyHatBabyModel = JoseTorresCosmeticArmorModel.createCowboyHatModel(true);
+                }
+                return this.cowboyHatBabyModel;
+            }
+            if (this.cowboyHatModel == null) {
+                this.cowboyHatModel = JoseTorresCosmeticArmorModel.createCowboyHatModel(false);
+            }
+            return this.cowboyHatModel;
         }
         if (slot == EquipmentSlot.HEAD && ModArmorMaterials.PODCAST_HEADPHONES_ASSET_KEY.equals(assetKey)) {
-            return this.currentRenderBaby ? this.headphonesBabyModel : this.headphonesModel;
+            if (this.currentRenderBaby) {
+                if (this.headphonesBabyModel == null) {
+                    this.headphonesBabyModel = JoseTorresCosmeticArmorModel.createHeadphonesModel(true);
+                }
+                return this.headphonesBabyModel;
+            }
+            if (this.headphonesModel == null) {
+                this.headphonesModel = JoseTorresCosmeticArmorModel.createHeadphonesModel(false);
+            }
+            return this.headphonesModel;
         }
         if (slot == EquipmentSlot.CHEST && (ModArmorMaterials.MEXICO_GREEN_SHIRT_ASSET_KEY.equals(assetKey)
                 || ModArmorMaterials.MEXICO_WHITE_SHIRT_ASSET_KEY.equals(assetKey))) {
-            return this.currentRenderBaby ? this.jerseyShirtBabyModel : this.jerseyShirtModel;
+            if (this.currentRenderBaby) {
+                if (this.jerseyShirtBabyModel == null) {
+                    this.jerseyShirtBabyModel = JoseTorresCosmeticArmorModel.createJerseyShirtModel(true);
+                }
+                return this.jerseyShirtBabyModel;
+            }
+            if (this.jerseyShirtModel == null) {
+                this.jerseyShirtModel = JoseTorresCosmeticArmorModel.createJerseyShirtModel(false);
+            }
+            return this.jerseyShirtModel;
         }
         if (slot == EquipmentSlot.HEAD && ModArmorMaterials.LON_TERRY_MASK_ASSET_KEY.equals(assetKey)) {
-            return this.currentRenderBaby ? this.lonTerryMaskBabyModel : this.lonTerryMaskModel;
+            if (this.currentRenderBaby) {
+                if (this.lonTerryMaskBabyModel == null) {
+                    this.lonTerryMaskBabyModel = JoseTorresCosmeticArmorModel.createLonTerryMaskModel(true);
+                }
+                return this.lonTerryMaskBabyModel;
+            }
+            if (this.lonTerryMaskModel == null) {
+                this.lonTerryMaskModel = JoseTorresCosmeticArmorModel.createLonTerryMaskModel(false);
+            }
+            return this.lonTerryMaskModel;
         }
         return null;
     }
@@ -595,8 +629,12 @@ public abstract class RefinedScarletArmorRendererMixin<S extends BipedEntityRend
     ) {
         ArmorFeatureRenderer<S, M, A> self = (ArmorFeatureRenderer<S, M, A>) (Object) this;
         self.getContextModel().copyTransforms(customModel);
-        if (customModel instanceof Tier3DArmorModel<?> tierModel && this.currentRenderState != null) {
-            ((Tier3DArmorModel<S>) tierModel).animateExtraParts(this.currentRenderState, slot);
+        if (customModel instanceof Tier3DArmorModel<?> tierModel) {
+            if (this.currentRenderState != null) {
+                ((Tier3DArmorModel<S>) tierModel).animateExtraParts(this.currentRenderState, slot);
+            } else {
+                tierModel.animateAnoritaRestByTime(this.currentRenderTimeMs, slot);
+            }
         }
         configurePartVisibility(customModel, slot);
         this.equipmentRenderer.render(

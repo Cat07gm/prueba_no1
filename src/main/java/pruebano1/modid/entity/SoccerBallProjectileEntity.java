@@ -9,6 +9,7 @@ import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket;
+import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -19,10 +20,11 @@ import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import pruebano1.modid.ModItem;
+import pruebano1.modid.network.BossAttackVfxPayload;
 
-/** Entidad personalizada del mod. */
 public class SoccerBallProjectileEntity extends ThrownItemEntity implements FlyingItemEntity {
 
+    private static final DustParticleEffect GOLD_TRAIL_DUST = new DustParticleEffect(0xFACC15, 1.15F);
     private float customDamage = -1.0F;
 
     public SoccerBallProjectileEntity(EntityType<? extends ThrownItemEntity> entityType, World world) {
@@ -50,7 +52,13 @@ public class SoccerBallProjectileEntity extends ThrownItemEntity implements Flyi
     @Override
     public void tick() {
         super.tick();
-        if (this.age > 80) {
+        if (this.getWorld().isClient && this.getOwner() instanceof ClaudiaSheinbaumEntity) {
+            this.getWorld().addParticle(GOLD_TRAIL_DUST, this.getX(), this.getY() + 0.1D, this.getZ(), 0.0D, 0.0D, 0.0D);
+            if ((this.age & 1) == 0) {
+                this.getWorld().addParticle(ParticleTypes.FLAME, this.getX(), this.getY() + 0.1D, this.getZ(), 0.0D, 0.0D, 0.0D);
+            }
+        }
+        if (!this.getWorld().isClient && this.age > 80) {
             this.discard();
         }
     }
@@ -94,6 +102,7 @@ public class SoccerBallProjectileEntity extends ThrownItemEntity implements Flyi
                     0.9F, 1.35F
             );
             serverWorld.spawnParticles(ParticleTypes.CLOUD, this.getX(), this.getY(), this.getZ(), 5, 0.15D, 0.15D, 0.15D, 0.03D);
+            emitClaudiaImpactRing(serverWorld, this.getPos());
             this.discard();
         }
     }
@@ -106,7 +115,23 @@ public class SoccerBallProjectileEntity extends ThrownItemEntity implements Flyi
                     null, this.getX(), this.getY(), this.getZ(),
                     SoundEvents.ENTITY_SLIME_SQUISH_SMALL, SoundCategory.HOSTILE, 0.65F, 1.25F
             );
+            emitClaudiaImpactRing(serverWorld, blockHitResult.getPos());
             this.discard();
         }
+    }
+
+    private void emitClaudiaImpactRing(ServerWorld world, Vec3d pos) {
+        if (!(this.getOwner() instanceof ClaudiaSheinbaumEntity claudia)) {
+            return;
+        }
+        int theme = claudia.isAntiClone()
+                ? BossAttackVfxPayload.THEME_ANTI_GLITCH
+                : BossAttackVfxPayload.THEME_CLAUDIA_AMBER_GOLD;
+        BossAttackVfxPayload.sendToNearby(world, pos, 64.0D, new BossAttackVfxPayload(
+                BossAttackVfxPayload.TYPE_SHOCK_RING,
+                pos.x, pos.y + 0.1D, pos.z,
+                0.4D, 0.0D, 0.0D,
+                2.4F, 10, theme
+        ));
     }
 }

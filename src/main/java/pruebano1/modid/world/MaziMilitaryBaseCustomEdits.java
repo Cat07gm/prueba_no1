@@ -67,9 +67,8 @@ public final class MaziMilitaryBaseCustomEdits {
     }
 
     public record SavedTemplate(
-            List<NbtCompound> paletteNbt,
             List<BlockState> decodedPalette,
-            int[] blockIndices,
+            short[] blockIndices,
             List<SavedBlockEntity> blockEntities
     ) {
     }
@@ -172,7 +171,7 @@ public final class MaziMilitaryBaseCustomEdits {
                     }
                 }
                 if (indices.length == SIZE_X * SIZE_Z * SIZE_Y) {
-                    SAVED_TEMPLATES.put(variant, new SavedTemplate(palette, decodePalette(palette), indices, beList));
+                    SAVED_TEMPLATES.put(variant, new SavedTemplate(List.copyOf(decodePalette(palette)), IslaPensteinCustomEdits.toShortIndices(indices), List.copyOf(beList)));
                     Prueba_no1.LOGGER.info("Cargada plantilla personalizada para " + labelForVariant(variant) + ".");
                 }
             }
@@ -447,10 +446,15 @@ public final class MaziMilitaryBaseCustomEdits {
             }
         }
 
-        SavedTemplate template = new SavedTemplate(palette, decodedPalette, indices, blockEntities);
+        SavedTemplate template = new SavedTemplate(List.copyOf(decodedPalette), IslaPensteinCustomEdits.toShortIndices(indices), List.copyOf(blockEntities));
         SAVED_TEMPLATES.put(variant, template);
         writeToDisk(variant, template);
         return variant;
+    }
+
+    public static synchronized void unloadMemoryCache() {
+        SAVED_TEMPLATES.clear();
+        initialized = false;
     }
 
     public static boolean repairNearest(ServerPlayerEntity player) {
@@ -501,9 +505,11 @@ public final class MaziMilitaryBaseCustomEdits {
         try {
             NbtCompound root = new NbtCompound();
             NbtList palList = new NbtList();
-            palList.addAll(template.paletteNbt());
+            for (BlockState state : template.decodedPalette()) {
+                palList.add(NbtHelper.fromBlockState(state));
+            }
             root.put("Palette", palList);
-            root.putIntArray("Blocks", template.blockIndices());
+            root.putIntArray("Blocks", IslaPensteinCustomEdits.toIntIndices(template.blockIndices()));
 
             NbtList beList = new NbtList();
             if (template.blockEntities() != null) {

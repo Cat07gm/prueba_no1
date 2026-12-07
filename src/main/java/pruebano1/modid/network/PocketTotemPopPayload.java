@@ -7,7 +7,6 @@ import net.minecraft.network.packet.CustomPayload;
 import pruebano1.modid.Prueba_no1;
 import net.minecraft.util.Identifier;
 
-/** Paquete de datos para sincronización de red. */
 public record PocketTotemPopPayload(ItemStack stack) implements CustomPayload {
 
     public static final CustomPayload.Id<PocketTotemPopPayload> ID = new CustomPayload.Id<>(

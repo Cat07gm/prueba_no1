@@ -54,7 +54,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-/** Entidad personalizada del mod. */
 public class AmloAllyEntity extends PathAwareEntity implements GeoEntity {
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
@@ -228,8 +227,11 @@ public class AmloAllyEntity extends PathAwareEntity implements GeoEntity {
         if (hostile != null) {
             this.getLookControl().lookAt(hostile, 40.0F, 40.0F);
             double distSq = this.squaredDistanceTo(hostile);
+            boolean repath = (this.age + this.getId()) % 5 == 0 || this.getNavigation().isIdle();
             if (distSq > 14.0D * 14.0D) {
-                this.getNavigation().startMovingTo(hostile, 1.12D);
+                if (repath) {
+                    this.getNavigation().startMovingTo(hostile, 1.12D);
+                }
             } else {
                 this.getNavigation().stop();
             }
@@ -272,18 +274,31 @@ public class AmloAllyEntity extends PathAwareEntity implements GeoEntity {
     }
 
     @Nullable
+    private UUID cachedScanTargetUuid = null;
+
+    @Nullable
     private LivingEntity findCombatTarget(ServerWorld world, @Nullable ServerPlayerEntity followed) {
         boolean inEnd = world.getRegistryKey() == World.END;
         double attackerRangeSq = inEnd ? (42.0D * 42.0D) : (28.0D * 28.0D);
         if (followed != null && followed.getServerWorld() == world) {
             LivingEntity attacker = followed.getAttacker();
             if (CharlieKirkAllyEntity.isValidHostileTarget(attacker) && this.squaredDistanceTo(attacker) <= attackerRangeSq) {
+                this.cachedScanTargetUuid = attacker.getUuid();
                 return attacker;
             }
         }
         LivingEntity selfAttacker = this.getAttacker();
         if (CharlieKirkAllyEntity.isValidHostileTarget(selfAttacker) && this.squaredDistanceTo(selfAttacker) <= attackerRangeSq) {
+            this.cachedScanTargetUuid = selfAttacker.getUuid();
             return selfAttacker;
+        }
+        if ((this.age + this.getId()) % 10 != 0 && this.cachedScanTargetUuid != null) {
+            Entity existing = world.getEntity(this.cachedScanTargetUuid);
+            if (existing instanceof LivingEntity living
+                    && CharlieKirkAllyEntity.isValidHostileTarget(living)
+                    && this.squaredDistanceTo(living) <= attackerRangeSq) {
+                return living;
+            }
         }
         double scanHoriz = inEnd ? 38.0D : 22.0D;
         double scanVert = inEnd ? 22.0D : 10.0D;
@@ -298,6 +313,7 @@ public class AmloAllyEntity extends PathAwareEntity implements GeoEntity {
                 best = e;
             }
         }
+        this.cachedScanTargetUuid = best != null ? best.getUuid() : null;
         return best;
     }
 
@@ -350,7 +366,9 @@ public class AmloAllyEntity extends PathAwareEntity implements GeoEntity {
                 this.setVelocity(Vec3d.ZERO);
             }
         } else if (distSq > 4.5D * 4.5D) {
-            this.getNavigation().startMovingTo(followed, 1.15D);
+            if ((this.age + this.getId()) % 5 == 0 || this.getNavigation().isIdle()) {
+                this.getNavigation().startMovingTo(followed, 1.15D);
+            }
         } else {
             this.getNavigation().stop();
             this.getLookControl().lookAt(followed, 25.0F, 25.0F);
@@ -386,7 +404,9 @@ public class AmloAllyEntity extends PathAwareEntity implements GeoEntity {
             this.getNavigation().stop();
             this.refreshPositionAfterTeleport(this.anchorPos.x, this.anchorPos.y, this.anchorPos.z);
         } else if (distSq > 1.8D * 1.8D) {
-            this.getNavigation().startMovingTo(this.anchorPos.x, this.anchorPos.y, this.anchorPos.z, 0.95D);
+            if ((this.age + this.getId()) % 5 == 0 || this.getNavigation().isIdle()) {
+                this.getNavigation().startMovingTo(this.anchorPos.x, this.anchorPos.y, this.anchorPos.z, 0.95D);
+            }
         } else {
             this.getNavigation().stop();
         }

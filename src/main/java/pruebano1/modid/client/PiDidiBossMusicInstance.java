@@ -7,7 +7,6 @@ import net.minecraft.sound.SoundCategory;
 import pruebano1.modid.ModSounds;
 import pruebano1.modid.entity.PiDidiEntity;
 
-/** Módulo principal e implementación del sistema. */
 public class PiDidiBossMusicInstance extends MovingSoundInstance {
 
     private final PiDidiEntity boss;
@@ -37,7 +36,6 @@ public class PiDidiBossMusicInstance extends MovingSoundInstance {
             return;
         }
 
-        // Gestión de audio
         client.getMusicTracker().stop();
     }
 

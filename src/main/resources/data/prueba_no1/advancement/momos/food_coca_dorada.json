@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/food_infused_weed",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:golden_coca_cola_3l"
+    },
+    "title": {
+      "text": "Refresco Presidencial"
+    },
+    "description": {
+      "text": "Bebe una Coca Cola de 3 Litros Dorada."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

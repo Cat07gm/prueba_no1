@@ -7,7 +7,6 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import pruebano1.modid.entity.JoseTorresEntity;
 
-/** Control de reproducción de audio. */
 public class JoseTorresVoiceSoundInstance extends MovingSoundInstance {
 
     private final JoseTorresEntity boss;

@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:crossbow"
+    },
+    "title": {
+      "text": "Cazador de Mazis"
+    },
+    "description": {
+      "text": "Elimina a tu primer Soldado u Oficial Mazi."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

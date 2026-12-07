@@ -8,7 +8,6 @@ import net.minecraft.util.Formatting;
 
 import java.util.List;
 
-/** Objeto personalizado del mod. */
 public class TeclatotemItem extends Item {
 
     public TeclatotemItem(Settings settings) {

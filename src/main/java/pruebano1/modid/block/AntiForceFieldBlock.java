@@ -22,7 +22,6 @@ import pruebano1.modid.world.AntiLonTerryDungeonManager;
 
 import java.util.function.Predicate;
 
-/** Bloque o entidad de bloque personalizada. */
 public class AntiForceFieldBlock extends Block {
 
     public static final MapCodec<AntiForceFieldBlock> CODEC = createCodec(AntiForceFieldBlock::new);

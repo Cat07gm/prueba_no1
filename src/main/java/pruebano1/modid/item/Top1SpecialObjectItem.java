@@ -8,7 +8,6 @@ import net.minecraft.util.Formatting;
 
 import java.util.List;
 
-/** Objeto personalizado del mod. */
 public class Top1SpecialObjectItem extends Item {
 
     private final String loreTranslationKey;

@@ -25,7 +25,6 @@ import pruebano1.modid.ModBlocks;
 import pruebano1.modid.block.CisternaHatchBlock;
 import pruebano1.modid.compat.WaystonesIntegration;
 
-/** Generación y estructura del mundo. */
 public class CisternaPiece extends StructurePiece {
 
     public static final int FLAT_BOX_HALF = 96;
@@ -156,13 +155,11 @@ public class CisternaPiece extends StructurePiece {
         // Nivelación de los 240x240 bloques de superficie y transición suave
         prepareEstateTerrainAndBlending(world, chunkBox, centerX, baseY, centerZ, useTreeBlockerPlaceholder);
 
-        // Sección auxiliar
         buildSoccerFieldAndPumpHouse(world, chunkBox, centerX, baseY, centerZ, hatchRevealed, hatchOpened);
 
         // Bosque denso alrededor con carteles y hojas de zona clausurada
         buildMistyForestAndNotices(world, chunkBox, centerX, baseY, centerZ, random, useTreeBlockerPlaceholder);
 
-        // Reglas de protección
         buildUndergroundCistern(world, chunkBox, centerX, baseY, centerZ, hatchOpened, phase2Darkness);
 
         if (!useTreeBlockerPlaceholder) {
@@ -295,7 +292,6 @@ public class CisternaPiece extends StructurePiece {
                 double effectiveDist = getEffectiveEstateDistance(dx, dz);
 
                 if (effectiveDist <= ESTATE_RADIUS) {
-                    // Sección auxiliar
                     // que buildUndergroundCistern excavará inmediatamente después.
                     boolean overCisternCore = (dx * dx + dz * dz) < (CISTERN_INNER_RADIUS * CISTERN_INNER_RADIUS);
                     if (!overCisternCore) {
@@ -482,7 +478,6 @@ public class CisternaPiece extends StructurePiece {
                         setBlock(world, chunkBox, wx, baseY, wz, smoothStone);
                     }
 
-                    // Sección auxiliar
                     if (isPerimeterFence(dx, dz)) {
                         BlockState fenceState = ironBars
                                 .with(PaneBlock.NORTH, isPerimeterFence(dx, dz - 1))
@@ -553,7 +548,6 @@ public class CisternaPiece extends StructurePiece {
             }
         }
 
-        // Sección auxiliar
         for (int x = centerX - 57; x <= centerX - 51; x++) {
             for (int z = centerZ - 4; z <= centerZ + 4; z++) {
                 setBlock(world, chunkBox, x, baseY, z, smoothStone);
@@ -577,7 +571,6 @@ public class CisternaPiece extends StructurePiece {
             setBlock(world, chunkBox, px, baseY + 1, centerZ, Blocks.QUARTZ_PILLAR.getDefaultState());
         }
 
-        // Mantenimiento periódico de chunks
         BlockState chiseledQuartz = Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState();
         BlockState prismarine = Blocks.PRISMARINE_BRICKS.getDefaultState();
         BlockState airState = Blocks.AIR.getDefaultState();
@@ -674,7 +667,6 @@ public class CisternaPiece extends StructurePiece {
                 long h = coordHash(dx, dz, 77123L);
                 boolean onSouthPath = dz >= 31 && dz <= 98 && Math.abs(dx - (int) Math.round(Math.sin(dz * 0.08D) * 2.5D)) <= 2;
 
-                // Sección auxiliar
                 if (!useTreeBlockerPlaceholder) {
                     BlockState groundBlock = computeForestSurfaceGroundBlock(dx, dz);
                     if (!groundBlock.isOf(Blocks.GRASS_BLOCK)) {
@@ -696,7 +688,6 @@ public class CisternaPiece extends StructurePiece {
                 int dx = gx + (int) ((h % 3) - 1);
                 int dz = gz + (int) (((h >> 4) % 3) - 1);
 
-                // Mantenimiento periódico de chunks
                 if (Math.abs(dx) <= 52 && Math.abs(dz) <= 38) {
                     continue;
                 }
@@ -747,7 +738,6 @@ public class CisternaPiece extends StructurePiece {
                     }
                 }
 
-                // Sección auxiliar
                 boolean nearPath = Math.abs(dx) <= 16 && dz >= 28;
                 if (nearPath || (Math.abs(h) % 3 == 0)) {
                     Direction face = dx > 0 ? Direction.WEST : (dx < 0 ? Direction.EAST : Direction.SOUTH);
@@ -823,9 +813,7 @@ public class CisternaPiece extends StructurePiece {
         }
     }
 
-    // Reglas de protección
-
-    private static void buildUndergroundCistern(
+private static void buildUndergroundCistern(
             StructureWorldAccess world,
             BlockBox chunkBox,
             int centerX,
@@ -917,8 +905,6 @@ public class CisternaPiece extends StructurePiece {
                     }
                 }
 
-                // Definición de bloques
-                // Sección auxiliar
                 if (dist < CISTERN_INNER_RADIUS) {
                     int colStartY = Math.max(worldMinY, BOTTOM_Y + 1);
                     int colEndY = Math.min(worldMaxY, baseY - 1);
@@ -953,7 +939,6 @@ public class CisternaPiece extends StructurePiece {
                         }
                     }
 
-                    // Sección auxiliar
                     if (dist >= RAMP_INNER_RADIUS && dist < RAMP_OUTER_RADIUS) {
                         double raw = Math.atan2(dz, dx) + (Math.PI / 2.0D);
                         if (raw < 0.0D) {
@@ -990,7 +975,6 @@ public class CisternaPiece extends StructurePiece {
                         }
                     }
 
-                    // Sección auxiliar
                     if (Math.hypot(dx, dz - 39.5D) <= 1.25D) {
                         int pipeStartY = Math.max(worldMinY, BOTTOM_Y + 1);
                         int pipeEndY = Math.min(worldMaxY, baseY - 5);
@@ -1002,7 +986,6 @@ public class CisternaPiece extends StructurePiece {
             }
         }
 
-        // Control de cámara y cinemática
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
                 int wx = centerX + dx;
@@ -1057,7 +1040,6 @@ public class CisternaPiece extends StructurePiece {
                 setBlock(world, chunkBox, wx, topRampY + 4, wz, (dx == 0 && Math.floorMod(dz, 6) == 0) ? seaLantern : cyanTerracotta);
             }
         }
-        // Sección auxiliar
         for (int dz = -40; dz <= -33; dz++) {
             int wz = centerZ + dz;
             for (int dx = -2; dx <= 5; dx++) {
@@ -1092,7 +1074,6 @@ public class CisternaPiece extends StructurePiece {
             setBlock(world, chunkBox, vx, BOTTOM_Y + 8, vz, seaLantern);
         }
 
-        // Sección auxiliar
         int[] pocketAngles = {0, 90, 180, 270, 0, 180};
         int[] pocketHeights = {
                 Math.max(BOTTOM_Y + 2, waterSurfaceY - 10),
@@ -1143,7 +1124,6 @@ public class CisternaPiece extends StructurePiece {
             setBlock(world, chunkBox, lx, BOTTOM_Y + 13, lz, arenaLight);
         }
 
-        // Mantenimiento periódico de chunks
         int wsFloorY = computePreWaterWaystoneFloorY(baseY);
         BlockPos preWaterWp = computePreWaterWaystonePos(centerX, baseY, centerZ);
         BlockState chiseledQuartz = Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState();
@@ -1264,7 +1244,6 @@ public class CisternaPiece extends StructurePiece {
                             world.setBlockState(pos, air, CLEAR_FLAGS);
                         }
                     }
-                    // Sección auxiliar
                     if (insideChunk
                             && !reservedPlinth
                             && groundSt.isOf(Blocks.GRASS_BLOCK)
@@ -1360,6 +1339,8 @@ public class CisternaPiece extends StructurePiece {
                 || isWildVegetationBlock(st);
     }
 
+    private static final ThreadLocal<BlockPos.Mutable> TEMP_POS = ThreadLocal.withInitial(BlockPos.Mutable::new);
+
     private static void setBlock(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -1369,7 +1350,7 @@ public class CisternaPiece extends StructurePiece {
             BlockState state
     ) {
         if (chunkBox.contains(wx, wy, wz)) {
-            world.setBlockState(new BlockPos(wx, wy, wz), state, Block.NOTIFY_LISTENERS);
+            world.setBlockState(TEMP_POS.get().set(wx, wy, wz), state, Block.NOTIFY_LISTENERS);
         }
     }
 

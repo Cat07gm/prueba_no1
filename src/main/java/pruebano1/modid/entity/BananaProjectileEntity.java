@@ -17,7 +17,6 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** Entidad personalizada del mod. */
 public class BananaProjectileEntity extends ThrownEntity implements GeoEntity {
 
     private static final RawAnimation SPIN_ANIM = RawAnimation.begin().thenLoop("spin");

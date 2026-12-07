@@ -69,7 +69,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/** Entidad personalizada del mod. */
 public class JoseTorresEntity extends HostileEntity implements GeoEntity {
 
     public static final int SPAWN_CINEMATIC_DURATION_TICKS = 100;
@@ -200,7 +199,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         return this.dataTracker.get(PHASE_2);
     }
 
-    /** Evalúa o resuelve información del estado actual. */
     public void setClientPreviewPhase2(boolean phase2) {
         if (this.getWorld().isClient()) {
             this.dataTracker.set(PHASE_2, phase2);
@@ -232,7 +230,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         return this.dataTracker.get(SPECIAL_VOICE_SEQ);
     }
 
-    /** Evalúa o resuelve información del estado actual. */
     public boolean shouldPlayPhase1Music() {
         return !this.isAntiClone()
                 && this.isAlive()
@@ -241,7 +238,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
                 && (this.isInSpawnCinematic() || this.dataTracker.get(IN_COMBAT));
     }
 
-    /** Evalúa o resuelve información del estado actual. */
     public boolean shouldPlayPhase2Music() {
         return !this.isAntiClone()
                 && this.isAlive()
@@ -256,6 +252,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.29D)
                 .add(EntityAttributes.ATTACK_DAMAGE, 0.0D) // No ataca cuerpo a cuerpo
                 .add(EntityAttributes.ARMOR, 9.0D)
+                .add(EntityAttributes.ARMOR_TOUGHNESS, 0.5D)
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, 0.85D)
                 .add(EntityAttributes.FOLLOW_RANGE, 56.0D)
                 .add(EntityAttributes.STEP_HEIGHT, 1.0D);
@@ -265,7 +262,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
 
     @Override
     protected void initGoals() {
-        // Lógica de combate y habilidades
         this.goalSelector.add(0, new SwimGoal(this));
         this.goalSelector.add(4, new WanderAroundFarGoal(this, 0.8D));
         this.goalSelector.add(5, new LookAtEntityGoal(this, PlayerEntity.class, 32.0F));
@@ -275,7 +271,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true, BossScalingHelper::isValidCombatTarget));
     }
 
-    /** Procesa el evento o acción solicitada. */
     public void startSpawnCinematic(ServerWorld world, double spawnX, double spawnY, double spawnZ) {
         this.spawnInitialized = true;
         this.anchorGroundY = spawnY;
@@ -294,7 +289,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
     protected void mobTick(ServerWorld world) {
         super.mobTick(world);
 
-        // Control de cámara y cinemática
         if (this.isDyingCinematic()) {
             tickDeathCinematic(world);
             return;
@@ -383,7 +377,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         this.getLookControl().lookAt(target, 30.0F, 30.0F);
         tickFreezingAuraAndHypothermia(world);
 
-        // Lógica de combate y habilidades
         if (this.getActiveSpecialType() != SPECIAL_NONE) {
             tickActiveSpecialAttack(world, target);
             return;
@@ -391,13 +384,17 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
 
         this.setNoGravity(false);
 
-        if (this.isPhase2() && this.phase2PushCooldown <= 0) {
-            List<PlayerEntity> closePlayers = world.getEntitiesByClass(
-                    PlayerEntity.class,
-                    this.getBoundingBox().expand(4.6D, 2.8D, 4.6D),
-                    p -> p.isAlive() && !p.isCreative() && !p.isSpectator()
-            );
-            if (!closePlayers.isEmpty()) {
+        if (this.isPhase2() && this.phase2PushCooldown <= 0 && (this.age & 3) == 0) {
+            boolean hasClosePlayer = false;
+            for (ServerPlayerEntity p : world.getPlayers()) {
+                if (p.isAlive() && !p.isCreative() && !p.isSpectator()
+                        && Math.abs(p.getY() - this.getY()) <= 3.5D
+                        && p.squaredDistanceTo(this) <= 28.0D) {
+                    hasClosePlayer = true;
+                    break;
+                }
+            }
+            if (hasClosePlayer) {
                 triggerPhase2ProximityPushWave(world);
                 return;
             }
@@ -405,7 +402,9 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
 
         double distSq = this.squaredDistanceTo(target);
         if (distSq > 90.0D) {
-            this.getNavigation().startMovingTo(target, 1.0D);
+            if ((this.age + this.getId()) % 5 == 0 || this.getNavigation().isIdle()) {
+                this.getNavigation().startMovingTo(target, 1.0D);
+            }
         } else if (distSq < 30.0D) {
             this.getNavigation().stop();
         }
@@ -415,7 +414,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
             return;
         }
 
-        // Lógica de combate y habilidades
         if (this.zombieAttackCooldown <= 0) {
             startZombieWaveSpecialAttack(world);
         } else if (this.giantIceBallCooldown <= 0) {
@@ -427,7 +425,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    /** Ejecuta la actualización periódica. */
     private void tickFreezingAuraAndHypothermia(ServerWorld world) {
         boolean phase2 = this.isPhase2();
         double auraRadius = phase2 ? 44.0D : 36.0D;
@@ -545,7 +542,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
                 || state.isOf(Blocks.POWDER_SNOW);
     }
 
-    /** Procesa el evento o acción solicitada. */
     private void triggerPhase2ProximityPushWave(ServerWorld world) {
         this.phase2PushCooldown = 220;
         this.globalAttackGapTicks = Math.max(this.globalAttackGapTicks, 65);
@@ -579,9 +575,8 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
             if (entity instanceof PlayerEntity player && !BossScalingHelper.isValidCombatPlayer(player)) {
                 continue;
             }
-            // Lógica de combate y habilidades
             float extraMult = BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
-            float pushDmg = 15.0F * extraMult;
+            float pushDmg = 12.5F * extraMult;
             entity.damage(world, this.getDamageSources().mobAttack(this), pushDmg);
             if (!JotwilsScarletArmorItem.hasFullSet(entity)) {
                 boolean fullScarlet = JotwilsScarletArmorItem.hasFullNormalScarlet(entity);
@@ -608,7 +603,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    /** Ejecuta la actualización periódica. */
     private void tickSpawnCinematic(ServerWorld world) {
         int ticks = this.getSpawnCinematicTicks();
         this.getNavigation().stop();
@@ -644,7 +638,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    /** Evalúa o resuelve información del estado actual. */
     private void activatePhase2JhosephTowers(ServerWorld world) {
         this.dataTracker.set(PHASE_2, true);
         this.dataTracker.set(ACTIVE_SPECIAL_TYPE, SPECIAL_NONE);
@@ -673,7 +666,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         );
     }
 
-    /** Procesa el evento o acción solicitada. */
     private void startZombieWaveSpecialAttack(ServerWorld world) {
         this.dataTracker.set(ACTIVE_SPECIAL_TYPE, SPECIAL_ZOMBIES);
         this.dataTracker.set(SPECIAL_VOICE_SEQ, this.getSpecialVoiceSeq() + 1);
@@ -683,7 +675,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         this.triggerAnim("actionController", "special_zombies");
     }
 
-    /** Procesa el evento o acción solicitada. */
     private void startDialectoSpecialAttack(ServerWorld world) {
         this.dataTracker.set(ACTIVE_SPECIAL_TYPE, SPECIAL_DIALECTO);
         this.dataTracker.set(SPECIAL_VOICE_SEQ, this.getSpecialVoiceSeq() + 1);
@@ -704,7 +695,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         }
     }
 
-    /** Procesa el evento o acción solicitada. */
     private void startIceBarrageSpecialAttack(ServerWorld world) {
         this.dataTracker.set(ACTIVE_SPECIAL_TYPE, SPECIAL_ICE_BARRAGE);
         this.activeSpecialTicks = 0;
@@ -719,7 +709,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         );
     }
 
-    /** Procesa el evento o acción solicitada. */
     private void startGiantIceBallSpecialAttack(ServerWorld world) {
         this.dataTracker.set(ACTIVE_SPECIAL_TYPE, SPECIAL_GIANT_ICE_BALL);
         this.dataTracker.set(SPECIAL_VOICE_SEQ, this.getSpecialVoiceSeq() + 1);
@@ -736,7 +725,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         int specialType = this.getActiveSpecialType();
 
         if (specialType == SPECIAL_ZOMBIES) {
-            // Lógica de combate y habilidades
             if (this.activeSpecialTicks % 2 == 0) {
                 world.spawnParticles(
                         ModParticles.ENCAPSULATED_VIRUS,
@@ -776,7 +764,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         this.setNoGravity(false);
     }
 
-    /** Ejecuta la actualización periódica. */
     private void tickIceBarrageSpecialAttack(ServerWorld world, LivingEntity target) {
         this.setVelocity(0.0D, Math.min(0.0D, this.getVelocity().y), 0.0D);
 
@@ -798,7 +785,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
     }
 
     private void shootSingleIceBall(ServerWorld world, LivingEntity target) {
-        float baseDmg = this.isPhase2() ? 13.0F : 11.0F;
+        float baseDmg = this.isPhase2() ? 12.0F : 10.0F;
         float dmg = baseDmg * BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
         IceBallProjectileEntity iceBall = new IceBallProjectileEntity(
                 world, this, new ItemStack(ModItem.ICE_BALL), dmg, false
@@ -827,7 +814,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         );
     }
 
-    /** Ejecuta la actualización periódica. */
     private void tickGiantIceBallSpecialAttack(ServerWorld world, LivingEntity target) {
         this.setNoGravity(true);
         this.fallDistance = 0.0F;
@@ -839,7 +825,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         }
 
         if (this.activeSpecialTicks <= 225) {
-            // Definición de bloques
             double climbProgress = Math.min(1.0D, (double) this.activeSpecialTicks / 45.0D);
             double desiredY = this.anchorGroundY + (GIANT_ICE_FLOAT_HEIGHT * climbProgress);
             double vy = Math.clamp((desiredY - this.getY()) * 0.22D, -0.35D, 0.42D);
@@ -873,13 +858,11 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
                 );
             }
         } else if (this.activeSpecialTicks == 226) {
-            // Gestión de audio
             this.setVelocity(0.0D, 0.0D, 0.0D);
             if (aimTarget != null) {
                 launchFullyChargedGiantIceBall(world, aimTarget);
             }
         } else {
-            // Sección auxiliar
             double descendProgress = Math.min(1.0D, (double) (this.activeSpecialTicks - 226) / 10.0D);
             double desiredY = this.anchorGroundY + (GIANT_ICE_FLOAT_HEIGHT * (1.0D - descendProgress));
             this.setPosition(this.getX(), desiredY, this.getZ());
@@ -906,7 +889,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
                 SoundEvents.BLOCK_GLASS_BREAK, SoundCategory.HOSTILE, 2.2F, 0.75F
         );
 
-        float massiveDamage = (this.isPhase2() ? 32.0F : 28.0F)
+        float massiveDamage = (this.isPhase2() ? 23.0F : 20.0F)
                 * BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
         IceBallProjectileEntity giantOrb = new IceBallProjectileEntity(
                 world, this, new ItemStack(ModItem.ICE_BALL), massiveDamage, true
@@ -921,7 +904,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         world.spawnEntity(giantOrb);
     }
 
-    /** Ejecuta la actualización periódica. */
     private void tickDialectoSpecialAttack(ServerWorld world) {
         this.setNoGravity(true);
         this.fallDistance = 0.0F;
@@ -1006,7 +988,7 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
             );
 
             float extraMult = BossScalingHelper.damageMultiplierForExtraPlayers(this.scaledExtraPlayers);
-            float dialectoDamage = (this.isPhase2() ? 22.0F : 18.0F) * extraMult;
+            float dialectoDamage = (this.isPhase2() ? 17.0F : 14.5F) * extraMult;
             for (UUID uuid : this.elevatedPlayerUuids) {
                 PlayerEntity player = world.getPlayerByUuid(uuid);
                 if (BossScalingHelper.isValidCombatPlayer(player)) {
@@ -1171,14 +1153,18 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
     }
 
     private void applyCinematicPlayerImmunityAndFreezeMobs(ServerWorld world) {
-        Box area = this.getBoundingBox().expand(80.0D);
-        List<PlayerEntity> players = world.getEntitiesByClass(PlayerEntity.class, area, PlayerEntity::isAlive);
-        for (PlayerEntity player : players) {
-            player.fallDistance = 0.0F;
-            player.setFireTicks(0);
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 10, 4, true, false, false));
+        if (this.age % 10 != 0) {
+            return;
+        }
+        for (ServerPlayerEntity player : world.getPlayers()) {
+            if (player.isAlive() && player.squaredDistanceTo(this) <= 6400.0D) {
+                player.fallDistance = 0.0F;
+                player.setFireTicks(0);
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 25, 4, true, false, false));
+            }
         }
 
+        Box area = this.getBoundingBox().expand(80.0D);
         List<MobEntity> mobs = world.getEntitiesByClass(
                 MobEntity.class,
                 area,
@@ -1238,7 +1224,6 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
             return false;
         }
 
-        // Lógica de combate y habilidades
         if (!this.isAntiClone() && this.getHealth() - amount <= 0.0F) {
             this.setHealth(1.0F);
             startDeathCinematic(world);
@@ -1321,10 +1306,11 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
         }
 
         if (this.deathCinematicTicks >= DEATH_CINEMATIC_DURATION_TICKS) {
-            Box area = this.getBoundingBox().expand(80.0D);
-            for (PlayerEntity player : world.getEntitiesByClass(PlayerEntity.class, area, PlayerEntity::isAlive)) {
-                player.fallDistance = 0.0F;
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 40, 4, true, false, false));
+            for (ServerPlayerEntity player : world.getPlayers()) {
+                if (player.isAlive() && player.squaredDistanceTo(this) <= 6400.0D) {
+                    player.fallDistance = 0.0F;
+                    player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 40, 4, true, false, false));
+                }
             }
 
             releaseCinematicFrozenMobs(world);
@@ -1448,7 +1434,8 @@ public class JoseTorresEntity extends HostileEntity implements GeoEntity {
 
     @Override
     public void remove(RemovalReason reason) {
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if ((reason.shouldDestroy() || this.isInAnyCinematic())
+                && this.getWorld() instanceof ServerWorld serverWorld) {
             releaseCinematicFrozenMobs(serverWorld);
         }
         this.bossBar.clearPlayers();

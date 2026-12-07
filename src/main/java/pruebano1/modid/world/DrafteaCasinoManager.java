@@ -36,17 +36,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Gestión de estado y lógica del sistema. */
 public final class DrafteaCasinoManager {
 
-    /** Método auxiliar del módulo. */
     public static final int CHUNK_RADIUS = 4;
 
     private static final Object ANCHOR_LOCK = new Object();
     private static final Map<MinecraftServer, CasinoAnchor> SERVER_ANCHORS = new ConcurrentHashMap<>();
     private static final Map<MinecraftServer, Set<Long>> GENERATED_CHUNKS_IN_SESSION = new ConcurrentHashMap<>();
 
-    // Persistencia y estado
     private static volatile BlockBox clientProtectedBox = null;
 
     public static final class CasinoAnchor {
@@ -100,7 +97,6 @@ public final class DrafteaCasinoManager {
     private DrafteaCasinoManager() {
     }
 
-    /** Procesa el evento o acción solicitada. */
     public static void onOverworldLoaded(ServerWorld overworld) {
         if (overworld.getRegistryKey() != World.OVERWORLD) {
             return;
@@ -116,7 +112,6 @@ public final class DrafteaCasinoManager {
         }
     }
 
-    /** Inicializa o genera los componentes del módulo. */
     public static void ensurePlacedOnServerStart(MinecraftServer server) {
         ServerWorld overworld = server.getOverworld();
         if (overworld == null) {
@@ -155,7 +150,6 @@ public final class DrafteaCasinoManager {
                         continue;
                     }
 
-                    // Mantenimiento periódico de chunks
                     overworld.getChunk(cx, cz);
                     if (isChunkGeneratedInSession(server, chunkKey)) {
                         continue;
@@ -352,7 +346,6 @@ public final class DrafteaCasinoManager {
         clientProtectedBox = null;
     }
 
-    /** Evalúa o resuelve información del estado actual. */
     public static boolean hasClientBounds() {
         return clientProtectedBox != null;
     }
@@ -385,7 +378,6 @@ public final class DrafteaCasinoManager {
                 .add(ChunkPos.toLong(chunkX, chunkZ));
     }
 
-    /** Procesa el evento o acción solicitada. */
     public static CasinoAnchor resolveAnchorForGeneration(
             ServerWorld overworld,
             ChunkGenerator chunkGenerator,
@@ -416,8 +408,6 @@ public final class DrafteaCasinoManager {
                 baseChunkZ = lobbyAnchor.chunkZ();
             }
 
-            // Mantenimiento periódico de chunks
-            // Sección auxiliar
             int cx = baseChunkX;
             int cz = baseChunkZ - 11;
             int centerX = (cx << 4) + 8;
@@ -478,7 +468,6 @@ public final class DrafteaCasinoManager {
         if (world == null || world.getRegistryKey() != World.OVERWORLD) {
             return false;
         }
-        // Definición de bloques
         if (LobbyTowerManager.isProtected(world, x, y, z)) {
             return true;
         }
@@ -498,7 +487,6 @@ public final class DrafteaCasinoManager {
         return anchor != null && anchor.isInsideSafeZone(pos);
     }
 
-    /** Procesa el evento o acción solicitada. */
     public static int respawnCasinoNpcs(ServerWorld overworld) {
         CasinoAnchor anchor = getAnchor(overworld.getServer());
         if (anchor == null) {
@@ -530,7 +518,6 @@ public final class DrafteaCasinoManager {
 
         int spawned = 0;
 
-        // Sección auxiliar
         BlockPos barCounterSpot = BlockPos.ofFloored(anchor.centerX() + 0.5, anchor.baseY() + 1.0, anchor.centerZ() - 22.5);
         overworld.getChunk(barCounterSpot.getX() >> 4, barCounterSpot.getZ() >> 4);
         double barDz = overworld.getBlockState(barCounterSpot).isSolidBlock(overworld, barCounterSpot) ? -24.5 : -22.5;

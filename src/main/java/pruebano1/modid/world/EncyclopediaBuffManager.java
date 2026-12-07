@@ -18,7 +18,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Gestión de estado y lógica del sistema. */
 public final class EncyclopediaBuffManager {
 
     private static final Identifier EXPLORE_HP_MOD_ID = Identifier.of(Prueba_no1.MOD_ID, "exploration_codex_max_health");

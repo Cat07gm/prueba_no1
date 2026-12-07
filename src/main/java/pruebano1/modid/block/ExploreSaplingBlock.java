@@ -18,7 +18,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import pruebano1.modid.world.PalmAndFruitTreeFeature;
 
-/** Bloque o entidad de bloque personalizada. */
 public class ExploreSaplingBlock extends PlantBlock implements Fertilizable {
 
     public static final MapCodec<ExploreSaplingBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(

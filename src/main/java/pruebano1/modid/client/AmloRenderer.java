@@ -19,7 +19,6 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/** Componente de renderizado en cliente. */
 public class AmloRenderer extends GeoEntityRenderer<AmloEntity> {
 
     private static final Identifier WHITE_TEXTURE = Identifier.of(
@@ -123,12 +122,10 @@ public class AmloRenderer extends GeoEntityRenderer<AmloEntity> {
         poseStack.push();
         poseStack.translate(anchor.x - entityX, anchor.y - entityY, anchor.z - entityZ);
 
-        // Actualización periódica
         if (t < 135.0F) {
             renderIntroPeanut(poseStack, vc, packedLight, t, fx, fz);
         }
 
-        // Sección auxiliar
         if (t >= AmloEntity.LIMO_ARRIVE_START_TICK) {
             renderPresidentialLimo(poseStack, vc, packedLight, fullLight, t, fx, fz, dirX, dirZ);
         }
@@ -321,7 +318,6 @@ public class AmloRenderer extends GeoEntityRenderer<AmloEntity> {
         // Cajuela trasera (-Z)
         drawBox(entry, vc, light, -0.94F, 0.30F, -3.15F, 0.94F, 0.94F, -1.95F, 18, 20, 26);
 
-        // Sección auxiliar
         drawBox(entry, vc, light, -0.94F, 0.30F, -0.35F, 0.94F, 0.94F, 1.45F, 18, 20, 26);   // laterales delanteros/medios
         drawBox(entry, vc, light, 0.72F, 0.30F, -1.95F, 0.94F, 1.46F, -0.35F, 18, 20, 26);   // muro trasero lado opuesto (+X)
         drawBox(entry, vc, light, -0.94F, 0.30F, -1.95F, -0.68F, 1.46F, -1.55F, 18, 20, 26); // pilar C izquierdo (-X)
@@ -363,7 +359,6 @@ public class AmloRenderer extends GeoEntityRenderer<AmloEntity> {
             drawBox(entry, vc, light, flagX - 0.015F, 1.12F, 2.47F, flagX + 0.015F, 1.28F, 2.55F, 18, 124, 56);
         }
 
-        // Sección auxiliar
         for (float az : LIMO_AXLE_ZS) {
             for (float sideSign : SIDE_SIGNS) {
                 poseStack.push();

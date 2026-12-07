@@ -23,31 +23,61 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-/** Módulo principal e implementación del sistema. */
 public final class PlayerPoseAnimator {
 
     private static final float SNEAK_BLEND_RATE = 0.58F;
+    private static final float SPRINT_BLEND_RATE = 0.45F;
     private static final float JUMP_ENTER_RATE = 0.75F;
     private static final float JUMP_EXIT_RATE = 0.50F;
+    private static final float JUMP_LAND_EXIT_RATE = 0.72F;
     private static final float TILT_BLEND_RATE = 0.45F;
+    private static final float IDLE_DELAY_TICKS = 100.0F;
+    private static final float IDLE_ENTER_RATE = 0.14F;
+    private static final float IDLE_EXIT_RATE = 0.48F;
+    private static final float FREEFALL_START_BLOCKS = 4.5F;
+    private static final float FREEFALL_FULL_BLOCKS = 8.5F;
+    private static final float FREEFALL_MIN_VY = -0.42F;
+    private static final float FREEFALL_ENTER_RATE = 0.32F;
+    private static final float FREEFALL_EXIT_RATE = 0.62F;
+    private static final float LANDING_MIN_BLOCKS = 4.5F;
+    private static final float LANDING_CANCEL_RATE = 0.65F;
     private static final float CONSUME_ENTER_RATE = 0.58F;
     private static final float CONSUME_EXIT_RATE = 0.48F;
     private static final float CONSUME_SWING_CANCEL_RATE = 0.82F;
-    private static final float COMBAT_ENTER_RATE = 0.28F;
-    private static final float COMBAT_EXIT_RATE = 0.14F;
 
     private static final Map<AbstractClientPlayerEntity, PoseTracker> TRACKERS =
             Collections.synchronizedMap(new WeakHashMap<>());
+    private static final float[] SCRATCH_POSE_OFFSET = new float[2];
+
+    public static void clearClientCaches() {
+        TRACKERS.clear();
+    }
 
     private static final class PoseTracker {
         float lastRenderAge = Float.NaN;
         float sneakBlend = 0.0F;
+        float sprintBlend = 0.0F;
         float jumpBlend = 0.0F;
         float verticalTilt = 0.0F;
         float airTicks = 0.0F;
         boolean airborneConfirmed = false;
         boolean wasJumpActive = false;
         float jumpLeadSign = 1.0F;
+        float idleStillTicks = 0.0F;
+        float idleBlend = 0.0F;
+        float idleAnimTicks = 0.0F;
+        double peakAirY = Double.NaN;
+        float maxFallHeightThisAir = 0.0F;
+        float minVyThisAir = 0.0F;
+        boolean wasAirborneForLanding = false;
+        float freefallBlend = 0.0F;
+        float freefallTicks = 0.0F;
+        boolean landingPlaying = false;
+        float landingTicks = 0.0F;
+        float landingDuration = 10.0F;
+        float landingStrength = 0.0F;
+        float landingBlend = 0.0F;
+        float landingProgress = 0.0F;
         float consumeBlend = 0.0F;
         int consumeKind = PlayerPoseRenderStateAccess.CONSUME_NONE;
         Arm consumeArm = Arm.RIGHT;
@@ -58,12 +88,28 @@ public final class PlayerPoseAnimator {
         void reset(float renderAge) {
             this.lastRenderAge = renderAge;
             this.sneakBlend = 0.0F;
+            this.sprintBlend = 0.0F;
             this.jumpBlend = 0.0F;
             this.verticalTilt = 0.0F;
             this.airTicks = 0.0F;
             this.airborneConfirmed = false;
             this.wasJumpActive = false;
             this.jumpLeadSign = 1.0F;
+            this.idleStillTicks = 0.0F;
+            this.idleBlend = 0.0F;
+            this.idleAnimTicks = 0.0F;
+            this.peakAirY = Double.NaN;
+            this.maxFallHeightThisAir = 0.0F;
+            this.minVyThisAir = 0.0F;
+            this.wasAirborneForLanding = false;
+            this.freefallBlend = 0.0F;
+            this.freefallTicks = 0.0F;
+            this.landingPlaying = false;
+            this.landingTicks = 0.0F;
+            this.landingDuration = 10.0F;
+            this.landingStrength = 0.0F;
+            this.landingBlend = 0.0F;
+            this.landingProgress = 0.0F;
             this.consumeBlend = 0.0F;
             this.consumeKind = PlayerPoseRenderStateAccess.CONSUME_NONE;
             this.consumeArm = Arm.RIGHT;
@@ -71,12 +117,35 @@ public final class PlayerPoseAnimator {
             this.consumeProgress = 0.0F;
             this.combatBlend = 0.0F;
         }
+
+        void resetLocomotion() {
+            this.sneakBlend = 0.0F;
+            this.sprintBlend = 0.0F;
+            this.jumpBlend = 0.0F;
+            this.verticalTilt = 0.0F;
+            this.airTicks = 0.0F;
+            this.airborneConfirmed = false;
+            this.wasJumpActive = false;
+            this.idleStillTicks = 0.0F;
+            this.idleBlend = 0.0F;
+            this.idleAnimTicks = 0.0F;
+            this.peakAirY = Double.NaN;
+            this.maxFallHeightThisAir = 0.0F;
+            this.minVyThisAir = 0.0F;
+            this.wasAirborneForLanding = false;
+            this.freefallBlend = 0.0F;
+            this.freefallTicks = 0.0F;
+            this.landingPlaying = false;
+            this.landingTicks = 0.0F;
+            this.landingStrength = 0.0F;
+            this.landingBlend = 0.0F;
+            this.landingProgress = 0.0F;
+        }
     }
 
     private PlayerPoseAnimator() {
     }
 
-    /** Ejecuta la actualización periódica. */
     public static void updateState(AbstractClientPlayerEntity player, PlayerEntityRenderState state, float tickDelta) {
         if (!(state instanceof PlayerPoseRenderStateAccess access) || player == null) {
             return;
@@ -85,7 +154,7 @@ public final class PlayerPoseAnimator {
         PoseTracker tracker = TRACKERS.computeIfAbsent(player, ignored -> new PoseTracker());
         float renderAge = player.age + tickDelta;
         float dt;
-        if (Float.isNaN(tracker.lastRenderAge) || renderAge < tracker.lastRenderAge - 0.5F) {
+        if (Float.isNaN(tracker.lastRenderAge) || renderAge < tracker.lastRenderAge - 1.5F) {
             tracker.reset(renderAge);
             dt = 0.0F;
         } else {
@@ -95,78 +164,211 @@ public final class PlayerPoseAnimator {
             }
         }
 
-        boolean suppressAll = player.isSpectator()
+        boolean suppressBase = player.isSpectator()
                 || !player.isAlive()
                 || player.deathTime > 0
                 || player.isSleeping()
-                || player.hasVehicle()
                 || player.isGliding()
                 || player.isSwimming()
                 || player.isInSwimmingPose()
                 || player.isCrawling()
                 || player.isUsingRiptide()
                 || DownedStateManager.isDowned(player);
+        boolean suppressLocomotion = suppressBase || player.hasVehicle();
+        boolean suppressConsume = suppressBase;
 
-        if (suppressAll) {
-            tracker.sneakBlend = 0.0F;
-            tracker.jumpBlend = 0.0F;
-            tracker.verticalTilt = 0.0F;
-            tracker.airTicks = 0.0F;
-            tracker.airborneConfirmed = false;
-            tracker.wasJumpActive = false;
+        if (suppressLocomotion) {
+            tracker.resetLocomotion();
+        } else if (dt > 0.0001F) {
+            float targetSneak = player.isInSneakingPose() ? 1.0F : 0.0F;
+            tracker.sneakBlend = approachExp(tracker.sneakBlend, targetSneak, SNEAK_BLEND_RATE, dt);
+
+            float targetSprint = player.isSprinting() ? 1.0F : 0.0F;
+            tracker.sprintBlend = approachExp(tracker.sprintBlend, targetSprint, SPRINT_BLEND_RATE, dt);
+
+            double lerpVy = player.lerpVelocity(tickDelta).y;
+            double deltaY = player.getY() - player.prevY;
+            float vy = (player instanceof OtherClientPlayerEntity && Math.abs(deltaY) > Math.abs(lerpVy))
+                    ? (float) deltaY
+                    : (float) lerpVy;
+            double lerpY = MathHelper.lerp(tickDelta, player.prevY, player.getY());
+
+            boolean cancelFallEnv = player.getAbilities().flying
+                    || player.isTouchingWater()
+                    || player.isInLava()
+                    || player.isClimbing();
+
+            float targetJump = 0.0F;
+            float targetFreefall = 0.0F;
+            if (!cancelFallEnv && !player.isOnGround()) {
+                tracker.airTicks += dt;
+                if (vy > 0.085F || player.fallDistance > 0.45F || vy < -0.17F || tracker.airTicks > 2.2F) {
+                    tracker.airborneConfirmed = true;
+                }
+                if (tracker.airborneConfirmed) {
+                    targetJump = 1.0F;
+                }
+
+                if (!tracker.wasAirborneForLanding || Double.isNaN(tracker.peakAirY) || lerpY > tracker.peakAirY) {
+                    tracker.peakAirY = lerpY;
+                }
+                float trackedFall = (float) Math.max(0.0D, tracker.peakAirY - lerpY);
+                float entityFall = (player instanceof OtherClientPlayerEntity) ? 0.0F : player.fallDistance;
+                float currentFall = Math.max(trackedFall, entityFall);
+                tracker.maxFallHeightThisAir = Math.max(tracker.maxFallHeightThisAir, currentFall);
+                tracker.minVyThisAir = Math.min(tracker.minVyThisAir, vy);
+                tracker.wasAirborneForLanding = true;
+
+                if (currentFall >= FREEFALL_START_BLOCKS && vy <= FREEFALL_MIN_VY) {
+                    float fallNorm = MathHelper.clamp(
+                            (currentFall - FREEFALL_START_BLOCKS) / (FREEFALL_FULL_BLOCKS - FREEFALL_START_BLOCKS),
+                            0.0F,
+                            1.0F
+                    );
+                    targetFreefall = 0.65F + 0.35F * smoothstep(fallNorm);
+                }
+
+                if (tracker.landingPlaying) {
+                    tracker.landingBlend = approachExp(tracker.landingBlend, 0.0F, LANDING_CANCEL_RATE, dt);
+                    if (tracker.landingBlend <= 0.002F) {
+                        tracker.landingPlaying = false;
+                        tracker.landingBlend = 0.0F;
+                        tracker.landingProgress = 0.0F;
+                    }
+                }
+            } else {
+                tracker.airTicks = 0.0F;
+                tracker.airborneConfirmed = false;
+
+                if (cancelFallEnv) {
+                    tracker.peakAirY = Double.NaN;
+                    tracker.maxFallHeightThisAir = 0.0F;
+                    tracker.minVyThisAir = 0.0F;
+                    tracker.wasAirborneForLanding = false;
+                    if (tracker.landingPlaying) {
+                        tracker.landingBlend = approachExp(tracker.landingBlend, 0.0F, LANDING_CANCEL_RATE, dt);
+                        if (tracker.landingBlend <= 0.002F) {
+                            tracker.landingPlaying = false;
+                            tracker.landingBlend = 0.0F;
+                            tracker.landingProgress = 0.0F;
+                        }
+                    }
+                } else {
+                    if (tracker.wasAirborneForLanding) {
+                        float finalFall = Math.max(
+                                tracker.maxFallHeightThisAir,
+                                Double.isNaN(tracker.peakAirY) ? 0.0F : (float) Math.max(0.0D, tracker.peakAirY - lerpY)
+                        );
+                        if (finalFall >= LANDING_MIN_BLOCKS && tracker.minVyThisAir <= FREEFALL_MIN_VY && vy < 0.15F) {
+                            float intensity = MathHelper.clamp(
+                                    (finalFall - LANDING_MIN_BLOCKS) / (FREEFALL_FULL_BLOCKS - LANDING_MIN_BLOCKS),
+                                    0.0F,
+                                    1.0F
+                            );
+                            tracker.landingPlaying = true;
+                            tracker.landingTicks = 0.0F;
+                            tracker.landingDuration = MathHelper.lerp(intensity, 9.5F, 13.0F);
+                            tracker.landingStrength = MathHelper.lerp(intensity, 0.60F, 1.0F);
+                            tracker.landingProgress = 0.0F;
+                            tracker.landingBlend = Math.max(tracker.landingBlend, 0.35F * tracker.landingStrength);
+                        }
+                        tracker.wasAirborneForLanding = false;
+                        tracker.peakAirY = Double.NaN;
+                        tracker.maxFallHeightThisAir = 0.0F;
+                        tracker.minVyThisAir = 0.0F;
+                    }
+
+                    if (tracker.landingPlaying) {
+                        tracker.landingTicks += dt;
+                        float p = MathHelper.clamp(tracker.landingTicks / Math.max(1.0F, tracker.landingDuration), 0.0F, 1.0F);
+                        tracker.landingProgress = p;
+                        tracker.landingBlend = evalLandingEnvelope(p) * tracker.landingStrength;
+                        if (p >= 1.0F) {
+                            tracker.landingPlaying = false;
+                            tracker.landingBlend = 0.0F;
+                            tracker.landingProgress = 0.0F;
+                        }
+                    }
+                }
+            }
+
+            boolean jumpActive = targetJump > 0.5F;
+            if (jumpActive && !tracker.wasJumpActive) {
+                if (state.limbAmplitudeMultiplier > 0.08F) {
+                    float strideCos = MathHelper.cos(state.limbFrequency * 0.6662F);
+                    tracker.jumpLeadSign = (strideCos >= 0.0F) ? 1.0F : -1.0F;
+                } else {
+                    tracker.jumpLeadSign = (state.mainArm == Arm.RIGHT) ? 1.0F : -1.0F;
+                }
+            }
+            tracker.wasJumpActive = jumpActive;
+
+            float jumpRate = targetJump > tracker.jumpBlend
+                    ? JUMP_ENTER_RATE
+                    : (tracker.landingPlaying ? JUMP_LAND_EXIT_RATE : JUMP_EXIT_RATE);
+            tracker.jumpBlend = approachExp(tracker.jumpBlend, targetJump, jumpRate, dt);
+
+            float ffRate = targetFreefall > tracker.freefallBlend ? FREEFALL_ENTER_RATE : FREEFALL_EXIT_RATE;
+            tracker.freefallBlend = approachExp(tracker.freefallBlend, targetFreefall, ffRate, dt);
+            if (targetFreefall > 0.01F || tracker.freefallBlend > 0.01F) {
+                float fallSpeedScale = MathHelper.clamp((-vy - 0.35F) / 1.2F, 0.6F, 1.6F);
+                tracker.freefallTicks += dt * fallSpeedScale;
+            }
+            if (targetFreefall <= 0.0F && tracker.freefallBlend <= 0.002F) {
+                tracker.freefallBlend = 0.0F;
+                tracker.freefallTicks = 0.0F;
+            }
+
+            float targetTilt = MathHelper.clamp(vy / 0.42F, -1.0F, 1.0F);
+            tracker.verticalTilt = approachExp(tracker.verticalTilt, targetTilt, TILT_BLEND_RATE, dt);
+
+            double dx = player.getX() - player.prevX;
+            double dz = player.getZ() - player.prevZ;
+            boolean isStill = (dx * dx + dz * dz) < 1.0E-4D
+                    && (deltaY * deltaY) < 1.0E-4D
+                    && state.limbAmplitudeMultiplier < 0.03F;
+            boolean canIdle = player.isOnGround()
+                    && !cancelFallEnv
+                    && isStill
+                    && !player.isInSneakingPose()
+                    && !player.isSprinting()
+                    && tracker.jumpBlend < 0.02F
+                    && tracker.freefallBlend < 0.02F
+                    && tracker.landingBlend < 0.02F
+                    && !player.isUsingItem()
+                    && tracker.consumeBlend < 0.02F
+                    && !player.handSwinging
+                    && state.handSwingProgress <= 0.01F
+                    && player.hurtTime <= 0
+                    && AstralitaSpikeChargeManager.getClientChargeRatio(player) <= 0.01F
+                    && !isAimingOrBlocking(state);
+
+            float targetIdle = 0.0F;
+            if (canIdle) {
+                tracker.idleStillTicks = Math.min(IDLE_DELAY_TICKS + 20.0F, tracker.idleStillTicks + dt);
+                if (tracker.idleStillTicks >= IDLE_DELAY_TICKS) {
+                    targetIdle = 1.0F;
+                    tracker.idleAnimTicks += dt;
+                }
+            } else {
+                tracker.idleStillTicks = 0.0F;
+            }
+
+            float idleRate = targetIdle > tracker.idleBlend ? IDLE_ENTER_RATE : IDLE_EXIT_RATE;
+            tracker.idleBlend = approachExp(tracker.idleBlend, targetIdle, idleRate, dt);
+            if (targetIdle <= 0.0F && tracker.idleBlend <= 0.002F) {
+                tracker.idleBlend = 0.0F;
+                tracker.idleAnimTicks = 0.0F;
+            }
+        }
+
+        if (suppressConsume) {
             tracker.consumeBlend = 0.0F;
             tracker.consumeKind = PlayerPoseRenderStateAccess.CONSUME_NONE;
             tracker.consumeArm = Arm.RIGHT;
             tracker.consumeTicks = 0.0F;
             tracker.consumeProgress = 0.0F;
         } else {
-            if (dt > 0.0001F) {
-                float targetSneak = player.isInSneakingPose() ? 1.0F : 0.0F;
-                tracker.sneakBlend = approachExp(tracker.sneakBlend, targetSneak, SNEAK_BLEND_RATE, dt);
-
-                double lerpVy = player.lerpVelocity(tickDelta).y;
-                double deltaY = player.getY() - player.prevY;
-                float vy = (player instanceof OtherClientPlayerEntity && Math.abs(deltaY) > Math.abs(lerpVy))
-                        ? (float) deltaY
-                        : (float) lerpVy;
-
-                boolean suppressJump = player.getAbilities().flying
-                        || player.isTouchingWater()
-                        || player.isInLava()
-                        || player.isClimbing();
-
-                float targetJump = 0.0F;
-                if (!suppressJump && !player.isOnGround()) {
-                    tracker.airTicks += dt;
-                    if (vy > 0.085F || player.fallDistance > 0.45F || vy < -0.17F || tracker.airTicks > 2.2F) {
-                        tracker.airborneConfirmed = true;
-                    }
-                    if (tracker.airborneConfirmed) {
-                        targetJump = 1.0F;
-                    }
-                } else {
-                    tracker.airTicks = 0.0F;
-                    tracker.airborneConfirmed = false;
-                }
-
-                boolean jumpActive = targetJump > 0.5F;
-                if (jumpActive && !tracker.wasJumpActive) {
-                    if (state.limbAmplitudeMultiplier > 0.08F) {
-                        float strideCos = MathHelper.cos(state.limbFrequency * 0.6662F);
-                        tracker.jumpLeadSign = (strideCos >= 0.0F) ? 1.0F : -1.0F;
-                    } else {
-                        tracker.jumpLeadSign = (state.mainArm == Arm.RIGHT) ? 1.0F : -1.0F;
-                    }
-                }
-                tracker.wasJumpActive = jumpActive;
-
-                float jumpRate = targetJump > tracker.jumpBlend ? JUMP_ENTER_RATE : JUMP_EXIT_RATE;
-                tracker.jumpBlend = approachExp(tracker.jumpBlend, targetJump, jumpRate, dt);
-
-                float targetTilt = MathHelper.clamp(vy / 0.42F, -1.0F, 1.0F);
-                tracker.verticalTilt = approachExp(tracker.verticalTilt, targetTilt, TILT_BLEND_RATE, dt);
-            }
-
             int activeKind = PlayerPoseRenderStateAccess.CONSUME_NONE;
             Arm activeArm = player.getMainArm();
             ItemStack activeStack = ItemStack.EMPTY;
@@ -226,38 +428,41 @@ public final class PlayerPoseAnimator {
         }
 
         access.pruebaNo1$setSneakBlend(tracker.sneakBlend);
+        access.pruebaNo1$setSprintBlend(tracker.sprintBlend);
         access.pruebaNo1$setJumpBlend(tracker.jumpBlend);
         access.pruebaNo1$setVerticalTilt(tracker.verticalTilt);
         access.pruebaNo1$setJumpLeadSign(tracker.jumpLeadSign);
+        access.pruebaNo1$setIdleBlend(tracker.idleBlend);
+        access.pruebaNo1$setIdleTicks(tracker.idleAnimTicks);
+        access.pruebaNo1$setFreefallBlend(tracker.freefallBlend);
+        access.pruebaNo1$setFreefallTicks(tracker.freefallTicks);
+        access.pruebaNo1$setLandingBlend(tracker.landingBlend);
+        access.pruebaNo1$setLandingProgress(tracker.landingProgress);
         access.pruebaNo1$setConsumeBlend(tracker.consumeBlend);
         access.pruebaNo1$setConsumeKind(tracker.consumeKind);
         access.pruebaNo1$setConsumeArm(tracker.consumeArm);
         access.pruebaNo1$setConsumeTicks(tracker.consumeTicks);
         access.pruebaNo1$setConsumeProgress(tracker.consumeProgress);
 
-        // Lógica de combate y habilidades
         if (player.isSpectator() || !player.isAlive() || player.deathTime > 0 || DownedStateManager.isDowned(player)) {
             tracker.combatBlend = 0.0F;
         } else {
-            float targetCharge = AstralitaSpikeChargeManager.getClientChargeRatio(player);
-            if (dt > 0.0001F) {
-                float combatRate = targetCharge > tracker.combatBlend ? COMBAT_ENTER_RATE : COMBAT_EXIT_RATE;
-                tracker.combatBlend = approachExp(tracker.combatBlend, targetCharge, combatRate, dt);
-                if (targetCharge <= 0.0F && tracker.combatBlend < 0.001F) {
-                    tracker.combatBlend = 0.0F;
-                }
-            }
+            tracker.combatBlend = AstralitaSpikeChargeManager.getClientChargeRatio(player, tickDelta);
         }
         access.pruebaNo1$setCombatBlend(tracker.combatBlend);
     }
 
-    /** Procesa el evento o acción solicitada. */
     public static Vec3d adjustSneakPositionOffset(PlayerEntityRenderState state, Vec3d vanillaOffset) {
         if (!(state instanceof PlayerPoseRenderStateAccess access)) {
             return vanillaOffset;
         }
+        if (state.hasVehicle || state.spectator || state.pose == EntityPose.SLEEPING) {
+            return vanillaOffset;
+        }
         float s = access.pruebaNo1$getEffectiveSneak();
-        double desiredY = (state.baseScale * -2.0D * s) / 16.0D;
+        float l = access.pruebaNo1$getLandingBlend();
+        float crouchFactor = Math.min(1.0F, s + l * MathHelper.lerp(access.pruebaNo1$getSneakBlend(), 0.85F, 1.0F));
+        double desiredY = (state.baseScale * -2.0D * crouchFactor) / 16.0D;
         double vanillaY = state.isInSneakingPose ? (state.baseScale * -2.0D) / 16.0D : 0.0D;
         double deltaY = desiredY - vanillaY;
         if (Math.abs(deltaY) > 1.0E-5D) {
@@ -266,7 +471,6 @@ public final class PlayerPoseAnimator {
         return vanillaOffset;
     }
 
-    /** Procesa el evento o acción solicitada. */
     public static void applyPoses(BipedEntityModel<?> model, PlayerEntityRenderState state) {
         if (!(state instanceof PlayerPoseRenderStateAccess access)) {
             return;
@@ -274,21 +478,35 @@ public final class PlayerPoseAnimator {
         if (state.spectator
                 || state.isSwimming
                 || state.isGliding
-                || state.hasVehicle
                 || state.usingRiptide
                 || state.pose == EntityPose.SLEEPING
                 || state.deathTime > 0.0F) {
             return;
         }
 
-        float s = access.pruebaNo1$getEffectiveSneak();
-        float j = access.pruebaNo1$getJumpBlend();
         float c = access.pruebaNo1$getConsumeBlend();
-        if (!state.isInSneakingPose && s <= 0.001F && j <= 0.001F && c <= 0.001F) {
+        if (state.hasVehicle) {
+            if (c > 0.001F && access.pruebaNo1$getConsumeKind() != PlayerPoseRenderStateAccess.CONSUME_NONE) {
+                applyConsumePose(model, state, access, 0.0F, c);
+            }
             return;
         }
 
-        // Sección auxiliar
+        float s = access.pruebaNo1$getEffectiveSneak();
+        float j = access.pruebaNo1$getJumpBlend();
+        float f = access.pruebaNo1$getFreefallBlend();
+        float l = access.pruebaNo1$getLandingBlend();
+        float ib = access.pruebaNo1$getIdleBlend();
+        if (!state.isInSneakingPose
+                && s <= 0.001F
+                && j <= 0.001F
+                && f <= 0.001F
+                && l <= 0.001F
+                && ib <= 0.001F
+                && c <= 0.001F) {
+            return;
+        }
+
         if (state.isInSneakingPose) {
             model.body.pitch -= 0.5F;
             model.rightArm.pitch -= 0.4F;
@@ -378,7 +596,8 @@ public final class PlayerPoseAnimator {
             }
         }
 
-        if (j > 0.001F) {
+        float effectiveJump = j * (1.0F - f) * (1.0F - l);
+        if (effectiveJump > 0.001F) {
             float vt = access.pruebaNo1$getVerticalTilt();
             float ascent = MathHelper.clamp(vt, 0.0F, 1.0F);
             float descent = MathHelper.clamp(-vt, 0.0F, 1.0F);
@@ -388,41 +607,63 @@ public final class PlayerPoseAnimator {
             float stillJumpFactor = 1.0F - moveFactor;
             float airFlutter = MathHelper.sin(state.age * 0.42F) * 0.035F * descent;
 
-            // Sección auxiliar
             float airBodyPitch = (-0.03F * ascent + 0.06F * descent) + 0.05F * moveFactor;
             float airLiftY = -0.35F * ascent + 0.20F * descent;
 
-            model.body.pitch += j * airBodyPitch;
-            model.body.pivotY += j * airLiftY;
-            extraBodyY += j * airLiftY;
+            model.body.pitch += effectiveJump * airBodyPitch;
+            model.body.pivotY += effectiveJump * airLiftY;
+            extraBodyY += effectiveJump * airLiftY;
 
-            model.head.pivotY += j * airLiftY;
-            model.head.pitch += j * (-0.04F * ascent + 0.05F * descent);
+            model.head.pivotY += effectiveJump * airLiftY;
+            model.head.pitch += effectiveJump * (-0.04F * ascent + 0.05F * descent);
 
-            float jumpWaistZ = 12.0F * MathHelper.sin(j * airBodyPitch);
+            float jumpWaistZ = 12.0F * MathHelper.sin(effectiveJump * airBodyPitch);
             float legOutRoll = 0.07F * ascent + 0.09F * midAir + 0.11F * descent;
             float stillLegStagger = (0.20F * ascent + 0.14F * midAir + 0.10F * descent) * stillJumpFactor;
 
             model.leftLeg.pivotZ += jumpWaistZ;
             model.rightLeg.pivotZ += jumpWaistZ;
 
-            model.leftLeg.roll -= j * legOutRoll;
-            model.rightLeg.roll += j * legOutRoll;
+            model.leftLeg.roll -= effectiveJump * legOutRoll;
+            model.rightLeg.roll += effectiveJump * legOutRoll;
 
-            model.leftLeg.pitch += j * (-leadSign * stillLegStagger);
-            model.rightLeg.pitch += j * (leadSign * stillLegStagger);
+            model.leftLeg.pitch += effectiveJump * (-leadSign * stillLegStagger);
+            model.rightLeg.pitch += effectiveJump * (leadSign * stillLegStagger);
 
-            float armSideRoll = 0.24F * ascent + 0.29F * midAir + 0.34F * descent + airFlutter;
+            float runJumpTuck = Math.max(
+                    smoothstep(MathHelper.clamp((state.limbAmplitudeMultiplier - 0.10F) / 0.40F, 0.0F, 1.0F)),
+                    access.pruebaNo1$getSprintBlend() * moveFactor
+            );
+            float armSpreadScale = MathHelper.lerp(runJumpTuck, 1.0F, 0.18F);
+            float armSideRoll = (0.24F * ascent + 0.29F * midAir + 0.34F * descent + airFlutter) * armSpreadScale;
             float subtleArmDragPitch = (0.06F * ascent - 0.04F * descent) * stillJumpFactor;
 
             if (rightFree) {
-                model.rightArm.roll += j * armSideRoll;
-                model.rightArm.pitch += j * subtleArmDragPitch;
+                model.rightArm.roll += effectiveJump * armSideRoll;
+                model.rightArm.pitch += effectiveJump * subtleArmDragPitch;
             }
             if (leftFree) {
-                model.leftArm.roll -= j * armSideRoll;
-                model.leftArm.pitch += j * subtleArmDragPitch;
+                model.leftArm.roll -= effectiveJump * armSideRoll;
+                model.leftArm.pitch += effectiveJump * subtleArmDragPitch;
             }
+        }
+
+        float effectiveFreefall = f * (1.0F - l);
+        if (effectiveFreefall > 0.001F) {
+            extraBodyY += applyFreefallPose(model, access, effectiveFreefall, rightFree, leftFree);
+        }
+
+        if (l > 0.001F) {
+            float[] bodyOffset = applyLandingPose(model, state, l, handSign, rightFree, leftFree);
+            extraBodyY += bodyOffset[0];
+            extraBodyZ += bodyOffset[1];
+        }
+
+        float effectiveIdle = ib * (1.0F - s) * (1.0F - j) * (1.0F - f) * (1.0F - l);
+        if (effectiveIdle > 0.001F) {
+            float[] idleOffset = applyIdlePose(model, access, effectiveIdle, handSign, turnScale, rightFree, leftFree);
+            extraBodyY += idleOffset[0];
+            extraBodyYaw += idleOffset[1];
         }
 
         if (c > 0.001F && access.pruebaNo1$getConsumeKind() != PlayerPoseRenderStateAccess.CONSUME_NONE) {
@@ -437,6 +678,190 @@ public final class PlayerPoseAnimator {
         model.leftArm.pivotY += extraBodyY;
         model.rightArm.pivotZ += extraBodyZ + MathHelper.sin(extraBodyYaw) * 5.0F;
         model.leftArm.pivotZ += extraBodyZ - MathHelper.sin(extraBodyYaw) * 5.0F;
+    }
+
+    private static float applyFreefallPose(
+            BipedEntityModel<?> model,
+            PlayerPoseRenderStateAccess access,
+            float ef,
+            boolean rightFree,
+            boolean leftFree
+    ) {
+        float ffTicks = access.pruebaNo1$getFreefallTicks();
+        float flailA = MathHelper.sin(ffTicks * 0.52F);
+        float flailB = MathHelper.cos(ffTicks * 0.52F);
+        float armFlutter = MathHelper.sin(ffTicks * 0.68F);
+
+        float bodyPitch = 0.34F;
+        float bodyY = 0.65F;
+        model.body.pitch += ef * bodyPitch;
+        model.body.pivotY += ef * bodyY;
+
+        model.head.pivotY += ef * bodyY;
+        model.head.pitch += ef * 0.14F;
+
+        float ffWaistZ = 12.0F * MathHelper.sin(ef * bodyPitch);
+        model.leftLeg.pivotZ += ffWaistZ;
+        model.rightLeg.pivotZ += ffWaistZ;
+        model.leftLeg.pivotY += ef * (-0.35F);
+        model.rightLeg.pivotY += ef * (-0.35F);
+
+        model.leftLeg.pitch = MathHelper.lerp(ef, model.leftLeg.pitch, 0.36F + 0.24F * flailA);
+        model.rightLeg.pitch = MathHelper.lerp(ef, model.rightLeg.pitch, 0.36F - 0.24F * flailA);
+        model.leftLeg.roll -= ef * 0.16F;
+        model.rightLeg.roll += ef * 0.16F;
+
+        if (rightFree) {
+            model.rightArm.pitch = MathHelper.lerp(ef, model.rightArm.pitch, -1.22F + 0.14F * armFlutter);
+            model.rightArm.roll = MathHelper.lerp(ef, model.rightArm.roll, 0.66F + 0.10F * flailB);
+            model.rightArm.yaw = MathHelper.lerp(ef, model.rightArm.yaw, -0.14F);
+        }
+        if (leftFree) {
+            model.leftArm.pitch = MathHelper.lerp(ef, model.leftArm.pitch, -1.22F - 0.14F * armFlutter);
+            model.leftArm.roll = MathHelper.lerp(ef, model.leftArm.roll, -0.66F - 0.10F * flailB);
+            model.leftArm.yaw = MathHelper.lerp(ef, model.leftArm.yaw, 0.14F);
+        }
+        return ef * bodyY;
+    }
+
+    private static float[] applyLandingPose(
+            BipedEntityModel<?> model,
+            PlayerEntityRenderState state,
+            float l,
+            float handSign,
+            boolean rightFree,
+            boolean leftFree
+    ) {
+        float bodyY = 2.85F;
+        float bodyZ = -0.40F;
+
+        model.body.pitch += l * 0.52F;
+        model.body.pivotY += l * bodyY;
+        model.body.pivotZ += l * bodyZ;
+
+        model.head.pivotY += l * 3.50F;
+        model.head.pivotZ += l * (-0.65F);
+        model.head.pitch += l * 0.15F;
+
+        ModelPart leadLeg = (handSign > 0.0F) ? model.leftLeg : model.rightLeg;
+        ModelPart rearLeg = (handSign > 0.0F) ? model.rightLeg : model.leftLeg;
+
+        leadLeg.pivotY += l * (-1.25F);
+        leadLeg.pivotZ += l * 3.20F;
+        leadLeg.pitch = MathHelper.lerp(l, leadLeg.pitch, -0.26F);
+
+        rearLeg.pivotY += l * (-1.15F);
+        rearLeg.pivotZ += l * 4.80F;
+        rearLeg.pitch = MathHelper.lerp(l, rearLeg.pitch, 0.34F);
+
+        model.rightLeg.roll += l * 0.06F;
+        model.leftLeg.roll -= l * 0.06F;
+
+        if (rightFree) {
+            model.rightArm.pitch = MathHelper.lerp(l, model.rightArm.pitch, 0.32F);
+            model.rightArm.roll = MathHelper.lerp(l, model.rightArm.roll, 0.28F);
+        } else if (state.rightArmPose != BipedEntityModel.ArmPose.SPYGLASS
+                && state.rightArmPose != BipedEntityModel.ArmPose.BOW_AND_ARROW) {
+            model.rightArm.pitch += l * 0.25F;
+        }
+
+        if (leftFree) {
+            model.leftArm.pitch = MathHelper.lerp(l, model.leftArm.pitch, 0.32F);
+            model.leftArm.roll = MathHelper.lerp(l, model.leftArm.roll, -0.28F);
+        } else if (state.leftArmPose != BipedEntityModel.ArmPose.SPYGLASS
+                && state.leftArmPose != BipedEntityModel.ArmPose.BOW_AND_ARROW) {
+            model.leftArm.pitch += l * 0.25F;
+        }
+
+        SCRATCH_POSE_OFFSET[0] = l * bodyY;
+        SCRATCH_POSE_OFFSET[1] = l * bodyZ;
+        return SCRATCH_POSE_OFFSET;
+    }
+
+    private static float[] applyIdlePose(
+            BipedEntityModel<?> model,
+            PlayerPoseRenderStateAccess access,
+            float ib,
+            float handSign,
+            float turnScale,
+            boolean rightFree,
+            boolean leftFree
+    ) {
+        float idleTicks = access.pruebaNo1$getIdleTicks();
+        float breath = MathHelper.sin(idleTicks * 0.085F);
+        float breathAlt = MathHelper.sin(idleTicks * 0.085F - 0.65F);
+
+        float cycle = (idleTicks % 160.0F) / 160.0F;
+        float glanceSign = (((int) (idleTicks / 160.0F)) % 2 == 0) ? 1.0F : -1.0F;
+        float lookEnv = smoothWindow(cycle, 0.15F, 0.24F, 0.43F, 0.52F);
+        float sighEnv = smoothWindow(cycle, 0.65F, 0.72F, 0.80F, 0.90F);
+
+        float bodyYaw = handSign * 0.085F * turnScale;
+        float bodyPitch = 0.025F + 0.015F * breath + 0.025F * sighEnv;
+        float bodyY = 0.22F + 0.08F * sighEnv;
+
+        model.body.pitch += ib * bodyPitch;
+        model.body.yaw += ib * bodyYaw;
+        model.body.roll += ib * (handSign * 0.018F);
+        model.body.pivotY += ib * bodyY;
+
+        model.head.pivotY += ib * (0.22F + 0.06F * breath + 0.10F * sighEnv);
+        model.head.pitch += ib * (0.02F + 0.025F * breathAlt + 0.055F * sighEnv - 0.025F * lookEnv);
+        model.head.yaw += ib * (glanceSign * 0.18F * lookEnv * turnScale);
+        model.head.roll += ib * (glanceSign * 0.055F * lookEnv * turnScale - handSign * 0.02F);
+
+        ModelPart leadLeg = (handSign > 0.0F) ? model.leftLeg : model.rightLeg;
+        ModelPart rearLeg = (handSign > 0.0F) ? model.rightLeg : model.leftLeg;
+
+        leadLeg.pitch += ib * (-0.09F);
+        leadLeg.yaw += ib * (-handSign * 0.09F);
+        leadLeg.roll += ib * (-handSign * 0.025F);
+        leadLeg.pivotZ += ib * (-0.55F);
+        leadLeg.pivotY += ib * 0.18F;
+
+        rearLeg.pitch += ib * 0.07F;
+        rearLeg.yaw += ib * (handSign * 0.05F);
+        rearLeg.roll += ib * (handSign * 0.02F);
+        rearLeg.pivotZ += ib * 0.35F;
+        rearLeg.pivotY += ib * 0.18F;
+
+        if (rightFree) {
+            model.rightArm.pitch += ib * (0.03F + 0.025F * breathAlt + 0.04F * sighEnv);
+            model.rightArm.roll += ib * (0.045F + 0.02F * breath + 0.025F * sighEnv);
+            model.rightArm.yaw += ib * bodyYaw;
+        }
+        if (leftFree) {
+            model.leftArm.pitch += ib * (-0.02F + 0.025F * breathAlt + 0.04F * sighEnv);
+            model.leftArm.roll -= ib * (0.045F + 0.02F * breath + 0.025F * sighEnv);
+            model.leftArm.yaw += ib * bodyYaw;
+        }
+
+        SCRATCH_POSE_OFFSET[0] = ib * bodyY;
+        SCRATCH_POSE_OFFSET[1] = ib * bodyYaw;
+        return SCRATCH_POSE_OFFSET;
+    }
+
+    private static float evalLandingEnvelope(float progress) {
+        if (progress <= 0.22F) {
+            return MathHelper.lerp(easeOutCubic(progress / 0.22F), 0.35F, 1.0F);
+        }
+        if (progress <= 0.36F) {
+            return 1.0F;
+        }
+        return 1.0F - smoothstep((progress - 0.36F) / 0.64F);
+    }
+
+    private static float smoothWindow(float x, float fadeInStart, float fadeInEnd, float fadeOutStart, float fadeOutEnd) {
+        if (x <= fadeInStart || x >= fadeOutEnd) {
+            return 0.0F;
+        }
+        if (x < fadeInEnd) {
+            return smoothstep((x - fadeInStart) / (fadeInEnd - fadeInStart));
+        }
+        if (x > fadeOutStart) {
+            return 1.0F - smoothstep((x - fadeOutStart) / (fadeOutEnd - fadeOutStart));
+        }
+        return 1.0F;
     }
 
     private static void applyConsumePose(
@@ -461,7 +886,7 @@ public final class PlayerPoseAnimator {
         float clampedHeadPitch = MathHelper.clamp(model.head.pitch, -1.05F, 1.05F);
         float clampedHeadYaw = MathHelper.clamp(model.head.yaw, -1.10F, 1.10F);
         float consumeTicks = access.pruebaNo1$getConsumeTicks();
-        float walkAmp = MathHelper.clamp(state.limbAmplitudeMultiplier, 0.0F, 1.0F);
+        float walkAmp = state.hasVehicle ? 0.0F : MathHelper.clamp(state.limbAmplitudeMultiplier, 0.0F, 1.0F);
         int kind = access.pruebaNo1$getConsumeKind();
 
         if (kind == PlayerPoseRenderStateAccess.CONSUME_EAT) {
@@ -502,7 +927,6 @@ public final class PlayerPoseAnimator {
         }
     }
 
-    /** Procesa el evento o acción solicitada. */
     public static void applyThirdPersonHeldConsumeTransform(
             PlayerEntityRenderState state,
             Arm arm,
@@ -544,7 +968,6 @@ public final class PlayerPoseAnimator {
         }
     }
 
-    /** Procesa el evento o acción solicitada. */
     public static boolean applyFirstPersonConsumeTransform(
             MatrixStack matrices,
             float tickDelta,
@@ -598,7 +1021,6 @@ public final class PlayerPoseAnimator {
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(raise * 8.0F));
         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(armSign * raise * 28.0F));
 
-        // Sección auxiliar
         matrices.translate(armSign * 0.56F, -0.52F, -0.72F);
         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(armSign * (pourCurve * 26.0F + actionEnv * gulpWave * 5.5F)));
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-(pourCurve * 12.0F + actionEnv * gulpWave * 2.5F)));

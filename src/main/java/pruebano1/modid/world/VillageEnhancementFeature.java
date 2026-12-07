@@ -61,6 +61,11 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
     public boolean generate(FeatureContext<DefaultFeatureConfig> context) {
         StructureWorldAccess world = context.getWorld();
         ChunkPos chunkPos = new ChunkPos(context.getOrigin());
+        Chunk chunk = world.getChunk(chunkPos.x, chunkPos.z);
+        Map<Structure, LongSet> refs = chunk.getStructureReferences();
+        if (refs == null || refs.isEmpty()) {
+            return false;
+        }
         ServerWorld serverWorld = world.toServerWorld();
         if (serverWorld.getRegistryKey() == World.OVERWORLD) {
             DrafteaCasinoManager.CasinoAnchor casinoAnchor = DrafteaCasinoManager.resolveAnchorForGeneration(
@@ -86,11 +91,6 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
                     return false;
                 }
             }
-        }
-        Chunk chunk = world.getChunk(chunkPos.x, chunkPos.z);
-        Map<Structure, LongSet> refs = chunk.getStructureReferences();
-        if (refs == null || refs.isEmpty()) {
-            return false;
         }
 
         Registry<Structure> structureRegistry = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE);
@@ -864,7 +864,7 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
 
         BlockState topState = ModBlocks.VILLAGE_LIGHT_POLE_TOP.getDefaultState()
                 .with(VillageLightPoleTopBlock.FACING, pole.facing);
-        world.setBlockState(topPos, topState, Block.NOTIFY_ALL);
+        world.setBlockState(topPos, topState, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
 
         if (!pole.outgoing.isEmpty() && world.getBlockEntity(topPos) instanceof VillagePoleTopBlockEntity poleBe) {
             List<BlockPos> targets = new ArrayList<>(pole.outgoing.size());

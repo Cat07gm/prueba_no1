@@ -8,7 +8,6 @@ import pruebano1.modid.ModItem;
 
 import java.util.concurrent.CompletableFuture;
 
-/** Módulo principal e implementación del sistema. */
 public class ModLootTableProvider extends FabricBlockLootTableProvider {
 
     public ModLootTableProvider(FabricDataOutput dataOutput, CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup) {
@@ -25,7 +24,6 @@ public class ModLootTableProvider extends FabricBlockLootTableProvider {
         addDrop(ModBlocks.ANTI_ERROR_CORE);
         addDrop(ModBlocks.ANTI_CORRUPTED_VOID);
 
-        // Sección auxiliar
         // simplemente usarías:
     }
 }

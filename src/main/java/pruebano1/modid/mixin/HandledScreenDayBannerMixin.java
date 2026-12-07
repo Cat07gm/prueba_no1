@@ -11,7 +11,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pruebano1.modid.client.DayCounterOverlay;
 
-/** Mixin de integración con el motor base. */
 @Mixin(HandledScreen.class)
 public abstract class HandledScreenDayBannerMixin {
 

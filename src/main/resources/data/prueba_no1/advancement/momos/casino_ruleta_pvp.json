@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/ruleta_winner",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:ruleta_todo_o_nada"
+    },
+    "title": {
+      "text": "Amistades Peligrosas"
+    },
+    "description": {
+      "text": "Gana un bote multijugador contra otros MoMos en la Ruleta de Todo o Nada."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

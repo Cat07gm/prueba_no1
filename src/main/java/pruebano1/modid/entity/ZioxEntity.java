@@ -33,7 +33,6 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** Entidad personalizada del mod. */
 public class ZioxEntity extends PathAwareEntity implements GeoEntity {
 
     public static final int MODE_ISLA_CAPTIVE = 0;
@@ -173,7 +172,9 @@ public class ZioxEntity extends PathAwareEntity implements GeoEntity {
                 this.setVelocity(Vec3d.ZERO);
                 this.fallDistance = 0.0F;
             } else if (distSq > 0.35D) {
-                this.getNavigation().startMovingTo(this.homePos.x, this.homePos.y, this.homePos.z, 0.95D);
+                if ((this.age + this.getId()) % 5 == 0 || this.getNavigation().isIdle()) {
+                    this.getNavigation().startMovingTo(this.homePos.x, this.homePos.y, this.homePos.z, 0.95D);
+                }
             } else {
                 this.getNavigation().stop();
             }

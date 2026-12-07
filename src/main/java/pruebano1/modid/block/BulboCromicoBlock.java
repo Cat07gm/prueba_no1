@@ -14,7 +14,6 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
 import pruebano1.modid.ModBlocks;
 
-/** Bloque o entidad de bloque personalizada. */
 public class BulboCromicoBlock extends Block {
 
     private static final VoxelShape SHAPE = Block.createCuboidShape(1.5D, 0.0D, 1.5D, 14.5D, 15.0D, 14.5D);

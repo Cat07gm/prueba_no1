@@ -339,7 +339,9 @@ public final class NpcCompanionMotor {
 
         if (self instanceof ChurrumaisEntity) {
             if (distSq > 6.25D) {
-                self.getNavigation().startMovingTo(target, 1.28D);
+                if ((self.age + self.getId()) % 5 == 0 || self.getNavigation().isIdle()) {
+                    self.getNavigation().startMovingTo(target, 1.28D);
+                }
             } else {
                 self.getNavigation().stop();
             }
@@ -355,14 +357,19 @@ public final class NpcCompanionMotor {
         }
 
         // Guardia Tony, Roque, El Chapito y Pi Didi: combate a distancia media con efecto propio
+        boolean repath = (self.age + self.getId()) % 5 == 0 || self.getNavigation().isIdle();
         if (distSq > 18.0D * 18.0D) {
-            self.getNavigation().startMovingTo(target, 1.12D);
+            if (repath) {
+                self.getNavigation().startMovingTo(target, 1.12D);
+            }
         } else if (distSq < 6.0D * 6.0D) {
-            Vec3d away = self.getPos().subtract(target.getPos());
-            Vec3d stepAway = away.lengthSquared() > 1.0E-4D
-                    ? self.getPos().add(away.normalize().multiply(4.0D))
-                    : self.getPos();
-            self.getNavigation().startMovingTo(stepAway.x, stepAway.y, stepAway.z, 1.05D);
+            if (repath) {
+                Vec3d away = self.getPos().subtract(target.getPos());
+                Vec3d stepAway = away.lengthSquared() > 1.0E-4D
+                        ? self.getPos().add(away.normalize().multiply(4.0D))
+                        : self.getPos();
+                self.getNavigation().startMovingTo(stepAway.x, stepAway.y, stepAway.z, 1.05D);
+            }
         } else {
             self.getNavigation().stop();
         }
@@ -426,7 +433,24 @@ public final class NpcCompanionMotor {
     }
 
     @Nullable
-    private static LivingEntity findZonaAntiTarget(PathAwareEntity self, ServerWorld world) {
+    private UUID cachedZonaAntiTargetUuid = null;
+
+    @Nullable
+    private LivingEntity findZonaAntiTarget(PathAwareEntity self, ServerWorld world) {
+        if ((self.age + self.getId()) % 10 != 0 && this.cachedZonaAntiTargetUuid != null) {
+            Entity cached = world.getEntity(this.cachedZonaAntiTargetUuid);
+            if (cached instanceof LivingEntity e && e.isAlive() && !e.isInvulnerable()
+                    && e.squaredDistanceTo(self) <= 46.0D * 46.0D) {
+                if (e instanceof AntiLonTerryEntity anti) {
+                    if (!anti.isInAnyCinematic() && !anti.isIntroFrozen()
+                            && !anti.isVanished() && !anti.isDungeonSuspended()) {
+                        return e;
+                    }
+                } else if (AntiLonTerryDungeonManager.isAntiClone(e)) {
+                    return e;
+                }
+            }
+        }
         Box box = self.getBoundingBox().expand(42.0D, 24.0D, 42.0D);
         List<LivingEntity> candidates = world.getEntitiesByClass(LivingEntity.class, box, e -> {
             if (!e.isAlive() || e.isInvulnerable()) {
@@ -449,6 +473,7 @@ public final class NpcCompanionMotor {
                 best = c;
             }
         }
+        this.cachedZonaAntiTargetUuid = best != null ? best.getUuid() : null;
         return best;
     }
 
@@ -503,7 +528,9 @@ public final class NpcCompanionMotor {
                 self.fallDistance = 0.0F;
             }
         } else if (distSq > 3.8D * 3.8D) {
-            self.getNavigation().startMovingTo(followed, 1.12D);
+            if ((self.age + self.getId()) % 5 == 0 || self.getNavigation().isIdle()) {
+                self.getNavigation().startMovingTo(followed, 1.12D);
+            }
         } else {
             self.getNavigation().stop();
             self.getLookControl().lookAt(followed, 28.0F, 28.0F);
@@ -553,7 +580,9 @@ public final class NpcCompanionMotor {
             self.setVelocity(Vec3d.ZERO);
             self.fallDistance = 0.0F;
         } else if (distSq > 1.6D * 1.6D) {
-            self.getNavigation().startMovingTo(this.anchorPos.x, this.anchorPos.y, this.anchorPos.z, 0.95D);
+            if ((self.age + self.getId()) % 5 == 0 || self.getNavigation().isIdle()) {
+                self.getNavigation().startMovingTo(this.anchorPos.x, this.anchorPos.y, this.anchorPos.z, 0.95D);
+            }
         } else {
             self.getNavigation().stop();
         }

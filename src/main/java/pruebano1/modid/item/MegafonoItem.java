@@ -20,7 +20,6 @@ import pruebano1.modid.ModSounds;
 
 import java.util.List;
 
-/** Objeto personalizado del mod. */
 public class MegafonoItem extends Item {
 
     private static final String[] ANNOUNCEMENTS = {

@@ -9,7 +9,6 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.util.math.MathHelper;
 
-/** Partícula visual personalizada. */
 public class AstralitaStarParticle extends SpriteBillboardParticle {
 
     private final SpriteProvider spriteProvider;

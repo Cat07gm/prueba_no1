@@ -21,7 +21,6 @@ import pruebano1.modid.entity.WhiteHousePrisonerEntity;
 
 import java.util.List;
 
-/** Gestión de estado y lógica del sistema. */
 public final class StorySideQuestManager {
 
     public static final int CHAPITO_REQUIRED_MERCANCIA = 45;
@@ -128,6 +127,7 @@ public final class StorySideQuestManager {
                         ensureRoqueSpeedBonus(p);
                         grantRoqueItemRewardIfUnclaimed(p, story);
                     }
+                    ModAdvancements.grantTeam(server, "story_roque_tuneo");
                     return true;
                 }
                 int nowDelivered = story.getRoqueKitsDelivered();
@@ -229,6 +229,7 @@ public final class StorySideQuestManager {
                         ensureRoqueSpeedBonus(p);
                         grantRoqueItemRewardIfUnclaimed(p, story);
                     }
+                    ModAdvancements.grantTeam(server, "story_roque_tuneo");
                     return;
                 }
                 int nowDelivered = story.getRoqueKitsDelivered();
@@ -326,6 +327,7 @@ public final class StorySideQuestManager {
                         ensureChapitoArmorBonus(p);
                         grantChapitoReward(p, story);
                     }
+                    ModAdvancements.grantTeam(server, "mazi_mercancia_chapito");
                     return;
                 }
 
@@ -440,6 +442,7 @@ public final class StorySideQuestManager {
                             false
                     );
                 }
+                ModAdvancements.grantTeam(server, "mazi_disco_platino");
                 return;
             }
         }

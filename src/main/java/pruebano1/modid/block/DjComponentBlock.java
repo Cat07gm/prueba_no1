@@ -16,7 +16,6 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import org.jetbrains.annotations.Nullable;
 
-/** Bloque o entidad de bloque personalizada. */
 public class DjComponentBlock extends HorizontalFacingBlock {
 
     public static final MapCodec<DjComponentBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(

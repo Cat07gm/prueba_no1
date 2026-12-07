@@ -20,7 +20,6 @@ import pruebano1.modid.entity.ModEntities;
 
 import java.util.Set;
 
-/** Mixin de integración con el motor base. */
 @Mixin(Raid.class)
 public abstract class RaidHiplerMixin {
 

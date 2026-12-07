@@ -9,7 +9,6 @@ import net.minecraft.world.biome.BiomeKeys;
 
 import java.util.Optional;
 
-/** Gestión de estado y lógica del sistema. */
 public final class GreenGrassBiomeHelper {
 
     private GreenGrassBiomeHelper() {
@@ -61,7 +60,6 @@ public final class GreenGrassBiomeHelper {
         return !biome.isCold(pos, 64);
     }
 
-    /** Evalúa o resuelve información del estado actual. */
     public static boolean isGreenForestBiome(RegistryEntry<Biome> biomeEntry, BlockPos pos) {
         if (!isGreenGrassBiomeExcludingSavanna(biomeEntry, pos)) {
             return false;

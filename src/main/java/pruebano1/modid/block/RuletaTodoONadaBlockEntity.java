@@ -39,7 +39,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** Entidad personalizada del mod. */
 public class RuletaTodoONadaBlockEntity extends BlockEntity {
 
     public static final int MODE_SOLO = 0;
@@ -125,6 +124,9 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
     }
 
     public void serverTick(ServerWorld world) {
+        if (!this.spinning && !this.soloActive) {
+            return;
+        }
         this.prevWheelAngle = this.wheelAngle;
         if (this.spinning) {
             this.wheelAngle = (this.wheelAngle + this.spinVelocity) % 360.0F;
@@ -324,6 +326,9 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
         if (owner != null && streak >= 3 && !dueToTimeout) {
             pruebano1.modid.world.ModAdvancements.grant(owner, "casino_racha_imparable");
         }
+        if (owner != null && !dueToTimeout && (streak >= 5 || payout >= 256)) {
+            pruebano1.modid.world.ModAdvancements.grant(owner, "casino_racha_leyenda");
+        }
 
         ItemStack bonus = (!dueToTimeout && streak >= 2) ? rollSoloStreakBonus(streak, world.getRandom()) : ItemStack.EMPTY;
         boolean bigBonus = !bonus.isEmpty() && isBigBonusItem(bonus.getItem());
@@ -453,6 +458,9 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
         giveCurrency(world, winnerPlayer, currency, totalPot);
         if (winnerPlayer != null) {
             pruebano1.modid.world.ModAdvancements.grant(winnerPlayer, "ruleta_winner");
+            if (this.pvpParticipants.size() >= 2) {
+                pruebano1.modid.world.ModAdvancements.grant(winnerPlayer, "casino_ruleta_pvp");
+            }
         }
 
         int participantCount = this.pvpParticipants.size();

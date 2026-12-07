@@ -32,7 +32,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Módulo principal e implementación del sistema. */
 public class IslaPensteinCustomEdits {
 
     public static final int MIN_SAVE_Y = 60;
@@ -47,11 +46,26 @@ public class IslaPensteinCustomEdits {
     public record SavedBlockEntity(int relX, int y, int relZ, NbtCompound nbt) {}
 
     public record SavedChunkData(
-            List<NbtCompound> paletteNbt,
             List<BlockState> decodedPalette,
-            int[] blockIndices,
+            short[] blockIndices,
             List<SavedBlockEntity> blockEntities
     ) {}
+
+    static short[] toShortIndices(int[] src) {
+        short[] dst = new short[src.length];
+        for (int i = 0; i < src.length; i++) {
+            dst[i] = src[i] < 0 ? (short) -1 : (short) src[i];
+        }
+        return dst;
+    }
+
+    static int[] toIntIndices(short[] src) {
+        int[] dst = new int[src.length];
+        for (int i = 0; i < src.length; i++) {
+            dst[i] = src[i];
+        }
+        return dst;
+    }
 
     private static String chunkKey(int relChunkX, int relChunkZ) {
         return relChunkX + "_" + relChunkZ;
@@ -175,7 +189,7 @@ public class IslaPensteinCustomEdits {
 
                     if (indices.length == 16 * 16 * Y_COUNT) {
                         List<BlockState> decodedPalette = decodeAndSanitizePalette(palette);
-                        SAVED_CHUNKS.put(key, new SavedChunkData(palette, decodedPalette, indices, beList));
+                        SAVED_CHUNKS.put(key, new SavedChunkData(List.copyOf(decodedPalette), toShortIndices(indices), List.copyOf(beList)));
                     }
                 }
                 Prueba_no1.LOGGER.info("Cargados " + SAVED_CHUNKS.size() + " chunks personalizados de Isla Penstein con inventarios.");
@@ -219,7 +233,6 @@ public class IslaPensteinCustomEdits {
         return state;
     }
 
-    /** Procesa el evento o acción solicitada. */
     public static void applyCustomChunkIfPresent(
             StructureWorldAccess world,
             BlockBox chunkBox,
@@ -250,7 +263,6 @@ public class IslaPensteinCustomEdits {
         BlockPos.Mutable belowPos = new BlockPos.Mutable();
         int idx = 0;
 
-        // Definición de bloques
         for (int lx = 0; lx < 16; lx++) {
             int wx = baseX + lx;
             int dx = wx - centerX;
@@ -414,7 +426,7 @@ public class IslaPensteinCustomEdits {
 
                 SAVED_CHUNKS.put(
                         chunkKey(relChunkX, relChunkZ),
-                        new SavedChunkData(paletteNbt, paletteStates, indices, chunkBlockEntities)
+                        new SavedChunkData(List.copyOf(paletteStates), toShortIndices(indices), List.copyOf(chunkBlockEntities))
                 );
                 savedCount++;
             }
@@ -428,6 +440,11 @@ public class IslaPensteinCustomEdits {
                 false
         );
         return savedCount;
+    }
+
+    public static synchronized void unloadMemoryCache() {
+        SAVED_CHUNKS.clear();
+        initialized = false;
     }
 
     public static synchronized void clearAllSavedEdits() {
@@ -450,9 +467,11 @@ public class IslaPensteinCustomEdits {
             for (Map.Entry<String, SavedChunkData> entry : SAVED_CHUNKS.entrySet()) {
                 NbtCompound cTag = new NbtCompound();
                 NbtList palList = new NbtList();
-                palList.addAll(entry.getValue().paletteNbt());
+                for (BlockState state : entry.getValue().decodedPalette()) {
+                    palList.add(NbtHelper.fromBlockState(state));
+                }
                 cTag.put("Palette", palList);
-                cTag.putIntArray("Blocks", entry.getValue().blockIndices());
+                cTag.putIntArray("Blocks", toIntIndices(entry.getValue().blockIndices()));
 
                 if (entry.getValue().blockEntities() != null && !entry.getValue().blockEntities().isEmpty()) {
                     NbtList beList = new NbtList();

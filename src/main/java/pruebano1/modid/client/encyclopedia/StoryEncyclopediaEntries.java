@@ -27,7 +27,6 @@ import java.util.Set;
 import static pruebano1.modid.client.encyclopedia.EncyclopediaRegistry.buildEntityStats;
 import static pruebano1.modid.client.encyclopedia.EncyclopediaRegistry.buildGearStats;
 
-/** Módulo principal e implementación del sistema. */
 final class StoryEncyclopediaEntries {
 
     private StoryEncyclopediaEntries() {

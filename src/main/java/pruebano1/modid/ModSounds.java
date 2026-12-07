@@ -91,7 +91,6 @@ public class ModSounds {
             SoundEvent.of(JOSE_TORRES_BOLA_HIELO_ID)
     );
 
-    // Gestión de audio
     public static final Identifier DRAFTEA_COIN_ID = Identifier.of(Prueba_no1.MOD_ID, "draftea_coin");
     public static final SoundEvent DRAFTEA_COIN = Registry.register(
             Registries.SOUND_EVENT,
@@ -286,6 +285,13 @@ public class ModSounds {
             Registries.SOUND_EVENT,
             ANTI_LON_TERRY_BOSS_MUSIC_ID,
             SoundEvent.of(ANTI_LON_TERRY_BOSS_MUSIC_ID)
+    );
+
+    public static final Identifier ANTI_LON_TERRY_BOSS_MUSIC_LOOP_ID = Identifier.of(Prueba_no1.MOD_ID, "anti_lon_terry_boss_music_loop");
+    public static final SoundEvent ANTI_LON_TERRY_BOSS_MUSIC_LOOP = Registry.register(
+            Registries.SOUND_EVENT,
+            ANTI_LON_TERRY_BOSS_MUSIC_LOOP_ID,
+            SoundEvent.of(ANTI_LON_TERRY_BOSS_MUSIC_LOOP_ID)
     );
 
     public static final Identifier ANTI_CLONES_BOSS_MUSIC_ID = Identifier.of(Prueba_no1.MOD_ID, "anti_clones_boss_music");

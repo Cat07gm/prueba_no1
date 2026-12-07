@@ -70,7 +70,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Entidad personalizada del mod. */
 public class AmloEntity extends HostileEntity implements GeoEntity {
 
     public static final int SPECIAL_NONE = 0;
@@ -252,7 +251,8 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
                 .add(EntityAttributes.MAX_HEALTH, 1100.0D)
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.28D)
                 .add(EntityAttributes.ATTACK_DAMAGE, 0.0D)
-                .add(EntityAttributes.ARMOR, 10.0D)
+                .add(EntityAttributes.ARMOR, 11.0D)
+                .add(EntityAttributes.ARMOR_TOUGHNESS, 1.5D)
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, 0.90D)
                 .add(EntityAttributes.FOLLOW_RANGE, 64.0D)
                 .add(EntityAttributes.STEP_HEIGHT, 1.2D);
@@ -616,6 +616,9 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
     }
 
     private void updateTacticalMovement(LivingEntity target) {
+        if ((this.age + this.getId()) % 5 != 0 && !this.getNavigation().isIdle()) {
+            return;
+        }
         double distSq = this.squaredDistanceTo(target);
         if (distSq > 14.0D * 14.0D) {
             this.getNavigation().startMovingTo(target, 1.05D);
@@ -956,7 +959,6 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
                             MathHelper.clamp(pull.z, -1.65D, 1.65D)
                     );
                 } else {
-                    // Sección auxiliar
                     if (dist > 2.2D) {
                         Vec3d pull = diff.multiply(0.32D);
                         player.setVelocity(
@@ -1035,10 +1037,10 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
         if (ticks == 10 || ticks == 16 || ticks == 22 || ticks == 28 || ticks == 34) {
             LivingEntity aim = resolveBecasTarget(world);
             if (aim != null) {
-                fireTargetedBienestarSalvo(world, aim, 14.5F * dmgMult);
+                fireTargetedBienestarSalvo(world, aim, 11.5F * dmgMult);
             }
         } else if (ticks == 44 || ticks == 56) {
-            fireOmnidirectionalBienestarCards(world, 18, 14.5F * dmgMult);
+            fireOmnidirectionalBienestarCards(world, 18, 11.5F * dmgMult);
         }
 
         if (ticks >= BECAS_DURATION_TICKS) {
@@ -1146,7 +1148,7 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
         double startZ = this.getZ();
 
         float dmgMult = BossScalingHelper.totalSpecialDamageMultiplier(this, this.scaledExtraPlayers);
-        DespensaDifProjectileEntity boxProj = new DespensaDifProjectileEntity(world, this, 30.0F * dmgMult);
+        DespensaDifProjectileEntity boxProj = new DespensaDifProjectileEntity(world, this, 24.0F * dmgMult);
         boxProj.setPosition(startX, startY, startZ);
 
         double dx = target.getX() - startX;

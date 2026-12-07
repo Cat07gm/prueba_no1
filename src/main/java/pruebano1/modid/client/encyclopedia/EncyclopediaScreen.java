@@ -48,7 +48,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Interfaz gráfica y superposición en cliente. */
 public class EncyclopediaScreen extends Screen {
 
     private static final int SIDEBAR_CARD_GAP = 3;
@@ -581,7 +580,6 @@ public class EncyclopediaScreen extends Screen {
 
         this.renderBackground(context, mouseX, mouseY, delta);
 
-        // Sección auxiliar
         EncyclopediaTheme.drawBookOuterFrame(context, winX, winY, winW, winH);
 
         renderTopBar(context, mouseX, mouseY);
@@ -1963,7 +1961,6 @@ public class EncyclopediaScreen extends Screen {
     private void drawStatCard(DrawContext context, StatInfo stat, int x, int y, int w, int h) {
         EncyclopediaTheme.drawParchmentCard(context, x, y, w, h, false, false);
         EncyclopediaTheme.drawScaledText(context, this.textRenderer, stat.label(), x + 6, y + 4, 0.80F, EncyclopediaTheme.INK_MUTED, false);
-        // Sección auxiliar
         context.fill(x + 3, y + 14, x + w - 3, y + h - 3, EncyclopediaTheme.WOOD_DARK);
         EncyclopediaTheme.drawScaledText(context, this.textRenderer, stat.value(), x + 6, y + 16.5F, 0.86F, stat.valueColor(), false);
     }
@@ -2164,9 +2161,11 @@ public class EncyclopediaScreen extends Screen {
                     int outColor = outLocked ? EncyclopediaTheme.INK_MUTED : EncyclopediaTheme.INK_TITLE;
                     int labelX = outX + outSize + 8;
                     int labelMaxW = Math.max(30, x + w - labelX - innerPad);
-                    List<OrderedText> outLines = method.output().isDynamic()
-                            ? this.textRenderer.wrapLines(Text.literal(outPlain), labelMaxW)
-                            : getCachedWrappedLines("out_" + method.title() + "_" + outPlain, outPlain, labelMaxW);
+                    List<OrderedText> outLines = getCachedWrappedLines(
+                            "out_" + method.title() + "_" + outPlain + "_" + labelMaxW,
+                            outPlain,
+                            labelMaxW
+                    );
                     int ly = outY + 4;
                     for (OrderedText ol : outLines) {
                         context.drawText(this.textRenderer, ol, labelX, ly, outColor, false);

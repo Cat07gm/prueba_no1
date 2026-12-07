@@ -185,7 +185,6 @@ public class ModItemGroups {
                 entries.add(ModItem.CREDENCIAL_DIPLOMATICA);
                 entries.add(ModItem.KIT_TUNEO_MOTO);
 
-                // Sección auxiliar
                 entries.add(ModItem.BANANA);
                 entries.add(ModItem.BANANA_JADE_VOLCANICA);
                 entries.add(ModItem.MARIJUANA);

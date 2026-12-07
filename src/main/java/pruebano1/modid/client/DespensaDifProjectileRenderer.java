@@ -8,7 +8,6 @@ import pruebano1.modid.entity.DespensaDifProjectileEntity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/** Componente de renderizado en cliente. */
 public class DespensaDifProjectileRenderer extends GeoEntityRenderer<DespensaDifProjectileEntity> {
 
     public DespensaDifProjectileRenderer(EntityRendererFactory.Context renderManager) {

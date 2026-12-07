@@ -18,7 +18,6 @@ import pruebano1.modid.ModBlockEntities;
 
 import java.util.UUID;
 
-/** Entidad personalizada del mod. */
 public class DrafteaBlockEntity extends BlockEntity {
 
     public static final int REELS = 3;

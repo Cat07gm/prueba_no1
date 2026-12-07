@@ -14,7 +14,6 @@ import pruebano1.modid.entity.BossScalingHelper;
 import pruebano1.modid.world.CasinoPrankManager;
 import pruebano1.modid.world.DownedStateManager;
 
-/** Objeto personalizado del mod. */
 public class AnexadorItem extends Item {
 
     public AnexadorItem(Settings settings) {

@@ -28,12 +28,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Generación y estructura del mundo. */
 public class CisternaStructure extends Structure {
 
     public static final MapCodec<CisternaStructure> CODEC = createCodec(CisternaStructure::new);
 
-    // Sección auxiliar
     public static final RandomSpreadStructurePlacement PLACEMENT = new RandomSpreadStructurePlacement(
             380,
             150,
@@ -214,7 +212,6 @@ public class CisternaStructure extends Structure {
             int seaLevel = chunkGenerator.getSeaLevel();
             SiteEval chosenEval = null;
 
-            // Control de aparición y oleadas
             for (int ring = 1; ring <= 6; ring++) {
                 SiteEval bestInRing = null;
                 for (int rx = -ring; rx <= ring; rx++) {
@@ -247,7 +244,6 @@ public class CisternaStructure extends Structure {
                 }
             }
 
-            // Sección auxiliar
             if (chosenEval == null) {
                 for (int ring = 1; ring <= 8; ring++) {
                     SiteEval bestInRing = null;

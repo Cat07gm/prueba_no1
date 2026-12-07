@@ -12,7 +12,6 @@ import net.minecraft.client.render.item.model.special.SpecialModelRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ModelTransformationMode;
 
-/** Componente de renderizado en cliente. */
 public class AnoritaTridentSpecialModelRenderer implements SimpleSpecialModelRenderer {
 
     private final AnoritaTridentModel model;

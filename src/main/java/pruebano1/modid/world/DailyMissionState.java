@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Gestión de estado y lógica del sistema. */
 public class DailyMissionState extends PersistentState {
 
     private static final String STATE_KEY = Prueba_no1.MOD_ID + "_daily_missions";

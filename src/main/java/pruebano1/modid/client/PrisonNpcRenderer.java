@@ -14,7 +14,6 @@ import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/** Componente de renderizado en cliente. */
 public class PrisonNpcRenderer<T extends PathAwareEntity & GeoEntity> extends GeoEntityRenderer<T> {
 
     private final boolean translucent;

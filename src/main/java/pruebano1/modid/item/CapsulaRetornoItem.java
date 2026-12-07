@@ -23,7 +23,6 @@ import pruebano1.modid.world.LobbyTowerManager;
 import java.util.List;
 import java.util.Set;
 
-/** Objeto personalizado del mod. */
 public class CapsulaRetornoItem extends Item {
 
     public CapsulaRetornoItem(Settings settings) {

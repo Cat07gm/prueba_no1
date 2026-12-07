@@ -3,7 +3,6 @@ package pruebano1.modid.item;
 import net.minecraft.util.Rarity;
 import pruebano1.modid.client.encyclopedia.EncyclopediaTheme;
 
-/** Módulo principal e implementación del sistema. */
 public enum TerryBackpackTier {
     WHITE(
             "terry_backpack_white",

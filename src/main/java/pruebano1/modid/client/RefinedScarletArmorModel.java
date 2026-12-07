@@ -11,7 +11,6 @@ import net.minecraft.client.render.entity.model.ArmorEntityModel;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.state.BipedEntityRenderState;
 
-/** Componente de renderizado en cliente. */
 public class RefinedScarletArmorModel<S extends BipedEntityRenderState> extends ArmorEntityModel<S> {
 
     public RefinedScarletArmorModel(ModelPart root) {
@@ -30,7 +29,6 @@ public class RefinedScarletArmorModel<S extends BipedEntityRenderState> extends 
         ModelData modelData = ArmorEntityModel.getModelData(new Dilation(1.0F));
         ModelPartData root = modelData.getRoot();
 
-        // Sección auxiliar
         ModelPartData body = root.addChild("body",
                 ModelPartBuilder.create().uv(16, 16).cuboid(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F,
                         new Dilation(0.58F)),

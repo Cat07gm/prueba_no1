@@ -15,7 +15,6 @@ import org.joml.Matrix4f;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.Prueba_no1;
 
-/** Componente de renderizado en cliente. */
 public class Top1TitleBadgeFeatureRenderer extends FeatureRenderer<PlayerEntityRenderState, PlayerEntityModel> {
 
     private static final Identifier REYNOSA_BADGE_TEXTURE = Identifier.of(
@@ -53,7 +52,6 @@ public class Top1TitleBadgeFeatureRenderer extends FeatureRenderer<PlayerEntityR
         }
 
         this.getContextModel().head.rotate(matrices);
-        // Sección auxiliar
         matrices.translate(0.0F, -0.82F + bob, 0.0F);
 
         // Cara trasera y frontal para que se lea nítidamente desde ambos lados

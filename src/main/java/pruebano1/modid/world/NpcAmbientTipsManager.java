@@ -28,7 +28,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Gestión de estado y lógica del sistema. */
 public final class NpcAmbientTipsManager {
 
     private static final double PROXIMITY_RADIUS_H = 7.5D;

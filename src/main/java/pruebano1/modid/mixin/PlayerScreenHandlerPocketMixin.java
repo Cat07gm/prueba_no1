@@ -18,7 +18,6 @@ import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.inventory.PlayerPocketSlotAccess;
 import pruebano1.modid.inventory.PocketSlotInventory;
 
-/** Mixin de integración con el motor base. */
 @Mixin(PlayerScreenHandler.class)
 public abstract class PlayerScreenHandlerPocketMixin extends AbstractCraftingScreenHandler {
 

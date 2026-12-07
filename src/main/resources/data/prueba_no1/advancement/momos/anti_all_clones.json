@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/anti_clone",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:anti_error_core"
+    },
+    "title": {
+      "text": "Purgador de Ecos"
+    },
+    "description": {
+      "text": "Derrota a los 6 clones Anti de los jefes anteriores en la Zona Anti."
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

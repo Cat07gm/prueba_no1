@@ -16,7 +16,6 @@ import pruebano1.modid.client.CisternaCinematicController;
 import pruebano1.modid.client.CisternaClientState;
 import pruebano1.modid.network.CisternaBoundsPayload;
 
-/** Mixin de integración con el motor base. */
 @Mixin(BackgroundRenderer.class)
 public abstract class CisternaFogMixin {
 

@@ -5,7 +5,6 @@ import net.minecraft.block.BlockState;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 
-/** Bloque o entidad de bloque personalizada. */
 public class AntiGlitchBlock extends Block {
 
     public static final BooleanProperty TRANSIENT_WAVE = BooleanProperty.of("transient_wave");

@@ -22,7 +22,6 @@ import pruebano1.modid.Prueba_no1;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-/** Módulo principal e implementación del sistema. */
 public class ModRecipeProvider extends FabricRecipeProvider {
 
     public ModRecipeProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registriesFuture) {
@@ -39,7 +38,6 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 offerSmelting(scarletOres, RecipeCategory.MISC, ModItem.SCARLET_INGOT, 1.0f, 200, "scarlet_ingot");
                 offerBlasting(scarletOres, RecipeCategory.MISC, ModItem.SCARLET_INGOT, 1.0f, 100, "scarlet_ingot");
 
-                // Lógica de combate y habilidades
                 offerReversibleCompactingRecipes(
                         RecipeCategory.MISC,
                         ModItem.SCARLET_INGOT,
@@ -47,7 +45,6 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                         ModBlocks.SCARLET_BLOCK
                 );
 
-                // Sección auxiliar
                 createShaped(RecipeCategory.COMBAT, ModItem.SCARLET_SWORD)
                         .pattern("#")
                         .pattern("#")
@@ -93,7 +90,6 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                         .criterion(hasItem(ModItem.SCARLET_INGOT), conditionsFromItem(ModItem.SCARLET_INGOT))
                         .offerTo(exporter);
 
-                // Definición de objetos
                 createShaped(RecipeCategory.COMBAT, ModItem.SCARLET_HELMET)
                         .pattern("###")
                         .pattern("# #")
@@ -124,7 +120,6 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                         .criterion(hasItem(ModItem.SCARLET_INGOT), conditionsFromItem(ModItem.SCARLET_INGOT))
                         .offerTo(exporter);
 
-                // Sección auxiliar
                 createShaped(RecipeCategory.COMBAT, ModItem.SCARTY)
                         .pattern("#D#")
                         .pattern("#E#")
@@ -167,7 +162,6 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 // Fase 3
                 offerRefinedScarletUpgrade(exporter, ModItem.SCARLET_BRACELET, RecipeCategory.TOOLS, ModItem.REFINED_SCARLET_BRACELET, "refined_scarlet_bracelet_smithing");
 
-                // Sección auxiliar
                 createShapeless(RecipeCategory.MISC, ModItem.REFINED_SCARLET_INGOT)
                         .input(Items.NETHERITE_INGOT)
                         .input(ModItem.SCARLET_INGOT, 4)
@@ -175,7 +169,6 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                         .criterion(hasItem(ModItem.SCARLET_INGOT), conditionsFromItem(ModItem.SCARLET_INGOT))
                         .offerTo(exporter, RegistryKey.of(RegistryKeys.RECIPE, Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet_ingot")));
 
-                // Reglas de protección
                 createShaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.REFINED_SCARLET_BLOCK)
                         .pattern("###")
                         .pattern("###")
@@ -200,7 +193,6 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                                 conditionsFromItem(ModItem.REFINED_SCARLET_UPGRADE_SMITHING_TEMPLATE))
                         .offerTo(exporter, RegistryKey.of(RegistryKeys.RECIPE, Identifier.of(Prueba_no1.MOD_ID, "refined_scarlet_upgrade_smithing_template")));
 
-                // Sección auxiliar
                 offerRefinedScarletUpgrade(exporter, ModItem.SCARLET_SWORD, RecipeCategory.COMBAT, ModItem.REFINED_SCARLET_SWORD, "refined_scarlet_sword_smithing");
                 offerRefinedScarletUpgrade(exporter, ModItem.SCARLET_PICKAXE, RecipeCategory.TOOLS, ModItem.REFINED_SCARLET_PICKAXE, "refined_scarlet_pickaxe_smithing");
                 offerRefinedScarletUpgrade(exporter, ModItem.SCARLET_AXE, RecipeCategory.TOOLS, ModItem.REFINED_SCARLET_AXE, "refined_scarlet_axe_smithing");
@@ -231,7 +223,6 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                                 conditionsFromItem(ModItem.JOTWILS_UPGRADE_SMITHING_TEMPLATE))
                         .offerTo(exporter, RegistryKey.of(RegistryKeys.RECIPE, Identifier.of(Prueba_no1.MOD_ID, "jotwils_upgrade_smithing_template")));
 
-                // Sección auxiliar
                 offerJotwilsScarletUpgrade(exporter, ModItem.SCARLET_SWORD, RecipeCategory.COMBAT, ModItem.JOTWILS_SCARLET_SWORD, "jotwils_scarlet_sword_smithing");
                 offerJotwilsScarletUpgrade(exporter, ModItem.SCARLET_PICKAXE, RecipeCategory.TOOLS, ModItem.JOTWILS_SCARLET_PICKAXE, "jotwils_scarlet_pickaxe_smithing");
                 offerJotwilsScarletUpgrade(exporter, ModItem.SCARLET_AXE, RecipeCategory.TOOLS, ModItem.JOTWILS_SCARLET_AXE, "jotwils_scarlet_axe_smithing");

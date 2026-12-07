@@ -10,7 +10,6 @@ import pruebano1.modid.entity.PiDidiEntity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/** Componente de renderizado en cliente. */
 public class PiDidiRenderer extends GeoEntityRenderer<PiDidiEntity> {
 
     public PiDidiRenderer(EntityRendererFactory.Context renderManager) {

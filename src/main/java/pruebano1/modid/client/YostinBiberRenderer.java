@@ -7,7 +7,6 @@ import pruebano1.modid.entity.YostinBiberEntity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/** Componente de renderizado en cliente. */
 public class YostinBiberRenderer extends GeoEntityRenderer<YostinBiberEntity> {
 
     public YostinBiberRenderer(EntityRendererFactory.Context renderManager) {

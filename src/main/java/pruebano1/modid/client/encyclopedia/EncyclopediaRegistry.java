@@ -42,7 +42,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** Gestión de estado y lógica del sistema. */
 public final class EncyclopediaRegistry {
 
     private static volatile List<EncyclopediaEntry> entries;
@@ -880,13 +879,14 @@ public final class EncyclopediaRegistry {
                 .stage(DungeonStage.CASA_JOSE_TORRES)
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModItem.JOTWILS_SCARLET_HELMET)
-                .description("Casco de Escarlata con visor térmico brillante. Mantiene la resistencia de la Escarlata normal, pero al completar las 4 piezas otorga inmunidad absoluta contra el frío y el congelamiento de José Torres.")
+                .description("Casco de Escarlata con visor térmico brillante. Supera en protección y dureza a la Escarlata normal, y al completar las 4 piezas otorga inmunidad absoluta contra el frío y el congelamiento de José Torres.")
                 .mystery(
                         "Yelmo incandescente diseñado como counter contra las tormentas de hielo de Etapa II.",
                         "Derrota a Jefri Penstein o analízalo con la Lupa."
                 )
                 .statsSupplier(() -> buildGearStats(ModItem.JOTWILS_SCARLET_HELMET, List.of(
-                        new StatInfo("Dureza", "+2.5 (igual a Escarlata)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Dureza", "+3.0 (superior a Escarlata)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Resistencia empuje", "5% por pieza", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Reparación", "Diamante de calor / Escarlata")
                 )))
                 .effects(
@@ -915,7 +915,8 @@ public final class EncyclopediaRegistry {
                         "Completa Isla Penstein o examínala con la Lupa."
                 )
                 .statsSupplier(() -> buildGearStats(ModItem.JOTWILS_SCARLET_CHESTPLATE, List.of(
-                        new StatInfo("Dureza", "+2.5 (igual a Escarlata)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Dureza", "+3.0 (superior a Escarlata)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Resistencia empuje", "5% por pieza", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Reparación", "Diamante de calor / Escarlata")
                 )))
                 .effects(
@@ -944,7 +945,8 @@ public final class EncyclopediaRegistry {
                         "Desbloquea Etapa II o usa la Lupa."
                 )
                 .statsSupplier(() -> buildGearStats(ModItem.JOTWILS_SCARLET_LEGGINGS, List.of(
-                        new StatInfo("Dureza", "+2.5 (igual a Escarlata)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Dureza", "+3.0 (superior a Escarlata)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Resistencia empuje", "5% por pieza", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Reparación", "Diamante de calor / Escarlata")
                 )))
                 .effects(
@@ -973,7 +975,8 @@ public final class EncyclopediaRegistry {
                         "Derrota a Jefri Penstein o analízalas con la Lupa."
                 )
                 .statsSupplier(() -> buildGearStats(ModItem.JOTWILS_SCARLET_BOOTS, List.of(
-                        new StatInfo("Dureza", "+2.5 (igual a Escarlata)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Dureza", "+3.0 (superior a Escarlata)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Resistencia empuje", "5% por pieza", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Reparación", "Diamante de calor / Escarlata")
                 )))
                 .effects(
@@ -1005,7 +1008,7 @@ public final class EncyclopediaRegistry {
                         "Derrota a José Torres para avanzar o analízalo con la Lupa."
                 )
                 .statsSupplier(() -> buildGearStats(ModItem.REFINED_SCARLET_HELMET, List.of(
-                        new StatInfo("Dureza", "3.5 por pieza", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Dureza", "4.0 por pieza", EncyclopediaEntry.GOLD_STAT_COLOR),
                         new StatInfo("Resistencia empuje", "12 por ciento por pieza", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Reparación", "Lingote de Escarlata Refinada")
                 )))
@@ -1030,13 +1033,13 @@ public final class EncyclopediaRegistry {
                 .stage(DungeonStage.CASA_BLANCA)
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModItem.REFINED_SCARLET_CHESTPLATE)
-                .description("Coraza pesada con hombreras oscuras de Netherita y picos de Escarlata en espalda y torso. Sostiene diez puntos de defensa por sí sola y contribuye al total de veintiocho puntos.")
+                .description("Coraza pesada con hombreras oscuras de Netherita y picos de Escarlata en espalda y torso. Sostiene doce puntos de defensa por sí sola y contribuye al total de treinta y cuatro puntos.")
                 .mystery(
                         "Blindaje pectoral con espolones dorsales, púas en hombros y núcleo carmesí.",
                         "Completa Casa de José Torres o examínala con la Lupa."
                 )
                 .statsSupplier(() -> buildGearStats(ModItem.REFINED_SCARLET_CHESTPLATE, List.of(
-                        new StatInfo("Dureza", "3.5 por pieza", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Dureza", "4.0 por pieza", EncyclopediaEntry.GOLD_STAT_COLOR),
                         new StatInfo("Resistencia empuje", "12 por ciento por pieza", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Reparación", "Lingote de Escarlata Refinada")
                 )))
@@ -1061,13 +1064,13 @@ public final class EncyclopediaRegistry {
                 .stage(DungeonStage.CASA_BLANCA)
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModItem.REFINED_SCARLET_LEGGINGS)
-                .description("Grebas blindadas con hebilla de escoria, rodilleras y picos en muslos y caderas. Aportan ocho puntos de defensa y gran estabilidad contra explosiones y retroceso.")
+                .description("Grebas blindadas con hebilla de escoria, rodilleras y picos en muslos y caderas. Aportan diez puntos de defensa y gran estabilidad contra explosiones y retroceso.")
                 .mystery(
                         "Protección de piernas con fragmentos oscuros de Escarlata y Netherita.",
                         "Desbloquea La Casa Blanca tras vencer a José Torres o usa la Lupa."
                 )
                 .statsSupplier(() -> buildGearStats(ModItem.REFINED_SCARLET_LEGGINGS, List.of(
-                        new StatInfo("Dureza", "3.5 por pieza", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Dureza", "4.0 por pieza", EncyclopediaEntry.GOLD_STAT_COLOR),
                         new StatInfo("Resistencia empuje", "12 por ciento por pieza", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Reparación", "Lingote de Escarlata Refinada")
                 )))
@@ -1092,13 +1095,13 @@ public final class EncyclopediaRegistry {
                 .stage(DungeonStage.CASA_BLANCA)
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModItem.REFINED_SCARLET_BOOTS)
-                .description("Botas con espinilleras de Netherita y espuelas traseras sobresalientes. Aportan cinco puntos de defensa para completar los veintiocho puntos totales y activar los efectos del set.")
+                .description("Botas con espinilleras de Netherita y espuelas traseras sobresalientes. Aportan seis puntos de defensa para completar los treinta y cuatro puntos totales y activar los efectos del set.")
                 .mystery(
                         "Calzado reforzado con espolones metálicos para asaltar La Casa Blanca.",
                         "Derrota a José Torres o analízalas con la Lupa."
                 )
                 .statsSupplier(() -> buildGearStats(ModItem.REFINED_SCARLET_BOOTS, List.of(
-                        new StatInfo("Dureza", "3.5 por pieza", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Dureza", "4.0 por pieza", EncyclopediaEntry.GOLD_STAT_COLOR),
                         new StatInfo("Resistencia empuje", "12 por ciento por pieza", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Reparación", "Lingote de Escarlata Refinada")
                 )))
@@ -2369,8 +2372,8 @@ public final class EncyclopediaRegistry {
                 .statsSupplier(() -> buildEntityStats(ModEntities.JOSE_TORRES, List.of(
                         new StatInfo("Fase 1", "José Torres (Traje Negro/Dorado)", EncyclopediaEntry.GOLD_STAT_COLOR),
                         new StatInfo("Fase 2", "Jhoseph towers (Blanco + Frío Extremo)", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new StatInfo("Bola de Hielo Ráfaga", "6.5 - 8.0 corazones + Congelación", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new StatInfo("Una Bola de Hielo", "16 - 20 corazones + Área Hielo Fase 2", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Bola de Hielo Ráfaga", "5.0 - 6.0 corazones + Congelación", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Una Bola de Hielo", "10 - 11.5 corazones + Área Hielo Fase 2", EncyclopediaEntry.RED_STAT_COLOR),
                         new StatInfo("Counter Directo", "Set Escarlata Jotwils (+10% Espada)", EncyclopediaEntry.GREEN_STAT_COLOR)
                 )))
                 .effects(
@@ -2378,7 +2381,7 @@ public final class EncyclopediaRegistry {
                         new EffectInfo("2. Dialecto", "Flota muy alto elevando a los jugadores con él, los empuja provocando mucho daño y congelamiento.", EncyclopediaEntry.RED_STAT_COLOR),
                         new EffectInfo("3. La Bola de Hielo Ráfaga", "Dispara ráfagas de Bolas de Hielo que aplican Lentitud y Congelación extrema. En Fase 2 congela el suelo en área (radio 2).", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new EffectInfo("4. Una Bola de Hielo", "Carga una gigantesca bola de hielo y la lanza causando daño y congelación masivos. En Fase 2 amplía enormemente la conversión de hielo y nieve del terreno (radio 11 con núcleo de Hielo Azul).", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new EffectInfo("Fase 2: Jhoseph towers y Aura Gélida", "Al 50% de vida viste su traje blanco, empuja violentamente a quienes se acerquen (8.5 corazones) e intensifica su aura letal de congelamiento.", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new EffectInfo("Fase 2: Jhoseph towers y Aura Gélida", "Al 50% de vida viste su traje blanco, empuja violentamente a quienes se acerquen (6.25 corazones) e intensifica su aura letal de congelamiento.", EncyclopediaEntry.PURPLE_STAT_COLOR),
                         new EffectInfo("Desventaja: Escarlata Normal 4/4", "Llevar el set completo de Escarlata normal conduce el frío subcero, acelera el congelamiento e inflige Lentitud, Fatiga al picar y daño gélido mortal. Usa Escarlata Jotwils 4/4 para inmunidad total.", EncyclopediaEntry.RED_STAT_COLOR)
                 )
                 .drops(
@@ -2414,7 +2417,7 @@ public final class EncyclopediaRegistry {
                         "Supera Isla Penstein para desbloquear la Etapa II o apúntale en La Casa de José Torres con la Lupa."
                 )
                 .statsSupplier(() -> buildEntityStats(ModEntities.GUSGRI, List.of(
-                        new StatInfo("Ataque", "Onda de Podcast (4 corazones + Lentitud)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Ataque", "Onda de Podcast (3.5 corazones + Lentitud)", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Distancia", "Media (6.5–15.5 bloques)", EncyclopediaEntry.GOLD_STAT_COLOR),
                         new StatInfo("Ubicación", "Casa de José Torres")
                 )))
@@ -2424,7 +2427,9 @@ public final class EncyclopediaRegistry {
                 .drops(
                         DropInfo.link(ModItem.PODCAST_HEADPHONES, "Audífonos de Podcast", "x1 (7%)", "podcast_headphones"),
                         DropInfo.link(ModBlocks.PODCAST_MICROPHONE, "Micrófono de Podcast", "x1 (7%)", "podcast_microphone"),
-                        DropInfo.link(ModItem.MANGO, "Mango", "x1–2 (32%)", "mango")
+                        DropInfo.link(ModItem.MANGO, "Mango", "x1–2 (32%)", "mango"),
+                        DropInfo.link(ModItem.ICE_BALL, "Bola de Hielo", "x1 (17.5%)", "ice_ball"),
+                        DropInfo.link(ModItem.FIRE_BALL, "FireBall", "x1 (17.5%)", "fire_ball")
                 )
                 .obtaining(ObtainingMethod.info(
                         "Dónde aparece",
@@ -2460,7 +2465,9 @@ public final class EncyclopediaRegistry {
                 )
                 .drops(
                         DropInfo.link(ModItem.MEXICO_GREEN_SHIRT, "Playera Verde de México", "x1 (8%)", "mexico_green_shirt"),
-                        DropInfo.link(ModItem.MANGO, "Mango", "x1–2 (35%)", "mango")
+                        DropInfo.link(ModItem.MANGO, "Mango", "x1–2 (35%)", "mango"),
+                        DropInfo.link(ModItem.ICE_BALL, "Bola de Hielo", "x1 (17.5%)", "ice_ball"),
+                        DropInfo.link(ModItem.FIRE_BALL, "FireBall", "x1 (17.5%)", "fire_ball")
                 )
                 .obtaining(ObtainingMethod.info(
                         "Dónde aparece",
@@ -2487,7 +2494,7 @@ public final class EncyclopediaRegistry {
                         "Completa Isla Penstein para habilitar Etapa II o escanéala con la Lupa."
                 )
                 .statsSupplier(() -> buildEntityStats(ModEntities.CARLITA, List.of(
-                        new StatInfo("Proyectil", "Mango (3.75 corazones)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Proyectil", "Mango (3.5 corazones)", EncyclopediaEntry.GOLD_STAT_COLOR),
                         new StatInfo("Estilo", "Híbrida rápida", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Ubicación", "Casa de José Torres")
                 )))
@@ -2496,7 +2503,9 @@ public final class EncyclopediaRegistry {
                 )
                 .drops(
                         DropInfo.link(ModItem.MEXICO_WHITE_SHIRT, "Playera Blanca de México", "x1 (8%)", "mexico_white_shirt"),
-                        DropInfo.link(ModItem.MANGO, "Mango", "x1–2 (55%)", "mango")
+                        DropInfo.link(ModItem.MANGO, "Mango", "x1–2 (55%)", "mango"),
+                        DropInfo.link(ModItem.ICE_BALL, "Bola de Hielo", "x1 (17.5%)", "ice_ball"),
+                        DropInfo.link(ModItem.FIRE_BALL, "FireBall", "x1 (17.5%)", "fire_ball")
                 )
                 .obtaining(ObtainingMethod.info(
                         "Dónde aparece",
@@ -2523,7 +2532,7 @@ public final class EncyclopediaRegistry {
                         "Avanza a la Etapa II venciendo a Jefri Penstein o analízalo con la Lupa."
                 )
                 .statsSupplier(() -> buildEntityStats(ModEntities.GRUPO_FIRME, List.of(
-                        new StatInfo("Especial", "Grito de Concierto (4.25 corazones)", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Especial", "Grito de Concierto (4 corazones)", EncyclopediaEntry.RED_STAT_COLOR),
                         new StatInfo("Estilo", "Tanque pesado / Empuje", EncyclopediaEntry.GOLD_STAT_COLOR),
                         new StatInfo("Ubicación", "Casa de José Torres")
                 )))
@@ -2534,7 +2543,9 @@ public final class EncyclopediaRegistry {
                         DropInfo.link(ModItem.GRUPO_FIRME_HAT, "Sombrero de Grupo Firme", "x1 (8%)", "grupo_firme_hat"),
                         DropInfo.link(ModBlocks.PODCAST_MICROPHONE, "Micrófono de Podcast", "x1 (5%)", "podcast_microphone"),
                         DropInfo.link(ModItem.KILO_DE_TORTILLAS, "Kilo de Tortillas", "x1 (8%)", "kilo_de_tortillas"),
-                        DropInfo.link(ModItem.MANGO, "Mango", "x1–2 (32%)", "mango")
+                        DropInfo.link(ModItem.MANGO, "Mango", "x1–2 (32%)", "mango"),
+                        DropInfo.link(ModItem.ICE_BALL, "Bola de Hielo", "x1 (17.5%)", "ice_ball"),
+                        DropInfo.link(ModItem.FIRE_BALL, "FireBall", "x1 (17.5%)", "fire_ball")
                 )
                 .obtaining(ObtainingMethod.info(
                         "Dónde aparece",
@@ -2913,20 +2924,23 @@ public final class EncyclopediaRegistry {
                         () -> ModEntities.CLAUDIA_SHEINBAUM,
                         50.0F, 13.0F, 1.05F, -18.0F, 8.0F, false
                 ))
-                .description("Jefa final de El Palacio Nacional en el Patio Central. Controla la sala con tres ataques especiales cada ~5.25 segundos, lo bastante espaciados para meterle daño entre cada técnica. Guardaba la Moto de Roque con sello TOP 1.")
+                .description("Jefa final de El Palacio Nacional en el Patio Central. Controla la sala con seis ataques especiales bastante espaciados para meterle daño entre cada técnica. Guardaba la Moto de Roque con sello TOP 1.")
                 .mystery(
                         "Mandataria que aguarda en el Patio Central interior detrás de las puertas del palacio.",
                         "Obtén la INE derrotando a AMLO en el Zócalo y úsala en la Casilla Electoral interior."
                 )
                 .statsSupplier(() -> buildEntityStats(ModEntities.CLAUDIA_SHEINBAUM, List.of(
-                        new StatInfo("Estilo", "Tres ataques especiales", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Estilo", "Seis ataques especiales", EncyclopediaEntry.GOLD_STAT_COLOR),
                         new StatInfo("Ritmo", "5.25 segundos entre técnicas", EncyclopediaEntry.RED_STAT_COLOR),
                         new StatInfo("Barra de jefe", "Verde presidencial", EncyclopediaEntry.GREEN_STAT_COLOR)
                 )))
                 .effects(
-                        new EffectInfo("No voy a responder eso", "Señala al jugador más cercano y lo avienta contra las paredes del patio.", EncyclopediaEntry.RED_STAT_COLOR),
-                        new EffectInfo("Estamos hablando de Fútbol", "Lanza una lluvia de balones y saca una carpeta enorme que pega en toda la arena con efectos negativos breves.", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new EffectInfo("Carpeta de investigación", "Levanta a todos antes de soltarlos desde arriba mientras saca refuerzos en el patio.", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                        new EffectInfo("No voy a responder a eso", "Señala al jugador más cercano y lanza un empuje sónico frontal con cono y onda de choque que lo avienta contra las paredes del patio.", EncyclopediaEntry.RED_STAT_COLOR),
+                        new EffectInfo("Estamos hablando de fútbol", "Dispara una ráfaga de balones de fútbol predictivos y azota una carpeta gigante que libera ondas sísmicas saltables por toda la arena.", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new EffectInfo("Voy a abrir una carpeta de investigación", "Abre un vórtice gravitatorio que levita a todos antes de azotarlos contra el suelo mientras invoca refuerzos en el patio.", EncyclopediaEntry.PURPLE_STAT_COLOR),
+                        new EffectInfo("Eeehh...", "Lanza tres descargas rápidas en abanico de Tarjetas del Bienestar a media y larga distancia.", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new EffectInfo("Six Seven", "Coloca sellos guinda circulares bajo cada jugador que se telegrafían en el suelo antes de detonar.", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new EffectInfo("Yo escondí a Debani", "Ejecuta un paso relámpago de flanqueo seguido de un barrido circular de carpeta rompe-escudos.", EncyclopediaEntry.RED_STAT_COLOR)
                 )
                 .drops(
                         DropInfo.link(ModItem.MOTO_DE_ROQUE, "Moto de Roque", "100% (x1) — Objeto Especial con sello TOP 1.", "moto_de_roque"),
@@ -2945,7 +2959,7 @@ public final class EncyclopediaRegistry {
                         "Usa la INE obtenida de AMLO sobre la Casilla Electoral ubicada al norte del Patio Central."
                 ))
                 .related("palacio_nacional", "Ver El Palacio Nacional")
-                .keywords("claudia sheinbaum jefa final palacio nacional no voy a responder futbol carpeta investigacion ine anorita")
+                .keywords("claudia sheinbaum jefa final palacio nacional no voy a responder futbol carpeta investigacion eeehh six seven yo escondi a debani ine anorita")
                 .build());
 
         list.add(EncyclopediaEntry.builder("entity_nina_fubolita", "La Niña Futbolista")
@@ -2965,7 +2979,7 @@ public final class EncyclopediaRegistry {
                 )
                 .statsSupplier(() -> buildEntityStats(ModEntities.NINA_FUBOLITA, List.of(
                         new StatInfo("Peligro", "Mini-Jefe de Cancha", EncyclopediaEntry.GREEN_STAT_COLOR),
-                        new StatInfo("Ataque", "Pelotazo (1.5 HP)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Ataque", "Pelotazo (10.5 HP)", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Ubicación", "Cancha de La Cisterna", EncyclopediaEntry.GOLD_STAT_COLOR)
                 )))
                 .effects(
@@ -2993,14 +3007,14 @@ public final class EncyclopediaRegistry {
                         () -> ModEntities.NINA_FUTBOLISTA,
                         50.0F, 13.0F, 1.0F, 22.0F, 8.0F, false
                 ))
-                .description("Jugadora de fútbol vestida con camisa negra, shorts negros y cabello amarrado que acompaña a La Niña Futbolista en la cancha superficial de La Cisterna. Patea balones cómicos de poco daño para distraerte en grupo.")
+                .description("Jugadora de fútbol vestida con camisa negra, shorts negros y cabello amarrado que acompaña a La Niña Futbolista en la cancha superficial de La Cisterna. Patea balones rápidos a distancia para presionar en grupo.")
                 .mystery(
                         "Jugadoras de uniforme negro entrenando en la cancha cubierta por la niebla.",
                         "Llega a la Etapa V (La Cisterna) o escanéala sobre el césped con la Lupa."
                 )
                 .statsSupplier(() -> buildEntityStats(ModEntities.NINA_FUTBOLISTA, List.of(
-                        new StatInfo("Peligro", "Bajo (Cancha)", EncyclopediaEntry.GREEN_STAT_COLOR),
-                        new StatInfo("Ataque", "Pelotazo ligero (1.5 HP)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Peligro", "Medio (Cancha)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Ataque", "Pelotazo (6.5 HP)", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Ubicación", "Cancha de La Cisterna", EncyclopediaEntry.GOLD_STAT_COLOR)
                 )))
                 .drops(
@@ -3035,10 +3049,13 @@ public final class EncyclopediaRegistry {
                         new StatInfo("Invocación", "Ubicación de Debani", EncyclopediaEntry.CYAN_STAT_COLOR)
                 )))
                 .effects(
-                        new EffectInfo("1. Torbellino Submarino", "Jala a todos hacia un vórtice en el agua haciendo daño continuo por presión.", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new EffectInfo("2. Embestida Veloz", "Mete 2 o 3 embestidas rápidas bajo el agua con empujón pesado.", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new EffectInfo("3. Esferas de Presión Acuática", "Dispara tiros teledirigidos que quitan oxígeno al pegar.", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new EffectInfo("Presión de Fondo", "Cuando baja de la mitad de vida apaga luces del fondo, acelera ataques y saca buscadoras de refuerzo.", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                        new EffectInfo("1. Remolino de la Cisterna", "Jala en 3D hacia un vórtice en el agua y detona en un estallido de presión.", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new EffectInfo("2. Embestida Sumergida", "Mete 2 embestidas giratorias con láser cian previo (3 en Fase 2).", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new EffectInfo("3. Ráfaga de Agua Negra", "Dispara abanicos de 5 proyectiles de agua presurizada (doble ráfaga de 7 en Fase 2) que quitan oxígeno.", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new EffectInfo("4. Desborde de la Cisterna", "Marca puntos presurizados en el suelo que erupcionan tras 1.7s lanzando al aire.", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new EffectInfo("5. Grito Bajo el Agua", "Dispara un haz sónico de 18m junto a anillos de presión esquivables cambiando de profundidad.", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new EffectInfo("6. Aparición en lo Oscuro", "Se teletransporta en tinta luminosa a tu flanco y ejecuta un tajo circular rompe-escudos.", EncyclopediaEntry.RED_STAT_COLOR),
+                        new EffectInfo("Apagón de la Cisterna (Fase 2)", "Al bajar de 50% HP oscurece toda la cisterna, acelera ataques e invoca buscadoras de refuerzo.", EncyclopediaEntry.PURPLE_STAT_COLOR)
                 )
                 .drops(
                         DropInfo.link(ModItem.SIXSEVEN, "Sixseven", "100% (x1) — Objeto Especial con sello TOP 1.", "sixseven"),
@@ -3058,7 +3075,7 @@ public final class EncyclopediaRegistry {
                         "Con todos los jugadores dentro de La Cisterna, haz clic derecho sobre ella con la Ubicación de Debani."
                 ))
                 .related("cisterna", "Ver La Cisterna")
-                .keywords("debani boss jefa final cisterna etapa 5 subacuatico torbellino ubicacion sixseven")
+                .keywords("debani boss jefa final cisterna etapa 5 subacuatico remolino agua negra desborde grito apagon ubicacion sixseven")
                 .build());
 
         list.add(EncyclopediaEntry.builder("entity_cisterna_hooded_molotov", "Buscadora Incendiaria")
@@ -4010,11 +4027,18 @@ public final class EncyclopediaRegistry {
                 .effects(
                         new EffectInfo("Impacto Glacial", "Congela y ralentiza al objetivo.", EncyclopediaEntry.CYAN_STAT_COLOR)
                 )
-                .obtaining(ObtainingMethod.info(
-                        "Recompensa de Jefe",
-                        SlotRef.link(ModItem.JOSE_TORRES_ACCORDION, "entity_jose_torres"),
-                        "La suelta José Torres / Jhoseph towers al ser derrotado."
-                ))
+                .obtaining(
+                        ObtainingMethod.info(
+                                "Recompensa de Jefe",
+                                SlotRef.link(ModItem.JOSE_TORRES_ACCORDION, "entity_jose_torres"),
+                                "La suelta José Torres / Jhoseph towers al ser derrotado."
+                        ),
+                        ObtainingMethod.info(
+                                "Mobs de La Casa de José Torres",
+                                SlotRef.link(ModBlocks.PODCAST_CASSETTE, "casa_jose_torres"),
+                                "Gusgri, Tía Kari, Carlita y Grupo Firme también tienen probabilidad media (35% total, 17.5% cada una) de soltar Bola de Hielo o FireBall."
+                        )
+                )
                 .related("entity_jose_torres", "Ver Boss José Torres")
                 .keywords("bola de hielo ice ball proyectil nieve congelacion jose torres")
                 .build());
@@ -4193,6 +4217,11 @@ public final class EncyclopediaRegistry {
                                 "Botín de Blaze",
                                 SlotRef.of(Items.BLAZE_ROD),
                                 "55% de probabilidad de soltar 1 unidad al matar un Blaze (aumenta con Botín)."
+                        ),
+                        ObtainingMethod.info(
+                                "Mobs de La Casa de José Torres",
+                                SlotRef.link(ModBlocks.PODCAST_CASSETTE, "casa_jose_torres"),
+                                "Gusgri, Tía Kari, Carlita y Grupo Firme también tienen probabilidad media (35% total, 17.5% cada una) de soltar FireBall o Bola de Hielo."
                         )
                 )
                 .related("heat_diamond", "Ver Diamante de calor")

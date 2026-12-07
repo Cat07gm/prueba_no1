@@ -32,7 +32,6 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** Entidad personalizada del mod. */
 public class MaduroEntity extends PathAwareEntity implements GeoEntity, Merchant {
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");

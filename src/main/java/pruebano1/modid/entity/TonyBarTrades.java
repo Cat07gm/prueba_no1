@@ -12,7 +12,6 @@ import net.minecraft.village.TradeOfferList;
 import net.minecraft.village.TradedItem;
 import pruebano1.modid.ModItem;
 
-/** Módulo principal e implementación del sistema. */
 public final class TonyBarTrades {
 
     /** Usos por oferta antes de "agotarse": tan alto que en la práctica es ilimitado. */
@@ -23,7 +22,6 @@ public final class TonyBarTrades {
 
     public static TradeOfferList create() {
         TradeOfferList offers = new TradeOfferList();
-        // Sección auxiliar
         offers.add(sell(1, new ItemStack(Items.COOKIE, 6)));
         offers.add(sell(1, new ItemStack(Items.BREAD, 4)));
         offers.add(sell(1, new ItemStack(Items.SWEET_BERRIES, 8)));

@@ -53,12 +53,12 @@ final class AntiEchoEncyclopediaEntries {
                 "Ronda 2 de Clones (con Anti Charlie y Anti Trump)",
                 "Aparece tras bajar la Fase 2 de Anti Lon Terry junto a Anti Charlie Kirk y Anti Donald Trump.",
                 "anti claudia sheinbaum clon eco glitch palacio nacional zona anti etapa 6");
-        add(list, "anti_dama_del_abismo", "Anti Debani (Dama del Abismo)", "entity_dama_del_abismo", "Debani",
+        add(list, "anti_dama_del_abismo", "Anti Debani", "entity_dama_del_abismo", "Debani",
                 () -> ModEntities.DAMA_DEL_ABISMO, 50.0F, 13.0F, 1.05F,
                 "Eco corrupto de Debani, la vieja de La Cisterna. Aparece directamente con su forma brillante de segunda fase, envuelta en glitches.",
                 "Ronda 1 de Clones (con Anti Jefri y Anti José Torres)",
                 "Aparece tras bajar la Fase 1 de Anti Lon Terry junto a Anti Jefri Penstein y Anti José Torres.",
-                "anti debani dama del abismo clon eco glitch cisterna zona anti etapa 6");
+                "anti debani clon eco glitch cisterna zona anti etapa 6");
     }
 
     private static void add(

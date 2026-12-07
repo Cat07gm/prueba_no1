@@ -11,7 +11,6 @@ import pruebano1.modid.entity.ValiiUwuEntity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/** Componente de renderizado en cliente. */
 public class ValiiUwuRenderer extends GeoEntityRenderer<ValiiUwuEntity> {
 
     private static final double MAX_RENDER_DIST_SQ = 42.0D * 42.0D;

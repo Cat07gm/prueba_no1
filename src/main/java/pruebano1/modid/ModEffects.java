@@ -8,6 +8,7 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 import pruebano1.modid.effect.ChromaticShieldStatusEffect;
+import pruebano1.modid.effect.ElectrificationStatusEffect;
 import pruebano1.modid.effect.EpsteinStatusEffect;
 import pruebano1.modid.effect.JeJeStatusEffect;
 import pruebano1.modid.effect.RedsStatusEffect;
@@ -42,6 +43,30 @@ public class ModEffects {
             Registries.STATUS_EFFECT,
             Identifier.of(Prueba_no1.MOD_ID, "efecto_reds"),
             new RedsStatusEffect()
+    );
+
+    public static final RegistryEntry<StatusEffect> ELECTRIFICATION = Registry.registerReference(
+            Registries.STATUS_EFFECT,
+            Identifier.of(Prueba_no1.MOD_ID, "electrification"),
+            new ElectrificationStatusEffect()
+                    .addAttributeModifier(
+                            EntityAttributes.MOVEMENT_SPEED,
+                            Identifier.of(Prueba_no1.MOD_ID, "effect.electrification.movement_speed"),
+                            -1.0D,
+                            EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
+                    )
+                    .addAttributeModifier(
+                            EntityAttributes.JUMP_STRENGTH,
+                            Identifier.of(Prueba_no1.MOD_ID, "effect.electrification.jump_strength"),
+                            -1.0D,
+                            EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
+                    )
+                    .addAttributeModifier(
+                            EntityAttributes.BLOCK_BREAK_SPEED,
+                            Identifier.of(Prueba_no1.MOD_ID, "effect.electrification.block_break_speed"),
+                            -1.0D,
+                            EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
+                    )
     );
 
     public static void registerModEffects() {

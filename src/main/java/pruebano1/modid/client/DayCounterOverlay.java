@@ -22,7 +22,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Interfaz gráfica y superposición en cliente. */
 public final class DayCounterOverlay {
 
     private static final long TICKS_PER_DAY = 24000L;
@@ -63,6 +62,20 @@ public final class DayCounterOverlay {
     private static Text cachedPopupSub = null;
     private static Text cachedPopupEvent = null;
 
+    private static long cachedBannerDay = Long.MIN_VALUE;
+    private static int cachedBannerConnected = -1;
+    private static int cachedBannerTextW = -1;
+    private static String cachedBannerLang = "";
+    private static List<OrderedText> cachedDailyLines = List.of();
+    private static List<OrderedText> cachedPlayerLines = List.of();
+    private static List<OrderedText> cachedFooterLines = List.of();
+    private static List<BannerEventEntry> cachedEventEntries = List.of();
+    private static List<BannerEventEntry> cachedCompactEventEntries = List.of();
+    private static int cachedEventsCount = 0;
+    private static int cachedNaturalEventsH = 16;
+    private static int cachedCompactEventsH = 16;
+    private static int cachedFooterColor = 0xFF7BE0D8;
+
     private DayCounterOverlay() {
     }
 
@@ -78,6 +91,11 @@ public final class DayCounterOverlay {
         cachedPopupTitle = null;
         cachedPopupSub = null;
         cachedPopupEvent = null;
+        cachedBannerDay = Long.MIN_VALUE;
+        cachedDailyLines = List.of();
+        cachedPlayerLines = List.of();
+        cachedFooterLines = List.of();
+        cachedEventEntries = List.of();
         bannerExpanded = false;
         onInventoryClosed();
     }
@@ -261,7 +279,6 @@ public final class DayCounterOverlay {
 
         if (lastObservedDay < 0L) {
             lastObservedDay = currentDay;
-            // Sección auxiliar
             if (currentDay == 1L && tickInDay < 160L) {
                 pendingPopupDay = 1L;
             }
@@ -305,7 +322,6 @@ public final class DayCounterOverlay {
         }
     }
 
-    /** Renderiza los elementos correspondientes. */
     public static void renderInventoryWidget(Screen screen, DrawContext context, int mouseX, int mouseY, float tickDelta) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null || client.world == null || client.textRenderer == null) {
@@ -357,7 +373,6 @@ public final class DayCounterOverlay {
         int badgeX;
         int badgeY;
         if (screen instanceof CreativeInventoryScreen) {
-            // Sección auxiliar
             if (guiY >= 28 + badgeH + 6) {
                 badgeX = guiX + (guiW - badgeW) / 2;
                 badgeY = guiY - 28 - badgeH - 3;
@@ -404,13 +419,11 @@ public final class DayCounterOverlay {
         context.getMatrices().push();
         context.getMatrices().translate(0.0F, 0.0F, 340.0F);
         try {
-            // Renderizado e interfaz
             context.fill(badgeX + 1, badgeY + 1, badgeX + badgeW + 1, badgeY + badgeH + 1, 0x66000000);
             context.fill(badgeX, badgeY, badgeX + badgeW, badgeY + badgeH, outerBorder);
             context.fill(badgeX + 1, badgeY + 1, badgeX + badgeW - 1, badgeY + badgeH - 1, 0xFF1D120B);
             context.drawBorder(badgeX + 1, badgeY + 1, badgeW - 2, badgeH - 2, innerBorder);
 
-            // Sección auxiliar
             int iconX = badgeX + padLeft;
             int iconY = badgeY + 4;
             drawCelestialIcon(context, iconX, iconY, tickInDay, 255);
@@ -501,46 +514,69 @@ public final class DayCounterOverlay {
         Text phaseText = Text.translatable("hud.prueba_no1.day_counter.banner.phase_short", Text.translatable(phaseKey), clockText);
         boolean twoLineHeader = tr.getWidth(levelText) + 6 + tr.getWidth(phaseText) > textInnerW;
 
-        String dailyHp = formatStat(WorldDayDifficultyManager.getDailyHpBonus(day));
-        String dailyDmg = formatStat(WorldDayDifficultyManager.getDailyDamageBonus(day));
-        Text dailyLine = Text.translatable("hud.prueba_no1.day_counter.banner.daily_row", dailyHp, dailyDmg);
-        List<OrderedText> dailyLines = tr.wrapLines(dailyLine, textInnerW);
-
         MinecraftClient client = MinecraftClient.getInstance();
         int connected = (client != null && client.getNetworkHandler() != null)
                 ? Math.max(1, client.getNetworkHandler().getPlayerList().size())
                 : 1;
         int extraPlayers = Math.max(0, connected - 1);
-        String pHp = Math.round(extraPlayers * WorldDayDifficultyManager.PLAYER_HP_MULT_PER_EXTRA * 100.0D) + "%";
-        String pDmg = Math.round(extraPlayers * WorldDayDifficultyManager.PLAYER_DAMAGE_MULT_PER_EXTRA * 100.0D) + "%";
-        Text playerLine = Text.translatable("hud.prueba_no1.day_counter.banner.player_row", connected, pHp, pDmg);
-        List<OrderedText> playerLines = tr.wrapLines(playerLine, textInnerW);
+        String lang = (client != null && client.getLanguageManager() != null)
+                ? client.getLanguageManager().getLanguage()
+                : "";
 
-        List<WorldDayDifficultyManager.MilestoneEvent> unlocked = new ArrayList<>();
-        for (WorldDayDifficultyManager.MilestoneEvent event : WorldDayDifficultyManager.MILESTONES) {
-            if (event.day() <= day) {
-                unlocked.add(event);
+        if (day != cachedBannerDay || connected != cachedBannerConnected
+                || textInnerW != cachedBannerTextW || !lang.equals(cachedBannerLang)) {
+            String dailyHp = formatStat(WorldDayDifficultyManager.getDailyHpBonus(day));
+            String dailyDmg = formatStat(WorldDayDifficultyManager.getDailyDamageBonus(day));
+            Text dailyLine = Text.translatable("hud.prueba_no1.day_counter.banner.daily_row", dailyHp, dailyDmg);
+            cachedDailyLines = tr.wrapLines(dailyLine, textInnerW);
+
+            String pHp = Math.round(extraPlayers * WorldDayDifficultyManager.PLAYER_HP_MULT_PER_EXTRA * 100.0D) + "%";
+            String pDmg = Math.round(extraPlayers * WorldDayDifficultyManager.PLAYER_DAMAGE_MULT_PER_EXTRA * 100.0D) + "%";
+            Text playerLine = Text.translatable("hud.prueba_no1.day_counter.banner.player_row", connected, pHp, pDmg);
+            cachedPlayerLines = tr.wrapLines(playerLine, textInnerW);
+
+            List<WorldDayDifficultyManager.MilestoneEvent> unlocked = new ArrayList<>();
+            for (WorldDayDifficultyManager.MilestoneEvent event : WorldDayDifficultyManager.MILESTONES) {
+                if (event.day() <= day) {
+                    unlocked.add(event);
+                }
             }
-        }
-        Text eventsHeader = Text.translatable("hud.prueba_no1.day_counter.banner.events_count", unlocked.size());
+            cachedEventsCount = unlocked.size();
 
-        Text footerText;
-        int footerColor;
-        if (day <= WorldDayDifficultyManager.MAX_TRACKED_DAY) {
-            if (isMilestoneDay(day)) {
-                footerText = Text.translatable("hud.prueba_no1.day_counter.tooltip.milestone_today");
-                footerColor = EncyclopediaTheme.GOLD_BRIGHT;
+            Text footerText;
+            int fColor;
+            if (day <= WorldDayDifficultyManager.MAX_TRACKED_DAY) {
+                if (isMilestoneDay(day)) {
+                    footerText = Text.translatable("hud.prueba_no1.day_counter.tooltip.milestone_today");
+                    fColor = EncyclopediaTheme.GOLD_BRIGHT;
+                } else {
+                    long nextMilestone = ((day / 10L) + 1L) * 10L;
+                    long remaining = nextMilestone - day;
+                    footerText = Text.translatable("hud.prueba_no1.day_counter.banner.next_milestone", nextMilestone, remaining + "d");
+                    fColor = 0xFF7BE0D8;
+                }
             } else {
-                long nextMilestone = ((day / 10L) + 1L) * 10L;
-                long remaining = nextMilestone - day;
-                footerText = Text.translatable("hud.prueba_no1.day_counter.banner.next_milestone", nextMilestone, remaining + "d");
-                footerColor = 0xFF7BE0D8;
+                footerText = Text.translatable("hud.prueba_no1.day_counter.banner.max_reached");
+                fColor = EncyclopediaTheme.GOLD_MAIN;
             }
-        } else {
-            footerText = Text.translatable("hud.prueba_no1.day_counter.banner.max_reached");
-            footerColor = EncyclopediaTheme.GOLD_MAIN;
+            cachedFooterColor = fColor;
+            cachedFooterLines = tr.wrapLines(footerText, textInnerW);
+            cachedEventEntries = buildBannerEventEntries(tr, day, unlocked, textInnerW - 8);
+            cachedNaturalEventsH = computeEntriesHeight(cachedEventEntries);
+            cachedCompactEventEntries = buildBannerEventEntries(tr, day, unlocked, textInnerW - 14);
+            cachedCompactEventsH = computeEntriesHeight(cachedCompactEventEntries);
+
+            cachedBannerDay = day;
+            cachedBannerConnected = connected;
+            cachedBannerTextW = textInnerW;
+            cachedBannerLang = lang;
         }
-        List<OrderedText> footerLines = tr.wrapLines(footerText, textInnerW);
+
+        List<OrderedText> dailyLines = cachedDailyLines;
+        List<OrderedText> playerLines = cachedPlayerLines;
+        Text eventsHeader = Text.translatable("hud.prueba_no1.day_counter.banner.events_count", cachedEventsCount);
+        int footerColor = cachedFooterColor;
+        List<OrderedText> footerLines = cachedFooterLines;
 
         int boxTopPad = 6;
         int headerH = twoLineHeader ? 21 : 11;
@@ -550,15 +586,15 @@ public final class DayCounterOverlay {
         int topContentH = boxTopPad + headerH + barH + statsH + eventsHeaderH;
         int footerH = 6 + footerLines.size() * 10 + 4;
 
-        List<BannerEventEntry> eventEntries = buildBannerEventEntries(tr, day, unlocked, textInnerW - 8);
-        int naturalEventsH = computeEntriesHeight(eventEntries);
+        List<BannerEventEntry> eventEntries = cachedEventEntries;
+        int naturalEventsH = cachedNaturalEventsH;
         int naturalBoxH = topContentH + naturalEventsH + footerH;
         int naturalBodyH = clothPadTop + naturalBoxH + clothPadBottom;
 
         int maxBodyH = Math.max(96, screen.height - bodyTopY - tipH - 6);
         if (naturalBodyH > maxBodyH) {
-            eventEntries = buildBannerEventEntries(tr, day, unlocked, textInnerW - 14);
-            naturalEventsH = computeEntriesHeight(eventEntries);
+            eventEntries = cachedCompactEventEntries;
+            naturalEventsH = cachedCompactEventsH;
             naturalBoxH = topContentH + naturalEventsH + footerH;
             naturalBodyH = clothPadTop + naturalBoxH + clothPadBottom;
         }
@@ -587,7 +623,6 @@ public final class DayCounterOverlay {
         context.getMatrices().push();
         context.getMatrices().translate(0.0F, 0.0F, 320.0F);
         try {
-            // Sección auxiliar
             int rectEndY = Math.max(bodyTopY, bodyBottomY - 2);
             if (rectEndY > bodyTopY && bannerW > 0) {
                 context.fill(bannerX + 2, bodyTopY + 2, bannerX + bannerW + 2, rectEndY + 2, 0x48000000);
@@ -707,15 +742,15 @@ public final class DayCounterOverlay {
                                 int ey = eventsViewTop - bannerScrollOffset;
                                 for (BannerEventEntry entry : eventEntries) {
                                     if (ey + entry.height() >= eventsViewTop && ey <= eventsViewBottom) {
-                                        int markerColor = unlocked.isEmpty()
+                                        int markerColor = cachedEventsCount == 0
                                                 ? EncyclopediaTheme.GOLD_DARK
                                                 : (entry.newest() ? EncyclopediaTheme.SCARLET_BRIGHT : EncyclopediaTheme.EMERALD_MAIN);
-                                        int textColor = unlocked.isEmpty()
+                                        int textColor = cachedEventsCount == 0
                                                 ? EncyclopediaTheme.CREAM_MUTED
                                                 : (entry.newest() ? EncyclopediaTheme.GOLD_BRIGHT : EncyclopediaTheme.CREAM_PRIMARY);
 
                                         context.fill(textLeft, ey + 2, textLeft + 3, ey + 5, markerColor);
-                                        if (!unlocked.isEmpty() && entry.newest()) {
+                                        if (cachedEventsCount > 0 && entry.newest()) {
                                             context.fill(textLeft + 1, ey + 3, textLeft + 2, ey + 4, EncyclopediaTheme.GOLD_BRIGHT);
                                         }
 
@@ -759,7 +794,6 @@ public final class DayCounterOverlay {
                 }
             }
 
-            // Sección auxiliar
             context.fill(bannerX - 4, bannerTopY, bannerX + bannerW + 4, bannerTopY + TOP_ROD_HEIGHT, EncyclopediaTheme.WOOD_OUTER_BORDER);
             context.fill(bannerX - 3, bannerTopY + 1, bannerX + bannerW + 3, bannerTopY + TOP_ROD_HEIGHT - 1, EncyclopediaTheme.WOOD_MID);
             context.fill(bannerX - 3, bannerTopY + 1, bannerX + bannerW + 3, bannerTopY + 2, EncyclopediaTheme.WOOD_HIGHLIGHT);
@@ -840,7 +874,6 @@ public final class DayCounterOverlay {
         }
     }
 
-    /** Renderiza los elementos correspondientes. */
     public static void renderHud(DrawContext context, float tickDelta) {
         if (activePopupTicksRemaining <= 0 || activePopupDay <= 0L) {
             return;
@@ -975,7 +1008,6 @@ public final class DayCounterOverlay {
         context.drawBorder(bx + 1, by + 1, boxW - 2, boxH - 2, withAlpha(EncyclopediaTheme.GOLD_MAIN, borderGoldAlpha));
         context.drawBorder(bx + 3, by + 3, boxW - 6, boxH - 6, withAlpha(EncyclopediaTheme.SCARLET_MAIN, alphaByte));
 
-        // Sección auxiliar
         int gemGold = withAlpha(EncyclopediaTheme.GOLD_BRIGHT, alphaByte);
         int gemRed = withAlpha(EncyclopediaTheme.SCARLET_BRIGHT, alphaByte);
         drawCornerGem(context, bx + 4, by + 4, gemGold, gemRed);
@@ -1033,7 +1065,6 @@ public final class DayCounterOverlay {
         context.getMatrices().pop();
     }
 
-    /** Renderiza los elementos correspondientes. */
     private static void drawCelestialIcon(DrawContext context, int x, int y, long tickInDay, int alphaByte) {
         int skyTop;
         int skyBottom;

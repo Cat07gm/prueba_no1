@@ -72,7 +72,6 @@ import pruebano1.modid.item.CosmeticBlockItem;
 
 public class ModBlocks {
 
-    // Definición de bloques
     public static final RegistryKey<Block> SCARLET_ORE_KEY = RegistryKey.of(RegistryKeys.BLOCK, Identifier.of(Prueba_no1.MOD_ID, "scarlet_ore"));
     public static final RegistryKey<Item> SCARLET_ORE_ITEM_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "scarlet_ore"));
 
@@ -103,7 +102,6 @@ public class ModBlocks {
             .requiresTool()
             .strength(5.0f, 6.0f));
 
-    // Definición de bloques
     public static final RegistryKey<Block> REFINED_SCARLET_BLOCK_KEY = blockKey("refined_scarlet_block");
     public static final RegistryKey<Item> REFINED_SCARLET_BLOCK_ITEM_KEY = itemKey("refined_scarlet_block");
     public static final Block REFINED_SCARLET_BLOCK = new Block(AbstractBlock.Settings.create()
@@ -113,7 +111,6 @@ public class ModBlocks {
             .strength(30.0f, 1200.0f)
             .sounds(BlockSoundGroup.NETHERITE));
 
-    // Control de aparición y oleadas
     public static final RegistryKey<Block> JEFRI_MAILBOX_KEY = RegistryKey.of(
             RegistryKeys.BLOCK,
             Identifier.of(Prueba_no1.MOD_ID, "jefri_mailbox")
@@ -148,7 +145,6 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.BLOCK)
             .sounds(BlockSoundGroup.LANTERN));
 
-    // Control de aparición y oleadas
     public static final RegistryKey<Block> PODCAST_CASSETTE_KEY = RegistryKey.of(
             RegistryKeys.BLOCK,
             Identifier.of(Prueba_no1.MOD_ID, "podcast_cassette")
@@ -166,7 +162,6 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.BLOCK)
             .sounds(BlockSoundGroup.METAL));
 
-    // Definición de bloques
     public static final RegistryKey<Block> DRAFTEA_KEY = RegistryKey.of(
             RegistryKeys.BLOCK,
             Identifier.of(Prueba_no1.MOD_ID, "draftea")
@@ -176,7 +171,6 @@ public class ModBlocks {
             Identifier.of(Prueba_no1.MOD_ID, "draftea")
     );
 
-    // Reglas de protección
     public static final Block DRAFTEA = new DrafteaBlock(AbstractBlock.Settings.create()
             .registryKey(DRAFTEA_KEY)
             .strength(-1.0f, 3600000.0f)
@@ -186,7 +180,6 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.BLOCK)
             .sounds(BlockSoundGroup.METAL));
 
-    // Efectos de partículas
     public static final RegistryKey<Block> CASINO_LIGHT_KEY = RegistryKey.of(
             RegistryKeys.BLOCK,
             Identifier.of(Prueba_no1.MOD_ID, "casino_light")
@@ -203,7 +196,6 @@ public class ModBlocks {
             .luminance(state -> 15)
             .sounds(BlockSoundGroup.LANTERN));
 
-    // Sección auxiliar
     public static final RegistryKey<Block> DRAFTEA_LIGHT_KEY = RegistryKey.of(
             RegistryKeys.BLOCK,
             Identifier.of(Prueba_no1.MOD_ID, "draftea_light")
@@ -256,7 +248,6 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.BLOCK)
             .sounds(BlockSoundGroup.METAL));
 
-    // Gestión de audio
     public static final RegistryKey<Block> DJ_MIXER_KEY = RegistryKey.of(
             RegistryKeys.BLOCK,
             Identifier.of(Prueba_no1.MOD_ID, "dj_mixer")
@@ -275,7 +266,6 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.BLOCK)
             .sounds(BlockSoundGroup.METAL));
 
-    // Sección auxiliar
     public static final RegistryKey<Block> DJ_CONTROLLER_KEY = RegistryKey.of(
             RegistryKeys.BLOCK,
             Identifier.of(Prueba_no1.MOD_ID, "dj_controller")
@@ -294,9 +284,7 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.BLOCK)
             .sounds(BlockSoundGroup.METAL));
 
-    // Definición de bloques
-
-    private static RegistryKey<Block> blockKey(String name) {
+private static RegistryKey<Block> blockKey(String name) {
         return RegistryKey.of(RegistryKeys.BLOCK, Identifier.of(Prueba_no1.MOD_ID, name));
     }
 
@@ -304,7 +292,6 @@ public class ModBlocks {
         return RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, name));
     }
 
-    // Registro de comandos
     public static final RegistryKey<Block> MESA_DRAFTEA_DIAZ_KEY = blockKey("mesa_draftea_diaz");
     public static final Block MESA_DRAFTEA_DIAZ = new MesaDrafteaDiazBlock(AbstractBlock.Settings.create()
             .registryKey(MESA_DRAFTEA_DIAZ_KEY)
@@ -314,7 +301,6 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.BLOCK)
             .sounds(BlockSoundGroup.WOOD));
 
-    // Sección auxiliar
     public static final RegistryKey<Block> CASINO_SOFA_KEY = blockKey("casino_sofa");
     public static final Block CASINO_SOFA = new CasinoSofaBlock(AbstractBlock.Settings.create()
             .registryKey(CASINO_SOFA_KEY)
@@ -396,7 +382,6 @@ public class ModBlocks {
                 .sounds(BlockSoundGroup.GLASS));
     }
 
-    /** Método auxiliar del módulo. */
     public static final Block[] CASINO_DECOR = {
             CASINO_SOFA, CASINO_COFFEE_TABLE, CASINO_COCKTAIL_TABLE, CASINO_BAR_STOOL,
             CASINO_PALM_POT, CASINO_MONSTERA_POT,
@@ -415,7 +400,6 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.BLOCK)
             .sounds(BlockSoundGroup.WOOD));
 
-    // Sección auxiliar
     public static final RegistryKey<Block> DEATH_MURAL_KEY = blockKey("death_mural");
     public static final Block DEATH_MURAL = new DeathMuralBlock(AbstractBlock.Settings.create()
             .registryKey(DEATH_MURAL_KEY)
@@ -459,7 +443,6 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.DESTROY)
             .sounds(BlockSoundGroup.WOOD), false);
 
-    // Sección auxiliar
     public static final RegistryKey<Block> PODCAST_MICROPHONE_KEY = blockKey("podcast_microphone");
     public static final RegistryKey<Item> PODCAST_MICROPHONE_ITEM_KEY = itemKey("podcast_microphone");
     public static final Block PODCAST_MICROPHONE = new PodcastMicrophoneBlock(AbstractBlock.Settings.create()
@@ -470,7 +453,6 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.DESTROY)
             .sounds(BlockSoundGroup.METAL));
 
-    // Control de aparición y oleadas
     public static final RegistryKey<Block> AMLO_STATUE_KEY = blockKey("amlo_statue");
     public static final RegistryKey<Item> AMLO_STATUE_ITEM_KEY = itemKey("amlo_statue");
     public static final Block AMLO_STATUE = new AmloStatueBlock(AbstractBlock.Settings.create()
@@ -493,7 +475,6 @@ public class ModBlocks {
             .pistonBehavior(PistonBehavior.BLOCK)
             .sounds(BlockSoundGroup.METAL));
 
-    // Definición de bloques
     public static final RegistryKey<Block> SOCCER_BALL_BLOCK_KEY = blockKey("soccer_ball");
     public static final Block SOCCER_BALL_BLOCK = new SoccerBallBlock(AbstractBlock.Settings.create()
             .registryKey(SOCCER_BALL_BLOCK_KEY)
@@ -635,7 +616,6 @@ public class ModBlocks {
             .strength(0.8f, 1.5f)
             .sounds(BlockSoundGroup.MOSS_BLOCK));
 
-    // Efectos de partículas
     public static final RegistryKey<Block> MARIJUANA_CROP_KEY = blockKey("marijuana_crop");
     public static final Block MARIJUANA_CROP = new MarijuanaCropBlock(AbstractBlock.Settings.create()
             .registryKey(MARIJUANA_CROP_KEY)
@@ -708,7 +688,6 @@ public class ModBlocks {
             .luminance(state -> 15)
             .sounds(BlockSoundGroup.LANTERN));
 
-    // Definición de bloques
     public static final RegistryKey<Block> PALM_LOG_KEY = blockKey("palm_log");
     public static final RegistryKey<Item> PALM_LOG_ITEM_KEY = itemKey("palm_log");
     public static final Block PALM_LOG = new PalmLogBlock(AbstractBlock.Settings.create()

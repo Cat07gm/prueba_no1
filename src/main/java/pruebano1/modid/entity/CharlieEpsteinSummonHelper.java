@@ -17,7 +17,6 @@ import pruebano1.modid.world.DownedStateManager;
 import java.util.List;
 import java.util.UUID;
 
-/** Gestión de estado y lógica del sistema. */
 public final class CharlieEpsteinSummonHelper {
 
     public static final String EPSTEIN_SUMMON_TAG = "charlie_epstein_kid";
@@ -62,12 +61,21 @@ public final class CharlieEpsteinSummonHelper {
         return true;
     }
 
+    private static final java.util.Map<MobEntity, UUID> VICTIM_UUID_CACHE =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
     @Nullable
     private static UUID extractVictimUuid(MobEntity kid) {
+        UUID cached = VICTIM_UUID_CACHE.get(kid);
+        if (cached != null) {
+            return cached;
+        }
         for (String tag : kid.getCommandTags()) {
             if (tag.startsWith(VICTIM_TAG_PREFIX)) {
                 try {
-                    return UUID.fromString(tag.substring(VICTIM_TAG_PREFIX.length()));
+                    UUID parsed = UUID.fromString(tag.substring(VICTIM_TAG_PREFIX.length()));
+                    VICTIM_UUID_CACHE.put(kid, parsed);
+                    return parsed;
                 } catch (IllegalArgumentException ignored) {
                     return null;
                 }
@@ -76,22 +84,23 @@ public final class CharlieEpsteinSummonHelper {
         return null;
     }
 
-    /** Ejecuta la actualización periódica. */
     public static boolean tickEpsteinSummon(MobEntity kid, ServerWorld world) {
         if (!isEpsteinSummon(kid)) {
             return false;
         }
 
-        boolean charlieActive = ActiveBossTracker.hasServerBoss(
-                world,
-                CharlieKirkEntity.class,
-                kid.getBlockPos(),
-                140.0D,
-                c -> c.isAlive() && !c.isDyingCinematic()
-        );
-        if (!charlieActive) {
-            despawnWithSmoke(world, kid);
-            return true;
+        if (kid.age % 10 == 0) {
+            boolean charlieActive = ActiveBossTracker.hasServerBoss(
+                    world,
+                    CharlieKirkEntity.class,
+                    kid.getBlockPos(),
+                    140.0D,
+                    c -> c.isAlive() && !c.isDyingCinematic()
+            );
+            if (!charlieActive) {
+                despawnWithSmoke(world, kid);
+                return true;
+            }
         }
 
         UUID victimId = extractVictimUuid(kid);
@@ -107,7 +116,6 @@ public final class CharlieEpsteinSummonHelper {
             }
         }
 
-        // Sección auxiliar
         if (victim == null) {
             despawnWithSmoke(world, kid);
             return true;

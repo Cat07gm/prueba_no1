@@ -144,6 +144,7 @@ processResources {
 	def version = project.version
 	inputs.property "version", version
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	exclude ".cache/**"
 
 	filesMatching("fabric.mod.json") {
 		expand "version": version
@@ -175,6 +176,7 @@ jar {
 
 sourcesJar {
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	exclude "**/*.ogg", "**/*.png", "**/*.gif", "**/*.nbt"
 }
 
 // configure the maven publication

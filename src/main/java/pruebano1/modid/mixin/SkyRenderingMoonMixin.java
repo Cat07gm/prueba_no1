@@ -18,7 +18,6 @@ import pruebano1.modid.client.ArmandoElOrdenClient;
 import pruebano1.modid.client.DesarmandoClient;
 import pruebano1.modid.client.NocheRedsClient;
 
-/** Mixin de integración con el motor base. */
 @Mixin(SkyRendering.class)
 public abstract class SkyRenderingMoonMixin {
 

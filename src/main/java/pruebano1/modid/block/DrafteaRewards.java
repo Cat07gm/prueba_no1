@@ -8,7 +8,6 @@ import pruebano1.modid.ModItem;
 
 import java.util.List;
 
-/** Módulo principal e implementación del sistema. */
 public final class DrafteaRewards {
 
     public record Reward(Item item, int count, int weight) {

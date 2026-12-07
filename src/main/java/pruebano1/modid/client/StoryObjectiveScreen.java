@@ -16,6 +16,7 @@ import pruebano1.modid.ModItem;
 import pruebano1.modid.Prueba_no1Client;
 import pruebano1.modid.client.encyclopedia.EncyclopediaTheme;
 import pruebano1.modid.item.Top1SpecialItemHelper;
+import pruebano1.modid.network.RefreshRenderedBlocksPayload;
 import pruebano1.modid.network.StoryAdminActionPayload;
 import pruebano1.modid.network.StoryDialogueAdminPayload;
 import pruebano1.modid.world.StoryProgressionState.StoryStep;
@@ -24,7 +25,6 @@ import pruebano1.modid.world.StorySideQuestManager;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Interfaz gráfica y superposición en cliente. */
 public class StoryObjectiveScreen extends Screen {
 
     private static final int ADMIN_STEP_ROW_H = 22;
@@ -42,6 +42,8 @@ public class StoryObjectiveScreen extends Screen {
     private boolean adminMode = false;
     private int stepListScroll = 0;
     private int stepListMaxScroll = 0;
+    private int sideQuestScroll = 0;
+    private int sideQuestMaxScroll = 0;
 
     @Nullable
     private ItemStack hoveredSpecialStack = null;
@@ -229,8 +231,12 @@ public class StoryObjectiveScreen extends Screen {
         boolean showDesarmandoQuest = DesarmandoClient.isEverStarted()
                 || DesarmandoClient.isActive()
                 || DesarmandoClient.isQuestCompleted();
+        boolean showNocheRedsQuest = NocheRedsClient.isEverStarted()
+                || NocheRedsClient.isActive()
+                || NocheRedsClient.isQuestCompleted();
         boolean hasSideQuest = showArmandoQuest
                 || showDesarmandoQuest
+                || showNocheRedsQuest
                 || ClientStoryProgression.isChapitoQuestAccepted()
                 || ClientStoryProgression.isPiDidiQuestAccepted()
                 || ClientStoryProgression.isRoqueQuestAccepted();
@@ -246,7 +252,8 @@ public class StoryObjectiveScreen extends Screen {
         curY += hasSideQuest ? 5 : 12;
 
         if (!hasSideQuest) {
-            // Sección auxiliar
+            this.sideQuestMaxScroll = 0;
+            this.sideQuestScroll = 0;
             context.fill(px, curY, px + pw, curY + 52, 0xFFE3CEA8);
             context.drawBorder(px, curY, pw, 52, EncyclopediaTheme.PARCHMENT_BORDER);
             String ruleNote = step.expectsNpcDialogue()
@@ -257,13 +264,16 @@ public class StoryObjectiveScreen extends Screen {
             context.drawText(this.textRenderer, "Misiones Secundarias (Equipo):", px, curY, EncyclopediaTheme.INK_TITLE, false);
             curY += 10;
 
+            List<SideQuestCardSpec> cards = new ArrayList<>();
             if (showArmandoQuest) {
                 boolean done = ClientStoryProgression.isArmandoQuestCompleted();
-                String statusTag = done ? "Lista" : (ArmandoElOrdenClient.isActive() ? "En curso" : "Día 7");
+                int req = Math.max(20, ArmandoElOrdenClient.getRequired());
+                String statusTag = done ? "Lista"
+                        : (ArmandoElOrdenClient.isActive() ? Math.min(ArmandoElOrdenClient.getKills(), req) + "/" + req : "Día 7");
                 String line2 = done
                         ? "Superada. Se repetirá 1 vez cada 7 noches."
-                        : "Sobrevive hasta el amanecer a la 1.ª noche de Armando.";
-                curY = renderCompactSideQuestCard(context, px, curY, pw, "Armando el Orden: 1.ª Noche", statusTag, line2, done);
+                        : "Derrota " + req + " mobs y sobrevive la noche.";
+                cards.add(new SideQuestCardSpec("Armando el Orden: 1.ª Noche", statusTag, line2, done));
             }
 
             if (showDesarmandoQuest) {
@@ -274,7 +284,18 @@ public class StoryObjectiveScreen extends Screen {
                 String line2 = done
                         ? "Superada. Vuelve 1 noche al azar cada 10."
                         : "Derrota " + req + " mobs y sobrevive la noche.";
-                curY = renderCompactSideQuestCard(context, px, curY, pw, "Desarmando el Desorden", statusTag, line2, done);
+                cards.add(new SideQuestCardSpec("Desarmando el Desorden", statusTag, line2, done));
+            }
+
+            if (showNocheRedsQuest) {
+                boolean done = NocheRedsClient.isQuestCompleted();
+                int req = Math.max(20, NocheRedsClient.getRequired());
+                String statusTag = done ? "Lista"
+                        : (NocheRedsClient.isActive() ? Math.min(NocheRedsClient.getKills(), req) + "/" + req : "Pendiente");
+                String line2 = done
+                        ? "Superada. Vuelve 1 noche al azar cada semana."
+                        : "Derrota " + req + " mobs y sobrevive la noche.";
+                cards.add(new SideQuestCardSpec("Noche reds", statusTag, line2, done));
             }
 
             if (ClientStoryProgression.isRoqueQuestAccepted()) {
@@ -284,7 +305,7 @@ public class StoryObjectiveScreen extends Screen {
                 String line2 = done
                         ? "+5% Velocidad y suministros para Los MoMos."
                         : "Lleva 2 Kits de Tuneo a Roque (Taquerías/Draftea).";
-                curY = renderCompactSideQuestCard(context, px, curY, pw, "Roque: Tuneo de Moto", statusTag, line2, done);
+                cards.add(new SideQuestCardSpec("Roque: Tuneo de Moto", statusTag, line2, done));
             }
 
             if (ClientStoryProgression.isChapitoQuestAccepted()) {
@@ -294,7 +315,7 @@ public class StoryObjectiveScreen extends Screen {
                 String line2 = done
                         ? "Mercancía entregada (+8 protección permanente)."
                         : "Entrega Mercancía a El Chapito (+8 protección).";
-                curY = renderCompactSideQuestCard(context, px, curY, pw, "El Chapito: Mercancía", statusTag, line2, done);
+                cards.add(new SideQuestCardSpec("El Chapito: Mercancía", statusTag, line2, done));
             }
 
             if (ClientStoryProgression.isPiDidiQuestAccepted()) {
@@ -303,9 +324,38 @@ public class StoryObjectiveScreen extends Screen {
                 String line2 = done
                         ? "Disco devuelto (+3 corazones permanentes)."
                         : "Baja a Hipler en raid y da el Disco (+3 corazones).";
-                renderCompactSideQuestCard(context, px, curY, pw, "Pi Didi: Disco de Platino", statusTag, line2, done);
+                cards.add(new SideQuestCardSpec("Pi Didi: Disco de Platino", statusTag, line2, done));
+            }
+
+            int listH = Math.max(24, (leftY + leftH - 6) - curY);
+            int cardPitch = 26;
+            int totalH = Math.max(0, cards.size() * cardPitch - 2);
+            this.sideQuestMaxScroll = Math.max(0, totalH - listH);
+            this.sideQuestScroll = MathHelper.clamp(this.sideQuestScroll, 0, this.sideQuestMaxScroll);
+            int cardW = this.sideQuestMaxScroll > 0 ? pw - 8 : pw;
+
+            context.enableScissor(px, curY, px + pw, curY + listH);
+            try {
+                int drawY = curY - this.sideQuestScroll;
+                for (SideQuestCardSpec card : cards) {
+                    if (drawY + 24 >= curY && drawY <= curY + listH) {
+                        renderCompactSideQuestCard(context, px, drawY, cardW, card.title(), card.statusTag(), card.detail(), card.completed());
+                    }
+                    drawY += cardPitch;
+                }
+            } finally {
+                context.disableScissor();
+            }
+
+            if (this.sideQuestMaxScroll > 0) {
+                EncyclopediaTheme.drawParchmentScrollbar(
+                        context, px + pw - 4, curY, listH, this.sideQuestScroll, this.sideQuestMaxScroll, listH
+                );
             }
         }
+    }
+
+    private record SideQuestCardSpec(String title, String statusTag, String detail, boolean completed) {
     }
 
     private int renderCompactSideQuestCard(
@@ -408,7 +458,6 @@ public class StoryObjectiveScreen extends Screen {
                 false
         );
 
-        // Sección auxiliar
         int allyY = titleBoxY + 52;
         context.drawText(this.textRenderer, "Aliados de Los MoMos", px, allyY, EncyclopediaTheme.INK_TITLE, false);
         context.fill(px, allyY + 11, px + pw, allyY + 12, EncyclopediaTheme.PARCHMENT_RULE);
@@ -600,13 +649,14 @@ public class StoryObjectiveScreen extends Screen {
             context.drawBorder(px, noteY, pw, maxBottomY - noteY, EncyclopediaTheme.PARCHMENT_BORDER);
             drawWrappedParchmentText(
                     context,
-                    "Comandos: /historia estado | ir <paso> | siguiente | tp [lugar] | kit | dialogos | reiniciar",
+                    "Comandos: /historia estado | ir <paso> | siguiente | tp [lugar] | kit | dialogos | reiniciar | /actualizarbloques",
                     px + 5, noteY + 5, pw - 10, EncyclopediaTheme.INK_MUTED
             );
         }
     }
 
     private static final int LOCAL_ACTION_OPEN_DIALOGUE_EDITOR = -1;
+    private static final int LOCAL_ACTION_REFRESH_RENDERED_BLOCKS = -2;
 
     private List<AdminButtonSpec> buildAdminActionButtons() {
         int px = rightX + 12;
@@ -616,7 +666,7 @@ public class StoryObjectiveScreen extends Screen {
         int gap = 3;
         int halfW = (pw - 6) / 2;
 
-        List<AdminButtonSpec> buttons = new ArrayList<>(8);
+        List<AdminButtonSpec> buttons = new ArrayList<>(9);
         buttons.add(new AdminButtonSpec(
                 px, startY, halfW, btnH,
                 "<- Paso Anterior", EncyclopediaTheme.ButtonStyle.WOOD, StoryAdminActionPayload.ACTION_PREV_STEP
@@ -649,6 +699,11 @@ public class StoryObjectiveScreen extends Screen {
         buttons.add(new AdminButtonSpec(
                 px, y, pw, btnH,
                 "Editar Diálogos de Historia", EncyclopediaTheme.ButtonStyle.EMERALD, LOCAL_ACTION_OPEN_DIALOGUE_EDITOR
+        ));
+        y += btnH + gap;
+        buttons.add(new AdminButtonSpec(
+                px, y, pw, btnH,
+                "Actualizar Bloques Renderizados", EncyclopediaTheme.ButtonStyle.PARCHMENT, LOCAL_ACTION_REFRESH_RENDERED_BLOCKS
         ));
         y += btnH + gap;
         buttons.add(new AdminButtonSpec(
@@ -727,6 +782,13 @@ public class StoryObjectiveScreen extends Screen {
                                 "",
                                 List.of()
                         ));
+                    } else if (btn.payloadAction() == LOCAL_ACTION_REFRESH_RENDERED_BLOCKS) {
+                        if (ClientPlayNetworking.canSend(RefreshRenderedBlocksPayload.ID)) {
+                            int viewDist = this.client != null && this.client.options != null
+                                    ? this.client.options.getClampedViewDistance()
+                                    : 0;
+                            ClientPlayNetworking.send(new RefreshRenderedBlocksPayload(viewDist));
+                        }
                     } else {
                         ClientPlayNetworking.send(new StoryAdminActionPayload(btn.payloadAction(), 0));
                     }
@@ -759,6 +821,14 @@ public class StoryObjectiveScreen extends Screen {
                     this.stepListScroll - (int) Math.round(verticalAmount * ADMIN_STEP_PITCH),
                     0,
                     this.stepListMaxScroll
+            );
+            return true;
+        }
+        if (!this.adminMode && this.sideQuestMaxScroll > 0 && isOver(mouseX, mouseY, leftX, leftY, leftW, leftH)) {
+            this.sideQuestScroll = MathHelper.clamp(
+                    this.sideQuestScroll - (int) Math.round(verticalAmount * 18.0D),
+                    0,
+                    this.sideQuestMaxScroll
             );
             return true;
         }

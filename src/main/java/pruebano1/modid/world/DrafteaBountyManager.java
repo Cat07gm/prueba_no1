@@ -28,7 +28,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Gestión de estado y lógica del sistema. */
 public class DrafteaBountyManager extends PersistentState {
 
     private static final String STATE_KEY = Prueba_no1.MOD_ID + "_draftea_bounties";
@@ -95,6 +94,14 @@ public class DrafteaBountyManager extends PersistentState {
         }
         nbt.put("Contracts", root);
         return nbt;
+    }
+
+    public synchronized int getCompletedTotal(@Nullable UUID uuid) {
+        if (uuid == null) {
+            return 0;
+        }
+        PlayerContract pc = this.contracts.get(uuid);
+        return pc != null ? pc.completedTotal : 0;
     }
 
     public static void handleSneakInteract(ServerPlayerEntity player, Entity tonyNpc) {
@@ -222,6 +229,7 @@ public class DrafteaBountyManager extends PersistentState {
         pc.kills = 0;
         pc.index = (idx + 1) % CONTRACT_COUNT;
         state.markDirty();
+        ModAdvancements.recordBountyCompleted(player, pc.completedTotal);
 
         player.sendMessage(
                 Text.literal("[Encargo Draftea Completo] ").formatted(Formatting.GREEN)

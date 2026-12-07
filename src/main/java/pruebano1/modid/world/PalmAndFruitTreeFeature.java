@@ -22,7 +22,6 @@ import pruebano1.modid.ModBlocks;
 import pruebano1.modid.block.FruitLeavesBlock;
 import pruebano1.modid.block.PalmLeavesBlock;
 
-/** Generación y estructura del mundo. */
 public class PalmAndFruitTreeFeature extends Feature<DefaultFeatureConfig> {
 
     public PalmAndFruitTreeFeature(Codec<DefaultFeatureConfig> codec) {

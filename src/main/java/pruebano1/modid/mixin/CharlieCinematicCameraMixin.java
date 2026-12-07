@@ -16,7 +16,6 @@ import pruebano1.modid.client.CisternaCinematicController;
 import pruebano1.modid.client.StoryDialogueCameraController;
 import pruebano1.modid.world.CasinoPrankManager;
 
-/** Mixin de integración con el motor base. */
 @Mixin(Camera.class)
 public abstract class CharlieCinematicCameraMixin {
 

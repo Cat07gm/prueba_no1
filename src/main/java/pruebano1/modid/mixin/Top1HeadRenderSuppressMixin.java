@@ -11,7 +11,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.ModItem;
 
-/** Mixin de integración con el motor base. */
 @Mixin(HeadFeatureRenderer.class)
 public abstract class Top1HeadRenderSuppressMixin<S extends LivingEntityRenderState> {
 

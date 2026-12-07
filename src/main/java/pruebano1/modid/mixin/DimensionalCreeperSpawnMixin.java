@@ -16,7 +16,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pruebano1.modid.world.WorldDayDifficultyManager;
 
-/** Mixin de integración con el motor base. */
 @Mixin(HostileEntity.class)
 public abstract class DimensionalCreeperSpawnMixin {
 

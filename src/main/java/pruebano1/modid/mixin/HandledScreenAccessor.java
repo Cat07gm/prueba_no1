@@ -4,7 +4,6 @@ import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-/** Módulo principal e implementación del sistema. */
 @Mixin(HandledScreen.class)
 public interface HandledScreenAccessor {
 

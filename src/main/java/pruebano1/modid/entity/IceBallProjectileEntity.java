@@ -39,7 +39,6 @@ import pruebano1.modid.world.PalacioNacionalStructure;
 
 import java.util.List;
 
-/** Entidad personalizada del mod. */
 public class IceBallProjectileEntity extends ThrownItemEntity implements FlyingItemEntity {
 
     private static final TrackedData<Boolean> GIANT = DataTracker.registerData(
@@ -112,36 +111,22 @@ public class IceBallProjectileEntity extends ThrownItemEntity implements FlyingI
     public void tick() {
         super.tick();
 
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getWorld().isClient) {
             if (this.isGiant()) {
-                // Estela intensa de la Gran Bola de Hielo ("Una Bola de Hielo")
-                serverWorld.spawnParticles(
-                        ParticleTypes.SNOWFLAKE,
-                        this.getX(), this.getY() + 0.4D, this.getZ(),
-                        8, 0.55D, 0.55D, 0.55D, 0.04D
-                );
-                serverWorld.spawnParticles(
-                        BLUE_ICE_PARTICLE,
-                        this.getX(), this.getY() + 0.4D, this.getZ(),
-                        6, 0.45D, 0.45D, 0.45D, 0.08D
-                );
-                serverWorld.spawnParticles(
-                        ICE_GLOW_DUST,
-                        this.getX(), this.getY() + 0.4D, this.getZ(),
-                        5, 0.4D, 0.4D, 0.4D, 0.02D
-                );
-            } else if (this.age % 2 == 0) {
-                // Estela ligera de escarcha en la ráfaga de bolas de hielo
-                serverWorld.spawnParticles(
-                        ParticleTypes.SNOWFLAKE,
-                        this.getX(), this.getY(), this.getZ(),
-                        1, 0.08D, 0.08D, 0.08D, 0.01D
-                );
+                for (int i = 0; i < 4; i++) {
+                    this.getWorld().addParticle(
+                            (i < 2) ? ParticleTypes.SNOWFLAKE : ((i == 2) ? BLUE_ICE_PARTICLE : ICE_GLOW_DUST),
+                            this.getX() + (this.random.nextDouble() - 0.5D) * 0.9D,
+                            this.getY() + 0.4D + (this.random.nextDouble() - 0.5D) * 0.9D,
+                            this.getZ() + (this.random.nextDouble() - 0.5D) * 0.9D,
+                            0.0D, 0.02D, 0.0D
+                    );
+                }
+            } else if ((this.age & 1) == 0) {
+                this.getWorld().addParticle(ParticleTypes.SNOWFLAKE, this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
             }
-
-            if (this.age > 160) {
-                this.discard();
-            }
+        } else if (this.age > 160) {
+            this.discard();
         }
     }
 
@@ -196,7 +181,6 @@ public class IceBallProjectileEntity extends ThrownItemEntity implements FlyingI
         }
     }
 
-    /** Procesa el evento o acción solicitada. */
     private void applyNormalIceBallImpact(ServerWorld serverWorld, Entity hitEntity) {
         Entity owner = this.getOwner();
         hitEntity.damage(
@@ -259,7 +243,6 @@ public class IceBallProjectileEntity extends ThrownItemEntity implements FlyingI
         );
     }
 
-    /** Procesa el evento o acción solicitada. */
     private void detonateGiantIceBall(ServerWorld serverWorld, Vec3d center) {
         Entity owner = this.getOwner();
 
@@ -338,7 +321,6 @@ public class IceBallProjectileEntity extends ThrownItemEntity implements FlyingI
             if (dist > radius) {
                 continue;
             }
-            // Lógica de combate y habilidades
             float falloff = (float) Math.max(0.55D, 1.0D - (dist / (radius * 1.4D)));
             float finalDamage = this.hitDamage * falloff;
 
@@ -378,7 +360,6 @@ public class IceBallProjectileEntity extends ThrownItemEntity implements FlyingI
         }
     }
 
-    /** Método auxiliar del módulo. */
     private void freezeGroundAroundImpact(ServerWorld world, BlockPos centerPos, int r) {
         int maxDy = Math.max(3, r / 2);
         double coreRadiusSq = (r * 0.42D) * (r * 0.42D);
@@ -442,7 +423,6 @@ public class IceBallProjectileEntity extends ThrownItemEntity implements FlyingI
 
                         world.setBlockState(mpos, frozenBlock);
 
-                        // Renderizado e interfaz
                         if (canReplaceWithIceOrSnow(world, abovePos)
                                 && (aboveState.isAir() || aboveState.isReplaceable() || aboveState.isOf(Blocks.FIRE))
                                 && this.random.nextFloat() < 0.75F) {
@@ -476,7 +456,6 @@ public class IceBallProjectileEntity extends ThrownItemEntity implements FlyingI
         if (world.getBlockEntity(pos) != null) {
             return false;
         }
-        // Definición de bloques
         return state.getHardness(world, pos) >= 0.0F;
     }
 }

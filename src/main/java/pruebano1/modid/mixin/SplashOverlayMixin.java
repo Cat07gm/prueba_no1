@@ -49,6 +49,10 @@ public abstract class SplashOverlayMixin {
     @Unique
     private static final int BACKGROUND_BLACK = 0xFF000000;
 
+    @Unique
+    private static final Identifier MOJANG_LOGO_TEXTURE =
+            Identifier.ofVanilla("textures/gui/title/mojangstudios.png");
+
     @Shadow
     @Final
     private MinecraftClient client;
@@ -86,6 +90,14 @@ public abstract class SplashOverlayMixin {
 
     @Inject(method = "init", at = @At("TAIL"))
     private static void registerLonTerryLoadingTexture(TextureManager textureManager, CallbackInfo ci) {
+        ensureLoadingTextureRegistered(textureManager);
+    }
+
+    @Unique
+    private static void ensureLoadingTextureRegistered(TextureManager textureManager) {
+        if (((TextureManagerAccessor) textureManager).pruebaNo1$getTextures().containsKey(LONTERRY_LOADING_SCREEN)) {
+            return;
+        }
         textureManager.registerTexture(LONTERRY_LOADING_SCREEN, new ReloadableTexture(LONTERRY_LOADING_SCREEN) {
             @Override
             public TextureContents loadContents(ResourceManager resourceManager) throws IOException {
@@ -114,6 +126,7 @@ public abstract class SplashOverlayMixin {
 
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
     private void renderLonTerryLoadingScreen(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+        ensureLoadingTextureRegistered(this.client.getTextureManager());
         int scaledWidth = context.getScaledWindowWidth();
         int scaledHeight = context.getScaledWindowHeight();
         long now = Util.getMeasuringTimeMs();
@@ -188,6 +201,9 @@ public abstract class SplashOverlayMixin {
 
         if (fadeOutProgress >= 2.0F) {
             this.client.setOverlay(null);
+            TextureManager tm = this.client.getTextureManager();
+            tm.destroyTexture(LONTERRY_LOADING_SCREEN);
+            tm.destroyTexture(MOJANG_LOGO_TEXTURE);
         }
 
         if (this.reloadCompleteTime == -1L

@@ -31,7 +31,6 @@ import pruebano1.modid.world.CisternaStructure;
 import pruebano1.modid.world.CisternaWorldState;
 import pruebano1.modid.world.DungeonProgressionState;
 
-/** Bloque o entidad de bloque personalizada. */
 public class SoccerBallBlock extends Block {
 
     public static final MapCodec<SoccerBallBlock> CODEC = createCodec(SoccerBallBlock::new);

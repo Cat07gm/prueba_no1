@@ -33,6 +33,8 @@ public final class DownedHudOverlay {
 
     @Nullable
     private static UUID lastHeldTargetUuid = null;
+    @Nullable
+    private static UUID cachedNearTargetUuid = null;
     private static int holdSendCooldown = 0;
 
     private static final class SmoothState {
@@ -85,11 +87,13 @@ public final class DownedHudOverlay {
 
         PlayerEntity self = client.player;
         if (!self.isAlive() || self.isSpectator()) {
+            cachedNearTargetUuid = null;
             clearHold(client);
             return;
         }
 
         if (DownedStateManager.isDowned(self)) {
+            cachedNearTargetUuid = null;
             clearHold(client);
             if (client.options != null) {
                 client.options.jumpKey.setPressed(false);
@@ -100,27 +104,34 @@ public final class DownedHudOverlay {
             return;
         }
 
+        if (downedMap.isEmpty()) {
+            cachedNearTargetUuid = null;
+            clearHold(client);
+            return;
+        }
+
+        PlayerEntity nearTarget = resolveReviveTarget(client, self, DownedStateManager.CLIENT_REVIVE_REACH, true);
+        cachedNearTargetUuid = nearTarget != null ? nearTarget.getUuid() : null;
+
         boolean pressingUse = client.currentScreen == null && client.options != null && client.options.useKey.isPressed();
-        if (pressingUse) {
-            PlayerEntity target = resolveReviveTarget(client, self, DownedStateManager.CLIENT_REVIVE_REACH, true);
-            if (target != null) {
-                self.stopUsingItem();
-                UUID targetUuid = target.getUuid();
-                if (!targetUuid.equals(lastHeldTargetUuid) || holdSendCooldown <= 0) {
-                    ClientPlayNetworking.send(new ReviveHoldPayload(targetUuid, true));
-                    lastHeldTargetUuid = targetUuid;
-                    holdSendCooldown = 2;
-                } else {
-                    holdSendCooldown--;
-                }
-                return;
+        if (pressingUse && nearTarget != null) {
+            self.stopUsingItem();
+            UUID targetUuid = nearTarget.getUuid();
+            if (!targetUuid.equals(lastHeldTargetUuid) || holdSendCooldown <= 0) {
+                ClientPlayNetworking.send(new ReviveHoldPayload(targetUuid, true));
+                lastHeldTargetUuid = targetUuid;
+                holdSendCooldown = 2;
+            } else {
+                holdSendCooldown--;
             }
+            return;
         }
         clearHold(client);
     }
 
     public static void reset() {
         lastHeldTargetUuid = null;
+        cachedNearTargetUuid = null;
         holdSendCooldown = 0;
         SMOOTH_STATES.clear();
     }
@@ -271,12 +282,9 @@ public final class DownedHudOverlay {
 
         renderTeammateTrackerCards(context, client, self, tr, w, tickDelta);
 
-        PlayerEntity nearTarget = resolveReviveTarget(
-                client,
-                self,
-                DownedStateManager.CLIENT_REVIVE_REACH,
-                lastHeldTargetUuid != null
-        );
+        PlayerEntity nearTarget = cachedNearTargetUuid != null
+                ? client.world.getPlayerByUuid(cachedNearTargetUuid)
+                : null;
         if (nearTarget == null) {
             return;
         }

@@ -8,7 +8,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 
-/** Bloque o entidad de bloque personalizada. */
 public class CasinoDecorBlock extends Block {
 
     private final VoxelShape shape;

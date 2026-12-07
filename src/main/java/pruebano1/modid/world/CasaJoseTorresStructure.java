@@ -29,7 +29,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Generación y estructura del mundo. */
 public class CasaJoseTorresStructure extends Structure {
 
     public static final MapCodec<CasaJoseTorresStructure> CODEC = createCodec(CasaJoseTorresStructure::new);
@@ -42,7 +41,6 @@ public class CasaJoseTorresStructure extends Structure {
             847291635
     );
 
-    /** Método auxiliar del módulo. */
     public static final int CHUNK_RADIUS = 15;
 
     private static final Object ANCHOR_LOCK = new Object();
@@ -121,7 +119,6 @@ public class CasaJoseTorresStructure extends Structure {
         );
     }
 
-    /** Evalúa o resuelve información del estado actual. */
     public static HouseAnchor resolveUniqueAnchor(
             long seed,
             @Nullable ServerWorld overworld,
@@ -165,8 +162,6 @@ public class CasaJoseTorresStructure extends Structure {
 
             SiteCandidate chosenCandidate = null;
 
-            // Definición de bloques
-            // Sección auxiliar
             for (int ring = 1; ring <= 4; ring++) {
                 SiteCandidate ringBest = null;
                 for (int rx = -ring; rx <= ring; rx++) {
@@ -295,7 +290,6 @@ public class CasaJoseTorresStructure extends Structure {
         return new SiteCandidate(chunk, medianY, fullSpread, underwaterCount, score);
     }
 
-    /** Evalúa o resuelve información del estado actual. */
     public static boolean isValidSnowyEstateSite(
             BiomeSource biomeSource,
             MultiNoiseUtil.MultiNoiseSampler sampler,
@@ -372,7 +366,6 @@ public class CasaJoseTorresStructure extends Structure {
         return !GreenGrassBiomeHelper.isGreenGrassBiomeExcludingSavanna(biomeEntry, pos);
     }
 
-    /** Evalúa o resuelve información del estado actual. */
     public static boolean isPosInCasaJoseTorres(ServerWorldAccess worldAccess, BlockPos pos) {
         ServerWorld serverWorld = worldAccess.toServerWorld();
         if (serverWorld.getRegistryKey() != World.OVERWORLD) {

@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/armor_astralita_cromica",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:astralita_cromica_helmet"
+    },
+    "title": {
+      "text": "Guardarropa Legendario"
+    },
+    "description": {
+      "text": "Completa la colección consiguiendo los 6 sets completos de armadura del mod."
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

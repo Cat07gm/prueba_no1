@@ -6,7 +6,6 @@ import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 import pruebano1.modid.Prueba_no1;
 
-/** Paquete de datos para sincronización de red. */
 public record AntiGrabTapPayload(int bossEntityId) implements CustomPayload {
 
     public static final CustomPayload.Id<AntiGrabTapPayload> ID = new CustomPayload.Id<>(

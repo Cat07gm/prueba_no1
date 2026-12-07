@@ -11,7 +11,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.world.AllyProgressionManager;
 
-/** Mixin de integración con el motor base. */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityGraceXpMixin {
 

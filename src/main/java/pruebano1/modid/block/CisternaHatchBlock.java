@@ -29,7 +29,6 @@ import pruebano1.modid.world.CisternaPiece;
 import pruebano1.modid.world.CisternaStructure;
 import pruebano1.modid.world.CisternaWorldState;
 
-/** Bloque o entidad de bloque personalizada. */
 public class CisternaHatchBlock extends Block {
 
     public enum HatchPart implements StringIdentifiable {
@@ -215,7 +214,6 @@ public class CisternaHatchBlock extends Block {
             }
 
             if (matchesStructure || openedCount >= 4) {
-                // Control de cámara y cinemática
                 int ladderBottomY = CisternaPiece.computeTopRampY(pos.getY()) + 1;
                 int ladderTopY = pos.getY() - 1;
                 BlockState backing = Blocks.BLUE_CONCRETE.getDefaultState();

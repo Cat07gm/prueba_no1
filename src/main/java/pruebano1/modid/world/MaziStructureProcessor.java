@@ -17,7 +17,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Generación y estructura del mundo. */
 public class MaziStructureProcessor extends StructureProcessor {
 
     public static final MaziStructureProcessor INSTANCE = new MaziStructureProcessor();

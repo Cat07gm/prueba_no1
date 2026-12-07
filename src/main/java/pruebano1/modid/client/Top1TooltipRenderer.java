@@ -3,7 +3,6 @@ package pruebano1.modid.client;
 import net.minecraft.client.gui.DrawContext;
 import pruebano1.modid.client.encyclopedia.EncyclopediaTheme;
 
-/** Componente de renderizado en cliente. */
 public final class Top1TooltipRenderer {
 
     private Top1TooltipRenderer() {
@@ -32,7 +31,6 @@ public final class Top1TooltipRenderer {
 
         // Marco exterior oscuro madera/bronce
         context.fill(left - 1, top - 1, right + 1, bottom + 1, EncyclopediaTheme.WOOD_OUTER_BORDER);
-        // Sección auxiliar
         context.fillGradient(left, top, right, bottom, 0xF7462C17, 0xF726160B);
 
         context.fill(left, top, right, top + 2, EncyclopediaTheme.GOLD_BRIGHT);

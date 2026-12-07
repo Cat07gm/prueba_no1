@@ -7,7 +7,6 @@ import pruebano1.modid.entity.WhiteHouseGuardEntity;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/** Componente de renderizado en cliente. */
 public class WhiteHouseGuardRenderer extends GeoEntityRenderer<WhiteHouseGuardEntity> {
 
     private WhiteHouseGuardRenderer(EntityRendererFactory.Context renderManager, String modelName) {

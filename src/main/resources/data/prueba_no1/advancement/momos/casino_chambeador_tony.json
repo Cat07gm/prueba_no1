@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/casino_primera_apuesta",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:caja_misteriosa_draftea"
+    },
+    "title": {
+      "text": "Mandadero del Tony"
+    },
+    "description": {
+      "text": "Completa tu primer encargo de Tony en el Casino Draftea (Shift + clic derecho en un Tony)."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

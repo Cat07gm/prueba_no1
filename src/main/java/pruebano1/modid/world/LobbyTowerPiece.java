@@ -12,7 +12,6 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.StructureWorldAccess;
 
-/** Generación y estructura del mundo. */
 public final class LobbyTowerPiece {
 
     /** Radio de la plaza circular; aquí termina la construcción y la zona protegida. */
@@ -55,21 +54,30 @@ public final class LobbyTowerPiece {
     }
 
     /** Porción de la obra que cae dentro de un chunk. */
-    private record Ctx(StructureWorldAccess world, BlockBox box, int cx, int by, int cz) {
+    private record Ctx(StructureWorldAccess world, BlockBox box, int cx, int by, int cz, BlockPos.Mutable mpos) {
         void set(int dx, int y, int dz, BlockState state) {
             int wx = cx + dx;
             int wy = by + y;
             int wz = cz + dz;
             if (box.contains(wx, wy, wz)) {
-                world.setBlockState(new BlockPos(wx, wy, wz), state, Block.NOTIFY_LISTENERS);
+                world.setBlockState(mpos.set(wx, wy, wz), state, Block.NOTIFY_LISTENERS);
             }
         }
 
         void fill(int x0, int y0, int z0, int x1, int y1, int z1, BlockState state) {
-            for (int x = x0; x <= x1; x++) {
-                for (int z = z0; z <= z1; z++) {
-                    for (int y = y0; y <= y1; y++) {
-                        set(x, y, z, state);
+            int minX = Math.max(x0, box.getMinX() - cx);
+            int maxX = Math.min(x1, box.getMaxX() - cx);
+            int minY = Math.max(y0, box.getMinY() - by);
+            int maxY = Math.min(y1, box.getMaxY() - by);
+            int minZ = Math.max(z0, box.getMinZ() - cz);
+            int maxZ = Math.min(z1, box.getMaxZ() - cz);
+            if (minX > maxX || minY > maxY || minZ > maxZ) {
+                return;
+            }
+            for (int x = minX; x <= maxX; x++) {
+                for (int z = minZ; z <= maxZ; z++) {
+                    for (int y = minY; y <= maxY; y++) {
+                        world.setBlockState(mpos.set(cx + x, by + y, cz + z), state, Block.NOTIFY_LISTENERS);
                     }
                 }
             }
@@ -77,7 +85,7 @@ public final class LobbyTowerPiece {
     }
 
     public static void generateChunk(StructureWorldAccess world, BlockBox chunkBox, int centerX, int baseY, int centerZ) {
-        Ctx c = new Ctx(world, chunkBox, centerX, baseY, centerZ);
+        Ctx c = new Ctx(world, chunkBox, centerX, baseY, centerZ, new BlockPos.Mutable());
         prepareSite(c);
         buildPlaza(c);
         buildShell(c);
@@ -166,7 +174,6 @@ public final class LobbyTowerPiece {
                 // Terreno más alto: talud con pasto en vez de pared vertical
                 DrafteaCasinoPiece.gradeTerrainAroundPlaza(world, pos, wx, wz, by + d * 2 - 1);
 
-                // Definición de bloques
                 if (d <= 8) {
                     int target = by - d;
                     for (int y = target; y >= Math.max(bottom, target - 24); y--) {
@@ -192,9 +199,7 @@ public final class LobbyTowerPiece {
         return BRICKS;
     }
 
-    // Sección auxiliar
-
-    private static void buildPlaza(Ctx c) {
+private static void buildPlaza(Ctx c) {
         // Camino desde la puerta sur
         c.fill(-1, 0, 13, 1, 0, 21, Blocks.POLISHED_ANDESITE.getDefaultState());
 
@@ -241,13 +246,22 @@ public final class LobbyTowerPiece {
         return OAK_LEAVES;
     }
 
-    // Sección auxiliar
-
-    private static void buildShell(Ctx c) {
+private static void buildShell(Ctx c) {
+        int minDx = Math.max(-12, c.box().getMinX() - c.cx());
+        int maxDx = Math.min(12, c.box().getMaxX() - c.cx());
+        int minDz = Math.max(-12, c.box().getMinZ() - c.cz());
+        int maxDz = Math.min(12, c.box().getMaxZ() - c.cz());
+        if (minDx > maxDx || minDz > maxDz) {
+            return;
+        }
         for (int y = -4; y <= ROOF_Y; y++) {
             int hw = halfWidth(y);
-            for (int x = -hw; x <= hw; x++) {
-                for (int z = -hw; z <= hw; z++) {
+            int x0 = Math.max(-hw, minDx);
+            int x1 = Math.min(hw, maxDx);
+            int z0 = Math.max(-hw, minDz);
+            int z1 = Math.min(hw, maxDz);
+            for (int x = x0; x <= x1; x++) {
+                for (int z = z0; z <= z1; z++) {
                     int r = Math.max(Math.abs(x), Math.abs(z));
                     BlockState state;
                     if (y == ROOF_Y) {
@@ -273,8 +287,12 @@ public final class LobbyTowerPiece {
             if (below <= here) {
                 continue;
             }
-            for (int x = -below; x <= below; x++) {
-                for (int z = -below; z <= below; z++) {
+            int x0 = Math.max(-below, minDx);
+            int x1 = Math.min(below, maxDx);
+            int z0 = Math.max(-below, minDz);
+            int z1 = Math.min(below, maxDz);
+            for (int x = x0; x <= x1; x++) {
+                for (int z = z0; z <= z1; z++) {
                     if (Math.max(Math.abs(x), Math.abs(z)) > here) {
                         c.set(x, y, z, STONE_SLAB);
                     }
@@ -300,7 +318,6 @@ public final class LobbyTowerPiece {
             c.fill(-3, 1, z, -3, ROOF_Y - 2, z, FALLING_WATER);
         }
 
-        // Definición de bloques
         for (int sx : new int[]{-3, 3}) {
             for (int sz : new int[]{-3, 3}) {
                 for (int y = 1; y < ROOF_Y; y++) {
@@ -381,7 +398,6 @@ public final class LobbyTowerPiece {
             }
         }
 
-        // Sección auxiliar
         for (int x = -9; x <= 9; x++) {
             for (int z = -9; z <= 9; z++) {
                 if (Math.max(Math.abs(x), Math.abs(z)) != 9 || (x == 9 && Math.abs(z) <= 1)) {
@@ -450,7 +466,6 @@ public final class LobbyTowerPiece {
 
     // ESCALERA EN ESPIRAL (roble, 2 de ancho, medio bloque por paso)
 
-    /** Método auxiliar del módulo. */
     private static int stairIndex(int x, int z) {
         int ring = SHAFT - 1;
         int cx = Math.max(-ring, Math.min(ring, x));
@@ -484,9 +499,7 @@ public final class LobbyTowerPiece {
         }
     }
 
-    // Sección auxiliar
-
-    private static void buildRibbons(Ctx c) {
+private static void buildRibbons(Ctx c) {
         ribbon(c, 0.30, 1, RED_RIBBON, RED_GLOW);
         ribbon(c, 0.80, 1, RED_RIBBON, RED_GLOW);
         ribbon(c, 0.05, -1, TEAL_RIBBON, TEAL_GLOW);

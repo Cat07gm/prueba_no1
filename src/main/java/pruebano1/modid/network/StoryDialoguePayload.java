@@ -11,7 +11,6 @@ import pruebano1.modid.Prueba_no1;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Paquete de datos para sincronización de red. */
 public record StoryDialoguePayload(
         List<DialogueLine> lines,
         boolean focusCamera,
@@ -50,10 +49,40 @@ public record StoryDialoguePayload(
             StoryDialoguePayload::new
     );
 
-    /** Ejecuta la actualización periódica. */
+    public static final int MIN_DISPLAY_TICKS = 50;
+    public static final int MAX_READ_TICKS = 540;
+
+    public static int effectiveDurationTicks(int durationTicks) {
+        return Math.max(MIN_DISPLAY_TICKS, durationTicks);
+    }
+
+    /** Calcula una duración cómoda de lectura en ticks (20 ticks/s) según longitud y puntuación. */
     public static int computeReadTicks(String text) {
-        int len = text == null ? 0 : text.length();
-        return MathHelper.clamp(110 + Math.round(len * 1.15F), 135, 240);
+        if (text == null) {
+            return MIN_DISPLAY_TICKS;
+        }
+        String trimmed = text.trim();
+        if (trimmed.isEmpty()) {
+            return MIN_DISPLAY_TICKS;
+        }
+        int len = trimmed.length();
+        int punctuationTicks = 0;
+        for (int i = 0; i < len; i++) {
+            char c = trimmed.charAt(i);
+            if (c == '.' || c == '?' || c == '!' || c == ':' || c == ';') {
+                if (i == 0 || trimmed.charAt(i - 1) != c) {
+                    punctuationTicks += 4;
+                }
+            } else if (c == ',') {
+                punctuationTicks += 2;
+            }
+        }
+        punctuationTicks = Math.min(20, punctuationTicks);
+
+        float ramp = Math.min(1.0F, len / 40.0F);
+        float base = 46.0F + 26.0F * ramp;
+        int ticks = Math.round(base + len * 1.38F) + punctuationTicks;
+        return MathHelper.clamp(ticks, MIN_DISPLAY_TICKS, MAX_READ_TICKS);
     }
 
     @Override

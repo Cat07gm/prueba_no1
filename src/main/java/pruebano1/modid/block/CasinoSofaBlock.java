@@ -27,7 +27,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.EnumMap;
 import java.util.Map;
 
-/** Bloque o entidad de bloque personalizada. */
 public class CasinoSofaBlock extends HorizontalFacingBlock implements CasinoSeat {
 
     public static final MapCodec<CasinoSofaBlock> CODEC = createCodec(CasinoSofaBlock::new);
@@ -114,7 +113,6 @@ public class CasinoSofaBlock extends HorizontalFacingBlock implements CasinoSeat
         Direction left = facing.rotateYCounterclockwise();
         Direction right = facing.rotateYClockwise();
 
-        // Definición de bloques
         BlockState front = world.getBlockState(pos.offset(facing));
         if (front.isOf(this)) {
             Direction frontFacing = front.get(FACING);
@@ -140,7 +138,6 @@ public class CasinoSofaBlock extends HorizontalFacingBlock implements CasinoSeat
         return Shape.SINGLE;
     }
 
-    /** Procesa el evento o acción solicitada. */
     private boolean connects(BlockView world, BlockPos pos, Direction side, Direction facing) {
         BlockState neighbor = world.getBlockState(pos.offset(side));
         if (!neighbor.isOf(this)) {
