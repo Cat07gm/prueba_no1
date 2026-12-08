@@ -82,6 +82,7 @@ public final class CasaJoseTorresHordeManager {
     private static final Map<UUID, BlockPos> activeMobPositions = new HashMap<>();
     private static int tickCounter = 0;
     private static int activeWave = 0;
+    private static int waveElapsedTicks = 0;
     private static int intermissionTicks = 0;
     private static int idleNoPlayerTicks = 0;
     private static int waveTotalSpawned = 0;
@@ -96,6 +97,7 @@ public final class CasaJoseTorresHordeManager {
     public static void clearServerCaches() {
         tickCounter = 0;
         activeWave = 0;
+        waveElapsedTicks = 0;
         intermissionTicks = 0;
         idleNoPlayerTicks = 0;
         waveTotalSpawned = 0;
@@ -266,6 +268,9 @@ public final class CasaJoseTorresHordeManager {
             return;
         }
 
+        waveElapsedTicks += TICK_INTERVAL;
+        boolean glowActive = waveElapsedTicks >= HordeMobHelper.WAVE_GLOW_DELAY_TICKS;
+
         Iterator<UUID> iterator = activeMobUuids.iterator();
         while (iterator.hasNext()) {
             UUID mobId = iterator.next();
@@ -285,12 +290,16 @@ public final class CasaJoseTorresHordeManager {
                 continue;
             }
             activeMobPositions.put(mobId, mob.getBlockPos());
-            ensureWaveMobGlowing(mob);
+            if (glowActive) {
+                HordeMobHelper.ensureHordeMobGlowing(mob);
+            }
             ServerPlayerEntity closestPlayer = findClosestCombatPlayer(mob, zonePlayers);
             if (closestPlayer == null && !zonePlayers.isEmpty()) {
                 closestPlayer = zonePlayers.get(overworld.random.nextInt(zonePlayers.size()));
             }
-            if (closestPlayer != null && mob.squaredDistanceTo(closestPlayer) > STRAGGLER_RELOCATE_DIST_SQ) {
+            if (HordeMobHelper.canRelocateToPlayer(mob)
+                    && closestPlayer != null
+                    && mob.squaredDistanceTo(closestPlayer) > STRAGGLER_RELOCATE_DIST_SQ) {
                 List<ServerPlayerEntity> combatTargets = getPreferredSpawnTargets(zonePlayers);
                 ServerPlayerEntity relocTarget = combatTargets.get(overworld.random.nextInt(combatTargets.size()));
                 BlockPos relocPos = findSafeSpawnPosNearPlayer(overworld, anchor, relocTarget, zonePlayers);
@@ -343,12 +352,12 @@ public final class CasaJoseTorresHordeManager {
             intermissionTicks = INTERMISSION_TICKS;
             HORDE_BOSS_BAR.setColor(BossBar.Color.YELLOW);
             HORDE_BOSS_BAR.setName(Text.literal(
-                    "¡Oleada " + activeWave + "/" + TOTAL_WAVES + " despejada! Siguiente en 5s..."
+                    "Oleada " + activeWave + "/" + TOTAL_WAVES + " despejada. Siguiente en 5s..."
             ).formatted(Formatting.GREEN));
             HORDE_BOSS_BAR.setPercent(0.0F);
             for (ServerPlayerEntity player : zonePlayers) {
                 player.sendMessage(
-                        Text.literal("✔ ¡Oleada " + activeWave + "/" + TOTAL_WAVES + " derrotada! Prepárate para la siguiente...")
+                        Text.literal("✔ Oleada " + activeWave + "/" + TOTAL_WAVES + " derrotada. Prepárate para la siguiente...")
                                 .formatted(Formatting.GREEN),
                         true
                 );
@@ -374,6 +383,7 @@ public final class CasaJoseTorresHordeManager {
             discardResidualMansionMobs(world, anchor);
         }
         activeWave = wave;
+        waveElapsedTicks = 0;
         intermissionTicks = 0;
         activeMobUuids.clear();
         activeMobPositions.clear();
@@ -425,17 +435,17 @@ public final class CasaJoseTorresHordeManager {
             mob.addCommandTag(COMMAND_TAG);
 
             applyWaveAttributes(mob, healthBonus, damageBonus, speedBonus, armorBonus);
-            ensureWaveMobGlowing(mob);
 
             boolean isEliteCaptain = (wave == 3 && i < 1) || (wave == TOTAL_WAVES && i < 3);
             if (isEliteCaptain) {
+                mob.addCommandTag(HordeMobHelper.HORDE_ELITE_TAG);
                 mob.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 20 * 600, 0, false, true, true));
                 mob.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 20 * 600, 0, false, true, true));
                 mob.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 20 * 600, 1, false, true, true));
                 Text baseName = mob.getType().getName();
                 mob.setCustomName(
                         Text.literal("Seguridad Élite — ")
-                                .formatted(Formatting.GOLD, Formatting.BOLD)
+                                .formatted(Formatting.GOLD)
                                 .append(baseName.copy().formatted(Formatting.YELLOW))
                 );
                 mob.setCustomNameVisible(true);
@@ -555,19 +565,6 @@ public final class CasaJoseTorresHordeManager {
             @SuppressWarnings("unchecked")
             EntityType<CasaJoseTorresMobEntity> type = (EntityType<CasaJoseTorresMobEntity>) cycle[i % cycle.length];
             roster.add(type);
-        }
-    }
-
-    private static void ensureWaveMobGlowing(CasaJoseTorresMobEntity mob) {
-        if (!mob.hasStatusEffect(StatusEffects.GLOWING)) {
-            mob.addStatusEffect(new StatusEffectInstance(
-                    StatusEffects.GLOWING,
-                    StatusEffectInstance.INFINITE,
-                    0,
-                    false,
-                    false,
-                    false
-            ));
         }
     }
 
@@ -790,7 +787,7 @@ public final class CasaJoseTorresHordeManager {
             player.networkHandler.sendPacket(new TitleFadeS2CPacket(8, 50, 12));
             if (wave == 1) {
                 player.networkHandler.sendPacket(new TitleS2CPacket(
-                        Text.literal("¡MANSIÓN EN ALERTA!").formatted(Formatting.GOLD, Formatting.BOLD)
+                        Text.literal("OLEADA 1/" + TOTAL_WAVES).formatted(Formatting.GOLD, Formatting.BOLD)
                 ));
                 player.networkHandler.sendPacket(new SubtitleS2CPacket(
                         Text.literal("Oleada 1/" + TOTAL_WAVES + " — Derrota a la seguridad de José Torres")
@@ -798,7 +795,7 @@ public final class CasaJoseTorresHordeManager {
                 ));
             } else if (wave == TOTAL_WAVES) {
                 player.networkHandler.sendPacket(new TitleS2CPacket(
-                        Text.literal("¡GUARDIA VIP!").formatted(Formatting.RED, Formatting.BOLD)
+                        Text.literal("OLEADA " + TOTAL_WAVES + "/" + TOTAL_WAVES).formatted(Formatting.RED, Formatting.BOLD)
                 ));
                 player.networkHandler.sendPacket(new SubtitleS2CPacket(
                         Text.literal("Oleada Final (" + TOTAL_WAVES + "/" + TOTAL_WAVES + ") — Seguridad Élite ha entrado")
@@ -806,10 +803,10 @@ public final class CasaJoseTorresHordeManager {
                 ));
             } else {
                 player.networkHandler.sendPacket(new TitleS2CPacket(
-                        Text.literal("¡OLEADA " + wave + "/" + TOTAL_WAVES + "!").formatted(Formatting.YELLOW, Formatting.BOLD)
+                        Text.literal("OLEADA " + wave + "/" + TOTAL_WAVES).formatted(Formatting.YELLOW, Formatting.BOLD)
                 ));
                 player.networkHandler.sendPacket(new SubtitleS2CPacket(
-                        Text.literal("¡Refuerzos rodeando tu posición!")
+                        Text.literal("Refuerzos rodeando tu posición")
                                 .formatted(Formatting.GRAY)
                 ));
             }
@@ -823,6 +820,7 @@ public final class CasaJoseTorresHordeManager {
     ) {
         state.setHordesCompleted(true);
         activeWave = 0;
+        waveElapsedTicks = 0;
         intermissionTicks = 0;
         idleNoPlayerTicks = 0;
         waveTotalSpawned = 0;
@@ -833,7 +831,7 @@ public final class CasaJoseTorresHordeManager {
         for (ServerPlayerEntity player : zonePlayers) {
             player.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 70, 20));
             player.networkHandler.sendPacket(new TitleS2CPacket(
-                    Text.literal("¡MANSIÓN DESPEJADA!").formatted(Formatting.GOLD, Formatting.BOLD)
+                    Text.literal("MANSIÓN DESPEJADA").formatted(Formatting.GOLD, Formatting.BOLD)
             ));
             player.networkHandler.sendPacket(new SubtitleS2CPacket(
                     Text.literal("Completaste las " + TOTAL_WAVES + " oleadas de La Casa de José Torres")
@@ -841,7 +839,7 @@ public final class CasaJoseTorresHordeManager {
             ));
             player.playSoundToPlayer(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 1.0F, 1.0F);
             player.sendMessage(
-                    Text.literal("★ ¡Has superado todas las hordas de La Casa de José Torres!")
+                    Text.literal("★ Has superado todas las hordas de La Casa de José Torres")
                             .formatted(Formatting.GOLD),
                     false
             );
@@ -879,6 +877,7 @@ public final class CasaJoseTorresHordeManager {
             }
         }
         activeWave = 0;
+        waveElapsedTicks = 0;
         intermissionTicks = 0;
         idleNoPlayerTicks = 0;
         waveTotalSpawned = 0;

@@ -319,7 +319,7 @@ public class DrafteaBlock extends HorizontalFacingBlock implements BlockEntityPr
                 winnerName = spinner != null ? spinner.getName().getString() : "Un jugador";
             }
             if (world.getServer() != null) {
-                Text announcement = Text.literal("[Draftea] ").formatted(Formatting.GOLD, Formatting.BOLD)
+                Text announcement = Text.literal("[Draftea] ").formatted(Formatting.GOLD)
                         .append(Text.literal(winnerName).formatted(Formatting.YELLOW))
                         .append(Text.literal(" sacó un premio grande en la Máquina Draftea: ").formatted(Formatting.GOLD))
                         .append(Text.literal(rewardStack.getCount() + "x ").formatted(Formatting.WHITE))

@@ -110,10 +110,8 @@ public class CasillaElectoralBlock extends HorizontalFacingBlock {
             if (!hasIne && !retryUnlocked) {
                 world.playSound(null, pos, SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 0.9F, 0.85F);
                 player.sendMessage(
-                        Text.literal("Casilla Electoral: ")
-                                .formatted(Formatting.DARK_GREEN)
-                                .append(Text.literal("Presenta tu 'INE' (botín de AMLO) para invocar a Claudia Sheinbaum.")
-                                        .formatted(Formatting.YELLOW)),
+                        Text.literal("Presenta tu 'INE' (botín de AMLO) para invocar a Claudia Sheinbaum.")
+                                .formatted(Formatting.YELLOW),
                         true
                 );
                 return ActionResult.SUCCESS;

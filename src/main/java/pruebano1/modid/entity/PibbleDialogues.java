@@ -245,7 +245,7 @@ public final class PibbleDialogues {
                 "",
                 List.of(
                         "Las primeras 3 veces que valgan verga todavía conservan todo el inventario y su experiencia por cortesía de la Torre ADN.",
-                        "Pero pasando de la 3.ª muerte su loot sí se cae al morir: si me suben a mí o a Valii Uwu al Nivel 2 con Tony Coins, pueden venir a hablar con nosotros y pedir manualmente 'Recoger Loot Perdido' en el menú para que vayamos por sus cosas (cooldown de 3 días).",
+                        "Pero pasando de la 3.ª muerte su loot sí se cae al morir: si me suben a mí o a Valii Uwu con Tony Coins o Diamantes (Nv. 2 con 16 Coins o 32 Diamantes), pueden venir a hablar con nosotros y pedir manualmente 'Recoger Loot Perdido' en el menú para que vayamos por sus cosas (cooldown de 5 días en Nv. 2, baja a 3 días en Nv. 3 y a 2 días en Nv. 4).",
                         "Además desde el menú también pueden usar mi 'Kit de Guía' por si tiraron su Lupa o Radar a la chingada."
                 ),
                 DEFAULT_TICKS_PER_LINE,

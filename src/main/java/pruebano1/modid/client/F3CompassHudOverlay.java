@@ -90,7 +90,7 @@ public final class F3CompassHudOverlay {
         int barY = topY;
 
         int sector = Math.floorMod(Math.round(compassDeg / 45.0F), 8);
-        Text dirText = Text.literal(SECTOR_LABELS[sector]).formatted(Formatting.BOLD);
+        Text dirText = Text.literal(SECTOR_LABELS[sector]);
         int dirColor = SECTOR_COLORS[sector];
         String subStr = String.format(Locale.ROOT, "Rumbo %d° · Eje %s", Math.round(compassDeg) % 360, SECTOR_AXES[sector]);
 

@@ -348,6 +348,7 @@ public final class StoryAdminTestManager {
             CasaJoseTorresHordeManager.resetHordes(overworld);
             CasaBlancaHordeManager.resetHordes(overworld);
             PalacioNacionalHordeManager.resetHordes(overworld);
+            CisternaHordeManager.resetHordes(overworld);
             if (story != null) {
                 StoryNpcManager.ensureLobbyNpcsOnPlace(overworld);
             }

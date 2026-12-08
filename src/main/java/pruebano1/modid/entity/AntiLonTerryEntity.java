@@ -798,7 +798,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                     SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.HOSTILE, 1.8F, 0.65F);
         } else if (t == 325) {
             broadcastIntroLine(server, 3, this.getId(), "Anti Lon Terry",
-                    "Suéltense de sus baratijas, pendejos... esas reliquias nunca fueron suyas, ¡ahora vienen directo al vacío!");
+                    "Suéltense de sus baratijas, pendejos... esas reliquias nunca fueron suyas, ahora vienen directo al vacío.");
         } else if (t == 345 && server != null) {
             StoryProgressionState story = StoryProgressionState.get(server);
             if (story != null) {
@@ -819,7 +819,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                     "Pérame tantito cabrón, ya encerraste a mi hermano en el vacío una vez, no te vas a pasar de lanza así nomás con ellos.");
         } else if (t == 525) {
             broadcastIntroLine(server, 5, this.getZioxActorId(), "Ziox",
-                    "¡No se queden parados, MoMos! ¡Yo le rompo el escudo primero— prepárense para partirle la madre entre todos!");
+                    "No se queden parados, MoMos. Yo le rompo el escudo primero— prepárense para partirle la madre entre todos.");
         } else if (t == 625) {
             if (ziox != null) {
                 ziox.setCinematicPose(ZioxEntity.POSE_CHARGE);
@@ -872,7 +872,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                     SoundEvents.ENTITY_WITHER_AMBIENT, SoundCategory.HOSTILE, 1.9F, 0.68F);
         } else if (t == 1055) {
             broadcastIntroLine(server, 9, this.getId(), "Anti Lon Terry",
-                    "Qué pinche escena tan patética... Ahora sí se quedan encerrados conmigo aquí en Zona Anti. ¡Que empiece su funeral!");
+                    "Qué pinche escena tan patética... Ahora sí se quedan encerrados conmigo aquí en Zona Anti. Que empiece su funeral.");
         } else if (t == 1070) {
             triggerArenaGlitchWave(world, true);
             spawnGlitchBurst(world, this.arenaCenterX, this.arenaBaseY + 1.4D, this.arenaCenterZ, 28);
@@ -1181,7 +1181,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         if (t == 260) {
             for (ServerPlayerEntity p : world.getPlayers(sp ->
                     sp.squaredDistanceTo(this.arenaCenterX, this.arenaBaseY, this.arenaCenterZ) <= 165.0D * 165.0D)) {
-                p.sendMessage(Text.literal("✦ Ziox... finalmente cerramos el Efecto Terry ✦").formatted(Formatting.GOLD), true);
+                p.sendMessage(Text.literal("Ziox, finalmente terminamos con el Efecto Terry").formatted(Formatting.GOLD), true);
             }
         }
         if (t == 340) {
@@ -1598,7 +1598,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         pushNearbyPlayersOutward(world, 6.0D, 0.95D, 0.42D);
         triggerArenaGlitchWave(world, true);
         broadcastPhaseMessage(world,
-                Text.literal("Anti Lon Terry ").formatted(Formatting.DARK_PURPLE, Formatting.BOLD)
+                Text.literal("Anti Lon Terry ").formatted(Formatting.DARK_PURPLE)
                         .append(Text.literal("ha liberado su Forma Colosal (Fase II)").formatted(Formatting.AQUA)));
     }
 
@@ -1640,7 +1640,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         triggerArenaGlitchWave(world, true);
         broadcastPhase3Presence(world);
         broadcastPhaseMessage(world,
-                Text.literal("#1 Reynosa Tamaulipas: ").formatted(Formatting.GOLD, Formatting.BOLD)
+                Text.literal("#1 Reynosa Tamaulipas: ").formatted(Formatting.GOLD)
                         .append(Text.literal("Anti Lon Terry creció al tamaño colosal fuera de la explanada. Solo le puedes pegar a distancia.")
                                 .formatted(Formatting.AQUA)));
     }
@@ -1976,7 +1976,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         if (this.specialTicks == 1) {
             for (ServerPlayerEntity p : uniqueMechanicTargets(world)) {
                 p.sendMessage(Text.literal("Mirada Corrupta: dale la espalda a Anti Lon Terry")
-                        .formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD), true);
+                        .formatted(Formatting.LIGHT_PURPLE), true);
             }
             world.playSound(null, this.getX(), this.getY(), this.getZ(),
                     SoundEvents.ENTITY_ELDER_GUARDIAN_CURSE, SoundCategory.HOSTILE, 1.6F, 0.6F);
@@ -2038,14 +2038,14 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                 ServerPlayerEntity b = targets.get(1);
                 this.activeTethers.add(new DataTether(a.getUuid(), b.getUuid(), Vec3d.ZERO, TETHER_DURATION_TICKS));
                 Text msg = Text.literal("Enlace de Datos: no te alejes más de 7 bloques de tu compañero")
-                        .formatted(Formatting.AQUA, Formatting.BOLD);
+                        .formatted(Formatting.AQUA);
                 a.sendMessage(msg, true);
                 b.sendMessage(msg, true);
             } else if (targets.size() == 1) {
                 ServerPlayerEntity a = targets.get(0);
                 this.activeTethers.add(new DataTether(a.getUuid(), null, a.getPos(), TETHER_DURATION_TICKS));
                 a.sendMessage(Text.literal("Enlace de Datos: quédate cerca del nodo glitch (7 bloques)")
-                        .formatted(Formatting.AQUA, Formatting.BOLD), true);
+                        .formatted(Formatting.AQUA), true);
             }
             world.playSound(null, this.getX(), this.getY(), this.getZ(),
                     SoundEvents.BLOCK_RESPAWN_ANCHOR_CHARGE, SoundCategory.HOSTILE, 1.5F, 0.7F);
@@ -2087,7 +2087,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                     p.sendMessage(Text.literal(p == carrier
                                     ? "Cargas el Virus de Datos: llévalo al Puerto de Descarga dorado"
                                     : carrier.getName().getString() + " carga el Virus de Datos: aléjense de él")
-                            .formatted(Formatting.GOLD, Formatting.BOLD), true);
+                            .formatted(Formatting.GOLD), true);
                 }
                 world.playSound(null, carrier.getX(), carrier.getY(), carrier.getZ(),
                         SoundEvents.ENTITY_WARDEN_HEARTBEAT, SoundCategory.HOSTILE, 2.0F, 1.2F);
@@ -2217,7 +2217,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
             if (dx * dx + dz * dz <= 1.9D * 1.9D && Math.abs(carrier.getY() - pad.y) <= 3.0D) {
                 // Descarga exitosa: el virus se vuelve contra el jefe.
                 carrier.removeStatusEffect(StatusEffects.GLOWING);
-                carrier.sendMessage(Text.literal("Virus descargado: Anti Lon Terry se corrompe").formatted(Formatting.GREEN, Formatting.BOLD), true);
+                carrier.sendMessage(Text.literal("Virus descargado: Anti Lon Terry se corrompe").formatted(Formatting.GREEN), true);
                 float hit = this.getMaxHealth() * (this.getPhase() >= 3 ? 0.012F : 0.025F);
                 this.setHealth(Math.max(1.0F, this.getHealth() - hit));
                 this.specialCooldown = Math.max(this.specialCooldown, 50);
@@ -2490,7 +2490,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                     ModSounds.ANTI_LON_TERRY_GLITCH, SoundCategory.HOSTILE, 1.8F, 1.15F);
             for (ServerPlayerEntity p : world.getPlayers(sp -> sp.squaredDistanceTo(this.arenaCenterX, this.arenaBaseY, this.arenaCenterZ) <= 95.0D * 95.0D)) {
                 p.sendMessage(
-                        Text.literal("✦ ¡Espejismos Fantasma! ¡Golpea al Anti Lon Terry que brilla en DORADO para interrumpirlo! ✦")
+                        Text.literal("✦ Espejismos Fantasma. Golpea al Anti Lon Terry que brilla en DORADO para interrumpirlo ✦")
                                 .formatted(Formatting.GOLD),
                         true
                 );
@@ -2612,8 +2612,8 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
 
             for (ServerPlayerEntity p : world.getPlayers(sp -> sp.squaredDistanceTo(this.arenaCenterX, this.arenaBaseY, this.arenaCenterZ) <= 105.0D * 105.0D)) {
                 p.sendMessage(
-                        Text.literal("⚠ ¡Láser Crómico Rasante! ¡Salta o planea con Alas Scarty! ⚠")
-                                .formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD),
+                        Text.literal("⚠ Láser Crómico Rasante, aléjate ⚠")
+                                .formatted(Formatting.LIGHT_PURPLE),
                         true
                 );
             }
@@ -3196,10 +3196,10 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
 
             if (proj.getOwner() instanceof ServerPlayerEntity shooter) {
                 pruebano1.modid.world.ModAdvancements.grant(shooter, "coop_rescue");
-                shooter.sendMessage(Text.literal("✦ ¡Disparo a la mano! +" + bonusTaps + " progreso de rescate")
-                        .formatted(Formatting.AQUA, Formatting.BOLD), true);
-                held.sendMessage(Text.literal("✦ ¡" + shooter.getName().getString() + " debilitó el agarre!")
-                        .formatted(Formatting.GREEN, Formatting.BOLD), true);
+                shooter.sendMessage(Text.literal("✦ Disparo a la mano: +" + bonusTaps + " progreso de rescate")
+                        .formatted(Formatting.AQUA), true);
+                held.sendMessage(Text.literal("✦ " + shooter.getName().getString() + " debilitó el agarre")
+                        .formatted(Formatting.GREEN), true);
             }
             world.spawnParticles(ParticleTypes.CRIT, proj.getX(), proj.getY(), proj.getZ(), 14, 0.35D, 0.35D, 0.35D, 0.12D);
             world.spawnParticles(ParticleTypes.END_ROD, proj.getX(), proj.getY(), proj.getZ(), 8, 0.25D, 0.25D, 0.25D, 0.06D);
@@ -3231,7 +3231,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 50, 0, false, false, true));
         player.setVelocity(0.0D, 0.28D, 0.0D);
         player.networkHandler.sendPacket(new EntityVelocityUpdateS2CPacket(player));
-        player.sendMessage(Text.literal("Te safaste del agarre de Anti Lon Terry").formatted(Formatting.AQUA, Formatting.BOLD), true);
+        player.sendMessage(Text.literal("Te safaste del agarre de Anti Lon Terry").formatted(Formatting.AQUA), true);
 
         world.playSound(null, g.pos.x, g.pos.y, g.pos.z,
                 SoundEvents.BLOCK_GLASS_BREAK, SoundCategory.HOSTILE, 1.5F, 0.75F);
@@ -3249,7 +3249,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
 
         player.setNoGravity(false);
         player.fallDistance = 0.0F;
-        player.sendMessage(Text.literal("La mano de Anti Lon Terry te aplastó").formatted(Formatting.RED, Formatting.BOLD), true);
+        player.sendMessage(Text.literal("La mano de Anti Lon Terry te aplastó").formatted(Formatting.RED), true);
 
         world.playSound(null, g.pos.x, g.pos.y, g.pos.z,
                 ModSounds.ANTI_HAND_CRUNCH, SoundCategory.HOSTILE, 1.9F, 0.95F);
@@ -4079,7 +4079,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                         SoundEvents.ITEM_SHIELD_BLOCK, SoundCategory.HOSTILE, 1.2F, 0.80F);
                 if (source.getAttacker() instanceof ServerPlayerEntity sp) {
                     sp.sendMessage(
-                            Text.literal("En la tercera fase solo le puedes pegar a distancia").formatted(Formatting.AQUA, Formatting.BOLD),
+                            Text.literal("En la tercera fase solo le puedes pegar a distancia").formatted(Formatting.AQUA),
                             true
                     );
                 }
@@ -4128,8 +4128,8 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                     32, 0.75D, 0.9D, 0.75D, 0.12D);
             for (ServerPlayerEntity p : world.getPlayers(sp -> sp.squaredDistanceTo(this) <= 95.0D * 95.0D)) {
                 p.sendMessage(
-                        Text.literal("✦ ¡Espejismo interrumpido! ¡Anti Lon Terry queda expuesto (+35 daño)! ✦")
-                                .formatted(Formatting.GOLD, Formatting.BOLD),
+                        Text.literal("✦ Espejismo interrumpido. Anti Lon Terry queda expuesto (+35 daño) ✦")
+                                .formatted(Formatting.GOLD),
                         true
                 );
             }
@@ -4261,7 +4261,7 @@ public class AntiLonTerryEntity extends HostileEntity implements GeoEntity {
                 } else {
                     winner.sendMessage(
                             Text.literal("Recibiste tu Corona del Título TOP 1 de Reynosa Tamaulipas")
-                                    .formatted(Formatting.GOLD, Formatting.BOLD),
+                                    .formatted(Formatting.GOLD),
                             false
                     );
                 }

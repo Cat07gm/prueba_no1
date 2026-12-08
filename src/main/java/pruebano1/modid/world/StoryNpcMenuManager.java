@@ -94,7 +94,7 @@ public final class StoryNpcMenuManager {
                 } else {
                     questButtonLabel = "🔧 Entregar Kits (" + kits + "/2)";
                 }
-                aidButtonLabel = "⚡ Chicle y Refacción";
+                aidButtonLabel = "Chicle y Refacción";
             }
             case "guardia_tony" -> {
                 displayName = "Guardia Tony";

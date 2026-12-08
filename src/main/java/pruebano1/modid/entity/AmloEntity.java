@@ -1284,7 +1284,7 @@ public class AmloEntity extends HostileEntity implements GeoEntity {
         this.dataTracker.set(ESCAPE_SEQUENCE_TICKS, 1);
 
         for (ServerPlayerEntity p : world.getPlayers(pl -> pl.squaredDistanceTo(this) <= 80.0D * 80.0D)) {
-            p.sendMessage(Text.literal("AMLO: ").formatted(Formatting.GOLD, Formatting.BOLD)
+            p.sendMessage(Text.literal("AMLO: ").formatted(Formatting.GOLD)
                     .append(Text.literal("Ya me voy, me voy a La Chingada... abrazos, no balazos").formatted(Formatting.YELLOW)), false);
         }
         world.playSound(null, this.getX(), this.getY(), this.getZ(),

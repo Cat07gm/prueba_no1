@@ -92,7 +92,7 @@ public class AstralitaCromicaArmorItem extends ArmorItem {
         MinecraftServer server = serverWorld.getServer();
         String entityName = entity.getDisplayName().getString();
         Text msg = Text.literal("[Astralita Crómica] ").formatted(Formatting.DARK_PURPLE)
-                .append(Text.literal("¡" + entityName + " tuvo mucha suerte! Se destruyó " + sacrificedName + " y lo salvó como un LonTotem extra.")
+                .append(Text.literal(entityName + " tuvo mucha suerte. Se destruyó " + sacrificedName + " y lo salvó como un LonTotem extra.")
                         .formatted(Formatting.LIGHT_PURPLE));
         server.getPlayerManager().broadcast(msg, false);
 

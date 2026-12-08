@@ -40,7 +40,7 @@ import java.util.Optional;
 public class CajeroOxxoEntity extends PathAwareEntity implements Merchant {
 
     private static final List<String> QUIPS = List.of(
-            "En la otra caja te cobran carnal... ah no, está cerrada.",
+            "Apurale w, casi acaba mi turno. Aun no hay otra caja.",
             "¿Gustas redondear tus centavos? Aceptamos Tony Coins y Esmeraldas.",
             "Ya llegó el café Andatti recién hecho y las Maruchan calientitas.",
             "Sí hay sistema hoy, lleva tus botanas o cambia Esmeraldas por Tony Coins para probar suerte en Draftea."
@@ -131,6 +131,7 @@ public class CajeroOxxoEntity extends PathAwareEntity implements Merchant {
             return ActionResult.SUCCESS;
         }
         this.setCustomer(player);
+        enforceFixedPrices(this.getOffers());
         this.sendOffers(player, Text.literal("OXXO · Caja 1").formatted(Formatting.RED), 0);
         return ActionResult.SUCCESS;
     }
@@ -140,6 +141,7 @@ public class CajeroOxxoEntity extends PathAwareEntity implements Merchant {
         if (this.offers == null) {
             this.offers = buildOxxoOffers();
         }
+        enforceFixedPrices(this.offers);
         return this.offers;
     }
 
@@ -157,8 +159,18 @@ public class CajeroOxxoEntity extends PathAwareEntity implements Merchant {
         list.add(offerCoin(1, new ItemStack(Items.APPLE, 3), 64));
         list.add(offerCoin(1, new ItemStack(Items.COOKIE, 6), 64));
         list.add(offerCoin(1, new ItemStack(Items.TORCH, 8), 64));
-        list.add(new TradeOffer(new TradedItem(Items.EMERALD, 25), Optional.empty(), new ItemStack(ModItem.TONY_COIN, 1), 64, 0, 0.0F));
+        list.add(new TradeOffer(new TradedItem(Items.EMERALD, 35), Optional.empty(), new ItemStack(ModItem.TONY_COIN, 1), 64, 0, 0.0F));
+        list.add(new TradeOffer(new TradedItem(Items.DIAMOND, 8), Optional.empty(), new ItemStack(ModItem.TONY_COIN, 1), 64, 0, 0.0F));
         return list;
+    }
+
+    private static void enforceFixedPrices(@Nullable TradeOfferList list) {
+        if (list == null) {
+            return;
+        }
+        for (TradeOffer offer : list) {
+            offer.clearSpecialPrice();
+        }
     }
 
     private static TradeOffer offerCoin(int coins, ItemStack result, int maxUses) {
@@ -177,12 +189,14 @@ public class CajeroOxxoEntity extends PathAwareEntity implements Merchant {
 
     @Override
     public void setOffersFromServer(TradeOfferList offers) {
+        enforceFixedPrices(offers);
         this.offers = offers;
     }
 
     @Override
     public void trade(TradeOffer offer) {
         offer.use();
+        offer.clearSpecialPrice();
         this.playSound(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 0.7F, 1.25F);
     }
 

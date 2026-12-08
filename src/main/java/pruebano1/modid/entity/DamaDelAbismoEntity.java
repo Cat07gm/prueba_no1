@@ -131,6 +131,9 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
     private static final TrackedData<Boolean> ANTI_CLONE = DataTracker.registerData(
             DamaDelAbismoEntity.class, TrackedDataHandlerRegistry.BOOLEAN
     );
+    private static final TrackedData<Boolean> IN_COMBAT = DataTracker.registerData(
+            DamaDelAbismoEntity.class, TrackedDataHandlerRegistry.BOOLEAN
+    );
 
     private record SavedPlayerPose(double x, double y, double z, float yaw, float pitch) {}
 
@@ -213,6 +216,7 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
         builder.add(ACTIVE_SPECIAL, SPECIAL_NONE);
         builder.add(SPECIAL_TICKS, 0);
         builder.add(ANTI_CLONE, false);
+        builder.add(IN_COMBAT, false);
     }
 
     public static DefaultAttributeContainer.Builder createDamaDelAbismoAttributes() {
@@ -249,6 +253,18 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
 
     public boolean isInAnyCinematic() {
         return this.isInSpawnCinematic();
+    }
+
+    public boolean isInCombat() {
+        return this.dataTracker.get(IN_COMBAT);
+    }
+
+    public boolean shouldPlayBossMusic() {
+        return !this.isAntiClone()
+                && this.isAlive()
+                && !this.isDormant()
+                && !this.isInSpawnCinematic()
+                && this.dataTracker.get(IN_COMBAT);
     }
 
     public boolean hasDungeonCenter() {
@@ -329,6 +345,7 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
         this.dataTracker.set(DORMANT, true);
         this.dataTracker.set(SPAWN_CINEMATIC_TICKS, 0);
         this.dataTracker.set(ACTIVE_SPECIAL, SPECIAL_NONE);
+        this.dataTracker.set(IN_COMBAT, false);
         this.bossBar.setVisible(false);
         this.setNoGravity(false);
         this.setAiDisabled(false);
@@ -428,6 +445,7 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
 
         this.dataTracker.set(DORMANT, false);
         this.dataTracker.set(SPAWN_CINEMATIC_TICKS, 1);
+        this.dataTracker.set(IN_COMBAT, false);
         this.bossBar.setVisible(true);
         this.setNoGravity(true);
         this.getNavigation().stop();
@@ -464,6 +482,7 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
 
         // Estado dormido: acostada quieta en el centro del fondo
         if (this.isDormant()) {
+            this.dataTracker.set(IN_COMBAT, false);
             this.getNavigation().stop();
             this.setTarget(null);
             this.setVelocity(Vec3d.ZERO);
@@ -530,6 +549,7 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
         }
 
         if (target == null || !target.isAlive()) {
+            this.dataTracker.set(IN_COMBAT, false);
             this.outOfCombatTicks++;
             if (this.getActiveSpecial() != SPECIAL_NONE) {
                 this.dataTracker.set(ACTIVE_SPECIAL, SPECIAL_NONE);
@@ -550,6 +570,7 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
         }
 
         this.outOfCombatTicks = 0;
+        this.dataTracker.set(IN_COMBAT, true);
         this.getLookControl().lookAt(target, 35.0F, 35.0F);
         tickCombat(world, target);
     }
@@ -567,6 +588,7 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
         this.activeSonarRings.clear();
         this.dataTracker.set(ACTIVE_SPECIAL, SPECIAL_NONE);
         this.dataTracker.set(SPECIAL_TICKS, 0);
+        this.dataTracker.set(IN_COMBAT, false);
         this.setVelocity(Vec3d.ZERO);
         this.setPosition(this.anchorX, this.anchorY + 1.8D, this.anchorZ);
 
@@ -677,6 +699,7 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
 
         if (ticks >= SPAWN_CINEMATIC_DURATION_TICKS) {
             this.dataTracker.set(SPAWN_CINEMATIC_TICKS, 0);
+            this.dataTracker.set(IN_COMBAT, true);
             this.frozenPlayerPoses.clear();
             this.specialCooldown = 45;
 
@@ -842,7 +865,7 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
         Formatting nameColor = this.isAntiClone()
                 ? Formatting.DARK_PURPLE
                 : (this.isPhase2() ? Formatting.LIGHT_PURPLE : Formatting.AQUA);
-        Text msg = Text.literal(speaker + ": ").formatted(nameColor, Formatting.BOLD)
+        Text msg = Text.literal(speaker + ": ").formatted(nameColor)
                 .append(Text.literal("\"" + attackName + "\"").formatted(Formatting.WHITE));
         for (ServerPlayerEntity player : BossScalingHelper.collectArenaPlayers(world, this, 72.0D)) {
             player.sendMessage(msg, true);
@@ -1528,6 +1551,7 @@ public class DamaDelAbismoEntity extends HostileEntity implements GeoEntity {
 
     @Override
     public void onDeath(DamageSource damageSource) {
+        this.dataTracker.set(IN_COMBAT, false);
         this.dataTracker.set(PHASE_2, false);
         this.pendingGeysers.clear();
         this.activeSonarRings.clear();

@@ -1,6 +1,8 @@
 package pruebano1.modid.world;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -23,14 +25,16 @@ import pruebano1.modid.entity.DamaDelAbismoEntity;
 import pruebano1.modid.entity.ModEntities;
 import pruebano1.modid.entity.NinaFutbolistaEntity;
 
-import java.util.HashSet;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
+import java.util.UUID;
 
 public final class CisternaHordeManager {
 
     private static final int[] HORDE_COUNTS = {6, 7, 9, 11, 13, 15, 17, 19, 22};
-    private static final Set<Integer> TRIGGERED_TIERS = new HashSet<>();
+    private static final Map<UUID, Long> PENDING_SPIRAL_GLOW = new HashMap<>();
     private static int surfacePatrolTick = 0;
     private static int pitchRespawnTick = 0;
 
@@ -38,14 +42,21 @@ public final class CisternaHordeManager {
     }
 
     public static void clearServerCaches() {
-        TRIGGERED_TIERS.clear();
+        PENDING_SPIRAL_GLOW.clear();
         surfacePatrolTick = 0;
         pitchRespawnTick = 0;
     }
 
     public static void onNoPlayersInside() {
-        TRIGGERED_TIERS.clear();
         pitchRespawnTick = 0;
+    }
+
+    public static void resetHordes(ServerWorld overworld) {
+        PENDING_SPIRAL_GLOW.clear();
+        if (overworld != null) {
+            CisternaWorldState.get(overworld).resetSpiralHordeTiers();
+        }
+        CisternaForestHordeManager.resetHordes(overworld);
     }
 
     public static void tick(
@@ -90,6 +101,8 @@ public final class CisternaHordeManager {
             return;
         }
 
+        tickPendingSpiralGlow(overworld);
+
         boolean bossActiveOrCinematic = ActiveBossTracker.hasServerBoss(
                 overworld, DamaDelAbismoEntity.class, anchor.finalBossFloorPos(), 180.0D,
                 b -> b.isAlive() && (b.isInAnyCinematic() || (b.getTarget() != null && b.getTarget().isAlive()))
@@ -114,19 +127,50 @@ public final class CisternaHordeManager {
             }
             for (int tier = 0; tier < HORDE_COUNTS.length; tier++) {
                 int triggerY = topCheckY - (tier * span) / (HORDE_COUNTS.length - 1);
-                if (player.getY() <= triggerY && TRIGGERED_TIERS.add(tier)) {
+                if (!cState.isSpiralHordeTierTriggered(tier)
+                        && player.getY() <= triggerY
+                        && cState.markSpiralHordeTierTriggered(tier)) {
                     spawnSpiralHorde(overworld, anchor, player, tier, connectedPlayers);
                 }
             }
         }
 
-        // Patrullas escasas en el bosque de la superficie y jugadoras en la cancha
+        // Patrullas en el bosque de la superficie y jugadoras en la cancha
         surfacePatrolTick++;
-        if (surfacePatrolTick >= 4) {
+        if (surfacePatrolTick >= 3) {
             surfacePatrolTick = 0;
-            maintainSurfaceForestPatrols(overworld, anchor, insidePlayers, connectedPlayers);
+            if (!CisternaForestHordeManager.isEncounterActive()) {
+                maintainSurfaceForestPatrols(overworld, anchor, insidePlayers, connectedPlayers);
+            }
         }
         maintainSoccerPitchPlayers(overworld, anchor, cState, insidePlayers, connectedPlayers);
+    }
+
+    private static void tickPendingSpiralGlow(ServerWorld world) {
+        if (PENDING_SPIRAL_GLOW.isEmpty()) {
+            return;
+        }
+        long now = world.getTime();
+        Iterator<Map.Entry<UUID, Long>> it = PENDING_SPIRAL_GLOW.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<UUID, Long> entry = it.next();
+            long unlockTick = entry.getValue();
+            Entity entity = world.getEntity(entry.getKey());
+            if (entity == null) {
+                if (now > unlockTick + 20L * 600L) {
+                    it.remove();
+                }
+                continue;
+            }
+            if (!(entity instanceof LivingEntity living) || !living.isAlive() || living.isRemoved()) {
+                it.remove();
+                continue;
+            }
+            if (now >= unlockTick) {
+                HordeMobHelper.ensureHordeMobGlowing(living);
+                it.remove();
+            }
+        }
     }
 
     private static int resolveSpiralFloorY(double cx, double cz, int topRampY, int sx, int sz, double refY) {
@@ -196,9 +240,11 @@ public final class CisternaHordeManager {
                 mob.refreshPositionAndAngles(sx + 0.5D, bestY, sz + 0.5D, rand.nextFloat() * 360.0F, 0.0F);
                 mob.setDepthTier(tier);
                 mob.setTarget(triggerPlayer);
-                world.spawnEntity(mob);
-                world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, sx + 0.5D, bestY + 0.6D, sz + 0.5D, 8, 0.3D, 0.4D, 0.3D, 0.02D);
-                spawned++;
+                if (world.spawnEntity(mob)) {
+                    PENDING_SPIRAL_GLOW.put(mob.getUuid(), world.getTime() + HordeMobHelper.WAVE_GLOW_DELAY_TICKS);
+                    world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, sx + 0.5D, bestY + 0.6D, sz + 0.5D, 8, 0.3D, 0.4D, 0.3D, 0.02D);
+                    spawned++;
+                }
             }
         }
 
@@ -231,11 +277,13 @@ public final class CisternaHordeManager {
                 betito.refreshPositionAndAngles(sx + 0.5D, bestY, sz + 0.5D, rand.nextFloat() * 360.0F, 0.0F);
                 betito.setDepthTier(tier);
                 betito.setTarget(triggerPlayer);
-                world.spawnEntity(betito);
-                world.spawnParticles(ParticleTypes.ITEM_SLIME, sx + 0.5D, bestY + 1.0D, sz + 0.5D, 18, 0.5D, 0.6D, 0.5D, 0.05D);
-                world.playSound(null, sx + 0.5D, bestY, sz + 0.5D,
-                        SoundEvents.ENTITY_RAVAGER_AMBIENT, SoundCategory.HOSTILE, 1.4F, 0.55F);
-                betitosSpawned++;
+                if (world.spawnEntity(betito)) {
+                    PENDING_SPIRAL_GLOW.put(betito.getUuid(), world.getTime() + HordeMobHelper.WAVE_GLOW_DELAY_TICKS);
+                    world.spawnParticles(ParticleTypes.ITEM_SLIME, sx + 0.5D, bestY + 1.0D, sz + 0.5D, 18, 0.5D, 0.6D, 0.5D, 0.05D);
+                    world.playSound(null, sx + 0.5D, bestY, sz + 0.5D,
+                            SoundEvents.ENTITY_RAVAGER_AMBIENT, SoundCategory.HOSTILE, 1.4F, 0.55F);
+                    betitosSpawned++;
+                }
             }
         }
     }
@@ -263,7 +311,7 @@ public final class CisternaHordeManager {
             List<ServerPlayerEntity> players,
             int connectedPlayers
     ) {
-        int maxSurface = 6 + Math.max(0, connectedPlayers - 1) * 2;
+        int maxSurface = 8 + Math.max(0, connectedPlayers - 1) * 2;
         Box forestBox = new Box(
                 anchor.centerX() - CisternaPiece.ESTATE_RADIUS,
                 anchor.baseY() - 2,
@@ -291,7 +339,7 @@ public final class CisternaHordeManager {
         }
 
         Random rand = world.getRandom();
-        for (int attempt = 0; attempt < maxSurface + 8 && current < maxSurface; attempt++) {
+        for (int attempt = 0; attempt < maxSurface + 10 && current < maxSurface; attempt++) {
             double a = rand.nextDouble() * (Math.PI * 2.0D);
             double r = 42.0D + rand.nextDouble() * 54.0D;
             int sx = (int) Math.floor(anchor.centerX() + Math.cos(a) * r);
@@ -301,7 +349,7 @@ public final class CisternaHordeManager {
             }
 
             int roll = rand.nextInt(100);
-            if (surfaceBetitos < 1 && roll < 4) {
+            if (surfaceBetitos < 1 && roll < 5) {
                 BetitoEntity betito = ModEntities.BETITO.create(world, SpawnReason.NATURAL);
                 if (betito != null && tryPlaceForestEntity(world, betito, anchor, sx, sz, players, 18.0D * 18.0D, rand)) {
                     betito.setDepthTier(0);
@@ -310,7 +358,7 @@ public final class CisternaHordeManager {
                     current++;
                     continue;
                 }
-            } else if (surfaceBloated < 1 && roll >= 4 && roll < 8) {
+            } else if (surfaceBloated < 1 && roll >= 5 && roll < 10) {
                 CisternaHoodedEntity bloated = ModEntities.CISTERNA_HOODED_BLOATED.create(world, SpawnReason.NATURAL);
                 if (bloated != null && tryPlaceForestEntity(world, bloated, anchor, sx, sz, players, 18.0D * 18.0D, rand)) {
                     bloated.setDepthTier(0);

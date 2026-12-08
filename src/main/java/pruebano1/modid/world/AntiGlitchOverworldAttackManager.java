@@ -280,7 +280,7 @@ public final class AntiGlitchOverworldAttackManager {
             return;
         }
 
-        Text waveMsg = Text.literal("⚡ Efecto Terry (Día " + day + "): ¡Una anomalía de Anti Lon Terry ataca a Los MoMos! ⚡")
+        Text waveMsg = Text.literal("Efecto Terry (Día " + day + "): Una anomalía de Anti Lon Terry ataca a Los MoMos")
                 .formatted(Formatting.LIGHT_PURPLE);
         for (ServerPlayerEntity p : eligible) {
             p.sendMessage(waveMsg, false);
@@ -363,7 +363,7 @@ public final class AntiGlitchOverworldAttackManager {
         OverworldAttackType[] allTypes = OverworldAttackType.values();
         OverworldAttackType chosen = forcedType != null ? forcedType : allTypes[RANDOM.nextInt(allTypes.length)];
         player.sendMessage(
-                Text.literal("⚡ Efecto Terry (Día " + day + "): Ataque entrante -> " + chosen.getDisplayName() + " ⚡")
+                Text.literal("Efecto Terry (Día " + day + "): Ataque entrante -> " + chosen.getDisplayName())
                         .formatted(Formatting.LIGHT_PURPLE),
                 false
         );
@@ -447,10 +447,10 @@ public final class AntiGlitchOverworldAttackManager {
         Vec3d anchor = Vec3d.ZERO;
         if (b != null) {
             ACTIVE_TETHERS.add(new ActiveDataTether(id, a.getUuid(), b.getUuid(), anchor, day));
-            Text msg = Text.literal("⚡ Enlace de Datos: no te alejes más de 7m de " + b.getName().getString())
-                    .formatted(Formatting.AQUA, Formatting.BOLD);
-            Text msgB = Text.literal("⚡ Enlace de Datos: no te alejes más de 7m de " + a.getName().getString())
-                    .formatted(Formatting.AQUA, Formatting.BOLD);
+            Text msg = Text.literal("Enlace de Datos: no te alejes más de 7m de " + b.getName().getString())
+                    .formatted(Formatting.AQUA);
+            Text msgB = Text.literal("Enlace de Datos: no te alejes más de 7m de " + a.getName().getString())
+                    .formatted(Formatting.AQUA);
             a.sendMessage(msg, true);
             b.sendMessage(msgB, true);
         } else {
@@ -460,8 +460,8 @@ public final class AntiGlitchOverworldAttackManager {
             double ay = resolveOverworldSurfaceY(world, ax, a.getY(), az);
             anchor = new Vec3d(ax, ay, az);
             ACTIVE_TETHERS.add(new ActiveDataTether(id, a.getUuid(), null, anchor, day));
-            a.sendMessage(Text.literal("⚡ Enlace de Datos: quédate cerca del nodo glitch (7m)")
-                    .formatted(Formatting.AQUA, Formatting.BOLD), true);
+            a.sendMessage(Text.literal("Enlace de Datos: quédate cerca del nodo glitch (7m)")
+                    .formatted(Formatting.AQUA), true);
         }
         world.playSound(null, a.getX(), a.getY(), a.getZ(),
                 SoundEvents.BLOCK_RESPAWN_ANCHOR_CHARGE, SoundCategory.HOSTILE, 1.3F, 0.78F);
@@ -511,7 +511,7 @@ public final class AntiGlitchOverworldAttackManager {
                         victim.damage(world, world.getDamageSources().magic(), dmg);
                         victim.addStatusEffect(new StatusEffectInstance(StatusEffects.LEVITATION, 25, 1, false, true, true));
                     }
-                    victim.sendMessage(Text.literal("El Enlace de Datos se reventó").formatted(Formatting.DARK_RED, Formatting.BOLD), true);
+                    victim.sendMessage(Text.literal("El Enlace de Datos se reventó").formatted(Formatting.DARK_RED), true);
                     world.spawnParticles(CRIMSON_SLASH_DUST, victim.getX(), victim.getBodyY(0.5D), victim.getZ(), 24, 0.4D, 0.6D, 0.4D, 0.05D);
                 }
                 world.playSound(null, a.getX(), a.getY(), a.getZ(),
@@ -522,7 +522,7 @@ public final class AntiGlitchOverworldAttackManager {
             }
 
             if (t.ticksLeft <= 0) {
-                Text ok = Text.literal("Enlace de Datos estabilizado").formatted(Formatting.GREEN, Formatting.BOLD);
+                Text ok = Text.literal("Enlace de Datos estabilizado").formatted(Formatting.GREEN);
                 a.sendMessage(ok, true);
                 if (b != null) {
                     b.sendMessage(ok, true);
@@ -593,8 +593,8 @@ public final class AntiGlitchOverworldAttackManager {
         ACTIVE_FIST_SLAMS.add(slam);
 
         player.sendMessage(
-                Text.literal("⚠ ¡Puño Colosal encima! ¡Sal del área marcada! ⚠")
-                        .formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD),
+                Text.literal("⚠ Puño Colosal encima. Sal del área marcada ⚠")
+                        .formatted(Formatting.LIGHT_PURPLE),
                 true
         );
         spawnGlitchBurst(world, tx, ty + 1.0D, tz, 20);
@@ -849,10 +849,10 @@ public final class AntiGlitchOverworldAttackManager {
 
             if (proj.getOwner() instanceof ServerPlayerEntity shooter) {
                 ModAdvancements.grant(shooter, "coop_rescue");
-                shooter.sendMessage(Text.literal("✦ ¡Disparo a la mano! +" + bonusTaps + " progreso de rescate")
-                        .formatted(Formatting.AQUA, Formatting.BOLD), true);
-                held.sendMessage(Text.literal("✦ ¡" + shooter.getName().getString() + " debilitó el agarre!")
-                        .formatted(Formatting.GREEN, Formatting.BOLD), true);
+                shooter.sendMessage(Text.literal("✦ Disparo a la mano: +" + bonusTaps + " progreso de rescate")
+                        .formatted(Formatting.AQUA), true);
+                held.sendMessage(Text.literal("✦ " + shooter.getName().getString() + " debilitó el agarre")
+                        .formatted(Formatting.GREEN), true);
             }
             world.spawnParticles(ParticleTypes.CRIT, proj.getX(), proj.getY(), proj.getZ(), 14, 0.35D, 0.35D, 0.35D, 0.12D);
             world.spawnParticles(ParticleTypes.END_ROD, proj.getX(), proj.getY(), proj.getZ(), 8, 0.25D, 0.25D, 0.25D, 0.06D);
@@ -884,7 +884,7 @@ public final class AntiGlitchOverworldAttackManager {
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 60, 0, false, false, true));
         player.setVelocity(0.0D, 0.28D, 0.0D);
         player.networkHandler.sendPacket(new EntityVelocityUpdateS2CPacket(player));
-        player.sendMessage(Text.literal("Te safaste del agarre de Anti Lon Terry").formatted(Formatting.AQUA, Formatting.BOLD), true);
+        player.sendMessage(Text.literal("Te safaste del agarre de Anti Lon Terry").formatted(Formatting.AQUA), true);
 
         world.playSound(null, g.pos.x, g.pos.y, g.pos.z,
                 SoundEvents.BLOCK_GLASS_BREAK, SoundCategory.HOSTILE, 1.5F, 0.75F);
@@ -902,7 +902,7 @@ public final class AntiGlitchOverworldAttackManager {
 
         player.setNoGravity(false);
         player.fallDistance = 0.0F;
-        player.sendMessage(Text.literal("La mano de Anti Lon Terry te aplastó").formatted(Formatting.RED, Formatting.BOLD), true);
+        player.sendMessage(Text.literal("La mano de Anti Lon Terry te aplastó").formatted(Formatting.RED), true);
 
         world.playSound(null, g.pos.x, g.pos.y, g.pos.z,
                 ModSounds.ANTI_HAND_CRUNCH, SoundCategory.HOSTILE, 1.8F, 0.95F);
@@ -966,13 +966,13 @@ public final class AntiGlitchOverworldAttackManager {
         carrier.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, VIRUS_DURATION_TICKS, 0, false, false, true));
         carrier.sendMessage(
                 Text.literal("⚠ Cargas el Virus de Datos: llévalo al Puerto de Descarga dorado ⚠")
-                        .formatted(Formatting.GOLD, Formatting.BOLD),
+                        .formatted(Formatting.GOLD),
                 true
         );
         for (ServerPlayerEntity other : world.getPlayers(p -> p != carrier && p.squaredDistanceTo(carrier) <= 28.0D * 28.0D)) {
             other.sendMessage(
                     Text.literal(carrier.getName().getString() + " carga el Virus de Datos: aléjense de él")
-                            .formatted(Formatting.GOLD, Formatting.BOLD),
+                            .formatted(Formatting.GOLD),
                     true
             );
         }
@@ -1048,7 +1048,7 @@ public final class AntiGlitchOverworldAttackManager {
                 double dz = carrier.getZ() - pad.z;
                 if (dx * dx + dz * dz <= 2.1D * 2.1D && Math.abs(carrier.getY() - pad.y) <= 3.0D) {
                     carrier.removeStatusEffect(StatusEffects.GLOWING);
-                    carrier.sendMessage(Text.literal("Virus de Datos purgado").formatted(Formatting.GREEN, Formatting.BOLD), true);
+                    carrier.sendMessage(Text.literal("Virus de Datos purgado").formatted(Formatting.GREEN), true);
                     world.spawnParticles(ParticleTypes.FIREWORK, pad.x, pad.y + 1.0D, pad.z, 36, 0.5D, 1.0D, 0.5D, 0.15D);
                     world.playSound(null, pad.x, pad.y, pad.z,
                             SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.HOSTILE, 1.1F, 1.4F);
@@ -1069,7 +1069,7 @@ public final class AntiGlitchOverworldAttackManager {
                 }
                 if (!carrierGone) {
                     carrier.removeStatusEffect(StatusEffects.GLOWING);
-                    carrier.sendMessage(Text.literal("El Virus de Datos explotó").formatted(Formatting.RED, Formatting.BOLD), true);
+                    carrier.sendMessage(Text.literal("El Virus de Datos explotó").formatted(Formatting.RED), true);
                 }
                 world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, blast.x, blast.y + 1.0D, blast.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
                 spawnGlitchBurst(world, blast.x, blast.y + 1.0D, blast.z, 36);
@@ -1119,8 +1119,8 @@ public final class AntiGlitchOverworldAttackManager {
         ACTIVE_SKY_LASERS.add(laser);
 
         player.sendMessage(
-                Text.literal("⚠ ¡Rayo Láser Orbital desde el cielo! ¡Muévete! ⚠")
-                        .formatted(Formatting.AQUA, Formatting.BOLD),
+                Text.literal("⚠ Rayo Láser Orbital desde el cielo. Muévete ⚠")
+                        .formatted(Formatting.AQUA),
                 true
         );
         world.playSound(null, tx, ty + 4.0D, tz,

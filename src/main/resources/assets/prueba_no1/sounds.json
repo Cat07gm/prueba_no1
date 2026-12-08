@@ -431,10 +431,8 @@
     "subtitle": "subtitles.prueba_no1.megafono_use",
     "sounds": [
       {
-        "type": "event",
-        "name": "minecraft:item.goat_horn.sound.0",
-        "pitch": 1.05,
-        "volume": 1.0
+        "name": "prueba_no1:megafono_use",
+        "stream": true
       }
     ]
   },
@@ -580,6 +578,14 @@
     "sounds": [
       {
         "name": "prueba_no1:anti_lon_terry_defeat_cinematic",
+        "stream": true
+      }
+    ]
+  },
+  "cisterna_boss_music": {
+    "sounds": [
+      {
+        "name": "prueba_no1:cisterna_boss_music",
         "stream": true
       }
     ]

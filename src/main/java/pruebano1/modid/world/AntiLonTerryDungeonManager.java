@@ -74,6 +74,7 @@ public final class AntiLonTerryDungeonManager {
     private static volatile int clientCenterX = 0;
     private static volatile int clientCenterZ = 0;
     private static volatile boolean arenaChunksForced = false;
+    private static int cloneWaveElapsedTicks = 0;
 
     private AntiLonTerryDungeonManager() {
     }
@@ -92,6 +93,7 @@ public final class AntiLonTerryDungeonManager {
         PLAYERS_IN_DUNGEON_AREA.clear();
         ZONA_ANTI_WAIT_WARN_UNTIL.clear();
         arenaChunksForced = false;
+        cloneWaveElapsedTicks = 0;
         outsidePunishActive = false;
         outsidePunishTicks = 0;
         AntiLonTerryDungeonStructure.clearCaches();
@@ -443,6 +445,16 @@ public final class AntiLonTerryDungeonManager {
                 clampPlayerInsideEsplanade(endWorld, p, anchor);
             }
 
+            if (stage == AntiLonTerryDungeonWorldState.STAGE_WAVE1_CLONES
+                    || stage == AntiLonTerryDungeonWorldState.STAGE_WAVE2_CLONES) {
+                cloneWaveElapsedTicks++;
+                if (cloneWaveElapsedTicks >= HordeMobHelper.WAVE_GLOW_DELAY_TICKS && server.getTicks() % 20 == 0) {
+                    applyGlowToArenaAntiClones(endWorld, anchor);
+                }
+            } else {
+                cloneWaveElapsedTicks = 0;
+            }
+
             if (validRemaining > 0 && server.getTicks() % 10 == 0) {
                 if (stage == AntiLonTerryDungeonWorldState.STAGE_BOSS_PHASE1
                         || stage == AntiLonTerryDungeonWorldState.STAGE_BOSS_PHASE2
@@ -658,6 +670,7 @@ public final class AntiLonTerryDungeonManager {
                 false
         );
         boss.suspendForDungeonWave(world);
+        cloneWaveElapsedTicks = 0;
         spawnWave1AntiClones(world, anchor);
         broadcastState(server);
     }
@@ -685,6 +698,7 @@ public final class AntiLonTerryDungeonManager {
                 false
         );
         boss.suspendForDungeonWave(world);
+        cloneWaveElapsedTicks = 0;
         spawnWave2AntiClones(world, anchor);
         broadcastState(server);
     }
@@ -855,6 +869,14 @@ public final class AntiLonTerryDungeonManager {
         for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, box,
                 ent -> ent.isAlive() && isAntiClone(ent))) {
             e.discard();
+        }
+    }
+
+    private static void applyGlowToArenaAntiClones(ServerWorld world, AntiLonTerryDungeonStructure.AntiArenaAnchor anchor) {
+        net.minecraft.util.math.Box box = createArenaCheckBox(anchor, 80.0D);
+        for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, box,
+                ent -> ent.isAlive() && isAntiClone(ent))) {
+            HordeMobHelper.ensureHordeMobGlowing(e);
         }
     }
 
@@ -1190,6 +1212,7 @@ public final class AntiLonTerryDungeonManager {
         state.setEncounterStage(AntiLonTerryDungeonWorldState.STAGE_IDLE);
         state.setIntroTicksRemaining(0);
         state.clearTrappedPlayers();
+        cloneWaveElapsedTicks = 0;
         setArenaChunksForced(endWorld, anchor, false);
     }
 
@@ -1222,6 +1245,7 @@ public final class AntiLonTerryDungeonManager {
         state.setIntroPlayed(false);
         state.setCheckpointStage(0);
         state.clearTrappedPlayers();
+        cloneWaveElapsedTicks = 0;
         broadcastState(server);
     }
 

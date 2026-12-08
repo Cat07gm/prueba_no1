@@ -25,6 +25,13 @@ import pruebano1.modid.ModBlocks;
 import pruebano1.modid.block.CisternaHatchBlock;
 import pruebano1.modid.compat.WaystonesIntegration;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
 public class CisternaPiece extends StructurePiece {
 
     public static final int FLAT_BOX_HALF = 96;
@@ -45,6 +52,14 @@ public class CisternaPiece extends StructurePiece {
     public static final int TOP_RAMP_OFFSET = 9;
 
     private static final int CLEAR_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS;
+
+    public record ProceduralChestSpec(int dx, int y, int dz, Direction facing, boolean waterlogged, boolean abyss) {}
+
+    private static final int[][] EXTRA_FOREST_CHEST_OFFSETS = {
+            {-90, -60}, {-92, 34}, {-34, 88}, {-28, 56}, {34, -56},
+            {64, -36}, {94, -18}, {60, 62}, {44, 92}, {-32, -48}
+    };
+    private static final Map<Integer, List<ProceduralChestSpec>> PROCEDURAL_CHESTS_CACHE = new ConcurrentHashMap<>();
 
     private final int centerX;
     private final int baseY;
@@ -137,6 +152,42 @@ public class CisternaPiece extends StructurePiece {
             Random random,
             boolean useTreeBlockerPlaceholder
     ) {
+        generateChunkForCisterna(world, chunkBox, centerX, baseY, centerZ, random, useTreeBlockerPlaceholder, true);
+    }
+
+    private static void generateChunkForCisterna(
+            StructureWorldAccess world,
+            BlockBox chunkBox,
+            int centerX,
+            int baseY,
+            int centerZ,
+            Random random,
+            boolean useTreeBlockerPlaceholder,
+            boolean applyEdits
+    ) {
+        boolean[] hatchFlags = readLiveHatchState(world);
+        boolean hatchRevealed = hatchFlags[0];
+        boolean hatchOpened = hatchFlags[1];
+        boolean phase2Darkness = hatchFlags[2];
+
+        // Nivelación de los 240x240 bloques de superficie y transición suave
+        prepareEstateTerrainAndBlending(world, chunkBox, centerX, baseY, centerZ, useTreeBlockerPlaceholder);
+
+        buildSoccerFieldAndPumpHouse(world, chunkBox, centerX, baseY, centerZ, hatchRevealed, hatchOpened, useTreeBlockerPlaceholder);
+
+        // Bosque denso alrededor con carteles y hojas de zona clausurada
+        buildMistyForestAndNotices(world, chunkBox, centerX, baseY, centerZ, random, useTreeBlockerPlaceholder);
+
+        buildUndergroundCistern(world, chunkBox, centerX, baseY, centerZ, hatchOpened, phase2Darkness);
+
+        if (applyEdits && !useTreeBlockerPlaceholder) {
+            CisternaCustomEdits.applyCustomChunkIfPresent(world, chunkBox, centerX, baseY, centerZ);
+            placeProceduralCisternaChests(world, chunkBox, centerX, baseY, centerZ);
+            enforceLiveHatchState(world, chunkBox, centerX, baseY, centerZ, hatchRevealed, hatchOpened);
+        }
+    }
+
+    private static boolean[] readLiveHatchState(StructureWorldAccess world) {
         boolean hatchRevealed = false;
         boolean hatchOpened = false;
         boolean phase2Darkness = false;
@@ -151,20 +202,7 @@ public class CisternaPiece extends StructurePiece {
                 phase2Darkness = state.isPhase2Darkness();
             }
         }
-
-        // Nivelación de los 240x240 bloques de superficie y transición suave
-        prepareEstateTerrainAndBlending(world, chunkBox, centerX, baseY, centerZ, useTreeBlockerPlaceholder);
-
-        buildSoccerFieldAndPumpHouse(world, chunkBox, centerX, baseY, centerZ, hatchRevealed, hatchOpened);
-
-        // Bosque denso alrededor con carteles y hojas de zona clausurada
-        buildMistyForestAndNotices(world, chunkBox, centerX, baseY, centerZ, random, useTreeBlockerPlaceholder);
-
-        buildUndergroundCistern(world, chunkBox, centerX, baseY, centerZ, hatchOpened, phase2Darkness);
-
-        if (!useTreeBlockerPlaceholder) {
-            CisternaCustomEdits.applyCustomChunkIfPresent(world, chunkBox, centerX, baseY, centerZ);
-        }
+        return new boolean[]{hatchRevealed, hatchOpened, phase2Darkness};
     }
 
     public static void upgradeChunkInPlace(
@@ -190,6 +228,7 @@ public class CisternaPiece extends StructurePiece {
                 anchor.baseY(),
                 anchor.centerZ(),
                 world.getRandom(),
+                false,
                 false
         );
         postCleanCisternaChunk(world, chunkBox, anchor.centerX(), anchor.baseY(), anchor.centerZ());
@@ -415,10 +454,12 @@ public class CisternaPiece extends StructurePiece {
             int baseY,
             int centerZ,
             boolean hatchRevealed,
-            boolean hatchOpened
+            boolean hatchOpened,
+            boolean useTreeBlockerPlaceholder
     ) {
         BlockState moss = Blocks.MOSS_BLOCK.getDefaultState();
         BlockState grass = Blocks.GRASS_BLOCK.getDefaultState();
+        BlockState treeBlocker = Blocks.GREEN_TERRACOTTA.getDefaultState();
         BlockState whiteConcrete = Blocks.WHITE_CONCRETE.getDefaultState();
         BlockState quartz = Blocks.SMOOTH_QUARTZ.getDefaultState();
         BlockState netPane = Blocks.WHITE_STAINED_GLASS_PANE.getDefaultState();
@@ -440,7 +481,7 @@ public class CisternaPiece extends StructurePiece {
                     // Cancha interior
                     if (Math.abs(dx) <= 45 && Math.abs(dz) <= 29) {
                         boolean stripe = Math.floorMod(dx + 100, 8) < 4;
-                        BlockState turf = stripe ? moss : grass;
+                        BlockState turf = useTreeBlockerPlaceholder ? treeBlocker : (stripe ? moss : grass);
 
                         boolean isLine = false;
                         if ((Math.abs(dx) == 42 && Math.abs(dz) <= 26) || (Math.abs(dz) == 26 && Math.abs(dx) <= 42)) {
@@ -613,12 +654,37 @@ public class CisternaPiece extends StructurePiece {
         return Math.abs(dx + 5) <= 2 && Math.abs(dz - 38) <= 2;
     }
 
+    private static boolean isValidCustomForestTreeOrigin(int dx, int dz) {
+        if (Math.abs(dx) <= 52 && Math.abs(dz) <= 38) {
+            return false;
+        }
+        if (dx >= -62 && dx <= -48 && Math.abs(dz) <= 8) {
+            return false;
+        }
+        if (Math.abs(dx + 5) <= 4 && Math.abs(dz - 38) <= 4) {
+            return false;
+        }
+        if (Math.abs(dx) <= 6 && dz >= 28 && dz <= 102) {
+            return false;
+        }
+        if (Math.abs(dx) <= 5 && dz <= -28 && dz >= -96) {
+            return false;
+        }
+        return getEffectiveEstateDistance(dx, dz) <= ESTATE_RADIUS - 4;
+    }
+
     private static boolean isCustomForestTreeColumn(int dx, int dz) {
+        if (!isValidCustomForestTreeOrigin(dx, dz)) {
+            return false;
+        }
         for (int gx = -98; gx <= 98; gx += 7) {
-            if (Math.abs(gx - dx) > 2) {
+            if (Math.abs(gx - dx) > 3) {
                 continue;
             }
             for (int gz = -98; gz <= 98; gz += 7) {
+                if (Math.abs(gz - dz) > 3) {
+                    continue;
+                }
                 long h = coordHash(gx, gz, 991231L);
                 int tx = gx + (int) ((h % 3) - 1);
                 int tz = gz + (int) (((h >> 4) % 3) - 1);
@@ -688,22 +754,7 @@ public class CisternaPiece extends StructurePiece {
                 int dx = gx + (int) ((h % 3) - 1);
                 int dz = gz + (int) (((h >> 4) % 3) - 1);
 
-                if (Math.abs(dx) <= 52 && Math.abs(dz) <= 38) {
-                    continue;
-                }
-                if (dx >= -62 && dx <= -48 && Math.abs(dz) <= 8) {
-                    continue;
-                }
-                if (Math.abs(dx + 5) <= 4 && Math.abs(dz - 38) <= 4) {
-                    continue;
-                }
-                if (Math.abs(dx) <= 6 && dz >= 28 && dz <= 102) {
-                    continue;
-                }
-                if (Math.abs(dx) <= 5 && dz <= -28 && dz >= -96) {
-                    continue;
-                }
-                if (getEffectiveEstateDistance(dx, dz) > ESTATE_RADIUS - 4) {
+                if (!isValidCustomForestTreeOrigin(dx, dz)) {
                     continue;
                 }
 
@@ -1174,10 +1225,10 @@ private static void buildUndergroundCistern(
             int baseY,
             int centerZ
     ) {
-        int minX = Math.max(centerX - TOTAL_RADIUS, chunkBox.getMinX() - 4);
-        int maxX = Math.min(centerX + TOTAL_RADIUS, chunkBox.getMaxX() + 4);
-        int minZ = Math.max(centerZ - TOTAL_RADIUS, chunkBox.getMinZ() - 4);
-        int maxZ = Math.min(centerZ + TOTAL_RADIUS, chunkBox.getMaxZ() + 4);
+        int minX = Math.max(centerX - TOTAL_RADIUS, chunkBox.getMinX() - 8);
+        int maxX = Math.min(centerX + TOTAL_RADIUS, chunkBox.getMaxX() + 8);
+        int minZ = Math.max(centerZ - TOTAL_RADIUS, chunkBox.getMinZ() - 8);
+        int maxZ = Math.min(centerZ + TOTAL_RADIUS, chunkBox.getMaxZ() + 8);
         if (minX > maxX || minZ > maxZ) {
             return;
         }
@@ -1187,10 +1238,16 @@ private static void buildUndergroundCistern(
         BlockPos.Mutable pos = new BlockPos.Mutable();
         BlockState air = Blocks.AIR.getDefaultState();
         BlockState grass = Blocks.GRASS_BLOCK.getDefaultState();
+        BlockState moss = Blocks.MOSS_BLOCK.getDefaultState();
+
+        int cachedChunkX = Integer.MIN_VALUE;
+        int cachedChunkZ = Integer.MIN_VALUE;
+        int cachedTopClearY = Math.min(worldTopY, baseY + 48);
 
         for (int wx = minX; wx <= maxX; wx++) {
             int dx = wx - centerX;
             boolean insideX = wx >= chunkBox.getMinX() && wx <= chunkBox.getMaxX();
+            int chunkX = wx >> 4;
             for (int wz = minZ; wz <= maxZ; wz++) {
                 int dz = wz - centerZ;
                 boolean insideChunk = insideX && wz >= chunkBox.getMinZ() && wz <= chunkBox.getMaxZ();
@@ -1202,53 +1259,77 @@ private static void buildUndergroundCistern(
                     continue;
                 }
 
-                int topClearY = Math.min(worldTopY, baseY + 32);
+                int chunkZ = wz >> 4;
+                if (chunkX != cachedChunkX || chunkZ != cachedChunkZ) {
+                    cachedChunkX = chunkX;
+                    cachedChunkZ = chunkZ;
+                    cachedTopClearY = getChunkMaxClearY(world, world.getChunk(chunkX, chunkZ), baseY);
+                }
+                int topClearY = cachedTopClearY;
+
                 if (effectiveDist <= ESTATE_RADIUS) {
                     boolean reservedPlinth = isReservedEntrancePlinth(dx, dz);
+                    boolean insideSoccerTurf = Math.abs(dx) <= 45 && Math.abs(dz) <= 29;
+                    boolean onSoccerPitch = Math.abs(dx) <= 49 && Math.abs(dz) <= 35;
+                    boolean onPumpHouse = dx >= -58 && dx <= -50 && Math.abs(dz) <= 5;
+                    boolean inCenterHatch = Math.abs(dx) <= 1 && Math.abs(dz) <= 1;
+
                     pos.set(wx, baseY, wz);
                     BlockState groundSt = world.getBlockState(pos);
-                    if (groundSt.isOf(Blocks.GREEN_TERRACOTTA)) {
-                        BlockState targetGround = (!reservedPlinth
-                                && !(Math.abs(dx) <= 49 && Math.abs(dz) <= 35)
-                                && !(dx >= -58 && dx <= -50 && Math.abs(dz) <= 5))
-                                ? computeForestSurfaceGroundBlock(dx, dz)
-                                : grass;
-                        world.setBlockState(pos, targetGround, Block.NOTIFY_LISTENERS);
-                        groundSt = targetGround;
-                    }
-                    boolean onSoccerPitch = Math.abs(dx) <= 48 && Math.abs(dz) <= 35;
-                    if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1 && groundSt.isOf(ModBlocks.CISTERNA_HATCH)) {
+                    if (inCenterHatch && groundSt.isOf(ModBlocks.CISTERNA_HATCH)) {
                         CisternaHatchBlock.HatchPart expectedPart = CisternaHatchBlock.HatchPart.fromGridOffset(dx, dz);
                         if (groundSt.get(CisternaHatchBlock.PART) != expectedPart) {
                             world.setBlockState(pos, groundSt.with(CisternaHatchBlock.PART, expectedPart), Block.NOTIFY_LISTENERS);
                         }
+                    } else if (groundSt.isOf(Blocks.GREEN_TERRACOTTA)
+                            || (insideSoccerTurf && isPitchSoilVariant(groundSt))) {
+                        BlockState targetGround;
+                        if (insideSoccerTurf) {
+                            boolean stripe = Math.floorMod(dx + 100, 8) < 4;
+                            targetGround = stripe ? moss : grass;
+                        } else if (!reservedPlinth && !onSoccerPitch && !onPumpHouse) {
+                            targetGround = computeForestSurfaceGroundBlock(dx, dz);
+                        } else {
+                            targetGround = grass;
+                        }
+                        world.setBlockState(pos, targetGround, Block.NOTIFY_LISTENERS);
+                        groundSt = targetGround;
                     }
-                    boolean customTrunk = isCustomForestTreeColumn(dx, dz);
+
+                    boolean customTrunk = !onSoccerPitch && !onPumpHouse && isCustomForestTreeColumn(dx, dz);
                     for (int y = baseY + 1; y <= topClearY; y++) {
                         pos.set(wx, y, wz);
                         BlockState st = world.getBlockState(pos);
                         if (WaystonesIntegration.isWaystoneBlock(st.getBlock())) {
                             continue;
                         }
-                        if (isVineBlock(st)
+                        if (onSoccerPitch) {
+                            if (st.isIn(BlockTags.LOGS)
+                                    || st.isIn(BlockTags.LEAVES)
+                                    || isGiantMushroomBlock(st)
+                                    || isForestClutterBlock(st)
+                                    || isVineBlock(st)
+                                    || st.isIn(BlockTags.FLOWERS)
+                                    || st.isIn(BlockTags.SAPLINGS)
+                                    || st.getBlock() instanceof PlantBlock) {
+                                world.setBlockState(pos, air, CLEAR_FLAGS);
+                            }
+                        } else if (isVineBlock(st)
                                 || (st.isIn(BlockTags.LEAVES) && !isPersistentLeaf(st))
                                 || (st.isIn(BlockTags.LOGS) && !customTrunk)
+                                || isGiantMushroomBlock(st)
+                                || isForestClutterBlock(st)
                                 || st.isOf(Blocks.TALL_GRASS)
                                 || st.isOf(Blocks.LARGE_FERN)
-                                || st.isOf(Blocks.BAMBOO)
-                                || st.isOf(Blocks.DEAD_BUSH)
-                                || (onSoccerPitch && (st.isIn(BlockTags.FLOWERS)
-                                        || st.isOf(Blocks.SHORT_GRASS)
-                                        || st.isOf(Blocks.FERN)
-                                        || st.getBlock() instanceof PlantBlock))) {
+                                || st.isOf(Blocks.DEAD_BUSH)) {
                             world.setBlockState(pos, air, CLEAR_FLAGS);
                         }
                     }
                     if (insideChunk
                             && !reservedPlinth
                             && groundSt.isOf(Blocks.GRASS_BLOCK)
-                            && !(Math.abs(dx) <= 49 && Math.abs(dz) <= 35)
-                            && !(dx >= -58 && dx <= -50 && Math.abs(dz) <= 5)) {
+                            && !onSoccerPitch
+                            && !onPumpHouse) {
                         boolean onSouthPath = dz >= 31 && dz <= 98 && Math.abs(dx - (int) Math.round(Math.sin(dz * 0.08D) * 2.5D)) <= 2;
                         boolean onNorthPath = dz <= -31 && dz >= -92 && Math.abs(dx) <= 2;
                         if (!onSouthPath && !onNorthPath) {
@@ -1264,10 +1345,235 @@ private static void buildUndergroundCistern(
                         BlockState st = world.getBlockState(pos);
                         if (st.isOf(Blocks.GREEN_TERRACOTTA)) {
                             world.setBlockState(pos, grass, Block.NOTIFY_LISTENERS);
-                        } else if (isVineBlock(st)) {
+                        } else if (isVineBlock(st)
+                                || (effectiveDist <= TREE_CLEAR_RADIUS
+                                        && (isGiantMushroomBlock(st) || isForestClutterBlock(st)))) {
                             world.setBlockState(pos, air, CLEAR_FLAGS);
                         }
                     }
+                }
+            }
+        }
+
+        CisternaCustomEdits.applyCustomChunkIfPresent(world, chunkBox, centerX, baseY, centerZ);
+        placeProceduralCisternaChests(world, chunkBox, centerX, baseY, centerZ);
+        if (CisternaCustomEdits.hasSavedEdits()) {
+            enforceLiveHatchState(world, chunkBox, centerX, baseY, centerZ);
+        }
+    }
+
+    private static Direction inwardFacing(int dx, int dz) {
+        if (Math.abs(dx) >= Math.abs(dz)) {
+            return dx > 0 ? Direction.WEST : Direction.EAST;
+        }
+        return dz > 0 ? Direction.NORTH : Direction.SOUTH;
+    }
+
+    private static int computeSpiralRampFloorY(int topRampY, int dx, int dz, double targetU) {
+        double raw = Math.atan2(dz, dx) + (Math.PI / 2.0D);
+        if (raw < 0.0D) {
+            raw += 2.0D * Math.PI;
+        }
+        double turnFrac = raw / (2.0D * Math.PI);
+        double targetY = topRampY - targetU * SPIRAL_PITCH;
+        int bestFloorY = Integer.MIN_VALUE;
+        double bestDiff = Double.MAX_VALUE;
+        for (int k = 0; k <= 18; k++) {
+            int fy = (int) Math.round(topRampY - (k + turnFrac) * SPIRAL_PITCH);
+            if (fy > topRampY || fy < BOTTOM_Y + 1) {
+                continue;
+            }
+            double diff = Math.abs(fy - targetY);
+            if (diff < bestDiff) {
+                bestDiff = diff;
+                bestFloorY = fy;
+            }
+        }
+        return bestFloorY;
+    }
+
+    public static List<ProceduralChestSpec> computeProceduralChests(int baseY) {
+        return PROCEDURAL_CHESTS_CACHE.computeIfAbsent(baseY, by -> {
+            List<ProceduralChestSpec> list = new ArrayList<>(30);
+            for (int[] off : EXTRA_FOREST_CHEST_OFFSETS) {
+                int dx = off[0];
+                int dz = off[1];
+                list.add(new ProceduralChestSpec(dx, by + 1, dz, inwardFacing(dx, dz), false, false));
+            }
+
+            int topRampY = computeTopRampY(by);
+            int waterY = computeWaterSurfaceY(by);
+            BlockPos wpRel = computePreWaterWaystonePos(0, by, 0);
+            double uMax = (topRampY - (BOTTOM_Y + 2)) / SPIRAL_PITCH;
+            double uStart = 0.45D;
+            double uEnd = uMax - 0.18D;
+            Set<String> usedSpiral = new HashSet<>();
+
+            for (int i = 0; i < 20; i++) {
+                double baseU = uStart + (uEnd - uStart) * i / 19.0D;
+                for (int tries = 0; tries < 10; tries++) {
+                    double u = baseU + tries * 0.045D;
+                    double theta = (u - Math.floor(u)) * (2.0D * Math.PI) - (Math.PI / 2.0D);
+                    int dx = (int) Math.round(Math.cos(theta) * 38.8D);
+                    int dz = (int) Math.round(Math.sin(theta) * 38.8D);
+                    double dist = Math.hypot(dx, dz);
+                    if (dist < 33.5D || dist >= 40.5D) {
+                        continue;
+                    }
+                    if (Math.hypot(dx, dz - 39.5D) <= 3.0D) {
+                        continue;
+                    }
+                    int floorY = computeSpiralRampFloorY(topRampY, dx, dz, u);
+                    if (floorY <= BOTTOM_Y + 1 || floorY >= by - 6) {
+                        continue;
+                    }
+                    int chestY = floorY + 1;
+                    if (Math.abs(dx - wpRel.getX()) <= 4
+                            && Math.abs(dz - wpRel.getZ()) <= 4
+                            && Math.abs(chestY - wpRel.getY()) <= 5) {
+                        continue;
+                    }
+                    if ((Math.abs(dx - (-22)) <= 2 && Math.abs(dz - (-29)) <= 2 && Math.abs(chestY - (-45)) <= 2)
+                            || (Math.abs(dx - (-21)) <= 2 && Math.abs(dz - (-31)) <= 2 && Math.abs(chestY - (-56)) <= 2)
+                            || (Math.abs(dx - 12) <= 2 && Math.abs(dz - 34) <= 2 && Math.abs(chestY - (-51)) <= 2)) {
+                        continue;
+                    }
+                    if (!usedSpiral.add(dx + "," + chestY + "," + dz)) {
+                        continue;
+                    }
+                    list.add(new ProceduralChestSpec(dx, chestY, dz, inwardFacing(dx, dz), chestY <= waterY, true));
+                    break;
+                }
+            }
+            return List.copyOf(list);
+        });
+    }
+
+    private static void placeProceduralCisternaChests(
+            StructureWorldAccess world,
+            BlockBox chunkBox,
+            int centerX,
+            int baseY,
+            int centerZ
+    ) {
+        int startChunkX = centerX >> 4;
+        int startChunkZ = centerZ >> 4;
+        for (ProceduralChestSpec spec : computeProceduralChests(baseY)) {
+            int wx = centerX + spec.dx();
+            int wy = spec.y();
+            int wz = centerZ + spec.dz();
+            if (!chunkBox.contains(wx, wy, wz)) {
+                continue;
+            }
+            BlockPos pos = new BlockPos(wx, wy, wz);
+            BlockState existing = world.getBlockState(pos);
+            if (WaystonesIntegration.isWaystoneBlock(existing.getBlock())) {
+                continue;
+            }
+            if (!existing.isOf(Blocks.CHEST) && !existing.isOf(Blocks.TRAPPED_CHEST)) {
+                if (!spec.abyss()) {
+                    BlockPos below = pos.down();
+                    BlockState belowState = world.getBlockState(below);
+                    if (belowState.isAir() || belowState.isLiquid() || belowState.isReplaceable()) {
+                        world.setBlockState(below, Blocks.GRASS_BLOCK.getDefaultState(), Block.NOTIFY_LISTENERS);
+                    }
+                    BlockPos above = pos.up();
+                    BlockState aboveState = world.getBlockState(above);
+                    if (!aboveState.isAir() && !WaystonesIntegration.isWaystoneBlock(aboveState.getBlock())) {
+                        world.setBlockState(above, Blocks.AIR.getDefaultState(), CLEAR_FLAGS);
+                    }
+                }
+                BlockState chestState = Blocks.CHEST.getDefaultState()
+                        .with(ChestBlock.FACING, spec.facing())
+                        .with(ChestBlock.WATERLOGGED, spec.waterlogged());
+                world.setBlockState(pos, chestState, Block.NOTIFY_LISTENERS);
+            }
+            CisternaCustomEdits.stockProceduralChestIfNeeded(world, pos, startChunkX, baseY, startChunkZ);
+        }
+    }
+
+    private static void enforceLiveHatchState(
+            StructureWorldAccess world,
+            BlockBox chunkBox,
+            int centerX,
+            int baseY,
+            int centerZ
+    ) {
+        if (chunkBox.getMaxX() < centerX - 1 || chunkBox.getMinX() > centerX + 1
+                || chunkBox.getMaxZ() < centerZ - 1 || chunkBox.getMinZ() > centerZ + 1) {
+            return;
+        }
+        boolean[] hatchFlags = readLiveHatchState(world);
+        enforceLiveHatchState(world, chunkBox, centerX, baseY, centerZ, hatchFlags[0], hatchFlags[1]);
+    }
+
+    private static void enforceLiveHatchState(
+            StructureWorldAccess world,
+            BlockBox chunkBox,
+            int centerX,
+            int baseY,
+            int centerZ,
+            boolean hatchRevealed,
+            boolean hatchOpened
+    ) {
+        if (chunkBox.getMaxX() < centerX - 1 || chunkBox.getMinX() > centerX + 1
+                || chunkBox.getMaxZ() < centerZ - 1 || chunkBox.getMinZ() > centerZ + 1) {
+            return;
+        }
+
+        BlockState air = Blocks.AIR.getDefaultState();
+        BlockState blueConcrete = Blocks.BLUE_CONCRETE.getDefaultState();
+        BlockState bedrock = Blocks.BEDROCK.getDefaultState();
+        BlockState moss = Blocks.MOSS_BLOCK.getDefaultState();
+        BlockState grass = Blocks.GRASS_BLOCK.getDefaultState();
+        BlockState whiteConcrete = Blocks.WHITE_CONCRETE.getDefaultState();
+
+        if (hatchRevealed || hatchOpened) {
+            BlockState hatchState = ModBlocks.CISTERNA_HATCH.getDefaultState().with(CisternaHatchBlock.OPEN, hatchOpened);
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    int wx = centerX + dx;
+                    int wz = centerZ + dz;
+                    setBlock(
+                            world,
+                            chunkBox,
+                            wx,
+                            baseY,
+                            wz,
+                            hatchState.with(CisternaHatchBlock.PART, CisternaHatchBlock.HatchPart.fromGridOffset(dx, dz))
+                    );
+                    if (hatchOpened) {
+                        for (int y = baseY - 4; y <= baseY - 1; y++) {
+                            setBlock(world, chunkBox, wx, y, wz, air);
+                        }
+                    }
+                }
+            }
+            if (hatchOpened) {
+                int topRampY = computeTopRampY(baseY);
+                BlockState ladderNorth = Blocks.LADDER.getDefaultState().with(LadderBlock.FACING, Direction.NORTH);
+                for (int y = topRampY + 1; y <= baseY - 1; y++) {
+                    setBlock(world, chunkBox, centerX, y, centerZ + 2, blueConcrete);
+                    setBlock(world, chunkBox, centerX, y, centerZ + 1, ladderNorth);
+                }
+            }
+        } else {
+            BlockPos.Mutable pos = new BlockPos.Mutable();
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    int wx = centerX + dx;
+                    int wz = centerZ + dz;
+                    if (!chunkBox.contains(wx, baseY, wz)) {
+                        continue;
+                    }
+                    pos.set(wx, baseY, wz);
+                    if (world.getBlockState(pos).isOf(ModBlocks.CISTERNA_HATCH)) {
+                        boolean stripe = Math.floorMod(dx + 100, 8) < 4;
+                        BlockState turf = stripe ? moss : grass;
+                        world.setBlockState(pos, (dx == 0 && dz == 0) ? whiteConcrete : turf, Block.NOTIFY_LISTENERS);
+                    }
+                    setBlock(world, chunkBox, wx, baseY - 1, wz, blueConcrete);
+                    setBlock(world, chunkBox, wx, baseY - 2, wz, bedrock);
                 }
             }
         }
@@ -1376,17 +1682,54 @@ private static void buildUndergroundCistern(
                 || st.isOf(Blocks.TWISTING_VINES_PLANT);
     }
 
+    private static boolean isGiantMushroomBlock(BlockState st) {
+        return st.isOf(Blocks.RED_MUSHROOM_BLOCK)
+                || st.isOf(Blocks.BROWN_MUSHROOM_BLOCK)
+                || st.isOf(Blocks.MUSHROOM_STEM);
+    }
+
+    private static boolean isForestClutterBlock(BlockState st) {
+        return st.isOf(Blocks.BEE_NEST)
+                || st.isOf(Blocks.CREAKING_HEART)
+                || st.isOf(Blocks.COCOA)
+                || st.isOf(Blocks.MANGROVE_ROOTS)
+                || st.isOf(Blocks.MOSS_CARPET)
+                || st.isOf(Blocks.PALE_MOSS_CARPET)
+                || st.isOf(Blocks.PALE_HANGING_MOSS)
+                || st.isOf(Blocks.SHROOMLIGHT)
+                || st.isOf(Blocks.MELON)
+                || st.isOf(Blocks.PUMPKIN)
+                || st.isOf(Blocks.BIG_DRIPLEAF)
+                || st.isOf(Blocks.BIG_DRIPLEAF_STEM)
+                || st.isOf(Blocks.SMALL_DRIPLEAF)
+                || st.isOf(Blocks.BAMBOO)
+                || st.isOf(Blocks.BAMBOO_SAPLING)
+                || st.isOf(Blocks.SWEET_BERRY_BUSH)
+                || st.isOf(Blocks.GLOW_LICHEN)
+                || st.isOf(Blocks.SNOW)
+                || st.isOf(Blocks.SNOW_BLOCK);
+    }
+
+    private static boolean isPitchSoilVariant(BlockState st) {
+        return st.isOf(Blocks.DIRT)
+                || st.isOf(Blocks.PODZOL)
+                || st.isOf(Blocks.COARSE_DIRT)
+                || st.isOf(Blocks.ROOTED_DIRT)
+                || st.isOf(Blocks.MYCELIUM);
+    }
+
     private static boolean isWildVegetationBlock(BlockState st) {
         if (isPersistentLeaf(st)) {
             return false;
         }
         return st.isIn(BlockTags.LOGS)
                 || st.isIn(BlockTags.LEAVES)
+                || isGiantMushroomBlock(st)
+                || isForestClutterBlock(st)
                 || st.isOf(Blocks.SHORT_GRASS)
                 || st.isOf(Blocks.TALL_GRASS)
                 || st.isOf(Blocks.FERN)
                 || st.isOf(Blocks.LARGE_FERN)
-                || st.isOf(Blocks.BAMBOO)
                 || st.isOf(Blocks.DEAD_BUSH);
     }
 }

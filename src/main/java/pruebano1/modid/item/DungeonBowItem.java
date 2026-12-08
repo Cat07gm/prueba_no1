@@ -613,10 +613,10 @@ public class DungeonBowItem extends BowItem {
         world.spawnParticles(ParticleTypes.NOTE, cx, cy + 0.3D, cz, 6, 0.40D, 0.25D, 0.40D, 0.60D);
 
         player.sendMessage(
-                Text.literal("¡Sintonizaste tu arco en el Micrófono de Podcast y forjaste el ")
+                Text.literal("Sintonizaste tu arco en el Micrófono de Podcast y creaste el ")
                         .formatted(Formatting.GOLD)
                         .append(Text.literal("Arco Acústico del Podcast").formatted(Formatting.AQUA))
-                        .append(Text.literal("!").formatted(Formatting.GOLD)),
+                        .append(Text.literal(".").formatted(Formatting.GOLD)),
                 false
         );
         return ActionResult.SUCCESS;
@@ -671,7 +671,7 @@ public class DungeonBowItem extends BowItem {
             if (ingots < ANTI_INGOT_COST || fulgurites < ANTI_FULGURITE_COST) {
                 world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.BLOCKS, 0.95F, 0.65F);
                 player.sendMessage(
-                        Text.literal("Forja por Rayo: ")
+                        Text.literal("Creación por Rayo: ")
                                 .formatted(Formatting.DARK_PURPLE)
                                 .append(Text.literal("necesitas " + ANTI_INGOT_COST + " Lingotes de Astralita Crómica (" + ingots + "/" + ANTI_INGOT_COST
                                         + ") y " + ANTI_FULGURITE_COST + " Fulgurita Eléctrica (" + fulgurites + "/" + ANTI_FULGURITE_COST + ").")
@@ -714,12 +714,12 @@ public class DungeonBowItem extends BowItem {
         world.spawnParticles(ANTI_GOLD_DUST, cx, cy, cz, 12, 0.45D, 0.50D, 0.45D, 0.04D);
 
         player.sendMessage(
-                Text.literal("[Forja por Rayo] ")
+                Text.literal("[Creación por Rayo] ")
                         .formatted(Formatting.DARK_PURPLE)
-                        .append(Text.literal("¡Un rayo crómico fracturó tu Arco Abisal de Anorita en el ")
+                        .append(Text.literal("Un rayo crómico fracturó tu Arco Abisal de Anorita en el ")
                                 .formatted(Formatting.LIGHT_PURPLE))
                         .append(Text.literal("Arco Crómico Rompebarreras").formatted(Formatting.AQUA))
-                        .append(Text.literal("!").formatted(Formatting.LIGHT_PURPLE)),
+                        .append(Text.literal(".").formatted(Formatting.LIGHT_PURPLE)),
                 false
         );
         return ActionResult.SUCCESS;
@@ -748,7 +748,7 @@ public class DungeonBowItem extends BowItem {
         if (!conduitSubmerged || !player.isTouchingWater()) {
             world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.BLOCKS, 0.95F, 0.65F);
             player.sendMessage(
-                    Text.literal("Inmersión Abisal: ")
+                    Text.literal("Inmersión Marina: ")
                             .formatted(Formatting.DARK_AQUA)
                             .append(Text.literal("el Canalizador debe estar completamente rodeado de agua (4 lados) y tú debes estar sumergido en el agua.")
                                     .formatted(Formatting.YELLOW)),
@@ -785,7 +785,7 @@ public class DungeonBowItem extends BowItem {
                     || xpLevels < ANORITA_RITUAL_XP_LEVELS) {
                 world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.BLOCKS, 0.95F, 0.65F);
                 player.sendMessage(
-                        Text.literal("Inmersión Abisal: ")
+                        Text.literal("Inmersión Marina: ")
                                 .formatted(Formatting.LIGHT_PURPLE)
                                 .append(Text.literal("necesitas "
                                         + ANORITA_RITUAL_INGOT_COST + " Lingotes de Anorita (" + ingots + "/" + ANORITA_RITUAL_INGOT_COST + "), "
@@ -820,12 +820,10 @@ public class DungeonBowItem extends BowItem {
         world.spawnParticles(ANORITA_VIOLET_DUST, cx, cy, cz, 24, 0.55D, 0.55D, 0.55D, 0.05D);
 
         player.sendMessage(
-                Text.literal("[Inmersión Sónica] ")
-                        .formatted(Formatting.DARK_AQUA)
-                        .append(Text.literal("¡El Canalizador resonó con el abismo y templó tu Arco de Salario Imperial en el ")
-                                .formatted(Formatting.AQUA))
+                Text.literal("Se templó tu Arco de Salario Imperial en el ")
+                        .formatted(Formatting.AQUA)
                         .append(Text.literal("Arco Abisal de Anorita").formatted(Formatting.LIGHT_PURPLE))
-                        .append(Text.literal("!").formatted(Formatting.AQUA)),
+                        .append(Text.literal(".").formatted(Formatting.AQUA)),
                 false
         );
         return ActionResult.SUCCESS;
@@ -905,7 +903,7 @@ public class DungeonBowItem extends BowItem {
         if (!stage3Unlocked) {
             player.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.PLAYERS, 0.85F, 0.65F);
             player.sendMessage(
-                    Text.literal("Calibración Táctica: derrota primero a José Torres (Etapa II) para habilitar el ensamblaje presidencial.")
+                    Text.literal("Derrota primero a José Torres (Etapa II) para habilitar el ensamblaje presidencial.")
                             .formatted(Formatting.RED),
                     true
             );
@@ -918,7 +916,7 @@ public class DungeonBowItem extends BowItem {
         double dist = origin.distanceTo(Vec3d.ofCenter(targetPos));
         if (dist < SNIPER_TRIAL_MIN_DIST) {
             player.sendMessage(
-                    Text.literal("Calibración Táctica: aléjate al menos 22 bloques de la Diana (actual: " + (int) Math.floor(dist) + " m).")
+                    Text.literal("Aléjate al menos 22 bloques de la Diana (actual: " + (int) Math.floor(dist) + " m).")
                             .formatted(Formatting.YELLOW),
                     true
             );
@@ -927,7 +925,7 @@ public class DungeonBowItem extends BowItem {
 
         if (!arrow.isCritical()) {
             player.sendMessage(
-                    Text.literal("Calibración Táctica: tensa el arco al máximo para registrar el disparo.")
+                    Text.literal("Tensa el arco al máximo para registrar el disparo.")
                             .formatted(Formatting.YELLOW),
                     true
             );
@@ -938,7 +936,7 @@ public class DungeonBowItem extends BowItem {
         if (power < SNIPER_TRIAL_MIN_POWER) {
             player.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.PLAYERS, 0.85F, 0.70F);
             player.sendMessage(
-                    Text.literal("Calibración Táctica: impacto en el borde (" + power + "/15); acierta en los anillos internos (8+/15).")
+                    Text.literal("Impacto en el borde (" + power + "/15); acierta en los anillos internos (8+/15).")
                             .formatted(Formatting.YELLOW),
                     true
             );
@@ -956,7 +954,7 @@ public class DungeonBowItem extends BowItem {
                     || cred < SNIPER_CREDENTIAL_COST) {
                 player.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.PLAYERS, 0.85F, 0.65F);
                 player.sendMessage(
-                        Text.literal("Calibración Táctica: necesitas "
+                        Text.literal("Necesitas "
                                 + SNIPER_REFINED_COST + " Escarlata Refinada (" + refined + "/" + SNIPER_REFINED_COST + "), "
                                 + SNIPER_SPYGLASS_COST + " Catalejo (" + spyglass + "/" + SNIPER_SPYGLASS_COST + "), "
                                 + SNIPER_CROSSBOW_COST + " Ballesta (" + crossbow + "/" + SNIPER_CROSSBOW_COST + ") y "
@@ -985,7 +983,7 @@ public class DungeonBowItem extends BowItem {
             SNIPER_TRIAL_PROGRESS.put(playerId, new SniperTrialState(nextHits, now, world.getRegistryKey()));
             player.playSoundToPlayer(SoundEvents.ITEM_SPYGLASS_USE, SoundCategory.PLAYERS, 0.90F, 1.15F);
             player.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), SoundCategory.PLAYERS, 0.95F, 1.0F + nextHits * 0.2F);
-            Text progressMsg = Text.literal("[Calibración Táctica " + nextHits + "/" + SNIPER_TRIAL_REQUIRED_HITS + "] ")
+            Text progressMsg = Text.literal("[" + nextHits + "/" + SNIPER_TRIAL_REQUIRED_HITS + "] ")
                     .formatted(Formatting.BLUE)
                     .append(Text.literal("Tiro certero desde " + (int) Math.round(dist) + " m (precisión " + power + "/15).")
                             .formatted(Formatting.AQUA));
@@ -1001,7 +999,7 @@ public class DungeonBowItem extends BowItem {
         if (sourceSlot < 0 && !player.isCreative()) {
             player.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.PLAYERS, 0.85F, 0.65F);
             player.sendMessage(
-                    Text.literal("Calibración Táctica: necesitas llevar tu Arco Corto Escarlata o Arco Acústico en el inventario para ensamblarlo.")
+                    Text.literal("Necesitas llevar tu Arco Corto Escarlata o Arco Acústico en el inventario para ensamblarlo.")
                             .formatted(Formatting.RED),
                     false
             );
@@ -1039,12 +1037,12 @@ public class DungeonBowItem extends BowItem {
         world.spawnParticles(PRESIDENTIAL_RED_DUST, player.getX(), player.getBodyY(0.6D), player.getZ(), 12, 0.4D, 0.5D, 0.4D, 0.05D);
 
         player.sendMessage(
-                Text.literal("[Calibración Táctica 3/3] ")
+                Text.literal("[3/3] ")
                         .formatted(Formatting.BLUE)
-                        .append(Text.literal("¡Mira telescópica calibrada! Ensamblaste el ")
+                        .append(Text.literal("Mira telescópica calibrada. Ensamblaste el ")
                                 .formatted(Formatting.WHITE))
                         .append(Text.literal("Arco Táctico Presidencial").formatted(Formatting.AQUA))
-                        .append(Text.literal("!").formatted(Formatting.WHITE)),
+                        .append(Text.literal(".").formatted(Formatting.WHITE)),
                 false
         );
     }

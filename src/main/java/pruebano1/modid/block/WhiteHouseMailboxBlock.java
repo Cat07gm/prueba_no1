@@ -102,10 +102,8 @@ public class WhiteHouseMailboxBlock extends HorizontalFacingBlock {
             if (!hasPermit && !retryUnlocked) {
                 world.playSound(null, pos, SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 0.9F, 0.85F);
                 player.sendMessage(
-                        Text.literal("Buzón de la Casa Blanca: ")
-                                .formatted(Formatting.BLUE)
-                                .append(Text.literal("Necesitas depositar el 'Permiso para portar armas' (botín de José Torres) para invocar a Charlie Kirk.")
-                                        .formatted(Formatting.AQUA)),
+                        Text.literal("Necesitas depositar el 'Permiso para portar armas' (botín de José Torres) para invocar a Charlie Kirk.")
+                                .formatted(Formatting.AQUA),
                         true
                 );
                 return ActionResult.SUCCESS;

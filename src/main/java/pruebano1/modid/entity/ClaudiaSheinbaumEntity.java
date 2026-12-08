@@ -530,7 +530,7 @@ public class ClaudiaSheinbaumEntity extends HostileEntity implements GeoEntity {
     private void announceSpecialAttack(ServerWorld world, String attackName) {
         String speaker = this.isAntiClone() ? "Anti Claudia Sheinbaum" : "Claudia Sheinbaum";
         Formatting nameColor = this.isAntiClone() ? Formatting.DARK_PURPLE : Formatting.GOLD;
-        Text msg = Text.literal(speaker + ": ").formatted(nameColor, Formatting.BOLD)
+        Text msg = Text.literal(speaker + ": ").formatted(nameColor)
                 .append(Text.literal("\"" + attackName + "\"").formatted(Formatting.WHITE));
         for (ServerPlayerEntity player : collectFightPlayers(world, 76.0D)) {
             player.sendMessage(msg, true);

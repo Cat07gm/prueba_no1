@@ -682,6 +682,22 @@ public class Prueba_no1 implements ModInitializer {
 							}
 						}
 					}
+				} else if (isChestLike && CisternaStructure.isPosInCisterna(sw, clickedPos)) {
+					CisternaStructure.CisternaAnchor cisternaAnchor = CisternaStructure.getOrResolveUniqueAnchor(sw);
+					if (cisternaAnchor != null) {
+						CisternaWorldState cisternaState = CisternaWorldState.get(sw);
+						if (sw.getBlockEntity(clickedPos) instanceof LootableContainerBlockEntity container) {
+							CisternaCustomEdits.stockExistingWorldChestIfNeeded(sw, cisternaAnchor, cisternaState, clickedPos, container);
+						}
+						for (net.minecraft.util.math.Direction dir : net.minecraft.util.math.Direction.Type.HORIZONTAL) {
+							BlockPos adjPos = clickedPos.offset(dir);
+							if (isWorldChunkReady(sw, adjPos.getX() >> 4, adjPos.getZ() >> 4)
+									&& (sw.getBlockState(adjPos).isOf(Blocks.CHEST) || sw.getBlockState(adjPos).isOf(Blocks.TRAPPED_CHEST))
+									&& sw.getBlockEntity(adjPos) instanceof LootableContainerBlockEntity adjChest) {
+								CisternaCustomEdits.stockExistingWorldChestIfNeeded(sw, cisternaAnchor, cisternaState, adjPos, adjChest);
+							}
+						}
+					}
 				}
 			}
 			return ActionResult.PASS;
@@ -897,6 +913,7 @@ public class Prueba_no1 implements ModInitializer {
 			pruebano1.modid.world.CasaJoseTorresHordeManager.onEntityLoaded(entity, world);
 			pruebano1.modid.world.CasaBlancaHordeManager.onEntityLoaded(entity, world);
 			pruebano1.modid.world.PalacioNacionalHordeManager.onEntityLoaded(entity, world);
+			pruebano1.modid.world.CisternaForestHordeManager.onEntityLoaded(entity, world);
 			if (entity instanceof FallingBlockEntity falling
 					&& falling.getBlockState().getBlock() instanceof FallingBlock
 					&& (IslaPensteinStructure.isPosInIslandOceanPerimeter(world, falling.getBlockPos())
@@ -1069,6 +1086,7 @@ public class Prueba_no1 implements ModInitializer {
 				pruebano1.modid.world.CasaJoseTorresHordeManager.onPlayerDeath(deadPlayer);
 				pruebano1.modid.world.CasaBlancaHordeManager.onPlayerDeath(deadPlayer);
 				pruebano1.modid.world.PalacioNacionalHordeManager.onPlayerDeath(deadPlayer);
+				pruebano1.modid.world.CisternaForestHordeManager.onPlayerDeath(deadPlayer);
 
 				ServerWorld world = deadPlayer.getServerWorld();
 				LightningEntity lightning = EntityType.LIGHTNING_BOLT.create(world, SpawnReason.TRIGGERED);
@@ -1149,6 +1167,7 @@ public class Prueba_no1 implements ModInitializer {
 			pruebano1.modid.world.CasaJoseTorresHordeManager.tickServer(server);
 			pruebano1.modid.world.CasaBlancaHordeManager.tickServer(server);
 			pruebano1.modid.world.PalacioNacionalHordeManager.tickServer(server);
+			pruebano1.modid.world.CisternaForestHordeManager.tickServer(server);
 			pruebano1.modid.entity.TearGasProjectileEntity.tickActiveClouds(server);
 			islandTitleCheckTimer++;
 			if (islandTitleCheckTimer < 20) {
@@ -2056,7 +2075,7 @@ public class Prueba_no1 implements ModInitializer {
 							.then(CommandManager.literal("guardar")
 									.executes(ctx -> {
 										ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
-										int chunks = CisternaCustomEdits.saveCisternaFromPlayer(player, 8);
+										int chunks = CisternaCustomEdits.saveFullCisternaFromPlayer(player);
 										if (chunks > 0) {
 											player.sendMessage(
 													Text.literal("Guardados " + chunks + " chunks de tus construcciones en La Cisterna")
@@ -2146,6 +2165,21 @@ public class Prueba_no1 implements ModInitializer {
 												false
 										);
 										return repaired;
+									})
+							)
+							.then(CommandManager.literal("reiniciarhordas")
+									.executes(ctx -> {
+										ServerWorld overworld = ctx.getSource().getServer().getOverworld();
+										if (overworld == null) {
+											return 0;
+										}
+										CisternaHordeManager.resetHordes(overworld);
+										ctx.getSource().sendFeedback(
+												() -> Text.literal("Se han reiniciado las hordas de La Cisterna.")
+														.formatted(Formatting.GREEN),
+												true
+										);
+										return 1;
 									})
 							)
 			);
@@ -2295,6 +2329,7 @@ public class Prueba_no1 implements ModInitializer {
 											pruebano1.modid.world.CasaJoseTorresHordeManager.resetHordes(overworld);
 											pruebano1.modid.world.CasaBlancaHordeManager.resetHordes(overworld);
 											pruebano1.modid.world.PalacioNacionalHordeManager.resetHordes(overworld);
+											CisternaHordeManager.resetHordes(overworld);
 										}
 										AntiLonTerryDungeonManager.resetFullDungeonEncounter(ctx.getSource().getServer());
 										ctx.getSource().sendFeedback(
@@ -3714,6 +3749,8 @@ public class Prueba_no1 implements ModInitializer {
 		CasaBlancaWorldState blancaState = null;
 		PalacioNacionalStructure.PalaceAnchor palacioAnchor = null;
 		PalacioNacionalWorldState palacioState = null;
+		CisternaStructure.CisternaAnchor cisternaAnchor = null;
+		CisternaWorldState cisternaState = null;
 		int processed = 0;
 		while (processed < 8) {
 			PendingChunkLootCheck entry = PENDING_OVERWORLD_CHUNK_LOOT_CHECKS.poll();
@@ -3808,6 +3845,25 @@ public class Prueba_no1 implements ModInitializer {
 									container
 							);
 						}
+						if (cisternaAnchor == null) {
+							cisternaAnchor = CisternaStructure.getOrResolveUniqueAnchor(overworld);
+							if (cisternaAnchor != null) {
+								cisternaState = CisternaWorldState.get(overworld);
+							}
+						}
+						if (cisternaAnchor != null
+								&& cisternaState != null
+								&& Math.abs(entry.chunkX() - cisternaAnchor.startChunkX()) <= CisternaStructure.CHUNK_RADIUS
+								&& Math.abs(entry.chunkZ() - cisternaAnchor.startChunkZ()) <= CisternaStructure.CHUNK_RADIUS) {
+							CisternaCustomEdits.stockChestInLoadedChunkIfNeeded(
+									overworld,
+									chunk,
+									cisternaAnchor,
+									cisternaState,
+									container.getPos(),
+									container
+							);
+						}
 					}
 				}
 			}
@@ -3840,6 +3896,7 @@ public class Prueba_no1 implements ModInitializer {
 			pruebano1.modid.world.LobbyTowerManager.clearServerCaches(server);
 		}
 		pruebano1.modid.world.CisternaHordeManager.clearServerCaches();
+		pruebano1.modid.world.CisternaForestHordeManager.clearServerCaches();
 		pruebano1.modid.world.CasaJoseTorresHordeManager.clearServerCaches();
 		pruebano1.modid.world.CasaBlancaHordeManager.clearServerCaches();
 		pruebano1.modid.world.PalacioNacionalHordeManager.clearServerCaches();

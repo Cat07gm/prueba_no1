@@ -55,7 +55,7 @@ public class CajaMisteriosaDrafteaItem extends Item {
             giveOrDrop(player, bonus);
             sw.spawnParticles(ParticleTypes.FIREWORK, player.getX(), player.getBodyY(0.8D), player.getZ(), 18, 0.4D, 0.4D, 0.4D, 0.08D);
             sw.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.75F, 1.2F);
-            player.sendMessage(Text.literal("¡Caja Draftea abierta! Recibiste: ").formatted(Formatting.GOLD).append(reward.getName()), false);
+            player.sendMessage(Text.literal("Caja Draftea abierta. Recibiste: ").formatted(Formatting.GOLD).append(reward.getName()), false);
         }
         return ActionResult.SUCCESS;
     }

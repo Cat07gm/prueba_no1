@@ -11,6 +11,7 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKey;
@@ -50,7 +51,11 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class AllyProgressionManager {
 
     public static final int MAX_FREE_GRACE_DEATHS = 3;
-    public static final long RESCUE_COOLDOWN_TICKS = 72000L; // 3 días de juego
+    public static final int LOOT_RESCUE_MAX_LEVEL = 4;
+    public static final long RESCUE_COOLDOWN_LV2_TICKS = 5L * 24000L; // 5 días de juego
+    public static final long RESCUE_COOLDOWN_LV3_TICKS = 3L * 24000L; // 3 días de juego
+    public static final long RESCUE_COOLDOWN_LV4_TICKS = 2L * 24000L; // 2 días de juego
+    public static final long RESCUE_COOLDOWN_TICKS = RESCUE_COOLDOWN_LV2_TICKS;
 
     private enum DeathOutcome {
         GRACE_KEEP_ALL,
@@ -165,9 +170,28 @@ public final class AllyProgressionManager {
         return 0L;
     }
 
+    public static int getMaxLevel(String allyKey) {
+        return isLootRescueAlly(allyKey) ? LOOT_RESCUE_MAX_LEVEL : AllyProgressionState.MAX_LEVEL;
+    }
+
+    public static int getRescueCooldownDays(int level) {
+        if (level >= 4) {
+            return 2;
+        }
+        if (level == 3) {
+            return 3;
+        }
+        return 5;
+    }
+
+    public static long getRescueCooldownTicks(int level) {
+        return getRescueCooldownDays(level) * 24000L;
+    }
+
     public static int getAllyLevel(@Nullable MinecraftServer server, String allyKey) {
         AllyProgressionState state = AllyProgressionState.get(server);
-        return state == null ? 1 : state.getAllyLevel(allyKey);
+        int raw = state == null ? 1 : state.getAllyLevel(allyKey);
+        return Math.min(getMaxLevel(allyKey), raw);
     }
 
     public static boolean isLootRescueAlly(String allyKey) {
@@ -180,13 +204,26 @@ public final class AllyProgressionManager {
 
     public static int getUpgradeCostCoins(String allyKey, int currentLevel) {
         if (isLootRescueAlly(allyKey)) {
-            return currentLevel <= 1 ? 32 : 8 * currentLevel;
+            if (currentLevel >= LOOT_RESCUE_MAX_LEVEL) {
+                return 0;
+            }
+            return currentLevel <= 1 ? 16 : 15;
         }
         return getUpgradeCostCoins(currentLevel);
     }
 
+    public static int getUpgradeCostDiamonds(String allyKey, int currentLevel) {
+        if (isLootRescueAlly(allyKey)) {
+            if (currentLevel >= LOOT_RESCUE_MAX_LEVEL) {
+                return 0;
+            }
+            return currentLevel <= 1 ? 32 : 40;
+        }
+        return 0;
+    }
+
     public static int getUpgradeCostScarletIngots(String allyKey, int currentLevel) {
-        return (isLootRescueAlly(allyKey) && currentLevel <= 1) ? 8 : 0;
+        return 0;
     }
 
     public static int getRequiredXpForNextLevel(int currentLevel) {
@@ -397,10 +434,11 @@ public final class AllyProgressionManager {
                         state.removeRescueMission(rec);
                         return;
                     }
+                    long cdTicks = getRescueCooldownTicks(getAllyLevel(server, rec.allyKey));
                     state.setPlayerRescueCooldownUntil(
                             rec.playerUuid,
                             "pibble".equals(rec.allyKey),
-                            currentWorldTime(server) + RESCUE_COOLDOWN_TICKS
+                            currentWorldTime(server) + cdTicks
                     );
                     returnAllyAfterScan(server, ally, rec.allyKey, player);
                     releaseScanChunksForced(rec.playerUuid);
@@ -449,10 +487,11 @@ public final class AllyProgressionManager {
                 SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.9F, 1.35F);
 
         String allyName = "pibble".equals(rec.allyKey) ? "Pibble" : "Valii Uwu";
+        int cdDays = getRescueCooldownDays(getAllyLevel(server, rec.allyKey));
         player.sendMessage(
                 Text.literal("[" + allyName + "] ")
                         .formatted("pibble".equals(rec.allyKey) ? Formatting.AQUA : Formatting.LIGHT_PURPLE)
-                        .append(Text.literal("Aquí tienes todas tus cosas de vuelta we. Mi rescate entra en recarga por 3 días.")
+                        .append(Text.literal("Aquí tienes todas tus cosas de vuelta we. Mi rescate entra en recarga por " + cdDays + " días.")
                                 .formatted(Formatting.GOLD)),
                 false
         );
@@ -480,9 +519,9 @@ public final class AllyProgressionManager {
             player.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.PLAYERS, 0.85F, 0.72F);
             player.sendMessage(
                     Text.literal("Sube a " + displayName + " a Nivel 2 ("
-                                    + getUpgradeCostCoins(allyKey, 1) + " Tony Coins y "
-                                    + getUpgradeCostScarletIngots(allyKey, 1)
-                                    + " Lingotes de Escarlata) para desbloquear el Rescate de Loot Perdido.")
+                                    + getUpgradeCostCoins(allyKey, 1) + " Tony Coins o "
+                                    + getUpgradeCostDiamonds(allyKey, 1)
+                                    + " Diamantes) para desbloquear el Rescate de Loot Perdido.")
                             .formatted(Formatting.YELLOW),
                     false
             );
@@ -697,32 +736,39 @@ public final class AllyProgressionManager {
         if (server == null || state == null) {
             return;
         }
-        int level = state.getAllyLevel(allyKey);
-        if (level >= AllyProgressionState.MAX_LEVEL) {
-            player.sendMessage(Text.literal(displayName + " ya alcanzó el nivel máximo (Nv. " + level + ").").formatted(Formatting.GOLD), true);
+        int maxLevel = getMaxLevel(allyKey);
+        int level = Math.min(maxLevel, state.getAllyLevel(allyKey));
+        if (level >= maxLevel) {
+            player.sendMessage(Text.literal(displayName + " ya alcanzó el nivel máximo (Nv. " + maxLevel + ").").formatted(Formatting.GOLD), true);
             return;
         }
 
         int coinCost = getUpgradeCostCoins(allyKey, level);
-        int scarletCost = getUpgradeCostScarletIngots(allyKey, level);
+        int diamondCost = getUpgradeCostDiamonds(allyKey, level);
         if (!player.isCreative()) {
-            if (scarletCost > 0) {
-                boolean hasCoins = countItemInInventory(player, ModItem.TONY_COIN) >= coinCost;
-                boolean hasScarlet = countItemInInventory(player, ModItem.SCARLET_INGOT) >= scarletCost;
-                if (!hasCoins || !hasScarlet) {
+            if (isLootRescueAlly(allyKey)) {
+                boolean preferDiamonds = (player.getMainHandStack().isOf(Items.DIAMOND) || player.getOffHandStack().isOf(Items.DIAMOND))
+                        && countItemInInventory(player, Items.DIAMOND) >= diamondCost;
+                boolean paid = false;
+                if (preferDiamonds) {
+                    paid = consumeItemCount(player, Items.DIAMOND, diamondCost);
+                } else if (consumeItemCount(player, ModItem.TONY_COIN, coinCost)) {
+                    paid = true;
+                } else if (diamondCost > 0 && consumeItemCount(player, Items.DIAMOND, diamondCost)) {
+                    paid = true;
+                }
+                if (!paid) {
                     player.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.PLAYERS, 0.8F, 0.7F);
                     player.sendMessage(
                             Text.literal("Para subir a " + displayName + " a Nv. " + (level + 1)
-                                            + " necesitas " + coinCost + " Tony Coins y " + scarletCost + " Lingotes de Escarlata.")
+                                            + " necesitas " + coinCost + " Tony Coins o " + diamondCost + " Diamantes.")
                                     .formatted(Formatting.YELLOW),
                             false
                     );
                     return;
                 }
-                consumeItemCount(player, ModItem.TONY_COIN, coinCost);
-                consumeItemCount(player, ModItem.SCARLET_INGOT, scarletCost);
             } else {
-                int foodCost = isLootRescueAlly(allyKey) ? 4 : 2;
+                int foodCost = 2;
                 if (!consumeItemCount(player, ModItem.TONY_COIN, coinCost)) {
                     if (!consumeMarijuanaInfusedFoods(player, foodCost)) {
                         player.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.PLAYERS, 0.8F, 0.7F);
@@ -743,50 +789,72 @@ public final class AllyProgressionManager {
         state.setAllyXp(allyKey, 0);
         applyAllyLevelStats(ally, nextLevel);
 
+        if (isLootRescueAlly(allyKey) && nextLevel >= 2) {
+            long capUntil = currentWorldTime(server) + getRescueCooldownTicks(nextLevel);
+            boolean isPibble = "pibble".equals(allyKey);
+            for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
+                long curUntil = state.getPlayerRescueCooldownUntil(sp.getUuid(), isPibble);
+                if (curUntil > capUntil) {
+                    state.setPlayerRescueCooldownUntil(sp.getUuid(), isPibble, capUntil);
+                }
+            }
+        }
+
         ServerWorld sw = player.getServerWorld();
         sw.spawnParticles(ParticleTypes.FIREWORK, ally.getX(), ally.getBodyY(0.8D), ally.getZ(), 22, 0.45D, 0.45D, 0.45D, 0.08D);
         sw.playSound(null, ally.getX(), ally.getY(), ally.getZ(), SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.NEUTRAL, 1.0F, 1.25F);
 
         Text msg = Text.literal("[Aliado +] ").formatted(Formatting.GOLD)
                 .append(Text.literal(displayName).formatted(Formatting.AQUA))
-                .append(Text.literal(" subió a Nivel " + nextLevel + "/5!").formatted(Formatting.GREEN));
+                .append(Text.literal(" subió a Nivel " + nextLevel + "/" + maxLevel + ".").formatted(Formatting.GREEN));
         player.sendMessage(msg, false);
-        if (nextLevel == 2 && ("pibble".equals(allyKey) || "valii_uwu".equals(allyKey))) {
-            player.sendMessage(
-                    Text.literal("¡Habilidad Nv. 2 desbloqueada! Si mueres desde la 4.ª muerte, habla con " + displayName + " y elige 'Recoger Loot Perdido' en su menú para que vaya por tu loot (cooldown 3 días).")
-                            .formatted(Formatting.LIGHT_PURPLE),
-                    false
-            );
+        if (isLootRescueAlly(allyKey)) {
+            if (nextLevel == 2) {
+                player.sendMessage(
+                        Text.literal("Habilidad Nv. 2 desbloqueada. Si mueres desde la 4.ª muerte, habla con " + displayName + " y elige 'Recoger Loot Perdido' en su menú para que vaya por tu loot (cooldown 5 días).")
+                                .formatted(Formatting.LIGHT_PURPLE),
+                        false
+                );
+            } else if (nextLevel == 3) {
+                player.sendMessage(
+                        Text.literal("Rescate de Loot mejorado en " + displayName + ": el enfriamiento bajó a 3 días.")
+                                .formatted(Formatting.LIGHT_PURPLE),
+                        false
+                );
+            } else if (nextLevel >= 4) {
+                player.sendMessage(
+                        Text.literal("Rescate de Loot al máximo en " + displayName + ": el enfriamiento bajó a 2 días.")
+                                .formatted(Formatting.LIGHT_PURPLE),
+                        false
+                );
+            }
         }
     }
 
     private static void addXpAndMaybeLevelUp(MinecraftServer server, LivingEntity ally, String allyKey, String displayName, int gain) {
+        if (isLootRescueAlly(allyKey)) {
+            return;
+        }
         AllyProgressionState state = AllyProgressionState.get(server);
         if (state == null) {
             return;
         }
+        int maxLevel = getMaxLevel(allyKey);
         int level = state.getAllyLevel(allyKey);
-        if (level >= AllyProgressionState.MAX_LEVEL) {
+        if (level >= maxLevel) {
             return;
         }
         int xp = state.getAllyXp(allyKey) + gain;
         int req = getRequiredXpForNextLevel(allyKey, level);
         if (xp >= req) {
             xp -= req;
-            int nextLevel = Math.min(AllyProgressionState.MAX_LEVEL, level + 1);
+            int nextLevel = Math.min(maxLevel, level + 1);
             state.setAllyLevel(allyKey, nextLevel);
             applyAllyLevelStats(ally, nextLevel);
             Text msg = Text.literal("[Aliado +] ").formatted(Formatting.GOLD)
-                    .append(Text.literal(displayName + " subió a Nivel " + nextLevel + "/5 por experiencia de combate!").formatted(Formatting.GREEN));
+                    .append(Text.literal(displayName + " subió a Nivel " + nextLevel + "/" + maxLevel + " por experiencia de combate.").formatted(Formatting.GREEN));
             for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
                 sp.sendMessage(msg, false);
-            }
-            if (nextLevel == 2 && ("pibble".equals(allyKey) || "valii_uwu".equals(allyKey))) {
-                Text unlock = Text.literal("¡Habilidad Nv. 2 desbloqueada en " + displayName + ": Rescate Manual de Loot ('Recoger Loot Perdido', cooldown 3 días)!")
-                        .formatted(Formatting.LIGHT_PURPLE);
-                for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
-                    sp.sendMessage(unlock, false);
-                }
             }
         }
         state.setAllyXp(allyKey, xp);

@@ -445,10 +445,10 @@ public static void renderHud(DrawContext context, float tickDelta) {
         context.fill(px + boxW - 2, boxY, px + boxW, boxY + boxH, 0xFFB026FF);
 
         TextRenderer tr = client.textRenderer;
-        String header = "¡ATRAPADO POR ANTI LON TERRY!";
+        String header = "ATRAPADO POR ANTI LON TERRY";
         context.drawTextWithShadow(tr, header, px + (boxW - tr.getWidth(header)) / 2, boxY + 6, 0xFFFF4070);
 
-        String sub = "¡TOCA [ESPACIO] MUY RÁPIDO PARA SAFARTE!";
+        String sub = "TOCA [ESPACIO] MUY RÁPIDO PARA SAFARTE";
         context.drawTextWithShadow(tr, sub, px + (boxW - tr.getWidth(sub)) / 2, boxY + 18, panicBlink ? 0xFFFFFFFF : 0xFF09FEF6);
 
         // Tecla visual [ ESPACIO ] animada
@@ -557,7 +557,7 @@ public static void renderHud(DrawContext context, float tickDelta) {
             int border = blink ? 0xFFFF2277 : 0xFFB026FF;
             context.fill(px - 1, y - 1, px + panelW + 1, y + boxH + 1, border);
             context.fill(px, y, px + panelW, y + boxH, 0xCC12031C);
-            String title = String.format(java.util.Locale.US, "¡MIRA HACIA OTRO LADO! · Mirada Corrupta (%.1fs)", sec);
+            String title = String.format(java.util.Locale.US, "MIRA HACIA OTRO LADO · Mirada Corrupta (%.1fs)", sec);
             context.drawTextWithShadow(tr, title, px + (panelW - tr.getWidth(title)) / 2, y + 4, 0xFFFF77CC);
             int barX = px + 8;
             int barY = y + 16;
@@ -631,7 +631,7 @@ public static void renderHud(DrawContext context, float tickDelta) {
             context.fill(px, y, px + 2, y + boxH, borderCol);
             context.fill(px + panelW - 2, y, px + panelW, y + boxH, accentCol);
 
-            String header = danger ? "⚠ ¡TENSIÓN CRÍTICA! ACÉRCATE ⚠" : "⚡ ENLACE DE DATOS ACTIVO";
+            String header = danger ? "⚠ TENSIÓN CRÍTICA · ACÉRCATE ⚠" : "ENLACE DE DATOS ACTIVO";
             context.drawTextWithShadow(tr, header, px + (panelW - tr.getWidth(header)) / 2, y + 3, titleCol);
 
             String sub = String.format(java.util.Locale.US, "%s%s · %.1fm / %.0fm · %.1fs",
@@ -672,7 +672,7 @@ public static void renderHud(DrawContext context, float tickDelta) {
                 String arrow = arrows[Math.floorMod(Math.round(relDeg / 45.0F), 8)];
                 msg = String.format(java.util.Locale.US, "VIRUS DE DATOS · Puerto Dorado %s %dm (%.1fs)", arrow, dist, sec);
             } else {
-                msg = String.format(java.util.Locale.US, "¡ALÉJATE DEL PORTADOR DEL VIRUS! (%.1fs)", sec);
+                msg = String.format(java.util.Locale.US, "ALÉJATE DEL PORTADOR DEL VIRUS (%.1fs)", sec);
             }
             context.drawTextWithShadow(tr, msg, px + (panelW - tr.getWidth(msg)) / 2, y + 9, virusIsCarrier ? 0xFFFFE066 : 0xFFFF77FF);
             y += boxH + 5;

@@ -508,7 +508,7 @@ public final class StoryActInterludeManager {
         if (strikes >= REQUIRED_CHROMIC_STRIKES) {
             story.advancePast(StoryStep.HARVEST_CHROMIC_LIGHTNING);
             Text doneMsg = Text.literal("[Acto V] ").formatted(Formatting.AQUA)
-                    .append(Text.literal("¡3/3 Descargas Crómicas completadas! Recojan su Fulgurita Eléctrica, minen Astralita en Bruto en el End para forjar Astralita Crómica y llévenla junto con Alas Scarty (o Gancho) a Roque en el Lobby.")
+                    .append(Text.literal("3/3 Descargas Crómicas completadas. Recojan su Fulgurita Eléctrica, minen Astralita en Bruto en el End para forjar Astralita Crómica y llévenla junto con Alas Scarty (o Gancho) a Roque en el Lobby.")
                             .formatted(Formatting.LIGHT_PURPLE));
             for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
                 sp.sendMessage(doneMsg, false);

@@ -1243,7 +1243,7 @@ public class DungeonProgressionState extends PersistentState {
                         .append(Text.literal(stage.getBossDisplayName()).formatted(Formatting.AQUA))
                         .append(Text.literal(" cayó ante Los MoMos. Información de ").formatted(Formatting.GRAY))
                         .append(Text.literal(next.getDungeonDisplayName()).formatted(Formatting.GOLD))
-                        .append(Text.literal(" desbloqueada en la Enciclopedia.").formatted(Formatting.GRAY));
+                        .append(Text.literal(" desbloqueada en la Enciclopedia y Guía de jefe.").formatted(Formatting.GRAY));
                 for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
                     player.sendMessage(unlockMsg, false);
                 }

@@ -95,10 +95,8 @@ public class PodcastCassetteBlock extends HorizontalFacingBlock {
             if (!hasAccordion && !retryUnlocked) {
                 world.playSound(null, pos, SoundEvents.BLOCK_DISPENSER_FAIL, SoundCategory.BLOCKS, 0.9F, 1.1F);
                 player.sendMessage(
-                        Text.literal("Cassete de Podcast: ")
-                                .formatted(Formatting.GOLD)
-                                .append(Text.literal("Necesitas usar el 'Acordeon de José Torres' para invocar a José Torres.")
-                                        .formatted(Formatting.YELLOW)),
+                        Text.literal("Necesitas usar el 'Acordeon de José Torres' para invocar a José Torres.")
+                                .formatted(Formatting.YELLOW),
                         true
                 );
                 return ActionResult.SUCCESS;

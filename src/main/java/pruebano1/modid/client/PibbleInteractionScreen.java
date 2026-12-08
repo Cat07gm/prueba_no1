@@ -139,18 +139,17 @@ public class PibbleInteractionScreen extends Screen {
                     true
             ));
 
-            if (lv >= 5) {
+            int maxLv = AllyProgressionManager.getMaxLevel("pibble");
+            if (lv >= maxLv) {
                 mainButtons.add(new ButtonSpec(
-                        Text.literal("Nivel Máx. (Nv. 5)").formatted(Formatting.GOLD),
+                        Text.literal("Nivel Máx. (Nv. " + maxLv + ")").formatted(Formatting.GOLD),
                         PibbleActionPayload.ACTION_UPGRADE_LEVEL,
                         false
                 ));
             } else {
                 int coins = AllyProgressionManager.getUpgradeCostCoins("pibble", lv);
-                int scarlet = AllyProgressionManager.getUpgradeCostScarletIngots("pibble", lv);
-                String label = scarlet > 0
-                        ? "Subir Nv.2 (" + coins + " Coins+" + scarlet + " Esc.)"
-                        : "Subir Nivel (" + coins + " Coins)";
+                int diamonds = AllyProgressionManager.getUpgradeCostDiamonds("pibble", lv);
+                String label = "Subir Nv." + (lv + 1) + " (" + coins + " TC / " + diamonds + " Diam.)";
                 mainButtons.add(new ButtonSpec(
                         Text.literal(label).formatted(Formatting.GREEN),
                         PibbleActionPayload.ACTION_UPGRADE_LEVEL,
@@ -227,9 +226,11 @@ public class PibbleInteractionScreen extends Screen {
         context.drawBorder(x0, y0, PANEL_WIDTH, this.panelHeight, COLOR_BORDER);
         context.fill(x0 + 1, y0 + 34, x1 - 1, y0 + 35, 0x66F2D7D9);
 
+        int maxLv = AllyProgressionManager.getMaxLevel("pibble");
+        int shownLv = Math.min(maxLv, Math.max(1, this.data.allyLevel()));
         context.drawCenteredTextWithShadow(
                 this.textRenderer,
-                Text.literal("Pibble · Nv." + Math.max(1, this.data.allyLevel()) + "/5").formatted(Formatting.WHITE),
+                Text.literal("Pibble · Nv." + shownLv + "/" + maxLv).formatted(Formatting.WHITE),
                 x0 + PANEL_WIDTH / 2,
                 y0 + 7,
                 0xFFFFEEF0

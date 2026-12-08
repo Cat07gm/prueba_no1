@@ -211,7 +211,7 @@ public final class DownedStateManager {
             }
         }
         player.sendMessage(
-                Text.literal("Caíste en combate, aguanta mientras tus compañeros te levantan").formatted(Formatting.RED),
+                Text.literal("Caíste en combate, aguantala tantito mientras te levantan").formatted(Formatting.RED),
                 true
         );
 

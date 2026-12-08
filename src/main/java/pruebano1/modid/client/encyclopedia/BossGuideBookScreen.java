@@ -28,7 +28,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Interfaz estilo libro clásico de Lon Terry para consultar ataques y tácticas de jefes. */
+/** Interfaz estilo libro clásico de Lon Terry para consultar ataques y defensas de jefes de un vistazo. */
 public class BossGuideBookScreen extends Screen {
 
     @Nullable
@@ -57,20 +57,58 @@ public class BossGuideBookScreen extends Screen {
     private ClientWorld cachedEntityWorld = null;
     private final Vector3f scratchTranslation = new Vector3f();
     private final ItemStack headerBookIcon = new ItemStack(Items.WRITABLE_BOOK);
+    private final List<Text> closeTooltip = List.of(Text.literal("Cerrar").formatted(Formatting.GRAY));
+
+    private final boolean[] chapterUnlocked = new boolean[BossGuideData.CHAPTERS.size()];
+    private int unlockedChapterCount = 0;
+    private int unlockedStoryCount = 0;
+    @SuppressWarnings("unchecked")
+    private final List<Text>[] tabTooltips = new List[BossGuideData.CHAPTERS.size()];
+
+    private int cachedCh = -1;
+    private int cachedBoss = -1;
+    private int cachedAtk = -1;
+    private int cachedLeftW = -1;
+    private int cachedRightW = -1;
+    private int cachedLeftH = -1;
+
+    private String cachedStageHeader = "";
+    private final List<String> cachedBossBtnLabels = new ArrayList<>();
+    private String cachedBossTitle = "";
+    private String cachedBossMeta = "";
+    private List<OrderedText> cachedGearLines = List.of();
+    private List<OrderedText> cachedBossSummaryLines = List.of();
+    private final List<String> cachedAttackRowTitles = new ArrayList<>();
+    private final List<String> cachedAttackRowTags = new ArrayList<>();
+    private final List<Integer> cachedAttackRowTagWidths = new ArrayList<>();
+
+    private String cachedAttackCounter = "";
+    private String cachedDangerBadge = "";
+    private int cachedDangerBadgeW = 0;
+    private String cachedAttackTitle = "";
+    private List<OrderedText> cachedAttackDescLines = List.of();
+    private List<OrderedText> cachedAvoidLines = List.of();
+    private List<OrderedText> cachedPunishLines = List.of();
+    private String cachedDefTag = "";
+    private int cachedDefTagW = 0;
+
+    private List<OrderedText> cachedLockedIntroLines = List.of();
+    private List<OrderedText> cachedLockedHint1Lines = List.of();
+    private List<OrderedText> cachedLockedHint2Lines = List.of();
 
     @Nullable
     private List<Text> pendingTooltip = null;
 
-    private record HitBox(int x, int y, int w, int h, @Nullable Runnable action, @Nullable List<Text> tooltip) {
+    private record HitBox(int x, int y, int w, int h, @Nullable Runnable action) {
         boolean contains(double mx, double my) {
             return mx >= x && mx < x + w && my >= y && my < y + h;
         }
     }
 
-    private final List<HitBox> interactiveBoxes = new ArrayList<>();
+    private final List<HitBox> interactiveBoxes = new ArrayList<>(32);
 
     public BossGuideBookScreen(@Nullable Screen parentScreen) {
-        super(Text.literal("Guía Táctica de Jefes"));
+        super(Text.literal("Guía de Jefes"));
         this.parentScreen = parentScreen;
         int defIdx = BossGuideData.findDefaultChapterIndex();
         if (defIdx >= 0) {
@@ -82,15 +120,18 @@ public class BossGuideBookScreen extends Screen {
     protected void init() {
         super.init();
         computeLayout();
+        refreshChapterUnlockCache();
         validateSelection();
+        invalidateTextCache();
+        ensureTextCache();
     }
 
     private void computeLayout() {
-        int marginX = Math.max(24, this.width / 12);
-        int marginY = Math.max(14, this.height / 14);
-        this.winW = MathHelper.clamp(this.width - marginX * 2, 360, 620);
-        this.winH = MathHelper.clamp(this.height - marginY * 2, 232, 376);
-        this.winX = (this.width - this.winW) / 2 + 8;
+        int sidePad = this.width >= 700 ? 18 : 8;
+        int vertPad = this.height >= 400 ? 16 : 8;
+        this.winW = MathHelper.clamp(this.width - sidePad * 2 - 22, 356, 696);
+        this.winH = MathHelper.clamp(this.height - vertPad * 2, 236, 412);
+        this.winX = (this.width - this.winW + 22) / 2;
         this.winY = (this.height - this.winH) / 2;
 
         int topHeaderH = 26;
@@ -117,8 +158,8 @@ public class BossGuideBookScreen extends Screen {
         this.closeBtnY = this.winY + 7;
 
         int navH = 16;
-        this.prevBtnW = 68;
-        this.nextBtnW = 68;
+        this.prevBtnW = 66;
+        this.nextBtnW = 66;
         this.prevBtnH = navH;
         this.nextBtnH = navH;
         this.prevBtnY = this.rightPageY + this.rightPageH - navH - 6;
@@ -127,22 +168,149 @@ public class BossGuideBookScreen extends Screen {
         this.nextBtnX = this.rightPageX + this.rightPageW - this.nextBtnW - 8;
     }
 
+    private void refreshChapterUnlockCache() {
+        int count = 0;
+        int storyCount = 0;
+        for (int i = 0; i < BossGuideData.CHAPTERS.size(); i++) {
+            StageChapter ch = BossGuideData.CHAPTERS.get(i);
+            boolean unlocked = BossGuideData.isChapterUnlocked(ch);
+            this.chapterUnlocked[i] = unlocked;
+            if (unlocked) {
+                count++;
+                if (!ch.alwaysUnlocked()) {
+                    storyCount++;
+                }
+                if (ch.alwaysUnlocked()) {
+                    int atkCount = ch.bosses().isEmpty() ? 0 : ch.bosses().get(0).attacks().size();
+                    this.tabTooltips[i] = List.of(
+                            Text.literal("Extra - " + ch.stageTitle()).formatted(Formatting.LIGHT_PURPLE),
+                            Text.literal("Siempre disponible - " + atkCount + " ataques").formatted(Formatting.GREEN)
+                    );
+                } else {
+                    this.tabTooltips[i] = List.of(
+                            Text.literal("Etapa " + ch.romanNumeral() + " - " + ch.stageTitle()).formatted(Formatting.GOLD),
+                            Text.literal(ch.bosses().size() == 1 ? "1 jefe disponible" : ch.bosses().size() + " jefes disponibles").formatted(Formatting.GREEN)
+                    );
+                }
+            } else {
+                this.tabTooltips[i] = List.of(
+                        Text.literal("Etapa " + ch.romanNumeral() + " - Bloqueada").formatted(Formatting.RED),
+                        Text.literal(ch.unlockMissionHint()).formatted(Formatting.GRAY)
+                );
+            }
+        }
+        this.unlockedChapterCount = count;
+        this.unlockedStoryCount = storyCount;
+    }
+
     private void validateSelection() {
         if (BossGuideData.CHAPTERS.isEmpty()) {
             return;
         }
         this.selectedChapterIdx = MathHelper.clamp(this.selectedChapterIdx, 0, BossGuideData.CHAPTERS.size() - 1);
-        StageChapter ch = BossGuideData.CHAPTERS.get(this.selectedChapterIdx);
-        if (!BossGuideData.isChapterUnlocked(ch)) {
+        if (!this.chapterUnlocked[this.selectedChapterIdx]) {
             int fallback = BossGuideData.findDefaultChapterIndex();
             if (fallback >= 0) {
                 this.selectedChapterIdx = fallback;
-                ch = BossGuideData.CHAPTERS.get(fallback);
             }
         }
+        StageChapter ch = BossGuideData.CHAPTERS.get(this.selectedChapterIdx);
         this.selectedBossIdx = MathHelper.clamp(this.selectedBossIdx, 0, Math.max(0, ch.bosses().size() - 1));
         BossChapter boss = ch.bosses().get(this.selectedBossIdx);
         this.selectedAttackIdx = MathHelper.clamp(this.selectedAttackIdx, 0, Math.max(0, boss.attacks().size() - 1));
+    }
+
+    private void invalidateTextCache() {
+        this.cachedCh = -1;
+        this.cachedBoss = -1;
+        this.cachedAtk = -1;
+    }
+
+    private void ensureTextCache() {
+        if (this.textRenderer == null) {
+            return;
+        }
+        if (this.cachedCh == this.selectedChapterIdx
+                && this.cachedBoss == this.selectedBossIdx
+                && this.cachedAtk == this.selectedAttackIdx
+                && this.cachedLeftW == this.leftPageW
+                && this.cachedRightW == this.rightPageW
+                && this.cachedLeftH == this.leftPageH) {
+            return;
+        }
+
+        this.cachedCh = this.selectedChapterIdx;
+        this.cachedBoss = this.selectedBossIdx;
+        this.cachedAtk = this.selectedAttackIdx;
+        this.cachedLeftW = this.leftPageW;
+        this.cachedRightW = this.rightPageW;
+        this.cachedLeftH = this.leftPageH;
+
+        int lpw = Math.max(40, this.leftPageW - 20);
+        int rpw = Math.max(40, this.rightPageW - 20);
+
+        String intro = "Este manual sigue la misma progresión por etapas de la Enciclopedia.";
+        String hint1 = "Al habilitar Isla Penstein se desbloquean Pi Didi y Jefri Penstein.";
+        String hint2 = "Después, al vencer a cada jefe principal (Jefri, José Torres, Charlie Kirk, Claudia, Debani), se abre la siguiente etapa.";
+        this.cachedLockedIntroLines = this.textRenderer.wrapLines(Text.literal(intro), Math.max(40, this.leftPageW - 24));
+        this.cachedLockedHint1Lines = this.textRenderer.wrapLines(Text.literal(hint1), Math.max(40, this.rightPageW - 40));
+        this.cachedLockedHint2Lines = this.textRenderer.wrapLines(Text.literal(hint2), Math.max(40, this.rightPageW - 40));
+
+        if (BossGuideData.CHAPTERS.isEmpty()) {
+            return;
+        }
+        StageChapter chapter = BossGuideData.CHAPTERS.get(this.selectedChapterIdx);
+        BossChapter boss = chapter.bosses().get(this.selectedBossIdx);
+        AttackGuidePage attack = boss.attacks().get(this.selectedAttackIdx);
+
+        String headerPrefix = chapter.alwaysUnlocked() ? "Extra - " : "Etapa " + chapter.romanNumeral() + " - ";
+        this.cachedStageHeader = trimToFit(headerPrefix + chapter.stageTitle(), lpw);
+
+        this.cachedBossBtnLabels.clear();
+        if (chapter.bosses().size() > 1) {
+            int btnGap = 4;
+            int btnW = (lpw - btnGap * (chapter.bosses().size() - 1)) / chapter.bosses().size();
+            for (BossChapter candidate : chapter.bosses()) {
+                this.cachedBossBtnLabels.add(trimToFit(candidate.name(), Math.max(16, btnW - 6)));
+            }
+        }
+
+        int previewSize = this.leftPageH < 240 ? 48 : 54;
+        int infoW = Math.max(40, lpw - previewSize - 7);
+        this.cachedBossTitle = trimToFit(boss.name(), infoW);
+        String metaStr = boss.hpLabel() > 0 ? boss.roleBadge() + " - " + boss.hpLabel() + " HP" : boss.roleBadge();
+        this.cachedBossMeta = trimToFit(metaStr, infoW);
+        this.cachedGearLines = this.textRenderer.wrapLines(Text.literal("Equipo: " + boss.recommendedGear()), infoW);
+        this.cachedBossSummaryLines = this.textRenderer.wrapLines(Text.literal(boss.defeatSummary()), lpw - 14);
+
+        this.cachedAttackRowTitles.clear();
+        this.cachedAttackRowTags.clear();
+        this.cachedAttackRowTagWidths.clear();
+        boolean showRowTag = lpw >= 186;
+        for (int i = 0; i < boss.attacks().size(); i++) {
+            AttackGuidePage row = boss.attacks().get(i);
+            String tag = showRowTag ? row.defenseTag() : "";
+            int tagW = tag.isEmpty() ? 0 : Math.round(this.textRenderer.getWidth(tag) * 0.72F) + 8;
+            int titleMax = Math.max(30, lpw - 18 - (tagW > 0 ? tagW + 6 : 0));
+            this.cachedAttackRowTitles.add(trimToFit((i + 1) + ". " + row.title(), titleMax));
+            this.cachedAttackRowTags.add(tag);
+            this.cachedAttackRowTagWidths.add(tagW);
+        }
+
+        this.cachedAttackCounter = "Ataque " + (this.selectedAttackIdx + 1) + " de " + boss.attacks().size();
+        int counterW = this.textRenderer.getWidth(this.cachedAttackCounter);
+        int maxBadgeW = Math.max(40, rpw - counterW - 14);
+        this.cachedDangerBadge = trimToFit(attack.dangerBadge(), maxBadgeW);
+        this.cachedDangerBadgeW = this.textRenderer.getWidth(this.cachedDangerBadge);
+        this.cachedAttackTitle = trimToFit(attack.title(), rpw);
+
+        int cardTextW = Math.max(40, rpw - 16);
+        this.cachedAttackDescLines = this.textRenderer.wrapLines(Text.literal(attack.description()), cardTextW);
+        this.cachedAvoidLines = this.textRenderer.wrapLines(Text.literal(attack.avoidTips()), cardTextW);
+        String counterPrefix = boss.hpLabel() > 0 ? "Para pegarle: " : "Consejo extra: ";
+        this.cachedPunishLines = this.textRenderer.wrapLines(Text.literal(counterPrefix + attack.counterTips()), cardTextW);
+        this.cachedDefTag = attack.defenseTag();
+        this.cachedDefTagW = Math.round(this.textRenderer.getWidth(this.cachedDefTag) * 0.75F) + 8;
     }
 
     @Override
@@ -154,6 +322,13 @@ public class BossGuideBookScreen extends Screen {
                     e.age++;
                 }
             }
+        }
+        int liveUnlocked = BossGuideData.getUnlockedChapterCount();
+        int liveStoryUnlocked = BossGuideData.getUnlockedStoryChapterCount();
+        if (liveUnlocked != this.unlockedChapterCount || liveStoryUnlocked != this.unlockedStoryCount) {
+            refreshChapterUnlockCache();
+            validateSelection();
+            invalidateTextCache();
         }
     }
 
@@ -174,25 +349,23 @@ public class BossGuideBookScreen extends Screen {
         this.animTimeSec += Math.min(0.05F, delta / 20.0F);
         this.interactiveBoxes.clear();
         this.pendingTooltip = null;
+        ensureTextCache();
 
         this.renderBackground(context, mouseX, mouseY, delta);
 
-        // Pestañas de capítulos a la izquierda del tomo
         drawStageBookmarkTabs(context, mouseX, mouseY);
 
-        // Marco exterior del libro en roble + herrajes dorados/escarlata
         EncyclopediaTheme.drawBookOuterFrame(context, this.winX, this.winY, this.winW, this.winH);
         drawTopHeader(context, mouseX, mouseY);
 
-        // Dos hojas de pergamino y lomo central cosido
         EncyclopediaTheme.drawParchmentPage(context, this.leftPageX, this.leftPageY, this.leftPageW, this.leftPageH);
         EncyclopediaTheme.drawParchmentPage(context, this.rightPageX, this.rightPageY, this.rightPageW, this.rightPageH);
         EncyclopediaTheme.drawBookSpine(context, this.spineX, this.leftPageY + 2, this.leftPageH - 4);
 
-        StageChapter currentChapter = BossGuideData.CHAPTERS.get(this.selectedChapterIdx);
-        if (BossGuideData.getUnlockedChapterCount() == 0 || !BossGuideData.isChapterUnlocked(currentChapter)) {
+        if (this.unlockedChapterCount == 0 || !this.chapterUnlocked[this.selectedChapterIdx]) {
             renderLockedWelcomeSpread(context);
         } else {
+            StageChapter currentChapter = BossGuideData.CHAPTERS.get(this.selectedChapterIdx);
             BossChapter boss = currentChapter.bosses().get(this.selectedBossIdx);
             AttackGuidePage attack = boss.attacks().get(this.selectedAttackIdx);
             renderLeftBossPage(context, mouseX, mouseY, currentChapter, boss);
@@ -207,17 +380,16 @@ public class BossGuideBookScreen extends Screen {
     private void drawTopHeader(DrawContext context, int mouseX, int mouseY) {
         EncyclopediaTheme.drawScaledItem(context, this.headerBookIcon, this.winX + 20.0F, this.winY + 14.0F, 0.95F);
 
-        int unlocked = BossGuideData.getUnlockedChapterCount();
-        int total = BossGuideData.CHAPTERS.size();
+        int total = BossGuideData.getStoryChapterCount();
         String brand = "LON TERRY";
         int brandX = this.winX + 32;
         context.drawText(this.textRenderer, brand, brandX, this.winY + 10, EncyclopediaTheme.GOLD_BRIGHT, false);
         int brandW = this.textRenderer.getWidth(brand);
-        String subtitle = "· Guía de Jefes";
-        String progress = "Capítulos: " + unlocked + "/" + total;
+        String subtitle = " - Guía de Jefes";
+        String progress = "Etapas: " + this.unlockedStoryCount + "/" + total;
         int pw = this.textRenderer.getWidth(progress);
-        if (brandX + brandW + 6 + this.textRenderer.getWidth(subtitle) < this.closeBtnX - pw - 14) {
-            context.drawText(this.textRenderer, subtitle, brandX + brandW + 5, this.winY + 10, EncyclopediaTheme.CREAM_SECONDARY, false);
+        if (brandX + brandW + 4 + this.textRenderer.getWidth(subtitle) < this.closeBtnX - pw - 14) {
+            context.drawText(this.textRenderer, subtitle, brandX + brandW + 2, this.winY + 10, EncyclopediaTheme.CREAM_SECONDARY, false);
         }
         context.drawText(this.textRenderer, progress, this.closeBtnX - pw - 10, this.winY + 10, EncyclopediaTheme.CREAM_SECONDARY, false);
 
@@ -226,24 +398,28 @@ public class BossGuideBookScreen extends Screen {
         EncyclopediaTheme.drawMinecraftButton(context, this.closeBtnX, this.closeBtnY, this.closeBtnW, this.closeBtnH, closeHover, ButtonStyle.SCARLET_GOLD);
         int xw = this.textRenderer.getWidth("X");
         context.drawText(this.textRenderer, "X", this.closeBtnX + (this.closeBtnW - xw) / 2, this.closeBtnY + 3, 0xFFFFFFFF, false);
-        this.interactiveBoxes.add(new HitBox(
-                this.closeBtnX, this.closeBtnY, this.closeBtnW, this.closeBtnH,
-                this::close,
-                List.of(Text.literal("Cerrar").formatted(Formatting.GRAY))
-        ));
+        if (closeHover) {
+            this.pendingTooltip = this.closeTooltip;
+        }
+        this.interactiveBoxes.add(new HitBox(this.closeBtnX, this.closeBtnY, this.closeBtnW, this.closeBtnH, this::close));
     }
 
     private void drawStageBookmarkTabs(DrawContext context, int mouseX, int mouseY) {
         int tabW = 24;
-        int tabH = 26;
-        int gap = 4;
-        int startY = this.winY + 32;
+        boolean compactTabs = this.winH < 276;
+        int tabH = compactTabs ? 21 : 24;
+        int gap = 3;
+        int startY = this.winY + (compactTabs ? 28 : 30);
         int tabX = this.winX - tabW + 3;
+        int curY = startY;
 
         for (int i = 0; i < BossGuideData.CHAPTERS.size(); i++) {
             StageChapter ch = BossGuideData.CHAPTERS.get(i);
-            int ty = startY + i * (tabH + gap);
-            boolean unlocked = BossGuideData.isChapterUnlocked(ch);
+            if (ch.alwaysUnlocked()) {
+                curY += compactTabs ? 3 : 5;
+            }
+            int ty = curY;
+            boolean unlocked = this.chapterUnlocked[i];
             boolean active = (i == this.selectedChapterIdx) && unlocked;
             boolean hovered = mouseX >= tabX && mouseX < this.winX + 3 && mouseY >= ty && mouseY < ty + tabH;
 
@@ -252,24 +428,17 @@ public class BossGuideBookScreen extends Screen {
             if (unlocked) {
                 String num = ch.romanNumeral();
                 int nw = this.textRenderer.getWidth(num);
-                context.drawText(this.textRenderer, num, tabX + 4 + (tabW - 6 - nw) / 2, ty + 9,
-                        active ? EncyclopediaTheme.GOLD_BRIGHT : EncyclopediaTheme.CREAM_PRIMARY, false);
+                int labelColor = ch.alwaysUnlocked()
+                        ? (active ? EncyclopediaTheme.GOLD_BRIGHT : 0xFFE9D5FF)
+                        : (active ? EncyclopediaTheme.GOLD_BRIGHT : EncyclopediaTheme.CREAM_PRIMARY);
+                context.drawText(this.textRenderer, num, tabX + 4 + (tabW - 6 - nw) / 2, ty + (tabH - 8) / 2,
+                        labelColor, false);
             } else {
-                EncyclopediaTheme.drawPixelPadlock(context, tabX + 13, ty + 13);
+                EncyclopediaTheme.drawPixelPadlock(context, tabX + 13, ty + tabH / 2);
             }
 
-            List<Text> tip = unlocked
-                    ? List.of(
-                            Text.literal("Etapa " + ch.romanNumeral() + " · " + ch.stageTitle()).formatted(Formatting.GOLD),
-                            Text.literal(ch.bosses().size() == 1 ? "1 jefe disponible" : ch.bosses().size() + " jefes disponibles").formatted(Formatting.GREEN)
-                    )
-                    : List.of(
-                            Text.literal("Etapa " + ch.romanNumeral() + " · Bloqueada").formatted(Formatting.RED),
-                            Text.literal(ch.unlockMissionHint()).formatted(Formatting.GRAY)
-                    );
-
             if (hovered) {
-                this.pendingTooltip = tip;
+                this.pendingTooltip = this.tabTooltips[i];
             }
 
             final int idx = i;
@@ -280,13 +449,15 @@ public class BossGuideBookScreen extends Screen {
                 this.selectedAttackIdx = 0;
                 this.detailScroll = 0;
                 this.leftAttackScroll = 0;
-            } : null, tip));
+                invalidateTextCache();
+            } : null));
+
+            curY += tabH + gap;
         }
     }
 
     private void renderLockedWelcomeSpread(DrawContext context) {
-        // Página izquierda: portada explicativa
-        context.drawText(this.textRenderer, "Manual Táctico de Jefes", this.leftPageX + 12, this.leftPageY + 14, EncyclopediaTheme.INK_TITLE, false);
+        context.drawText(this.textRenderer, "Guía de Jefes", this.leftPageX + 12, this.leftPageY + 14, EncyclopediaTheme.INK_TITLE, false);
         context.fill(this.leftPageX + 12, this.leftPageY + 25, this.leftPageX + this.leftPageW - 12, this.leftPageY + 26, EncyclopediaTheme.PARCHMENT_RULE);
 
         int alcoveW = this.leftPageW - 24;
@@ -298,27 +469,23 @@ public class BossGuideBookScreen extends Screen {
         context.drawText(this.textRenderer, lockMsg, this.leftPageX + 12 + (alcoveW - lw) / 2, this.leftPageY + 32 + alcoveH - 16, EncyclopediaTheme.GOLD_BRIGHT, false);
 
         int textY = this.leftPageY + 114;
-        String intro = "Este manual sigue exactamente la misma progresión por etapas de la Enciclopedia.";
-        for (OrderedText line : this.textRenderer.wrapLines(Text.literal(intro), this.leftPageW - 24)) {
+        for (OrderedText line : this.cachedLockedIntroLines) {
             context.drawText(this.textRenderer, line, this.leftPageX + 12, textY, EncyclopediaTheme.INK_BODY, false);
             textY += 10;
         }
 
-        // Página derecha: orden de desbloqueo de jefes
         context.drawText(this.textRenderer, "Cómo se desbloquean", this.rightPageX + 12, this.rightPageY + 14, EncyclopediaTheme.INK_SCARLET, false);
         context.fill(this.rightPageX + 12, this.rightPageY + 25, this.rightPageX + this.rightPageW - 12, this.rightPageY + 26, EncyclopediaTheme.PARCHMENT_RULE);
 
         int cardY = this.rightPageY + 32;
         EncyclopediaTheme.drawParchmentCard(context, this.rightPageX + 12, cardY, this.rightPageW - 24, 112, false, true);
-        int ry = cardY + 8;
-        String hint1 = "Al habilitar Isla Penstein se desbloquean Pi Didi y Jefri Penstein.";
-        for (OrderedText line : this.textRenderer.wrapLines(Text.literal(hint1), this.rightPageW - 40)) {
+        int ry = cardY + 10;
+        for (OrderedText line : this.cachedLockedHint1Lines) {
             context.drawText(this.textRenderer, line, this.rightPageX + 20, ry, EncyclopediaTheme.INK_TITLE, false);
             ry += 10;
         }
-        ry += 4;
-        String hint2 = "Después, al derrotar a cada jefe principal (Jefri Penstein -> José Torres -> Charlie Kirk -> Claudia Sheinbaum -> Debani), se desbloquea automáticamente la guía del siguiente jefe.";
-        for (OrderedText line : this.textRenderer.wrapLines(Text.literal(hint2), this.rightPageW - 40)) {
+        ry += 6;
+        for (OrderedText line : this.cachedLockedHint2Lines) {
             context.drawText(this.textRenderer, line, this.rightPageX + 20, ry, EncyclopediaTheme.INK_BODY, false);
             ry += 10;
         }
@@ -335,24 +502,19 @@ public class BossGuideBookScreen extends Screen {
         int pw = this.leftPageW - 20;
         int curY = this.leftPageY + 8;
 
-        // Cabecera de etapa + selector de jefe si el capítulo tiene mini-jefe y jefe
-        context.drawText(this.textRenderer, "Etapa " + chapter.romanNumeral() + " · " + chapter.stageTitle(), px, curY, EncyclopediaTheme.INK_MUTED, false);
+        context.drawText(this.textRenderer, this.cachedStageHeader, px, curY, EncyclopediaTheme.INK_MUTED, false);
         curY += 11;
 
         if (chapter.bosses().size() > 1) {
             int btnGap = 4;
             int btnW = (pw - btnGap * (chapter.bosses().size() - 1)) / chapter.bosses().size();
             for (int i = 0; i < chapter.bosses().size(); i++) {
-                BossChapter candidate = chapter.bosses().get(i);
                 int bx = px + i * (btnW + btnGap);
                 boolean active = (i == this.selectedBossIdx);
                 boolean hov = mouseX >= bx && mouseX < bx + btnW && mouseY >= curY && mouseY < curY + 15;
                 EncyclopediaTheme.drawMinecraftButton(context, bx, curY, btnW, 15, hov,
                         active ? ButtonStyle.SCARLET_GOLD : ButtonStyle.PARCHMENT);
-                String label = candidate.name();
-                if (this.textRenderer.getWidth(label) > btnW - 6) {
-                    label = this.textRenderer.trimToWidth(label, btnW - 10) + "..";
-                }
+                String label = i < this.cachedBossBtnLabels.size() ? this.cachedBossBtnLabels.get(i) : "";
                 int lw = this.textRenderer.getWidth(label);
                 context.drawText(this.textRenderer, label, bx + (btnW - lw) / 2, curY + 4,
                         active ? EncyclopediaTheme.GOLD_BRIGHT : EncyclopediaTheme.INK_TITLE, false);
@@ -364,14 +526,15 @@ public class BossGuideBookScreen extends Screen {
                     this.selectedAttackIdx = 0;
                     this.detailScroll = 0;
                     this.leftAttackScroll = 0;
-                }, null));
+                    invalidateTextCache();
+                }));
             }
             curY += 19;
         }
 
-        // Vitrina 3D giratoria + ficha rápida del jefe
-        int previewBoxSize = this.leftPageH < 230 ? 46 : 54;
-        EncyclopediaTheme.drawDarkShowcaseAlcove(context, px, curY, previewBoxSize, previewBoxSize, EncyclopediaTheme.GOLD_MAIN);
+        int previewBoxSize = this.leftPageH < 240 ? 48 : 54;
+        int alcoveBorder = (boss.entityTypeSupplier() == null && chapter.alwaysUnlocked()) ? 0xFFA855F7 : EncyclopediaTheme.GOLD_MAIN;
+        EncyclopediaTheme.drawDarkShowcaseAlcove(context, px, curY, previewBoxSize, previewBoxSize, alcoveBorder);
         LivingEntity previewEntity = getOrCreatePreviewEntity(boss);
         if (previewEntity != null) {
             if (previewEntity instanceof pruebano1.modid.entity.DamaDelAbismoEntity dama) {
@@ -390,58 +553,48 @@ public class BossGuideBookScreen extends Screen {
                     24.0F, this.scratchTranslation, yaw, 8.0F,
                     previewEntity, false, previewBoxSize - 10.0F
             );
+        } else if (chapter.alwaysUnlocked()) {
+            drawGlitchMysteryEmblem(context, px + 3, curY + 3, previewBoxSize - 6);
         } else {
             EncyclopediaTheme.drawScaledItem(context, this.headerBookIcon, px + previewBoxSize / 2.0F, curY + previewBoxSize / 2.0F, 1.4F);
         }
 
-        int infoX = px + previewBoxSize + 6;
-        int infoW = Math.max(40, pw - previewBoxSize - 6);
-        String bossTitle = trimToFit(boss.name(), infoW);
-        String bossRole = trimToFit(boss.roleBadge(), infoW);
-        String hpTxt = trimToFit("Vida base: " + boss.hpLabel() + " HP", infoW);
-        context.drawText(this.textRenderer, bossTitle, infoX, curY + 1, EncyclopediaTheme.INK_TITLE, false);
-        context.drawText(this.textRenderer, bossRole, infoX, curY + 11, EncyclopediaTheme.INK_SCARLET, false);
-        context.drawText(this.textRenderer, hpTxt, infoX, curY + 21, EncyclopediaTheme.INK_MUTED, false);
+        int infoX = px + previewBoxSize + 7;
+        context.drawText(this.textRenderer, this.cachedBossTitle, infoX, curY + 2, EncyclopediaTheme.INK_TITLE, false);
+        context.drawText(this.textRenderer, this.cachedBossMeta, infoX, curY + 13, EncyclopediaTheme.INK_SCARLET, false);
 
-        int gearY = curY + 31;
-        int maxGearLines = this.leftPageH < 230 ? 2 : 3;
-        List<OrderedText> gearLines = this.textRenderer.wrapLines(Text.literal("Equipo: " + boss.recommendedGear()), infoW);
-        for (int i = 0; i < Math.min(maxGearLines, gearLines.size()); i++) {
-            context.drawText(this.textRenderer, gearLines.get(i), infoX, gearY + i * 9, EncyclopediaTheme.INK_BODY, false);
+        int gearY = curY + 25;
+        int maxGearLines = this.leftPageH < 240 ? 2 : 3;
+        int shownGear = Math.min(maxGearLines, this.cachedGearLines.size());
+        for (int i = 0; i < shownGear; i++) {
+            context.drawText(this.textRenderer, this.cachedGearLines.get(i), infoX, gearY + i * 9, EncyclopediaTheme.INK_BODY, false);
         }
-        curY += previewBoxSize + 5;
+        curY += previewBoxSize + 6;
 
-        // Tarjeta "Cómo derrotarlo"
-        List<OrderedText> summaryLines = this.textRenderer.wrapLines(Text.literal(boss.defeatSummary()), pw - 12);
-        int maxSummaryLines = this.leftPageH < 245 ? 2 : 3;
-        int visibleSummaryLines = Math.min(maxSummaryLines, summaryLines.size());
-        int summaryBoxH = 16 + visibleSummaryLines * 9;
-        boolean summaryHov = mouseX >= px && mouseX < px + pw && mouseY >= curY && mouseY < curY + summaryBoxH;
-        EncyclopediaTheme.drawParchmentCard(context, px, curY, pw, summaryBoxH, summaryHov && summaryLines.size() > maxSummaryLines, false);
-        context.drawText(this.textRenderer, "CÓMO DERROTARLO", px + 6, curY + 4, EncyclopediaTheme.INK_SCARLET, false);
+        // Tarjeta limpia con la clave general del combate (sin truncamientos)
+        int maxSummaryLines = this.leftPageH < 250 ? 2 : 3;
+        int visibleSummaryLines = Math.min(maxSummaryLines, this.cachedBossSummaryLines.size());
+        int summaryBoxH = 18 + visibleSummaryLines * 9;
+        EncyclopediaTheme.drawParchmentCard(context, px, curY, pw, summaryBoxH, false, false);
+        context.fill(px + 1, curY + 1, px + 3, curY + summaryBoxH - 1, EncyclopediaTheme.GOLD_DEEP);
+        context.drawText(this.textRenderer, "CONSEJO PRINCIPAL", px + 7, curY + 4, EncyclopediaTheme.INK_SCARLET, false);
         for (int i = 0; i < visibleSummaryLines; i++) {
-            context.drawText(this.textRenderer, summaryLines.get(i), px + 6, curY + 14 + i * 9, EncyclopediaTheme.INK_BODY, false);
+            context.drawText(this.textRenderer, this.cachedBossSummaryLines.get(i), px + 7, curY + 15 + i * 9, EncyclopediaTheme.INK_BODY, false);
         }
-        if (summaryHov && summaryLines.size() > maxSummaryLines) {
-            List<Text> tip = new ArrayList<>();
-            tip.add(Text.literal("Estrategia contra " + boss.name()).formatted(Formatting.GOLD));
-            for (OrderedText ot : this.textRenderer.wrapLines(Text.literal(boss.defeatSummary()), 190)) {
-                tip.add(Text.literal(orderedTextToString(ot)).formatted(Formatting.WHITE));
-            }
-            this.pendingTooltip = tip;
-        }
-        curY += summaryBoxH + 5;
+        curY += summaryBoxH + 6;
 
-        // Índice clicable y desplazable de ataques
-        context.drawText(this.textRenderer, "Ataques (" + boss.attacks().size() + "):", px, curY, EncyclopediaTheme.INK_TITLE, false);
-        curY += 10;
+        String listHeading = boss.hpLabel() > 0
+                ? "Ataques del jefe (" + boss.attacks().size() + ")"
+                : "Ataques posibles (" + boss.attacks().size() + ")";
+        context.drawText(this.textRenderer, listHeading, px, curY, EncyclopediaTheme.INK_TITLE, false);
+        curY += 11;
 
         int listTop = curY;
-        int listBot = this.leftPageY + this.leftPageH - 6;
-        int availH = Math.max(16, listBot - listTop);
-        int gap = 2;
+        int listBot = this.leftPageY + this.leftPageH - 7;
+        int availH = Math.max(18, listBot - listTop);
+        int gap = 3;
         int count = boss.attacks().size();
-        int rowH = MathHelper.clamp((availH - Math.max(0, count - 1) * gap) / Math.max(1, count), 14, 20);
+        int rowH = MathHelper.clamp((availH - Math.max(0, count - 1) * gap) / Math.max(1, count), 15, 21);
         int totalListH = count * rowH + Math.max(0, count - 1) * gap;
         this.leftAttackMaxScroll = Math.max(0, totalListH - availH);
         if (this.ensureSelectionVisible) {
@@ -456,11 +609,10 @@ public class BossGuideBookScreen extends Screen {
         }
         this.leftAttackScroll = MathHelper.clamp(this.leftAttackScroll, 0, this.leftAttackMaxScroll);
 
-        int itemW = this.leftAttackMaxScroll > 0 ? pw - 6 : pw;
+        int itemW = this.leftAttackMaxScroll > 0 ? pw - 7 : pw;
         context.enableScissor(px, listTop, px + pw, listBot);
         try {
             for (int i = 0; i < count; i++) {
-                AttackGuidePage atk = boss.attacks().get(i);
                 int ry = listTop - this.leftAttackScroll + i * (rowH + gap);
                 if (ry + rowH <= listTop || ry >= listBot) {
                     continue;
@@ -470,9 +622,22 @@ public class BossGuideBookScreen extends Screen {
                         && mouseY >= Math.max(listTop, ry) && mouseY < Math.min(listBot, ry + rowH);
                 EncyclopediaTheme.drawParchmentCard(context, px, ry, itemW, rowH, hov, active);
 
-                String label = trimToFit((i + 1) + ". " + atk.title(), itemW - 14);
-                context.drawText(this.textRenderer, label, px + 7, ry + (rowH - 8) / 2,
+                String rowTitle = i < this.cachedAttackRowTitles.size() ? this.cachedAttackRowTitles.get(i) : "";
+                context.drawText(this.textRenderer, rowTitle, px + 7, ry + (rowH - 8) / 2,
                         active ? EncyclopediaTheme.INK_SCARLET : EncyclopediaTheme.INK_TITLE, false);
+
+                String rowTag = i < this.cachedAttackRowTags.size() ? this.cachedAttackRowTags.get(i) : "";
+                int rowTagW = i < this.cachedAttackRowTagWidths.size() ? this.cachedAttackRowTagWidths.get(i) : 0;
+                if (!rowTag.isEmpty() && rowTagW > 0) {
+                    int tagX = px + itemW - rowTagW - 4;
+                    int tagY = ry + (rowH - 11) / 2;
+                    context.fill(tagX, tagY, tagX + rowTagW, tagY + 11, active ? 0xFF14532D : 0x2613592B);
+                    EncyclopediaTheme.drawCenteredScaledText(
+                            context, this.textRenderer, rowTag,
+                            tagX + rowTagW / 2.0F, tagY + 2.5F, 0.72F,
+                            active ? EncyclopediaTheme.EMERALD_BRIGHT : EncyclopediaTheme.EMERALD_DARK, false
+                    );
+                }
 
                 final int aIdx = i;
                 int hitTop = Math.max(listTop, ry);
@@ -481,18 +646,13 @@ public class BossGuideBookScreen extends Screen {
                     playPageTurn();
                     this.selectedAttackIdx = aIdx;
                     this.detailScroll = 0;
-                }, null));
+                    invalidateTextCache();
+                }));
             }
         } finally {
             context.disableScissor();
         }
-        if (this.leftAttackMaxScroll > 0) {
-            int barX = px + pw - 4;
-            context.fill(barX, listTop, barX + 3, listBot, 0x448F6D43);
-            int thumbH = Math.max(12, Math.round((availH / (float) totalListH) * availH));
-            int thumbY = listTop + Math.round((this.leftAttackScroll / (float) this.leftAttackMaxScroll) * (availH - thumbH));
-            context.fill(barX, thumbY, barX + 3, thumbY + thumbH, EncyclopediaTheme.GOLD_DEEP);
-        }
+        EncyclopediaTheme.drawParchmentScrollbar(context, px + pw - 4, listTop, availH, this.leftAttackScroll, this.leftAttackMaxScroll, availH);
     }
 
     private void renderRightAttackPage(
@@ -507,96 +667,107 @@ public class BossGuideBookScreen extends Screen {
         int pw = this.rightPageW - 20;
         int curY = this.rightPageY + 8;
 
-        String counter = "Ataque " + (this.selectedAttackIdx + 1) + "/" + boss.attacks().size();
-        context.drawText(this.textRenderer, counter, px, curY, EncyclopediaTheme.INK_MUTED, false);
-        int maxBadgeW = Math.max(36, pw - this.textRenderer.getWidth(counter) - 8);
-        String badge = trimToFit(attack.dangerBadge(), maxBadgeW);
-        int dw = this.textRenderer.getWidth(badge);
-        context.drawText(this.textRenderer, badge, px + pw - dw, curY, EncyclopediaTheme.INK_SCARLET, false);
-        curY += 10;
+        context.drawText(this.textRenderer, this.cachedAttackCounter, px, curY + 1, EncyclopediaTheme.INK_MUTED, false);
+        int pillW = this.cachedDangerBadgeW + 8;
+        int pillX = px + pw - pillW;
+        context.fill(pillX, curY, pillX + pillW, curY + 11, 0x229E1620);
+        context.drawBorder(pillX, curY, pillW, 11, 0x669E1620);
+        context.drawText(this.textRenderer, this.cachedDangerBadge, pillX + 4, curY + 2, EncyclopediaTheme.INK_SCARLET, false);
+        curY += 13;
 
-        String title = attack.title();
-        if (this.textRenderer.getWidth(title) > pw) {
-            title = this.textRenderer.trimToWidth(title, pw - 6) + "..";
-        }
-        context.drawText(this.textRenderer, title, px, curY, EncyclopediaTheme.INK_TITLE, false);
-        curY += 11;
+        context.drawText(this.textRenderer, this.cachedAttackTitle, px, curY, EncyclopediaTheme.INK_TITLE, false);
+        curY += 12;
 
-        // Vitrina con ilustración dinámica animada en tiempo real
-        int illuH = MathHelper.clamp((this.rightPageH - 135), 78, 112);
+        // Diagrama táctico amplio como protagonista
+        int illuH = MathHelper.clamp(Math.round(this.rightPageH * 0.43F), 86, 144);
         BossAttackIllustrationRenderer.drawDynamicAttackIllustration(
                 context, this.textRenderer,
                 px, curY, pw, illuH,
-                attack.animationKind(), attack.accentColor(), this.animTimeSec
+                attack.animationKind(), attack.defenseTag(), attack.accentColor(), this.animTimeSec
         );
-        curY += illuH + 6;
+        curY += illuH + 7;
 
-        // Zona de texto desplazable con descripción, cómo evitar y cómo derrotar/castigar
-        int scrollAreaTop = curY;
-        int scrollAreaBot = this.prevBtnY - 5;
-        int scrollAreaH = Math.max(24, scrollAreaBot - scrollAreaTop);
+        // Dos tarjetas limpias: "COMO ES EL ATAQUE" y "COMO DEFENDERSE" + línea de castigo
+        int areaTop = curY;
+        int areaBot = this.prevBtnY - 6;
+        int areaH = Math.max(28, areaBot - areaTop);
 
-        List<OrderedText> descLines = this.textRenderer.wrapLines(Text.literal(attack.description()), pw - 10);
-        List<OrderedText> avoidLines = this.textRenderer.wrapLines(Text.literal(attack.avoidTips()), pw - 12);
-        List<OrderedText> counterLines = this.textRenderer.wrapLines(Text.literal(attack.counterTips()), pw - 12);
-
-        int descBlockH = descLines.size() * 9 + 4;
-        int avoidBoxH = 15 + avoidLines.size() * 9 + 4;
-        int counterBoxH = 15 + counterLines.size() * 9 + 4;
-        int totalContentH = descBlockH + avoidBoxH + counterBoxH + 8;
-
-        this.detailMaxScroll = Math.max(0, totalContentH - scrollAreaH);
+        int atkBoxH = 18 + this.cachedAttackDescLines.size() * 10 + 3;
+        int defBoxH = 20 + this.cachedAvoidLines.size() * 10 + 4 + this.cachedPunishLines.size() * 10 + 3;
+        int totalH = atkBoxH + 6 + defBoxH;
+        this.detailMaxScroll = Math.max(0, totalH - areaH);
         this.detailScroll = MathHelper.clamp(this.detailScroll, 0, this.detailMaxScroll);
 
-        context.enableScissor(px, scrollAreaTop, px + pw, scrollAreaBot);
+        int cardW = this.detailMaxScroll > 0 ? pw - 6 : pw;
+        context.enableScissor(px, areaTop, px + pw, areaBot);
         try {
-            int dy = scrollAreaTop - this.detailScroll;
-            for (OrderedText line : descLines) {
-                context.drawText(this.textRenderer, line, px + 3, dy, EncyclopediaTheme.INK_BODY, false);
-                dy += 9;
-            }
-            dy += 4;
+            int dy = areaTop - this.detailScroll;
 
-            // Tarjeta Cómo evitarlo
-            EncyclopediaTheme.drawParchmentCard(context, px, dy, pw, avoidBoxH, false, false);
-            context.fill(px + 1, dy + 1, px + 3, dy + avoidBoxH - 1, EncyclopediaTheme.EMERALD_MAIN);
-            context.drawText(this.textRenderer, "CÓMO EVITARLO", px + 7, dy + 4, EncyclopediaTheme.EMERALD_DARK, false);
-            int ay = dy + 14;
-            for (OrderedText line : avoidLines) {
-                context.drawText(this.textRenderer, line, px + 7, ay, EncyclopediaTheme.INK_BODY, false);
-                ay += 9;
+            // Tarjeta 1: Cómo es el ataque
+            EncyclopediaTheme.drawParchmentCard(context, px, dy, cardW, atkBoxH, false, false);
+            context.fill(px + 1, dy + 1, px + 4, dy + atkBoxH - 1, EncyclopediaTheme.SCARLET_MAIN);
+            context.drawText(this.textRenderer, "QUE HACE EL JEFE", px + 8, dy + 4, EncyclopediaTheme.INK_SCARLET, false);
+            int ty = dy + 16;
+            for (OrderedText line : this.cachedAttackDescLines) {
+                context.drawText(this.textRenderer, line, px + 8, ty, EncyclopediaTheme.INK_BODY, false);
+                ty += 10;
             }
-            dy += avoidBoxH + 4;
+            dy += atkBoxH + 6;
 
-            // Tarjeta Cómo derrotarlo / Contraataque
-            EncyclopediaTheme.drawParchmentCard(context, px, dy, pw, counterBoxH, false, false);
-            context.fill(px + 1, dy + 1, px + 3, dy + counterBoxH - 1, EncyclopediaTheme.SCARLET_MAIN);
-            context.drawText(this.textRenderer, "CONTRAATAQUE", px + 7, dy + 4, EncyclopediaTheme.INK_SCARLET, false);
-            int cy = dy + 14;
-            for (OrderedText line : counterLines) {
-                context.drawText(this.textRenderer, line, px + 7, cy, EncyclopediaTheme.INK_BODY, false);
-                cy += 9;
+            // Tarjeta 2: Cómo defenderse + etiqueta rápida + castigo
+            EncyclopediaTheme.drawParchmentCard(context, px, dy, cardW, defBoxH, false, false);
+            context.fill(px + 1, dy + 1, px + 4, dy + defBoxH - 1, EncyclopediaTheme.EMERALD_MAIN);
+            context.drawText(this.textRenderer, "COMO CUIDARTE", px + 8, dy + 5, EncyclopediaTheme.EMERALD_DARK, false);
+
+            if (!this.cachedDefTag.isEmpty() && cardW > 130) {
+                int tagX = px + cardW - this.cachedDefTagW - 5;
+                int tagY = dy + 3;
+                context.fill(tagX, tagY, tagX + this.cachedDefTagW, tagY + 12, 0xFF0D4A27);
+                context.drawBorder(tagX, tagY, this.cachedDefTagW, 12, EncyclopediaTheme.EMERALD_MAIN);
+                EncyclopediaTheme.drawCenteredScaledText(
+                        context, this.textRenderer, this.cachedDefTag,
+                        tagX + this.cachedDefTagW / 2.0F, tagY + 3.0F, 0.75F,
+                        EncyclopediaTheme.EMERALD_BRIGHT, false
+                );
+            }
+
+            int ay = dy + 18;
+            for (OrderedText line : this.cachedAvoidLines) {
+                context.drawText(this.textRenderer, line, px + 8, ay, EncyclopediaTheme.INK_TITLE, false);
+                ay += 10;
+            }
+            context.fill(px + 8, ay + 1, px + cardW - 6, ay + 2, 0x448F6D43);
+            ay += 4;
+            for (OrderedText line : this.cachedPunishLines) {
+                context.drawText(this.textRenderer, line, px + 8, ay, EncyclopediaTheme.INK_MUTED, false);
+                ay += 10;
             }
         } finally {
             context.disableScissor();
         }
+        EncyclopediaTheme.drawParchmentScrollbar(context, px + pw - 4, areaTop, areaH, this.detailScroll, this.detailMaxScroll, areaH);
 
-        // Botones inferiores de navegación entre páginas
+        // Barra inferior de navegación limpia
         boolean prevHov = mouseX >= this.prevBtnX && mouseX < this.prevBtnX + this.prevBtnW
                 && mouseY >= this.prevBtnY && mouseY < this.prevBtnY + this.prevBtnH;
         EncyclopediaTheme.drawMinecraftButton(context, this.prevBtnX, this.prevBtnY, this.prevBtnW, this.prevBtnH, prevHov, ButtonStyle.WOOD);
-        String prevTxt = "< Anterior";
+        String prevTxt = "Anterior";
         context.drawText(this.textRenderer, prevTxt, this.prevBtnX + (this.prevBtnW - this.textRenderer.getWidth(prevTxt)) / 2,
                 this.prevBtnY + 4, EncyclopediaTheme.CREAM_PRIMARY, false);
-        this.interactiveBoxes.add(new HitBox(this.prevBtnX, this.prevBtnY, this.prevBtnW, this.prevBtnH, () -> stepAttackPage(-1, chapter), null));
+        this.interactiveBoxes.add(new HitBox(this.prevBtnX, this.prevBtnY, this.prevBtnW, this.prevBtnH, () -> stepAttackPage(-1, chapter)));
+
+        String pageRatio = (this.selectedAttackIdx + 1) + " / " + boss.attacks().size();
+        int ratioW = this.textRenderer.getWidth(pageRatio);
+        context.drawText(this.textRenderer, pageRatio, this.rightPageX + (this.rightPageW - ratioW) / 2,
+                this.prevBtnY + 4, EncyclopediaTheme.INK_MUTED, false);
 
         boolean nextHov = mouseX >= this.nextBtnX && mouseX < this.nextBtnX + this.nextBtnW
                 && mouseY >= this.nextBtnY && mouseY < this.nextBtnY + this.nextBtnH;
         EncyclopediaTheme.drawMinecraftButton(context, this.nextBtnX, this.nextBtnY, this.nextBtnW, this.nextBtnH, nextHov, ButtonStyle.WOOD);
-        String nextTxt = "Siguiente >";
+        String nextTxt = "Siguiente";
         context.drawText(this.textRenderer, nextTxt, this.nextBtnX + (this.nextBtnW - this.textRenderer.getWidth(nextTxt)) / 2,
                 this.nextBtnY + 4, EncyclopediaTheme.CREAM_PRIMARY, false);
-        this.interactiveBoxes.add(new HitBox(this.nextBtnX, this.nextBtnY, this.nextBtnW, this.nextBtnH, () -> stepAttackPage(1, chapter), null));
+        this.interactiveBoxes.add(new HitBox(this.nextBtnX, this.nextBtnY, this.nextBtnW, this.nextBtnH, () -> stepAttackPage(1, chapter)));
     }
 
     private void stepAttackPage(int delta, StageChapter chapter) {
@@ -606,6 +777,7 @@ public class BossGuideBookScreen extends Screen {
             this.selectedAttackIdx = nextAttack;
             this.detailScroll = 0;
             this.ensureSelectionVisible = true;
+            invalidateTextCache();
             playPageTurn();
             return;
         }
@@ -616,6 +788,7 @@ public class BossGuideBookScreen extends Screen {
         this.detailScroll = 0;
         this.leftAttackScroll = 0;
         this.ensureSelectionVisible = true;
+        invalidateTextCache();
         playPageTurn();
     }
 
@@ -629,18 +802,28 @@ public class BossGuideBookScreen extends Screen {
         return this.textRenderer.trimToWidth(text, maxWidth - 7) + "..";
     }
 
-    private static String orderedTextToString(OrderedText ordered) {
-        StringBuilder sb = new StringBuilder();
-        ordered.accept((index, style, codePoint) -> {
-            sb.appendCodePoint(codePoint);
-            return true;
-        });
-        return sb.toString();
+    private void drawGlitchMysteryEmblem(DrawContext context, int x, int y, int size) {
+        context.fillGradient(x, y, x + size, y + size, 0xFF1A0B2E, 0xFF0A0514);
+        context.drawBorder(x + 2, y + 2, size - 4, size - 4, 0x6600F5FF);
+        int phase = Math.round(this.animTimeSec * 4.0F);
+        for (int i = 0; i < 4; i++) {
+            int barY = y + 6 + ((i * 11 + phase * 3) % Math.max(8, size - 14));
+            int barW = 8 + ((i * 7) % Math.max(6, size - 16));
+            int barX = x + 4 + (((i * 13 + phase * 5) % Math.max(4, size - barW - 8)));
+            int color = (i % 2 == 0) ? 0x5500F5FF : 0x559D1EFF;
+            context.fill(barX, barY, barX + barW, barY + 2, color);
+        }
+        float midX = x + size / 2.0F;
+        float symY = y + (size - 16) / 2.0F;
+        float jitter = MathHelper.sin(this.animTimeSec * 5.0F) * 0.9F;
+        EncyclopediaTheme.drawCenteredScaledText(context, this.textRenderer, "?", midX - 1.0F + jitter, symY, 1.85F, 0x8800F5FF, false);
+        EncyclopediaTheme.drawCenteredScaledText(context, this.textRenderer, "?", midX + 1.0F - jitter, symY, 1.85F, 0x88EC4899, false);
+        EncyclopediaTheme.drawCenteredScaledText(context, this.textRenderer, "?", midX, symY, 1.85F, 0xFFF5F3FF, false);
     }
 
     @Nullable
     private LivingEntity getOrCreatePreviewEntity(BossChapter boss) {
-        if (this.client == null || this.client.world == null) {
+        if (this.client == null || this.client.world == null || boss.entityTypeSupplier() == null) {
             return null;
         }
         if (this.cachedEntityWorld != this.client.world) {
@@ -648,6 +831,9 @@ public class BossGuideBookScreen extends Screen {
             this.cachedEntityWorld = this.client.world;
         }
         EntityType<? extends LivingEntity> type = boss.entityTypeSupplier().get();
+        if (type == null) {
+            return null;
+        }
         return this.entityCache.computeIfAbsent(type, t -> {
             Entity created = t.create(this.client.world, SpawnReason.LOAD);
             return created instanceof LivingEntity living ? living : null;
@@ -700,15 +886,13 @@ public class BossGuideBookScreen extends Screen {
             return true;
         }
         if (keyCode == GLFW.GLFW_KEY_RIGHT || keyCode == GLFW.GLFW_KEY_D) {
-            StageChapter ch = BossGuideData.CHAPTERS.get(this.selectedChapterIdx);
-            if (BossGuideData.isChapterUnlocked(ch)) {
-                stepAttackPage(1, ch);
+            if (this.chapterUnlocked[this.selectedChapterIdx]) {
+                stepAttackPage(1, BossGuideData.CHAPTERS.get(this.selectedChapterIdx));
                 return true;
             }
         } else if (keyCode == GLFW.GLFW_KEY_LEFT || keyCode == GLFW.GLFW_KEY_A) {
-            StageChapter ch = BossGuideData.CHAPTERS.get(this.selectedChapterIdx);
-            if (BossGuideData.isChapterUnlocked(ch)) {
-                stepAttackPage(-1, ch);
+            if (this.chapterUnlocked[this.selectedChapterIdx]) {
+                stepAttackPage(-1, BossGuideData.CHAPTERS.get(this.selectedChapterIdx));
                 return true;
             }
         }

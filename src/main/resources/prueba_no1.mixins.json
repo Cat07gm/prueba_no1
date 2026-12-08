@@ -92,7 +92,8 @@
 		"ElectrifiedMouseMixin",
 		"ElectrifiedMinecraftClientMixin",
 		"TextureManagerAccessor",
-		"GameRendererBlurMixin"
+		"GameRendererBlurMixin",
+		"DebugHudCoordinatesMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

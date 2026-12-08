@@ -19,7 +19,7 @@ public class ModItemGroups {
     );
 
     public static final ItemGroup SCARLET_GROUP = FabricItemGroup.builder()
-            .icon(() -> new ItemStack(ModItem.SCARLET_INGOT))
+            .icon(() -> new ItemStack(ModItem.LON_TERRY_MASK))
             .displayName(Text.translatable("itemgroup.prueba_no1.scarlet_group"))
             .entries((displayContext, entries) -> {
                 // Menas y Bloques Minerales (Etapas I - VI)

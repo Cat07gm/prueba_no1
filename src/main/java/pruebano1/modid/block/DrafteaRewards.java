@@ -57,14 +57,14 @@ public final class DrafteaRewards {
     );
 
     /** Probabilidad real (%) de que la casa gane y la máquina no suelte nada (la enciclopedia anuncia 25%). */
-    public static final int LOSE_CHANCE = 55;
+    public static final int LOSE_CHANCE = 45;
     /** Resultado especial: la casa gana (los rodillos se detienen en 3 ítems distintos). */
     public static final int LOSE = -2;
 
     private DrafteaRewards() {
     }
 
-    /** Resultado de una tirada: {@link #LOSE} (55%) o el índice de un premio de la tabla. */
+    /** Resultado de una tirada: {@link #LOSE} (45%) o el índice de un premio de la tabla. */
     public static int roll(Random random) {
         if (random.nextInt(100) < LOSE_CHANCE) {
             return LOSE;

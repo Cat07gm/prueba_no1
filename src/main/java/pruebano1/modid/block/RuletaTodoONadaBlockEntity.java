@@ -44,9 +44,45 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
     public static final int MODE_SOLO = 0;
     public static final int MODE_PVP = 1;
 
-    private static final int[] BET_PRESETS = {1, 2, 4, 8, 16};
-    /** Probabilidad real (%) de que gane el jugador en Doble o Nada (la casa gana 70%, aunque la UI diga 50%). */
-    private static final int SOLO_PLAYER_WIN_CHANCE = 30;
+    private static final int[] TONY_COIN_PRESETS = {1, 2, 4, 8, 16};
+    private static final int[] SCARLET_PRESETS = {6, 12, 18, 24, 48};
+    private static final int[] DIAMOND_PRESETS = {8, 16, 24, 32, 64};
+    /** Probabilidad real (%) de que gane el jugador en Doble o Nada (la casa gana 60%, aunque la UI diga 50%). */
+    private static final int SOLO_PLAYER_WIN_CHANCE = 40;
+
+    public static int[] getBetPresets(int currencyIdx) {
+        return switch (Math.floorMod(currencyIdx, 3)) {
+            case 1 -> SCARLET_PRESETS;
+            case 2 -> DIAMOND_PRESETS;
+            default -> TONY_COIN_PRESETS;
+        };
+    }
+
+    public static int getUnitsPerTonyCoin(int currencyIdx) {
+        return switch (Math.floorMod(currencyIdx, 3)) {
+            case 1 -> 6;
+            case 2 -> 8;
+            default -> 1;
+        };
+    }
+
+    public static int getMaxSoloPot(int currencyIdx) {
+        return switch (Math.floorMod(currencyIdx, 3)) {
+            case 1 -> 1536;
+            case 2 -> 2048;
+            default -> 512;
+        };
+    }
+
+    private static int presetIndexOf(int currencyIdx, int amount) {
+        int[] presets = getBetPresets(currencyIdx);
+        for (int i = 0; i < presets.length; i++) {
+            if (presets[i] == amount) {
+                return i;
+            }
+        }
+        return 1;
+    }
 
     public record PvpParticipant(UUID uuid, String name, int amount) {
     }
@@ -205,14 +241,17 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
                 if (this.spinning || this.soloActive || !this.pvpParticipants.isEmpty()) {
                     return;
                 }
+                int prevSlot = presetIndexOf(this.currencyIndex, this.betAmount);
                 this.currencyIndex = Math.floorMod(payload.param(), 3);
+                this.betAmount = getBetPresets(this.currencyIndex)[prevSlot];
             }
             case RuletaActionPayload.ACTION_SET_BET -> {
                 if (this.spinning || this.soloActive || !this.pvpParticipants.isEmpty()) {
                     return;
                 }
-                int idx = Math.clamp(payload.param(), 0, BET_PRESETS.length - 1);
-                this.betAmount = BET_PRESETS[idx];
+                int[] presets = getBetPresets(this.currencyIndex);
+                int idx = Math.clamp(payload.param(), 0, presets.length - 1);
+                this.betAmount = presets[idx];
             }
             case RuletaActionPayload.ACTION_SOLO_BET_OR_DOUBLE -> handleSoloBetOrDouble(world, player);
             case RuletaActionPayload.ACTION_SOLO_CASH_OUT -> {
@@ -265,7 +304,7 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
                 player.sendMessage(Text.literal("Mesa ocupada por la racha de " + this.soloOwnerName).formatted(Formatting.RED), true);
                 return;
             }
-            if (this.soloPot * 2 > 512) {
+            if (this.soloPot * 2 > getMaxSoloPot(this.currencyIndex)) {
                 player.sendMessage(Text.literal("Alcanzaste el límite máximo de la mesa, cobra tu premio").formatted(Formatting.GOLD), true);
                 return;
             }
@@ -326,13 +365,14 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
         if (owner != null && streak >= 3 && !dueToTimeout) {
             pruebano1.modid.world.ModAdvancements.grant(owner, "casino_racha_imparable");
         }
-        if (owner != null && !dueToTimeout && (streak >= 5 || payout >= 256)) {
+        int unit = getUnitsPerTonyCoin(this.currencyIndex);
+        if (owner != null && !dueToTimeout && (streak >= 5 || payout >= 256 * unit)) {
             pruebano1.modid.world.ModAdvancements.grant(owner, "casino_racha_leyenda");
         }
 
         ItemStack bonus = (!dueToTimeout && streak >= 2) ? rollSoloStreakBonus(streak, world.getRandom()) : ItemStack.EMPTY;
         boolean bigBonus = !bonus.isEmpty() && isBigBonusItem(bonus.getItem());
-        boolean bigCashOut = !dueToTimeout && (streak >= 3 || payout >= 32 || bigBonus);
+        boolean bigCashOut = !dueToTimeout && (streak >= 3 || payout >= 32 * unit || bigBonus);
         if (bigCashOut) {
             pruebano1.modid.world.ModAdvancements.grantCasinoBigPrize(owner, bonus.isEmpty() ? null : bonus.getItem());
         }
@@ -347,7 +387,7 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
             boolean totemBonus = isModTotem(bonus.getItem());
             if (!bigCashOut && owner != null) {
                 owner.sendMessage(
-                        Text.literal("[Ruleta] ¡Bono de racha x" + (1 << Math.min(10, streak)) + "! Premio extra: "
+                        Text.literal("[Ruleta] Bono de racha x" + (1 << Math.min(10, streak)) + ". Premio extra: "
                                         + bonus.getCount() + "x ")
                                 .formatted(Formatting.GOLD)
                                 .append(bonus.getName().copy().formatted(totemBonus ? Formatting.AQUA : Formatting.WHITE)),
@@ -364,7 +404,7 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
         if (bigCashOut && world.getServer() != null) {
             int mult = 1 << Math.min(10, streak);
             String playerName = (ownerName != null && !ownerName.isBlank()) ? ownerName : "Un jugador";
-            var announcement = Text.literal("[Draftea] ").formatted(Formatting.GOLD, Formatting.BOLD)
+            var announcement = Text.literal("[Draftea] ").formatted(Formatting.GOLD)
                     .append(Text.literal(playerName).formatted(Formatting.YELLOW))
                     .append(Text.literal(" sacó un premio grande en la Ruleta de Todo o Nada: ").formatted(Formatting.GOLD))
                     .append(Text.literal(payout + " " + getCurrencyLabel(this.currencyIndex)).formatted(Formatting.WHITE))
@@ -479,7 +519,7 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
                 pruebano1.modid.world.ModAdvancements.grantCasinoBigPrize(winnerPlayer, pvpBonus.getItem());
             }
             if (bigPvpBonus && world.getServer() != null) {
-                Text announcement = Text.literal("[Draftea] ").formatted(Formatting.GOLD, Formatting.BOLD)
+                Text announcement = Text.literal("[Draftea] ").formatted(Formatting.GOLD)
                         .append(Text.literal(winner.name()).formatted(Formatting.YELLOW))
                         .append(Text.literal(" ganó el bote de la Ruleta (" + totalPot + " " + getCurrencyLabel(this.currencyIndex)
                                 + ") y sacó un premio grande extra: ").formatted(Formatting.GOLD))
@@ -488,7 +528,7 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
                 world.getServer().getPlayerManager().broadcast(announcement, false);
             } else if (winnerPlayer != null) {
                 winnerPlayer.sendMessage(
-                        Text.literal("[Ruleta] ¡Bono del bote! Premio extra: " + pvpBonus.getCount() + "x ")
+                        Text.literal("[Ruleta] Bono del bote. Premio extra: " + pvpBonus.getCount() + "x ")
                                 .formatted(Formatting.GOLD)
                                 .append(pvpBonus.getName().copy().formatted(totemBonus ? Formatting.AQUA : Formatting.WHITE)),
                         false
@@ -682,8 +722,8 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
         this.mode = nbt.getInt("Mode");
-        this.currencyIndex = nbt.getInt("CurrencyIndex");
-        this.betAmount = nbt.contains("BetAmount") ? Math.max(1, nbt.getInt("BetAmount")) : 2;
+        this.currencyIndex = Math.floorMod(nbt.getInt("CurrencyIndex"), 3);
+        this.betAmount = nbt.contains("BetAmount") ? Math.max(1, nbt.getInt("BetAmount")) : getBetPresets(this.currencyIndex)[1];
         this.soloActive = nbt.getBoolean("SoloActive");
         this.soloOwnerUuid = nbt.containsUuid("SoloOwnerUuid") ? nbt.getUuid("SoloOwnerUuid") : null;
         this.soloOwnerName = nbt.getString("SoloOwnerName");
@@ -709,6 +749,19 @@ public class RuletaTodoONadaBlockEntity extends BlockEntity {
                             tag.getInt("Amount")
                     ));
                 }
+            }
+        }
+        if (!this.soloActive && this.pvpParticipants.isEmpty()) {
+            int[] presets = getBetPresets(this.currencyIndex);
+            boolean validPreset = false;
+            for (int p : presets) {
+                if (p == this.betAmount) {
+                    validPreset = true;
+                    break;
+                }
+            }
+            if (!validPreset) {
+                this.betAmount = presets[1];
             }
         }
     }

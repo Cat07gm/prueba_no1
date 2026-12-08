@@ -732,7 +732,15 @@ public class ModItem {
                     .registryKey(TONY_COIN_KEY)
                     .maxCount(64)
                     .rarity(Rarity.UNCOMMON)
-    );
+                    .component(DataComponentTypes.TOOLTIP_STYLE, pruebano1.modid.item.Top1SpecialItemHelper.TONY_COIN_TOOLTIP_STYLE_ID)
+    ) {
+        @Override
+        public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+            super.appendTooltip(stack, context, tooltip, type);
+            tooltip.add(Text.translatable("tooltip.prueba_no1.tony_coin.badge").formatted(Formatting.GOLD));
+            tooltip.add(Text.translatable("tooltip.prueba_no1.tony_coin.lore").formatted(Formatting.GRAY));
+        }
+    };
 
     // HUEVO GENERADOR DE PI DIDI (Para invocarlo desde Creativo)
     public static final RegistryKey<Item> PI_DIDI_SPAWN_EGG_KEY = RegistryKey.of(

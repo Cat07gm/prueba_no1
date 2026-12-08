@@ -19,7 +19,6 @@ import java.util.List;
 
 public class RuletaTodoONadaScreen extends Screen {
 
-    private static final int[] BET_VALUES = {1, 2, 4, 8, 16};
     private static final ItemStack[] CURRENCY_STACKS = new ItemStack[3];
 
     private static ItemStack getCurrencyStack(int index) {
@@ -144,17 +143,19 @@ public class RuletaTodoONadaScreen extends Screen {
 
         context.drawText(textRenderer, "Apuesta base:", innerX + 114, cfgY + 6, EncyclopediaTheme.INK_BODY, false);
         int betX = innerX + 114;
-        for (int i = 0; i < BET_VALUES.length; i++) {
-            int val = BET_VALUES[i];
+        int[] betValues = RuletaTodoONadaBlockEntity.getBetPresets(state.currencyIndex());
+        for (int i = 0; i < betValues.length; i++) {
+            int val = betValues[i];
             boolean sel = state.betAmount() == val;
             int bx = betX + i * 32;
             int by = cfgY + 21;
+            final int presetIdx = i;
             drawActionButton(
                     context, bx, by, 28, 18,
                     String.valueOf(val),
                     sel ? ButtonStyle.EMERALD : (canSwitchConfig ? ButtonStyle.WOOD : ButtonStyle.PARCHMENT),
                     mouseX, mouseY,
-                    canSwitchConfig ? () -> sendAction(RuletaActionPayload.ACTION_SET_BET, idxOf(val)) : () -> {}
+                    canSwitchConfig ? () -> sendAction(RuletaActionPayload.ACTION_SET_BET, presetIdx) : () -> {}
             );
         }
 
@@ -197,7 +198,7 @@ public class RuletaTodoONadaScreen extends Screen {
 
             int btnW = (w - 12) / 2;
             int btnY = y + h - 26;
-            boolean canDouble = state.soloPot() * 2 <= 512;
+            boolean canDouble = state.soloPot() * 2 <= RuletaTodoONadaBlockEntity.getMaxSoloPot(state.currencyIndex());
             drawActionButton(
                     context, x, btnY, btnW, 22,
                     canDouble ? ("Doblar por " + (state.soloPot() * 2)) : "Límite alcanzado",
@@ -286,15 +287,6 @@ public class RuletaTodoONadaScreen extends Screen {
         int ty = y + (h - 8) / 2;
         context.drawTextWithShadow(textRenderer, trimmed, tx, ty, EncyclopediaTheme.CREAM_PRIMARY);
         buttons.add(new HitButton(x, y, w, h, onClick));
-    }
-
-    private static int idxOf(int val) {
-        for (int i = 0; i < BET_VALUES.length; i++) {
-            if (BET_VALUES[i] == val) {
-                return i;
-            }
-        }
-        return 1;
     }
 
     private int countOwned(Item item) {

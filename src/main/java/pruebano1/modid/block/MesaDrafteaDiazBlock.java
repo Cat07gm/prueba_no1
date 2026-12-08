@@ -308,7 +308,7 @@ public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
         if (!world.isClient()) {
             player.sendMessage(
                     Text.literal("Mesa Draftea Diaz: ").formatted(Formatting.LIGHT_PURPLE)
-                            .append(Text.literal("apuesta lingotes o gemas (ej. 8 de hierro o 2 diamantes). "
+                            .append(Text.literal("apuesta lingotes o gemas (ej. 32 de hierro o 8 diamantes). "
                                     + "Más raro = mejores premios.").formatted(Formatting.WHITE)),
                     true
             );
@@ -391,7 +391,7 @@ public class MesaDrafteaDiazBlock extends HorizontalFacingBlock {
             String winnerName = (trackedBettor != null && trackedBettor.name() != null && !trackedBettor.name().isBlank())
                     ? trackedBettor.name()
                     : (player != null ? player.getName().getString() : "Un jugador");
-            Text announcement = Text.literal("[Draftea] ").formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD)
+            Text announcement = Text.literal("[Draftea] ").formatted(Formatting.LIGHT_PURPLE)
                     .append(Text.literal(winnerName).formatted(Formatting.YELLOW))
                     .append(Text.literal(" sacó un gran premio en la Mesa Draftea Diaz: ").formatted(Formatting.GOLD))
                     .append(Text.literal(prize.getCount() + "x ").formatted(Formatting.WHITE))

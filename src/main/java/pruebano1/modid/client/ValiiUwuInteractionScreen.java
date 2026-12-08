@@ -139,18 +139,17 @@ public class ValiiUwuInteractionScreen extends Screen {
                     true
             ));
 
-            if (lv >= 5) {
+            int maxLv = AllyProgressionManager.getMaxLevel("valii_uwu");
+            if (lv >= maxLv) {
                 actionButtons.add(new MenuButtonSpec(
-                        Text.literal("Nivel Máx. (Nv. 5)").formatted(Formatting.GOLD),
+                        Text.literal("Nivel Máx. (Nv. " + maxLv + ")").formatted(Formatting.GOLD),
                         ValiiUwuActionPayload.ACTION_UPGRADE_LEVEL,
                         false
                 ));
             } else {
                 int coins = AllyProgressionManager.getUpgradeCostCoins("valii_uwu", lv);
-                int scarlet = AllyProgressionManager.getUpgradeCostScarletIngots("valii_uwu", lv);
-                String label = scarlet > 0
-                        ? "Subir Nv.2 (" + coins + " Coins+" + scarlet + " Esc.)"
-                        : "Subir Nivel (" + coins + " Coins)";
+                int diamonds = AllyProgressionManager.getUpgradeCostDiamonds("valii_uwu", lv);
+                String label = "Subir Nv." + (lv + 1) + " (" + coins + " TC / " + diamonds + " Diam.)";
                 actionButtons.add(new MenuButtonSpec(
                         Text.literal(label).formatted(Formatting.GREEN),
                         ValiiUwuActionPayload.ACTION_UPGRADE_LEVEL,
@@ -227,9 +226,11 @@ public class ValiiUwuInteractionScreen extends Screen {
         context.drawBorder(x0, y0, PANEL_WIDTH, this.panelHeight, COLOR_BORDER);
         context.fill(x0 + 1, y0 + 34, x1 - 1, y0 + 35, 0x66F7B7CD);
 
+        int maxLv = AllyProgressionManager.getMaxLevel("valii_uwu");
+        int shownLv = Math.min(maxLv, Math.max(1, this.data.allyLevel()));
         context.drawCenteredTextWithShadow(
                 this.textRenderer,
-                Text.literal("Valii Uwu · Nv." + Math.max(1, this.data.allyLevel()) + "/5").formatted(Formatting.WHITE),
+                Text.literal("Valii Uwu · Nv." + shownLv + "/" + maxLv).formatted(Formatting.WHITE),
                 x0 + PANEL_WIDTH / 2,
                 y0 + 7,
                 0xFFFFE6F0

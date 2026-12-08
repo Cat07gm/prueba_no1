@@ -1958,10 +1958,10 @@ public final class EncyclopediaRegistry {
                 .icon(ModBlocks.MESA_DRAFTEA_DIAZ)
                 .description("Mesa de apuestas de 5×3 instalada en el salón del Casino Draftea Tony Diaz. Haz clic derecho con el mineral o lingote requerido en la mano para apostar según 4 niveles de riesgo: a mayor nivel de apuesta, menos probabilidad de perder y mejores probabilidades de sacar premios Medios y Altos.")
                 .stats(
-                        new StatInfo("Nivel 0 (25% ganar)", "16 Carbón/Cobre/Redstone/Lapis o 12 Cuarzo", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new StatInfo("Nivel 1 (35% ganar)", "8 Hierro o 6 Oro", EncyclopediaEntry.GREEN_STAT_COLOR),
-                        new StatInfo("Nivel 2 (45% ganar)", "3 Esmeralda, 2 Diamante o 2 Escarlata", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new StatInfo("Nivel 3 (85% ganar)", "1 Lingote de Netherita", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                        new StatInfo("Nivel 0 (35% ganar)", "64 Carbón/Cobre/Redstone/Lapis o 48 Cuarzo", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Nivel 1 (45% ganar)", "32 Hierro o 24 Oro", EncyclopediaEntry.GREEN_STAT_COLOR),
+                        new StatInfo("Nivel 2 (55% ganar)", "35 Esmeralda, 8 Diamante o 6 Escarlata", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Nivel 3 (95% ganar)", "2 Lingotes de Netherita", EncyclopediaEntry.PURPLE_STAT_COLOR)
                 )
                 .drops(
                         DropInfo.of(Items.GOLDEN_CARROT, "Zanahoria Dorada", "x8 (Básico)"),
@@ -2022,7 +2022,7 @@ public final class EncyclopediaRegistry {
                 .description("Mesa giratoria en el corazón de Draftea Tony Diaz con dos modos de juego: Doble o Nada individual al 50% con rachas acumulables, o Bote entre MoMos donde varios amigos apuestan y uno solo se lleva la bolsa entera.")
                 .stats(
                         new StatInfo("Monedas", "Tony Coin, Escarlata o Diamante", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new StatInfo("Modo 1", "Doble o Nada (hasta 512)", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Modo 1", "Doble o Nada (hasta 512 TC)", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Modo 2", "Bote PvP (2 a 8 MoMos)", EncyclopediaEntry.GREEN_STAT_COLOR),
                         new StatInfo("Bonos de racha", "Premios extra y tótems raros", EncyclopediaEntry.PURPLE_STAT_COLOR)
                 )

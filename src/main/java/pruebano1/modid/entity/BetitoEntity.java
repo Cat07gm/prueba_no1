@@ -1,6 +1,11 @@
 package pruebano1.modid.entity;
 
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.ShulkerBoxBlock;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -15,10 +20,14 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
+import net.minecraft.fluid.FluidState;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -30,9 +39,16 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import pruebano1.modid.ModBlocks;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.Prueba_no1;
+import pruebano1.modid.world.AntiLonTerryDungeonManager;
+import pruebano1.modid.world.CisternaPiece;
 import pruebano1.modid.world.CisternaStructure;
+import pruebano1.modid.world.CisternaWorldState;
+import pruebano1.modid.world.DrafteaCasinoManager;
+import pruebano1.modid.world.HordeMobHelper;
+import pruebano1.modid.world.WhiteHousePrisonManager;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
@@ -43,6 +59,11 @@ public class BetitoEntity extends HostileEntity implements GeoEntity {
     private static final Identifier DEPTH_HEALTH_MOD = Identifier.of(Prueba_no1.MOD_ID, "betito_depth_hp");
     private static final Identifier DEPTH_DAMAGE_MOD = Identifier.of(Prueba_no1.MOD_ID, "betito_depth_dmg");
     private static final Identifier DEPTH_ARMOR_MOD = Identifier.of(Prueba_no1.MOD_ID, "betito_depth_armor");
+    private static final Identifier ELITE_HEALTH_MOD = Identifier.of(Prueba_no1.MOD_ID, "betito_elite_hp");
+    private static final Identifier ELITE_DAMAGE_MOD = Identifier.of(Prueba_no1.MOD_ID, "betito_elite_dmg");
+    private static final Identifier ELITE_ARMOR_MOD = Identifier.of(Prueba_no1.MOD_ID, "betito_elite_armor");
+    private static final Identifier ELITE_SPEED_MOD = Identifier.of(Prueba_no1.MOD_ID, "betito_elite_speed");
+    private static final Identifier ELITE_SCALE_MOD = Identifier.of(Prueba_no1.MOD_ID, "betito_elite_scale");
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("walk");
@@ -54,6 +75,7 @@ public class BetitoEntity extends HostileEntity implements GeoEntity {
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private int depthTier = 0;
+    private boolean elite = false;
     private int vomitCooldown = 50;
     private int contactBurstCooldown = 0;
     private int vomitPauseTicks = 0;
@@ -79,9 +101,21 @@ public class BetitoEntity extends HostileEntity implements GeoEntity {
         return this.depthTier;
     }
 
+    public boolean isElite() {
+        return this.elite;
+    }
+
+    public void setElite(boolean elite) {
+        this.elite = elite;
+        applyEliteModifiers(true);
+    }
+
     public void setDepthTier(int tier) {
         this.depthTier = MathHelper.clamp(tier, 0, 5);
         applyDepthScaling();
+        if (this.elite) {
+            applyEliteModifiers(true);
+        }
     }
 
     private void applyDepthScaling() {
@@ -113,6 +147,68 @@ public class BetitoEntity extends HostileEntity implements GeoEntity {
                         DEPTH_ARMOR_MOD, this.depthTier, EntityAttributeModifier.Operation.ADD_VALUE
                 ));
             }
+        }
+    }
+
+    private void applyEliteModifiers(boolean healToFull) {
+        applyAttributeModifier(
+                EntityAttributes.MAX_HEALTH,
+                ELITE_HEALTH_MOD,
+                this.elite ? 2.0D : 0.0D,
+                EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+        );
+        applyAttributeModifier(
+                EntityAttributes.ATTACK_DAMAGE,
+                ELITE_DAMAGE_MOD,
+                this.elite ? 0.25D : 0.0D,
+                EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+        );
+        applyAttributeModifier(
+                EntityAttributes.ARMOR,
+                ELITE_ARMOR_MOD,
+                this.elite ? 4.0D : 0.0D,
+                EntityAttributeModifier.Operation.ADD_VALUE
+        );
+        applyAttributeModifier(
+                EntityAttributes.MOVEMENT_SPEED,
+                ELITE_SPEED_MOD,
+                this.elite ? 0.15D : 0.0D,
+                EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+        );
+        applyAttributeModifier(
+                EntityAttributes.SCALE,
+                ELITE_SCALE_MOD,
+                this.elite ? 0.12D : 0.0D,
+                EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
+        );
+
+        if (this.elite) {
+            this.experiencePoints = 120;
+            this.addCommandTag(HordeMobHelper.HORDE_ELITE_TAG);
+            if (healToFull) {
+                this.setHealth(this.getMaxHealth());
+            } else {
+                this.setHealth(Math.min(this.getHealth(), this.getMaxHealth()));
+            }
+        } else {
+            this.experiencePoints = 35;
+            this.removeCommandTag(HordeMobHelper.HORDE_ELITE_TAG);
+        }
+    }
+
+    private void applyAttributeModifier(
+            net.minecraft.registry.entry.RegistryEntry<net.minecraft.entity.attribute.EntityAttribute> attribute,
+            Identifier id,
+            double value,
+            EntityAttributeModifier.Operation operation
+    ) {
+        EntityAttributeInstance instance = this.getAttributeInstance(attribute);
+        if (instance == null) {
+            return;
+        }
+        instance.removeModifier(id);
+        if (value > 0.0D) {
+            instance.addPersistentModifier(new EntityAttributeModifier(id, value, operation));
         }
     }
 
@@ -203,6 +299,10 @@ public class BetitoEntity extends HostileEntity implements GeoEntity {
 
         this.getLookControl().lookAt(target, 25.0F, 25.0F);
         double distSq = this.squaredDistanceTo(target);
+
+        if (this.elite && (this.age + this.getId()) % 6 == 0 && (this.horizontalCollision || distSq > 2.2D * 2.2D)) {
+            breakPathObstacles(world, target);
+        }
 
         if (this.contactBurstCooldown <= 0) {
             Box touchBox = this.getBoundingBox().expand(0.95D);
@@ -296,19 +396,150 @@ public class BetitoEntity extends HostileEntity implements GeoEntity {
         return false;
     }
 
-    @Override
-    public void onDeath(DamageSource damageSource) {
-        super.onDeath(damageSource);
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
-            if (this.depthTier >= 4 || !CisternaStructure.isPosInCisterna(serverWorld, this.getBlockPos())) {
-                this.dropStack(serverWorld, new ItemStack(ModItem.RESIDUO_BETITO, 1 + this.random.nextInt(2)));
-                if (this.random.nextFloat() < 0.35F) {
-                    this.dropStack(serverWorld, new ItemStack(ModItem.ANORITA_SONIC_BOW));
+    private void breakPathObstacles(ServerWorld world, LivingEntity target) {
+        Vec3d forward = new Vec3d(target.getX() - this.getX(), 0.0D, target.getZ() - this.getZ());
+        if (forward.lengthSquared() < 1.0E-4D) {
+            Vec3d look = this.getRotationVec(1.0F);
+            forward = new Vec3d(look.x, 0.0D, look.z);
+        }
+        if (forward.lengthSquared() < 1.0E-4D) {
+            return;
+        }
+        Vec3d dir = forward.normalize();
+        Box sweep = this.getBoundingBox().expand(0.35D, 0.0D, 0.35D).offset(dir.x * 0.45D, 0.0D, dir.z * 0.45D);
+        int minX = MathHelper.floor(sweep.minX);
+        int maxX = MathHelper.floor(sweep.maxX);
+        int minY = MathHelper.ceil(sweep.minY - 0.05D);
+        int maxY = MathHelper.floor(sweep.maxY + 0.30D);
+        int minZ = MathHelper.floor(sweep.minZ);
+        int maxZ = MathHelper.floor(sweep.maxZ);
+
+        CisternaStructure.CisternaAnchor anchor = CisternaStructure.getOrResolveUniqueAnchor(world);
+        if (anchor != null
+                && Math.abs(this.getBlockX() - anchor.centerX()) <= CisternaPiece.ESTATE_RADIUS
+                && Math.abs(this.getBlockZ() - anchor.centerZ()) <= CisternaPiece.ESTATE_RADIUS
+                && this.getY() >= anchor.baseY() + 0.5D) {
+            minY = Math.max(minY, anchor.baseY() + 1);
+        }
+        if (minY > maxY) {
+            return;
+        }
+
+        BlockPos.Mutable pos = new BlockPos.Mutable();
+        BlockState lastBroken = null;
+        BlockPos lastBrokenPos = null;
+        int broken = 0;
+
+        for (int y = maxY; y >= minY && broken < 6; y--) {
+            for (int x = minX; x <= maxX && broken < 6; x++) {
+                for (int z = minZ; z <= maxZ && broken < 6; z++) {
+                    pos.set(x, y, z);
+                    if (!world.isChunkLoaded(pos)) {
+                        continue;
+                    }
+                    BlockState state = world.getBlockState(pos);
+                    if (!canEliteBreakBlock(world, pos, state)) {
+                        continue;
+                    }
+                    BlockPos immutablePos = pos.toImmutable();
+                    BlockEntity be = world.getBlockEntity(immutablePos);
+                    if (be != null || state.getBlock() instanceof ShulkerBoxBlock) {
+                        world.breakBlock(immutablePos, true, this);
+                    } else {
+                        FluidState fluid = world.getFluidState(immutablePos);
+                        world.setBlockState(immutablePos, fluid.isEmpty() ? Blocks.AIR.getDefaultState() : fluid.getBlockState(), Block.NOTIFY_LISTENERS);
+                    }
+                    lastBroken = state;
+                    lastBrokenPos = immutablePos;
+                    broken++;
                 }
             }
-            if (this.random.nextFloat() < 0.45F) {
-                this.dropStack(serverWorld, new ItemStack(ModItem.KILO_DE_TORTILLAS, 1 + this.random.nextInt(2)));
+        }
+
+        if (broken > 0 && lastBroken != null && lastBrokenPos != null) {
+            world.playSound(
+                    null,
+                    lastBrokenPos,
+                    lastBroken.getSoundGroup().getBreakSound(),
+                    SoundCategory.HOSTILE,
+                    0.95F,
+                    0.75F
+            );
+            world.spawnParticles(
+                    new BlockStateParticleEffect(ParticleTypes.BLOCK, lastBroken),
+                    lastBrokenPos.getX() + 0.5D,
+                    lastBrokenPos.getY() + 0.5D,
+                    lastBrokenPos.getZ() + 0.5D,
+                    5,
+                    0.3D,
+                    0.3D,
+                    0.3D,
+                    0.05D
+            );
+        }
+    }
+
+    private static boolean canEliteBreakBlock(ServerWorld world, BlockPos pos, BlockState state) {
+        if (state.isAir() || state.getCollisionShape(world, pos).isEmpty()) {
+            return false;
+        }
+        if (state.isOf(Blocks.OBSIDIAN) || state.isOf(Blocks.CRYING_OBSIDIAN)) {
+            return false;
+        }
+        if (state.getHardness(world, pos) < 0.0F || state.isIn(BlockTags.WITHER_IMMUNE)) {
+            return false;
+        }
+        if (state.isOf(ModBlocks.SOCCER_BALL_BLOCK)
+                || state.isOf(ModBlocks.FOREST_WALL_NOTICE)
+                || state.isOf(ModBlocks.FOREST_GROUND_NOTICE)) {
+            return false;
+        }
+        if ("waystones".equals(Registries.BLOCK.getId(state.getBlock()).getNamespace())) {
+            return false;
+        }
+        if (DrafteaCasinoManager.isProtectedBlock(world, pos)
+                || WhiteHousePrisonManager.isProtectedPrisonBlock(world, pos)
+                || AntiLonTerryDungeonManager.isProtectedBlock(world, pos)) {
+            return false;
+        }
+        if (CisternaWorldState.get(world).isChestStocked(pos)) {
+            return false;
+        }
+        return !(world.getBlockEntity(pos) instanceof LootableContainerBlockEntity lc && lc.getLootTable() != null);
+    }
+
+    @Override
+    protected void dropLoot(ServerWorld world, DamageSource damageSource, boolean causedByPlayer) {
+        super.dropLoot(world, damageSource, causedByPlayer);
+        if (this.elite) {
+            this.dropStack(world, new ItemStack(ModItem.RESIDUO_BETITO, 2 + this.random.nextInt(2)));
+            this.dropStack(world, new ItemStack(ModItem.BETITO_VOMIT, 4 + this.random.nextInt(4)));
+            this.dropStack(world, new ItemStack(ModItem.BOTIQUIN_TACTICO, 2 + this.random.nextInt(2)));
+            this.dropStack(world, new ItemStack(ModItem.TONY_COIN, 4 + this.random.nextInt(3)));
+            this.dropStack(world, new ItemStack(ModItem.GOLDEN_KILO_DE_TORTILLAS, 1 + this.random.nextInt(2)));
+            this.dropStack(world, new ItemStack(ModItem.KILO_DE_TORTILLAS, 2 + this.random.nextInt(2)));
+            if (this.random.nextFloat() < 0.75F) {
+                this.dropStack(world, new ItemStack(ModItem.RAW_ANORITA, 1 + this.random.nextInt(2)));
             }
+            if (this.random.nextFloat() < 0.65F) {
+                this.dropStack(world, new ItemStack(ModItem.SALARIO_IMPERIAL_INGOT, 1 + this.random.nextInt(2)));
+            }
+            if (this.random.nextFloat() < 0.50F) {
+                this.dropStack(world, new ItemStack(ModItem.SIXTOTEM));
+            }
+            if (this.random.nextFloat() < 0.35F) {
+                this.dropStack(world, new ItemStack(ModItem.ANORITA_UPGRADE_SMITHING_TEMPLATE));
+            }
+            return;
+        }
+        if (this.depthTier >= 4 || !CisternaStructure.isPosInCisterna(world, this.getBlockPos())) {
+            this.dropStack(world, new ItemStack(ModItem.RESIDUO_BETITO, 1 + this.random.nextInt(2)));
+            if (this.random.nextFloat() < 0.35F) {
+                this.dropStack(world, new ItemStack(ModItem.ANORITA_SONIC_BOW));
+            }
+        }
+        if (this.random.nextFloat() < 0.45F) {
+            this.dropStack(world, new ItemStack(ModItem.KILO_DE_TORTILLAS, 1 + this.random.nextInt(2)));
         }
     }
 
@@ -316,6 +547,7 @@ public class BetitoEntity extends HostileEntity implements GeoEntity {
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         nbt.putInt("DepthTier", this.depthTier);
+        nbt.putBoolean("Elite", this.elite);
     }
 
     @Override
@@ -323,6 +555,10 @@ public class BetitoEntity extends HostileEntity implements GeoEntity {
         super.readCustomDataFromNbt(nbt);
         if (nbt.contains("DepthTier")) {
             setDepthTier(nbt.getInt("DepthTier"));
+        }
+        if (nbt.contains("Elite")) {
+            this.elite = nbt.getBoolean("Elite");
+            applyEliteModifiers(!nbt.contains("Health"));
         }
     }
 

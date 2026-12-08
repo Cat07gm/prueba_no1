@@ -270,10 +270,6 @@ public final class WorldDayDifficultyManager {
                     PLAYER_GRAB_COOLDOWN_UNTIL.put(grab.playerUuid, sw.getTime() + 100L);
                     ServerPlayerEntity player = sw.getServer().getPlayerManager().getPlayer(grab.playerUuid);
                     if (player != null && player.isAlive()) {
-                        player.sendMessage(
-                                Text.literal("¡Derrotaste al Fantasma y te liberaste!").formatted(Formatting.GREEN),
-                                true
-                        );
                         player.playSoundToPlayer(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 0.85F, 1.25F);
                     }
                 }
@@ -978,11 +974,6 @@ public final class WorldDayDifficultyManager {
                 SoundEvents.ENTITY_PHANTOM_FLAP, SoundCategory.HOSTILE, 1.0F, 0.95F);
         world.spawnParticles(ParticleTypes.CLOUD, player.getX(), player.getBodyY(0.75D), player.getZ(),
                 10, 0.35D, 0.35D, 0.35D, 0.04D);
-        player.sendMessage(
-                Text.literal("¡Un Fantasma te está elevando! ¡Mátalo antes de que te suelte!")
-                        .formatted(Formatting.RED, Formatting.BOLD),
-                true
-        );
     }
 
     private static void tickActivePhantomGrabs(MinecraftServer server) {
@@ -1008,10 +999,6 @@ public final class WorldDayDifficultyManager {
             if (!(rawPhantom instanceof PhantomEntity phantom) || !phantom.isAlive() || phantom.isRemoved()) {
                 it.remove();
                 PLAYER_GRAB_COOLDOWN_UNTIL.put(grab.playerUuid, world.getTime() + 100L);
-                player.sendMessage(
-                        Text.literal("¡Derrotaste al Fantasma y te liberaste!").formatted(Formatting.GREEN),
-                        true
-                );
                 player.playSoundToPlayer(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 0.85F, 1.25F);
                 continue;
             }
@@ -1088,13 +1075,6 @@ public final class WorldDayDifficultyManager {
                         grab.carryX, grab.carryY + 1.85D, grab.carryZ,
                         3, 0.25D, 0.1D, 0.25D, 0.02D);
             }
-            if (grab.ticksHeld > 0 && grab.ticksHeld % 15 == 0) {
-                player.sendMessage(
-                        Text.literal("¡Un Fantasma te está elevando! ¡Mátalo antes de que te suelte!")
-                                .formatted(Formatting.RED, Formatting.BOLD),
-                        true
-                );
-            }
             grab.ticksHeld++;
         }
     }
@@ -1141,9 +1121,5 @@ public final class WorldDayDifficultyManager {
         world.spawnParticles(ParticleTypes.GUST,
                 player.getX(), player.getBodyY(0.8D), player.getZ(),
                 4, 0.3D, 0.2D, 0.3D, 0.05D);
-        player.sendMessage(
-                Text.literal("¡El Fantasma te soltó desde las alturas!").formatted(Formatting.RED),
-                true
-        );
     }
 }

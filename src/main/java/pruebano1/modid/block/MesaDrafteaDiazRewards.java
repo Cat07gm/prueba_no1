@@ -27,25 +27,25 @@ public final class MesaDrafteaDiazRewards {
     }
 
     public static final List<Bet> BETS = List.of(
-            // Nivel 0(75% de perder)
-            new Bet(Items.COAL, 16, 0),
-            new Bet(Items.COPPER_INGOT, 16, 0),
-            new Bet(Items.REDSTONE, 16, 0),
-            new Bet(Items.LAPIS_LAZULI, 16, 0),
-            new Bet(Items.QUARTZ, 12, 0),
-            // Nivel 1(65% de perder)
-            new Bet(Items.IRON_INGOT, 8, 1),
-            new Bet(Items.GOLD_INGOT, 6, 1),
-            // Nivel 2(55% de perder)
-            new Bet(Items.EMERALD, 3, 2),
-            new Bet(Items.DIAMOND, 2, 2),
-            new Bet(ModItem.SCARLET_INGOT, 2, 2),
-            // Nivel 3(15% de perder)
-            new Bet(Items.NETHERITE_INGOT, 1, 3)
+            // Nivel 0 (65% de perder / 35% de ganar)
+            new Bet(Items.COAL, 64, 0),
+            new Bet(Items.COPPER_INGOT, 64, 0),
+            new Bet(Items.REDSTONE, 64, 0),
+            new Bet(Items.LAPIS_LAZULI, 64, 0),
+            new Bet(Items.QUARTZ, 48, 0),
+            // Nivel 1 (55% de perder / 45% de ganar)
+            new Bet(Items.IRON_INGOT, 32, 1),
+            new Bet(Items.GOLD_INGOT, 24, 1),
+            // Nivel 2 (45% de perder / 55% de ganar — equivalente a 1 Tony Coin)
+            new Bet(Items.EMERALD, 35, 2),
+            new Bet(Items.DIAMOND, 8, 2),
+            new Bet(ModItem.SCARLET_INGOT, 6, 2),
+            // Nivel 3 (5% de perder / 95% de ganar)
+            new Bet(Items.NETHERITE_INGOT, 2, 3)
     );
 
     /** Probabilidad de que la casa gane y no salga nada, por nivel de la apuesta*/
-    public static final int[] LOSE_CHANCE = {75, 65, 55, 15};
+    public static final int[] LOSE_CHANCE = {65, 55, 45, 5};
 
     public static final int[][] CATEGORY_WEIGHTS = {
             {90, 9, 1},

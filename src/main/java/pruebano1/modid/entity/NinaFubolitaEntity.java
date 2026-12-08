@@ -10,6 +10,9 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.boss.ServerBossBar;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
@@ -43,6 +46,11 @@ public class NinaFubolitaEntity extends HostileEntity implements GeoEntity {
     private static final RawAnimation SWIM_ANIM = RawAnimation.begin().thenLoop("swim");
     private static final RawAnimation ATTACK_ANIM = RawAnimation.begin().thenPlay("attack");
 
+    private static final TrackedData<Boolean> IN_COMBAT = DataTracker.registerData(
+            NinaFubolitaEntity.class,
+            TrackedDataHandlerRegistry.BOOLEAN
+    );
+
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private final ServerBossBar bossBar = new ServerBossBar(
             Text.translatable("entity.prueba_no1.nina_fubolita"),
@@ -57,6 +65,20 @@ public class NinaFubolitaEntity extends HostileEntity implements GeoEntity {
         super(entityType, world);
         this.setPersistent();
         this.experiencePoints = 35;
+    }
+
+    @Override
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(IN_COMBAT, false);
+    }
+
+    public boolean isInCombat() {
+        return this.dataTracker.get(IN_COMBAT);
+    }
+
+    public boolean shouldPlayBossMusic() {
+        return this.isAlive() && this.dataTracker.get(IN_COMBAT);
     }
 
     public static DefaultAttributeContainer.Builder createNinaFubolitaAttributes() {
@@ -102,7 +124,9 @@ public class NinaFubolitaEntity extends HostileEntity implements GeoEntity {
             }
         }
 
-        this.bossBar.setVisible(target != null && target.isAlive() && this.squaredDistanceTo(target) <= 44.0D * 44.0D);
+        boolean inCombat = target != null && target.isAlive() && this.squaredDistanceTo(target) <= 44.0D * 44.0D;
+        this.bossBar.setVisible(inCombat);
+        this.dataTracker.set(IN_COMBAT, inCombat);
 
         if (target == null || !target.isAlive()) {
             return;
@@ -189,6 +213,7 @@ public class NinaFubolitaEntity extends HostileEntity implements GeoEntity {
                 }
             }
         }
+        this.dataTracker.set(IN_COMBAT, false);
         this.bossBar.clearPlayers();
     }
 

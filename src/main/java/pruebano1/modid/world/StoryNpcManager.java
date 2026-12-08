@@ -614,6 +614,23 @@ public final class StoryNpcManager {
             return;
         }
 
+        ensureCoreLobbyNpcs(overworld, anchor, story);
+        if ((story.isCharlieUnlocked()
+                && story.getCurrentStep() != StoryStep.RECRUIT_CHARLIE_KIRK
+                && "charlie_kirk_ally".equals(story.getCurrentStep().getExpectedNpcKey()))
+                || (story.isAmloUnlocked()
+                && story.getCurrentStep() != StoryStep.RECRUIT_AMLO_POST_CLAUDIA
+                && "amlo_ally".equals(story.getCurrentStep().getExpectedNpcKey()))) {
+            gatherIdleRecruitedAlliesToLobby(overworld, anchor, story);
+        }
+    }
+
+    private static void ensureCoreLobbyNpcs(
+            ServerWorld overworld,
+            LobbyTowerManager.LobbyAnchor anchor,
+            StoryProgressionState story
+    ) {
+        MinecraftServer server = overworld.getServer();
         RoqueEntity existingRoque = story.getRoqueUuid() != null ? findLoaded(server, story.getRoqueUuid(), RoqueEntity.class) : null;
         if (existingRoque == null && (!story.isRoqueSpawned() || story.getRoqueUuid() == null || story.isRoquePendingRespawn())) {
             existingRoque = findUniqueInLoadedWorlds(server, RoqueEntity.class, RoqueEntity::isUniqueLobbyNpc);
@@ -685,14 +702,6 @@ public final class StoryNpcManager {
         }
         if (story.isAmloUnlocked() && story.isAmloPendingRespawn()) {
             respawnAmloInLobby(overworld, story);
-        }
-        if ((story.isCharlieUnlocked()
-                && story.getCurrentStep() != StoryStep.RECRUIT_CHARLIE_KIRK
-                && "charlie_kirk_ally".equals(story.getCurrentStep().getExpectedNpcKey()))
-                || (story.isAmloUnlocked()
-                && story.getCurrentStep() != StoryStep.RECRUIT_AMLO_POST_CLAUDIA
-                && "amlo_ally".equals(story.getCurrentStep().getExpectedNpcKey()))) {
-            bringIdleRecruitedAlliesToLobby(overworld.getServer());
         }
     }
 
@@ -1325,8 +1334,18 @@ public final class StoryNpcManager {
         if (anchor == null || story == null) {
             return;
         }
-        ensureLobbyNpcsOnPlace(overworld);
+        if (!LobbyTowerManager.isDisabled(server)) {
+            ensureCoreLobbyNpcs(overworld, anchor, story);
+        }
+        gatherIdleRecruitedAlliesToLobby(overworld, anchor, story);
+    }
 
+    private static void gatherIdleRecruitedAlliesToLobby(
+            ServerWorld overworld,
+            LobbyTowerManager.LobbyAnchor anchor,
+            StoryProgressionState story
+    ) {
+        MinecraftServer server = overworld.getServer();
         if (story.isZioxRescued() && !story.isZioxDead()) {
             LivingEntity ziox = findNpcByKey(server, "ziox");
             if (ziox == null && (story.isZioxPendingRespawn() || !story.isZioxSpawned() || story.getZioxUuid() == null)) {
@@ -1840,7 +1859,7 @@ public final class StoryNpcManager {
                         false
                 );
                 p.sendMessage(
-                        Text.literal("✦ El alma de Ziox se funde en luz eterna... ✦").formatted(Formatting.GOLD),
+                        Text.literal("No hay otro mensaje, negro").formatted(Formatting.GOLD),
                         true
                 );
             }

@@ -88,6 +88,7 @@ public final class PalacioNacionalHordeManager {
     private static final Map<UUID, BlockPos> activeMobPositions = new HashMap<>();
     private static int tickCounter = 0;
     private static int activeWave = 0;
+    private static int waveElapsedTicks = 0;
     private static int intermissionTicks = 0;
     private static int idleNoPlayerTicks = 0;
     private static int waveTotalSpawned = 0;
@@ -103,6 +104,7 @@ public final class PalacioNacionalHordeManager {
     public static void clearServerCaches() {
         tickCounter = 0;
         activeWave = 0;
+        waveElapsedTicks = 0;
         intermissionTicks = 0;
         idleNoPlayerTicks = 0;
         waveTotalSpawned = 0;
@@ -341,6 +343,9 @@ public final class PalacioNacionalHordeManager {
             return;
         }
 
+        waveElapsedTicks += TICK_INTERVAL;
+        boolean glowActive = waveElapsedTicks >= HordeMobHelper.WAVE_GLOW_DELAY_TICKS;
+
         Iterator<UUID> iterator = activeMobUuids.iterator();
         while (iterator.hasNext()) {
             UUID mobId = iterator.next();
@@ -360,12 +365,16 @@ public final class PalacioNacionalHordeManager {
                 continue;
             }
             activeMobPositions.put(mobId, mob.getBlockPos());
-            ensureWaveMobGlowing(mob);
+            if (glowActive) {
+                HordeMobHelper.ensureHordeMobGlowing(mob);
+            }
             ServerPlayerEntity closestPlayer = findClosestCombatPlayer(mob, zonePlayers);
             if (closestPlayer == null && !zonePlayers.isEmpty()) {
                 closestPlayer = zonePlayers.get(overworld.random.nextInt(zonePlayers.size()));
             }
-            if (closestPlayer != null && mob.squaredDistanceTo(closestPlayer) > STRAGGLER_RELOCATE_DIST_SQ) {
+            if (HordeMobHelper.canRelocateToPlayer(mob)
+                    && closestPlayer != null
+                    && mob.squaredDistanceTo(closestPlayer) > STRAGGLER_RELOCATE_DIST_SQ) {
                 List<ServerPlayerEntity> combatTargets = getPreferredSpawnTargets(zonePlayers);
                 ServerPlayerEntity relocTarget = combatTargets.get(overworld.random.nextInt(combatTargets.size()));
                 BlockPos relocPos = findSafeSpawnPosNearPlayer(overworld, anchor, relocTarget, zonePlayers);
@@ -418,7 +427,7 @@ public final class PalacioNacionalHordeManager {
             intermissionTicks = INTERMISSION_TICKS;
             HORDE_BOSS_BAR.setColor(BossBar.Color.YELLOW);
             HORDE_BOSS_BAR.setName(Text.literal(
-                    "¡Oleada " + activeWave + " superada! Siguiente en 5s"
+                    "Oleada " + activeWave + " superada. Siguiente en 5s"
             ).formatted(Formatting.GREEN));
             HORDE_BOSS_BAR.setPercent(0.0F);
             for (ServerPlayerEntity player : zonePlayers) {
@@ -444,6 +453,7 @@ public final class PalacioNacionalHordeManager {
             discardResidualPalacioMobs(world, anchor);
         }
         activeWave = wave;
+        waveElapsedTicks = 0;
         pendingStartDelayTicks = 0;
         intermissionTicks = 0;
         activeMobUuids.clear();
@@ -496,17 +506,17 @@ public final class PalacioNacionalHordeManager {
             mob.addCommandTag(COMMAND_TAG);
 
             applyWaveAttributes(mob, healthBonus, damageBonus, speedBonus, armorBonus);
-            ensureWaveMobGlowing(mob);
 
             boolean isEliteCaptain = (wave == 3 && i < 2) || (wave == TOTAL_WAVES && i < 3);
             if (isEliteCaptain) {
+                mob.addCommandTag(HordeMobHelper.HORDE_ELITE_TAG);
                 mob.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 20 * 600, 0, false, true, true));
                 mob.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 20 * 600, 0, false, true, true));
                 mob.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 20 * 600, 1, false, true, true));
                 Text baseName = mob.getType().getName();
                 mob.setCustomName(
                         Text.literal("Escolta Presidencial — ")
-                                .formatted(Formatting.GOLD, Formatting.BOLD)
+                                .formatted(Formatting.GOLD)
                                 .append(baseName.copy().formatted(Formatting.YELLOW))
                 );
                 mob.setCustomNameVisible(true);
@@ -616,12 +626,6 @@ public final class PalacioNacionalHordeManager {
         }
         instance.removeModifier(id);
         instance.addTemporaryModifier(new EntityAttributeModifier(id, value, operation));
-    }
-
-    private static void ensureWaveMobGlowing(PalacioNacionalMobEntity mob) {
-        if (!mob.hasStatusEffect(StatusEffects.GLOWING)) {
-            mob.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 20 * 600, 0, true, false, false));
-        }
     }
 
     private static List<ServerPlayerEntity> getPreferredSpawnTargets(List<ServerPlayerEntity> zonePlayers) {
@@ -763,7 +767,7 @@ public final class PalacioNacionalHordeManager {
             ));
             player.networkHandler.sendPacket(new SubtitleS2CPacket(
                     Text.literal(wave == TOTAL_WAVES
-                                    ? "¡Última resistencia de El Palacio Nacional!"
+                                    ? "Última resistencia de El Palacio Nacional"
                                     : "Granaderos y fuerzas del Palacio avanzan contra ti")
                             .formatted(Formatting.YELLOW)
             ));
@@ -778,6 +782,7 @@ public final class PalacioNacionalHordeManager {
     ) {
         state.setPostClaudiaHordesCompleted(true);
         activeWave = 0;
+        waveElapsedTicks = 0;
         pendingStartDelayTicks = 0;
         intermissionTicks = 0;
         idleNoPlayerTicks = 0;
@@ -797,7 +802,7 @@ public final class PalacioNacionalHordeManager {
         for (ServerPlayerEntity player : zonePlayers) {
             player.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 70, 20));
             player.networkHandler.sendPacket(new TitleS2CPacket(
-                    Text.literal("¡PALACIO NACIONAL DESPEJADO!").formatted(Formatting.GOLD, Formatting.BOLD)
+                    Text.literal("PALACIO NACIONAL DESPEJADO").formatted(Formatting.GOLD, Formatting.BOLD)
             ));
             player.networkHandler.sendPacket(new SubtitleS2CPacket(
                     Text.literal("Completaste las " + TOTAL_WAVES + " oleadas finales")
@@ -805,7 +810,7 @@ public final class PalacioNacionalHordeManager {
             ));
             player.playSoundToPlayer(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 1.0F, 1.0F);
             player.sendMessage(
-                    Text.literal("★ ¡Has superado todas las hordas de El Palacio Nacional!")
+                    Text.literal("★ Has superado todas las hordas de El Palacio Nacional")
                             .formatted(Formatting.GOLD),
                     false
             );
@@ -829,6 +834,7 @@ public final class PalacioNacionalHordeManager {
             }
         }
         activeWave = 0;
+        waveElapsedTicks = 0;
         pendingStartDelayTicks = 0;
         intermissionTicks = 0;
         idleNoPlayerTicks = 0;

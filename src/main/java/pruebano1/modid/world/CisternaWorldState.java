@@ -3,6 +3,7 @@ package pruebano1.modid.world;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateManager;
 import org.jetbrains.annotations.Nullable;
@@ -26,8 +27,11 @@ public class CisternaWorldState extends PersistentState {
     private volatile boolean hatchOpened = false;
     private volatile boolean phase2Darkness = false;
     private volatile boolean ninaSummoned = false;
+    private volatile boolean forestHordesCompleted = false;
+    private volatile int spiralHordeTiersMask = 0;
     private volatile boolean allRadiusChunksUpgraded = false;
     private final Set<Long> upgradedChunks = ConcurrentHashMap.newKeySet();
+    private final Set<Long> stockedChests = ConcurrentHashMap.newKeySet();
 
     public static final Type<CisternaWorldState> TYPE = new Type<>(
             CisternaWorldState::new,
@@ -59,6 +63,13 @@ public class CisternaWorldState extends PersistentState {
         state.ninaSummoned = nbt.contains("NinaSummoned")
                 ? nbt.getBoolean("NinaSummoned")
                 : state.hatchRevealed;
+        state.forestHordesCompleted = nbt.getBoolean("ForestHordesCompleted");
+        state.spiralHordeTiersMask = nbt.getInt("SpiralHordeTiersMask");
+        if (nbt.contains("StockedChests")) {
+            for (long packedPos : nbt.getLongArray("StockedChests")) {
+                state.stockedChests.add(packedPos);
+            }
+        }
         int loadedVersion = nbt.getInt("LayoutVersion");
         if (loadedVersion >= CURRENT_LAYOUT_VERSION && nbt.contains("UpgradedChunks")) {
             state.layoutVersion = loadedVersion;
@@ -83,6 +94,9 @@ public class CisternaWorldState extends PersistentState {
         nbt.putBoolean("HatchOpened", this.hatchOpened);
         nbt.putBoolean("Phase2Darkness", this.phase2Darkness);
         nbt.putBoolean("NinaSummoned", this.ninaSummoned);
+        nbt.putBoolean("ForestHordesCompleted", this.forestHordesCompleted);
+        nbt.putInt("SpiralHordeTiersMask", this.spiralHordeTiersMask);
+        nbt.putLongArray("StockedChests", this.stockedChests.stream().mapToLong(Long::longValue).toArray());
         long[] arr = this.upgradedChunks.stream().mapToLong(Long::longValue).toArray();
         nbt.putLongArray("UpgradedChunks", arr);
         return nbt;
@@ -171,6 +185,51 @@ public class CisternaWorldState extends PersistentState {
     public void setPhase2Darkness(boolean darkness) {
         if (this.phase2Darkness != darkness) {
             this.phase2Darkness = darkness;
+            this.markDirty();
+        }
+    }
+
+    public boolean areForestHordesCompleted() {
+        return this.forestHordesCompleted;
+    }
+
+    public void setForestHordesCompleted(boolean completed) {
+        if (this.forestHordesCompleted != completed) {
+            this.forestHordesCompleted = completed;
+            this.markDirty();
+        }
+    }
+
+    public boolean isSpiralHordeTierTriggered(int tier) {
+        return tier >= 0 && tier < 31 && (this.spiralHordeTiersMask & (1 << tier)) != 0;
+    }
+
+    public boolean markSpiralHordeTierTriggered(int tier) {
+        if (tier < 0 || tier >= 31) {
+            return false;
+        }
+        int bit = 1 << tier;
+        if ((this.spiralHordeTiersMask & bit) == 0) {
+            this.spiralHordeTiersMask |= bit;
+            this.markDirty();
+            return true;
+        }
+        return false;
+    }
+
+    public void resetSpiralHordeTiers() {
+        if (this.spiralHordeTiersMask != 0) {
+            this.spiralHordeTiersMask = 0;
+            this.markDirty();
+        }
+    }
+
+    public boolean isChestStocked(BlockPos pos) {
+        return this.stockedChests.contains(pos.asLong());
+    }
+
+    public void markChestStocked(BlockPos pos) {
+        if (this.stockedChests.add(pos.asLong())) {
             this.markDirty();
         }
     }

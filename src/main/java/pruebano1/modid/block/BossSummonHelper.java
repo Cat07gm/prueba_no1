@@ -81,14 +81,12 @@ public final class BossSummonHelper {
             String joined = String.join(", ", missingNames);
             String placeLabel = altarInsideDungeon ? dungeonDisplayName : "el área de invocación";
             caller.sendMessage(
-                    Text.literal(blockTitle + ": ")
-                            .formatted(Formatting.RED)
-                            .append(Text.literal(
-                                    "Todos los jugadores conectados deben estar dentro de " + placeLabel
-                                            + " para invocar a " + bossDisplayName
-                                            + " (" + presentCount + "/" + totalEligible
-                                            + "). Faltan: " + joined
-                            ).formatted(Formatting.YELLOW)),
+                    Text.literal(
+                            "Todos los jugadores conectados deben estar dentro de " + placeLabel
+                                    + " para invocar a " + bossDisplayName
+                                    + " (" + presentCount + "/" + totalEligible
+                                    + "). Faltan: " + joined
+                    ).formatted(Formatting.YELLOW),
                     false
             );
             for (ServerPlayerEntity absent : missingPlayers) {

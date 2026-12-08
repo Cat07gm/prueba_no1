@@ -331,15 +331,15 @@ public final class DesarmandoElDesordenManager {
         boolean missionPending = !state.questCompleted;
         long day = currentDay(overworld);
         Text startMsg = Text.literal("[" + day + " · DESARMANDO EL DESORDEN] ")
-                .formatted(Formatting.DARK_PURPLE, Formatting.BOLD)
-                .append(Text.literal("¡La luna de Lon Terry se alza! Todos los mobs se vuelven invisibles y algunos pueden volar hasta el amanecer. Sueltan botín especial.")
+                .formatted(Formatting.DARK_PURPLE)
+                .append(Text.literal("La luna de Lon Terry se alza. Todos los mobs se vuelven invisibles y algunos pueden volar hasta el amanecer. Sueltan botín especial.")
                         .formatted(Formatting.GRAY));
         for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
             sp.sendMessage(startMsg, false);
             sp.playSoundToPlayer(SoundEvents.ENTITY_ILLUSIONER_PREPARE_MIRROR, SoundCategory.AMBIENT, 1.0F, 0.6F);
             if (missionPending) {
                 sp.sendMessage(Text.literal("[Misión de Equipo · Desarmando el Desorden] ")
-                        .formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD)
+                        .formatted(Formatting.LIGHT_PURPLE)
                         .append(Text.literal("Derroten al menos " + state.nightRequired
                                 + " mobs entre todos y sobrevivan hasta el amanecer para recibir su recompensa.")
                                 .formatted(Formatting.YELLOW)), false);
@@ -390,17 +390,17 @@ public final class DesarmandoElDesordenManager {
                 StoryProgressionState.broadcastToAll(server);
                 for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
                     sp.sendMessage(Text.literal("[Misión Completada · Desarmando el Desorden] ")
-                            .formatted(Formatting.GREEN, Formatting.BOLD)
-                            .append(Text.literal("¡Derrotaron " + state.nightKills + " mobs y sobrevivieron! Aquí tienen su recompensa.")
+                            .formatted(Formatting.GREEN)
+                            .append(Text.literal("Derrotaron " + state.nightKills + " mobs y sobrevivieron. Aquí tienen su recompensa.")
                                     .formatted(Formatting.YELLOW)), false);
                     grantRewardIfUnclaimed(sp, state);
-                    sp.sendMessage(Text.literal("[Aviso] ").formatted(Formatting.GOLD, Formatting.BOLD)
+                    sp.sendMessage(Text.literal("[Aviso] ").formatted(Formatting.GOLD)
                             .append(Text.literal("Desarmando el Desorden volverá en una noche aleatoria de cada 10 noches.")
                                     .formatted(Formatting.AQUA)), false);
                     sp.playSoundToPlayer(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.95F, 1.05F);
                     sp.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 75, 20));
                     sp.networkHandler.sendPacket(new TitleS2CPacket(
-                            Text.literal("¡DESORDEN DESARMADO!").formatted(Formatting.GOLD, Formatting.BOLD)));
+                            Text.literal("DESORDEN DESARMADO").formatted(Formatting.GOLD, Formatting.BOLD)));
                     sp.networkHandler.sendPacket(new SubtitleS2CPacket(
                             Text.literal("Volverá en una noche aleatoria cada 10 noches").formatted(Formatting.AQUA)));
                 }
@@ -493,7 +493,7 @@ public final class DesarmandoElDesordenManager {
             if (state.nightKills == state.nightRequired) {
                 for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
                     sp.sendMessage(Text.literal("[Desarmando el Desorden] ").formatted(Formatting.LIGHT_PURPLE)
-                            .append(Text.literal("¡Mínimo de mobs alcanzado! Ahora sobrevivan hasta el amanecer.")
+                            .append(Text.literal("Mínimo de mobs alcanzado. Ahora sobrevivan hasta el amanecer.")
                                     .formatted(Formatting.GREEN)), false);
                 }
             }

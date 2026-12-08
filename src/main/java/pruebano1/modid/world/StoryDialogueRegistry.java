@@ -662,7 +662,7 @@ public final class StoryDialogueRegistry {
         addEntry("step:talk_lobby_post_casa_blanca", CAT_STORY, "Paso 21 · Reunión Post Casa Blanca",
                 l("Ziox", "A ver weyes, les presento formalmente al nuevo aliado del cuartel... escuchen lo que sacó Charlie de los cables antes de salirse de Washington."),
                 l("Charlie Kirk", "En los archivos federales registraron que Claudia Sheinbaum blindó todo El Palacio Nacional porque mandó confiscar una moto modificada que soltaba chispas doradas con el sello de Reynosa Tamaulipas."),
-                l("Roque", "Qué dijiste we?! Esa es mi pinche moto! Con razón nadie la hallaba en las bases mazis, la tienen guardada en el Zócalo esos perros."),
+                l("Roque", "Qué dijiste we? Esa es mi pinche moto. Con razón nadie la hallaba en las bases mazis, la tienen guardada en el Zócalo esos perros."),
                 l("Pibble", "Cálmate tantito Roque, que los granaderos y la guardia del Palacio pegan bien culero si van sin armadura de Etapa IV."),
                 l("Valii Uwu", "Charlie conoce a los prisioneros de las celdas bajo La Casa Blanca: primero bajen allá abajo a cambiar dólares con Nicolás Maduro por Salariado Mínimo o el Arco Táctico Presidencial, y se reportan con Charlie.")
         );
@@ -697,7 +697,7 @@ public final class StoryDialogueRegistry {
         );
 
         addEntry("step:talk_roque_moto_reunion", CAT_STORY, "Paso 26 · Roque Recupera su Moto",
-                l("Roque", "No mames we, sí es mi moto! Mírala nomás, hasta brilla el sello de TOP 1 de Reynosa Tamaulipas en el tanque. Ahuevo cabrones, alchile los amo pendejos, sí se la rifaron."),
+                l("Roque", "No mames we, sí es mi moto. Mírala nomás, hasta brilla el sello de TOP 1 de Reynosa Tamaulipas en el tanque. Ahuevo cabrones, alchile los amo pendejos, sí se la rifaron."),
                 l("Pibble", "Hasta el escape suena limpio cabrón, nomás no te vayas a emocionar y vuelvas a atropellar a Churrumais aquí enfrente."),
                 l("AMLO", "Muchachos, ya llegué acá arriba con ustedes tal como prometí. Ese tanque trae uno de los cinco sellos mayores, así que por nada del mundo se separen de él."),
                 l("Roque", "Va, se las presto pa juntar los cinco sellos, pero me la cuidan más que a su vida cabrones. Pásenle aquí con Ziox pa que les trace la ruta de esa tal Cisterna.")
@@ -773,13 +773,13 @@ public final class StoryDialogueRegistry {
                 l("Ziox", "Ahí está el cabrón... háganse tantito atrás MoMos, mira nomás cómo tiene todo el núcleo del End glitcheado."),
                 l("Anti Lon Terry", "Hasta que caen, Los MoMos. Qué buen paro me hicieron paseando cinco piezas del TOP 1 de Reynosa Tamaulipas por todo el mapa, porque aquí yo ya traigo el Token Pirata."),
                 l("Anti Lon Terry", "Con las seis juntas me los voy a chingar a todos y yo quedo como el único TOP 1 de Reynosa Tamaulipas."),
-                l("Anti Lon Terry", "Suéltense de sus baratijas, pendejos... esas reliquias nunca fueron suyas, ¡ahora vienen directo al vacío!"),
+                l("Anti Lon Terry", "Suéltense de sus baratijas, pendejos... esas reliquias nunca fueron suyas, ahora vienen directo al vacío."),
                 l("Ziox", "Pérame tantito cabrón, ya encerraste a mi hermano en el vacío una vez, no te vas a pasar de lanza así nomás con ellos."),
-                l("Ziox", "¡No se queden parados, MoMos! ¡Yo le rompo el escudo primero— prepárense para partirle la madre entre todos!"),
+                l("Ziox", "No se queden parados, MoMos. Yo le rompo el escudo primero— prepárense para partirle la madre entre todos."),
                 l("Anti Lon Terry", "Tú siempre de metiche, carnal. Qué sarra ver que ni muriendo entiendes quién manda aquí."),
                 l("Ziox", "Agh... perdón cabrones... este pinche corte sí me caló hasta el hueso... no alcancé a bajarle el núcleo."),
                 l("Ziox", "Díganle a Pibble... a Valii y a Roque... que cumplieron. Recuperen las piezas, salven a mi hermano... y quédense con Reynosa..."),
-                l("Anti Lon Terry", "Qué pinche escena tan patética... Ahora sí se quedan encerrados conmigo aquí en Zona Anti. ¡Que empiece su funeral!")
+                l("Anti Lon Terry", "Qué pinche escena tan patética... Ahora sí se quedan encerrados conmigo aquí en Zona Anti. Que empiece su funeral.")
         );
 
         addEntry("step:talk_pibble_epilogue", CAT_STORY, "Paso 36 · Epílogo con Todo el Equipo",

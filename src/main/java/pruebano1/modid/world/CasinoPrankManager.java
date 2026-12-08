@@ -69,7 +69,7 @@ public final class CasinoPrankManager {
             applyScaleModifier(player, state.yakultScaleDelta);
             player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 500, 0, false, true, true));
             player.sendMessage(
-                    Text.literal("El Yakult estaba caducado y quedaste tamaño bolsillo").formatted(Formatting.LIGHT_PURPLE),
+                    Text.literal("El Yakult estaba caducado").formatted(Formatting.LIGHT_PURPLE),
                     true
             );
         } else if (roll == 1) {
@@ -79,7 +79,7 @@ public final class CasinoPrankManager {
             applyScaleModifier(player, state.yakultScaleDelta);
             player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 500, 0, false, true, true));
             player.sendMessage(
-                    Text.literal("Los lactobacilos mutaron y creciste como rotoplas").formatted(Formatting.GOLD),
+                    Text.literal("Los lactobacilos mutaron").formatted(Formatting.GOLD),
                     true
             );
         } else {
@@ -89,7 +89,7 @@ public final class CasinoPrankManager {
             state.yakultDizzyTicks = 400; // 20s mareo visual
             player.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 220, 0, false, true, true));
             player.sendMessage(
-                    Text.literal("Ese Shot de Yakult traía piquete del Tony").formatted(Formatting.GREEN),
+                    Text.literal("Ese Shot de Yakult traía...").formatted(Formatting.GREEN),
                     true
             );
         }
@@ -171,8 +171,8 @@ public final class CasinoPrankManager {
 
         victim.sendMessage(
                 Text.literal(selfOpened
-                        ? "Ese Token Fornait era más falso que promesa de campaña"
-                        : "Caíste redondito por un Token Fornait falso").formatted(Formatting.AQUA),
+                        ? "Ese no era el Token del Fornai"
+                        : "Gei").formatted(Formatting.AQUA),
                 true
         );
         ModAdvancements.grant(victim, "casino_token_falso");

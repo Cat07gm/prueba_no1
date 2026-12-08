@@ -11,6 +11,7 @@ import java.util.List;
 public final class Top1SpecialItemHelper {
 
     public static final Identifier TOOLTIP_STYLE_ID = Identifier.of(Prueba_no1.MOD_ID, "top1_reynosa");
+    public static final Identifier TONY_COIN_TOOLTIP_STYLE_ID = Identifier.of(Prueba_no1.MOD_ID, "tony_coin");
 
     public static final String KEY_MILOFANS = "milofans";
     public static final String KEY_GTA6_FISICO = "gta6_fisico";

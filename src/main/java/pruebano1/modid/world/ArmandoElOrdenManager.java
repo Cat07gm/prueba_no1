@@ -189,7 +189,7 @@ public final class ArmandoElOrdenManager {
                     && sw.getServer() != null
                     && isArmandoNight(sw.getServer().getOverworld())) {
                 player.sendMessage(
-                        Text.literal("¡No puedes dormir bajo la luna de Armando el Orden! Sobrevive hasta el amanecer.")
+                        Text.literal("No puedes dormir bajo la luna de Armando el Orden. Sobrevive hasta el amanecer.")
                                 .formatted(Formatting.RED),
                         true
                 );
@@ -385,8 +385,8 @@ public final class ArmandoElOrdenManager {
                 syncAll(server);
 
                 Text startMsg = Text.literal("[" + day + " · ARMANDO EL ORDEN] ")
-                        .formatted(Formatting.DARK_RED, Formatting.BOLD)
-                        .append(Text.literal("¡La luna de Armando se alza sobre el mundo! La mitad de las criaturas son sombras nocturnas con botín especial.")
+                        .formatted(Formatting.DARK_RED)
+                        .append(Text.literal("La luna de Armando se alza sobre el mundo. La mitad de las criaturas son sombras nocturnas con botín especial.")
                                 .formatted(Formatting.GRAY));
                 for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
                     sp.sendMessage(startMsg, false);
@@ -394,7 +394,7 @@ public final class ArmandoElOrdenManager {
                     if (firstNightMissionPendingCompletion) {
                         sp.sendMessage(
                                 Text.literal("[Misión de Equipo · Armando el Orden] ")
-                                        .formatted(Formatting.GOLD, Formatting.BOLD)
+                                        .formatted(Formatting.GOLD)
                                         .append(Text.literal("Derroten al menos " + state.nightRequired
                                                 + " mobs entre todos y sobrevivan hasta el amanecer para recibir su recompensa.")
                                                 .formatted(Formatting.YELLOW)),
@@ -482,11 +482,11 @@ public final class ArmandoElOrdenManager {
         StoryProgressionState.broadcastToAll(server);
 
         Text rewardBanner = Text.literal("[Misión Completada · Armando el Orden] ")
-                .formatted(Formatting.GREEN, Formatting.BOLD)
-                .append(Text.literal("¡Derrotaron " + kills + " mobs y sobrevivieron a Armando el Orden! Aquí tienen su recompensa.")
+                .formatted(Formatting.GREEN)
+                .append(Text.literal("Derrotaron " + kills + " mobs y sobrevivieron a Armando el Orden. Aquí tienen su recompensa.")
                         .formatted(Formatting.YELLOW));
         Text repeatWarning = Text.literal("[Aviso Importante] ")
-                .formatted(Formatting.GOLD, Formatting.BOLD)
+                .formatted(Formatting.GOLD)
                 .append(Text.literal("Prepárense bien: la noche de Armando el Orden se repetirá una vez cada 7 noches (días 14, 21, 28...).")
                         .formatted(Formatting.AQUA));
 
@@ -497,7 +497,7 @@ public final class ArmandoElOrdenManager {
             sp.playSoundToPlayer(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.95F, 1.05F);
             sp.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 75, 20));
             sp.networkHandler.sendPacket(new TitleS2CPacket(
-                    Text.literal("¡NOCHE SUPERADA!").formatted(Formatting.GOLD, Formatting.BOLD)
+                    Text.literal("NOCHE SUPERADA").formatted(Formatting.GOLD, Formatting.BOLD)
             ));
             sp.networkHandler.sendPacket(new SubtitleS2CPacket(
                     Text.literal("Se repetirá una vez cada 7 noches").formatted(Formatting.AQUA)
@@ -680,7 +680,7 @@ public final class ArmandoElOrdenManager {
                 if (state.nightKills == state.nightRequired) {
                     for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
                         sp.sendMessage(Text.literal("[Armando el Orden] ").formatted(Formatting.GOLD)
-                                .append(Text.literal("¡Mínimo de mobs alcanzado! Ahora sobrevivan hasta el amanecer.")
+                                .append(Text.literal("Mínimo de mobs alcanzado. Ahora sobrevivan hasta el amanecer.")
                                         .formatted(Formatting.GREEN)), false);
                     }
                 }

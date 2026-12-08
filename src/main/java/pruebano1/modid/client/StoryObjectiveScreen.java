@@ -143,7 +143,7 @@ public class StoryObjectiveScreen extends Screen {
                     ? EncyclopediaTheme.ButtonStyle.SCARLET_GOLD
                     : EncyclopediaTheme.ButtonStyle.EMERALD;
             EncyclopediaTheme.drawMinecraftButton(context, adminBtnX, adminBtnY, adminBtnW, adminBtnH, hoverAdmin, adminStyle);
-            String adminLabel = this.adminMode ? "<- Vista Normal" : "⚡ Admin Test";
+            String adminLabel = this.adminMode ? "<- Vista Normal" : "Admin Test";
             EncyclopediaTheme.drawCenteredScaledText(
                     context, this.textRenderer, adminLabel,
                     adminBtnX + adminBtnW / 2.0F, adminBtnY + 5.5F, 0.84F,

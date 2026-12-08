@@ -24,6 +24,7 @@ import net.minecraft.client.option.Perspective;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Identifier;
@@ -56,6 +57,7 @@ import pruebano1.modid.client.CharlieKirkBossMusicInstance;
 import pruebano1.modid.client.CharlieKirkCinematicController;
 import pruebano1.modid.client.CharlieKirkRenderer;
 import pruebano1.modid.client.CharlieWeaponParticle;
+import pruebano1.modid.client.CisternaBossMusicInstance;
 import pruebano1.modid.client.CisternaCinematicController;
 import pruebano1.modid.client.CisternaClientState;
 import pruebano1.modid.client.CisternaHoodedRenderer;
@@ -132,6 +134,7 @@ import pruebano1.modid.entity.JefriPensteinEntity;
 import pruebano1.modid.entity.JoseTorresEntity;
 import pruebano1.modid.entity.LonTerryMaskShrineEntity;
 import pruebano1.modid.entity.ModEntities;
+import pruebano1.modid.entity.NinaFubolitaEntity;
 import pruebano1.modid.entity.PiDidiEntity;
 import pruebano1.modid.network.CharlieEpsteinPopupPayload;
 import pruebano1.modid.network.CisternaBoundsPayload;
@@ -166,6 +169,7 @@ public class Prueba_no1Client implements ClientModInitializer {
     private static AmloVoiceSoundInstance activeAmloVoice = null;
     private static CharlieKirkBossMusicInstance activeCharlieKirkMusic = null;
     private static AntiLonTerryBossMusicInstance activeAntiLonTerryMusic = null;
+    private static CisternaBossMusicInstance activeCisternaMusic = null;
     private static boolean antiBossFullTrackFinished = false;
     private static int lastCharlieMusicEntityId = -1;
     private static boolean charlieIntroFinished = false;
@@ -800,6 +804,7 @@ public class Prueba_no1Client implements ClientModInitializer {
             }
             if (desiredAntiTrack != AntiLonTerryEntity.MUSIC_NONE) {
                 stopJoseJefriAndPiDidiAudio(client);
+                stopCisternaAudio(client);
                 if (activeCharlieKirkMusic != null) {
                     client.getSoundManager().stop(activeCharlieKirkMusic);
                     activeCharlieKirkMusic = null;
@@ -870,6 +875,7 @@ public class Prueba_no1Client implements ClientModInitializer {
                     DamaDelAbismoEntity::isAlive
             );
             if (dama != null && dama.isInSpawnCinematic()) {
+                stopCisternaAudio(client);
                 CharlieKirkCinematicController.reset(client);
                 enforceCinematicView(client);
                 activeCisternaCinematic = true;
@@ -889,6 +895,42 @@ public class Prueba_no1Client implements ClientModInitializer {
                 return;
             } else {
                 CisternaCinematicController.reset(client);
+            }
+
+            LivingEntity cisternaMusicBoss = null;
+            if (dama != null
+                    && dama.shouldPlayBossMusic()
+                    && dama.squaredDistanceTo(client.player) <= 100.0D * 100.0D) {
+                cisternaMusicBoss = dama;
+            } else {
+                cisternaMusicBoss = ActiveBossTracker.findFirstClient(
+                        client.world,
+                        NinaFubolitaEntity.class,
+                        client.player,
+                        64.0D,
+                        boss -> boss.isAlive() && boss.shouldPlayBossMusic()
+                );
+            }
+
+            if (cisternaMusicBoss != null) {
+                stopJoseJefriAndPiDidiAudio(client);
+                if (activeCharlieKirkMusic != null) {
+                    client.getSoundManager().stop(activeCharlieKirkMusic);
+                    activeCharlieKirkMusic = null;
+                }
+                boolean needCisternaTrack = activeCisternaMusic == null
+                        || activeCisternaMusic.isDone()
+                        || !activeCisternaMusic.isForBoss(cisternaMusicBoss)
+                        || (activeCisternaMusic.getTicksPlayed() >= 8 && !client.getSoundManager().isPlaying(activeCisternaMusic));
+                if (needCisternaTrack) {
+                    stopCisternaAudio(client);
+                    activeCisternaMusic = new CisternaBossMusicInstance(cisternaMusicBoss);
+                    client.getSoundManager().play(activeCisternaMusic);
+                }
+                restorePlayerViewAfterCinematic(client);
+                return;
+            } else {
+                stopCisternaAudio(client);
             }
 
             CharlieKirkEntity charlie = ActiveBossTracker.findFirstClient(
@@ -1204,6 +1246,16 @@ public class Prueba_no1Client implements ClientModInitializer {
         stopJefriAndPiDidiAudio(client);
     }
 
+    private static void stopCisternaAudio(MinecraftClient client) {
+        if (activeCisternaMusic != null) {
+            activeCisternaMusic.requestStop();
+            if (client.getSoundManager() != null) {
+                client.getSoundManager().stop(activeCisternaMusic);
+            }
+            activeCisternaMusic = null;
+        }
+    }
+
     private static void stopAllBossAudio(MinecraftClient client) {
         if (client.getSoundManager() == null) {
             activeBossMusic = null;
@@ -1213,6 +1265,7 @@ public class Prueba_no1Client implements ClientModInitializer {
             activeAmloVoice = null;
             activeCharlieKirkMusic = null;
             activeAntiLonTerryMusic = null;
+            activeCisternaMusic = null;
             lastCharlieMusicEntityId = -1;
             charlieIntroFinished = false;
             lastJoseEntityId = -1;
@@ -1221,6 +1274,7 @@ public class Prueba_no1Client implements ClientModInitializer {
             return;
         }
         stopJoseJefriAndPiDidiAudio(client);
+        stopCisternaAudio(client);
         lastCharlieMusicEntityId = -1;
         charlieIntroFinished = false;
         lastAmloEntityId = -1;

@@ -37,6 +37,7 @@ import pruebano1.modid.ModItem;
 import pruebano1.modid.Prueba_no1;
 import pruebano1.modid.network.SprayPaintSplatterPayload;
 import pruebano1.modid.world.CisternaStructure;
+import pruebano1.modid.world.HordeMobHelper;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
@@ -680,19 +681,29 @@ public class CisternaHoodedEntity extends HostileEntity implements GeoEntity {
     }
 
     @Override
-    public void onDeath(DamageSource damageSource) {
-        super.onDeath(damageSource);
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
-            boolean highDepthOrOutside = this.depthTier >= 4 || !CisternaStructure.isPosInCisterna(serverWorld, this.getBlockPos());
-            if (highDepthOrOutside) {
-                if (this.depthTier >= 5 || !CisternaStructure.isPosInCisterna(serverWorld, this.getBlockPos())) {
-                    this.dropStack(serverWorld, new ItemStack(ModItem.ESENCIA_BUSCADORA, 1 + this.random.nextInt(2)));
-                } else if (this.random.nextFloat() < 0.80F) {
-                    this.dropStack(serverWorld, new ItemStack(ModItem.ESENCIA_BUSCADORA, 1));
-                }
+    protected void dropLoot(ServerWorld world, DamageSource damageSource, boolean causedByPlayer) {
+        super.dropLoot(world, damageSource, causedByPlayer);
+        boolean highDepthOrOutside = this.depthTier >= 4 || !CisternaStructure.isPosInCisterna(world, this.getBlockPos());
+        if (highDepthOrOutside) {
+            if (this.depthTier >= 5 || !CisternaStructure.isPosInCisterna(world, this.getBlockPos())) {
+                this.dropStack(world, new ItemStack(ModItem.ESENCIA_BUSCADORA, 1 + this.random.nextInt(2)));
+            } else if (this.random.nextFloat() < 0.80F) {
+                this.dropStack(world, new ItemStack(ModItem.ESENCIA_BUSCADORA, 1));
             }
-            if (this.random.nextFloat() < 0.22F) {
-                this.dropStack(serverWorld, new ItemStack(ModItem.KILO_DE_TORTILLAS, 1));
+        }
+        if (this.random.nextFloat() < 0.22F) {
+            this.dropStack(world, new ItemStack(ModItem.KILO_DE_TORTILLAS, 1));
+        }
+        if (this.variant == Variant.MOLOTOV && this.random.nextFloat() < 0.18F) {
+            this.dropStack(world, new ItemStack(ModItem.MOLOTOV_COCKTAIL, 1));
+        }
+        if (this.random.nextFloat() < 0.16F) {
+            this.dropStack(world, new ItemStack(ModItem.TONY_COIN, 1));
+        }
+        if (this.getCommandTags().contains(HordeMobHelper.HORDE_ELITE_TAG)) {
+            this.dropStack(world, new ItemStack(ModItem.TONY_COIN, 1 + this.random.nextInt(2)));
+            if (this.random.nextFloat() < 0.45F) {
+                this.dropStack(world, new ItemStack(ModItem.BOTIQUIN_TACTICO, 1));
             }
         }
     }

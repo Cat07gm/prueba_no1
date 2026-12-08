@@ -23,10 +23,10 @@ import java.util.List;
 public class MegafonoItem extends Item {
 
     private static final String[] ANNOUNCEMENTS = {
-            "Aviso parroquial para Los MoMos: el último en entrar a la dungeon invita las fichas",
-            "Atención en la sala: recuerden revisar el Mural de Muertes antes de hacerse los valientes",
-            "Comunicado urgente del Casino: el que pierda en la Ruleta paga el Yakult de todos",
-            "Mensaje de servicio: si alguien cae en combate no se rían primero y luego lo levantan",
+            "Aviso para los MoMos: aguas con el jerobrain",
+            "Atención: recuerden revisar el Mural de Muertes para burlarnos del primero.",
+            "Comunicado urgente del Casino: Jaky le debe dinero a Milo",
+            "Mensaje de servicio: si alguien cae en combate rianse primero y luego lo levantan.",
             "Boletín de Los MoMos: favor de no molestar al Pibble mientras está chambeando",
             "Alerta de seguridad: se busca al dueño de un Token Fornait sospechoso tirado en el piso"
     };
@@ -46,8 +46,8 @@ public class MegafonoItem extends Item {
 
             Vec3d look = player.getRotationVector().normalize();
             Vec3d origin = player.getEyePos().add(look.multiply(0.9D));
-            serverWorld.playSound(
-                    null, player.getX(), player.getY(), player.getZ(),
+            serverWorld.playSoundFromEntity(
+                    null, player,
                     ModSounds.MEGAFONO_USE, SoundCategory.PLAYERS, 1.35F, 1.0F
             );
 

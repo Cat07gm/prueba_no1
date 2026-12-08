@@ -2,6 +2,7 @@ package pruebano1.modid.client.encyclopedia;
 
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.entity.ModEntities;
 import pruebano1.modid.world.DungeonProgressionState;
 import pruebano1.modid.world.DungeonProgressionState.DungeonStage;
@@ -9,7 +10,7 @@ import pruebano1.modid.world.DungeonProgressionState.DungeonStage;
 import java.util.List;
 import java.util.function.Supplier;
 
-/** Datos de capítulos, jefes y ataques para la guía táctica de jefes. */
+/** Datos de capítulos, jefes y ataques para la guía de jefes. */
 public final class BossGuideData {
 
     public enum AttackAnimationKind {
@@ -60,12 +61,16 @@ public final class BossGuideData {
         ANTI_CORRUPT_GAZE,
         ANTI_DATA_TETHER,
         ANTI_DATA_VIRUS,
-        ANTI_PHASE3_RANGED
+        ANTI_PHASE3_RANGED,
+        GLITCH_FIST_SLAM,
+        GLITCH_DATA_VIRUS,
+        GLITCH_SKY_LASER
     }
 
     public record AttackGuidePage(
             String title,
             String dangerBadge,
+            String defenseTag,
             int accentColor,
             String description,
             String avoidTips,
@@ -79,7 +84,7 @@ public final class BossGuideData {
             String name,
             String roleBadge,
             int hpLabel,
-            Supplier<EntityType<? extends LivingEntity>> entityTypeSupplier,
+            @Nullable Supplier<EntityType<? extends LivingEntity>> entityTypeSupplier,
             String defeatSummary,
             String recommendedGear,
             List<AttackGuidePage> attacks
@@ -89,7 +94,8 @@ public final class BossGuideData {
     public record StageChapter(
             String romanNumeral,
             String stageTitle,
-            DungeonStage stage,
+            @Nullable DungeonStage stage,
+            boolean alwaysUnlocked,
             String unlockMissionHint,
             List<BossChapter> bosses
     ) {
@@ -100,33 +106,36 @@ public final class BossGuideData {
                     "I",
                     "Isla Penstein",
                     DungeonStage.ISLA_PENSTEIN,
+                    false,
                     "Requisito: Habilitar Isla Penstein en la Enciclopedia",
                     List.of(
                             new BossChapter(
                                     "pi_didi",
                                     "Pi Didi",
-                                    "Mini-Jefe de la Mansión",
+                                    "Mini jefe - Mansión",
                                     300,
                                     () -> ModEntities.PI_DIDI,
-                                    "Despeja primero a los niños escolta del vestíbulo. Mantén distancia media usando el Arco Corto Escarlata y colócate detrás de las columnas gruesas cada vez que oigas las campanadas ascendentes del Fajo de Dinero.",
-                                    "Arco Corto Escarlata, Escudo, Pociones / Manzanas",
+                                    "Vence primero a los niños de la entrada y usa las columnas para taparte de sus ataques.",
+                                    "Arco Corto Escarlata, escudo y pociones",
                                     List.of(
                                             new AttackGuidePage(
                                                     "Botellazo de Aceite",
-                                                    "10 dmg + Lentitud II (3s)",
+                                                    "Quita vida y te hace lento",
+                                                    "DETRAS DE PARED",
                                                     0xFFE6AF35,
-                                                    "Alza el brazo y arroja botellas de aceite hasta 20 bloques. Al impactar infligen 5 corazones y aplican Lentitud II durante 3 segundos.",
-                                                    "Camina en zigzag lateral antes de que termine de alzar el brazo o interpón una columna entre ambos.",
-                                                    "Después de cada lanzamiento tiene ~1.5s de pausa perfecta para meter 2 flechas o 1 combo rápido.",
+                                                    "Levanta el brazo y te avienta una botella de aceite que te hace caminar lento.",
+                                                    "Ponte detrás de una columna para que no te vea o aléjate de él.",
+                                                    "Dispara dos flechas justo después de que aviente la botella.",
                                                     AttackAnimationKind.PI_DIDI_OIL_THROW
                                             ),
                                             new AttackGuidePage(
                                                     "Fajo de Dinero Especial",
-                                                    "24 dmg · Carga 3.4s",
+                                                    "Golpe fuerte - Carga 3.4s",
+                                                    "USA TU ESCUDO",
                                                     0xFF28A854,
-                                                    "Canaliza durante 3.4 segundos (68 ticks) un aura verde sobre su cabeza con sonido de faro y campanadas ascendentes antes de disparar un impacto sónico de 12 corazones.",
-                                                    "En cuanto oigas las campanadas, corta su línea de visión detrás de un muro sólido o aléjate a >20 bloques con escudo.",
-                                                    "Durante los primeros 2.5s de carga no se mueve: castígalo con arco desde esquina y cúbrete antes del destello.",
+                                                    "Junta billetes arriba de su cabeza por 3 segundos y lanza un golpe que te avienta lejos.",
+                                                    "Levanta tu escudo mirando hacia él antes de que termine de cargar.",
+                                                    "Pégale de lejos mientras empieza a juntar los billetes.",
                                                     AttackAnimationKind.PI_DIDI_MONEY_SONIC
                                             )
                                     )
@@ -134,37 +143,40 @@ public final class BossGuideData {
                             new BossChapter(
                                     "jefri_penstein",
                                     "Jefri Penstein",
-                                    "Jefe Principal · Isla",
+                                    "Jefe principal - Isla",
                                     500,
                                     () -> ModEntities.JEFRI_PENSTEIN,
-                                    "Lleva siempre un Cubo de Agua (o Perlas de Ender / Caída de Pluma) en el hotbar para sobrevivir a su Telequinesis. Usa arco mientras flota y limpia de inmediato a los niños invocados; en Modo Diablo duplica altura y refuerzos.",
-                                    "Cubo de Agua obligatorio, Arco Escarlata, Espada de barrido",
+                                    "Lleva Cubo de Agua para no morir si te avienta arriba y dispárale con arco cuando flote.",
+                                    "Cubo de Agua obligatorio, arco y espada",
                                     List.of(
                                             new AttackGuidePage(
-                                                    "Invocación Aérea de Escoltas",
-                                                    "Flota 5-10m + 2 a 6 niños",
+                                                    "Llamado de Niños en el Aire",
+                                                    "Flota y saca niños",
+                                                    "ARCO Y ESPADA",
                                                     0xFF4BB58A,
-                                                    "Se eleva entre hojas verdes (5 bloques en Normal, 10 bloques en Modo Diablo) e invoca de 2 a 6 niños hostiles (Yostin, Vitor, Fer, Valentina).",
-                                                    "No te quedes en rincones; muévete en círculo amplio para juntar a todos los niños en un solo frente.",
-                                                    "Dispárale flechas mientras flota y elimina a los niños con ataques de barrido antes de que te rodeen.",
+                                                    "Sube flotando al aire y llama de 2 a 6 niños para que te persigan.",
+                                                    "Camina en círculo para que no te encierren y júntalos frente a ti.",
+                                                    "Vence rápido a los niños con espada y dispárale flechas arriba.",
                                                     AttackAnimationKind.JEFRI_SUMMON_FLOAT
                                             ),
                                             new AttackGuidePage(
-                                                    "Lluvia Cuadriculada de Kotex",
-                                                    "Red 9x9 desde +12m",
+                                                    "Lluvia de Toallas",
+                                                    "Cae desde el cielo",
+                                                    "HUECO LIBRE",
                                                     0xFFD11F2A,
-                                                    "Despliega una cuadrícula aérea de 9x9 proyectiles Kotex que caen verticalmente desde 12 bloques encima de tu zona.",
-                                                    "Observa las columnas vacías entre proyectiles (separados ~3.75 bloques) y colócate en un hueco seguro sin correr a ciegas.",
-                                                    "Recoge las toallas que caigan y presiona cuerpo a cuerpo a Jefri cuando baje al suelo.",
+                                                    "Hace caer filas de toallas desde arriba dejando espacios libres entre ellas.",
+                                                    "Busca un espacio vacío en el piso y quédate quieto ahí sin correr a lo loco.",
+                                                    "Acércate a pegarle apenas baje al suelo cuando acabe la lluvia.",
                                                     AttackAnimationKind.JEFRI_KOTEX_RAIN
                                             ),
                                             new AttackGuidePage(
-                                                    "Telequinesis Ascendente",
-                                                    "Radio 18m · Caída mortal",
+                                                    "Lanzamiento al Cielo",
+                                                    "Caída muy alta",
+                                                    "CUBO DE AGUA",
                                                     0xFF9D1EFF,
-                                                    "Atrapa con energía morada a los jugadores en un radio de 18 bloques, los mantiene flotando 1.8s a su altura y luego los catapulta hacia el cielo.",
-                                                    "Al escuchar el pulso grave sal corriendo fuera de los 18m o coloca agua con el Cubo de Agua justo antes de tocar el suelo.",
-                                                    "Tras soltar la telequinesis entra en enfriamiento largo: aterriza con agua cerca de él para conectarle daño máximo.",
+                                                    "Si estás cerca te levanta un momento y luego te lanza muy alto para que caigas fuerte.",
+                                                    "Aléjate más de 18 bloques o pon agua en el piso justo antes de tocar tierra.",
+                                                    "Después de soltarte tarda en hacerlo otra vez, aprovecha de cerca.",
                                                     AttackAnimationKind.JEFRI_TELEKINESIS_SLAM
                                             )
                                     )
@@ -175,51 +187,56 @@ public final class BossGuideData {
                     "II",
                     "Casa de José Torres",
                     DungeonStage.CASA_JOSE_TORRES,
-                    "Requisito: Derrotar a Jefri Penstein (Isla Penstein)",
+                    false,
+                    "Requisito: Derrotar a Jefri Penstein",
                     List.of(
                             new BossChapter(
                                     "jose_torres",
                                     "José Torres",
-                                    "Jefe Principal · Mansión",
+                                    "Jefe principal - Mansión",
                                     700,
                                     () -> ModEntities.JOSE_TORRES,
-                                    "PROHIBIDO llevar Escarlata normal 4/4 (conduce el frío subcero y te mata por hipotermia). Equipa Escarlata Jotwils (4/4) o Brazalete de Calor y respeta su aura gélida al transformarse en Jhoseph towers (<50% HP).",
-                                    "Escarlata Jotwils 4/4 / Brazalete de Calor, Arco, Espada",
+                                    "Usa la armadura Jotwils completa o el Brazalete de Calor. No uses Escarlata normal porque el frío te baja vida.",
+                                    "Set Jotwils 4/4 o Brazalete de Calor, arco",
                                     List.of(
                                             new AttackGuidePage(
-                                                    "Oleada de Zombies Virus-T",
-                                                    "3 a 6 zombies veloces",
+                                                    "Llamado de Zombies",
+                                                    "3 a 6 zombies rápidos",
+                                                    "ALINEA Y PEGA",
                                                     0xFF43A047,
-                                                    "Ruge e invoca entre 3 y 6 zombies infectados con velocidad aumentada alrededor de la arena (equipados y con Fuerza I en Fase 2).",
-                                                    "Retrocede hacia la piscina o el pasillo amplio para alinearlos frente a ti y nunca quedar acorralado.",
-                                                    "Límpialos rápido con barridos antes de que José lance su siguiente especial de hielo.",
+                                                    "Llama varios zombies rápidos que pegan más fuerte a mitad de la pelea.",
+                                                    "Camina hacia atrás al pasillo amplio para juntarlos todos frente a ti.",
+                                                    "Vence rápido a los zombies antes de que José te lance hielo.",
                                                     AttackAnimationKind.JOSE_ZOMBIE_WAVE
                                             ),
                                             new AttackGuidePage(
-                                                    "Dialecto · Empuje Gélido",
-                                                    "Levitación + Onda de choque",
+                                                    "Vuelo y Empujón de Frío",
+                                                    "Sube alto y empuja",
+                                                    "ESPALDA LIBRE",
                                                     0xFF38BDF8,
-                                                    "Flota contigo elevándote con escarcha y detona un empuje vocal de alto daño acompañado de congelamiento.",
-                                                    "No pelees de espaldas a paredes cerradas ni esquinas; orienta tu espalda hacia terreno libre.",
-                                                    "Dispara un par de flechas con el arco mientras recuperas distancia tras el empujón.",
+                                                    "Sube muy alto flotando, te sube con él y te avienta lejos con mucho frío.",
+                                                    "Pelea con espacio libre detrás tuyo y ten Cubo de Agua al bajar.",
+                                                    "Dispara un par de flechas mientras vuelves a acercarte.",
                                                     AttackAnimationKind.JOSE_DIALECTO_PUSH
                                             ),
                                             new AttackGuidePage(
-                                                    "Ráfaga de Bolas de Hielo",
-                                                    "6.5-8 corazones + Hielo",
+                                                    "Bolas de Hielo Seguidas",
+                                                    "Te hace lento y congela",
+                                                    "ESQUIVA DE LADO",
                                                     0xFF60A5FA,
-                                                    "Dispara múltiples bolas de hielo seguidas que aplican Lentitud y congelan el suelo en radio 2 durante la Fase 2.",
-                                                    "Mantén movimiento lateral constante (strafe) a media distancia o intercepta disparos aislados con escudo.",
-                                                    "Acorta distancia en diagonal justo al pasar la última bola de la ráfaga.",
+                                                    "Avienta varias bolas de hielo seguidas que congelan el piso donde caen.",
+                                                    "Camina de lado sin parar o cubre las bolas sueltas con tu escudo.",
+                                                    "Acércate en diagonal justo cuando pase la última bola de hielo.",
                                                     AttackAnimationKind.JOSE_ICE_VOLLEY
                                             ),
                                             new AttackGuidePage(
-                                                    "Bola de Hielo Gigante y Aura <50%",
-                                                    "16-20 corazones + Aura Fase 2",
+                                                    "Bola de Hielo Gigante",
+                                                    "Explosión grande de hielo",
+                                                    "CORRE DE LADO",
                                                     0xFF1D4ED8,
-                                                    "Concentra un orbe colosal que convierte un radio de 11 bloques en hielo azul en Fase 2; por debajo del 50% HP adquiere aura gélida que repele al acercarse.",
-                                                    "Esprinta 90° lateralmente fuera del punto de impacto (el escudo no detiene la explosión) y viste Jotwils 4/4.",
-                                                    "Después de arrojar la esfera gigante queda abierto ~1.5s para golpes críticos o tiros cargados.",
+                                                    "Sube al aire y junta una bola gigante de hielo arriba suyo antes de aventarla.",
+                                                    "Corre hacia un lado porque tu escudo no frena la explosión de hielo.",
+                                                    "Al aventar la bola gigante baja al piso y queda abierto para pegarle.",
                                                     AttackAnimationKind.JOSE_GIANT_ICE_AURA
                                             )
                                     )
@@ -230,42 +247,46 @@ public final class BossGuideData {
                     "III",
                     "La Casa Blanca",
                     DungeonStage.CASA_BLANCA,
-                    "Requisito: Derrotar a José Torres (Casa de José Torres)",
+                    false,
+                    "Requisito: Derrotar a José Torres",
                     List.of(
                             new BossChapter(
                                     "charlie_kirk",
                                     "Charlie Kirk",
-                                    "Jefe Principal · Salón Oval",
+                                    "Jefe principal - Salón Oval",
                                     1000,
                                     () -> ModEntities.CHARLIE_KIRK,
-                                    "Mueve tu órbita lateral entre las columnas del Salón Oval. Al llegar al 50% de vida invoca a Donald Trump y activa inmunidad absoluta: deja de golpear a Charlie y concéntrate 100% en derrotar a Trump primero.",
-                                    "Armadura Jotwils / Escarlata alta, Cubo de Agua, Pico, Arco",
+                                    "Da vueltas por las orillas. Al bajar a mitad de vida llama a Trump y se vuelve inmune hasta vencerlo.",
+                                    "Armadura fuerte, espada, pico y arco",
                                     List.of(
                                             new AttackGuidePage(
-                                                    "Círculo Giratorio de 8 Armas",
-                                                    "Rifles (8) + Cohetes (16)",
+                                                    "Rueda de 8 Armas",
+                                                    "Balas y cohetes alrededor",
+                                                    "DA VUELTAS",
                                                     0xFFE6AF35,
-                                                    "Despliega 8 armas flotantes girando a su alrededor: disparan ráfagas de balas (8 dmg) y, en Fase 2, cohetes explosivos (16 dmg directo / 14 área).",
-                                                    "Corre en círculo continuo alrededor del salón y nunca te detengas sobre el mismo punto donde caen cohetes.",
-                                                    "Ataca durante los 6.75s de pausa entre rondas en Fase 1.",
+                                                    "Ocho armas giran a su alrededor disparando balas y cohetes en su segunda fase.",
+                                                    "Corre dando vueltas por el salón y nunca te quedes quieto en el mismo lugar.",
+                                                    "Pégale cuando las armas paren de disparar unos segundos.",
                                                     AttackAnimationKind.CHARLIE_WEAPON_RING
                                             ),
                                             new AttackGuidePage(
-                                                    "Telequinesis y Efecto Epstein",
-                                                    "Cooldown 24s · Caída alta",
+                                                    "Marca Epstein y Niños",
+                                                    "Te levanta y saca niños",
+                                                    "MATA A LOS NINOS",
                                                     0xFFA855F7,
-                                                    "Te suspende en el aire aplicando el estado Epstein durante varios segundos antes de soltarte en caída.",
-                                                    "Mantén salud alta y prepara Cubo de Agua o Perla de Ender en la mano antes de impactar contra el piso.",
-                                                    "Tiene 24s de enfriamiento tras usarlo, dándote mucho tiempo libre para presionarlo.",
+                                                    "Te levanta un poquito, te pone una marca en pantalla y aparecen niños alrededor a perseguirte.",
+                                                    "No te hace daño al bajar, así que saca tu espada y vence rápido a los niños que salen.",
+                                                    "Cuando no haya niños cerca puedes volver a pegarle directo a Charlie.",
                                                     AttackAnimationKind.CHARLIE_TELEKINESIS
                                             ),
                                             new AttackGuidePage(
-                                                    "Modo Trump · Escudo Presidencial",
-                                                    "Inmunidad total al 50% HP",
+                                                    "Escudo con Trump",
+                                                    "Inmune a mitad de vida",
+                                                    "ATACA A TRUMP",
                                                     0xFFD11F2A,
-                                                    "Al bajar a 500 HP invoca a Donald Trump y despliega un escudo invulnerable mientras Trump siga vivo.",
-                                                    "No malgastes flechas ni espada contra Charlie mientras su barrera brille; sigue esquivando sus cohetes de apoyo.",
-                                                    "Elimina a Donald Trump por completo para apagar al instante la inmunidad de Charlie.",
+                                                    "Al llegar a mitad de vida llama a Donald Trump y bloquea todo el daño.",
+                                                    "No gastes flechas ni golpes en Charlie mientras siga con su escudo.",
+                                                    "Vence primero a Donald Trump para apagar el escudo de Charlie.",
                                                     AttackAnimationKind.CHARLIE_TRUMP_SHIELD
                                             )
                                     )
@@ -273,37 +294,40 @@ public final class BossGuideData {
                             new BossChapter(
                                     "donald_trump",
                                     "Donald Trump",
-                                    "Subjefe de Fase 2 · Casa Blanca",
+                                    "Subjefe Fase 2 - Casa Blanca",
                                     800,
                                     () -> ModEntities.DONALD_TRUMP,
-                                    "Objetivo prioritario nada más aparecer en Fase 2. Ten un pico listo por si te encierra con su Muro Fronterizo y sal de inmediato del suelo cuando marque los láseres verticales.",
-                                    "Pico rápido, Manzanas Doradas, Arco o Espada pesada",
+                                    "Atácalo primero en cuanto salga. Lleva un pico por su pared de ladrillos y sal rápido de los círculos.",
+                                    "Pico rápido, manzanas doradas y espada o arco",
                                     List.of(
                                             new AttackGuidePage(
                                                     "Muro Fronterizo",
-                                                    "Barrera sólida instantánea",
+                                                    "Pared de ladrillos rápida",
+                                                    "RODEA O PICA",
                                                     0xFFB07B16,
-                                                    "Erige repentinamente un muro de bloques en medio del salón para cortar tu línea de escape o separarte.",
-                                                    "Rodéalo por un extremo o pica un hueco rápido si te deja encerrado bajo fuego.",
-                                                    "Puedes usar el muro brevemente como cobertura contra los rifles de Charlie mientras golpeas a Trump.",
+                                                    "Marca una línea dorada y levanta una pared de ladrillos que tapa el camino.",
+                                                    "Rodéala por una orilla o pica un hueco rápido si te deja encerrado.",
+                                                    "Puedes usar esa misma pared un momento para taparte de Charlie.",
                                                     AttackAnimationKind.TRUMP_BORDER_WALL
                                             ),
                                             new AttackGuidePage(
-                                                    "Acabar con el Narco · Láseres",
-                                                    "Haces verticales explosivos",
+                                                    "Círculos Explosivos",
+                                                    "Explosiones en el piso",
+                                                    "SAL DEL CIRCULO",
                                                     0xFFEF4444,
-                                                    "Fija pilares láser desde el techo sobre tu posición que detonan tras un aviso visual y sonoro.",
-                                                    "Al aparecer el haz rojo/dorado sobre ti, esprinta en línea recta hacia afuera del área sin volver atrás.",
-                                                    "Queda expuesto mientras canaliza el bombardeo: dispárale desde el flanco seguro.",
+                                                    "Marca círculos rojos con luz blanca en el piso donde estás que luego explotan.",
+                                                    "En cuanto veas el círculo rojo bajo tus pies, corre recto hacia afuera.",
+                                                    "Mientras marca el piso se queda quieto para que le dispares.",
                                                     AttackAnimationKind.TRUMP_LASER_STRIKE
                                             ),
                                             new AttackGuidePage(
-                                                    "Arancel del 100%",
-                                                    "Debuff de área cercana",
+                                                    "Bolas de Arancel",
+                                                    "Bolas que te hacen débil",
+                                                    "DETRAS DE PARED",
                                                     0xFF28A854,
-                                                    "Emite un decreto en área que aplica penalizaciones de combate y ralentiza tu presión ofensiva.",
-                                                    "Abre distancia al verlo alzar los brazos y compénsalo con manzana dorada.",
-                                                    "Mantén ritmo constante hasta abatirlo y desactivar el escudo de Charlie Kirk.",
+                                                    "Lanza bolas doradas y rojas que te siguen un poco y te quitan fuerza.",
+                                                    "Haz que choquen contra una columna o detrás de su propia pared de ladrillos.",
+                                                    "Aprovecha cuando termine de lanzarlas para acercarte a pegarle.",
                                                     AttackAnimationKind.TRUMP_TARIFF_DEBUFF
                                             )
                                     )
@@ -314,51 +338,56 @@ public final class BossGuideData {
                     "IV",
                     "El Palacio Nacional",
                     DungeonStage.PALACIO_NACIONAL,
-                    "Requisito: Derrotar a Charlie Kirk (La Casa Blanca)",
+                    false,
+                    "Requisito: Derrotar a Charlie Kirk",
                     List.of(
                             new BossChapter(
                                     "amlo",
                                     "AMLO",
-                                    "Mini-Jefe · Patio Central",
+                                    "Mini jefe - Patio Central",
                                     900,
                                     () -> ModEntities.AMLO,
-                                    "Esquiva siempre perpendicularmente a su frente para burlar su grieta explosiva y nunca recibas sus tarjetas antes de que lance la Despensa del DIF.",
-                                    "Armadura Refinada / Palacio, Escudo, Arco, Cubo de Agua",
+                                    "Sal rápido del círculo rojo de cohetes y usa las columnas del patio para taparte de sus tarjetas.",
+                                    "Armadura Palacio, escudo, arco y agua",
                                     List.of(
                                             new AttackGuidePage(
                                                     "Ahí están las masacres",
-                                                    "Grieta explosiva frontal",
+                                                    "Cohetes desde el cielo",
+                                                    "SAL DEL CIRCULO",
                                                     0xFFD11F2A,
-                                                    "Desata una hilera de explosiones en cadena hacia adelante abriendo el piso en línea recta.",
-                                                    "Muévete hacia un costado (90°); nunca retrocedas por la misma línea del ataque.",
-                                                    "Flanquea lateralmente para pegarle mientras termina las detonaciones.",
+                                                    "Señala al frente y pinta un círculo rojo grande en el piso donde caen cohetes del cielo.",
+                                                    "Corre fuera del círculo rojo apenas aparezca bajo tus pies.",
+                                                    "Mientras caen los cohetes lejos, AMLO queda libre para pegarle.",
                                                     AttackAnimationKind.AMLO_MASACRES_RIFT
                                             ),
                                             new AttackGuidePage(
                                                     "Abrazos, no balazos",
-                                                    "Tirón frontal + Debilidad",
+                                                    "Te jala y te abraza",
+                                                    "QUITATE DEL FRENTE",
                                                     0xFFEC4899,
-                                                    "Te atrae magnéticamente hacia su rango cuerpo a cuerpo y aplica debilidad.",
-                                                    "Esprinta en diagonal hacia afuera o bloquea con escudo al quedar frente a él.",
-                                                    "Da 1-2 golpes rápidos al acercarte y vuelve a separarte.",
+                                                    "Abre los brazos y jala a los que estén frente a él para abrazarlos y bajarles vida.",
+                                                    "Corre hacia un lado suyo cuando abra los brazos para que no te agarre.",
+                                                    "Si quedas detrás de él mientras abraza el aire puedes darle golpes.",
                                                     AttackAnimationKind.AMLO_ABRAZOS_PULL
                                             ),
                                             new AttackGuidePage(
                                                     "Becas Benito Juárez",
-                                                    "Tarjetas · Clavan en seco",
+                                                    "Tarjetas que te frenan",
+                                                    "TRAS COLUMNA",
                                                     0xFF9E1620,
-                                                    "Dispara tarjetas giratorias que detienen por completo tu velocidad horizontal con Lentitud V al impactar.",
-                                                    "Cúbrete tras las columnas del patio o haz strafe continuo.",
-                                                    "Contraataca con arco desde cobertura entre ráfagas.",
+                                                    "Avienta tarjetas hacia ti y al final hacia todos lados que no te dejan caminar.",
+                                                    "Cúbrete detrás de una columna del patio o muévete de lado sin parar.",
+                                                    "Dispara flechas asomándote entre cada ronda de tarjetas.",
                                                     AttackAnimationKind.AMLO_BECAS_CARDS
                                             ),
                                             new AttackGuidePage(
-                                                    "Despensa del DIF Aérea",
-                                                    "Caja pesada parabólica",
+                                                    "Despensa del DIF",
+                                                    "Dos cajas gigantes",
+                                                    "MUEVETE DE LADO",
                                                     0xFFF59E0B,
-                                                    "Arroja una despensa gigante por el aire que aplasta en área al tocar el piso.",
-                                                    "Sigue su trayectoria parabólica y sal del círculo de impacto.",
-                                                    "AMLO queda libre mientras la despensa cae lejos de ti.",
+                                                    "Sube una caja gigante arriba de su cabeza y te avienta dos cajas seguidas.",
+                                                    "Al ver la caja arriba suyo, corre hacia un costado y sal del círculo de caída.",
+                                                    "Apenas aviente la segunda caja puedes acercarte a golpearlo.",
                                                     AttackAnimationKind.AMLO_DESPENSA_DROP
                                             )
                                     )
@@ -366,64 +395,70 @@ public final class BossGuideData {
                             new BossChapter(
                                     "claudia_sheinbaum",
                                     "Claudia Sheinbaum",
-                                    "Jefa Principal · Palacio",
+                                    "Jefa principal - Palacio",
                                     1250,
                                     () -> ModEntities.CLAUDIA_SHEINBAUM,
-                                    "Anuncia sus frases en barra de acción junto a telegrafiados 3D (láser guinda, carpeta gigante ámbar, sellos en el piso y destello de flanqueo). Aléjate de las paredes, salta sobre sus ondas sísmicas y baja el escudo tras su barrido 360°.",
-                                    "Manzanas Doradas, Agua/Perla, Arma cuerpo a cuerpo vs Granaderos",
+                                    "No pelees pegado a las paredes, salta sus ondas bajas y baja el escudo cuando gire cerca.",
+                                    "Manzanas doradas, agua y espada para Granaderos",
                                     List.of(
                                             new AttackGuidePage(
                                                     "No voy a responder a eso",
-                                                    "0.9s Láser -> Choque muro",
+                                                    "Rayo y golpe contra pared",
+                                                    "LEJOS DE PARED",
                                                     0xFFD11F2A,
-                                                    "Te apunta durante 0.9s con un láser guinda y anillos cerrándose antes de lanzar un rayo de 18m (14.5-16.5 dmg + choque muro) más onda de choque.",
-                                                    "Sal del eje del láser antes de los 0.9s y NUNCA pelees pegado a una pared para evitar el daño de impacto.",
-                                                    "Tras el rayo entra en pausa de 2.6–3.4s perfecta para flanquearla.",
+                                                    "Te apunta casi un segundo con una línea roja y dispara un rayo que te choca contra la pared.",
+                                                    "Quítate de la línea roja rápido y nunca pelees pegado a una pared.",
+                                                    "Después del rayo descansa tres segundos para que le pegues.",
                                                     AttackAnimationKind.CLAUDIA_SONIC_POINT
                                             ),
                                             new AttackGuidePage(
                                                     "Estamos hablando de fútbol",
-                                                    "2 ráfagas + Onda saltable",
+                                                    "Balones y onda en el piso",
+                                                    "SALTA LA ONDA",
                                                     0xFFD97706,
-                                                    "Lanza 2 ráfagas de 3–4 balones y levanta una Carpeta Gigante que azota en el tick 72 creando 1 onda ámbar saltable en Fase 1 (2 ondas escalonadas en Fase 2).",
-                                                    "Muévete en arco frente a los balones, aléjate >6.5m del azote y SALTA por encima del anillo ámbar al llegar.",
-                                                    "En Fase 2 espera a saltar la segunda onda antes de entrar cuerpo a cuerpo.",
+                                                    "Patea balones y golpea el piso con una carpeta gigante sacando ondas bajas.",
+                                                    "Aléjate del golpe y salta por encima de la onda amarilla (salen dos en Fase 2).",
+                                                    "Espera a saltar las ondas antes de acercarte con tu espada.",
                                                     AttackAnimationKind.CLAUDIA_CARPETA_SLAM
                                             ),
                                             new AttackGuidePage(
-                                                    "Voy a abrir una carpeta de investigación",
-                                                    "Levita + Azote + Escoltas",
+                                                    "Carpeta de Investigación",
+                                                    "Te levanta y saca guardias",
+                                                    "AGUA Y ESPADA",
                                                     0xFF9E1620,
-                                                    "Abre su carpeta atrayendo suavemente, te mantiene levitando y te azota contra el piso (13.5 mág. + caída) mientras invoca 1–2 escoltas por jugador (máx. 6).",
-                                                    "Lleva vida alta o Cubo de Agua/Perla para amortiguar el azote.",
-                                                    "Elimina rápido a los escoltas invocados (usa melee contra los Granaderos inmunes a flechas).",
+                                                    "Abre su carpeta, te levanta y te azota contra el piso mientras llama guardias.",
+                                                    "Pon Cubo de Agua antes de caer para no lastimarte con el golpe en el piso.",
+                                                    "Vence a los Granaderos con espada porque las flechas no les hacen daño.",
                                                     AttackAnimationKind.CLAUDIA_VORTEX_LEVITATE
                                             ),
                                             new AttackGuidePage(
-                                                    "Eeehh...",
-                                                    "3 abanicos · Lentitud II",
+                                                    "Eeehh",
+                                                    "Tarjetas que te frenan",
+                                                    "CRUZA POR HUECOS",
                                                     0xFFE6AF35,
-                                                    "Dispara 3 oleadas seguidas de 4 tarjetas en abanico (5 en Fase 2) con estela guinda/oro que reducen velocidad brevemente.",
-                                                    "Abre un poco de distancia para que el abanico se separe y pasa por los huecos entre tarjetas.",
-                                                    "Tras la tercera oleada queda sin guardia para conectarle combo directo.",
+                                                    "Avienta tres rondas de tarjetas hacia adelante con espacios entre ellas.",
+                                                    "Aléjate un poco para ver los huecos y pasa por en medio sin que te toquen.",
+                                                    "Al terminar la tercera ronda queda quieta para darle varios golpes.",
                                                     AttackAnimationKind.CLAUDIA_CARD_FAN
                                             ),
                                             new AttackGuidePage(
                                                     "Six Seven",
-                                                    "Radio 2.55m · Carga 1.8s",
+                                                    "Chorros bajo tus pies",
+                                                    "SAL DEL CIRCULO",
                                                     0xFFFACC15,
-                                                    "Dibuja 3+ círculos rúnicos guinda/oro bajo tus pies que giran 1.8s (36 ticks) antes de erupcionar pilares verticales (2 tandas bajo el 45% HP).",
-                                                    "Camina o esprinta fuera del borde brillante de cada círculo antes de que cierre la cruz interior.",
-                                                    "Puedes seguir disparando con arco mientras sales de los círculos.",
+                                                    "Pinta círculos brillantes bajo tus pies de donde salen chorros altos hacia arriba.",
+                                                    "Sal caminando del círculo brillante antes de que se cierre.",
+                                                    "Puedes disparar flechas mientras te mueves fuera de los círculos.",
                                                     AttackAnimationKind.CLAUDIA_GROUND_SEALS
                                             ),
                                             new AttackGuidePage(
                                                     "Yo escondí a Debani",
-                                                    "Dash + 4.3m Rompe-escudos",
+                                                    "Aparece y rompe escudos",
+                                                    "NO USES ESCUDO",
                                                     0xFF881337,
-                                                    "En el tick 10 parpadea a tu espalda/flanco con estela dorada y 0.5s después ejecuta un tajo 360° de 4.3m que desactiva escudos (+ 6 tarjetas radiales en Fase 2).",
-                                                    "Al ver el teletransporte hacia ti, esprinta >4.5m hacia afuera y NO bloquees con escudo.",
-                                                    "Acércate justo al terminar el giro circular cuando termine la estela guinda.",
+                                                    "Aparece de golpe a tu lado y da un giro rápido que apaga tu escudo.",
+                                                    "Cuando aparezca junto a ti corre hacia atrás y NO pongas escudo.",
+                                                    "Pégale apenas termine de dar la vuelta con su brillo rojo.",
                                                     AttackAnimationKind.CLAUDIA_FLASH_STEP
                                             )
                                     )
@@ -434,24 +469,26 @@ public final class BossGuideData {
                     "V",
                     "La Cisterna",
                     DungeonStage.CISTERNA,
-                    "Requisito: Derrotar a Claudia Sheinbaum (El Palacio Nacional)",
+                    false,
+                    "Requisito: Derrotar a Claudia Sheinbaum",
                     List.of(
                             new BossChapter(
                                     "nina_fubolita",
                                     "La Niña Futbolista",
-                                    "Mini-Jefa · Cancha Exterior",
+                                    "Mini jefa - Cancha exterior",
                                     450,
                                     () -> ModEntities.NINA_FUBOLITA,
-                                    "Derrótala en la cancha de la superficie tras activar el balón para destapar el acceso a La Cisterna. Alterna escudo contra sus tiros y presión en diagonal.",
-                                    "Escudo, Espada rápida, Arco de apoyo",
+                                    "Empieza pateando el balón de la cancha. Bloquea sus tiros con escudo y acércate en diagonal.",
+                                    "Escudo, espada rápida y arco de apoyo",
                                     List.of(
                                             new AttackGuidePage(
                                                     "Pelotazos de Cancha",
-                                                    "Disparo veloz con empuje",
+                                                    "Balones con mucho empuje",
+                                                    "ESCUDO O LADO",
                                                     0xFF28A854,
-                                                    "Patea balones de fútbol a alta velocidad con rebote y empuje que cortan la carga frontal.",
-                                                    "Avanza en diagonal o bloquea el disparo puntual con escudo.",
-                                                    "Entre disparos acorta distancia y golpéala sin descanso; vencerla abre la compuerta.",
+                                                    "Patea balones rápidos que rebotan y te empujan hacia atrás si te pegan.",
+                                                    "Acércate en diagonal o tapa el pelotazo con tu escudo mirando al frente.",
+                                                    "Pégale entre cada patada hasta vencerla para abrir La Cisterna.",
                                                     AttackAnimationKind.NINA_SOCCER_SHOTS
                                             )
                                     )
@@ -459,73 +496,80 @@ public final class BossGuideData {
                             new BossChapter(
                                     "dama_del_abismo",
                                     "Debani",
-                                    "Jefa Principal · 1750 HP Submarino",
+                                    "Jefa principal - Bajo el agua",
                                     1750,
                                     () -> ModEntities.DAMA_DEL_ABISMO,
-                                    "Combate totalmente submarino de 6 ataques especiales + Apagón en Fase 2. Es obligatorio llevar Agilidad Acuática III, Respiración Acuática y Tridente con Empalamiento o arco fuerte. Nada en las 3 dimensiones (también arriba/abajo) para esquivar.",
-                                    "Agilidad Acuática III, Respiración Acuática, Tridente/Arco",
+                                    "Toda la pelea es bajo el agua. Nada hacia arriba y abajo para esquivar y cuida no quedarte sin aire.",
+                                    "Agilidad Acuática III, Respiración y tridente",
                                     List.of(
                                             new AttackGuidePage(
                                                     "Remolino de la Cisterna",
-                                                    "4s Succión 15m -> Estallido 17 dmg",
+                                                    "Te jala y luego explota",
+                                                    "NADA AFUERA",
                                                     0xFF06B6D4,
-                                                    "Forma un embudo 3D de 6 anillos giratorios durante 4s (80 ticks) que atrae dentro de 15m, hace daño mágico continuo (4 cada 0.75s) y detona en 9.5m (17 dmg + pilar).",
-                                                    "Nada en diagonal hacia afuera con Agilidad Acuática III en cuanto veas encogerse el embudo para salir de los 9.5m.",
-                                                    "Mientras canaliza el embudo está inmóvil: lánzale el tridente o flechas desde fuera de 10m.",
+                                                    "Hace un remolino de agua que te jala hacia ella por 4 segundos y al final explota.",
+                                                    "Nada en diagonal hacia afuera del remolino antes de que explote.",
+                                                    "Tírale el tridente o flechas desde lejos mientras gira en el centro.",
                                                     AttackAnimationKind.DEBANI_WHIRLPOOL
                                             ),
                                             new AttackGuidePage(
                                                     "Embestida Sumergida",
-                                                    "2-3 cargas · 20 dmg",
+                                                    "Se lanza 2 o 3 veces",
+                                                    "SUBE O BAJA",
                                                     0xFF38BDF8,
-                                                    "Apunta un láser cian con 3 anillos durante 0.75s y se lanza girando como taladro a gran velocidad 2 veces seguidas (3 veces en Fase 2) haciendo 20 dmg.",
-                                                    "Nada perpendicularmente (hacia arriba, abajo o un costado) justo antes de cada carga y cuenta las 2–3 repeticiones.",
-                                                    "Al frenar tras la última carga tiene 2.6–3.4s de pausa limpia para castigarla.",
+                                                    "Te apunta con una línea azul y se lanza rápido contra ti 2 o 3 veces seguidas.",
+                                                    "Nada hacia arriba, hacia abajo o a un lado antes de cada arranque.",
+                                                    "Después de la última carga descansa unos segundos para pegarle.",
                                                     AttackAnimationKind.DEBANI_HYDRO_DASH
                                             ),
                                             new AttackGuidePage(
                                                     "Ráfaga de Agua Negra",
-                                                    "5-7 proyectiles · 15 dmg + -45 Aire",
+                                                    "Bolas que quitan aire",
+                                                    "NADA EN HUECOS",
                                                     0xFF8B5CF6,
-                                                    "Dispara un abanico de 5 proyectiles de agua negra 3D (doble ráfaga de 7 en Fase 2) que dañan fuerte (15 dmg) y drenan -45 de oxígeno por impacto.",
-                                                    "Aprovecha la movilidad 3D del agua (sube o baja además de ir de lado) para pasar entre los proyectiles.",
-                                                    "Si te queda poco aire prioriza burbujas o poción de respiración antes de acercarte otra vez.",
+                                                    "Dispara varias bolas de agua oscura que bajan vida y te quitan el aire rápido.",
+                                                    "Sube o baja en el agua para pasar por los huecos entre las bolas.",
+                                                    "Respira en las burbujas o usa poción si ves bajar tu barra de aire.",
                                                     AttackAnimationKind.DEBANI_WATER_BOLTS
                                             ),
                                             new AttackGuidePage(
                                                     "Desborde de la Cisterna",
-                                                    "4-6 marcas 1.7s -> Pilar 18.5-21 dmg",
+                                                    "Chorros desde el fondo",
+                                                    "NADA MAS ARRIBA",
                                                     0xFFF59E0B,
-                                                    "Invoca marcas circulares presurizadas de 2.65m en el suelo de la cisterna (4 en Fase 1; 2 oleadas en Fase 2) que burbujean 1.7s y erupcionan columnas de 14m con empuje vertical + Lentitud.",
-                                                    "Sal del círculo brillante en el fondo o nada a media altura (>5.5m sobre el piso) antes de que cierre la cruz rúnica.",
-                                                    "Mientras marca el piso sigue flotando lento y es un blanco fácil a distancia.",
+                                                    "Pone círculos con burbujas en el piso de donde salen chorros altos de agua.",
+                                                    "Sal del círculo del piso o nada alto hacia la mitad del agua.",
+                                                    "Mientras pone los círculos flota despacio para tirarle el tridente.",
                                                     AttackAnimationKind.DEBANI_GEYSER_ERUPTION
                                             ),
                                             new AttackGuidePage(
                                                     "Grito Bajo el Agua",
-                                                    "Haz 18m (19.5-22.5) + Anillos 15.5m",
+                                                    "Rayo al frente y anillo",
+                                                    "CAMBIA ALTURA",
                                                     0xFF22D3EE,
-                                                    "Carga 1.1s un núcleo sónico en su pecho y dispara un haz de 18m (-35 aire) junto con anillos horizontales de presión (2 en Fase 2) de hasta 15.5m con Fatiga al picar.",
-                                                    "Esquiva el haz de lado antes del disparo y, al ver crecer el anillo horizontal, NADA HACIA ARRIBA O ABAJO (>1.5m de desnivel) para pasarlo limpio.",
-                                                    "Tiene 1.1s de carga estática perfecta para clavarle disparos críticos desde ángulo lateral.",
+                                                    "Carga luz en el pecho y dispara un rayo al frente y un anillo plano a su altura.",
+                                                    "Sal de la línea del rayo y sube o baja en el agua para evitar el anillo.",
+                                                    "Mientras carga luz en el pecho puedes dispararle desde un lado.",
                                                     AttackAnimationKind.DEBANI_SONAR_PULSE
                                             ),
                                             new AttackGuidePage(
                                                     "Aparición en lo Oscuro",
-                                                    "TP tinta + 4.4m Rompe-escudos",
+                                                    "Sale atrás y rompe escudos",
+                                                    "NO USES ESCUDO",
                                                     0xFFE11D48,
-                                                    "Se disuelve en tinta luminosa para flanquear a 3.6m de ti, gira su cuchilla de agua 0.9s y ejecuta un tajo 360° de 4.4m (20–23 dmg) que DESACTIVA ESCUDOS (+ 6 proyectiles radiales en Fase 2).",
-                                                    "Apenas aparezca detrás de ti y gire el anillo de 4.4m, nada rápido hacia atrás y NO levantes el escudo.",
-                                                    "Al terminar el tajo circular queda descubierta para devolverle un combo rápido.",
+                                                    "Desaparece un instante, sale detrás de ti y da un giro que rompe escudos.",
+                                                    "Nada rápido hacia atrás apenas aparezca y NO levantes el escudo.",
+                                                    "Pégale apenas acabe su giro completo.",
                                                     AttackAnimationKind.DEBANI_ABYSSAL_AMBUSH
                                             ),
                                             new AttackGuidePage(
-                                                    "Apagón de la Cisterna · Fase 2 (<50% HP)",
-                                                    "Oscuridad + Refuerzos + Violeta",
+                                                    "Apagón de Fase 2",
+                                                    "Agua oscura y ayudantes",
+                                                    "SIGUE LOS BRILLOS",
                                                     0xFF7E22CE,
-                                                    "Al bajar de 875 HP apaga la iluminación de la cisterna con Oscuridad periódica, invoca buscadoras de refuerzo y potencia a violeta todos sus ataques.",
-                                                    "No te quedes quieto en lo oscuro: usa el brillo bioluminiscente violeta/cian de sus anillos, chorros y láseres como referencia.",
-                                                    "Elimina rápido a las buscadoras hinchadas de refuerzo antes de seguir con Debani.",
+                                                    "A mitad de vida oscurece el agua, llama ayudantes y sus ataques brillan morado.",
+                                                    "No te quedes quieto y guíate por los brillos azules y morados.",
+                                                    "Vence primero a las buscadoras hinchadas antes de seguir con Debani.",
                                                     AttackAnimationKind.DEBANI_ABYSSAL_BLACKOUT
                                             )
                                     )
@@ -536,151 +580,237 @@ public final class BossGuideData {
                     "VI",
                     "Zona Anti",
                     DungeonStage.ANTI_LON_TERRY,
-                    "Requisito: Derrotar a Debani (La Cisterna)",
+                    false,
+                    "Requisito: Derrotar a Debani",
                     List.of(
                             new BossChapter(
                                     "anti_lon_terry",
                                     "Anti Lon Terry",
-                                    "Jefe Final · 3 Fases + Clones",
+                                    "Jefe final - 3 fases",
                                     3000,
                                     () -> ModEntities.ANTI_LON_TERRY,
-                                    "Batalla definitiva en 3 fases: en Fase 1 y 2 alterna cuerpo a cuerpo y lectura rápida de sus 14 mecánicas; en Fase 3 Colosal (#1 Reynosa Tamaulipas) cambia 100% a combate a distancia apuntando a la cabeza (+30% daño) y esquivando bordes.",
-                                    "Equipo Astralita Crómica, Arco Astralita / Lanza a distancia, Alas Scarty, Manzanas ENC",
+                                    "Fases 1 y 2 son de cerca y lejos. En Fase 3 se hace gigante: quédate al centro y dispara a su cabeza.",
+                                    "Set Astralita Crómica, arco, Alas y manzanas",
                                     List.of(
                                             new AttackGuidePage(
-                                                    "Rondas de Clones Anti y Barrera",
-                                                    "Versiones Anti invulnerables",
+                                                    "Rondas de Copias Anti",
+                                                    "Jefe inmune con copias",
+                                                    "VENCE LAS COPIAS",
                                                     0xFF00F5FF,
-                                                    "Entre fases de combate protege su barra e invoca versiones corruptas de jefes anteriores (Anti Jefri, Anti José Torres, Anti Charlie, Anti Trump, Anti Claudia, Anti Debani).",
-                                                    "Separa a los clones usando toda la explanada para no comer combos superpuestos.",
-                                                    "Derrota a todos los clones activos de la oleada para romper su campo protector y continuar la batalla.",
+                                                    "Se protege con escudo y llama copias Anti de los jefes pasados.",
+                                                    "Separa a las copias por la arena para que no te peguen varias juntas.",
+                                                    "Vence a todas las copias para apagar el escudo de Anti Lon Terry.",
                                                     AttackAnimationKind.ANTI_GLITCH_CLONES
                                             ),
                                             new AttackGuidePage(
-                                                    "Golpe Parpadeo (Blink Strike)",
-                                                    "TP espalda -> Tajo 15-20 dmg",
+                                                    "Golpe Parpadeo",
+                                                    "Sale atrás y corta",
+                                                    "MUEVETE RAPIDO",
                                                     0xFF06B6D4,
-                                                    "Fases 1–2: en 0.2s se teletransporta detrás de ti con estela glitch y 0.3s después ejecuta un tajo cercano (~4–5.5m) con Lentitud y empuje.",
-                                                    "Apenas desaparezca entre partículas cian, esprinta o da un salto lateral sin quedarte quieto en el sitio anterior.",
-                                                    "Tras el tajo entra en pausa corta para responder con espada o arco.",
+                                                    "Desaparece en chispas azules, aparece detrás de ti y da un corte rápido.",
+                                                    "En cuanto desaparezca salta o corre a un costado sin quedarte quieto.",
+                                                    "Tiene una pausa corta tras el corte para devolverle el golpe.",
                                                     AttackAnimationKind.ANTI_BLINK_STRIKE
                                             ),
                                             new AttackGuidePage(
-                                                    "Ráfaga de Orbes Glitch",
-                                                    "3 / 5 / 9 orbes teledirigidos",
+                                                    "Ráfaga de Bolas Glitch",
+                                                    "3, 5 o 9 bolas seguidas",
+                                                    "MUÉVETE DE LADO",
                                                     0xFF38BDF8,
-                                                    "Dispara un abanico secuencial de orbes glitch rápidos: 3 orbes en Fase 1 (12 dmg), 5 en Fase 2 (13.5 dmg) y 9 de largo alcance desde el borde en Fase 3 (16 dmg).",
-                                                    "Muévete lateralmente en perpendicular al abanico en Fase 1–2; en Fase 3 mantén strafe largo por los costados.",
-                                                    "Aprovecha los intervalos entre descargas para cargar disparos a su cabeza en Fase 3.",
+                                                    "Dispara filas de bolas brillantes que suben hasta 9 tiros en Fase 3.",
+                                                    "Camina de lado a lado sin parar para pasar entre las bolas.",
+                                                    "Dispara flechas a su cabeza entre cada ronda de tiros.",
                                                     AttackAnimationKind.ANTI_GLITCH_BARRAGE
                                             ),
                                             new AttackGuidePage(
-                                                    "Vórtice del Vacío y Doble Tajo",
-                                                    "Atracción + 2 tajos 7m + 8 orbes",
+                                                    "Remolino del Vacío",
+                                                    "Te jala y tira 8 bolas",
+                                                    "SAL DEL ANILLO",
                                                     0xFF8B5CF6,
-                                                    "Fases 1–2: succiona durante 0.7s hacia un anillo de portal (7.2m), mete 2 tajos giratorios (14–17.5 dmg) y expulsa 8 orbes rasantes al suelo.",
-                                                    "Esprinta o usa gancho/impulso para salir fuera del anillo de 7.2m antes del segundo 0.75 y salta/esquiva los 8 orbes.",
-                                                    "Cuando termine de expulsar los 8 orbes rasantes queda libre para entrar.",
+                                                    "Te jala hacia él, da dos giros cortantes y saca 8 bolas por el suelo.",
+                                                    "Corre fuera del anillo azul antes del segundo giro y salta las bolas.",
+                                                    "Acércate a pegarle apenas salgan las 8 bolas finales.",
                                                     AttackAnimationKind.ANTI_VOID_VORTEX
                                             ),
                                             new AttackGuidePage(
-                                                    "Emboscada de Espejismos Fantasma",
-                                                    "4 puntos -> Golpea al DORADO",
+                                                    "Copias con Rayo al Centro",
+                                                    "3 moradas y 1 dorada real",
+                                                    "PEGA AL DORADO",
                                                     0xFFFACC15,
-                                                    "Fases 1–2: coloca 3 clones morados falsos y 1 cuerpo real DORADO en los 4 puntos cardinales; tras 1.3s disparan 4 láseres mortales cruzando el centro.",
-                                                    "No te quedes en el centro mirando a los morados: corre directamente hacia el clon que brilla con partículas DORADAS.",
-                                                    "Golpear al Anti Lon Terry DORADO antes del tick 27 INTERRUMPE por completo los 4 láseres.",
+                                                    "Pone 3 copias moradas falsas y 1 copia dorada real que disparan rayos al centro.",
+                                                    "No te quedes en medio: corre directo hacia la copia de color dorado.",
+                                                    "Al golpear rápido a la copia dorada cancelas los 4 rayos.",
                                                     AttackAnimationKind.ANTI_PHANTOM_AMBUSH
                                             ),
                                             new AttackGuidePage(
-                                                    "Pisotón Sísmico Glitch",
-                                                    "Onda expansiva en Fase 2",
+                                                    "Pisotón Fuerte",
+                                                    "Onda baja en el piso",
+                                                    "SALTA LA ONDA",
                                                     0xFFA855F7,
-                                                    "Fase 2: golpea el suelo con fuerza generando una onda expansiva glitch veloz que recorre toda la plataforma.",
-                                                    "Observa el destello al alzar el cuerpo y salta con buen timing justo sobre la onda expansiva.",
-                                                    "Aterriza tras la onda y sigue presionándolo con ataques medios.",
+                                                    "Golpea el suelo en Fase 2 sacando una onda azul que avanza por todo el piso.",
+                                                    "Salta justo cuando la onda azul vaya a pasar por tus pies.",
+                                                    "Cae detrás de la onda y sigue pegándole a media distancia.",
                                                     AttackAnimationKind.ANTI_GIANT_SLAM
                                             ),
                                             new AttackGuidePage(
-                                                    "Pilares de Error",
-                                                    "3 / 6 columnas bajo los pies",
+                                                    "Cuadros Peligrosos",
+                                                    "Columnas bajo tus pies",
+                                                    "SAL DEL CUADRO",
                                                     0xFFEC4899,
-                                                    "Fases 2–3: marca 3 columnas de error en Fase 2 (16 dmg) y 6 en Fase 3 (18 dmg) debajo de los jugadores antes de erupcionar desde el suelo.",
-                                                    "Camina fuera de los cuadros glitch luminosos apenas aparezcan en el piso bajo tus pies.",
-                                                    "Puedes seguir disparando sin parar mientras te desplazas lateralmente.",
+                                                    "Pinta cuadros brillantes en el piso bajo tus pies de donde salen columnas.",
+                                                    "Sal caminando del cuadro brillante apenas aparezca en el suelo.",
+                                                    "Puedes seguir disparando con arco mientras sales del cuadro.",
                                                     AttackAnimationKind.ANTI_ERROR_PILLARS
                                             ),
                                             new AttackGuidePage(
-                                                    "Aplastamiento Colosal · 2 Manos",
-                                                    "Radio 6.1m · Quema Tótem / Letal",
+                                                    "Aplastamiento de 2 Manos",
+                                                    "2 manos gigantes aplastan",
+                                                    "SAL DE LA SOMBRA",
                                                     0xFFDC2626,
-                                                    "Fases 1–3: desaparece/alza 2 manos gigantes sobre 2 zonas separadas de la arena y tras 2.4s aplasta el suelo (radio 6.1m) con impacto letal/rompe-tótem.",
-                                                    "Identifica las 2 sombras gigantes cuadradas y sal inmediatamente de ambos cuadrados (>6.5m del centro de cada mano).",
-                                                    "En Fase 3 puedes disparar flechas a las propias manos gigantes mientras bajan.",
+                                                    "Dos manos gigantes proyectan sombra cuadrada en el piso y aplastan fuerte.",
+                                                    "Mira las dos sombras grandes en el piso y corre fuera de ambas.",
+                                                    "En Fase 3 puedes disparar flechas a las manos mientras bajan.",
                                                     AttackAnimationKind.ANTI_COLOSSAL_CRUSH
                                             ),
                                             new AttackGuidePage(
-                                                    "Agarre de Mano Colosal",
-                                                    "8s · [ESPACIO] x28 o Disparo aliado",
+                                                    "Agarre de Mano Gigante",
+                                                    "Te atrapa 8 segundos",
+                                                    "SALTA O ALIADO",
                                                     0xFF9D1EFF,
-                                                    "Atrapa a 1–2 jugadores en el aire durante 8s dentro de manos colosales; si no se liberan antes de acabar el contador, la mano aplasta mortalmente.",
-                                                    "Si te atrapa: pulsa rápido [ESPACIO] (o teclas de movimiento) 28 veces. En cooperativo: tus aliados deben DISPARAR flechas/tridentes a la mano.",
-                                                    "Al romper el agarre el jugador cae con Caída Lenta y todo el equipo puede reanudar daño.",
+                                                    "Una mano gigante te atrapa en el aire 8 segundos y te aplasta si llega a cero.",
+                                                    "Pulsa Espacio 28 veces rápido o pide a un amigo disparar a la mano.",
+                                                    "Al soltarte bajas despacio para seguir peleando.",
                                                     AttackAnimationKind.ANTI_COLOSSAL_GRAB
                                             ),
                                             new AttackGuidePage(
-                                                    "Láser Crómico Rasante",
-                                                    "Barrido bajo -> Salta >0.9m",
+                                                    "Rayo Pegado al Piso",
+                                                    "Barre todo el suelo",
+                                                    "SALTA EL RAYO",
                                                     0xFFF43F5E,
-                                                    "Fases 2–3: carga 1.3s un extremo y barre toda la plataforma con un rayo crómico rasante de lado a lado (17–21 dmg + fuego).",
-                                                    "El rayo barre pegado al piso (<0.9m): SALTA justo cuando el haz pase por ti o planea por encima con Alas Scarty.",
-                                                    "Justo antes y después del barrido su cabeza queda totalmente expuesta a distancia.",
+                                                    "Carga luz en un lado y barre toda la arena con un rayo pegado al suelo.",
+                                                    "Salta por encima del rayo bajo cuando pase o vuela con Alas Scarty.",
+                                                    "Antes y después de barrer puedes tirarle flechas a la cabeza.",
                                                     AttackAnimationKind.ANTI_CHROMATIC_LASER
                                             ),
                                             new AttackGuidePage(
-                                                    "Anillos de Meteoros de Reynosa",
-                                                    "3 meteoros + Ondas de 24m",
+                                                    "Lluvia de Meteoros",
+                                                    "3 meteoros y 3 ondas",
+                                                    "SAL Y SALTA",
                                                     0xFFF59E0B,
-                                                    "Fases 2–3: fija 3 objetivos secuenciales (cada 1.1s); cada cometa impacta en 4.2m (17.5–21 dmg) y libera una onda expansiva gigante de 24m (13–16 dmg).",
-                                                    "Sal del círculo rojo de 4.2m antes de que caiga el cometa dorado y prepárate para SALTAR las 3 ondas consecutivas.",
-                                                    "Sigue rotando por el borde exterior mientras disparas entre impacto e impacto.",
+                                                    "Caen 3 meteoros seguidos del cielo y cada uno saca una onda gigante en el piso.",
+                                                    "Sal del círculo rojo de caída y salta cada onda al pasar.",
+                                                    "Dispara entre cada meteoro mientras sigues moviéndote.",
                                                     AttackAnimationKind.ANTI_METEOR_RINGS
                                             ),
                                             new AttackGuidePage(
-                                                    "Mirada Corrupta",
-                                                    "2.5s aviso -> Dale la espalda",
+                                                    "Ojo Peligroso",
+                                                    "Te daña si lo miras",
+                                                    "DATE LA VUELTA",
                                                     0xFFD11F2A,
-                                                    "Fases 1–3: concentra durante 2.5s un ojo corrupto con aviso en barra; al estallar golpea con 18–22 dmg + Ceguera + Lentitud III a cualquiera que lo esté mirando.",
-                                                    "Antes de cumplirse los 2.5s GIRA LA CÁMARA 180° para darle completamente la espalda.",
-                                                    "Apenas suene el impacto glitch vuelve a girar la cámara y dispara sin pérdida de daño.",
+                                                    "Sale un ojo rojo brillante por 2.5 segundos que daña a quien lo esté mirando.",
+                                                    "Voltea la vista hacia atrás para darle totalmente la espalda antes que cierre.",
+                                                    "Apenas suene el golpe vuelve a mirar y dispara sin miedo.",
                                                     AttackAnimationKind.ANTI_CORRUPT_GAZE
                                             ),
                                             new AttackGuidePage(
-                                                    "Enlace de Datos",
-                                                    "8s · Máximo 7 bloques de distancia",
+                                                    "Cuerda Azul entre Amigos",
+                                                    "Explota si se alejan 7m",
+                                                    "JUNTOS A 7M",
                                                     0xFF00F5FF,
-                                                    "Fases 2–3: enlaza a 2 jugadores (o a 1 jugador con un nodo glitch si va solo) durante 8s; si la separación supera 7.0 bloques el enlace revienta (16–20 dmg + Levitación).",
-                                                    "Permanece a menos de 7.0 bloques de tu compañero enlazado (o del nodo en solitario); el rayo se vuelve rojo cuando está por romperse.",
-                                                    "Muévanse juntos al esquivar meteoros o láseres para sobrevivir los 8s y estabilizar el enlace.",
+                                                    "Une a dos jugadores con una línea azul por 8s; si se alejan más de 7 bloques explota.",
+                                                    "Camina cerca de tu compañero o del punto brillante para que no se ponga roja.",
+                                                    "Muévanse juntos hacia el mismo lado hasta que se apague.",
                                                     AttackAnimationKind.ANTI_DATA_TETHER
                                             ),
                                             new AttackGuidePage(
-                                                    "Virus de Datos · Puerto de Descarga",
-                                                    "8.5s · Lleva al anillo dorado",
+                                                    "Bomba al Anillo Dorado",
+                                                    "Llévala al anillo dorado",
+                                                    "VE AL ANILLO ORO",
                                                     0xFFEAB308,
-                                                    "Fases 2–3: marca a un portador durante 8.5s y genera un anillo dorado. Si el tiempo expira explota en 6m (22–26 dmg + Wither); si entra al anillo, el virus DAÑA AL JEFE.",
-                                                    "Si portas el virus corre directo al Puerto de Descarga dorado (brillo End Rod); si NO lo portas, aléjate >6m del portador.",
-                                                    "Descargar el virus le quita vida máxima porcentual a Anti Lon Terry y frena su siguiente especial.",
+                                                    "Te pone una bomba de tiempo 8.5s y aparece un anillo dorado en el piso.",
+                                                    "Corre dentro del anillo dorado antes que acabe el tiempo; los demás aléjense.",
+                                                    "Entrar al anillo dorado quita la bomba y le baja mucha vida al jefe.",
                                                     AttackAnimationKind.ANTI_DATA_VIRUS
                                             ),
                                             new AttackGuidePage(
-                                                    "Fase 3 Colosal · #1 Reynosa",
-                                                    "Solo distancia · Cabeza +30% dmg",
+                                                    "Fase 3 Coloso Gigante",
+                                                    "Solo arco - Cabeza +30%",
+                                                    "ARCO A CABEZA",
                                                     0xFFE6AF35,
-                                                    "En Fase 3 se posiciona como coloso gigante rotando por los 4 bordes exteriores (Norte/Sur/Este/Oeste) y sus golpes escalan si intentas acercarte.",
-                                                    "NO intentes pelear cuerpo a cuerpo cerca del borde donde está parado; mantente en la explanada central.",
-                                                    "Dispara a distancia con el Arco de Astralita apuntando a la CABEZA para infligir +30% de daño crítico garantizado.",
+                                                    "Se vuelve gigante en la orilla y pega muy fuerte si te acercas caminando.",
+                                                    "Quédate lejos en el centro de la arena y nunca vayas pegado a las orillas.",
+                                                    "Dispara con arco directo a su cabeza para hacer +30% de daño extra.",
                                                     AttackAnimationKind.ANTI_PHASE3_RANGED
+                                            )
+                                    )
+                            )
+                    )
+            ),
+            new StageChapter(
+                    "EX",
+                    "Glitcheo",
+                    null,
+                    true,
+                    "Siempre disponible desde el día 1",
+                    List.of(
+                            new BossChapter(
+                                    "glitcheo_overworld",
+                                    "Glitcheo",
+                                    "Extra - Onda cada 10 días",
+                                    0,
+                                    null,
+                                    "Cada 10 días pasa una onda de glitcheo y sale uno de estos 5 ataques al azar. Solo paran al vencer a Anti Lon Terry.",
+                                    "Arco para ayudar amigos, agua y espacio libre",
+                                    List.of(
+                                            new AttackGuidePage(
+                                                    "Enlace de Datos",
+                                                    "Explota si te alejas 7m",
+                                                    "JUNTOS A 7M",
+                                                    0xFF00F5FF,
+                                                    "Te une con una cuerda azul a un amigo o a un punto brillante en el piso por 8 segundos.",
+                                                    "Quédate a menos de 7 bloques del amigo o del punto brillante para que la cuerda no se ponga roja.",
+                                                    "Si aguantan juntos los 8 segundos, la cuerda se apaga sola sin hacer daño.",
+                                                    AttackAnimationKind.ANTI_DATA_TETHER
+                                            ),
+                                            new AttackGuidePage(
+                                                    "Puño Colosal",
+                                                    "Puño gigante desde arriba",
+                                                    "SAL DEL CUADRO",
+                                                    0xFFA855F7,
+                                                    "Marca un cuadro morado en el piso donde estás y a los 2 segundos cae un puño gigante.",
+                                                    "Corre fuera del cuadro marcado en el suelo apenas veas el aviso y escuches el sonido.",
+                                                    "Cuando el puño golpea el suelo se va de inmediato y vuelves a estar seguro.",
+                                                    AttackAnimationKind.GLITCH_FIST_SLAM
+                                            ),
+                                            new AttackGuidePage(
+                                                    "Agarre de Mano",
+                                                    "Te levanta 8 segundos",
+                                                    "SALTA O ALIADO",
+                                                    0xFF9D1EFF,
+                                                    "Una mano gigante te atrapa en el aire durante 8 segundos y te aplasta si no te sueltas.",
+                                                    "Pulsa Espacio 24 veces rápido para zafarte o pide a un amigo disparar flechas a la mano.",
+                                                    "Al lograr soltarte bajas despacio con Caída Lenta para no lastimarte al caer.",
+                                                    AttackAnimationKind.ANTI_COLOSSAL_GRAB
+                                            ),
+                                            new AttackGuidePage(
+                                                    "Infección de Virus",
+                                                    "Bomba de 8.5 segundos",
+                                                    "VE AL ANILLO ORO",
+                                                    0xFFEAB308,
+                                                    "Te hace brillar con una bomba de tiempo y aparece un anillo dorado cerca en el piso.",
+                                                    "Corre directo dentro del anillo dorado antes de que se acabe el tiempo; tus amigos deben alejarse.",
+                                                    "Al pisar el anillo dorado el virus se limpia sin explotar y nadie recibe daño.",
+                                                    AttackAnimationKind.GLITCH_DATA_VIRUS
+                                            ),
+                                            new AttackGuidePage(
+                                                    "Rayo Láser del Cielo",
+                                                    "Rayo vertical con fuego",
+                                                    "SAL DEL CIRCULO",
+                                                    0xFF38BDF8,
+                                                    "Te sigue un segundo, fija un círculo brillante en el piso y cae un rayo gigante desde el cielo.",
+                                                    "No te quedes quieto y corre fuera del círculo en cuanto deje de seguirte.",
+                                                    "El rayo quema poco más de un segundo, espera a que desaparezca antes de pasar por ahí.",
+                                                    AttackAnimationKind.GLITCH_SKY_LASER
                                             )
                                     )
                             )
@@ -693,6 +823,12 @@ public final class BossGuideData {
 
     public static boolean isChapterUnlocked(StageChapter chapter) {
         if (chapter == null) {
+            return false;
+        }
+        if (chapter.alwaysUnlocked()) {
+            return true;
+        }
+        if (chapter.stage() == null) {
             return false;
         }
         if (ClientDungeonProgression.isStageUnlocked(chapter.stage())) {
@@ -721,17 +857,45 @@ public final class BossGuideData {
         return count;
     }
 
-    public static int findDefaultChapterIndex() {
-        int lastUnlocked = -1;
-        for (int i = 0; i < CHAPTERS.size(); i++) {
-            StageChapter ch = CHAPTERS.get(i);
-            if (isChapterUnlocked(ch)) {
-                if (!ClientDungeonProgression.isCompleted(ch.stage())) {
-                    return i;
-                }
-                lastUnlocked = i;
+    public static int getStoryChapterCount() {
+        int count = 0;
+        for (StageChapter chapter : CHAPTERS) {
+            if (!chapter.alwaysUnlocked()) {
+                count++;
             }
         }
-        return lastUnlocked;
+        return count;
+    }
+
+    public static int getUnlockedStoryChapterCount() {
+        int count = 0;
+        for (StageChapter chapter : CHAPTERS) {
+            if (!chapter.alwaysUnlocked() && isChapterUnlocked(chapter)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public static int findDefaultChapterIndex() {
+        int lastStoryUnlocked = -1;
+        int firstExtraUnlocked = -1;
+        for (int i = 0; i < CHAPTERS.size(); i++) {
+            StageChapter ch = CHAPTERS.get(i);
+            if (!isChapterUnlocked(ch)) {
+                continue;
+            }
+            if (ch.alwaysUnlocked()) {
+                if (firstExtraUnlocked < 0) {
+                    firstExtraUnlocked = i;
+                }
+                continue;
+            }
+            if (ch.stage() != null && !ClientDungeonProgression.isCompleted(ch.stage())) {
+                return i;
+            }
+            lastStoryUnlocked = i;
+        }
+        return lastStoryUnlocked >= 0 ? lastStoryUnlocked : firstExtraUnlocked;
     }
 }

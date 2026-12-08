@@ -28,6 +28,9 @@ public abstract class Top1TooltipBackgroundMixin {
         if (Top1SpecialItemHelper.TOOLTIP_STYLE_ID.equals(texture)) {
             Top1TooltipRenderer.renderParchmentGoldTooltip(context, x, y, width, height, z);
             ci.cancel();
+        } else if (Top1SpecialItemHelper.TONY_COIN_TOOLTIP_STYLE_ID.equals(texture)) {
+            Top1TooltipRenderer.renderTonyCoinTooltip(context, x, y, width, height, z);
+            ci.cancel();
         }
     }
 }

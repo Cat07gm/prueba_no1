@@ -289,15 +289,15 @@ public final class NocheRedsManager {
 
                 boolean missionPending = !state.questCompleted;
                 Text startMsg = Text.literal("[" + day + " · NOCHE REDS] ")
-                        .formatted(Formatting.RED, Formatting.BOLD)
-                        .append(Text.literal("¡La Noche reds ilumina el cielo! La noche es más clara, los cultivos crecen acelerados, los enemigos se debilitan y todos reciben Efecto reds.")
+                        .formatted(Formatting.RED)
+                        .append(Text.literal("La Noche reds ilumina el cielo. La noche es más clara, los cultivos crecen acelerados, los enemigos se debilitan y todos reciben Efecto reds.")
                                 .formatted(Formatting.GOLD));
                 for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
                     sp.sendMessage(startMsg, false);
                     sp.playSoundToPlayer(SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.AMBIENT, 0.85F, 1.18F);
                     if (missionPending) {
                         sp.sendMessage(Text.literal("[Misión de Equipo · Noche reds] ")
-                                .formatted(Formatting.RED, Formatting.BOLD)
+                                .formatted(Formatting.RED)
                                 .append(Text.literal("Derroten al menos " + state.nightRequired
                                         + " mobs entre todos y sobrevivan hasta el amanecer para recibir su recompensa.")
                                         .formatted(Formatting.YELLOW)), false);
@@ -321,7 +321,7 @@ public final class NocheRedsManager {
 
                 Text endMsg = Text.literal("[Noche reds] ")
                         .formatted(Formatting.RED)
-                        .append(Text.literal("Sale el sol y concluye el resplandor de la Noche reds.")
+                        .append(Text.literal("Sale el sol y concluye la Noche reds.")
                                 .formatted(Formatting.GRAY));
                 for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
                     sp.sendMessage(endMsg, false);
@@ -334,17 +334,17 @@ public final class NocheRedsManager {
                         StoryProgressionState.broadcastToAll(server);
                         for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
                             sp.sendMessage(Text.literal("[Misión Completada · Noche reds] ")
-                                    .formatted(Formatting.GREEN, Formatting.BOLD)
-                                    .append(Text.literal("¡Derrotaron " + state.nightKills + " mobs y sobrevivieron! Aquí tienen su recompensa.")
+                                    .formatted(Formatting.GREEN)
+                                    .append(Text.literal("Derrotaron " + state.nightKills + " mobs y sobrevivieron. Aquí tienen su recompensa.")
                                             .formatted(Formatting.YELLOW)), false);
                             grantRewardIfUnclaimed(sp, state);
-                            sp.sendMessage(Text.literal("[Aviso] ").formatted(Formatting.GOLD, Formatting.BOLD)
+                            sp.sendMessage(Text.literal("[Aviso] ").formatted(Formatting.GOLD)
                                     .append(Text.literal("La Noche reds volverá en una noche aleatoria cada semana.")
                                             .formatted(Formatting.AQUA)), false);
                             sp.playSoundToPlayer(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.95F, 1.05F);
                             sp.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 75, 20));
                             sp.networkHandler.sendPacket(new TitleS2CPacket(
-                                    Text.literal("¡NOCHE REDS SUPERADA!").formatted(Formatting.GOLD, Formatting.BOLD)
+                                    Text.literal("NOCHE REDS SUPERADA").formatted(Formatting.GOLD, Formatting.BOLD)
                             ));
                             sp.networkHandler.sendPacket(new SubtitleS2CPacket(
                                     Text.literal("Volverá en una noche aleatoria cada semana").formatted(Formatting.AQUA)
@@ -421,7 +421,7 @@ public final class NocheRedsManager {
             if (state.nightKills == state.nightRequired) {
                 for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
                     sp.sendMessage(Text.literal("[Noche reds] ").formatted(Formatting.RED)
-                            .append(Text.literal("¡Mínimo de mobs alcanzado! Ahora sobrevivan hasta el amanecer.")
+                            .append(Text.literal("Mínimo de mobs alcanzado. Ahora sobrevivan hasta el amanecer.")
                                     .formatted(Formatting.GREEN)), false);
                 }
             }

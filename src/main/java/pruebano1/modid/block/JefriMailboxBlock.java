@@ -102,10 +102,8 @@ public class JefriMailboxBlock extends HorizontalFacingBlock {
             if (!hasWarrant && !retryUnlocked) {
                 world.playSound(null, pos, SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 0.9F, 0.8F);
                 player.sendMessage(
-                        Text.literal(" Buzón de Jefri penstein: ")
-                                .formatted(Formatting.GOLD)
-                                .append(Text.literal("Necesitas depositar la 'Orden de arresto' de Pi Didi para invocar a Jefri.")
-                                        .formatted(Formatting.YELLOW)),
+                        Text.literal("Necesitas depositar la 'Orden de arresto' de Pi Didi para invocar a Jefri.")
+                                .formatted(Formatting.YELLOW),
                         true
                 );
                 return ActionResult.SUCCESS;

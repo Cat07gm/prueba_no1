@@ -114,10 +114,8 @@ public class AmloStatueBlock extends HorizontalFacingBlock {
             if (!hasWig && !retryUnlocked) {
                 world.playSound(null, pos, SoundEvents.BLOCK_STONE_HIT, SoundCategory.BLOCKS, 0.9F, 0.85F);
                 player.sendMessage(
-                        Text.literal("Estatua de AMLO: ")
-                                .formatted(Formatting.GOLD)
-                                .append(Text.literal("Coloca la 'Cabecita de algodón' sobre la estatua para invocar a AMLO.")
-                                        .formatted(Formatting.YELLOW)),
+                        Text.literal("Coloca la 'Cabecita de algodón' sobre la estatua para invocar a AMLO.")
+                                .formatted(Formatting.YELLOW),
                         true
                 );
                 return ActionResult.SUCCESS;

@@ -943,10 +943,10 @@ public final class DailyMissionManager {
             case "joke_hazte_gei" -> "Ya quedó registrado en el servidor que te hiciste gei. Ahora sí ponte a hacer la de verdad: ";
             case "joke_milofan" -> "Oficialmente ya eres un milofan más del montón. Ahora sí toca chambear con la real: ";
             case "joke_ewe_no_nada" -> "Te dije que no era nada we, puro pedo pa hacerte perder el tiempo. Ahí te va la de verdad: ";
-            case "joke_gei" -> "Confirmado por el sistema: gei. Ya en serio, esta sí es tu misión de hoy: ";
+            case "joke_gei" -> "Confirmado por el sistema: gei. Ahora aquí está tu misión de hoy: ";
             case "joke_omosapien" -> "Felicidades, ya evolucionaste a omosapien sapien. Ahora sí ponte las pilas con la normal: ";
-            case "joke_ia_modelo" -> "Confirmado: 90% IA y 10% otro modelo de IA. Ahora deja de picar botones y haz la real: ";
-            default -> "Listo, ya te quitaste la broma de encima. Ahora sí va la misión normal: ";
+            case "joke_ia_modelo" -> "90% IA y 10% otro modelo de IA. Ahora haz la misión real: ";
+            default -> "Bien. Ahora sí va la misión normal: ";
         };
         player.sendMessage(
                 Text.literal(jokeMsg).formatted(Formatting.LIGHT_PURPLE)

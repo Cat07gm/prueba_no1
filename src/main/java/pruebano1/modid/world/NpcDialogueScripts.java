@@ -176,7 +176,7 @@ public final class NpcDialogueScripts {
             }
             default -> List.of(
                     "Ya saben que sus primeras 3 muertes son gratis pa que agarren el pedo sin llorar.",
-                    "De la 4.ª muerte en adelante sus cosas sí caen al morir, pero si Pibble o yo estamos en Nivel 2 con nuestro rescate listo, vengan a hablarnos y elijan 'Recoger Loot Perdido' en el menú para mandarnos manualmente por su tiradero aunque hayan muerto en el End (cooldown de 3 días)."
+                    "De la 4.ª muerte en adelante sus cosas sí caen al morir, pero si Pibble o yo estamos en Nivel 2 con nuestro rescate listo, vengan a hablarnos y elijan 'Recoger Loot Perdido' en el menú para mandarnos manualmente por su tiradero aunque hayan muerto en el End (nos suben con Tony Coins o Diamantes: cooldown de 5 días en Nv. 2, 3 días en Nv. 3 y 2 días en Nv. 4)."
             );
         };
     }

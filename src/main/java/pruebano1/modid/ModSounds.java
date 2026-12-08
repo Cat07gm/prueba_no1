@@ -343,6 +343,13 @@ public class ModSounds {
             SoundEvent.of(END_WHALE_MEGALOPHOBIA_RUMBLE_ID, 460.0F)
     );
 
+    public static final Identifier CISTERNA_BOSS_MUSIC_ID = Identifier.of(Prueba_no1.MOD_ID, "cisterna_boss_music");
+    public static final SoundEvent CISTERNA_BOSS_MUSIC = Registry.register(
+            Registries.SOUND_EVENT,
+            CISTERNA_BOSS_MUSIC_ID,
+            SoundEvent.of(CISTERNA_BOSS_MUSIC_ID)
+    );
+
     public static void registerModSounds() {
         Prueba_no1.LOGGER.info("Registrando sonidos personalizados para " + Prueba_no1.MOD_ID);
     }
