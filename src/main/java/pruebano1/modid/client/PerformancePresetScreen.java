@@ -120,13 +120,20 @@ public class PerformancePresetScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        context.fill(0, 0, this.width, this.height, 0xAA090605);
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+        // Evita que Screen.render aplique el shader applyBlur() encima del pergamino y los textos.
+    }
 
-        // Marco de madera + fondo pergamino cálido
+    @Override
+    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        context.fillGradient(0, 0, this.width, this.height, 0xCC120A06, 0xE60B0604);
+
+        // Marco de madera + fondo pergamino cálido + cabecera oscura nítida
         context.fill(this.boxX - 3, this.boxY - 3, this.boxX + this.boxW + 3, this.boxY + this.boxH + 3, EncyclopediaTheme.WOOD_OUTER_BORDER);
         context.fill(this.boxX - 1, this.boxY - 1, this.boxX + this.boxW + 1, this.boxY + this.boxH + 1, EncyclopediaTheme.GOLD_MAIN);
         context.fill(this.boxX, this.boxY, this.boxX + this.boxW, this.boxY + this.boxH, EncyclopediaTheme.PARCHMENT_BASE);
+        context.fill(this.boxX + 4, this.boxY + 4, this.boxX + this.boxW - 4, this.boxY + 48, 0xFF231710);
+        context.fill(this.boxX + 4, this.boxY + 47, this.boxX + this.boxW - 4, this.boxY + 48, EncyclopediaTheme.GOLD_MAIN);
         context.drawBorder(this.boxX + 3, this.boxY + 3, this.boxW - 6, this.boxH - 6, EncyclopediaTheme.PARCHMENT_BORDER);
 
         int cx = this.boxX + this.boxW / 2;
@@ -139,43 +146,46 @@ public class PerformancePresetScreen extends Screen {
         );
         y += 16;
 
-        String detected = PerformancePresetManager.getDetectedOptimizationSummary();
+        String detected = this.textRenderer.trimToWidth(
+                PerformancePresetManager.getDetectedOptimizationSummary(),
+                this.boxW - 28
+        );
         Text status = Text.literal(detected).formatted(
-                PerformancePresetManager.isSodiumLoaded() ? Formatting.DARK_GREEN : Formatting.GOLD,
+                PerformancePresetManager.isSodiumLoaded() ? Formatting.GREEN : Formatting.GOLD,
                 Formatting.BOLD
         );
         context.drawCenteredTextWithShadow(this.textRenderer, status, cx, y, 0xFFFFFFFF);
-        y += 14;
+        y = this.boxY + 55;
 
-        if (PerformancePresetManager.isPresetActive()) {
-            context.drawCenteredTextWithShadow(
-                    this.textRenderer,
-                    Text.literal("Estado actual: Perfil Ultra Bajos Recursos ACTIVO").formatted(Formatting.DARK_AQUA, Formatting.BOLD),
-                    cx, y, 0xFFFFFFFF
-            );
-            y += 14;
-        } else {
-            context.drawCenteredTextWithShadow(
-                    this.textRenderer,
-                    Text.literal("Estado actual: Original del Modpack").formatted(Formatting.DARK_GRAY, Formatting.BOLD),
-                    cx, y, 0xFFFFFFFF
-            );
-            y += 14;
-        }
+        String stateStr = PerformancePresetManager.isPresetActive()
+                ? "Estado actual: Perfil Ultra Bajos Recursos ACTIVO"
+                : "Estado actual: Original del Modpack";
+        int stateColor = PerformancePresetManager.isPresetActive() ? 0xFF0E647A : 0xFF4A3321;
+        int stateW = this.textRenderer.getWidth(stateStr);
+        context.drawText(
+                this.textRenderer,
+                Text.literal(stateStr).formatted(Formatting.BOLD),
+                cx - stateW / 2,
+                y,
+                stateColor,
+                false
+        );
+        y += 13;
 
         context.fill(this.boxX + 16, y, this.boxX + this.boxW - 16, y + 1, EncyclopediaTheme.PARCHMENT_RULE);
-        y += 8;
+        y += 7;
 
         int lx = this.boxX + 18;
+        int maxLineW = this.boxW - 40;
         context.drawText(this.textRenderer, Text.literal("Qué cambia al activar Más FPS:").formatted(Formatting.BOLD), lx, y, EncyclopediaTheme.INK_TITLE, false);
-        y += 14;
-        context.drawText(this.textRenderer, Text.literal("• 7 chunks de visión, sin Motion Blur ni desenfoque de menús."), lx + 4, y, EncyclopediaTheme.INK_BODY, false);
-        y += 12;
-        context.drawText(this.textRenderer, Text.literal("• Apaga nubes, shaders Iris y partículas ambientales pesadas."), lx + 4, y, EncyclopediaTheme.INK_BODY, false);
-        y += 12;
-        context.drawText(this.textRenderer, Text.literal("• Culling profundo (EntityCulling 64m / MoreCulling) y hojas rápidas."), lx + 4, y, EncyclopediaTheme.INK_BODY, false);
-        y += 12;
-        context.drawText(this.textRenderer, Text.literal("• Al pulsar Original regresa exacto a los ajustes base del modpack."), lx + 4, y, EncyclopediaTheme.INK_BODY, false);
+        y += 13;
+        context.drawText(this.textRenderer, this.textRenderer.trimToWidth("• 7 chunks de visión, sin Motion Blur ni desenfoque de menús.", maxLineW), lx + 4, y, EncyclopediaTheme.INK_BODY, false);
+        y += 11;
+        context.drawText(this.textRenderer, this.textRenderer.trimToWidth("• Apaga nubes, shaders Iris y partículas ambientales pesadas.", maxLineW), lx + 4, y, EncyclopediaTheme.INK_BODY, false);
+        y += 11;
+        context.drawText(this.textRenderer, this.textRenderer.trimToWidth("• Culling profundo (EntityCulling 64m / MoreCulling) y hojas rápidas.", maxLineW), lx + 4, y, EncyclopediaTheme.INK_BODY, false);
+        y += 11;
+        context.drawText(this.textRenderer, this.textRenderer.trimToWidth("• Al pulsar Original regresa exacto a los ajustes base del modpack.", maxLineW), lx + 4, y, EncyclopediaTheme.INK_BODY, false);
 
         super.render(context, mouseX, mouseY, delta);
     }
