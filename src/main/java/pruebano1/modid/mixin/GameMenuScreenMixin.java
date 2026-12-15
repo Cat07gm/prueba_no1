@@ -114,13 +114,13 @@ public abstract class GameMenuScreenMixin extends Screen {
 
         if (this.client != null) {
             boolean active = PerformancePresetManager.isPresetActive();
-            int perfW = 142;
+            int perfW = 148;
             int perfH = 20;
             int perfX = 8;
             int perfY = this.height - perfH - 8;
             this.addDrawableChild(
                     ButtonWidget.builder(
-                                    Text.literal(active ? "↩ Gráficos Originales" : "⚡ Optimizar FPS"),
+                                    Text.literal(active ? "↩ Original Modpack" : "⚡ Optimizar Más FPS"),
                                     button -> {
                                         if (Screen.hasShiftDown()) {
                                             this.client.setScreen(new PerformancePresetScreen((Screen) (Object) this));
@@ -134,18 +134,18 @@ public abstract class GameMenuScreenMixin extends Screen {
                                             PerformancePresetManager.applyRecommendedPreset(this.client);
                                             nowActive = true;
                                         }
-                                        button.setMessage(Text.literal(nowActive ? "↩ Gráficos Originales" : "⚡ Optimizar FPS"));
+                                        button.setMessage(Text.literal(nowActive ? "↩ Original Modpack" : "⚡ Optimizar Más FPS"));
                                         button.setTooltip(Tooltip.of(Text.literal(nowActive
-                                                ? "Clic: vuelve a tus gráficos previos/predeterminados. Shift + clic: abrir detalles."
-                                                : "Clic: aplica la configuración recomendada de video y Sodium en 1 clic. Shift + clic: ver detalles.")));
+                                                ? "Clic: vuelve exacto al Original del Modpack (10 chunks, Motion Blur). Shift + clic: detalles."
+                                                : "Clic: aplica Modo Ultra Bajos Recursos (7 chunks, sin Motion Blur/nubes, culling profundo). Shift + clic: detalles.")));
                                         if (this.client.getSoundManager() != null) {
                                             this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                                         }
                                         if (this.client.player != null) {
                                             this.client.player.sendMessage(
                                                     Text.literal(nowActive
-                                                            ? "⚡ Perfil óptimo aplicado (clic de nuevo aquí para restaurar)."
-                                                            : "↩ Gráficos restaurados a tus valores anteriores.")
+                                                            ? "⚡ Perfil Ultra FPS aplicado (clic de nuevo para volver al Original del Modpack)."
+                                                            : "↩ Restaurado a la configuración Original del Modpack.")
                                                             .formatted(nowActive ? Formatting.GREEN : Formatting.YELLOW),
                                                     true
                                             );
@@ -153,8 +153,8 @@ public abstract class GameMenuScreenMixin extends Screen {
                                     })
                             .dimensions(perfX, perfY, perfW, perfH)
                             .tooltip(Tooltip.of(Text.literal(active
-                                    ? "Clic: vuelve a tus gráficos previos/predeterminados. Shift + clic: abrir detalles."
-                                    : "Clic: aplica la configuración recomendada de video y Sodium en 1 clic. Shift + clic: ver detalles.")))
+                                    ? "Clic: vuelve exacto al Original del Modpack (10 chunks, Motion Blur). Shift + clic: detalles."
+                                    : "Clic: aplica Modo Ultra Bajos Recursos (7 chunks, sin Motion Blur/nubes, culling profundo). Shift + clic: detalles.")))
                             .build()
             );
         }

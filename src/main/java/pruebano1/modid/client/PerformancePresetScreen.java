@@ -31,8 +31,8 @@ public class PerformancePresetScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        this.boxW = Math.min(392, this.width - 24);
-        this.boxH = Math.min(228, this.height - 24);
+        this.boxW = Math.min(416, this.width - 24);
+        this.boxH = Math.min(242, this.height - 24);
         this.boxX = (this.width - this.boxW) / 2;
         this.boxY = (this.height - this.boxH) / 2;
 
@@ -43,21 +43,21 @@ public class PerformancePresetScreen extends Screen {
 
         if (!active) {
             this.addDrawableChild(ButtonWidget.builder(
-                            Text.literal("⚡ Aplicar Rendimiento Óptimo (1 Clic)").formatted(Formatting.GOLD),
+                            Text.literal("⚡ Optimizar Más FPS (Ultra Bajos Recursos)").formatted(Formatting.GOLD),
                             button -> applyAndClose()
                     )
                     .dimensions(btnX, primaryY, btnW, 22)
                     .build());
         } else {
             this.addDrawableChild(ButtonWidget.builder(
-                            Text.literal("↩ Restaurar Configuración Predeterminada / Anterior").formatted(Formatting.AQUA),
+                            Text.literal("↩ Establecer Original del Modpack").formatted(Formatting.AQUA),
                             button -> restoreAndClose()
                     )
                     .dimensions(btnX, primaryY, btnW, 22)
                     .build());
 
             this.addDrawableChild(ButtonWidget.builder(
-                            Text.literal("⚡ Reaplicar Perfil Óptimo"),
+                            Text.literal("⚡ Reaplicar Perfil Ultra FPS"),
                             button -> applyAndClose()
                     )
                     .dimensions(btnX, primaryY + 26, btnW, 20)
@@ -91,7 +91,7 @@ public class PerformancePresetScreen extends Screen {
         playClick();
         if (this.client.player != null) {
             this.client.player.sendMessage(
-                    Text.literal("⚡ Configuración óptima aplicada (puedes revertirla en ESC).").formatted(Formatting.GREEN),
+                    Text.literal("⚡ Perfil Ultra Bajos Recursos aplicado (puedes volver al Original del Modpack en ESC).").formatted(Formatting.GREEN),
                     true
             );
         }
@@ -106,7 +106,7 @@ public class PerformancePresetScreen extends Screen {
         playClick();
         if (this.client.player != null) {
             this.client.player.sendMessage(
-                    Text.literal("↩ Configuración gráfica restaurada a tus valores previos.").formatted(Formatting.YELLOW),
+                    Text.literal("↩ Configuración restaurada exactamente al Original del Modpack.").formatted(Formatting.YELLOW),
                     true
             );
         }
@@ -134,22 +134,30 @@ public class PerformancePresetScreen extends Screen {
 
         context.drawCenteredTextWithShadow(
                 this.textRenderer,
-                Text.literal("⚡ Rendimiento Recomendado (Sodium + Video)").formatted(Formatting.GOLD, Formatting.BOLD),
+                Text.literal("⚡ Optimización del Modpack (Más FPS / Original)").formatted(Formatting.GOLD, Formatting.BOLD),
                 cx, y, 0xFFFFFFFF
         );
         y += 16;
 
-        boolean sodium = PerformancePresetManager.isSodiumLoaded();
-        Text status = sodium
-                ? Text.literal("Sodium detectado: optimización completa disponible").formatted(Formatting.DARK_GREEN, Formatting.BOLD)
-                : Text.literal("Sodium no detectado: se optimizarán gráficos base (instalar Sodium da más FPS)").formatted(Formatting.GOLD);
+        String detected = PerformancePresetManager.getDetectedOptimizationSummary();
+        Text status = Text.literal(detected).formatted(
+                PerformancePresetManager.isSodiumLoaded() ? Formatting.DARK_GREEN : Formatting.GOLD,
+                Formatting.BOLD
+        );
         context.drawCenteredTextWithShadow(this.textRenderer, status, cx, y, 0xFFFFFFFF);
         y += 14;
 
         if (PerformancePresetManager.isPresetActive()) {
             context.drawCenteredTextWithShadow(
                     this.textRenderer,
-                    Text.literal("Estado actual: Perfil Óptimo ACTIVO").formatted(Formatting.DARK_AQUA, Formatting.BOLD),
+                    Text.literal("Estado actual: Perfil Ultra Bajos Recursos ACTIVO").formatted(Formatting.DARK_AQUA, Formatting.BOLD),
+                    cx, y, 0xFFFFFFFF
+            );
+            y += 14;
+        } else {
+            context.drawCenteredTextWithShadow(
+                    this.textRenderer,
+                    Text.literal("Estado actual: Original del Modpack").formatted(Formatting.DARK_GRAY, Formatting.BOLD),
                     cx, y, 0xFFFFFFFF
             );
             y += 14;
@@ -159,15 +167,15 @@ public class PerformancePresetScreen extends Screen {
         y += 8;
 
         int lx = this.boxX + 18;
-        context.drawText(this.textRenderer, Text.literal("Ajustes recomendados sin arruinar la calidad:").formatted(Formatting.BOLD), lx, y, EncyclopediaTheme.INK_TITLE, false);
+        context.drawText(this.textRenderer, Text.literal("Qué cambia al activar Más FPS:").formatted(Formatting.BOLD), lx, y, EncyclopediaTheme.INK_TITLE, false);
         y += 14;
-        context.drawText(this.textRenderer, Text.literal("• Renderizado a 8 chunks y simulación a 6 chunks."), lx + 4, y, EncyclopediaTheme.INK_BODY, false);
+        context.drawText(this.textRenderer, Text.literal("• 7 chunks de visión, sin Motion Blur ni desenfoque de menús."), lx + 4, y, EncyclopediaTheme.INK_BODY, false);
         y += 12;
-        context.drawText(this.textRenderer, Text.literal("• Sodium: culling de entidades, caras ocultas, niebla y texturas."), lx + 4, y, EncyclopediaTheme.INK_BODY, false);
+        context.drawText(this.textRenderer, Text.literal("• Apaga nubes, shaders Iris y partículas ambientales pesadas."), lx + 4, y, EncyclopediaTheme.INK_BODY, false);
         y += 12;
-        context.drawText(this.textRenderer, Text.literal("• Hojas/nubes rápidas, menos partículas y 75% distancia de entidades."), lx + 4, y, EncyclopediaTheme.INK_BODY, false);
+        context.drawText(this.textRenderer, Text.literal("• Culling profundo (EntityCulling 64m / MoreCulling) y hojas rápidas."), lx + 4, y, EncyclopediaTheme.INK_BODY, false);
         y += 12;
-        context.drawText(this.textRenderer, Text.literal("• Mantiene iluminación suave activa y se revierte en 1 clic desde ESC."), lx + 4, y, EncyclopediaTheme.INK_BODY, false);
+        context.drawText(this.textRenderer, Text.literal("• Al pulsar Original regresa exacto a los ajustes base del modpack."), lx + 4, y, EncyclopediaTheme.INK_BODY, false);
 
         super.render(context, mouseX, mouseY, delta);
     }
