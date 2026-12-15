@@ -12,6 +12,7 @@ import net.minecraft.client.gui.widget.TextWidget;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Util;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -20,6 +21,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.client.PauseMenuBannerRenderer;
+import pruebano1.modid.client.PerformancePresetManager;
+import pruebano1.modid.client.PerformancePresetScreen;
 import pruebano1.modid.network.RefreshRenderedBlocksPayload;
 
 @Mixin(GameMenuScreen.class)
@@ -105,6 +108,53 @@ public abstract class GameMenuScreenMixin extends Screen {
                             .tooltip(Tooltip.of(Text.literal(
                                     "Reconecta ventanas, muros, vallas y escaleras en los chunks cargados (/actualizarbloques)."
                             )))
+                            .build()
+            );
+        }
+
+        if (this.client != null) {
+            boolean active = PerformancePresetManager.isPresetActive();
+            int perfW = 142;
+            int perfH = 20;
+            int perfX = 8;
+            int perfY = this.height - perfH - 8;
+            this.addDrawableChild(
+                    ButtonWidget.builder(
+                                    Text.literal(active ? "↩ Gráficos Originales" : "⚡ Optimizar FPS"),
+                                    button -> {
+                                        if (Screen.hasShiftDown()) {
+                                            this.client.setScreen(new PerformancePresetScreen((Screen) (Object) this));
+                                            return;
+                                        }
+                                        boolean nowActive;
+                                        if (PerformancePresetManager.isPresetActive()) {
+                                            PerformancePresetManager.restorePreviousOrDefault(this.client);
+                                            nowActive = false;
+                                        } else {
+                                            PerformancePresetManager.applyRecommendedPreset(this.client);
+                                            nowActive = true;
+                                        }
+                                        button.setMessage(Text.literal(nowActive ? "↩ Gráficos Originales" : "⚡ Optimizar FPS"));
+                                        button.setTooltip(Tooltip.of(Text.literal(nowActive
+                                                ? "Clic: vuelve a tus gráficos previos/predeterminados. Shift + clic: abrir detalles."
+                                                : "Clic: aplica la configuración recomendada de video y Sodium en 1 clic. Shift + clic: ver detalles.")));
+                                        if (this.client.getSoundManager() != null) {
+                                            this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                                        }
+                                        if (this.client.player != null) {
+                                            this.client.player.sendMessage(
+                                                    Text.literal(nowActive
+                                                            ? "⚡ Perfil óptimo aplicado (clic de nuevo aquí para restaurar)."
+                                                            : "↩ Gráficos restaurados a tus valores anteriores.")
+                                                            .formatted(nowActive ? Formatting.GREEN : Formatting.YELLOW),
+                                                    true
+                                            );
+                                        }
+                                    })
+                            .dimensions(perfX, perfY, perfW, perfH)
+                            .tooltip(Tooltip.of(Text.literal(active
+                                    ? "Clic: vuelve a tus gráficos previos/predeterminados. Shift + clic: abrir detalles."
+                                    : "Clic: aplica la configuración recomendada de video y Sodium en 1 clic. Shift + clic: ver detalles.")))
                             .build()
             );
         }

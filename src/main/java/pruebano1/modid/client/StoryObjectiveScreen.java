@@ -269,11 +269,11 @@ public class StoryObjectiveScreen extends Screen {
                 boolean done = ClientStoryProgression.isArmandoQuestCompleted();
                 int req = Math.max(20, ArmandoElOrdenClient.getRequired());
                 String statusTag = done ? "Lista"
-                        : (ArmandoElOrdenClient.isActive() ? Math.min(ArmandoElOrdenClient.getKills(), req) + "/" + req : "Día 7");
+                        : (ArmandoElOrdenClient.isActive() ? Math.min(ArmandoElOrdenClient.getKills(), req) + "/" + req : "Cada 7 días");
                 String line2 = done
-                        ? "Superada. Se repetirá 1 vez cada 7 noches."
+                        ? "Superada en este ciclo (se renueva cada 20 días)."
                         : "Derrota " + req + " mobs y sobrevive la noche.";
-                cards.add(new SideQuestCardSpec("Armando el Orden: 1.ª Noche", statusTag, line2, done));
+                cards.add(new SideQuestCardSpec("Armando el Orden", statusTag, line2, done));
             }
 
             if (showDesarmandoQuest) {
@@ -282,7 +282,7 @@ public class StoryObjectiveScreen extends Screen {
                 String statusTag = done ? "Lista"
                         : (DesarmandoClient.isActive() ? Math.min(DesarmandoClient.getKills(), req) + "/" + req : "Pendiente");
                 String line2 = done
-                        ? "Superada. Vuelve 1 noche al azar cada 10."
+                        ? "Superada en este ciclo (se renueva cada 20 días)."
                         : "Derrota " + req + " mobs y sobrevive la noche.";
                 cards.add(new SideQuestCardSpec("Desarmando el Desorden", statusTag, line2, done));
             }
@@ -293,7 +293,7 @@ public class StoryObjectiveScreen extends Screen {
                 String statusTag = done ? "Lista"
                         : (NocheRedsClient.isActive() ? Math.min(NocheRedsClient.getKills(), req) + "/" + req : "Pendiente");
                 String line2 = done
-                        ? "Superada. Vuelve 1 noche al azar cada semana."
+                        ? "Superada en este ciclo (se renueva cada 20 días)."
                         : "Derrota " + req + " mobs y sobrevive la noche.";
                 cards.add(new SideQuestCardSpec("Noche reds", statusTag, line2, done));
             }

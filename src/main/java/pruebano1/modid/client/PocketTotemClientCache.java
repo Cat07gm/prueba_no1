@@ -30,6 +30,19 @@ public final class PocketTotemClientCache {
         return result;
     }
 
+    public static ItemStack consumeRecentIfStoneHeart() {
+        if (recentPocketTotem.isEmpty() || System.currentTimeMillis() > expiresAtMs) {
+            return ItemStack.EMPTY;
+        }
+        if (!recentPocketTotem.isOf(pruebano1.modid.ModItem.CORAZON_DE_PIEDRA)) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack result = recentPocketTotem.copy();
+        recentPocketTotem = ItemStack.EMPTY;
+        expiresAtMs = 0L;
+        return result;
+    }
+
     public static void clear() {
         recentPocketTotem = ItemStack.EMPTY;
         expiresAtMs = 0L;

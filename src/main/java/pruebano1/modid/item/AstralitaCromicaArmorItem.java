@@ -13,6 +13,7 @@ import net.minecraft.item.equipment.ArmorMaterial;
 import net.minecraft.item.equipment.EquipmentType;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.particle.DustParticleEffect;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -22,6 +23,7 @@ import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.world.event.GameEvent;
+import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.network.PocketTotemPopPayload;
 
@@ -43,12 +45,20 @@ public class AstralitaCromicaArmorItem extends ArmorItem {
         super(material, type, settings);
     }
 
-    public static boolean hasFullSet(LivingEntity entity) {
-        return entity != null
-                && entity.getEquippedStack(EquipmentSlot.HEAD).isOf(ModItem.ASTRALITA_CROMICA_HELMET)
-                && entity.getEquippedStack(EquipmentSlot.CHEST).isOf(ModItem.ASTRALITA_CROMICA_CHESTPLATE)
-                && entity.getEquippedStack(EquipmentSlot.LEGS).isOf(ModItem.ASTRALITA_CROMICA_LEGGINGS)
-                && entity.getEquippedStack(EquipmentSlot.FEET).isOf(ModItem.ASTRALITA_CROMICA_BOOTS);
+    public static int countEquippedPieces(@Nullable LivingEntity entity) {
+        if (entity == null) {
+            return 0;
+        }
+        int pieces = 0;
+        if (entity.getEquippedStack(EquipmentSlot.HEAD).isOf(ModItem.ASTRALITA_CROMICA_HELMET)) pieces++;
+        if (entity.getEquippedStack(EquipmentSlot.CHEST).isOf(ModItem.ASTRALITA_CROMICA_CHESTPLATE)) pieces++;
+        if (entity.getEquippedStack(EquipmentSlot.LEGS).isOf(ModItem.ASTRALITA_CROMICA_LEGGINGS)) pieces++;
+        if (entity.getEquippedStack(EquipmentSlot.FEET).isOf(ModItem.ASTRALITA_CROMICA_BOOTS)) pieces++;
+        return pieces;
+    }
+
+    public static boolean hasFullSet(@Nullable LivingEntity entity) {
+        return countEquippedPieces(entity) == 4;
     }
 
     public static boolean tryTriggerMiracleLonTotem(LivingEntity entity, DamageSource source) {

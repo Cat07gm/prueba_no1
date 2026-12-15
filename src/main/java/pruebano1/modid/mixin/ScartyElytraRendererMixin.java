@@ -12,6 +12,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.item.ItemStack;
+import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -21,6 +22,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.client.ScartyEntityModel;
+import pruebano1.modid.client.ScartyRenderStateAccess;
+import pruebano1.modid.client.ScartyWingTrailRenderer;
 
 @Mixin(ElytraFeatureRenderer.class)
 public abstract class ScartyElytraRendererMixin<S extends BipedEntityRenderState, M extends EntityModel<S>> {
@@ -85,6 +88,18 @@ public abstract class ScartyElytraRendererMixin<S extends BipedEntityRenderState
                 light,
                 null
         );
+        if (state.isGliding
+                && ScartyWingTrailRenderer.isInWorldEntityPass()
+                && state instanceof ScartyRenderStateAccess scartyAccess
+                && scartyAccess.pruebaNo1$getScartyEntityId() >= 0) {
+            Vector3f leftTip = new Vector3f();
+            Vector3f rightTip = new Vector3f();
+            modelToRender.computeOuterWingTip(matrixStack, true, state.baby, leftTip);
+            modelToRender.computeOuterWingTip(matrixStack, false, state.baby, rightTip);
+            ScartyWingTrailRenderer.recordRenderedWingTips(
+                    scartyAccess.pruebaNo1$getScartyEntityId(), leftTip, rightTip
+            );
+        }
         matrixStack.pop();
 
         ci.cancel();

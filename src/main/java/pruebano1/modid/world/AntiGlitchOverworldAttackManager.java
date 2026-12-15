@@ -257,6 +257,38 @@ public final class AntiGlitchOverworldAttackManager {
         return playerUuid != null && ACTIVE_GRAB_BY_PLAYER.containsKey(playerUuid);
     }
 
+    public static boolean isPlayerInRestrictedContext(@Nullable ServerPlayerEntity player) {
+        if (player == null || !(player.getWorld() instanceof ServerWorld sw)) {
+            return true;
+        }
+        if (sw.getRegistryKey() != World.OVERWORLD) {
+            return true;
+        }
+        if (StoryDialogueManager.isPlayerInStoryBox(player)) {
+            return true;
+        }
+        BlockPos pos = player.getBlockPos();
+        if (isPosInSafeOrDungeonArea(sw, pos)) {
+            return true;
+        }
+        return ArmandoElOrdenManager.isArmandoNight(sw)
+                || DesarmandoElDesordenManager.isDesarmandoNight(sw)
+                || NocheRedsManager.isNocheRedsActive(sw);
+    }
+
+    private static boolean isPosInSafeOrDungeonArea(ServerWorld world, BlockPos pos) {
+        return LobbyTowerManager.isProtected(world, pos)
+                || DrafteaCasinoManager.isProtectedBlock(world, pos)
+                || pruebano1.modid.Prueba_no1.isPosInAnyModDungeon(world, pos)
+                || WhiteHousePrisonManager.isProtectedPrisonBlock(world, pos)
+                || AntiLonTerryDungeonManager.isProtectedBlock(world, pos);
+    }
+
+    private static boolean isStoryFinished(@Nullable MinecraftServer server) {
+        StoryProgressionState story = StoryProgressionState.get(server);
+        return story != null && story.isStoryFinished();
+    }
+
     public static void scheduleWaveAttacksForOverworld(
             MinecraftServer server,
             ServerWorld overworld,
@@ -267,6 +299,9 @@ public final class AntiGlitchOverworldAttackManager {
             @Nullable OverworldAttackType forcedType
     ) {
         if (server == null || overworld == null) {
+            return;
+        }
+        if (forcedType == null && isStoryFinished(server)) {
             return;
         }
 
@@ -398,6 +433,10 @@ public final class AntiGlitchOverworldAttackManager {
                 pending.delayTicks--;
                 continue;
             }
+            if (!pending.allowCreative && isStoryFinished(server)) {
+                it.remove();
+                continue;
+            }
             ServerPlayerEntity a = server.getPlayerManager().getPlayer(pending.playerA);
             if (a == null || !isEligibleOverworldTarget(a, pending.allowCreative)) {
                 it.remove();
@@ -479,7 +518,8 @@ public final class AntiGlitchOverworldAttackManager {
             ServerPlayerEntity a = server.getPlayerManager().getPlayer(t.playerA);
             ServerPlayerEntity b = t.playerB != null ? server.getPlayerManager().getPlayer(t.playerB) : null;
             if (a == null || !a.isAlive() || a.isSpectator() || a.getServerWorld() != world
-                    || (t.playerB != null && (b == null || !b.isAlive() || b.isSpectator() || b.getServerWorld() != world))) {
+                    || isPlayerInRestrictedContext(a)
+                    || (t.playerB != null && (b == null || !b.isAlive() || b.isSpectator() || b.getServerWorld() != world || isPlayerInRestrictedContext(b)))) {
                 broadcastClearOverworldAttack(world, t.attackId);
                 it.remove();
                 continue;
@@ -625,7 +665,7 @@ public final class AntiGlitchOverworldAttackManager {
 
                 double hitHalf = FIST_SLAM_RADIUS + 0.35D;
                 float dmg = scaleDamage(s.day, 14.0F, 2.0F, 24.0F);
-                for (ServerPlayerEntity p : world.getPlayers(pl -> !isPlayerGrabbed(pl.getUuid()))) {
+                for (ServerPlayerEntity p : world.getPlayers(pl -> !isPlayerGrabbed(pl.getUuid()) && !isPlayerInRestrictedContext(pl))) {
                     if (Math.abs(p.getX() - s.targetX) <= hitHalf
                             && Math.abs(p.getZ() - s.targetZ) <= hitHalf
                             && Math.abs(p.getY() - s.targetY) <= 4.5D) {
@@ -724,7 +764,8 @@ public final class AntiGlitchOverworldAttackManager {
                 continue;
             }
             ServerPlayerEntity held = server.getPlayerManager().getPlayer(g.playerUuid);
-            if (held == null || !held.isAlive() || held.isSpectator() || held.getServerWorld() != world) {
+            if (held == null || !held.isAlive() || held.isSpectator() || held.getServerWorld() != world
+                    || isPlayerInRestrictedContext(held)) {
                 ACTIVE_GRAB_BY_PLAYER.remove(g.playerUuid);
                 if (held != null && !held.isCreative() && !held.isSpectator()) {
                     held.setNoGravity(false);
@@ -1030,6 +1071,12 @@ public final class AntiGlitchOverworldAttackManager {
             }
 
             boolean carrierGone = carrier == null || !carrier.isAlive() || carrier.isSpectator() || carrier.getServerWorld() != world;
+            if (!carrierGone && isPlayerInRestrictedContext(carrier)) {
+                carrier.removeStatusEffect(StatusEffects.GLOWING);
+                broadcastClearOverworldAttack(world, v.attackId);
+                it.remove();
+                continue;
+            }
             if (!carrierGone) {
                 if (v.ticksLeft % 4 == 0) {
                     world.spawnParticles(PURPLE_GLITCH_DUST, carrier.getX(), carrier.getBodyY(0.6D), carrier.getZ(),
@@ -1061,7 +1108,7 @@ public final class AntiGlitchOverworldAttackManager {
             if (carrierGone || v.ticksLeft <= 0) {
                 Vec3d blast = carrierGone ? pad : carrier.getPos();
                 float dmg = scaleDamage(v.day, 14.0F, 2.0F, 22.0F);
-                for (ServerPlayerEntity p : world.getPlayers(pl -> !isPlayerGrabbed(pl.getUuid()))) {
+                for (ServerPlayerEntity p : world.getPlayers(pl -> !isPlayerGrabbed(pl.getUuid()) && !isPlayerInRestrictedContext(pl))) {
                     if (p.squaredDistanceTo(blast) <= 5.5D * 5.5D && isDamageable(p)) {
                         p.damage(world, world.getDamageSources().magic(), dmg);
                         p.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 60, 1, false, true, true));
@@ -1140,6 +1187,11 @@ public final class AntiGlitchOverworldAttackManager {
             if (l.elapsedTicks <= SKY_LASER_TRACK_END) {
                 ServerPlayerEntity target = server.getPlayerManager().getPlayer(l.targetUuid);
                 if (target != null && target.isAlive() && target.getServerWorld() == world) {
+                    if (isPlayerInRestrictedContext(target)) {
+                        broadcastClearOverworldAttack(world, l.attackId);
+                        it.remove();
+                        continue;
+                    }
                     l.targetX = MathHelper.lerp(0.22D, l.targetX, target.getX());
                     l.targetZ = MathHelper.lerp(0.22D, l.targetZ, target.getZ());
                     l.targetY = resolveOverworldSurfaceY(world, l.targetX, target.getY(), l.targetZ);
@@ -1174,7 +1226,7 @@ public final class AntiGlitchOverworldAttackManager {
                 }
 
                 float pulseDmg = scaleDamage(l.day, 5.5F, 0.8F, 9.0F);
-                for (ServerPlayerEntity p : world.getPlayers(pl -> !isPlayerGrabbed(pl.getUuid()))) {
+                for (ServerPlayerEntity p : world.getPlayers(pl -> !isPlayerGrabbed(pl.getUuid()) && !isPlayerInRestrictedContext(pl))) {
                     double dx = p.getX() - l.targetX;
                     double dz = p.getZ() - l.targetZ;
                     if (dx * dx + dz * dz <= (SKY_LASER_RADIUS + 0.15D) * (SKY_LASER_RADIUS + 0.15D)
@@ -1261,8 +1313,10 @@ public final class AntiGlitchOverworldAttackManager {
         if (player.getServerWorld().getRegistryKey() != World.OVERWORLD) {
             return false;
         }
-        if (!allowCreative && player.isCreative()) {
-            return false;
+        if (!allowCreative) {
+            if (player.isCreative() || isPlayerInRestrictedContext(player)) {
+                return false;
+            }
         }
         return !DownedStateManager.isDowned(player);
     }

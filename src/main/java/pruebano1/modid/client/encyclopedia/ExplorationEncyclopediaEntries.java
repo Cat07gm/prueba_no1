@@ -1,9 +1,11 @@
 package pruebano1.modid.client.encyclopedia;
 
+import net.minecraft.component.type.PotionContentsComponent;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.Items;
+import net.minecraft.potion.Potions;
 import pruebano1.modid.ModBlocks;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.client.encyclopedia.EncyclopediaEntry.DropInfo;
@@ -252,6 +254,14 @@ public final class ExplorationEncyclopediaEntries {
                 "Brote cítrico-tropical para plantar árboles de aguacate y limón.",
                 "Cae al romper Hojas de Aguacate y Limón.",
                 "aguacate limon brote sapling exploracion");
+        addExploreBlock(list, "oxxo_food_shelf", "Estante de Comida OXXO", ModBlocks.OXXO_FOOD_SHELF,
+                "Anaquel comercial de las tiendas OXXO con 27 ranuras de almacenamiento. 1 de cada 4 estantes aparece surtido con botanas, pan y suministros.",
+                "Se genera en los pasillos de las Tiendas OXXO o se rompe para recogerlo.",
+                "oxxo estante comida cofre almacenamiento exploracion");
+        addExploreBlock(list, "oxxo_cooler", "Enfriador del OXXO", ModBlocks.OXXO_COOLER,
+                "Refrigerador iluminado de doble puerta que funciona como cofre. 1 de cada 4 enfriadores contiene bebidas frías y víveres de tienda.",
+                "Se encuentra junto a las paredes laterales y traseras de las Tiendas OXXO.",
+                "oxxo enfriador refrigerador bebida cofre exploracion");
     }
 
     private static void registerExplorationFoods(List<EncyclopediaEntry> list) {
@@ -367,12 +377,39 @@ public final class ExplorationEncyclopediaEntries {
         addExploreFood(list, "taco_carne_asada", "Taco de Carne Asada", ModItem.TACO_CARNE_ASADA, EncyclopediaRarity.RARE,
                 "Orden con cilantro, cebolla y limón que levanta a cualquiera: da Fuerza I durante 20 segundos.",
                 ObtainingMethod.shapeless(
-                        "Mesa de Crafteo (Casero o por Kilo)",
+                        "Mesa de Crafteo / El Taquero",
                         List.of(SlotRef.of(Items.WHEAT), SlotRef.of(Items.WHEAT), SlotRef.of(Items.COOKED_BEEF), SlotRef.link(ModItem.AGUACATE, "aguacate"), SlotRef.link(ModItem.LIMON, "limon")),
                         SlotRef.of(ModItem.TACO_CARNE_ASADA, 1),
-                        "Craftea 1 taco casero con trigo, carne cocida, aguacate y limón (o 4 usando un Kilo de Tortillas en Etapa V). También sale en Taquerías y el Bar."
+                        "Craftea 1 taco casero con trigo, filete cocido, aguacate y limón (o 4 usando un Kilo de Tortillas). También los vende El Taquero en Taquerías."
                 ),
                 "taco carne asada fuerza taqueria comida exploracion crafteo");
+        addExploreFood(list, "taco_al_pastor", "Taco al Pastor", ModItem.TACO_AL_PASTOR, EncyclopediaRarity.RARE,
+                "Taco al trompo con adobo y piña que acelera tu paso: otorga Velocidad I y Prisa Minera I durante 25 segundos.",
+                ObtainingMethod.shapeless(
+                        "Mesa de Crafteo / El Taquero",
+                        List.of(SlotRef.of(Items.WHEAT), SlotRef.of(Items.WHEAT), SlotRef.of(Items.COOKED_PORKCHOP), SlotRef.link(ModItem.LIMON, "limon"), SlotRef.of(Items.SWEET_BERRIES)),
+                        SlotRef.of(ModItem.TACO_AL_PASTOR, 1),
+                        "Craftéalo con trigo (o Kilo de Tortillas para x4), chuleta cocida, limón y bayas dulces, o cómpralo a El Taquero."
+                ),
+                "taco pastor velocidad prisa piña trompo taqueria comida crafteo");
+        addExploreFood(list, "taco_de_birria", "Taco de Birria", ModItem.TACO_DE_BIRRIA, EncyclopediaRarity.RARE,
+                "Taco dorado sumergido en consomé especiado: otorga Regeneración I (12 s) y Resistencia I (20 s).",
+                ObtainingMethod.shapeless(
+                        "Mesa de Crafteo / El Taquero",
+                        List.of(SlotRef.of(Items.WHEAT), SlotRef.of(Items.WHEAT), SlotRef.of(Items.COOKED_MUTTON), SlotRef.link(ModItem.LIMON, "limon"), SlotRef.of(Items.CARROT)),
+                        SlotRef.of(ModItem.TACO_DE_BIRRIA, 1),
+                        "Craftéalo con trigo (o Kilo de Tortillas para x4), cordero cocido, limón y zanahoria, o cómpralo a El Taquero."
+                ),
+                "taco birria regeneracion resistencia consome taqueria comida crafteo");
+        addExploreFood(list, "taco_de_suadero", "Taco de Suadero", ModItem.TACO_DE_SUADERO, EncyclopediaRarity.RARE,
+                "Suadero suave de comal con doble carne: otorga Absorción I (30 s) y Fuerza I (15 s).",
+                ObtainingMethod.shapeless(
+                        "Mesa de Crafteo / El Taquero",
+                        List.of(SlotRef.of(Items.WHEAT), SlotRef.of(Items.WHEAT), SlotRef.of(Items.COOKED_BEEF), SlotRef.of(Items.COOKED_PORKCHOP), SlotRef.link(ModItem.LIMON, "limon")),
+                        SlotRef.of(ModItem.TACO_DE_SUADERO, 1),
+                        "Craftéalo con trigo (o Kilo de Tortillas para x4), filete cocido, chuleta cocida y limón, o cómpralo a El Taquero."
+                ),
+                "taco suadero absorcion fuerza taqueria comida crafteo");
         addExploreFood(list, "manzana_esmeralda", "Manzana Esmeralda", ModItem.MANZANA_ESMERALDA, EncyclopediaRarity.RARE,
                 "Fruta cristalina rarísima encontrada entre reservas de lujo: otorga Regeneración II, Absorción II y Suerte I prolongada.",
                 ObtainingMethod.info(
@@ -436,6 +473,42 @@ public final class ExplorationEncyclopediaEntries {
                 ))
                 .related("draftea", "Ver Máquina Draftea")
                 .keywords("capsula retorno volver cama spawn teletransporte draftea exploracion")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("corazon_de_piedra", "Corazón de Piedra")
+                .type("Tótem de Escape · Subterráneo")
+                .category(EncyclopediaCategory.EXPLORATION, EncyclopediaCategory.TOOLS)
+                .stage(null)
+                .hiddenUntilDiscovered()
+                .rarity(EncyclopediaRarity.UNCOMMON)
+                .icon(ModItem.CORAZON_DE_PIEDRA)
+                .description("Reliquia tallada en roca viva con núcleo de curación instantánea. En lugar de esperar un golpe letal, se consume al bajar a 3 corazones o menos mientras lo llevas en mano o en el bolsillo de tótem, elevándote al bloque más superior de tu posición.")
+                .mystery(
+                        "Tótem pensado para escapar con vida de minas y cuevas cuando te quedan pocos corazones.",
+                        "Encuéntralo en cofres de estructuras subterráneas, craftéalo o analízalo con la Lupa."
+                )
+                .stats(
+                        new StatInfo("Activación", "≤ 3 corazones de vida", EncyclopediaEntry.RED_STAT_COLOR),
+                        new StatInfo("Efecto", "Teletransporta a la superficie", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Resguardo", "Resistencia II y Reg. II breves", EncyclopediaEntry.GREEN_STAT_COLOR)
+                )
+                .obtaining(
+                        ObtainingMethod.shaped(
+                                "Mesa de Crafteo",
+                                patternGrid("SSS", "SPS", "SSS",
+                                        'S', SlotRef.of(Items.STONE),
+                                        'P', new SlotRef(() -> PotionContentsComponent.createStack(Items.POTION, Potions.HEALING), null)),
+                                SlotRef.of(ModItem.CORAZON_DE_PIEDRA),
+                                "Rodea una Poción de Curación Instantánea (I o II) con 8 bloques de Piedra."
+                        ),
+                        ObtainingMethod.info(
+                                "Cofres de Estructuras Subterráneas",
+                                SlotRef.of(Items.CHEST),
+                                "Aparece en cofres de Minas Abandonadas, Mazmorras, Fortalezas, Ciudades Antiguas, Cámaras de Prueba, Igloo, Tesoros Enterrados y La Cisterna."
+                        )
+                )
+                .related("lontotem", "Ver Lontotem")
+                .keywords("corazon de piedra totem minas cuevas superficie escape curacion instantanea")
                 .build());
 
         list.add(EncyclopediaEntry.builder("gancho_impulso", "Gancho de Impulso")
@@ -531,6 +604,28 @@ public final class ExplorationEncyclopediaEntries {
                 ))
                 .related("oxxo_store", "Ver Tienda OXXO")
                 .keywords("cajero oxxo tienda comerciante trade cafe andatti exploracion")
+                .build());
+
+        list.add(EncyclopediaEntry.builder("entity_el_taquero", "El Taquero")
+                .type("Comerciante Inmóvil · Taquería")
+                .category(EncyclopediaCategory.EXPLORATION, EncyclopediaCategory.ENTITIES)
+                .stage(null)
+                .hiddenUntilDiscovered()
+                .rarity(EncyclopediaRarity.UNCOMMON)
+                .icon(ModItem.EL_TAQUERO_SPAWN_EGG)
+                .entityPreview(new EntityPreviewConfig(() -> ModEntities.EL_TAQUERO, 46.0F, 12.5F, 0.98F, 22.0F, 6.0F, false))
+                .description("Maestro parrillero plantado firme frente al trompo de la Taquería Urbana. No abandona su puesto ni ante empujones y vende las 4 variantes de tacos (Asada, Pastor, Birria y Suadero) por Esmeraldas o Tony Coins.")
+                .mystery(
+                        "Atiende tras la barra de las Taquerías Urbanas.",
+                        "Acércate a una Taquería Urbana y escanea al taquero con la Lupa."
+                )
+                .obtaining(ObtainingMethod.info(
+                        "Taquerías Urbanas",
+                        SlotRef.link(ModItem.TACO_CARNE_ASADA, "taqueria_urbana"),
+                        "Aparece fijo tras la barra de cada Taquería Urbana."
+                ))
+                .related("taqueria_urbana", "Ver Taquería Urbana")
+                .keywords("taquero tacos pastor birria suadero asada comerciante exploracion")
                 .build());
 
         list.add(EncyclopediaEntry.builder("entity_israelita", "Israelita")
@@ -887,19 +982,19 @@ public final class ExplorationEncyclopediaEntries {
                 .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModItem.CAFE_ANDATTI)
-                .description("Sucursal clásica de esquina con marquesina roja y amarilla iluminada. Adentro hay refrigeradores con víveres cotidianos, despensa básica y un Cajero del OXXO listo para venderte café Andatti, Maruchan, botanas o cambiar Esmeraldas por Tony Coins.")
+                .description("Sucursal amplia con marquesina roja y amarilla iluminada y estacionamiento pavimentado conectado a las aldeas cercanas. Sus estantes de comida y enfriadores funcionan como cofres (1 de cada 4 trae botín) junto al Cajero del OXXO.")
                 .mystery(
-                        "Tienda de conveniencia roja y amarilla generada por todo el mundo.",
+                        "Tienda de conveniencia roja y amarilla con estacionamiento generada por todo el mundo.",
                         "Encuentra una Tienda OXXO (puedes usar el Radar de Estructuras) y escanéala con la Lupa."
                 )
                 .stats(
-                        new StatInfo("Tamaño", "15 x 13 bloques", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Tamaño", "23 x 15 + estacionamiento", EncyclopediaEntry.CYAN_STAT_COLOR),
                         new StatInfo("Vendedor", "Cajero del OXXO en mostrador", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new StatInfo("Botín", "Botanas, Café y Víveres Clásicos", EncyclopediaEntry.GREEN_STAT_COLOR)
+                        new StatInfo("Botín", "Estantes (1/4) y Enfriadores (1/4)", EncyclopediaEntry.GREEN_STAT_COLOR)
                 )
                 .structureContents(
                         StructureFeatureInfo.link("Cajero del OXXO", "Comerciante de bebidas, botanas, pan y cambio de Esmeraldas por Tony Coins.", ModItem.CAJERO_OXXO_SPAWN_EGG, "entity_cajero_oxxo"),
-                        StructureFeatureInfo.link("Bebidas y Botana", "Café Andatti, Maruchan, Hotdog Vikingo, Refrescos y Papas Fritas.", ModItem.SOPA_MARUCHAN, "sopa_maruchan"),
+                        StructureFeatureInfo.link("Estantes y Enfriadores", "16 Estantes de Comida y 8 Enfriadores interactivos; 1 de cada 4 está surtido.", ModBlocks.OXXO_FOOD_SHELF, "oxxo_food_shelf"),
                         StructureFeatureInfo.of("Alacena Cotidiana", "Pan, manzanas, galletas, papel, antorchas, azúcar y suministros básicos.", Items.BREAD)
                 )
                 .structureSteps(
@@ -939,20 +1034,20 @@ public final class ExplorationEncyclopediaEntries {
                 .hiddenUntilDiscovered()
                 .rarity(EncyclopediaRarity.RARE)
                 .icon(ModItem.TACO_CARNE_ASADA)
-                .description("Puesto callejero \"Tacos Los MoMos\" con toldo vibrante, trompo al fuego, barras y parrillas humeantes. Sus cofres guardan aguacates, limones, brochetas, tacos ocasionales, víveres de cocina clásica y repuestos de moto.")
+                .description("Puesto callejero \"Tacos Los MoMos\" con toldo vibrante, trompo al fuego, barras y parrillas humeantes atendido por El Taquero. Sus cofres guardan aguacates, limones, brochetas, las 4 variantes de tacos, víveres de cocina clásica y repuestos de moto.")
                 .mystery(
                         "Local callejero iluminado con asador al aire libre.",
                         "Localízala explorando el mundo o con el Radar y apunta la Lupa al local."
                 )
                 .stats(
-                        new StatInfo("Tamaño", "13 x 13 bloques", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new StatInfo("Parrilla", "Tacos, Brochetas y Limones", EncyclopediaEntry.GOLD_STAT_COLOR),
-                        new StatInfo("Despensa", "Víveres Clásicos y Kits de Moto", EncyclopediaEntry.GREEN_STAT_COLOR)
+                        new StatInfo("Tamaño", "15 x 14 bloques", EncyclopediaEntry.CYAN_STAT_COLOR),
+                        new StatInfo("Comerciante", "El Taquero (inmóvil en barra)", EncyclopediaEntry.GOLD_STAT_COLOR),
+                        new StatInfo("Menú", "Asada, Pastor, Birria y Suadero", EncyclopediaEntry.GREEN_STAT_COLOR)
                 )
                 .structureContents(
-                        StructureFeatureInfo.link("Parrilla e Ingredientes", "Aguacates, Limones frescos, Brochetas Asadas y algún Taco.", ModItem.TACO_CARNE_ASADA, "taco_carne_asada"),
-                        StructureFeatureInfo.link("Repuestos de Moto", "Posibilidad de hallar Kits de Tuneo para la misión de Roque.", ModItem.KIT_TUNEO_MOTO, "kit_tuneo_moto"),
-                        StructureFeatureInfo.link("Despensa Clásica", "Papas horneadas, trigo, carnes cocidas, cuencos y Agua de Coco.", ModItem.PAPAS_FRITAS, "papas_fritas")
+                        StructureFeatureInfo.link("El Taquero", "Comerciante fijo que vende las 4 variantes de tacos por Esmeraldas o Tony Coins.", ModItem.EL_TAQUERO_SPAWN_EGG, "entity_el_taquero"),
+                        StructureFeatureInfo.link("Parrilla e Ingredientes", "Aguacates, Limones frescos, Brochetas Asadas y Tacos variados.", ModItem.TACO_AL_PASTOR, "taco_al_pastor"),
+                        StructureFeatureInfo.link("Repuestos de Moto", "Posibilidad de hallar Kits de Tuneo para la misión de Roque.", ModItem.KIT_TUNEO_MOTO, "kit_tuneo_moto")
                 )
                 .structureSteps(
                         StructureStepInfo.link(

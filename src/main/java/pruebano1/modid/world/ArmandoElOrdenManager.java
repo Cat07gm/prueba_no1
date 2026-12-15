@@ -282,6 +282,7 @@ public final class ArmandoElOrdenManager {
         MinecraftServer server = player.getServer();
         ServerWorld overworld = server.getOverworld();
         if (overworld != null) {
+            refreshTwentyDayMissionCycle(server, overworld);
             ServerPlayNetworking.send(player, buildPayload(server, overworld));
         }
 
@@ -295,6 +296,28 @@ public final class ArmandoElOrdenManager {
         }
     }
 
+    private static void refreshTwentyDayMissionCycle(MinecraftServer server, ServerWorld overworld) {
+        long day = (Math.max(0L, overworld.getTimeOfDay()) / 24000L) + 1L;
+        long cycle = (day - 1L) / 20L;
+        StoryProgressionState story = StoryProgressionState.get(server);
+        if (story == null) {
+            return;
+        }
+        boolean wasCompleted = story.isArmandoQuestCompleted();
+        if (story.refreshArmandoQuestCycle(cycle)) {
+            StoryProgressionState.broadcastToAll(server);
+            syncAll(server);
+            if (wasCompleted) {
+                Text notice = Text.literal("[Armando el Orden] ")
+                        .formatted(Formatting.GOLD)
+                        .append(Text.literal("Nuevo ciclo de 20 días: la misión nocturna se ha actualizado.").formatted(Formatting.YELLOW));
+                for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
+                    sp.sendMessage(notice, false);
+                }
+            }
+        }
+    }
+
     public static void onStartTracking(Entity tracked, ServerPlayerEntity player) {
         if (player == null || tracked == null || player.getServer() == null) {
             return;
@@ -305,15 +328,19 @@ public final class ArmandoElOrdenManager {
     }
 
     public static void onEntityLoaded(Entity entity, ServerWorld world) {
-        if (entity == null || world == null || world.isClient()) {
+        if (!(entity instanceof MobEntity mob) || world == null || world.isClient() || world.getRegistryKey() != World.OVERWORLD) {
+            return;
+        }
+        boolean hasShadowTag = mob.getCommandTags().contains(SHADOW_TAG);
+        if (!hasShadowTag && (!isEligibleShadowMob(mob) || mob.getCommandTags().contains(CHECKED_TAG))) {
             return;
         }
         MinecraftServer server = world.getServer();
         ServerWorld overworld = server.getOverworld();
         boolean active = isArmandoNight(overworld);
 
-        if (entity instanceof MobEntity mob && mob.getCommandTags().contains(SHADOW_TAG)) {
-            if (!active || world.getRegistryKey() != World.OVERWORLD) {
+        if (hasShadowTag) {
+            if (!active) {
                 server.execute(mob::discard);
             } else {
                 broadcastShadowFlag(mob, true);
@@ -321,10 +348,7 @@ public final class ArmandoElOrdenManager {
             return;
         }
 
-        if (active && world.getRegistryKey() == World.OVERWORLD
-                && entity instanceof MobEntity mob
-                && isEligibleShadowMob(mob)
-                && !mob.getCommandTags().contains(CHECKED_TAG)) {
+        if (active) {
             rollShadowConversion(world, mob);
         }
     }
@@ -362,6 +386,7 @@ public final class ArmandoElOrdenManager {
         if (overworld == null) {
             return;
         }
+        refreshTwentyDayMissionCycle(server, overworld);
 
         boolean active = isArmandoNight(overworld);
         if (active != lastActive) {

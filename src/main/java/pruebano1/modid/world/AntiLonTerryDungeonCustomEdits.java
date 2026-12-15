@@ -47,6 +47,7 @@ public final class AntiLonTerryDungeonCustomEdits {
 
     private static final Map<String, SavedChunkData> SAVED_CHUNKS = new ConcurrentHashMap<>();
     private static volatile boolean initialized = false;
+    private static volatile long lastVoxelAccessMs = 0L;
 
     public record SavedBlockEntity(int relX, int relY, int relZ, NbtCompound nbt) {
     }
@@ -74,6 +75,7 @@ public final class AntiLonTerryDungeonCustomEdits {
     }
 
     public static void ensureLoaded() {
+        lastVoxelAccessMs = System.currentTimeMillis();
         if (initialized) {
             return;
         }
@@ -82,6 +84,7 @@ public final class AntiLonTerryDungeonCustomEdits {
                 return;
             }
             reloadFromDisk();
+            lastVoxelAccessMs = System.currentTimeMillis();
             initialized = true;
         }
     }
@@ -226,17 +229,7 @@ public final class AntiLonTerryDungeonCustomEdits {
                     nbtCopy.putInt("y", bePos.getY());
                     nbtCopy.putInt("z", bePos.getZ());
 
-                    BlockEntity existingBe = world.getBlockEntity(bePos);
-                    if (existingBe != null) {
-                        existingBe.read(nbtCopy, world.getRegistryManager());
-                        existingBe.markDirty();
-                    } else {
-                        BlockEntity createdBe = BlockEntity.createFromNbt(bePos, stateAtPos, nbtCopy, world.getRegistryManager());
-                        if (createdBe != null) {
-                            world.getChunk(bePos).setBlockEntity(createdBe);
-                            createdBe.markDirty();
-                        }
-                    }
+                    WorldgenBlockEntityHelper.restoreBlockEntitySafe(world, bePos, stateAtPos, nbtCopy);
                 } catch (Exception e) {
                     Prueba_no1.LOGGER.warn("No se pudo restaurar BlockEntity en Zona Anti " + bePos, e);
                 }
@@ -343,6 +336,13 @@ public final class AntiLonTerryDungeonCustomEdits {
 
         writeToDisk();
         return savedCount;
+    }
+
+    public static synchronized void evictIdleVoxelCache(long nowMs, long maxIdleMs) {
+        if (initialized && !SAVED_CHUNKS.isEmpty() && (nowMs - lastVoxelAccessMs) > maxIdleMs) {
+            SAVED_CHUNKS.clear();
+            initialized = false;
+        }
     }
 
     public static synchronized void unloadMemoryCache() {

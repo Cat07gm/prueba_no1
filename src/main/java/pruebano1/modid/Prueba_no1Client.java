@@ -154,6 +154,7 @@ import pruebano1.modid.network.AntiArenaStatePayload;
 import pruebano1.modid.network.AntiColossalAttackPayload;
 import pruebano1.modid.network.AntiGlitchWavePayload;
 import pruebano1.modid.network.AstralitaSpikeChargePayload;
+import pruebano1.modid.network.DungeonBowArrowSyncPayload;
 import pruebano1.modid.world.AstralitaSpikeChargeManager;
 import pruebano1.modid.world.CasinoPrankManager;
 import pruebano1.modid.world.DownedStateManager;
@@ -192,6 +193,8 @@ public class Prueba_no1Client implements ClientModInitializer {
     private static KeyBinding encyclopediaKey = null;
     private static KeyBinding dailyMissionsKey = null;
     private static KeyBinding storyObjectivesKey = null;
+    private static int perfSuggestionCountdown = -1;
+    private static int pendingPerfScreenOpenTicks = -1;
 
     @Nullable
     public static KeyBinding getEncyclopediaKey() {
@@ -317,6 +320,7 @@ public class Prueba_no1Client implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.DESPENSA_DIF_PROJECTILE, DespensaDifProjectileRenderer::new);
         EntityRendererRegistry.register(ModEntities.LON_TERRY_MASK_SHRINE, LonTerryMaskShrineRenderer::new);
         EntityRendererRegistry.register(ModEntities.CAJERO_OXXO, pruebano1.modid.client.CajeroOxxoRenderer::new);
+        EntityRendererRegistry.register(ModEntities.EL_TAQUERO, pruebano1.modid.client.TaqueroRenderer::new);
         EntityRendererRegistry.register(ModEntities.ANTI_LON_TERRY, AntiLonTerryRenderer::new);
         EntityRendererRegistry.register(ModEntities.END_WHALE, pruebano1.modid.client.EndWhaleRenderer::new);
         EntityRendererRegistry.register(EntityType.VILLAGER, IsraelitaVillagerRenderer::new);
@@ -345,12 +349,14 @@ public class Prueba_no1Client implements ClientModInitializer {
                 ModBlocks.BANANA_LEAVES, ModBlocks.BANANA_SAPLING,
                 ModBlocks.BANANA_DOOR, ModBlocks.BANANA_TRAPDOOR,
                 ModBlocks.AGUACATE_LEAVES, ModBlocks.AGUACATE_SAPLING,
-                ModBlocks.AGUACATE_DOOR, ModBlocks.AGUACATE_TRAPDOOR);
+                ModBlocks.AGUACATE_DOOR, ModBlocks.AGUACATE_TRAPDOOR,
+                ModBlocks.OXXO_FOOD_SHELF);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(),
                 ModBlocks.JADE_VOLCANICO_ORE,
                 ModBlocks.DEEPSLATE_JADE_VOLCANICO_ORE,
                 ModBlocks.SALARIO_IMPERIAL_BLOCK,
-                ModBlocks.ANTI_FORCE_FIELD);
+                ModBlocks.ANTI_FORCE_FIELD,
+                ModBlocks.OXXO_COOLER);
 
         ParticleFactoryRegistry.getInstance().register(ModParticles.HELLO_KITTY, HelloKittyParticle.Factory::new);
         ParticleFactoryRegistry.getInstance().register(ModParticles.WEED_LEAF, WeedLeafParticle.Factory::new);
@@ -435,6 +441,7 @@ public class Prueba_no1Client implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.ElectrifiedPlayersSyncPayload.ID, (payload, context) -> {
 			context.client().execute(() -> pruebano1.modid.client.ElectrificationClientState.applyPayload(payload));
 		});
+		WorldRenderEvents.BEFORE_ENTITIES.register(ctx -> pruebano1.modid.client.ScartyWingTrailRenderer.beginEntityPass());
 		WorldRenderEvents.AFTER_ENTITIES.register(AntiGlitchWaveClient::render);
 		WorldRenderEvents.AFTER_ENTITIES.register(AntiForceFieldRenderer::render);
 		WorldRenderEvents.AFTER_ENTITIES.register(AntiColossalAttackRenderer::renderWorld);
@@ -442,8 +449,31 @@ public class Prueba_no1Client implements ClientModInitializer {
 		WorldRenderEvents.AFTER_ENTITIES.register(EmotecraftVfxClient::renderWorld);
 		WorldRenderEvents.AFTER_ENTITIES.register(pruebano1.modid.client.ElectrificationClientState::renderWorld);
 		WorldRenderEvents.AFTER_ENTITIES.register(pruebano1.modid.client.BossAttackVfxRenderer::renderWorld);
+		WorldRenderEvents.AFTER_ENTITIES.register(pruebano1.modid.client.CreeperForceFieldRenderer::render);
+		WorldRenderEvents.AFTER_ENTITIES.register(pruebano1.modid.client.ScartyWingTrailRenderer::renderWorld);
+		ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.CreeperShieldSyncPayload.ID, (payload, context) ->
+				context.client().execute(() -> pruebano1.modid.client.CreeperShieldClientState.applySync(payload))
+		);
+		ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.CreeperShieldTriggerPayload.ID, (payload, context) ->
+				context.client().execute(() -> pruebano1.modid.client.CreeperShieldClientState.trigger(payload))
+		);
 		ClientPlayNetworking.registerGlobalReceiver(AstralitaSpikeChargePayload.ID, (payload, context) -> {
 			context.client().execute(() -> AstralitaSpikeChargeManager.applyClientPayload(payload));
+		});
+		ClientPlayNetworking.registerGlobalReceiver(DungeonBowArrowSyncPayload.ID, (payload, context) -> {
+			context.client().execute(() -> {
+				MinecraftClient mc = context.client();
+				net.minecraft.entity.Entity target = mc.world != null ? mc.world.getEntityById(payload.entityId()) : null;
+				if (target instanceof pruebano1.modid.item.DungeonBowArrowAccess access) {
+					pruebano1.modid.item.DungeonBowItem.Kind[] kinds = pruebano1.modid.item.DungeonBowItem.Kind.values();
+					int idx = payload.kindOrdinal() & 0xFF;
+					if (idx < kinds.length) {
+						access.prueba_no1$applyClientSync(kinds[idx], payload.abilityMask() & 0xFF);
+					}
+				} else {
+					pruebano1.modid.item.DungeonBowItem.putPendingClientArrowSync(payload);
+				}
+			});
 		});
         ClientPlayNetworking.registerGlobalReceiver(pruebano1.modid.network.DungeonProgressionPayload.ID, (payload, context) -> {
             context.client().execute(() -> pruebano1.modid.client.encyclopedia.ClientDungeonProgression.applyPayload(payload));
@@ -482,6 +512,27 @@ public class Prueba_no1Client implements ClientModInitializer {
                         .formatted(net.minecraft.util.Formatting.DARK_GREEN));
                 lines.add(net.minecraft.text.Text.translatable("tooltip.prueba_no1.marijuana_infused.rule")
                         .formatted(net.minecraft.util.Formatting.GRAY));
+            }
+            MinecraftClient mc = MinecraftClient.getInstance();
+            if (mc.player != null
+                    && mc.player.getEquippedStack(EquipmentSlot.CHEST).isOf(ModItem.ASTRALITA_CROMICA_CHESTPLATE)) {
+                int hitCount = AstralitaSpikeChargeManager.getClientHitCount(mc.player);
+                if (hitCount > 0) {
+                    net.minecraft.item.Item item = stack.getItem();
+                    if (stack.isOf(ModItem.ASTRALITA_CROMICA_CHESTPLATE)
+                            || item instanceof net.minecraft.item.SwordItem
+                            || item instanceof net.minecraft.item.MiningToolItem
+                            || item instanceof net.minecraft.item.TridentItem
+                            || item instanceof net.minecraft.item.MaceItem
+                            || item instanceof net.minecraft.item.RangedWeaponItem) {
+                        double bonus = AstralitaSpikeChargeManager.getClientBonusDamage(mc.player);
+                        lines.add(net.minecraft.text.Text.translatable(
+                                        "tooltip.prueba_no1.astralita_cromica.active_fury",
+                                        Integer.toString(hitCount),
+                                        String.format(java.util.Locale.ROOT, "%.1f", bonus))
+                                .formatted(net.minecraft.util.Formatting.LIGHT_PURPLE));
+                    }
+                }
             }
         });
         ClientPlayNetworking.registerGlobalReceiver(StoryProgressionSyncPayload.ID, (payload, context) ->
@@ -526,13 +577,58 @@ public class Prueba_no1Client implements ClientModInitializer {
             pruebano1.modid.client.ArmandoElOrdenClient.onEntityUnload(entity.getId());
         });
 
-        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register((handler, sender, client) ->
-                client.execute(() -> client.getTextureManager().destroyTexture(
-                        Identifier.of(Prueba_no1.MOD_ID, "textures/gui/title/menu_background.png")
-                ))
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+            if (!pruebano1.modid.client.PerformancePresetManager.isPresetActive()
+                    && !pruebano1.modid.client.PerformancePresetManager.isPromptDismissed()) {
+                perfSuggestionCountdown = 50;
+            }
+            client.execute(() -> client.getTextureManager().destroyTexture(
+                    Identifier.of(Prueba_no1.MOD_ID, "textures/gui/title/menu_background.png")
+            ));
+        });
+
+        net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
+                dispatcher.register(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("rendimiento")
+                        .executes(ctx -> {
+                            pendingPerfScreenOpenTicks = 2;
+                            return 1;
+                        })
+                        .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("aplicar")
+                                .executes(ctx -> {
+                                    MinecraftClient mc = MinecraftClient.getInstance();
+                                    mc.execute(() -> {
+                                        pruebano1.modid.client.PerformancePresetManager.applyRecommendedPreset(mc);
+                                        if (mc.player != null) {
+                                            mc.player.sendMessage(
+                                                    net.minecraft.text.Text.literal("⚡ Configuración óptima aplicada (/rendimiento restaurar para volver).")
+                                                            .formatted(net.minecraft.util.Formatting.GREEN),
+                                                    false
+                                            );
+                                        }
+                                    });
+                                    return 1;
+                                }))
+                        .then(net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal("restaurar")
+                                .executes(ctx -> {
+                                    MinecraftClient mc = MinecraftClient.getInstance();
+                                    mc.execute(() -> {
+                                        pruebano1.modid.client.PerformancePresetManager.restorePreviousOrDefault(mc);
+                                        if (mc.player != null) {
+                                            mc.player.sendMessage(
+                                                    net.minecraft.text.Text.literal("↩ Configuración gráfica restaurada a tus valores previos.")
+                                                            .formatted(net.minecraft.util.Formatting.YELLOW),
+                                                    false
+                                            );
+                                        }
+                                    });
+                                    return 1;
+                                }))
+                )
         );
 
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            perfSuggestionCountdown = -1;
+            pendingPerfScreenOpenTicks = -1;
             pruebano1.modid.world.LobbyTowerManager.clearClientBounds();
             pruebano1.modid.world.DrafteaCasinoManager.clearClientBounds();
             AntiForceFieldRenderer.clear();
@@ -542,7 +638,9 @@ public class Prueba_no1Client implements ClientModInitializer {
             PibbleDialogueOverlay.reset();
             DownedStateManager.clearClientCache();
             pruebano1.modid.client.ElectrificationClientState.reset();
+            pruebano1.modid.client.CreeperShieldClientState.reset();
             AstralitaSpikeChargeManager.clearClientCache();
+            pruebano1.modid.item.DungeonBowItem.clearClientCaches();
             CasinoPrankManager.clearClientState();
             DownedHudOverlay.reset();
             client.execute(() -> {
@@ -636,6 +734,13 @@ public class Prueba_no1Client implements ClientModInitializer {
             DailyMissionHudOverlay.render(drawContext, tickDelta);
             MobHealthHudOverlay.render(drawContext, tickDelta);
             F3CompassHudOverlay.render(drawContext, tickDelta);
+            pruebano1.modid.client.LupaHudOverlay.render(drawContext, tickDelta);
+            MinecraftClient hudMc = MinecraftClient.getInstance();
+            if (hudMc.player != null
+                    && !hudMc.options.hudHidden
+                    && (hudMc.interactionManager == null || !hudMc.interactionManager.hasStatusBars())) {
+                pruebano1.modid.client.ArmorOverflowHudRenderer.renderAstralitaSpikeBarCreative(drawContext, hudMc.player);
+            }
             if (PlayerDeathKoOverlay.isActive()) {
                 PlayerDeathKoOverlay.render(drawContext, tickDelta);
             }
@@ -761,7 +866,35 @@ public class Prueba_no1Client implements ClientModInitializer {
                 }
             }
 
-            if (!client.isPaused() && client.world.getTime() % 4L == 0L) {
+            if (pendingPerfScreenOpenTicks > 0) {
+                pendingPerfScreenOpenTicks--;
+                if (pendingPerfScreenOpenTicks == 0) {
+                    pendingPerfScreenOpenTicks = -1;
+                    if (client.currentScreen == null) {
+                        client.setScreen(new pruebano1.modid.client.PerformancePresetScreen(null));
+                    }
+                }
+            } else if (perfSuggestionCountdown > 0 && !client.isPaused()) {
+                perfSuggestionCountdown--;
+                if (perfSuggestionCountdown == 0) {
+                    if (client.currentScreen == null
+                            && !PibbleDialogueOverlay.isActive()
+                            && activeTiktokCinematicTick == 0
+                            && !activeDeathCageCinematic
+                            && activeJoseTorresCinematicTick == 0
+                            && activeCharlieKirkCinematicTick == 0
+                            && !activeCisternaCinematic
+                            && !activeAmloCinematic
+                            && !activeAntiLonTerryCinematic) {
+                        perfSuggestionCountdown = -1;
+                        client.setScreen(new pruebano1.modid.client.PerformancePresetScreen(null));
+                    } else {
+                        perfSuggestionCountdown = 20;
+                    }
+                }
+            }
+
+            if (!client.isPaused() && client.world.getTime() % (pruebano1.modid.client.PerformancePresetManager.isPresetActive() ? 8L : 4L) == 0L) {
                 spawnAstralitaSwordAura(client);
             }
 
@@ -1217,6 +1350,8 @@ public class Prueba_no1Client implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(AntiGlitchWaveClient::tick);
         ClientTickEvents.END_CLIENT_TICK.register(AntiGlitchHudOverlay::tick);
         ClientTickEvents.END_CLIENT_TICK.register(AntiColossalAttackRenderer::tickClient);
+        ClientTickEvents.END_CLIENT_TICK.register(pruebano1.modid.client.CreeperShieldClientState::tickClient);
+        ClientTickEvents.END_CLIENT_TICK.register(pruebano1.modid.client.VfxBudgetManager::tickClient);
         EmotecraftVfxClient.init();
         ClientTickEvents.END_CLIENT_TICK.register(EmotecraftVfxClient::tick);
         ClientTickEvents.END_CLIENT_TICK.register(pruebano1.modid.client.ModIconAnimator::tick);

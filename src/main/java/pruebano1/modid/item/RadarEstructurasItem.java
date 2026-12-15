@@ -80,7 +80,7 @@ public class RadarEstructurasItem extends Item {
                 return ActionResult.SUCCESS;
             }
             TagKey<Structure> tag = mode == MODE_VILLAGE ? StructureTags.VILLAGE : ModTags.MODERN_ESTABLISHMENTS;
-            BlockPos found = sw.locateStructure(tag, player.getBlockPos(), 48, false);
+            BlockPos found = sw.locateStructure(tag, player.getBlockPos(), 4, false);
             player.getItemCooldownManager().set(stack, 160);
             if (found == null) {
                 player.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.PLAYERS, 0.75F, 0.75F);
@@ -108,7 +108,7 @@ public class RadarEstructurasItem extends Item {
         BlockPos origin = player.getBlockPos();
         List<MaziRadarHit> hits = new ArrayList<>();
         for (MaziVariantSpec spec : MAZI_VARIANTS) {
-            BlockPos found = locateStructureById(sw, spec.id(), origin, 64);
+            BlockPos found = locateStructureById(sw, spec.id(), origin, 4);
             if (found != null) {
                 int dx = found.getX() - origin.getX();
                 int dz = found.getZ() - origin.getZ();
@@ -167,12 +167,24 @@ public class RadarEstructurasItem extends Item {
         return pair != null ? pair.getFirst() : null;
     }
 
+    private static volatile NbtComponent lastModeNbtComponent;
+    private static volatile int lastModeNbtValue = MODE_MODERN;
+
     private static int getMode(ItemStack stack) {
         NbtComponent custom = stack.get(DataComponentTypes.CUSTOM_DATA);
-        if (custom == null || !custom.contains(MODE_TAG)) {
+        if (custom == null) {
             return MODE_MODERN;
         }
-        return Math.floorMod(custom.copyNbt().getInt(MODE_TAG), 3);
+        if (custom == lastModeNbtComponent) {
+            return lastModeNbtValue;
+        }
+        if (!custom.contains(MODE_TAG)) {
+            return MODE_MODERN;
+        }
+        int parsed = Math.floorMod(custom.copyNbt().getInt(MODE_TAG), 3);
+        lastModeNbtComponent = custom;
+        lastModeNbtValue = parsed;
+        return parsed;
     }
 
     private static void setMode(ItemStack stack, int mode) {

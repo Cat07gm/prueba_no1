@@ -17,17 +17,21 @@ import net.minecraft.util.Formatting;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class AnoritaSwordItem extends SwordItem {
 
     private static final int SONIC_COOLDOWN_TICKS = 40;
+    private static final long CHROMIC_SONIC_MIN_INTERVAL_TICKS = 4L;
     private static final double SONIC_RADIUS = 2.8D;
     private static final float SONIC_DAMAGE = 5.0F;
     private static final DustParticleEffect ANORITA_PURPLE_DUST = new DustParticleEffect(0xA855F7, 1.25F);
     private static final DustParticleEffect ANORITA_MAGENTA_DUST = new DustParticleEffect(0xEC4899, 1.15F);
     private static final Map<UUID, Long> LAST_SONIC_TICK = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> LAST_CHROMIC_SONIC_TICK = new ConcurrentHashMap<>();
+    private static final Set<UUID> SONIC_REENTRY_GUARD = ConcurrentHashMap.newKeySet();
 
     public AnoritaSwordItem(ToolMaterial material, float attackDamage, float attackSpeed, Settings settings) {
         super(material, attackDamage, attackSpeed, settings);
@@ -64,7 +68,35 @@ public class AnoritaSwordItem extends SwordItem {
             }
             LAST_SONIC_TICK.put(attacker.getUuid(), now);
         }
+        executeSonicCrystalPulse(world, attacker, target);
+    }
 
+    public static void triggerSonicCrystalPulseUncooled(
+            ServerWorld world,
+            @org.jetbrains.annotations.Nullable LivingEntity attacker,
+            LivingEntity target
+    ) {
+        if (attacker == null || !attacker.isAlive() || target == null) {
+            return;
+        }
+        UUID attackerId = attacker.getUuid();
+        long now = world.getTime();
+        Long prev = LAST_CHROMIC_SONIC_TICK.get(attackerId);
+        if (prev != null && now >= prev && now - prev < CHROMIC_SONIC_MIN_INTERVAL_TICKS) {
+            return;
+        }
+        if (!SONIC_REENTRY_GUARD.add(attackerId)) {
+            return;
+        }
+        try {
+            LAST_CHROMIC_SONIC_TICK.put(attackerId, now);
+            executeSonicCrystalPulse(world, attacker, target);
+        } finally {
+            SONIC_REENTRY_GUARD.remove(attackerId);
+        }
+    }
+
+    private static void executeSonicCrystalPulse(ServerWorld world, LivingEntity attacker, LivingEntity target) {
         double cx = target.getX();
         double cy = target.getBodyY(0.5D);
         double cz = target.getZ();
@@ -89,11 +121,15 @@ public class AnoritaSwordItem extends SwordItem {
 
     public static void clearServerCaches() {
         LAST_SONIC_TICK.clear();
+        LAST_CHROMIC_SONIC_TICK.clear();
+        SONIC_REENTRY_GUARD.clear();
     }
 
     public static void onPlayerDisconnect(UUID uuid) {
         if (uuid != null) {
             LAST_SONIC_TICK.remove(uuid);
+            LAST_CHROMIC_SONIC_TICK.remove(uuid);
+            SONIC_REENTRY_GUARD.remove(uuid);
         }
     }
 

@@ -437,19 +437,23 @@ public final class NpcCompanionMotor {
 
     @Nullable
     private LivingEntity findZonaAntiTarget(PathAwareEntity self, ServerWorld world) {
-        if ((self.age + self.getId()) % 10 != 0 && this.cachedZonaAntiTargetUuid != null) {
-            Entity cached = world.getEntity(this.cachedZonaAntiTargetUuid);
-            if (cached instanceof LivingEntity e && e.isAlive() && !e.isInvulnerable()
-                    && e.squaredDistanceTo(self) <= 46.0D * 46.0D) {
-                if (e instanceof AntiLonTerryEntity anti) {
-                    if (!anti.isInAnyCinematic() && !anti.isIntroFrozen()
-                            && !anti.isVanished() && !anti.isDungeonSuspended()) {
+        if ((self.age + self.getId()) % 10 != 0) {
+            if (this.cachedZonaAntiTargetUuid != null) {
+                Entity cached = world.getEntity(this.cachedZonaAntiTargetUuid);
+                if (cached instanceof LivingEntity e && e.isAlive() && !e.isInvulnerable()
+                        && e.squaredDistanceTo(self) <= 46.0D * 46.0D) {
+                    if (e instanceof AntiLonTerryEntity anti) {
+                        if (!anti.isInAnyCinematic() && !anti.isIntroFrozen()
+                                && !anti.isVanished() && !anti.isDungeonSuspended()) {
+                            return e;
+                        }
+                    } else if (AntiLonTerryDungeonManager.isAntiClone(e)) {
                         return e;
                     }
-                } else if (AntiLonTerryDungeonManager.isAntiClone(e)) {
-                    return e;
                 }
+                this.cachedZonaAntiTargetUuid = null;
             }
+            return null;
         }
         Box box = self.getBoundingBox().expand(42.0D, 24.0D, 42.0D);
         List<LivingEntity> candidates = world.getEntitiesByClass(LivingEntity.class, box, e -> {

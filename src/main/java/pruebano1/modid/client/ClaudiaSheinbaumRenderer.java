@@ -1,5 +1,6 @@
 package pruebano1.modid.client;
 
+import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
@@ -27,6 +28,14 @@ public class ClaudiaSheinbaumRenderer extends GeoEntityRenderer<ClaudiaSheinbaum
     public ClaudiaSheinbaumRenderer(EntityRendererFactory.Context renderManager) {
         super(renderManager, new DefaultedEntityGeoModel<>(Identifier.of(Prueba_no1.MOD_ID, "claudia_sheinbaum")));
         this.shadowRadius = 0.6F;
+    }
+
+    @Override
+    public boolean shouldRender(ClaudiaSheinbaumEntity entity, Frustum frustum, double x, double y, double z) {
+        if (!GeoRenderCullHelper.isWithinDistance(entity, x, y, z, 104.0D, 84.0D, 64.0D)) {
+            return false;
+        }
+        return super.shouldRender(entity, frustum, x, y, z);
     }
 
     @Override

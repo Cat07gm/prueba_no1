@@ -37,6 +37,10 @@ import pruebano1.modid.item.AnoritaArmorItem;
 import pruebano1.modid.item.AnoritaSwordItem;
 import pruebano1.modid.item.AnoritaTridentItem;
 import pruebano1.modid.item.AstralitaCromicaArmorItem;
+import pruebano1.modid.item.AstralitaCromicaAxeItem;
+import pruebano1.modid.item.AstralitaCromicaHoeItem;
+import pruebano1.modid.item.AstralitaCromicaPickaxeItem;
+import pruebano1.modid.item.AstralitaCromicaShovelItem;
 import pruebano1.modid.item.AstralitaCromicaSwordItem;
 import pruebano1.modid.item.BienestarCardItem;
 import pruebano1.modid.item.BotiquinTacticoItem;
@@ -44,6 +48,7 @@ import pruebano1.modid.item.BraceletHelper;
 import pruebano1.modid.item.CajaMisteriosaDrafteaItem;
 import pruebano1.modid.item.CapsulaRetornoItem;
 import pruebano1.modid.item.CisternaProjectileAmmoItem;
+import pruebano1.modid.item.CorazonDePiedraItem;
 import pruebano1.modid.item.CosmeticWearableItem;
 import pruebano1.modid.item.DungeonBowItem;
 import pruebano1.modid.item.GanchoImpulsoItem;
@@ -545,6 +550,14 @@ public class ModItem {
     public static final RegistryKey<Item> SIXTOTEM_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "sixtotem"));
     public static final RegistryKey<Item> TECLATOTEM_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "teclatotem"));
     public static final RegistryKey<Item> LONTOTEM_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "lontotem"));
+    public static final RegistryKey<Item> CORAZON_DE_PIEDRA_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Prueba_no1.MOD_ID, "corazon_de_piedra"));
+
+    public static final Item CORAZON_DE_PIEDRA = new CorazonDePiedraItem(
+            new Item.Settings()
+                    .registryKey(CORAZON_DE_PIEDRA_KEY)
+                    .maxCount(1)
+                    .rarity(Rarity.UNCOMMON)
+    );
 
     // Tier 1: Nazitotem
     public static final Item NAZITOTEM = new Item(
@@ -797,7 +810,7 @@ public class ModItem {
     public static final Item BANANA = new Item(
             new Item.Settings()
                     .registryKey(BANANA_KEY)
-                    .food(new FoodComponent.Builder().nutrition(5).saturationModifier(0.6F).build())
+                    .food(new FoodComponent.Builder().nutrition(3).saturationModifier(0.4F).build())
     );
 
     // HUEVO GENERADOR DE VALENTINA PRIETA (Secuaz de la Dungeon Isla Epstein)
@@ -1198,7 +1211,7 @@ public class ModItem {
     public static final Item MANGO = new Item(
             new Item.Settings()
                     .registryKey(MANGO_KEY)
-                    .food(new FoodComponent.Builder().nutrition(6).saturationModifier(0.7F).build())
+                    .food(new FoodComponent.Builder().nutrition(4).saturationModifier(0.45F).build())
     );
 
     public static final RegistryKey<Item> GRUPO_FIRME_HAT_KEY = RegistryKey.of(
@@ -1648,19 +1661,19 @@ public class ModItem {
             ModToolMaterials.ASTRALITA_CROMICA, 3, -2.4F,
             new Item.Settings().registryKey(ASTRALITA_CROMICA_SWORD_KEY).rarity(Rarity.EPIC).fireproof()
     );
-    public static final Item ASTRALITA_CROMICA_PICKAXE = new PickaxeItem(
+    public static final Item ASTRALITA_CROMICA_PICKAXE = new AstralitaCromicaPickaxeItem(
             ModToolMaterials.ASTRALITA_CROMICA, 1, -2.8F,
             new Item.Settings().registryKey(ASTRALITA_CROMICA_PICKAXE_KEY).rarity(Rarity.EPIC).fireproof()
     );
-    public static final Item ASTRALITA_CROMICA_AXE = new AxeItem(
+    public static final Item ASTRALITA_CROMICA_AXE = new AstralitaCromicaAxeItem(
             ModToolMaterials.ASTRALITA_CROMICA, 5.0F, -3.0F,
             new Item.Settings().registryKey(ASTRALITA_CROMICA_AXE_KEY).rarity(Rarity.EPIC).fireproof()
     );
-    public static final Item ASTRALITA_CROMICA_SHOVEL = new ShovelItem(
+    public static final Item ASTRALITA_CROMICA_SHOVEL = new AstralitaCromicaShovelItem(
             ModToolMaterials.ASTRALITA_CROMICA, 1.5F, -3.0F,
             new Item.Settings().registryKey(ASTRALITA_CROMICA_SHOVEL_KEY).rarity(Rarity.EPIC).fireproof()
     );
-    public static final Item ASTRALITA_CROMICA_HOE = new HoeItem(
+    public static final Item ASTRALITA_CROMICA_HOE = new AstralitaCromicaHoeItem(
             ModToolMaterials.ASTRALITA_CROMICA, -7.0F, 0.0F,
             new Item.Settings().registryKey(ASTRALITA_CROMICA_HOE_KEY).rarity(Rarity.EPIC).fireproof()
     );
@@ -1810,7 +1823,7 @@ public class ModItem {
     public static final RegistryKey<Item> AGUA_DE_COCO_KEY = itemKey("agua_de_coco");
     public static final Item AGUA_DE_COCO = new Item(
             new Item.Settings().registryKey(AGUA_DE_COCO_KEY).maxCount(16).food(
-                    new FoodComponent.Builder().nutrition(4).saturationModifier(0.6F).alwaysEdible().build(),
+                    new FoodComponent.Builder().nutrition(3).saturationModifier(0.35F).alwaysEdible().build(),
                     ConsumableComponents.drink().consumeSeconds(1.5F).consumeEffect(new ApplyEffectsConsumeEffect(
                             new StatusEffectInstance(StatusEffects.REGENERATION, 5 * 20, 0)
                     )).build()
@@ -1820,7 +1833,7 @@ public class ModItem {
     public static final RegistryKey<Item> AGUACATE_KEY = itemKey("aguacate");
     public static final Item AGUACATE = new Item(
             new Item.Settings().registryKey(AGUACATE_KEY).food(
-                    new FoodComponent.Builder().nutrition(5).saturationModifier(0.75F).build(),
+                    new FoodComponent.Builder().nutrition(4).saturationModifier(0.5F).build(),
                     ConsumableComponents.food().build()
             )
     );
@@ -1828,7 +1841,7 @@ public class ModItem {
     public static final RegistryKey<Item> LIMON_KEY = itemKey("limon");
     public static final Item LIMON = new Item(
             new Item.Settings().registryKey(LIMON_KEY).food(
-                    new FoodComponent.Builder().nutrition(3).saturationModifier(0.45F).build(),
+                    new FoodComponent.Builder().nutrition(2).saturationModifier(0.25F).build(),
                     ConsumableComponents.food().consumeEffect(new ApplyEffectsConsumeEffect(
                             new StatusEffectInstance(StatusEffects.SPEED, 8 * 20, 0)
                     )).build()
@@ -1927,6 +1940,39 @@ public class ModItem {
             )
     );
 
+    public static final RegistryKey<Item> TACO_AL_PASTOR_KEY = itemKey("taco_al_pastor");
+    public static final Item TACO_AL_PASTOR = new Item(
+            new Item.Settings().registryKey(TACO_AL_PASTOR_KEY).rarity(Rarity.UNCOMMON).food(
+                    new FoodComponent.Builder().nutrition(10).saturationModifier(1.0F).build(),
+                    ConsumableComponents.food().consumeEffect(new ApplyEffectsConsumeEffect(List.of(
+                            new StatusEffectInstance(StatusEffects.SPEED, 20 * 25, 0),
+                            new StatusEffectInstance(StatusEffects.HASTE, 20 * 25, 0)
+                    ))).build()
+            )
+    );
+
+    public static final RegistryKey<Item> TACO_DE_BIRRIA_KEY = itemKey("taco_de_birria");
+    public static final Item TACO_DE_BIRRIA = new Item(
+            new Item.Settings().registryKey(TACO_DE_BIRRIA_KEY).rarity(Rarity.UNCOMMON).food(
+                    new FoodComponent.Builder().nutrition(11).saturationModifier(1.1F).build(),
+                    ConsumableComponents.food().consumeEffect(new ApplyEffectsConsumeEffect(List.of(
+                            new StatusEffectInstance(StatusEffects.REGENERATION, 20 * 12, 0),
+                            new StatusEffectInstance(StatusEffects.RESISTANCE, 20 * 20, 0)
+                    ))).build()
+            )
+    );
+
+    public static final RegistryKey<Item> TACO_DE_SUADERO_KEY = itemKey("taco_de_suadero");
+    public static final Item TACO_DE_SUADERO = new Item(
+            new Item.Settings().registryKey(TACO_DE_SUADERO_KEY).rarity(Rarity.UNCOMMON).food(
+                    new FoodComponent.Builder().nutrition(10).saturationModifier(1.05F).build(),
+                    ConsumableComponents.food().consumeEffect(new ApplyEffectsConsumeEffect(List.of(
+                            new StatusEffectInstance(StatusEffects.ABSORPTION, 20 * 30, 0),
+                            new StatusEffectInstance(StatusEffects.STRENGTH, 20 * 15, 0)
+                    ))).build()
+            )
+    );
+
     public static final RegistryKey<Item> MANZANA_ESMERALDA_KEY = itemKey("manzana_esmeralda");
     public static final Item MANZANA_ESMERALDA = new Item(
             new Item.Settings().registryKey(MANZANA_ESMERALDA_KEY).rarity(Rarity.RARE).food(
@@ -1989,6 +2035,11 @@ public class ModItem {
     public static final RegistryKey<Item> CAJERO_OXXO_SPAWN_EGG_KEY = itemKey("cajero_oxxo_spawn_egg");
     public static final Item CAJERO_OXXO_SPAWN_EGG = new SpawnEggItem(
             ModEntities.CAJERO_OXXO, new Item.Settings().registryKey(CAJERO_OXXO_SPAWN_EGG_KEY)
+    );
+
+    public static final RegistryKey<Item> EL_TAQUERO_SPAWN_EGG_KEY = itemKey("el_taquero_spawn_egg");
+    public static final Item EL_TAQUERO_SPAWN_EGG = new SpawnEggItem(
+            ModEntities.EL_TAQUERO, new Item.Settings().registryKey(EL_TAQUERO_SPAWN_EGG_KEY)
     );
 
     public static final RegistryKey<Item> CHAPITO_SPAWN_EGG_KEY = itemKey("chapito_spawn_egg");
@@ -2426,9 +2477,13 @@ public class ModItem {
         registerItem(REFRESCO_LATA_KEY, REFRESCO_LATA);
         registerItem(BROCHETA_ASADA_KEY, BROCHETA_ASADA);
         registerItem(TACO_CARNE_ASADA_KEY, TACO_CARNE_ASADA);
+        registerItem(TACO_AL_PASTOR_KEY, TACO_AL_PASTOR);
+        registerItem(TACO_DE_BIRRIA_KEY, TACO_DE_BIRRIA);
+        registerItem(TACO_DE_SUADERO_KEY, TACO_DE_SUADERO);
         registerItem(MANZANA_ESMERALDA_KEY, MANZANA_ESMERALDA);
         registerItem(BOTIQUIN_TACTICO_KEY, BOTIQUIN_TACTICO);
         registerItem(CAPSULA_RETORNO_KEY, CAPSULA_RETORNO);
+        registerItem(CORAZON_DE_PIEDRA_KEY, CORAZON_DE_PIEDRA);
         registerItem(GANCHO_IMPULSO_KEY, GANCHO_IMPULSO);
         registerItem(RADAR_ESTRUCTURAS_KEY, RADAR_ESTRUCTURAS);
         registerItem(CAJA_MISTERIOSA_DRAFTEA_KEY, CAJA_MISTERIOSA_DRAFTEA);
@@ -2452,6 +2507,7 @@ public class ModItem {
         registerItem(DISCO_DE_PLATINO_KEY, DISCO_DE_PLATINO);
         registerItem(HIPLER_SPAWN_EGG_KEY, HIPLER_SPAWN_EGG);
         registerItem(CAJERO_OXXO_SPAWN_EGG_KEY, CAJERO_OXXO_SPAWN_EGG);
+        registerItem(EL_TAQUERO_SPAWN_EGG_KEY, EL_TAQUERO_SPAWN_EGG);
 
         registerItem(MIONLIR_KEY, MIONLIR);
         registerItem(SCARLET_BOW_KEY, SCARLET_BOW);
@@ -2525,6 +2581,9 @@ public class ModItem {
             entries.add(REFRESCO_LATA);
             entries.add(BROCHETA_ASADA);
             entries.add(TACO_CARNE_ASADA);
+            entries.add(TACO_AL_PASTOR);
+            entries.add(TACO_DE_BIRRIA);
+            entries.add(TACO_DE_SUADERO);
             entries.add(MANZANA_ESMERALDA);
         });
 
@@ -2574,6 +2633,7 @@ public class ModItem {
             entries.add(TONY_FASE1_SPAWN_EGG);
             entries.add(HIPLER_SPAWN_EGG);
             entries.add(CAJERO_OXXO_SPAWN_EGG);
+            entries.add(EL_TAQUERO_SPAWN_EGG);
             entries.add(TONY_FASE2_SPAWN_EGG);
             entries.add(TONY_FASE3_SPAWN_EGG);
             entries.add(ANTI_LON_TERRY_SPAWN_EGG);
@@ -2684,6 +2744,7 @@ public class ModItem {
             entries.add(TERRY_BACKPACK_GOLD);
             entries.add(BOTIQUIN_TACTICO);
             entries.add(CAPSULA_RETORNO);
+            entries.add(CORAZON_DE_PIEDRA);
             entries.add(GANCHO_IMPULSO);
             entries.add(RADAR_ESTRUCTURAS);
             entries.add(CAJA_MISTERIOSA_DRAFTEA);

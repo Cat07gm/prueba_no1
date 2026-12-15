@@ -1,5 +1,6 @@
 package pruebano1.modid.client;
 
+import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
@@ -33,6 +34,15 @@ public class DamaDelAbismoRenderer extends GeoEntityRenderer<DamaDelAbismoEntity
     public DamaDelAbismoRenderer(EntityRendererFactory.Context renderManager) {
         super(renderManager, new DefaultedEntityGeoModel<>(Identifier.of(Prueba_no1.MOD_ID, "dama_del_abismo")));
         this.shadowRadius = 0.65F;
+    }
+
+    @Override
+    public boolean shouldRender(DamaDelAbismoEntity entity, Frustum frustum, double x, double y, double z) {
+        if (!entity.isInSpawnCinematic()
+                && !GeoRenderCullHelper.isWithinDistance(entity, x, y, z, 104.0D, 84.0D, 64.0D)) {
+            return false;
+        }
+        return super.shouldRender(entity, frustum, x, y, z);
     }
 
     private static boolean isGlowingPhase2(DamaDelAbismoEntity entity) {

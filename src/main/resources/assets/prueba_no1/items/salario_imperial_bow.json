@@ -20,7 +20,7 @@
             "type": "minecraft:model",
             "model": "prueba_no1:item/salario_imperial_bow_pulling_2"
           },
-          "threshold": 0.9
+          "threshold": 0.88
         }
       ],
       "fallback": {

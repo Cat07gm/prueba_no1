@@ -34,9 +34,7 @@ public class DailyMissionScreen extends Screen {
     private int spineX;
     private int rightX, rightY, rightW, rightH;
     private int closeBtnX, closeBtnY, closeBtnW, closeBtnH;
-    private int tabDailyX, tabDailyY, tabDailyW, tabDailyH;
-    private int tabFiveX, tabFiveY, tabFiveW, tabFiveH;
-    private boolean viewingFiveDay = false;
+    private int badgeY;
     private int rewardScroll = 0;
     private int rewardMaxScroll = 0;
     private float animTimeSec = 0.0F;
@@ -90,18 +88,7 @@ public class DailyMissionScreen extends Screen {
         this.rightW = winX + winW - 10 - rightX;
         this.rightH = bodyH;
 
-        int px = leftX + 12;
-        int pw = leftW - 24;
-        int halfW = (pw - 6) / 2;
-        this.tabDailyX = px;
-        this.tabDailyY = leftY + 26;
-        this.tabDailyW = halfW;
-        this.tabDailyH = 18;
-
-        this.tabFiveX = px + halfW + 6;
-        this.tabFiveY = leftY + 26;
-        this.tabFiveW = pw - halfW - 6;
-        this.tabFiveH = 18;
+        this.badgeY = leftY + 26;
     }
 
     @Override
@@ -151,59 +138,26 @@ public class DailyMissionScreen extends Screen {
                 px, py, EncyclopediaTheme.INK_TITLE, false);
         context.fill(px, py + 11, px + pw, py + 12, EncyclopediaTheme.PARCHMENT_RULE);
 
-        // Selector de pestaña dual: Misión Diaria | Cada 5 Días
-        boolean hoverD = isOver(mouseX, mouseY, tabDailyX, tabDailyY, tabDailyW, tabDailyH);
-        boolean hoverF = isOver(mouseX, mouseY, tabFiveX, tabFiveY, tabFiveW, tabFiveH);
-        boolean darkDailyTab = ClientDailyMissionState.isDailyReadyToClaim() || !viewingFiveDay;
-        EncyclopediaTheme.drawMinecraftButton(
-                context, tabDailyX, tabDailyY, tabDailyW, tabDailyH,
-                hoverD || !viewingFiveDay,
-                ClientDailyMissionState.isDailyReadyToClaim()
-                        ? EncyclopediaTheme.ButtonStyle.EMERALD
-                        : (!viewingFiveDay ? EncyclopediaTheme.ButtonStyle.WOOD : EncyclopediaTheme.ButtonStyle.PARCHMENT)
-        );
-        EncyclopediaTheme.drawCenteredScaledText(
-                context, this.textRenderer,
-                (ClientDailyMissionState.isDailyReadyToClaim() ? "★ " : "") + "Misión Diaria",
-                tabDailyX + tabDailyW / 2.0F, tabDailyY + 5.0F, 0.78F,
-                !viewingFiveDay ? EncyclopediaTheme.GOLD_BRIGHT : (darkDailyTab ? EncyclopediaTheme.CREAM_PRIMARY : EncyclopediaTheme.INK_TITLE), false
-        );
-
-        boolean darkFiveTab = ClientDailyMissionState.isFiveDayReadyToClaim() || viewingFiveDay;
-        EncyclopediaTheme.drawMinecraftButton(
-                context, tabFiveX, tabFiveY, tabFiveW, tabFiveH,
-                hoverF || viewingFiveDay,
-                ClientDailyMissionState.isFiveDayReadyToClaim()
-                        ? EncyclopediaTheme.ButtonStyle.EMERALD
-                        : (viewingFiveDay ? EncyclopediaTheme.ButtonStyle.WOOD : EncyclopediaTheme.ButtonStyle.PARCHMENT)
-        );
-        EncyclopediaTheme.drawCenteredScaledText(
-                context, this.textRenderer,
-                (ClientDailyMissionState.isFiveDayReadyToClaim() ? "★ " : "") + "Cada 5 Días",
-                tabFiveX + tabFiveW / 2.0F, tabFiveY + 5.0F, 0.78F,
-                viewingFiveDay ? EncyclopediaTheme.GOLD_BRIGHT : (darkFiveTab ? EncyclopediaTheme.CREAM_PRIMARY : EncyclopediaTheme.INK_TITLE), false
-        );
-
-        boolean active = viewingFiveDay ? ClientDailyMissionState.isFiveDayActive() : ClientDailyMissionState.isActive();
-        int cycleId = viewingFiveDay ? ClientDailyMissionState.getFiveDayCycleId() : ClientDailyMissionState.getCycleId();
-        String label = viewingFiveDay ? ClientDailyMissionState.getFiveDayLabel() : ClientDailyMissionState.getDateLabel();
-        String missionId = viewingFiveDay ? ClientDailyMissionState.getFiveDayMissionId() : ClientDailyMissionState.getMissionId();
-        int prog = viewingFiveDay ? ClientDailyMissionState.getFiveDayProgress() : ClientDailyMissionState.getProgress();
-        int tgt = viewingFiveDay ? ClientDailyMissionState.getFiveDayTarget() : ClientDailyMissionState.getTarget();
-        boolean completed = viewingFiveDay ? ClientDailyMissionState.isFiveDayCompleted() : ClientDailyMissionState.isCompleted();
-        boolean claimed = viewingFiveDay ? ClientDailyMissionState.isFiveDayClaimed() : ClientDailyMissionState.isClaimed();
+        boolean active = ClientDailyMissionState.isActive();
+        int cycleId = ClientDailyMissionState.getCycleId();
+        String label = ClientDailyMissionState.getDateLabel();
+        String missionId = ClientDailyMissionState.getMissionId();
+        int prog = ClientDailyMissionState.getProgress();
+        int tgt = ClientDailyMissionState.getTarget();
+        boolean completed = ClientDailyMissionState.isCompleted();
+        boolean claimed = ClientDailyMissionState.isClaimed();
         boolean ready = active && completed && !claimed;
 
-        int badgeY = tabDailyY + tabDailyH + 6;
         String cycleBadge = active
                 ? ("Ciclo #" + cycleId + (label.isEmpty() ? "" : " · " + label))
                 : "Sin ciclo activo aún";
         context.fill(px, badgeY, px + pw, badgeY + 16, 0xFFDEC9A4);
         context.drawBorder(px, badgeY, pw, 16, EncyclopediaTheme.PARCHMENT_BORDER);
         context.drawText(this.textRenderer, cycleBadge, px + 6, badgeY + 4, EncyclopediaTheme.INK_BODY, false);
-        String tierTag = viewingFiveDay ? "Cada 5 Días" : "Diaria";
+        String tierTag = ready ? "★ Diaria" : "Diaria";
         int tagW = this.textRenderer.getWidth(tierTag);
-        context.drawText(this.textRenderer, tierTag, px + pw - tagW - 6, badgeY + 4, EncyclopediaTheme.INK_MUTED, false);
+        context.drawText(this.textRenderer, tierTag, px + pw - tagW - 6, badgeY + 4,
+                ready ? EncyclopediaTheme.EMERALD_MAIN : EncyclopediaTheme.INK_MUTED, false);
 
         int curY = badgeY + 22;
 
@@ -316,8 +270,8 @@ public class DailyMissionScreen extends Screen {
         context.fill(px, py + 11, px + pw, py + 12, EncyclopediaTheme.PARCHMENT_RULE);
 
         int curY = py + 18;
-        boolean active = viewingFiveDay ? ClientDailyMissionState.isFiveDayActive() : ClientDailyMissionState.isActive();
-        boolean claimed = active && (viewingFiveDay ? ClientDailyMissionState.isFiveDayClaimed() : ClientDailyMissionState.isClaimed());
+        boolean active = ClientDailyMissionState.isActive();
+        boolean claimed = active && ClientDailyMissionState.isClaimed();
 
         if (!claimed) {
             EncyclopediaTheme.drawDarkShowcaseAlcove(context, px, curY, pw, 72, EncyclopediaTheme.GOLD_DARK);
@@ -349,9 +303,7 @@ public class DailyMissionScreen extends Screen {
             return;
         }
 
-        List<ItemStack> sourceRewards = viewingFiveDay
-                ? ClientDailyMissionState.getFiveDayRevealedRewards()
-                : ClientDailyMissionState.getRevealedRewards();
+        List<ItemStack> sourceRewards = ClientDailyMissionState.getRevealedRewards();
         List<ItemStack> rewards = sourceRewards.stream()
                 .filter(s -> s != null && !s.isEmpty())
                 .toList();
@@ -410,7 +362,7 @@ public class DailyMissionScreen extends Screen {
     private void renderBottomBar(DrawContext context) {
         int barY = winY + winH - bottomBarH + 1;
         context.drawText(this.textRenderer,
-                Text.literal("[H] / [ESC] Cerrar   ·   Reclama ambas misiones en la Torre ADN del Lobby"),
+                Text.literal("[H] / [ESC] Cerrar   ·   Reclama tu misión diaria en la Torre ADN del Lobby"),
                 winX + 14, barY + 4, EncyclopediaTheme.CREAM_SECONDARY, false);
     }
 
@@ -430,7 +382,7 @@ public class DailyMissionScreen extends Screen {
                 if (this.client != null) {
                     this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F));
                 }
-                ClientPlayNetworking.send(new DailyMissionJokeCompletePayload(this.viewingFiveDay));
+                ClientPlayNetworking.send(new DailyMissionJokeCompletePayload());
                 return true;
             }
             if (isOver(mouseX, mouseY, closeBtnX, closeBtnY, closeBtnW, closeBtnH)) {
@@ -438,22 +390,6 @@ public class DailyMissionScreen extends Screen {
                     this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ITEM_BOOK_PAGE_TURN, 1.0F));
                 }
                 this.close();
-                return true;
-            }
-            if (isOver(mouseX, mouseY, tabDailyX, tabDailyY, tabDailyW, tabDailyH)) {
-                this.viewingFiveDay = false;
-                this.rewardScroll = 0;
-                if (this.client != null) {
-                    this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ITEM_BOOK_PAGE_TURN, 1.1F));
-                }
-                return true;
-            }
-            if (isOver(mouseX, mouseY, tabFiveX, tabFiveY, tabFiveW, tabFiveH)) {
-                this.viewingFiveDay = true;
-                this.rewardScroll = 0;
-                if (this.client != null) {
-                    this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ITEM_BOOK_PAGE_TURN, 1.1F));
-                }
                 return true;
             }
         }

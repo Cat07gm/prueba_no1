@@ -23,5 +23,6 @@ public abstract class ArmorHudOverlayMixin {
             CallbackInfo ci
     ) {
         ArmorOverflowHudRenderer.renderOverflowOutlines(context, player, i, j, k, x);
+        ArmorOverflowHudRenderer.renderAstralitaSpikeBar(context, player, i, j, k, x);
     }
 }

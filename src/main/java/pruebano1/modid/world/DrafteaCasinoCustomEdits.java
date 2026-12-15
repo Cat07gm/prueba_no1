@@ -44,6 +44,7 @@ public final class DrafteaCasinoCustomEdits {
 
     private static final Map<String, SavedChunkData> SAVED_CHUNKS = new ConcurrentHashMap<>();
     private static volatile boolean initialized = false;
+    private static volatile long lastVoxelAccessMs = 0L;
 
     public record SavedBlockEntity(int relX, int relY, int relZ, NbtCompound nbt) {
     }
@@ -71,6 +72,7 @@ public final class DrafteaCasinoCustomEdits {
     }
 
     public static void ensureLoaded() {
+        lastVoxelAccessMs = System.currentTimeMillis();
         if (initialized) {
             return;
         }
@@ -79,6 +81,7 @@ public final class DrafteaCasinoCustomEdits {
                 return;
             }
             reloadFromDisk();
+            lastVoxelAccessMs = System.currentTimeMillis();
             initialized = true;
         }
     }
@@ -221,19 +224,7 @@ public final class DrafteaCasinoCustomEdits {
                     beData.putInt("x", targetPos.getX());
                     beData.putInt("y", targetPos.getY());
                     beData.putInt("z", targetPos.getZ());
-                    BlockEntity be = world.getBlockEntity(targetPos);
-                    if (be != null) {
-                        be.read(beData, world.getRegistryManager());
-                        be.markDirty();
-                    } else {
-                        BlockEntity created = BlockEntity.createFromNbt(
-                                targetPos, world.getBlockState(targetPos), beData, world.getRegistryManager()
-                        );
-                        if (created != null) {
-                            world.getChunk(targetPos).setBlockEntity(created);
-                            created.markDirty();
-                        }
-                    }
+                    WorldgenBlockEntityHelper.restoreBlockEntitySafe(world, targetPos, world.getBlockState(targetPos), beData);
                 } catch (Exception e) {
                     Prueba_no1.LOGGER.warn("No se pudo restaurar BlockEntity en " + targetPos, e);
                 }
@@ -394,6 +385,13 @@ public final class DrafteaCasinoCustomEdits {
                 false
         );
         return savedChunks;
+    }
+
+    public static synchronized void evictIdleVoxelCache(long nowMs, long maxIdleMs) {
+        if (initialized && !SAVED_CHUNKS.isEmpty() && (nowMs - lastVoxelAccessMs) > maxIdleMs) {
+            SAVED_CHUNKS.clear();
+            initialized = false;
+        }
     }
 
     public static synchronized void unloadMemoryCache() {

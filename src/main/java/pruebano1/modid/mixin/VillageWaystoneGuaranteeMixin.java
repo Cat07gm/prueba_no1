@@ -39,10 +39,23 @@ public abstract class VillageWaystoneGuaranteeMixin {
             )
     )
     private RegistryKey<StructurePool> pruebaNo1$retryVillageWaystoneUntilPlaced(RegistryKey<StructurePool> poolKey) {
-        if (!WaystonesIntegration.isLoaded() || this.pruebaNo1$confirmedWaystonePiece || poolKey == null) {
-            return poolKey;
+        if (poolKey == null) {
+            return null;
         }
         String path = poolKey.getValue().getPath();
+        if ("minecraft".equals(poolKey.getValue().getNamespace())
+                && path.startsWith("village/")
+                && path.contains("/zombie/")) {
+            Identifier normalId = Identifier.ofVanilla(path.replace("/zombie/", "/"));
+            RegistryKey<StructurePool> normalKey = RegistryKey.of(RegistryKeys.TEMPLATE_POOL, normalId);
+            if (this.registry.getOptional(normalKey).isPresent()) {
+                poolKey = normalKey;
+                path = normalId.getPath();
+            }
+        }
+        if (!WaystonesIntegration.isLoaded() || this.pruebaNo1$confirmedWaystonePiece) {
+            return poolKey;
+        }
         if (!path.endsWith("/houses") || path.contains("/zombie/")) {
             return poolKey;
         }

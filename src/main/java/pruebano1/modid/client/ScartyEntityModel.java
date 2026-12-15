@@ -3,7 +3,9 @@ package pruebano1.modid.client;
 import net.minecraft.client.model.*;
 import net.minecraft.client.render.entity.model.ElytraEntityModel;
 import net.minecraft.client.render.entity.state.BipedEntityRenderState;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.MathHelper;
+import org.joml.Vector3f;
 
 public class ScartyEntityModel extends ElytraEntityModel {
 
@@ -11,12 +13,36 @@ public class ScartyEntityModel extends ElytraEntityModel {
     private final ModelPart leftWingPart;
     private final ModelPart rightWingPart;
 
+    private final ModelPart leftInnerHorn;
+    private final ModelPart leftUpperGrid;
+    private final ModelPart leftMiddleBlade;
+    private final ModelPart leftLowerMid;
+    private final ModelPart leftBottomTail;
+
+    private final ModelPart rightInnerHorn;
+    private final ModelPart rightUpperGrid;
+    private final ModelPart rightMiddleBlade;
+    private final ModelPart rightLowerMid;
+    private final ModelPart rightBottomTail;
+
     public ScartyEntityModel(boolean baby) {
         super(getTexturedModelData(baby).createModel());
         ModelPart root = this.getRootPart();
         this.harness = root.getChild("harness");
         this.leftWingPart = root.getChild("left_wing");
         this.rightWingPart = root.getChild("right_wing");
+
+        this.leftInnerHorn = this.leftWingPart.getChild("inner_horn");
+        this.leftUpperGrid = this.leftWingPart.getChild("upper_grid_wing");
+        this.leftMiddleBlade = this.leftWingPart.getChild("middle_long_blade");
+        this.leftLowerMid = this.leftWingPart.getChild("lower_mid_blade");
+        this.leftBottomTail = this.leftWingPart.getChild("bottom_tail_blade");
+
+        this.rightInnerHorn = this.rightWingPart.getChild("inner_horn");
+        this.rightUpperGrid = this.rightWingPart.getChild("upper_grid_wing");
+        this.rightMiddleBlade = this.rightWingPart.getChild("middle_long_blade");
+        this.rightLowerMid = this.rightWingPart.getChild("lower_mid_blade");
+        this.rightBottomTail = this.rightWingPart.getChild("bottom_tail_blade");
     }
 
     public static TexturedModelData getTexturedModelData(boolean baby) {
@@ -151,20 +177,36 @@ public class ScartyEntityModel extends ElytraEntityModel {
 
         float openFactor = MathHelper.clamp((Math.abs(state.leftWingRoll) - 0.2618F) / (1.5708F - 0.2618F), 0.0F, 1.0F);
 
+        float flyRaw = (state instanceof ScartyRenderStateAccess sa && sa.pruebaNo1$getScartyFlyBlend() >= 0.0F)
+                ? sa.pruebaNo1$getScartyFlyBlend()
+                : (state.isGliding ? 1.0F : 0.0F);
+        float fly = flyRaw * flyRaw * (3.0F - 2.0F * flyRaw);
+        float restDropY = MathHelper.lerp(fly, 0.55F, 0.0F);
+
         // Posición del pivote de cada ala para que encaje con el arnés central "H"
         this.leftWingPart.pivotX = 3.0F;
-        this.leftWingPart.pivotY = 5.0F + sneakOffset;
+        this.leftWingPart.pivotY = 5.0F + restDropY + sneakOffset;
         this.leftWingPart.pivotZ = 1.4F + this.harness.pivotZ;
 
         this.rightWingPart.pivotX = -3.0F;
-        this.rightWingPart.pivotY = 5.0F + sneakOffset;
+        this.rightWingPart.pivotY = 5.0F + restDropY + sneakOffset;
         this.rightWingPart.pivotZ = 1.4F + this.harness.pivotZ;
 
-        float wingPitch = (crouchProgress > 0.01F)
+        float flyPitch = (crouchProgress > 0.01F)
                 ? MathHelper.lerp(crouchProgress, openFactor * 0.25F, 0.48F)
                 : openFactor * 0.25F + 0.10F * effectiveJump + 0.32F * effectiveFreefall;
-        float wingRoll = openFactor * 0.32F + 0.18F * effectiveFreefall;
-        float wingYaw = 0.18F - (openFactor * 0.14F) + 0.10F * effectiveFreefall;
+        float flyRoll = openFactor * 0.32F + 0.18F * effectiveFreefall;
+        float flyYaw = 0.18F - (openFactor * 0.14F) + 0.10F * effectiveFreefall;
+
+        float foldedPitch = (crouchProgress > 0.01F)
+                ? MathHelper.lerp(crouchProgress, 0.14F, 0.48F)
+                : (0.14F + 0.08F * effectiveJump + 0.18F * effectiveFreefall);
+        float foldedRoll = -1.15F;
+        float foldedYaw = 0.22F;
+
+        float wingPitch = MathHelper.lerp(fly, foldedPitch, flyPitch);
+        float wingRoll = MathHelper.lerp(fly, foldedRoll, flyRoll);
+        float wingYaw = MathHelper.lerp(fly, foldedYaw, flyYaw);
 
         this.leftWingPart.pitch = wingPitch;
         this.leftWingPart.roll = -wingRoll;
@@ -173,5 +215,49 @@ public class ScartyEntityModel extends ElytraEntityModel {
         this.rightWingPart.pitch = wingPitch;
         this.rightWingPart.roll = wingRoll;
         this.rightWingPart.yaw = -wingYaw;
+
+        applyChildFold(1.0F, fly,
+                this.leftInnerHorn, this.leftUpperGrid, this.leftMiddleBlade, this.leftLowerMid, this.leftBottomTail);
+        applyChildFold(-1.0F, fly,
+                this.rightInnerHorn, this.rightUpperGrid, this.rightMiddleBlade, this.rightLowerMid, this.rightBottomTail);
+    }
+
+    private static void applyChildFold(
+            float sign,
+            float fly,
+            ModelPart innerHorn,
+            ModelPart upperGrid,
+            ModelPart middleBlade,
+            ModelPart lowerMid,
+            ModelPart bottomTail
+    ) {
+        innerHorn.roll = sign * MathHelper.lerp(fly, 1.25F, -0.15F);
+        innerHorn.pivotZ = MathHelper.lerp(fly, -0.08F, 0.0F);
+
+        upperGrid.roll = sign * MathHelper.lerp(fly, 1.42F, 0.78F);
+        upperGrid.pivotZ = MathHelper.lerp(fly, -0.03F, 0.0F);
+
+        middleBlade.roll = sign * MathHelper.lerp(fly, 0.14F, 0.04F);
+        middleBlade.pivotZ = MathHelper.lerp(fly, 0.10F, 0.10F);
+
+        lowerMid.roll = sign * MathHelper.lerp(fly, 0.10F, -0.32F);
+        lowerMid.pivotZ = MathHelper.lerp(fly, 0.16F, 0.0F);
+
+        bottomTail.roll = sign * MathHelper.lerp(fly, -1.12F, -0.35F);
+        bottomTail.pivotZ = MathHelper.lerp(fly, 0.22F, 0.0F);
+    }
+
+    /** Calcula en el MatrixStack actual el extremo lateral exterior de la cuchilla central Scarty. */
+    public void computeOuterWingTip(MatrixStack baseMatrices, boolean left, boolean baby, Vector3f out) {
+        baseMatrices.push();
+        ModelPart wing = left ? this.leftWingPart : this.rightWingPart;
+        ModelPart blade = left ? this.leftMiddleBlade : this.rightMiddleBlade;
+        float sign = left ? 1.0F : -1.0F;
+        float scale = baby ? 0.5F : 1.0F;
+        wing.rotate(baseMatrices);
+        blade.rotate(baseMatrices);
+        baseMatrices.translate(sign * (12.5F * scale / 16.0F), (-0.1F * scale / 16.0F), (0.1F * scale / 16.0F));
+        baseMatrices.peek().getPositionMatrix().transformPosition(0.0F, 0.0F, 0.0F, out);
+        baseMatrices.pop();
     }
 }

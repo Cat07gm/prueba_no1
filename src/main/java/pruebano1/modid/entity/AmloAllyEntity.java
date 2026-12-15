@@ -292,13 +292,17 @@ public class AmloAllyEntity extends PathAwareEntity implements GeoEntity {
             this.cachedScanTargetUuid = selfAttacker.getUuid();
             return selfAttacker;
         }
-        if ((this.age + this.getId()) % 10 != 0 && this.cachedScanTargetUuid != null) {
-            Entity existing = world.getEntity(this.cachedScanTargetUuid);
-            if (existing instanceof LivingEntity living
-                    && CharlieKirkAllyEntity.isValidHostileTarget(living)
-                    && this.squaredDistanceTo(living) <= attackerRangeSq) {
-                return living;
+        if ((this.age + this.getId()) % 10 != 0) {
+            if (this.cachedScanTargetUuid != null) {
+                Entity existing = world.getEntity(this.cachedScanTargetUuid);
+                if (existing instanceof LivingEntity living
+                        && CharlieKirkAllyEntity.isValidHostileTarget(living)
+                        && this.squaredDistanceTo(living) <= attackerRangeSq) {
+                    return living;
+                }
+                this.cachedScanTargetUuid = null;
             }
+            return null;
         }
         double scanHoriz = inEnd ? 38.0D : 22.0D;
         double scanVert = inEnd ? 22.0D : 10.0D;

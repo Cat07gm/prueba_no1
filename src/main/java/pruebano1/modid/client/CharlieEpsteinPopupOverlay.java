@@ -35,12 +35,25 @@ public final class CharlieEpsteinPopupOverlay {
     }
 
     public static void reset() {
+        if (ticksRemaining > 0) {
+            destroyTexture();
+        }
         ticksRemaining = 0;
     }
 
     public static void tick() {
         if (ticksRemaining > 0) {
             ticksRemaining--;
+            if (ticksRemaining == 0) {
+                destroyTexture();
+            }
+        }
+    }
+
+    private static void destroyTexture() {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client != null) {
+            client.getTextureManager().destroyTexture(POPUP_TEXTURE);
         }
     }
 

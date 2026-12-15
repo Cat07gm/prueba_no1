@@ -95,6 +95,9 @@ public class CisternaCustomEdits {
     private static volatile Set<CisternaChestKey> customChestKeys = Set.of();
     private static volatile int chestCatalogRevision = 0;
     private static volatile boolean initialized = false;
+    private static volatile boolean hasAnySavedChunks = false;
+    private static volatile boolean voxelsEvicted = false;
+    private static volatile long lastVoxelAccessMs = 0L;
 
     private static final int PLACE_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS;
 
@@ -123,7 +126,21 @@ public class CisternaCustomEdits {
 
     public static boolean hasSavedEdits() {
         ensureLoaded();
-        return !SAVED_CHUNKS.isEmpty();
+        return hasAnySavedChunks;
+    }
+
+    private static void ensureVoxelsLoaded() {
+        ensureLoaded();
+        if (voxelsEvicted) {
+            synchronized (CisternaCustomEdits.class) {
+                if (voxelsEvicted) {
+                    reloadFromDisk();
+                    voxelsEvicted = false;
+                    initialized = true;
+                }
+            }
+        }
+        lastVoxelAccessMs = System.currentTimeMillis();
     }
 
     public static void ensureLoaded() {
@@ -135,6 +152,9 @@ public class CisternaCustomEdits {
                 return;
             }
             reloadFromDisk();
+            hasAnySavedChunks = !SAVED_CHUNKS.isEmpty();
+            voxelsEvicted = false;
+            lastVoxelAccessMs = System.currentTimeMillis();
             initialized = true;
         }
     }
@@ -428,7 +448,7 @@ public class CisternaCustomEdits {
             int baseY,
             int centerZ
     ) {
-        ensureLoaded();
+        ensureVoxelsLoaded();
         if (SAVED_CHUNKS.isEmpty()) {
             return;
         }
@@ -528,48 +548,24 @@ public class CisternaCustomEdits {
                     );
                 }
 
-                BlockEntity existingBe = (world instanceof ServerWorld)
-                        ? world.getBlockEntity(bePos)
-                        : world.getChunk(bePos).getBlockEntity(bePos);
-                if (existingBe != null) {
-                    try {
-                        existingBe.read(nbtCopy, world.getRegistryManager());
+                try {
+                    BlockEntity restoredBe = WorldgenBlockEntityHelper.restoreBlockEntitySafe(world, bePos, stateAtPos, nbtCopy);
+                    if (restoredBe != null) {
                         if (chestLootTable != null
-                                && existingBe instanceof LootableContainerBlockEntity lootable
+                                && restoredBe instanceof LootableContainerBlockEntity lootable
                                 && (worldState == null || !worldState.isChestStocked(bePos))) {
                             lootable.setLootTable(chestLootTable, worldSeed ^ bePos.asLong());
                             if (worldState != null) {
                                 worldState.markChestStocked(bePos);
                             }
+                            restoredBe.markDirty();
                         }
-                        existingBe.markDirty();
                         if (world instanceof ServerWorld sw) {
                             sw.updateListeners(bePos, stateAtPos, stateAtPos, Block.NOTIFY_ALL);
                         }
-                    } catch (Exception e) {
-                        Prueba_no1.LOGGER.warn("No se pudo restaurar BlockEntity en " + bePos, e);
                     }
-                } else {
-                    try {
-                        BlockEntity createdBe = BlockEntity.createFromNbt(bePos, stateAtPos, nbtCopy, world.getRegistryManager());
-                        if (createdBe != null) {
-                            if (chestLootTable != null
-                                    && createdBe instanceof LootableContainerBlockEntity lootable
-                                    && (worldState == null || !worldState.isChestStocked(bePos))) {
-                                lootable.setLootTable(chestLootTable, worldSeed ^ bePos.asLong());
-                                if (worldState != null) {
-                                    worldState.markChestStocked(bePos);
-                                }
-                            }
-                            world.getChunk(bePos).setBlockEntity(createdBe);
-                            createdBe.markDirty();
-                            if (world instanceof ServerWorld sw) {
-                                sw.updateListeners(bePos, stateAtPos, stateAtPos, Block.NOTIFY_ALL);
-                            }
-                        }
-                    } catch (Exception e) {
-                        Prueba_no1.LOGGER.warn("No se pudo crear BlockEntity en " + bePos, e);
-                    }
+                } catch (Exception e) {
+                    Prueba_no1.LOGGER.warn("No se pudo restaurar BlockEntity en " + bePos, e);
                 }
             }
         }
@@ -698,7 +694,7 @@ public class CisternaCustomEdits {
         }
 
         if (!fullStructure) {
-            ensureLoaded();
+            ensureVoxelsLoaded();
         }
 
         ChunkPos centerChunk = new ChunkPos(player.getBlockPos());
@@ -812,6 +808,9 @@ public class CisternaCustomEdits {
             SAVED_CHUNKS.putAll(newChunks);
         }
         initialized = true;
+        hasAnySavedChunks = !SAVED_CHUNKS.isEmpty();
+        voxelsEvicted = false;
+        lastVoxelAccessMs = System.currentTimeMillis();
         rebuildCustomChestCatalog();
 
         if (!writeToDisk(anchor.baseY())) {
@@ -825,11 +824,20 @@ public class CisternaCustomEdits {
         return savedCount;
     }
 
+    public static synchronized void evictIdleVoxelCache(long nowMs, long maxIdleMs) {
+        if (initialized && !voxelsEvicted && !SAVED_CHUNKS.isEmpty() && (nowMs - lastVoxelAccessMs) > maxIdleMs) {
+            SAVED_CHUNKS.clear();
+            voxelsEvicted = true;
+        }
+    }
+
     public static synchronized void unloadMemoryCache() {
         SAVED_CHUNKS.clear();
         customChestKeys = Set.of();
         SELECTION_CACHE.clear();
         chestCatalogRevision++;
+        hasAnySavedChunks = false;
+        voxelsEvicted = false;
         initialized = false;
     }
 
@@ -838,6 +846,8 @@ public class CisternaCustomEdits {
         customChestKeys = Set.of();
         SELECTION_CACHE.clear();
         chestCatalogRevision++;
+        hasAnySavedChunks = false;
+        voxelsEvicted = false;
         initialized = true;
         try {
             Path configPath = FabricLoader.getInstance().getConfigDir().resolve("cisterna_custom.nbt");

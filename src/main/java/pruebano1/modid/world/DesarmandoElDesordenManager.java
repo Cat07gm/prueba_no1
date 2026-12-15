@@ -86,6 +86,7 @@ public final class DesarmandoElDesordenManager {
         private boolean everStarted = false;
         private int nightKills = 0;
         private int nightRequired = BASE_REQUIRED_KILLS;
+        private long missionCycle = 0L;
         private final Set<String> rewardClaimed = new HashSet<>();
 
         public State() {
@@ -99,6 +100,7 @@ public final class DesarmandoElDesordenManager {
             s.everStarted = nbt.getBoolean("EverStarted");
             s.nightKills = Math.max(0, nbt.getInt("NightKills"));
             s.nightRequired = nbt.contains("NightRequired") ? Math.max(1, nbt.getInt("NightRequired")) : BASE_REQUIRED_KILLS;
+            s.missionCycle = nbt.contains("MissionCycle") ? Math.max(0L, nbt.getLong("MissionCycle")) : 0L;
             if (nbt.contains("Blocks", NbtElement.LIST_TYPE)) {
                 NbtList list = nbt.getList("Blocks", NbtElement.COMPOUND_TYPE);
                 for (int i = 0; i < list.size(); i++) {
@@ -122,6 +124,7 @@ public final class DesarmandoElDesordenManager {
             nbt.putBoolean("EverStarted", this.everStarted);
             nbt.putInt("NightKills", this.nightKills);
             nbt.putInt("NightRequired", this.nightRequired);
+            nbt.putLong("MissionCycle", this.missionCycle);
             NbtList blocks = new NbtList();
             for (Long2LongMap.Entry e : this.scheduledDayByBlock.long2LongEntrySet()) {
                 NbtCompound tag = new NbtCompound();
@@ -232,26 +235,49 @@ public final class DesarmandoElDesordenManager {
         if (player == null || player.getServer() == null || player.getServer().getOverworld() == null) {
             return;
         }
-        ServerWorld ow = player.getServer().getOverworld();
+        MinecraftServer server = player.getServer();
+        ServerWorld ow = server.getOverworld();
+        State state = getState(ow);
+        refreshTwentyDayMissionCycle(server, ow, state);
         ServerPlayNetworking.send(player, buildPayload(ow));
-        if (getState(ow).questCompleted) {
-            grantRewardIfUnclaimed(player, getState(ow));
+        if (state.questCompleted) {
+            grantRewardIfUnclaimed(player, state);
+        }
+    }
+
+    private static void refreshTwentyDayMissionCycle(MinecraftServer server, ServerWorld overworld, State state) {
+        long cycle = Math.max(0L, (currentDay(overworld) - 1L) / 20L);
+        if (state.missionCycle == cycle) {
+            return;
+        }
+        boolean wasCompleted = state.questCompleted;
+        state.missionCycle = cycle;
+        state.questCompleted = false;
+        state.rewardClaimed.clear();
+        state.markDirty();
+        syncAll(server);
+        if (wasCompleted) {
+            Text notice = Text.literal("[Desarmando el Desorden] ")
+                    .formatted(Formatting.LIGHT_PURPLE)
+                    .append(Text.literal("Nuevo ciclo de 20 días: la misión nocturna se ha actualizado.").formatted(Formatting.YELLOW));
+            for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
+                sp.sendMessage(notice, false);
+            }
         }
     }
 
     public static void onEntityLoaded(Entity entity, ServerWorld world) {
-        if (world == null || world.isClient() || world.getRegistryKey() != World.OVERWORLD) {
+        if (!(entity instanceof MobEntity mob) || world == null || world.isClient() || world.getRegistryKey() != World.OVERWORLD) {
             return;
         }
-        if (entity instanceof MobEntity mob && mob.getCommandTags().contains(FLYER_TAG)
-                && !isDesarmandoNight(world)) {
+        if (mob.getCommandTags().contains(FLYER_TAG) && !isDesarmandoNight(world)) {
             // Restaurar mobs que quedaron volando tras el amanecer.
             mob.setNoGravity(false);
             mob.removeCommandTag(FLYER_TAG);
             return;
         }
-        if (isEligible(entity) && isDesarmandoNight(world)) {
-            applyNightEffects(world, (MobEntity) entity);
+        if (isEligible(mob) && isDesarmandoNight(world)) {
+            applyNightEffects(world, mob);
         }
     }
 
@@ -294,6 +320,7 @@ public final class DesarmandoElDesordenManager {
 
         boolean active = isDesarmandoNight(overworld);
         State state = getState(overworld);
+        refreshTwentyDayMissionCycle(server, overworld, state);
         if (active != lastActive) {
             lastActive = active;
             if (active) {
@@ -445,8 +472,14 @@ public final class DesarmandoElDesordenManager {
                 double dist = to.length();
                 if (dist > 0.01D) {
                     Vec3d dir = to.multiply(1.0D / dist);
-                    double speed = dist > 3.0D ? 0.32D : 0.14D;
-                    mob.setVelocity(vel.multiply(0.55D).add(dir.multiply(speed)));
+                    double accel = dist > 3.5D ? 0.115D : 0.055D;
+                    Vec3d nextVel = vel.multiply(0.50D).add(dir.multiply(accel));
+                    double maxSpeed = 0.23D;
+                    double nextSpeedSq = nextVel.lengthSquared();
+                    if (nextSpeedSq > maxSpeed * maxSpeed) {
+                        nextVel = nextVel.multiply(maxSpeed / Math.sqrt(nextSpeedSq));
+                    }
+                    mob.setVelocity(nextVel);
                     mob.velocityModified = true;
                 }
                 mob.getLookControl().lookAt(target, 30.0F, 30.0F);

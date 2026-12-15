@@ -92,14 +92,15 @@ public final class WorldDayDifficultyManager {
     public static final int MAX_DIFFICULTY_LEVEL = 20;
     public static final long DIMENSIONAL_BREACH_DAY = 80L;
     public static final long PHANTOM_GRAB_DAY = 50L;
-    public static final float SHULKER_DAMAGE_MULTIPLIER = 2.5F;        // nerf 25% del bonus (antes 3.0)
+    public static final float SHULKER_DAMAGE_MULTIPLIER = 1.25F;
     public static final long SHULKER_QUAD_DAMAGE_DAY = 150L;
-    public static final float SHULKER_QUAD_DAMAGE_MULTIPLIER = 2.875F; // nerf 25% del bonus (antes 3.5)
+    public static final float SHULKER_QUAD_DAMAGE_MULTIPLIER = 1.40F;
 
-    public static final double DAILY_HP_PER_DAY = 0.20D;
-    public static final double DAILY_DAMAGE_PER_DAY = 0.04D;
-    public static final double DAILY_ARMOR_PER_DAY = 0.05D;
-    public static final double DAILY_SPEED_MULT_PER_DAY = 0.0008D;
+    // Escalado pasivo muy suave: mantiene progresión ligera entre Día 0 y Día 100+ sin agobiar al jugador.
+    public static final double DAILY_HP_PER_DAY = 0.05D;
+    public static final double DAILY_DAMAGE_PER_DAY = 0.01D;
+    public static final double DAILY_ARMOR_PER_DAY = 0.015D;
+    public static final double DAILY_SPEED_MULT_PER_DAY = 0.0003D;
 
     public static final double PLAYER_HP_MULT_PER_EXTRA = 0.15D;
     public static final double PLAYER_DAMAGE_MULT_PER_EXTRA = 0.08D;
@@ -365,7 +366,7 @@ public final class WorldDayDifficultyManager {
         int extraPlayers = Math.max(0, connected - 1);
         double maziMult = 1.0D + getDailyDamageBonus(day) * 0.15D + extraPlayers * PLAYER_DAMAGE_MULT_PER_EXTRA;
         if (getEventDay(world) >= 140L) {
-            maziMult *= 1.1125D; // nerf 25% (antes 1.15)
+            maziMult *= 1.05D;
         }
         return (float) maziMult;
     }
@@ -374,10 +375,7 @@ public final class WorldDayDifficultyManager {
         int elapsed = Math.min(MAX_TRACKED_DAY, getElapsedDays(day));
         int e1 = Math.min(100, elapsed);
         int e2 = Math.max(0, elapsed - 100);
-        return e1 * DAILY_HP_PER_DAY
-                + e2 * (DAILY_HP_PER_DAY * 0.5D)
-                + (day >= 100L ? 20.0D : 0.0D)
-                + (day >= 200L ? 10.0D : 0.0D);
+        return e1 * DAILY_HP_PER_DAY + e2 * (DAILY_HP_PER_DAY * 0.5D);
     }
 
     public static double getDailyDamageBonus(long day) {
@@ -513,11 +511,11 @@ public final class WorldDayDifficultyManager {
                 if (eventDay >= 190L && !mob.getCommandTags().contains(DAY190_ENRAGED_TAG)
                         && mob.getTarget() != null
                         && mob.getHealth() > 0.0F
-                        && mob.getHealth() <= mob.getMaxHealth() * 0.1875F) {
+                        && mob.getHealth() <= mob.getMaxHealth() * 0.15F) {
                     mob.addCommandTag(DAY190_ENRAGED_TAG);
-                    mob.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 60, 1, false, true, true));
-                    mob.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 60, 1, false, true, true));
-                    world.spawnParticles(ParticleTypes.PORTAL, mob.getX(), mob.getBodyY(0.5D), mob.getZ(), 14, 0.4D, 0.5D, 0.4D, 0.06D);
+                    mob.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 40, 0, false, true, true));
+                    mob.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 40, 0, false, true, true));
+                    world.spawnParticles(ParticleTypes.PORTAL, mob.getX(), mob.getBodyY(0.5D), mob.getZ(), 10, 0.4D, 0.5D, 0.4D, 0.06D);
                     world.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.HOSTILE, 0.45F, 0.75F);
                 }
                 if (eventDay >= 200L && mob.getCommandTags().contains(DAY200_GLITCH_ELITE_TAG)) {
@@ -544,31 +542,35 @@ public final class WorldDayDifficultyManager {
         }
 
         long day = getEventDay(world);
-        // Eventos únicos al recibir golpe (duraciones nerfeadas ~25%)
-        if (day >= 60L && isUndeadMob(mob)) {
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 60, 1, false, true, true));
+        // Procs opcionales de probabilidad baja y corta duración para mantener el escalado pasivo suave.
+        if (day >= 60L && isUndeadMob(mob) && world.random.nextFloat() < 0.20F) {
+            player.addStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 40, 0, false, true, true));
         }
         if (day >= 170L) {
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 52, 0, false, true, true));
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 30, 0, false, true, true));
-        } else if (day >= 90L) {
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 45, 0, false, true, true));
+            if (world.random.nextFloat() < 0.18F) {
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 30, 0, false, true, true));
+            }
+            if (world.random.nextFloat() < 0.15F) {
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 25, 0, false, true, true));
+            }
+        } else if (day >= 90L && world.random.nextFloat() < 0.12F) {
+            player.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 30, 0, false, true, true));
         }
-        if (day >= 120L && isNetherMob(mob)) {
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 38, 0, false, true, true));
-            player.setOnFireFor(1.5F);
+        if (day >= 120L && isNetherMob(mob) && world.random.nextFloat() < 0.20F) {
+            player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 25, 0, false, true, true));
+            player.setOnFireFor(1.0F);
         }
-        if (day >= 130L && mob instanceof SpiderEntity) {
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 45, 0, false, true, true));
+        if (day >= 130L && mob instanceof SpiderEntity && world.random.nextFloat() < 0.20F) {
+            player.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 30, 0, false, true, true));
         }
-        if (day >= 140L && (mob instanceof RaiderEntity || mob instanceof IllagerEntity)) {
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.MINING_FATIGUE, 38, 0, false, true, true));
+        if (day >= 140L && (mob instanceof RaiderEntity || mob instanceof IllagerEntity) && world.random.nextFloat() < 0.20F) {
+            player.addStatusEffect(new StatusEffectInstance(StatusEffects.MINING_FATIGUE, 30, 0, false, true, true));
         }
         if (day >= 150L) {
-            if (mob instanceof EndermanEntity) {
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 30, 0, false, true, true));
-            } else if (mob instanceof PhantomEntity) {
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 38, 0, false, true, true));
+            if (mob instanceof EndermanEntity && world.random.nextFloat() < 0.20F) {
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 25, 0, false, true, true));
+            } else if (mob instanceof PhantomEntity && world.random.nextFloat() < 0.20F) {
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 25, 0, false, true, true));
             }
         }
         if (day >= PHANTOM_GRAB_DAY && mob instanceof PhantomEntity phantom
@@ -576,10 +578,10 @@ public final class WorldDayDifficultyManager {
                 && phantom.getCommandTags().contains(PHANTOM_GRABBER_TAG)) {
             tryStartPhantomGrab(world, phantom, player);
         }
-        if (day >= 180L && mob.isAlive()) {
-            float healAmt = MathHelper.clamp(damageTaken * 0.15F, 0.75F, 3.75F);
+        if (day >= 180L && mob.isAlive() && world.random.nextFloat() < 0.25F) {
+            float healAmt = MathHelper.clamp(damageTaken * 0.06F, 0.5F, 1.5F);
             mob.heal(healAmt);
-            world.spawnParticles(ParticleTypes.WITCH, mob.getX(), mob.getBodyY(0.6D), mob.getZ(), 4, 0.3D, 0.4D, 0.3D, 0.02D);
+            world.spawnParticles(ParticleTypes.WITCH, mob.getX(), mob.getBodyY(0.6D), mob.getZ(), 3, 0.3D, 0.4D, 0.3D, 0.02D);
         }
     }
 
@@ -596,7 +598,7 @@ public final class WorldDayDifficultyManager {
 
             setTempModifier(hpAttr, DAILY_HP_ID, dailyHp, EntityAttributeModifier.Operation.ADD_VALUE);
             setTempModifier(hpAttr, PLAYER_HP_ID, playerHpMult, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-            double eliteMult = mob.getCommandTags().contains(DAY200_GLITCH_ELITE_TAG) ? 0.1125D : 0.0D;
+            double eliteMult = mob.getCommandTags().contains(DAY200_GLITCH_ELITE_TAG) ? 0.06D : 0.0D;
             setTempModifier(hpAttr, DAY200_ELITE_HP_ID, eliteMult, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 
             float newMax = mob.getMaxHealth();
@@ -628,7 +630,7 @@ public final class WorldDayDifficultyManager {
         EntityAttributeInstance kbAttr = mob.getAttributeInstance(EntityAttributes.KNOCKBACK_RESISTANCE);
         if (kbAttr != null) {
             long kbEventDay = mob.getWorld() instanceof ServerWorld sw ? getEventDay(sw) : day;
-            double dailyKbRes = kbEventDay >= 190L ? 0.2625D : (kbEventDay >= 160L ? 0.15D : 0.0D);
+            double dailyKbRes = kbEventDay >= 190L ? 0.12D : (kbEventDay >= 160L ? 0.06D : 0.0D);
             setTempModifier(kbAttr, DAILY_KB_RES_ID, dailyKbRes, EntityAttributeModifier.Operation.ADD_VALUE);
         }
     }
@@ -660,10 +662,10 @@ public final class WorldDayDifficultyManager {
         boolean undead = isUndeadMob(mob);
 
         if (mob instanceof CreeperEntity creeper) {
-            if (day >= 50L) {
+            if (day >= 50L && random.nextFloat() < 0.16F) {
                 creeper.getDataTracker().set(CreeperEntityAccessor.pruebaNo1$getCharged(), true);
                 mob.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, LONG_EFFECT_TICKS, 0, true, false, false));
-            } else if (day >= 10L && random.nextFloat() < 0.50F) {
+            } else if (day >= 10L && random.nextFloat() < 0.08F) {
                 creeper.getDataTracker().set(CreeperEntityAccessor.pruebaNo1$getCharged(), true);
             }
         }
@@ -673,8 +675,10 @@ public final class WorldDayDifficultyManager {
         }
 
         if (mob instanceof SpiderEntity && day >= 30L) {
-            mob.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, LONG_EFFECT_TICKS, 1, true, false, false));
-            if (random.nextFloat() < 0.2625F) {
+            if (random.nextFloat() < 0.25F) {
+                mob.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, LONG_EFFECT_TICKS, 0, true, false, false));
+            }
+            if (random.nextFloat() < 0.12F) {
                 mob.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY, LONG_EFFECT_TICKS, 0, true, false, false));
             }
         }
@@ -682,84 +686,69 @@ public final class WorldDayDifficultyManager {
         if (mob instanceof AbstractSkeletonEntity && day >= 30L) {
             ItemStack mainHand = mob.getMainHandStack();
             if (mainHand.getItem() instanceof BowItem) {
-                if (day >= 130L) {
-                    applyEnchantment(world, mainHand, Enchantments.POWER, 3);
-                    applyEnchantment(world, mainHand, Enchantments.PUNCH, 1);
-                    applyEnchantment(world, mainHand, Enchantments.FLAME, 1);
-                    mob.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
-                } else if (day >= 70L) {
-                    applyEnchantment(world, mainHand, Enchantments.POWER, 3);
-                    applyEnchantment(world, mainHand, Enchantments.FLAME, 1);
-                } else {
+                if (day >= 130L && random.nextFloat() < 0.25F) {
                     applyEnchantment(world, mainHand, Enchantments.POWER, 2);
+                    if (random.nextFloat() < 0.35F) {
+                        applyEnchantment(world, mainHand, Enchantments.FLAME, 1);
+                    }
+                    mob.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
+                } else if (day >= 70L && random.nextFloat() < 0.22F) {
+                    applyEnchantment(world, mainHand, Enchantments.POWER, 1);
+                } else if (random.nextFloat() < 0.18F) {
+                    applyEnchantment(world, mainHand, Enchantments.POWER, 1);
                 }
             }
         }
 
-        if (day >= 130L && mob instanceof WitchEntity) {
+        if (day >= 130L && mob instanceof WitchEntity && random.nextFloat() < 0.25F) {
             mob.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, LONG_EFFECT_TICKS, 0, true, false, false));
-            mob.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, LONG_EFFECT_TICKS, 0, true, false, false));
             mob.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, LONG_EFFECT_TICKS, 0, true, false, false));
-        } else if ((mob instanceof WitchEntity || mob instanceof RaiderEntity) && day >= 50L) {
+        } else if ((mob instanceof WitchEntity || mob instanceof RaiderEntity) && day >= 50L && random.nextFloat() < 0.18F) {
             mob.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, LONG_EFFECT_TICKS, 0, true, false, false));
         }
 
-        if (day >= 140L && (mob instanceof RaiderEntity || mob instanceof IllagerEntity)) {
-            mob.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, LONG_EFFECT_TICKS, 0, true, false, false));
+        if (day >= 140L && (mob instanceof RaiderEntity || mob instanceof IllagerEntity) && random.nextFloat() < 0.22F) {
             mob.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, LONG_EFFECT_TICKS, 0, true, false, false));
         }
 
         if (mob instanceof PillagerEntity && mob.getMainHandStack().isOf(Items.CROSSBOW)) {
             ItemStack crossbow = mob.getMainHandStack();
-            if (day >= 70L) {
-                applyEnchantment(world, crossbow, Enchantments.QUICK_CHARGE, 2);
-                applyEnchantment(world, crossbow, Enchantments.PIERCING, 3);
-                applyEnchantment(world, crossbow, Enchantments.MULTISHOT, 1);
+            if (day >= 70L && random.nextFloat() < 0.25F) {
+                applyEnchantment(world, crossbow, Enchantments.QUICK_CHARGE, 1);
+                applyEnchantment(world, crossbow, Enchantments.PIERCING, 1);
                 mob.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
-            } else if (day >= 40L) {
-                applyEnchantment(world, crossbow, Enchantments.QUICK_CHARGE, 2);
-                applyEnchantment(world, crossbow, Enchantments.PIERCING, 2);
-                mob.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
-            } else if (day >= 20L) {
+            } else if (day >= 20L && random.nextFloat() < 0.18F) {
                 applyEnchantment(world, crossbow, Enchantments.QUICK_CHARGE, 1);
                 mob.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
             }
         }
 
         if (mob instanceof VindicatorEntity) {
-            if (day >= 140L) {
-                ItemStack axe = new ItemStack(Items.NETHERITE_AXE);
-                applyEnchantment(world, axe, Enchantments.SHARPNESS, 3);
+            if (day >= 140L && random.nextFloat() < 0.15F) {
+                ItemStack axe = new ItemStack(Items.DIAMOND_AXE);
+                applyEnchantment(world, axe, Enchantments.SHARPNESS, 1);
                 mob.equipStack(EquipmentSlot.MAINHAND, axe);
                 mob.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
-            } else if (!mob.getMainHandStack().isEmpty()) {
+            } else if (!mob.getMainHandStack().isEmpty() && day >= 30L && random.nextFloat() < 0.20F) {
                 ItemStack weapon = mob.getMainHandStack();
-                if (day >= 70L) {
-                    applyEnchantment(world, weapon, Enchantments.SHARPNESS, 3);
-                    mob.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
-                } else if (day >= 30L) {
-                    applyEnchantment(world, weapon, Enchantments.SHARPNESS, 2);
-                    mob.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
-                }
+                applyEnchantment(world, weapon, Enchantments.SHARPNESS, 1);
+                mob.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
             }
         }
 
-        if (day >= 120L && isNetherMob(mob)) {
+        if (day >= 120L && isNetherMob(mob) && random.nextFloat() < 0.20F) {
             mob.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, LONG_EFFECT_TICKS, 0, true, false, false));
-            mob.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, LONG_EFFECT_TICKS, 0, true, false, false));
-            if (mob instanceof BlazeEntity || mob instanceof WitherSkeletonEntity) {
-                mob.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, LONG_EFFECT_TICKS, 0, true, false, false));
-            }
         }
 
         if (mob instanceof EndermanEntity) {
             if (day >= 150L) {
-                if (random.nextFloat() < 0.375F) {
+                if (random.nextFloat() < 0.12F) {
                     mob.addCommandTag(AGGRO_ENDERMAN_TAG);
                 }
-                mob.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, LONG_EFFECT_TICKS, 1, true, false, false));
-                mob.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, LONG_EFFECT_TICKS, 0, true, false, false));
-            } else if (day >= 80L && random.nextFloat() < 0.2625F) {
+                if (random.nextFloat() < 0.20F) {
+                    mob.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, LONG_EFFECT_TICKS, 0, true, false, false));
+                }
+            } else if (day >= 80L && random.nextFloat() < 0.08F) {
                 mob.addCommandTag(AGGRO_ENDERMAN_TAG);
             }
         }
@@ -767,52 +756,37 @@ public final class WorldDayDifficultyManager {
         if (day >= PHANTOM_GRAB_DAY && mob instanceof PhantomEntity) {
             rollPhantomGrabberTrait(mob, random, day);
         }
-        if (day >= 150L && mob instanceof PhantomEntity) {
-            mob.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, LONG_EFFECT_TICKS, 1, true, false, false));
-            mob.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, LONG_EFFECT_TICKS, 0, true, false, false));
-        }
-
-        if (day >= 170L) {
-            if (!(mob instanceof SpiderEntity) && !(mob instanceof CreeperEntity)) {
-                mob.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, LONG_EFFECT_TICKS, 0, true, false, false));
-            }
-            mob.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, LONG_EFFECT_TICKS, 0, true, false, false));
-        } else if (day >= 90L) {
-            if (!(mob instanceof SpiderEntity) && !(mob instanceof CreeperEntity)) {
-                mob.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, LONG_EFFECT_TICKS, 0, true, false, false));
-            }
-            mob.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, LONG_EFFECT_TICKS, 0, true, false, false));
-        }
-
-        if (day >= 200L) {
-            mob.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, LONG_EFFECT_TICKS, 2, true, false, false));
-        } else if (day >= 100L) {
-            mob.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, LONG_EFFECT_TICKS, 1, true, false, false));
-        } else if (day >= 70L) {
+        if (day >= 150L && mob instanceof PhantomEntity && random.nextFloat() < 0.20F) {
             mob.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, LONG_EFFECT_TICKS, 0, true, false, false));
         }
 
-        if (day >= 100L) {
-            mob.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, LONG_EFFECT_TICKS, 0, true, false, false));
+        if (day >= 90L && random.nextFloat() < 0.15F) {
+            if (!(mob instanceof SpiderEntity) && !(mob instanceof CreeperEntity)) {
+                mob.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, LONG_EFFECT_TICKS, 0, true, false, false));
+            }
+            mob.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, LONG_EFFECT_TICKS, 0, true, false, false));
         }
 
-        if (day >= 160L) {
+        if (day >= 200L && random.nextFloat() < 0.18F) {
+            mob.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, LONG_EFFECT_TICKS, 0, true, false, false));
+        } else if (day >= 100L && random.nextFloat() < 0.14F) {
+            mob.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, LONG_EFFECT_TICKS, 0, true, false, false));
+        } else if (day >= 70L && random.nextFloat() < 0.10F) {
+            mob.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, LONG_EFFECT_TICKS, 0, true, false, false));
+        }
+
+        if (day >= 160L && random.nextFloat() < 0.15F) {
             mob.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, LONG_EFFECT_TICKS, 0, true, false, false));
         }
 
-        if (day >= 200L) {
-            mob.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, LONG_EFFECT_TICKS, 1, true, false, false));
-            if (random.nextFloat() < 0.1125F) {
-                mob.addCommandTag(DAY200_GLITCH_ELITE_TAG);
-                mob.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, LONG_EFFECT_TICKS, 1, true, false, false));
-                EntityAttributeInstance hpAttr = mob.getAttributeInstance(EntityAttributes.MAX_HEALTH);
-                if (hpAttr != null) {
-                    setTempModifier(hpAttr, DAY200_ELITE_HP_ID, 0.1125D, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-                    mob.setHealth(mob.getMaxHealth());
-                }
+        if (day >= 200L && random.nextFloat() < 0.06F) {
+            mob.addCommandTag(DAY200_GLITCH_ELITE_TAG);
+            mob.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, LONG_EFFECT_TICKS, 0, true, false, false));
+            EntityAttributeInstance hpAttr = mob.getAttributeInstance(EntityAttributes.MAX_HEALTH);
+            if (hpAttr != null) {
+                setTempModifier(hpAttr, DAY200_ELITE_HP_ID, 0.06D, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+                mob.setHealth(mob.getMaxHealth());
             }
-        } else if (day >= 180L) {
-            mob.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, LONG_EFFECT_TICKS, 0, true, false, false));
         }
     }
 
@@ -835,38 +809,27 @@ public final class WorldDayDifficultyManager {
     }
 
     private static void applyUndeadEquipmentEvents(MobEntity mob, ServerWorld world, long day, Random random) {
+        float equipRoll = random.nextFloat();
+        if (equipRoll >= (day >= 120L ? 0.22F : 0.14F)) {
+            return;
+        }
         List<EquipmentSlot> shuffled = new ArrayList<>(List.of(ARMOR_SLOTS));
         Collections.shuffle(shuffled, new java.util.Random(random.nextLong()));
 
         int minTotalPieces;
-        int netheriteCount;
-        int protLevel;
-        int thornsLevel = 0;
+        int netheriteCount = 0;
+        int protLevel = 0;
         if (day >= 160L) {
-            minTotalPieces = 4;
-            netheriteCount = 3;
-            protLevel = 2;
-            thornsLevel = 1;
+            minTotalPieces = 2;
+            netheriteCount = random.nextFloat() < 0.25F ? 1 : 0;
+            protLevel = 1;
         } else if (day >= 110L) {
-            minTotalPieces = 3;
-            netheriteCount = 2;
-            protLevel = 2;
-        } else if (day >= 80L) {
-            minTotalPieces = 3;
-            netheriteCount = 2;
-            protLevel = 2;
+            minTotalPieces = 2;
+            protLevel = 1;
         } else if (day >= 60L) {
             minTotalPieces = 2;
-            netheriteCount = 2;
-            protLevel = 2;
-        } else if (day >= 40L) {
-            minTotalPieces = 2;
-            netheriteCount = 0;
-            protLevel = 2;
         } else {
             minTotalPieces = 1;
-            netheriteCount = 0;
-            protLevel = 0;
         }
 
         for (int i = 0; i < minTotalPieces; i++) {
@@ -877,9 +840,6 @@ public final class WorldDayDifficultyManager {
             if (protLevel > 0) {
                 applyEnchantment(world, piece, Enchantments.PROTECTION, protLevel);
             }
-            if (thornsLevel > 0) {
-                applyEnchantment(world, piece, Enchantments.THORNS, thornsLevel);
-            }
             mob.equipStack(slot, piece);
             mob.setEquipmentDropChance(slot, useNetherite ? 0.0F : 0.02F);
         }
@@ -889,16 +849,14 @@ public final class WorldDayDifficultyManager {
                     && (mob.getMainHandStack().isEmpty()
                         || mob.getMainHandStack().isOf(Items.IRON_SWORD)
                         || mob.getMainHandStack().isOf(Items.STONE_SWORD))
-                    && random.nextFloat() < 0.2625F))) {
-            ItemStack sword = new ItemStack(Items.NETHERITE_SWORD);
-            int sharpLevel = (day >= 120L && mob instanceof WitherSkeletonEntity) ? 2 : 1;
-            applyEnchantment(world, sword, Enchantments.SHARPNESS, sharpLevel);
-            applyEnchantment(world, sword, Enchantments.FIRE_ASPECT, 1);
+                    && random.nextFloat() < 0.12F))) {
+            ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+            applyEnchantment(world, sword, Enchantments.SHARPNESS, 1);
             mob.equipStack(EquipmentSlot.MAINHAND, sword);
             mob.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
         } else if (day >= 40L && !(mob instanceof AbstractSkeletonEntity) && mob.getMainHandStack().isEmpty()
-                && random.nextFloat() < 0.30F) {
-            mob.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND_SWORD));
+                && random.nextFloat() < 0.14F) {
+            mob.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
             mob.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.02F);
         }
     }

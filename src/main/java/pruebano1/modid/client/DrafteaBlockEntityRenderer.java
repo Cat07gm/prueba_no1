@@ -29,7 +29,8 @@ public class DrafteaBlockEntityRenderer implements BlockEntityRenderer<DrafteaBl
     private static final float ITEM_SCALE = 0.17F;
     private static final int RENDER_DISTANCE = 24;
     private static final double ACTIVE_RENDER_DISTANCE_SQ = RENDER_DISTANCE * RENDER_DISTANCE;
-    private static final double IDLE_RENDER_DISTANCE_SQ = 13.5D * 13.5D;
+    private static final double IDLE_RENDER_DISTANCE_SQ = 11.5D * 11.5D;
+    private static final double PERF_IDLE_RENDER_DISTANCE_SQ = 8.5D * 8.5D;
     private static final double MAX_ACTIVE_DY = 8.5D;
     private static final double MAX_IDLE_DY = 4.5D;
 
@@ -78,7 +79,8 @@ public class DrafteaBlockEntityRenderer implements BlockEntityRenderer<DrafteaBl
         if (entity.isSpinning()) {
             return distSq <= ACTIVE_RENDER_DISTANCE_SQ && Math.abs(dy) <= MAX_ACTIVE_DY && frontDot > 0.0D;
         }
-        return distSq <= IDLE_RENDER_DISTANCE_SQ && Math.abs(dy) <= MAX_IDLE_DY && frontDot > 0.15D;
+        double idleSq = PerformancePresetManager.isPresetActive() ? PERF_IDLE_RENDER_DISTANCE_SQ : IDLE_RENDER_DISTANCE_SQ;
+        return distSq <= idleSq && Math.abs(dy) <= MAX_IDLE_DY && frontDot > 0.15D;
     }
 
     @Override

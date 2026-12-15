@@ -62,6 +62,7 @@ public final class ModernEstablishmentCustomEdits {
 
     private static final Map<Integer, SavedTemplate> SAVED_TEMPLATES = new ConcurrentHashMap<>();
     private static volatile boolean initialized = false;
+    private static volatile long lastAccessMs = 0L;
 
     public record SavedBlockEntity(int dx, int relY, int dz, NbtCompound nbt) {
     }
@@ -77,7 +78,7 @@ public final class ModernEstablishmentCustomEdits {
     }
 
     public static String fileNameForVariant(int variant) {
-        return variant == 1 ? "taqueria_urbana_custom.nbt" : "oxxo_store_custom.nbt";
+        return variant == 1 ? "taqueria_urbana_v2_custom.nbt" : "oxxo_store_v2_custom.nbt";
     }
 
     public static String labelForVariant(int variant) {
@@ -93,6 +94,7 @@ public final class ModernEstablishmentCustomEdits {
     }
 
     public static void ensureLoaded() {
+        lastAccessMs = System.currentTimeMillis();
         if (initialized) {
             return;
         }
@@ -102,6 +104,12 @@ public final class ModernEstablishmentCustomEdits {
             }
             reloadFromDisk();
             initialized = true;
+        }
+    }
+
+    public static void evictIdleVoxelCache(long nowMs, long idleMs) {
+        if (initialized && !SAVED_TEMPLATES.isEmpty() && nowMs - lastAccessMs > idleMs) {
+            unloadMemoryCache();
         }
     }
 
@@ -284,31 +292,18 @@ public final class ModernEstablishmentCustomEdits {
                             && (!beData.contains("Items", NbtElement.LIST_TYPE)
                                 || beData.getList("Items", NbtElement.COMPOUND_TYPE).isEmpty());
 
-                    BlockEntity existingBe = world.getBlockEntity(targetPos);
-                    if (existingBe != null) {
-                        existingBe.read(beData, world.getRegistryManager());
-                        if (hasCustomLootTable && existingBe instanceof LootableContainerBlockEntity lootable) {
-                            Identifier id = Identifier.tryParse(beData.getString("LootTable"));
-                            if (id != null) {
-                                lootable.setLootTable(RegistryKey.of(RegistryKeys.LOOT_TABLE, id), world.getSeed() ^ targetPos.asLong());
-                            }
-                        }
-                        existingBe.markDirty();
-                    } else {
-                        BlockEntity created = BlockEntity.createFromNbt(targetPos, stateAtPos, beData, world.getRegistryManager());
-                        if (created != null) {
-                            if (hasCustomLootTable && created instanceof LootableContainerBlockEntity lootable) {
-                                Identifier id = Identifier.tryParse(beData.getString("LootTable"));
-                                if (id != null) {
-                                    lootable.setLootTable(RegistryKey.of(RegistryKeys.LOOT_TABLE, id), world.getSeed() ^ targetPos.asLong());
-                                }
-                            }
-                            world.getChunk(targetPos).setBlockEntity(created);
-                            created.markDirty();
+                    BlockEntity restored = WorldgenBlockEntityHelper.restoreBlockEntitySafe(world, targetPos, stateAtPos, beData);
+                    if (hasCustomLootTable && restored instanceof LootableContainerBlockEntity lootable) {
+                        Identifier id = Identifier.tryParse(beData.getString("LootTable"));
+                        if (id != null) {
+                            lootable.setLootTable(RegistryKey.of(RegistryKeys.LOOT_TABLE, id), world.getSeed() ^ targetPos.asLong());
+                            restored.markDirty();
                         }
                     }
 
-                    if ((stateAtPos.getBlock() instanceof ChestBlock || stateAtPos.getBlock() instanceof BarrelBlock)
+                    if ((stateAtPos.getBlock() instanceof ChestBlock
+                            || stateAtPos.getBlock() instanceof BarrelBlock
+                            || stateAtPos.getBlock() instanceof pruebano1.modid.block.OxxoContainerBlock)
                             && isEmptyContainerNbt) {
                         int role = Math.abs(sbe.dx() + sbe.dz()) & 1;
                         ModernEstablishmentPiece.populateEstablishmentChest(world, targetPos, world.getRandom(), variant == 0, role);
@@ -328,10 +323,10 @@ public final class ModernEstablishmentCustomEdits {
             player.sendMessage(Text.literal("Este comando solo funciona en el Overworld.").formatted(Formatting.RED), false);
             return 0;
         }
-        ModernEstablishmentPiece piece = findNearestPiece(world, player.getBlockPos(), expectedVariant, 28);
+        ModernEstablishmentPiece piece = findNearestPiece(world, player.getBlockPos(), expectedVariant, 36);
         if (piece == null) {
             player.sendMessage(
-                    Text.literal("Acércate a una " + labelForVariant(expectedVariant) + " (radio 28 bloques) para guardar cambios.")
+                    Text.literal("Acércate a una " + labelForVariant(expectedVariant) + " (radio 36 bloques) para guardar cambios.")
                             .formatted(Formatting.RED),
                     false
             );

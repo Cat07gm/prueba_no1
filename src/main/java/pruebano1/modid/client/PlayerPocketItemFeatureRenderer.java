@@ -35,7 +35,9 @@ public class PlayerPocketItemFeatureRenderer extends FeatureRenderer<PlayerEntit
             return;
         }
         ItemStack pocketStack = access.pruebaNo1$getPocketRenderStack();
-        if (pocketStack.isEmpty() || !pocketStack.contains(DataComponentTypes.DEATH_PROTECTION)) {
+        if (pocketStack.isEmpty()
+                || (!pocketStack.contains(DataComponentTypes.DEATH_PROTECTION)
+                        && !pocketStack.isOf(pruebano1.modid.ModItem.CORAZON_DE_PIEDRA))) {
             return;
         }
 

@@ -44,3 +44,5 @@ replay_*.log
 # local assets & logs
 recursos_externos/
 logs/
+/shattered_crown_public/
+/modpack/

@@ -45,7 +45,8 @@ public final class LobbyTowerCustomEdits {
     }
 
     private static volatile Saved saved = null;
-    private static boolean initialized = false;
+    private static volatile boolean initialized = false;
+    private static volatile long lastVoxelAccessMs = 0L;
 
     private LobbyTowerCustomEdits() {
     }
@@ -67,6 +68,7 @@ public final class LobbyTowerCustomEdits {
     }
 
     public static synchronized void ensureLoaded() {
+        lastVoxelAccessMs = System.currentTimeMillis();
         if (initialized) {
             return;
         }
@@ -150,17 +152,12 @@ public final class LobbyTowerCustomEdits {
                     || target.getZ() < chunkBox.getMinZ() || target.getZ() > chunkBox.getMaxZ()) {
                 continue;
             }
-            BlockEntity be = world.getBlockEntity(target);
-            if (be == null) {
-                continue;
-            }
             try {
                 NbtCompound beData = sbe.nbt().copy();
                 beData.putInt("x", target.getX());
                 beData.putInt("y", target.getY());
                 beData.putInt("z", target.getZ());
-                be.read(beData, world.toServerWorld().getRegistryManager());
-                be.markDirty();
+                WorldgenBlockEntityHelper.restoreBlockEntitySafe(world, target, world.getBlockState(target), beData);
             } catch (Exception e) {
                 Prueba_no1.LOGGER.warn("No se pudo restaurar BlockEntity del lobby en " + target, e);
             }
@@ -251,6 +248,13 @@ public final class LobbyTowerCustomEdits {
                 false
         );
         return 1;
+    }
+
+    public static synchronized void evictIdleVoxelCache(long nowMs, long maxIdleMs) {
+        if (initialized && saved != null && (nowMs - lastVoxelAccessMs) > maxIdleMs) {
+            saved = null;
+            initialized = false;
+        }
     }
 
     public static synchronized void unloadMemoryCache() {

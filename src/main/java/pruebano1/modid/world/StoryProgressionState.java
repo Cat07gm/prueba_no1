@@ -613,6 +613,7 @@ public class StoryProgressionState extends PersistentState {
     private boolean prepQuestCompleted = false;
     private boolean armandoQuestAccepted = true;
     private boolean armandoQuestCompleted = false;
+    private long armandoQuestCycle = 0L;
     private int chromicLightningStrikes = 0;
     private long worldEventsFrozenDay = -1L;
     private final java.util.Set<String> armandoRewardClaimedPlayerUuids = new java.util.HashSet<>();
@@ -697,6 +698,7 @@ public class StoryProgressionState extends PersistentState {
         s.prepQuestCompleted = nbt.getBoolean("PrepQuestCompleted");
         s.armandoQuestAccepted = !nbt.contains("ArmandoQuestAccepted") || nbt.getBoolean("ArmandoQuestAccepted");
         s.armandoQuestCompleted = nbt.getBoolean("ArmandoQuestCompleted");
+        s.armandoQuestCycle = nbt.contains("ArmandoQuestCycle") ? Math.max(0L, nbt.getLong("ArmandoQuestCycle")) : 0L;
         s.chromicLightningStrikes = nbt.contains("ChromicLightningStrikes")
                 ? Math.max(0, nbt.getInt("ChromicLightningStrikes"))
                 : 0;
@@ -773,6 +775,7 @@ public class StoryProgressionState extends PersistentState {
         nbt.putBoolean("PrepQuestCompleted", this.prepQuestCompleted);
         nbt.putBoolean("ArmandoQuestAccepted", this.armandoQuestAccepted);
         nbt.putBoolean("ArmandoQuestCompleted", this.armandoQuestCompleted);
+        nbt.putLong("ArmandoQuestCycle", this.armandoQuestCycle);
         nbt.putInt("ChromicLightningStrikes", this.chromicLightningStrikes);
         nbt.putLong("WorldEventsFrozenDay", this.worldEventsFrozenDay);
         writeStringSet(nbt, "ArmandoRewardClaimed", this.armandoRewardClaimedPlayerUuids);
@@ -885,6 +888,7 @@ public class StoryProgressionState extends PersistentState {
         this.prepQuestCompleted = false;
         this.armandoQuestAccepted = true;
         this.armandoQuestCompleted = false;
+        this.armandoQuestCycle = 0L;
         this.chromicLightningStrikes = 0;
         this.armandoRewardClaimedPlayerUuids.clear();
         this.worldEventsFrozenDay = -1L;
@@ -1353,6 +1357,17 @@ public class StoryProgressionState extends PersistentState {
             this.markDirty();
         }
     }
+    public synchronized boolean refreshArmandoQuestCycle(long cycle) {
+        long safeCycle = Math.max(0L, cycle);
+        if (this.armandoQuestCycle == safeCycle) {
+            return false;
+        }
+        this.armandoQuestCycle = safeCycle;
+        this.armandoQuestCompleted = false;
+        this.armandoRewardClaimedPlayerUuids.clear();
+        this.markDirty();
+        return true;
+    }
     public synchronized boolean hasClaimedArmandoReward(UUID playerUuid) {
         return playerUuid != null && this.armandoRewardClaimedPlayerUuids.contains(playerUuid.toString());
     }
@@ -1589,6 +1604,7 @@ public class StoryProgressionState extends PersistentState {
         StoryProgressionSyncPayload payload = state.toPayload();
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             ServerPlayNetworking.send(p, payload);
+            EncyclopediaRecipeBookSync.syncForPlayer(p);
         }
     }
 }

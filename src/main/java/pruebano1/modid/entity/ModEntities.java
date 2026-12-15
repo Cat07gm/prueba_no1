@@ -492,6 +492,20 @@ public class ModEntities {
                     .build(CAJERO_OXXO_KEY)
     );
 
+    public static final RegistryKey<EntityType<?>> EL_TAQUERO_KEY = RegistryKey.of(
+            RegistryKeys.ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "el_taquero")
+    );
+
+    public static final EntityType<TaqueroEntity> EL_TAQUERO = Registry.register(
+            Registries.ENTITY_TYPE,
+            EL_TAQUERO_KEY,
+            EntityType.Builder.create(TaqueroEntity::new, SpawnGroup.CREATURE)
+                    .dimensions(0.6F, 1.95F)
+                    .maxTrackingRange(10)
+                    .build(EL_TAQUERO_KEY)
+    );
+
     public static final EntityType<DonaldTrumpEntity> DONALD_TRUMP = Registry.register(
             Registries.ENTITY_TYPE,
             DONALD_TRUMP_KEY,
@@ -1003,6 +1017,7 @@ public class ModEntities {
         FabricDefaultAttributeRegistry.register(DONALD_TRUMP, DonaldTrumpEntity.createDonaldTrumpAttributes());
         FabricDefaultAttributeRegistry.register(HIPLER, HiplerEntity.createHiplerAttributes());
         FabricDefaultAttributeRegistry.register(CAJERO_OXXO, CajeroOxxoEntity.createCajeroAttributes());
+        FabricDefaultAttributeRegistry.register(EL_TAQUERO, TaqueroEntity.createTaqueroAttributes());
         FabricDefaultAttributeRegistry.register(PI_DIDI, PiDidiEntity.createPiDidiAttributes());
         FabricDefaultAttributeRegistry.register(YOSTIN_BIBER, YostinBiberEntity.createYostinBiberAttributes());
         FabricDefaultAttributeRegistry.register(VITOR_JUGO, VitorJugoEntity.createVitorJugoAttributes());
@@ -1053,7 +1068,7 @@ public class ModEntities {
     }
 
     private static final java.util.Map<net.minecraft.server.world.ServerWorld, long[]> DUNGEON_SPAWN_COUNT_CACHE =
-            new java.util.WeakHashMap<>();
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
     private static int getCachedDungeonMobCount(
             ServerWorldAccess worldAccess,
@@ -1063,21 +1078,23 @@ public class ModEntities {
     ) {
         net.minecraft.server.world.ServerWorld sw = worldAccess.toServerWorld();
         long now = sw.getTime();
-        long[] cache = DUNGEON_SPAWN_COUNT_CACHE.computeIfAbsent(sw, k -> {
-            long[] arr = new long[8];
-            arr[0] = -100L;
-            arr[2] = -100L;
-            arr[4] = -100L;
-            arr[6] = -100L;
-            return arr;
-        });
-        int tickIdx = slotIndex * 2;
-        int countIdx = tickIdx + 1;
-        if (now < cache[tickIdx] || now - cache[tickIdx] >= 15L) {
-            cache[tickIdx] = now;
-            cache[countIdx] = recompute.getAsInt();
+        synchronized (DUNGEON_SPAWN_COUNT_CACHE) {
+            long[] cache = DUNGEON_SPAWN_COUNT_CACHE.computeIfAbsent(sw, k -> {
+                long[] arr = new long[8];
+                arr[0] = -100L;
+                arr[2] = -100L;
+                arr[4] = -100L;
+                arr[6] = -100L;
+                return arr;
+            });
+            int tickIdx = slotIndex * 2;
+            int countIdx = tickIdx + 1;
+            if (now < cache[tickIdx] || now - cache[tickIdx] >= 15L) {
+                cache[tickIdx] = now;
+                cache[countIdx] = recompute.getAsInt();
+            }
+            return (int) cache[countIdx];
         }
-        return (int) cache[countIdx];
     }
 
     public static boolean canPalacioMobSpawn(
@@ -1096,6 +1113,11 @@ public class ModEntities {
         if (!PalacioNacionalStructure.isPosInPalacioNacional(world, pos)) {
             return false;
         }
+        int totalPalacioMobs = getCachedDungeonMobCount(world, 0, pos, () ->
+                world.getEntitiesByClass(PalacioNacionalMobEntity.class, new Box(pos).expand(140.0D), LivingEntity::isAlive).size());
+        if (totalPalacioMobs >= 26) {
+            return false;
+        }
         Box closeBox = new Box(pos).expand(7.0D);
         var nearby = world.getEntitiesByClass(PalacioNacionalMobEntity.class, new Box(pos).expand(30.0D), LivingEntity::isAlive);
         if (nearby.size() >= 14) {
@@ -1107,9 +1129,7 @@ public class ModEntities {
                 return false;
             }
         }
-        int totalPalacioMobs = getCachedDungeonMobCount(world, 0, pos, () ->
-                world.getEntitiesByClass(PalacioNacionalMobEntity.class, new Box(pos).expand(140.0D), LivingEntity::isAlive).size());
-        return totalPalacioMobs < 26;
+        return true;
     }
 
     public static boolean canJoseTorresMobSpawn(
@@ -1128,6 +1148,11 @@ public class ModEntities {
         if (!CasaJoseTorresStructure.isPosInCasaJoseTorres(world, pos)) {
             return false;
         }
+        int totalEstateMobs = getCachedDungeonMobCount(world, 1, pos, () ->
+                world.getEntitiesByClass(CasaJoseTorresMobEntity.class, new Box(pos).expand(140.0D), LivingEntity::isAlive).size());
+        if (totalEstateMobs >= 24) {
+            return false;
+        }
         Box closeBox = new Box(pos).expand(7.0D);
         var nearby = world.getEntitiesByClass(CasaJoseTorresMobEntity.class, new Box(pos).expand(28.0D), LivingEntity::isAlive);
         if (nearby.size() >= 12) {
@@ -1139,9 +1164,7 @@ public class ModEntities {
                 return false;
             }
         }
-        int totalEstateMobs = getCachedDungeonMobCount(world, 1, pos, () ->
-                world.getEntitiesByClass(CasaJoseTorresMobEntity.class, new Box(pos).expand(140.0D), LivingEntity::isAlive).size());
-        return totalEstateMobs < 24;
+        return true;
     }
 
     public static boolean canWhiteHouseGuardSpawn(
@@ -1160,6 +1183,11 @@ public class ModEntities {
         if (!CasaBlancaStructure.isPosInCasaBlanca(world, pos)) {
             return false;
         }
+        int totalDungeonGuards = getCachedDungeonMobCount(world, 2, pos, () ->
+                world.getEntitiesByClass(WhiteHouseGuardEntity.class, new Box(pos).expand(140.0D), LivingEntity::isAlive).size());
+        if (totalDungeonGuards >= 28) {
+            return false;
+        }
         Box closeBox = new Box(pos).expand(7.0D);
         var nearby = world.getEntitiesByClass(WhiteHouseGuardEntity.class, new Box(pos).expand(28.0D), LivingEntity::isAlive);
         if (nearby.size() >= 13) {
@@ -1171,9 +1199,7 @@ public class ModEntities {
                 return false;
             }
         }
-        int totalDungeonGuards = getCachedDungeonMobCount(world, 2, pos, () ->
-                world.getEntitiesByClass(WhiteHouseGuardEntity.class, new Box(pos).expand(140.0D), LivingEntity::isAlive).size());
-        return totalDungeonGuards < 28;
+        return true;
     }
 
     public static boolean isIslandChildMob(LivingEntity entity) {
@@ -1199,6 +1225,12 @@ public class ModEntities {
         if (!IslaPensteinStructure.isPosOnIsland(world, pos)) {
             return false;
         }
+        int totalIslandMobs = getCachedDungeonMobCount(world, 3, pos, () ->
+                world.getEntitiesByClass(HostileEntity.class, new Box(pos).expand(140.0D),
+                        m -> m.isAlive() && isIslandChildMob(m)).size());
+        if (totalIslandMobs >= 36) {
+            return false;
+        }
         Box closeBox = new Box(pos).expand(7.0D);
         var nearby = world.getEntitiesByClass(HostileEntity.class, new Box(pos).expand(28.0D),
                 m -> m.isAlive() && isIslandChildMob(m));
@@ -1211,9 +1243,6 @@ public class ModEntities {
                 return false;
             }
         }
-        int totalIslandMobs = getCachedDungeonMobCount(world, 3, pos, () ->
-                world.getEntitiesByClass(HostileEntity.class, new Box(pos).expand(140.0D),
-                        m -> m.isAlive() && isIslandChildMob(m)).size());
-        return totalIslandMobs < 36;
+        return true;
     }
 }

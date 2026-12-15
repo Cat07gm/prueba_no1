@@ -1,0 +1,23 @@
+{
+  "parent": "prueba_no1:momos/root",
+  "display": {
+    "icon": {
+      "id": "prueba_no1:corazon_de_piedra"
+    },
+    "title": {
+      "text": "No te recomiendo una relación"
+    },
+    "description": {
+      "text": "Consume un Corazón de Piedra para escapar a la superficie cuando te queden 3 corazones o menos."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

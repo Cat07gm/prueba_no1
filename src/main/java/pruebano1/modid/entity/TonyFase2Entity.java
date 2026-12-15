@@ -32,6 +32,8 @@ import software.bernie.geckolib.animation.RawAnimation;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class TonyFase2Entity extends TonyCasinoNpcEntity {
 
@@ -110,7 +112,7 @@ public class TonyFase2Entity extends TonyCasinoNpcEntity {
 
     private boolean hasNearbyPlayerForAmbientAi() {
         return !this.isCasinoBound()
-                || this.getWorld().isPlayerInRange(this.getX(), this.getY(), this.getZ(), 48.0D);
+                || this.getWorld().isPlayerInRange(this.getX(), this.getY(), this.getZ(), 32.0D);
     }
 
     private boolean isInsideCasinoWalkBounds(BlockPos pos) {
@@ -197,6 +199,70 @@ public class TonyFase2Entity extends TonyCasinoNpcEntity {
                 this.entity.getNavigation().startMovingTo(home.x, home.y, home.z, 1.05D);
             }
         }
+    }
+
+    private static final class CachedSlotSpot {
+        final BlockPos standPos;
+        final float lookYaw;
+
+        CachedSlotSpot(BlockPos standPos, float lookYaw) {
+            this.standPos = standPos;
+            this.lookYaw = lookYaw;
+        }
+    }
+
+    private static final class CasinoSlotCache {
+        final long refreshedAtTick;
+        final List<CachedSlotSpot> spots;
+
+        CasinoSlotCache(long refreshedAtTick, List<CachedSlotSpot> spots) {
+            this.refreshedAtTick = refreshedAtTick;
+            this.spots = spots;
+        }
+    }
+
+    private static final Map<BlockPos, CasinoSlotCache> CASINO_SLOT_SPOTS_CACHE = new ConcurrentHashMap<>();
+
+    private static List<CachedSlotSpot> getOrBuildCasinoSlotSpots(ServerWorld world, DrafteaCasinoManager.CasinoAnchor anchor) {
+        BlockPos key = new BlockPos(anchor.centerX(), anchor.baseY(), anchor.centerZ());
+        long now = world.getTime();
+        CasinoSlotCache existing = CASINO_SLOT_SPOTS_CACHE.get(key);
+        if (existing != null && (now - existing.refreshedAtTick) < 1200L) {
+            return existing.spots;
+        }
+        List<CachedSlotSpot> rebuilt = new ArrayList<>();
+        BlockPos.Mutable pos = new BlockPos.Mutable();
+        BlockPos.Mutable stand = new BlockPos.Mutable();
+        for (int relY : new int[]{1, 10}) {
+            int wy = anchor.baseY() + relY;
+            for (int dx = -34; dx <= 34; dx++) {
+                int wx = anchor.centerX() + dx;
+                for (int dz = -28; dz <= 20; dz++) {
+                    int wz = anchor.centerZ() + dz;
+                    if (!world.isChunkLoaded(wx >> 4, wz >> 4)) {
+                        continue;
+                    }
+                    pos.set(wx, wy, wz);
+                    BlockState state = world.getBlockState(pos);
+                    if (!state.isOf(ModBlocks.DRAFTEA) || state.get(DrafteaBlock.HALF) != DoubleBlockHalf.LOWER) {
+                        continue;
+                    }
+                    Direction facing = state.get(DrafteaBlock.FACING);
+                    stand.set(pos, facing.getOffsetX() * 2, 0, facing.getOffsetZ() * 2);
+                    int sdx = stand.getX() - anchor.centerX();
+                    int sdz = stand.getZ() - anchor.centerZ();
+                    if (sdx < -34 || sdx > 34 || sdz < -28 || sdz > 20) {
+                        continue;
+                    }
+                    rebuilt.add(new CachedSlotSpot(
+                            stand.toImmutable(),
+                            yawToward(stand.getX() + 0.5, stand.getZ() + 0.5, pos.getX() + 0.5, pos.getZ() + 0.5)
+                    ));
+                }
+            }
+        }
+        CASINO_SLOT_SPOTS_CACHE.put(key, new CasinoSlotCache(now, rebuilt));
+        return rebuilt;
     }
 
     private static final class UseDrafteaMachineGoal extends Goal {
@@ -290,8 +356,38 @@ public class TonyFase2Entity extends TonyCasinoNpcEntity {
         }
 
         private boolean pickNearbyMachine() {
-            BlockPos origin = this.entity.getBlockPos();
             World world = this.entity.getWorld();
+            if (this.entity.isCasinoBound() && world instanceof ServerWorld serverWorld) {
+                DrafteaCasinoManager.CasinoAnchor anchor = DrafteaCasinoManager.getAnchor(serverWorld.getServer());
+                if (anchor != null) {
+                    List<CachedSlotSpot> spots = getOrBuildCasinoSlotSpots(serverWorld, anchor);
+                    List<CachedSlotSpot> nearby = null;
+                    BlockPos origin = this.entity.getBlockPos();
+                    BlockPos.Mutable up = new BlockPos.Mutable();
+                    for (CachedSlotSpot spot : spots) {
+                        if (Math.abs(spot.standPos.getY() - origin.getY()) > 2
+                                || spot.standPos.getSquaredDistance(origin) > 196.0D) {
+                            continue;
+                        }
+                        if (serverWorld.isAir(spot.standPos) && serverWorld.isAir(up.set(spot.standPos, 0, 1, 0))) {
+                            if (nearby == null) {
+                                nearby = new ArrayList<>();
+                            }
+                            nearby.add(spot);
+                        }
+                    }
+                    if (nearby == null || nearby.isEmpty()) {
+                        return false;
+                    }
+                    CachedSlotSpot chosen = nearby.get(this.entity.random.nextInt(nearby.size()));
+                    this.entity.currentSlotTarget = chosen.standPos;
+                    this.entity.slotLookYaw = chosen.lookYaw;
+                    this.entity.slotWaitTicks = 0;
+                    return true;
+                }
+            }
+
+            BlockPos origin = this.entity.getBlockPos();
             List<BlockPos> standCandidates = new ArrayList<>();
             List<Float> yawCandidates = new ArrayList<>();
 

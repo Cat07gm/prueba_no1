@@ -86,6 +86,7 @@ public final class StoryNpcManager {
 
     private static final Set<Entity> LOADED_STORY_NPCS = ConcurrentHashMap.newKeySet();
     private static int tickCounter = 0;
+    private static int lobbyMaintenancePhase = 0;
     private static int churrumaisVillageScanCooldown = 0;
     private static final CompanionFollowTrack CHARLIE_TRACK = new CompanionFollowTrack();
     private static final CompanionFollowTrack AMLO_TRACK = new CompanionFollowTrack();
@@ -145,6 +146,7 @@ public final class StoryNpcManager {
 
     public static void clearServerCaches() {
         tickCounter = 0;
+        lobbyMaintenancePhase = 0;
         churrumaisVillageScanCooldown = 0;
         LOADED_STORY_NPCS.clear();
         CHARLIE_TRACK.reset();
@@ -459,8 +461,11 @@ public final class StoryNpcManager {
             return;
         }
 
-        deduplicateLoadedFollowableNpcs(server, story);
-        ensureLobbyNpcsOnPlace(overworld);
+        if (++lobbyMaintenancePhase >= 5) {
+            lobbyMaintenancePhase = 0;
+            deduplicateLoadedFollowableNpcs(server, story);
+            ensureLobbyNpcsOnPlace(overworld);
+        }
 
         if (story.isChurrumaisPendingRespawn()) {
             if (story.isChurrumaisReturned()) {
@@ -662,13 +667,15 @@ public final class StoryNpcManager {
             if (existingRoque.getWorld() == overworld
                     && !existingRoque.getMotor().isActiveOverride()
                     && overworld.isChunkLoaded(MathHelper.floor(roqueHomeAnchor.x) >> 4, MathHelper.floor(roqueHomeAnchor.z) >> 4)) {
-                Vec3d safeRoquePos = anchor.resolveSafeRoofPos(overworld, roqueHomeAnchor);
                 Vec3d curHome = existingRoque.getHomePos();
-                boolean unsafeHome = curHome == null
-                        || curHome.squaredDistanceTo(safeRoquePos) > 1.0D
-                        || !anchor.isSafeRoofStandingSpot(overworld, BlockPos.ofFloored(curHome), true);
-                if (unsafeHome) {
-                    existingRoque.anchorAt(safeRoquePos, yawTowardSpawn(safeRoquePos, anchor), true);
+                boolean homeAlreadyValid = curHome != null
+                        && curHome.squaredDistanceTo(roqueHomeAnchor) <= 49.0D
+                        && anchor.isSafeRoofStandingSpot(overworld, BlockPos.ofFloored(curHome), false);
+                if (!homeAlreadyValid) {
+                    Vec3d safeRoquePos = anchor.resolveSafeRoofPos(overworld, roqueHomeAnchor);
+                    if (curHome == null || curHome.squaredDistanceTo(safeRoquePos) > 1.0D) {
+                        existingRoque.anchorAt(safeRoquePos, yawTowardSpawn(safeRoquePos, anchor), true);
+                    }
                 }
             }
         }
@@ -686,12 +693,14 @@ public final class StoryNpcManager {
                 Vec3d zioxHomeAnchor = anchor.zioxHomePos();
                 if (overworld.isChunkLoaded(MathHelper.floor(zioxHomeAnchor.x) >> 4, MathHelper.floor(zioxHomeAnchor.z) >> 4)) {
                     Vec3d curZioxHome = ziox.getHomePos();
-                    Vec3d safeZioxPos = anchor.resolveSafeRoofPos(overworld, zioxHomeAnchor);
-                    boolean unsafeZiox = curZioxHome == null
-                            || curZioxHome.squaredDistanceTo(safeZioxPos) > 1.0D
-                            || !anchor.isSafeRoofStandingSpot(overworld, BlockPos.ofFloored(curZioxHome), true);
-                    if (unsafeZiox) {
-                        ziox.anchorAt(safeZioxPos, yawTowardSpawn(safeZioxPos, anchor), ZioxEntity.MODE_LOBBY_HOME, true);
+                    boolean zioxHomeValid = curZioxHome != null
+                            && curZioxHome.squaredDistanceTo(zioxHomeAnchor) <= 49.0D
+                            && anchor.isSafeRoofStandingSpot(overworld, BlockPos.ofFloored(curZioxHome), false);
+                    if (!zioxHomeValid) {
+                        Vec3d safeZioxPos = anchor.resolveSafeRoofPos(overworld, zioxHomeAnchor);
+                        if (curZioxHome == null || curZioxHome.squaredDistanceTo(safeZioxPos) > 1.0D) {
+                            ziox.anchorAt(safeZioxPos, yawTowardSpawn(safeZioxPos, anchor), ZioxEntity.MODE_LOBBY_HOME, true);
+                        }
                     }
                 }
             }

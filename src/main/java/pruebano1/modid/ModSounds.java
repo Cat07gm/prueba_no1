@@ -350,6 +350,20 @@ public class ModSounds {
             SoundEvent.of(CISTERNA_BOSS_MUSIC_ID)
     );
 
+    public static final Identifier XD_OK_PANA_ID = Identifier.of(Prueba_no1.MOD_ID, "xd_ok_pana");
+    public static final SoundEvent XD_OK_PANA = Registry.register(
+            Registries.SOUND_EVENT,
+            XD_OK_PANA_ID,
+            SoundEvent.of(XD_OK_PANA_ID)
+    );
+
+    public static final Identifier XD_OK_PANA_FUNK_ID = Identifier.of(Prueba_no1.MOD_ID, "xd_ok_pana_funk");
+    public static final SoundEvent XD_OK_PANA_FUNK = Registry.register(
+            Registries.SOUND_EVENT,
+            XD_OK_PANA_FUNK_ID,
+            SoundEvent.of(XD_OK_PANA_FUNK_ID)
+    );
+
     public static void registerModSounds() {
         Prueba_no1.LOGGER.info("Registrando sonidos personalizados para " + Prueba_no1.MOD_ID);
     }

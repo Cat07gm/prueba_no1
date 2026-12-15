@@ -7,6 +7,7 @@ import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
 import pruebano1.modid.block.DeathMuralBlockEntity;
 import pruebano1.modid.block.DrafteaBlockEntity;
+import pruebano1.modid.block.OxxoContainerBlockEntity;
 import pruebano1.modid.block.RuletaTodoONadaBlockEntity;
 import pruebano1.modid.block.VillagePoleTopBlockEntity;
 
@@ -34,6 +35,13 @@ public class ModBlockEntities {
             Registries.BLOCK_ENTITY_TYPE,
             Identifier.of(Prueba_no1.MOD_ID, "village_light_pole_top"),
             FabricBlockEntityTypeBuilder.create(VillagePoleTopBlockEntity::new, ModBlocks.VILLAGE_LIGHT_POLE_TOP).build()
+    );
+
+    public static final BlockEntityType<OxxoContainerBlockEntity> OXXO_CONTAINER = Registry.register(
+            Registries.BLOCK_ENTITY_TYPE,
+            Identifier.of(Prueba_no1.MOD_ID, "oxxo_container"),
+            FabricBlockEntityTypeBuilder.create(OxxoContainerBlockEntity::new,
+                    ModBlocks.OXXO_FOOD_SHELF, ModBlocks.OXXO_COOLER).build()
     );
 
     public static void registerModBlockEntities() {

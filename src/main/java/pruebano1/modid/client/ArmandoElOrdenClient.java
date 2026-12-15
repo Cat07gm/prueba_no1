@@ -13,6 +13,7 @@ public final class ArmandoElOrdenClient {
     private static volatile int kills = 0;
     private static volatile int required = 20;
     private static final Set<Integer> SHADOW_ENTITY_IDS = ConcurrentHashMap.newKeySet();
+    private static volatile boolean hasShadowEntities = false;
     @Nullable
     private static Boolean previewShadowOverride = null;
 
@@ -28,6 +29,7 @@ public final class ArmandoElOrdenClient {
         required = payload.required();
         if (!active) {
             SHADOW_ENTITY_IDS.clear();
+            hasShadowEntities = false;
         }
     }
 
@@ -37,13 +39,18 @@ public final class ArmandoElOrdenClient {
         }
         if (payload.shadow()) {
             SHADOW_ENTITY_IDS.add(payload.entityId());
+            hasShadowEntities = true;
         } else {
             SHADOW_ENTITY_IDS.remove(payload.entityId());
+            hasShadowEntities = !SHADOW_ENTITY_IDS.isEmpty();
         }
     }
 
     public static void onEntityUnload(int entityId) {
-        SHADOW_ENTITY_IDS.remove(entityId);
+        if (hasShadowEntities) {
+            SHADOW_ENTITY_IDS.remove(entityId);
+            hasShadowEntities = !SHADOW_ENTITY_IDS.isEmpty();
+        }
     }
 
     public static boolean isActive() {
@@ -59,7 +66,7 @@ public final class ArmandoElOrdenClient {
     }
 
     public static boolean isShadowEntity(int entityId) {
-        return SHADOW_ENTITY_IDS.contains(entityId);
+        return hasShadowEntities && SHADOW_ENTITY_IDS.contains(entityId);
     }
 
     public static void setPreviewShadowOverride(@Nullable Boolean override) {
@@ -67,7 +74,11 @@ public final class ArmandoElOrdenClient {
     }
 
     public static boolean resolveShadowForRender(int entityId) {
-        return previewShadowOverride != null ? previewShadowOverride : SHADOW_ENTITY_IDS.contains(entityId);
+        Boolean override = previewShadowOverride;
+        if (override != null) {
+            return override;
+        }
+        return hasShadowEntities && SHADOW_ENTITY_IDS.contains(entityId);
     }
 
     public static void reset() {
@@ -75,6 +86,7 @@ public final class ArmandoElOrdenClient {
         kills = 0;
         required = 20;
         SHADOW_ENTITY_IDS.clear();
+        hasShadowEntities = false;
         previewShadowOverride = null;
     }
 }

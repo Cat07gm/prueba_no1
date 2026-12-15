@@ -19,9 +19,7 @@ public class TonyFase3Renderer extends GeoEntityRenderer<TonyFase3Entity> {
 
     @Override
     public boolean shouldRender(TonyFase3Entity entity, Frustum frustum, double x, double y, double z) {
-        if (entity.squaredDistanceTo(x, y, z) > MAX_RENDER_DIST_SQ) {
-            return false;
-        }
-        return super.shouldRender(entity, frustum, x, y, z);
+        return GeoRenderCullHelper.isWithinDistance(entity, x, y, z, 36.0D, 26.0D, 14.0D)
+                && super.shouldRender(entity, frustum, x, y, z);
     }
 }

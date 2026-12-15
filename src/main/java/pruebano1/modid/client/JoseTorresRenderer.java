@@ -1,5 +1,6 @@
 package pruebano1.modid.client;
 
+import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumer;
@@ -26,6 +27,16 @@ public class JoseTorresRenderer extends GeoEntityRenderer<JoseTorresEntity> {
     public JoseTorresRenderer(EntityRendererFactory.Context renderManager) {
         super(renderManager, new DefaultedEntityGeoModel<>(Identifier.of(Prueba_no1.MOD_ID, "jose_torres")));
         this.shadowRadius = 0.6F;
+    }
+
+    @Override
+    public boolean shouldRender(JoseTorresEntity entity, Frustum frustum, double x, double y, double z) {
+        if (!entity.isInSpawnCinematic()
+                && !entity.isDyingCinematic()
+                && !GeoRenderCullHelper.isWithinDistance(entity, x, y, z, 104.0D, 84.0D, 64.0D)) {
+            return false;
+        }
+        return super.shouldRender(entity, frustum, x, y, z);
     }
 
     @Override

@@ -101,9 +101,34 @@ public final class ElectrificationManager {
         return MathHelper.clamp(player.getInventory().selectedSlot, 0, 8);
     }
 
-    public static boolean tryElectrifyFromMobAttack(ServerWorld world, @Nullable ServerPlayerEntity player) {
-        if (world == null || player == null || !player.isAlive()
+    private static boolean isElectrificationAllowedForPlayer(@Nullable ServerPlayerEntity player) {
+        if (player == null || !player.isAlive()
                 || player.isCreative() || player.isSpectator() || DownedStateManager.isDowned(player)) {
+            return false;
+        }
+        if (!(player.getWorld() instanceof ServerWorld sw) || sw.getRegistryKey() != net.minecraft.world.World.OVERWORLD) {
+            return false;
+        }
+        if (StoryDialogueManager.isPlayerInStoryBox(player)) {
+            return false;
+        }
+        net.minecraft.util.math.BlockPos pos = player.getBlockPos();
+        if (LobbyTowerManager.isProtected(sw, pos)
+                || DrafteaCasinoManager.isInSafeZone(sw, pos)
+                || DrafteaCasinoManager.isProtectedBlock(sw, pos)
+                || pruebano1.modid.Prueba_no1.isPosInAnyModDungeon(sw, pos)
+                || WhiteHousePrisonManager.isProtectedPrisonBlock(sw, pos)
+                || AntiLonTerryDungeonManager.isProtectedBlock(sw, pos)) {
+            return false;
+        }
+        return !ArmandoElOrdenManager.isArmandoNight(sw)
+                && !DesarmandoElDesordenManager.isDesarmandoNight(sw)
+                && !NocheRedsManager.isNocheRedsActive(sw);
+    }
+
+    public static boolean tryElectrifyFromMobAttack(ServerWorld world, @Nullable ServerPlayerEntity player) {
+        if (world == null || !isElectrificationAllowedForPlayer(player)
+                || !StoryActInterludeManager.hasActiveChromicStormNear(world, player.getBlockPos(), 64.0D)) {
             return false;
         }
         MinecraftServer server = world.getServer();
@@ -198,12 +223,18 @@ public final class ElectrificationManager {
 
         boolean changed = false;
 
-        // Detecta si algún jugador recibió el efecto mediante comando u otra vía
+        // Detecta si algún jugador recibió el efecto mediante comando u otra vía; limpia en zonas protegidas o eventos especiales.
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-            if (!player.isAlive() || player.isSpectator() || DownedStateManager.isDowned(player)) {
+            StatusEffectInstance effect = player.getStatusEffect(ModEffects.ELECTRIFICATION);
+            if (!isElectrificationAllowedForPlayer(player)) {
+                if (effect != null) {
+                    player.removeStatusEffect(ModEffects.ELECTRIFICATION);
+                }
+                if (SERVER_ELECTRIFIED.remove(player.getUuid()) != null) {
+                    changed = true;
+                }
                 continue;
             }
-            StatusEffectInstance effect = player.getStatusEffect(ModEffects.ELECTRIFICATION);
             if (effect != null && effect.getDuration() > 0 && !SERVER_ELECTRIFIED.containsKey(player.getUuid())) {
                 int dur = Math.max(1, effect.getDuration());
                 int locked = MathHelper.clamp(player.getInventory().selectedSlot, 0, 8);
@@ -225,7 +256,10 @@ public final class ElectrificationManager {
         while (it.hasNext()) {
             ServerRecord rec = it.next().getValue();
             ServerPlayerEntity player = server.getPlayerManager().getPlayer(rec.playerUuid);
-            if (player == null || !player.isAlive() || player.isSpectator() || DownedStateManager.isDowned(player)) {
+            if (!isElectrificationAllowedForPlayer(player)) {
+                if (player != null) {
+                    player.removeStatusEffect(ModEffects.ELECTRIFICATION);
+                }
                 it.remove();
                 changed = true;
                 continue;

@@ -61,6 +61,21 @@ public abstract class LivingEntityShadowRendererMixin {
                     && WorldDayDifficultyManager.isScalableCommonMob(entity);
             access.pruebaNo1$setDesarmandoGhost(desarmandoGhost);
         }
+        if (state instanceof pruebano1.modid.client.AstralitaSpikeRenderStateAccess spikeAccess) {
+            if (entity instanceof net.minecraft.entity.player.PlayerEntity playerEntity) {
+                spikeAccess.pruebaNo1$setAstralitaSpikeRatio(
+                        pruebano1.modid.world.AstralitaSpikeChargeManager.getClientChargeRatio(playerEntity, tickDelta)
+                );
+            } else {
+                spikeAccess.pruebaNo1$setAstralitaSpikeRatio(0.0F);
+            }
+        }
+        if (state instanceof pruebano1.modid.client.ScartyRenderStateAccess scartyAccess) {
+            scartyAccess.pruebaNo1$setScartyEntityId(entity.getId());
+            scartyAccess.pruebaNo1$setScartyFlyBlend(
+                    pruebano1.modid.client.ScartyWingTrailRenderer.updateAndGetFlyBlend(entity)
+            );
+        }
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})

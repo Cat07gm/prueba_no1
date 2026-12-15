@@ -113,6 +113,7 @@ public class IsraelitaVillageProcessor extends StructureProcessor {
     };
 
     private static final java.util.Map<Block, Block> MINERAL_STRIP_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.concurrent.ConcurrentHashMap<BlockState, java.util.concurrent.ConcurrentHashMap<Block, BlockState>> SHARED_PROP_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
 
     private final Mode mode;
 
@@ -145,6 +146,9 @@ public class IsraelitaVillageProcessor extends StructureProcessor {
         if (block == Blocks.BELL) {
             return currentBlockInfo;
         }
+        if (block == Blocks.COBWEB) {
+            return new StructureTemplate.StructureBlockInfo(currentBlockInfo.pos(), Blocks.AIR.getDefaultState(), null);
+        }
 
         BlockPos blockPos = currentBlockInfo.pos();
         Block replacement = stripMineralBlock(block);
@@ -161,6 +165,9 @@ public class IsraelitaVillageProcessor extends StructureProcessor {
         }
 
         BlockState newState = copySharedProperties(state, replacement.getDefaultState());
+        if (newState == state) {
+            return currentBlockInfo;
+        }
         return new StructureTemplate.StructureBlockInfo(blockPos, newState, currentBlockInfo.nbt());
     }
 
@@ -456,12 +463,23 @@ public class IsraelitaVillageProcessor extends StructureProcessor {
     }
 
     private static BlockState copySharedProperties(BlockState source, BlockState target) {
+        if (source.getProperties().isEmpty() || target.getProperties().isEmpty()) {
+            return target;
+        }
+        java.util.concurrent.ConcurrentHashMap<Block, BlockState> byTarget =
+                SHARED_PROP_CACHE.computeIfAbsent(source, k -> new java.util.concurrent.ConcurrentHashMap<>());
+        Block targetBlock = target.getBlock();
+        BlockState cached = byTarget.get(targetBlock);
+        if (cached != null) {
+            return cached;
+        }
         BlockState result = target;
         for (Property<?> property : target.getProperties()) {
             if (source.contains(property)) {
                 result = copyProperty(result, source, property);
             }
         }
+        byTarget.putIfAbsent(targetBlock, result);
         return result;
     }
 

@@ -20,6 +20,11 @@ public abstract class ClientPlayNetworkHandlerTotemMixin {
         if (player == null) {
             return;
         }
+        ItemStack stoneHeart = PocketTotemClientCache.consumeRecentIfStoneHeart();
+        if (!stoneHeart.isEmpty()) {
+            cir.setReturnValue(stoneHeart);
+            return;
+        }
         for (Hand hand : Hand.values()) {
             if (player.getStackInHand(hand).contains(DataComponentTypes.DEATH_PROTECTION)) {
                 return;

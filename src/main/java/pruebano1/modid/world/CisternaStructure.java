@@ -99,6 +99,15 @@ public class CisternaStructure extends Structure {
         CisternaWorldState.clearCache();
     }
 
+    public static boolean mayChunkTouchDungeon(long seed, int chunkX, int chunkZ) {
+        CisternaAnchor anchor = SEED_ANCHOR_CACHE.get(seed);
+        if (anchor == null) {
+            return true;
+        }
+        return Math.abs(chunkX - anchor.startChunkX()) <= CHUNK_RADIUS + 1
+                && Math.abs(chunkZ - anchor.startChunkZ()) <= CHUNK_RADIUS + 1;
+    }
+
     public static void onOverworldLoaded(ServerWorld overworld) {
         if (overworld.getRegistryKey() != World.OVERWORLD) {
             return;

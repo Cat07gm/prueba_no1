@@ -176,6 +176,7 @@ public class ModItemGroups {
                 entries.add(ModItem.SIXTOTEM);
                 entries.add(ModItem.TECLATOTEM);
                 entries.add(ModItem.LONTOTEM);
+                entries.add(ModItem.CORAZON_DE_PIEDRA);
                 entries.add(ModItem.BOTIQUIN_TACTICO);
                 entries.add(ModItem.CAPSULA_RETORNO);
                 entries.add(ModItem.GANCHO_IMPULSO);
@@ -214,6 +215,9 @@ public class ModItemGroups {
                 entries.add(ModItem.REFRESCO_LATA);
                 entries.add(ModItem.BROCHETA_ASADA);
                 entries.add(ModItem.TACO_CARNE_ASADA);
+                entries.add(ModItem.TACO_AL_PASTOR);
+                entries.add(ModItem.TACO_DE_BIRRIA);
+                entries.add(ModItem.TACO_DE_SUADERO);
                 entries.add(ModItem.MANZANA_ESMERALDA);
 
                 // Objetos, Llaves y Bloques de Dungeons, Aldeas, Exploración y Actos
@@ -324,6 +328,8 @@ public class ModItemGroups {
                 entries.add(ModBlocks.DJ_TURNTABLE);
                 entries.add(ModBlocks.DJ_MIXER);
                 entries.add(ModBlocks.DJ_CONTROLLER);
+                entries.add(ModBlocks.OXXO_FOOD_SHELF);
+                entries.add(ModBlocks.OXXO_COOLER);
                 for (Block decor : ModBlocks.CASINO_DECOR) {
                     entries.add(decor);
                 }
@@ -381,6 +387,7 @@ public class ModItemGroups {
                 entries.add(ModItem.TONY_FASE3_SPAWN_EGG);
                 entries.add(ModItem.HIPLER_SPAWN_EGG);
                 entries.add(ModItem.CAJERO_OXXO_SPAWN_EGG);
+                entries.add(ModItem.EL_TAQUERO_SPAWN_EGG);
                 entries.add(ModItem.ANTI_LON_TERRY_SPAWN_EGG);
                 entries.add(ModItem.END_WHALE_SPAWN_EGG);
             })

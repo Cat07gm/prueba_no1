@@ -1,5 +1,6 @@
 package pruebano1.modid.client;
 
+import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRendererFactory;
@@ -34,6 +35,12 @@ public class PrisonNpcRenderer<T extends PathAwareEntity & GeoEntity> extends Ge
 
     public static PrisonNpcRenderer<WhiteHousePrisonerEntity> piDidiPrisionero(EntityRendererFactory.Context context) {
         return new PrisonNpcRenderer<>(context, "pi_didi", 0.52F, true);
+    }
+
+    @Override
+    public boolean shouldRender(T entity, Frustum frustum, double x, double y, double z) {
+        return GeoRenderCullHelper.isWithinDistance(entity, x, y, z, 44.0D, 34.0D, 26.0D)
+                && super.shouldRender(entity, frustum, x, y, z);
     }
 
     @Override

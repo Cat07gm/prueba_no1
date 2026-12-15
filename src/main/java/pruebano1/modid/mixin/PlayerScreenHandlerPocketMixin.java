@@ -86,7 +86,9 @@ public abstract class PlayerScreenHandlerPocketMixin extends AbstractCraftingScr
             if (clickedSlot.hasStack()) {
                 ItemStack original = clickedSlot.getStack();
                 Slot pocketSlot = this.slots.get(pocketSlotIndex);
-                if (original.contains(DataComponentTypes.DEATH_PROTECTION) && !pocketSlot.hasStack()) {
+                if ((original.contains(DataComponentTypes.DEATH_PROTECTION)
+                        || original.isOf(pruebano1.modid.ModItem.CORAZON_DE_PIEDRA))
+                        && !pocketSlot.hasStack()) {
                     ItemStack copy = original.copy();
                     if (this.insertItem(original, pocketSlotIndex, pocketSlotIndex + 1, false)) {
                         if (original.isEmpty()) {

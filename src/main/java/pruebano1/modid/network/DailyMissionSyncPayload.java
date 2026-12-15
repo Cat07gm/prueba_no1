@@ -20,16 +20,7 @@ public record DailyMissionSyncPayload(
         boolean completed,
         boolean claimed,
         boolean triggerToast,
-        List<ItemStack> revealedRewards,
-        boolean fiveDayActive,
-        int fiveDayCycleId,
-        String fiveDayLabel,
-        String fiveDayMissionId,
-        int fiveDayProgress,
-        int fiveDayTarget,
-        boolean fiveDayCompleted,
-        boolean fiveDayClaimed,
-        List<ItemStack> fiveDayRevealedRewards
+        List<ItemStack> revealedRewards
 ) implements CustomPayload {
 
     public static final CustomPayload.Id<DailyMissionSyncPayload> ID = new CustomPayload.Id<>(
@@ -53,17 +44,6 @@ public record DailyMissionSyncPayload(
         buf.writeBoolean(payload.triggerToast());
 
         writeRewards(buf, payload.claimed() ? payload.revealedRewards() : List.of());
-
-        buf.writeBoolean(payload.fiveDayActive());
-        buf.writeVarInt(payload.fiveDayCycleId());
-        buf.writeString(payload.fiveDayLabel() == null ? "" : payload.fiveDayLabel(), 64);
-        buf.writeString(payload.fiveDayMissionId() == null ? "" : payload.fiveDayMissionId(), 64);
-        buf.writeVarInt(Math.max(0, payload.fiveDayProgress()));
-        buf.writeVarInt(Math.max(0, payload.fiveDayTarget()));
-        buf.writeBoolean(payload.fiveDayCompleted());
-        buf.writeBoolean(payload.fiveDayClaimed());
-
-        writeRewards(buf, payload.fiveDayClaimed() ? payload.fiveDayRevealedRewards() : List.of());
     }
 
     private static void writeRewards(RegistryByteBuf buf, List<ItemStack> rewardsList) {
@@ -86,16 +66,6 @@ public record DailyMissionSyncPayload(
         boolean triggerToast = buf.readBoolean();
         List<ItemStack> rewards = readRewards(buf);
 
-        boolean fiveDayActive = buf.readBoolean();
-        int fiveDayCycleId = buf.readVarInt();
-        String fiveDayLabel = buf.readString(64);
-        String fiveDayMissionId = buf.readString(64);
-        int fiveDayProgress = buf.readVarInt();
-        int fiveDayTarget = buf.readVarInt();
-        boolean fiveDayCompleted = buf.readBoolean();
-        boolean fiveDayClaimed = buf.readBoolean();
-        List<ItemStack> fiveDayRewards = readRewards(buf);
-
         return new DailyMissionSyncPayload(
                 active,
                 cycleId,
@@ -106,16 +76,7 @@ public record DailyMissionSyncPayload(
                 completed,
                 claimed,
                 triggerToast,
-                rewards,
-                fiveDayActive,
-                fiveDayCycleId,
-                fiveDayLabel,
-                fiveDayMissionId,
-                fiveDayProgress,
-                fiveDayTarget,
-                fiveDayCompleted,
-                fiveDayClaimed,
-                fiveDayRewards
+                rewards
         );
     }
 

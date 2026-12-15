@@ -4,6 +4,7 @@ import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -13,6 +14,7 @@ import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModBlocks;
 import pruebano1.modid.ModItem;
@@ -58,6 +60,7 @@ import pruebano1.modid.world.CisternaStructure;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 public final class LupaAnalysisHelper {
 
@@ -342,6 +345,9 @@ public final class LupaAnalysisHelper {
         register(map, ModBlocks.BALIZA_TERRY.asItem(), "baliza_terry", "Baliza Rastreadora de Terry");
         register(map, ModBlocks.BRECHA_GLITCH.asItem(), "brecha_glitch", "Brecha Glitch");
         register(map, ModItem.CAJERO_OXXO_SPAWN_EGG, "entity_cajero_oxxo", "Cajero del OXXO");
+        register(map, ModItem.EL_TAQUERO_SPAWN_EGG, "entity_el_taquero", "El Taquero");
+        register(map, ModBlocks.OXXO_FOOD_SHELF.asItem(), "oxxo_food_shelf", "Estante de Comida OXXO");
+        register(map, ModBlocks.OXXO_COOLER.asItem(), "oxxo_cooler", "Enfriador del OXXO");
 
         registerWoodFamilyTargets(map, "palm_log", "Tronco de Palmera", "palm_planks", "Tablones de Palmera",
                 new Block[]{ModBlocks.PALM_LOG, ModBlocks.STRIPPED_PALM_LOG, ModBlocks.PALM_WOOD, ModBlocks.STRIPPED_PALM_WOOD},
@@ -389,10 +395,14 @@ public final class LupaAnalysisHelper {
         register(map, ModItem.REFRESCO_LATA, "refresco_lata", "Refresco en Lata");
         register(map, ModItem.BROCHETA_ASADA, "brocheta_asada", "Brocheta Asada");
         register(map, ModItem.TACO_CARNE_ASADA, "taco_carne_asada", "Taco de Carne Asada");
+        register(map, ModItem.TACO_AL_PASTOR, "taco_al_pastor", "Taco al Pastor");
+        register(map, ModItem.TACO_DE_BIRRIA, "taco_de_birria", "Taco de Birria");
+        register(map, ModItem.TACO_DE_SUADERO, "taco_de_suadero", "Taco de Suadero");
         register(map, ModItem.MANZANA_ESMERALDA, "manzana_esmeralda", "Manzana Esmeralda");
 
         register(map, ModItem.BOTIQUIN_TACTICO, "botiquin_tactico", "Botiquín del Fri Fayer");
         register(map, ModItem.CAPSULA_RETORNO, "capsula_retorno", "Cápsula de Retorno");
+        register(map, ModItem.CORAZON_DE_PIEDRA, "corazon_de_piedra", "Corazón de Piedra");
         register(map, ModItem.GANCHO_IMPULSO, "gancho_impulso", "Gancho de Impulso");
         register(map, ModItem.RADAR_ESTRUCTURAS, "radar_estructuras", "Radar de Estructuras");
         register(map, ModItem.CAJA_MISTERIOSA_DRAFTEA, "caja_misteriosa_draftea", "Caja Misteriosa Draftea");
@@ -505,6 +515,101 @@ public final class LupaAnalysisHelper {
         return null;
     }
 
+    /** Previsualización segura en cliente del objetivo bajo la lupa (sin imports de cliente). */
+    @Nullable
+    public static AnalysisTarget resolveClientPreviewTarget(
+            @Nullable World world,
+            @Nullable PlayerEntity player,
+            float tickDelta,
+            @Nullable Predicate<Entity> clientShadowDetector
+    ) {
+        if (world == null || player == null) {
+            return null;
+        }
+        double reach = 8.0D;
+        Vec3d eyePos = player.getCameraPosVec(tickDelta);
+        Vec3d look = player.getRotationVec(tickDelta);
+        Vec3d maxEnd = eyePos.add(look.multiply(reach));
+
+        BlockHitResult blockHit = world.raycast(new net.minecraft.world.RaycastContext(
+                eyePos, maxEnd,
+                net.minecraft.world.RaycastContext.ShapeType.OUTLINE,
+                net.minecraft.world.RaycastContext.FluidHandling.NONE,
+                player
+        ));
+        double blockDistSq = blockHit.getType() == HitResult.Type.BLOCK
+                ? eyePos.squaredDistanceTo(blockHit.getPos())
+                : (reach * reach);
+
+        Box searchBox = player.getBoundingBox().stretch(look.multiply(reach)).expand(1.25D);
+        Entity bestEntity = null;
+        Vec3d bestHitPos = null;
+        double bestDistSq = blockDistSq + 0.05D;
+
+        for (Entity candidate : world.getOtherEntities(player, searchBox, e -> e.isAlive() && !e.isSpectator())) {
+            Box box = candidate.getBoundingBox().expand(0.32D);
+            Optional<Vec3d> hitOpt = box.raycast(eyePos, maxEnd);
+            if (hitOpt.isPresent()) {
+                double dSq = eyePos.squaredDistanceTo(hitOpt.get());
+                AnalysisEntryMeta candMeta = resolveEntityMetaForPreview(candidate, clientShadowDetector);
+                if (dSq < bestDistSq && candMeta != null) {
+                    bestDistSq = dSq;
+                    bestEntity = candidate;
+                    bestHitPos = hitOpt.get();
+                }
+            }
+        }
+
+        if (bestEntity != null) {
+            AnalysisEntryMeta meta = resolveEntityMetaForPreview(bestEntity, clientShadowDetector);
+            if (meta != null) {
+                return new AnalysisTarget(meta.entryId(), meta.displayName(), bestHitPos != null ? bestHitPos : bestEntity.getPos());
+            }
+        }
+
+        if (blockHit.getType() == HitResult.Type.BLOCK) {
+            BlockPos pos = blockHit.getBlockPos();
+            Block block = world.getBlockState(pos).getBlock();
+            AnalysisEntryMeta blockMeta = resolveBlockMeta(block);
+            if (blockMeta != null) {
+                return new AnalysisTarget(blockMeta.entryId(), blockMeta.displayName(), blockHit.getPos());
+            }
+            if (DrafteaCasinoManager.isProtectedBlock(world, pos)) {
+                return new AnalysisTarget("draftea_tony_diaz", "Casino Draftea Tony Diaz", blockHit.getPos());
+            }
+            if (LobbyTowerManager.isProtected(world, pos)) {
+                return new AnalysisTarget("lobby_tower", "Torre ADN del Lobby", blockHit.getPos());
+            }
+        }
+
+        ItemStack otherHandStack = player.getMainHandStack().isOf(ModItem.LUPA)
+                ? player.getOffHandStack()
+                : player.getMainHandStack();
+        AnalysisEntryMeta heldMeta = resolveItemStackMeta(otherHandStack);
+        if (heldMeta != null) {
+            return new AnalysisTarget(heldMeta.entryId(), heldMeta.displayName(), eyePos.add(look.multiply(1.4D)));
+        }
+        return null;
+    }
+
+    @Nullable
+    private static AnalysisEntryMeta resolveEntityMetaForPreview(
+            Entity entity,
+            @Nullable Predicate<Entity> clientShadowDetector
+    ) {
+        if (clientShadowDetector != null && clientShadowDetector.test(entity)) {
+            ArmandoElOrdenManager.ShadowMobKind kind = ArmandoElOrdenManager.ShadowMobKind.fromEntityType(entity.getType());
+            if (kind != null) {
+                return new AnalysisEntryMeta(kind.getEntryId(), kind.getDisplayName());
+            }
+            return new AnalysisEntryMeta(
+                    ArmandoElOrdenManager.ShadowMobKind.ZOMBIE.getEntryId(),
+                    ArmandoElOrdenManager.ShadowMobKind.ZOMBIE.getDisplayName()
+            );
+        }
+        return resolveEntityMeta(entity);
+    }
+
     @Nullable
     private static AnalysisEntryMeta resolveEntityMeta(Entity entity) {
         if (ArmandoElOrdenManager.isShadowMob(entity)) {
@@ -519,6 +624,9 @@ public final class LupaAnalysisHelper {
         }
         if (entity instanceof pruebano1.modid.entity.CajeroOxxoEntity) {
             return new AnalysisEntryMeta("entity_cajero_oxxo", "Cajero del OXXO");
+        }
+        if (entity instanceof pruebano1.modid.entity.TaqueroEntity) {
+            return new AnalysisEntryMeta("entity_el_taquero", "El Taquero");
         }
         if (entity instanceof net.minecraft.entity.passive.VillagerEntity villager) {
             if (villager.getVillagerData().getProfession() == pruebano1.modid.village.ModVillagers.PRIMER_MINISTRO

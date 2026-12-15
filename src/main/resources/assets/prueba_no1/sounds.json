@@ -777,5 +777,21 @@
         "attenuation_distance": 440
       }
     ]
+  },
+  "xd_ok_pana": {
+    "sounds": [
+      {
+        "name": "prueba_no1:xd_ok_pana",
+        "stream": true
+      }
+    ]
+  },
+  "xd_ok_pana_funk": {
+    "sounds": [
+      {
+        "name": "prueba_no1:xd_ok_pana_funk",
+        "stream": true
+      }
+    ]
   }
 }

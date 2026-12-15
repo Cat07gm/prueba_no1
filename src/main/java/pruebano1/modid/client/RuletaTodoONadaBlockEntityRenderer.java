@@ -23,6 +23,7 @@ import pruebano1.modid.block.RuletaTodoONadaBlockEntity;
 public class RuletaTodoONadaBlockEntityRenderer implements BlockEntityRenderer<RuletaTodoONadaBlockEntity> {
 
     private static final Identifier WHEEL_TEXTURE = Identifier.of(Prueba_no1.MOD_ID, "textures/block/ruleta_wheel.png");
+    private static final RenderLayer WHEEL_LAYER = RenderLayer.getEntityCutoutNoCull(WHEEL_TEXTURE);
     private static final double ACTIVE_RENDER_DISTANCE_SQ = 26.0D * 26.0D;
     private static final double IDLE_RENDER_DISTANCE_SQ = 16.0D * 16.0D;
     private static final ItemStack[] CURRENCY_STACKS = new ItemStack[3];
@@ -73,7 +74,7 @@ public class RuletaTodoONadaBlockEntityRenderer implements BlockEntityRenderer<R
         matrices.multiply(wheelRotation.rotationY(angle * MathHelper.RADIANS_PER_DEGREE));
         MatrixStack.Entry entry = matrices.peek();
         Matrix4f mat = entry.getPositionMatrix();
-        VertexConsumer vc = vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(WHEEL_TEXTURE));
+        VertexConsumer vc = vertexConsumers.getBuffer(WHEEL_LAYER);
         float r = 0.36F;
         vc.vertex(mat, -r, 0.0F, -r).color(255, 255, 255, 255).texture(0.0F, 0.0F)
                 .overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(entry, 0.0F, 1.0F, 0.0F);

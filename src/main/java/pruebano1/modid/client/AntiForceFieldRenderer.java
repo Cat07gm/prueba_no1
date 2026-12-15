@@ -298,20 +298,38 @@ public final class AntiForceFieldRenderer {
             float scrollU,
             float scrollV
     ) {
+        int yCount = yEnd - yStart;
+        if (yCount <= 0) {
+            return;
+        }
+        int[] prevColAlpha = new int[yCount + 1];
+        int[] currColAlpha = new int[yCount + 1];
+        boolean hasPrevCol = false;
+
         for (int z = zStart; z < zEnd; z++) {
             double cz = z + 0.5D;
             if (!anyViewerNearPlaneAndCoord(viewers, wallX, true, cz)) {
+                hasPrevCol = false;
                 continue;
             }
-            for (int y = yStart; y < yEnd; y++) {
+            if (!hasPrevCol) {
+                for (int yi = 0; yi <= yCount; yi++) {
+                    prevColAlpha[yi] = alphaAt(viewers, wallX, yStart + yi, z, time);
+                }
+            }
+            for (int yi = 0; yi <= yCount; yi++) {
+                currColAlpha[yi] = alphaAt(viewers, wallX, yStart + yi, z + 1, time);
+            }
+            for (int yi = 0; yi < yCount; yi++) {
+                int y = yStart + yi;
                 double cy = y + 0.5D;
                 if (!anyViewerNearPointSq(viewers, wallX, cy, cz)) {
                     continue;
                 }
-                int a00 = alphaAt(viewers, wallX, y, z, time);
-                int a01 = alphaAt(viewers, wallX, y + 1, z, time);
-                int a11 = alphaAt(viewers, wallX, y + 1, z + 1, time);
-                int a10 = alphaAt(viewers, wallX, y, z + 1, time);
+                int a00 = prevColAlpha[yi];
+                int a01 = prevColAlpha[yi + 1];
+                int a11 = currColAlpha[yi + 1];
+                int a10 = currColAlpha[yi];
                 if (a00 == 0 && a01 == 0 && a11 == 0 && a10 == 0) {
                     continue;
                 }
@@ -334,6 +352,10 @@ public final class AntiForceFieldRenderer {
                         u0, v0, u1, v1,
                         1.0F, 0.0F, 0.0F);
             }
+            int[] tmp = prevColAlpha;
+            prevColAlpha = currColAlpha;
+            currColAlpha = tmp;
+            hasPrevCol = true;
         }
     }
 
@@ -351,20 +373,38 @@ public final class AntiForceFieldRenderer {
             float scrollU,
             float scrollV
     ) {
+        int yCount = yEnd - yStart;
+        if (yCount <= 0) {
+            return;
+        }
+        int[] prevColAlpha = new int[yCount + 1];
+        int[] currColAlpha = new int[yCount + 1];
+        boolean hasPrevCol = false;
+
         for (int x = xStart; x < xEnd; x++) {
             double cx = x + 0.5D;
             if (!anyViewerNearPlaneAndCoord(viewers, wallZ, false, cx)) {
+                hasPrevCol = false;
                 continue;
             }
-            for (int y = yStart; y < yEnd; y++) {
+            if (!hasPrevCol) {
+                for (int yi = 0; yi <= yCount; yi++) {
+                    prevColAlpha[yi] = alphaAt(viewers, x, yStart + yi, wallZ, time);
+                }
+            }
+            for (int yi = 0; yi <= yCount; yi++) {
+                currColAlpha[yi] = alphaAt(viewers, x + 1, yStart + yi, wallZ, time);
+            }
+            for (int yi = 0; yi < yCount; yi++) {
+                int y = yStart + yi;
                 double cy = y + 0.5D;
                 if (!anyViewerNearPointSq(viewers, cx, cy, wallZ)) {
                     continue;
                 }
-                int a00 = alphaAt(viewers, x, y, wallZ, time);
-                int a01 = alphaAt(viewers, x, y + 1, wallZ, time);
-                int a11 = alphaAt(viewers, x + 1, y + 1, wallZ, time);
-                int a10 = alphaAt(viewers, x + 1, y, wallZ, time);
+                int a00 = prevColAlpha[yi];
+                int a01 = prevColAlpha[yi + 1];
+                int a11 = currColAlpha[yi + 1];
+                int a10 = currColAlpha[yi];
                 if (a00 == 0 && a01 == 0 && a11 == 0 && a10 == 0) {
                     continue;
                 }
@@ -387,6 +427,10 @@ public final class AntiForceFieldRenderer {
                         u0, v0, u1, v1,
                         0.0F, 0.0F, 1.0F);
             }
+            int[] tmp = prevColAlpha;
+            prevColAlpha = currColAlpha;
+            currColAlpha = tmp;
+            hasPrevCol = true;
         }
     }
 
@@ -411,21 +455,35 @@ public final class AntiForceFieldRenderer {
                 break;
             }
         }
-        if (!anyNearCeil) {
+        int zCount = zEnd - zStart;
+        if (!anyNearCeil || zCount <= 0) {
             return;
         }
         float fy = (float) ceilY;
+        int[] prevColAlpha = new int[zCount + 1];
+        int[] currColAlpha = new int[zCount + 1];
+        boolean hasPrevCol = false;
+
         for (int x = xStart; x < xEnd; x++) {
             double cx = x + 0.5D;
-            for (int z = zStart; z < zEnd; z++) {
+            if (!hasPrevCol) {
+                for (int zi = 0; zi <= zCount; zi++) {
+                    prevColAlpha[zi] = alphaAt(viewers, x, ceilY, zStart + zi, time);
+                }
+            }
+            for (int zi = 0; zi <= zCount; zi++) {
+                currColAlpha[zi] = alphaAt(viewers, x + 1, ceilY, zStart + zi, time);
+            }
+            for (int zi = 0; zi < zCount; zi++) {
+                int z = zStart + zi;
                 double cz = z + 0.5D;
                 if (!anyViewerNearPointSq(viewers, cx, ceilY, cz)) {
                     continue;
                 }
-                int a00 = alphaAt(viewers, x, ceilY, z, time);
-                int a01 = alphaAt(viewers, x, ceilY, z + 1, time);
-                int a11 = alphaAt(viewers, x + 1, ceilY, z + 1, time);
-                int a10 = alphaAt(viewers, x + 1, ceilY, z, time);
+                int a00 = prevColAlpha[zi];
+                int a01 = prevColAlpha[zi + 1];
+                int a11 = currColAlpha[zi + 1];
+                int a10 = currColAlpha[zi];
                 if (a00 == 0 && a01 == 0 && a11 == 0 && a10 == 0) {
                     continue;
                 }
@@ -442,6 +500,10 @@ public final class AntiForceFieldRenderer {
                         u0, v0, u1, v1,
                         0.0F, -1.0F, 0.0F);
             }
+            int[] tmp = prevColAlpha;
+            prevColAlpha = currColAlpha;
+            currColAlpha = tmp;
+            hasPrevCol = true;
         }
     }
 

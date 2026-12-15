@@ -373,13 +373,15 @@ public final class AntiGlitchWaveClient {
 
                     for (int y = yStart; y >= yEnd && exposedInColumn < MAX_EXPOSED_CELLS_PER_COLUMN; y--) {
                         BlockState state = section.getBlockState(localX, y & 15, localZ);
-                        mPos.set(wx, y, wz);
-                        if (!isTransformableBlock(world, mPos, state, playerFeetSafeBox)) {
+                        if (state.isAir()) {
                             continue;
                         }
-
                         int faceMask = computeExposedFaceMask(world, chunk, sections, wx, y, wz, localX, localZ, neighborPos);
                         if (faceMask == 0) {
+                            continue;
+                        }
+                        mPos.set(wx, y, wz);
+                        if (!isTransformableBlock(world, mPos, state, playerFeetSafeBox)) {
                             continue;
                         }
 

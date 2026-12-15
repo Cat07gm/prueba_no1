@@ -53,21 +53,38 @@ public class ModernEstablishmentStructure extends Structure {
         NoiseConfig noise = context.noiseConfig();
         int seaLevel = generator.getSeaLevel();
 
-        int[] heights = new int[] {
-                generator.getHeightInGround(centerX, centerZ, Heightmap.Type.WORLD_SURFACE_WG, context.world(), noise),
-                generator.getHeightInGround(centerX - 9, centerZ - 9, Heightmap.Type.WORLD_SURFACE_WG, context.world(), noise),
-                generator.getHeightInGround(centerX + 9, centerZ - 9, Heightmap.Type.WORLD_SURFACE_WG, context.world(), noise),
-                generator.getHeightInGround(centerX - 9, centerZ + 9, Heightmap.Type.WORLD_SURFACE_WG, context.world(), noise),
-                generator.getHeightInGround(centerX + 9, centerZ + 9, Heightmap.Type.WORLD_SURFACE_WG, context.world(), noise)
-        };
-        Arrays.sort(heights);
-        int minY = heights[0];
-        int maxY = heights[4];
-        if (minY < seaLevel + 1 || (maxY - minY) > 7) {
+        int sampleHalfX = this.variant == 0 ? 13 : 10;
+        int sampleMinZ = this.variant == 0 ? -12 : -8;
+        int sampleMaxZ = this.variant == 0 ? 17 : 10;
+        int[] xs = {centerX - sampleHalfX, centerX, centerX + sampleHalfX};
+        int[] zs = {centerZ + sampleMinZ, centerZ + ((sampleMinZ + sampleMaxZ) >> 1), centerZ + sampleMaxZ};
+
+        int[] groundHeights = new int[9];
+        int idx = 0;
+        int minY = Integer.MAX_VALUE;
+        int maxY = Integer.MIN_VALUE;
+        int waterHits = 0;
+
+        for (int sx : xs) {
+            for (int sz : zs) {
+                int groundY = generator.getHeightInGround(sx, sz, Heightmap.Type.OCEAN_FLOOR_WG, context.world(), noise);
+                int surfaceY = generator.getHeightInGround(sx, sz, Heightmap.Type.WORLD_SURFACE_WG, context.world(), noise);
+                if (groundY < seaLevel || surfaceY > groundY + 1) {
+                    waterHits++;
+                }
+                groundHeights[idx++] = groundY;
+                if (groundY < minY) minY = groundY;
+                if (groundY > maxY) maxY = groundY;
+            }
+        }
+
+        if (waterHits > 1 || minY < seaLevel || (maxY - minY) > 6) {
             return Optional.empty();
         }
 
-        int baseY = heights[2];
+        Arrays.sort(groundHeights);
+        // Mediana natural para que quede asentado a ras del terreno circundante
+        int baseY = groundHeights[4];
         BlockPos origin = new BlockPos(centerX, baseY, centerZ);
         int chosenVariant = this.variant;
         return Optional.of(new StructurePosition(origin, collector ->

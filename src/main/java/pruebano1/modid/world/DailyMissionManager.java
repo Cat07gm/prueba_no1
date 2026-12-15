@@ -98,12 +98,9 @@ public final class DailyMissionManager {
             new EnchantPick(Enchantments.FEATHER_FALLING, 4)
     );
 
-    private static final float DAILY_JOKE_CHANCE = 0.35F;
-    private static final float FIVE_DAY_JOKE_CHANCE = 0.25F;
+    private static final float DAILY_JOKE_CHANCE = 0.05F;
     private static final Map<UUID, StatBaseline> STAT_BASELINES = new ConcurrentHashMap<>();
     private static final Map<UUID, Float> DAMAGE_BUFFER = new ConcurrentHashMap<>();
-    private static final Map<UUID, StatBaseline> FIVE_DAY_BASELINES = new ConcurrentHashMap<>();
-    private static final Map<UUID, Float> FIVE_DAY_DAMAGE_BUFFER = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_SHRINE_INTERACT_TICK = new ConcurrentHashMap<>();
     private static final java.util.Set<UUID> PENDING_SYNC_PLAYERS = ConcurrentHashMap.newKeySet();
     private static int serverTickCounter = 0;
@@ -114,8 +111,6 @@ public final class DailyMissionManager {
     public static void clearServerCaches() {
         STAT_BASELINES.clear();
         DAMAGE_BUFFER.clear();
-        FIVE_DAY_BASELINES.clear();
-        FIVE_DAY_DAMAGE_BUFFER.clear();
         LAST_SHRINE_INTERACT_TICK.clear();
         PENDING_SYNC_PLAYERS.clear();
         serverTickCounter = 0;
@@ -201,9 +196,8 @@ public final class DailyMissionManager {
                     shuffled, idx, rec.getMissionId(), server.getOverworld().getRandom(), DAILY_JOKE_CHANCE
             );
             idx++;
-            assignMissionToRecord(server, state, player, rec, chosen, nextCycle, 2.15F, false);
-            PlayerMissionRecord fiveRec = ensureFiveDayRecord(server, state, player);
-            syncToPlayer(player, state, rec, fiveRec, false);
+            assignMissionToRecord(server, state, player, rec, chosen, nextCycle, 2.15F);
+            syncToPlayer(player, state, rec, false);
             net.minecraft.text.MutableText msg = Text.literal("[Misión Diaria · " + dateLabel + "] ")
                     .formatted(Formatting.GOLD)
                     .append(Text.translatable(chosen.titleKey()).formatted(Formatting.AQUA));
@@ -218,40 +212,6 @@ public final class DailyMissionManager {
         return players.size();
     }
 
-    private static void startNewFiveDayCycle(MinecraftServer server, DailyMissionState state, int cycleId) {
-        int startDay = (cycleId - 1) * 5 + 1;
-        int endDay = cycleId * 5;
-        String label = "Días " + startDay + "-" + endDay;
-        state.setActiveFiveDayCycleId(cycleId);
-        state.setFiveDayLabel(label);
-        FIVE_DAY_DAMAGE_BUFFER.clear();
-
-        List<ServerPlayerEntity> players = new ArrayList<>(server.getPlayerManager().getPlayerList());
-        int completedDungeons = countCompletedDungeons(server);
-        List<DailyMissionDef> shuffled = new ArrayList<>(DailyMissionCatalog.eligibleForStageCount(completedDungeons));
-        Collections.shuffle(shuffled, new java.util.Random(server.getOverworld().getRandom().nextLong() ^ (cycleId * 7919L)));
-
-        int idx = 0;
-        for (ServerPlayerEntity player : players) {
-            PlayerMissionRecord dailyRec = ensurePlayerRecord(server, state, player);
-            PlayerMissionRecord fiveRec = state.getOrCreateFiveDayRecord(player.getUuid());
-            String avoid = dailyRec.getMissionId();
-            DailyMissionDef chosen = pickMissionWithJokeChance(
-                    shuffled, idx, avoid, server.getOverworld().getRandom(), FIVE_DAY_JOKE_CHANCE
-            );
-            idx++;
-            assignMissionToRecord(server, state, player, fiveRec, chosen, cycleId, 1.15F, true);
-            syncToPlayer(player, state, dailyRec, fiveRec, false);
-            net.minecraft.text.MutableText msg = Text.literal("[Misión Cada 5 Días · " + label + "] ")
-                    .formatted(Formatting.DARK_AQUA)
-                    .append(Text.translatable(chosen.titleKey()).formatted(Formatting.YELLOW));
-            if (!chosen.isJoke()) {
-                msg = msg.append(Text.literal(" (" + fiveRec.getTarget() + ")").formatted(Formatting.GRAY));
-            }
-            player.sendMessage(msg, false);
-        }
-    }
-
     private static int deactivateDailyCycle(ServerCommandSource source) {
         MinecraftServer server = source.getServer();
         DailyMissionState state = DailyMissionState.get(server);
@@ -264,8 +224,7 @@ public final class DailyMissionManager {
 
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             PlayerMissionRecord rec = state.getRecords().get(player.getUuid());
-            PlayerMissionRecord fiveRec = state.getFiveDayRecords().get(player.getUuid());
-            syncToPlayer(player, state, rec, fiveRec, false);
+            syncToPlayer(player, state, rec, false);
         }
         source.sendFeedback(
                 () -> Text.translatable("message.prueba_no1.daily_mission.admin_deactivated").formatted(Formatting.YELLOW),
@@ -287,9 +246,8 @@ public final class DailyMissionManager {
         Collections.shuffle(pool, new java.util.Random(targetPlayer.getRandom().nextLong()));
         float jokeChance = isJokeMission(rec) ? 0.0F : DAILY_JOKE_CHANCE;
         DailyMissionDef chosen = pickMissionWithJokeChance(pool, 0, rec.getMissionId(), targetPlayer.getRandom(), jokeChance);
-        assignMissionToRecord(server, state, targetPlayer, rec, chosen, state.getActiveCycleId(), 2.15F, false);
-        PlayerMissionRecord fiveRec = ensureFiveDayRecord(server, state, targetPlayer);
-        syncToPlayer(targetPlayer, state, rec, fiveRec, false);
+        assignMissionToRecord(server, state, targetPlayer, rec, chosen, state.getActiveCycleId(), 2.15F);
+        syncToPlayer(targetPlayer, state, rec, false);
         targetPlayer.sendMessage(
                 Text.translatable("message.prueba_no1.daily_mission.reassigned_player", Text.translatable(chosen.titleKey()))
                         .formatted(Formatting.AQUA),
@@ -317,9 +275,8 @@ public final class DailyMissionManager {
         }
         PlayerMissionRecord rec = state.getOrCreateRecord(targetPlayer.getUuid());
         DailyMissionDef chosen = pickJokeMission(rec.getMissionId(), targetPlayer.getRandom());
-        assignMissionToRecord(server, state, targetPlayer, rec, chosen, state.getActiveCycleId(), 1.0F, false);
-        PlayerMissionRecord fiveRec = ensureFiveDayRecord(server, state, targetPlayer);
-        syncToPlayer(targetPlayer, state, rec, fiveRec, false);
+        assignMissionToRecord(server, state, targetPlayer, rec, chosen, state.getActiveCycleId(), 1.0F);
+        syncToPlayer(targetPlayer, state, rec, false);
         targetPlayer.sendMessage(
                 Text.literal("[Misión Diaria] ")
                         .formatted(Formatting.GOLD)
@@ -347,7 +304,7 @@ public final class DailyMissionManager {
         }
         PlayerMissionRecord rec = ensurePlayerRecord(server, state, targetPlayer);
         if (isJokeMission(rec)) {
-            completeJokeMissionAndReplace(server, state, targetPlayer, false);
+            completeJokeMissionAndReplace(server, state, targetPlayer);
             source.sendFeedback(
                     () -> Text.literal("Misión broma completada y cambiada a normal para ")
                             .append(targetPlayer.getName())
@@ -361,8 +318,7 @@ public final class DailyMissionManager {
         rec.setProgress(rec.getTarget());
         rec.setCompleted(true);
         state.markDirty();
-        PlayerMissionRecord fiveRec = ensureFiveDayRecord(server, state, targetPlayer);
-        syncToPlayer(targetPlayer, state, rec, fiveRec, newlyCompleted);
+        syncToPlayer(targetPlayer, state, rec, newlyCompleted);
         source.sendFeedback(
                 () -> Text.translatable("message.prueba_no1.daily_mission.admin_completed", targetPlayer.getName())
                         .formatted(Formatting.GREEN),
@@ -383,8 +339,7 @@ public final class DailyMissionManager {
         }
         int cycle = state.getActiveCycleId();
         source.sendFeedback(
-                () -> Text.literal("Ciclo #" + cycle + " (" + state.getCycleDateLabel() + ") · 5D #"
-                        + state.getActiveFiveDayCycleId() + " (" + state.getFiveDayLabel() + ")").formatted(Formatting.GOLD),
+                () -> Text.literal("Ciclo #" + cycle + " (" + state.getCycleDateLabel() + ")").formatted(Formatting.GOLD),
                 false
         );
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
@@ -413,19 +368,13 @@ public final class DailyMissionManager {
         if (rec != null) {
             restoreBaselineForRecord(player, state.getActiveCycleId(), rec, STAT_BASELINES);
         }
-        PlayerMissionRecord fiveRec = state.getActiveFiveDayCycleId() > 0 ? ensureFiveDayRecord(server, state, player) : null;
-        if (fiveRec != null) {
-            restoreBaselineForRecord(player, state.getActiveFiveDayCycleId(), fiveRec, FIVE_DAY_BASELINES);
-        }
-        syncToPlayer(player, state, rec, fiveRec, false);
+        syncToPlayer(player, state, rec, false);
     }
 
     public static void onPlayerDisconnect(UUID playerUuid) {
         if (playerUuid != null) {
             STAT_BASELINES.remove(playerUuid);
             DAMAGE_BUFFER.remove(playerUuid);
-            FIVE_DAY_BASELINES.remove(playerUuid);
-            FIVE_DAY_DAMAGE_BUFFER.remove(playerUuid);
             LAST_SHRINE_INTERACT_TICK.remove(playerUuid);
             PENDING_SYNC_PLAYERS.remove(playerUuid);
         }
@@ -438,13 +387,6 @@ public final class DailyMissionManager {
         String today = LocalDate.now().toString();
         if (!today.equals(state.getLastAutoRealDate())) {
             startNewDailyCycle(server, state, today, false);
-        }
-        ServerWorld ow = server.getOverworld();
-        if (ow != null) {
-            int fiveCycle = (int) ((ow.getTimeOfDay() / 24000L) / 5L) + 1;
-            if (fiveCycle > state.getActiveFiveDayCycleId()) {
-                startNewFiveDayCycle(server, state, fiveCycle);
-            }
         }
     }
 
@@ -464,8 +406,7 @@ public final class DailyMissionManager {
             checkAutoSchedules(server, state);
         }
         int cycle = state.getActiveCycleId();
-        int fiveCycle = state.getActiveFiveDayCycleId();
-        if (cycle <= 0 && fiveCycle <= 0) {
+        if (cycle <= 0) {
             return;
         }
 
@@ -473,17 +414,9 @@ public final class DailyMissionManager {
             if (player.isSpectator()) {
                 continue;
             }
-            if (cycle > 0) {
-                PlayerMissionRecord rec = ensurePlayerRecord(server, state, player);
-                if (!rec.isCompleted()) {
-                    tickStatProgressForRecord(state, player, rec, cycle, STAT_BASELINES, false);
-                }
-            }
-            if (fiveCycle > 0) {
-                PlayerMissionRecord fiveRec = ensureFiveDayRecord(server, state, player);
-                if (!fiveRec.isCompleted()) {
-                    tickStatProgressForRecord(state, player, fiveRec, fiveCycle, FIVE_DAY_BASELINES, true);
-                }
+            PlayerMissionRecord rec = ensurePlayerRecord(server, state, player);
+            if (!rec.isCompleted()) {
+                tickStatProgressForRecord(state, player, rec, cycle, STAT_BASELINES);
             }
         }
         if (!PENDING_SYNC_PLAYERS.isEmpty()) {
@@ -491,9 +424,8 @@ public final class DailyMissionManager {
             for (UUID syncId : PENDING_SYNC_PLAYERS) {
                 ServerPlayerEntity sp = server.getPlayerManager().getPlayer(syncId);
                 if (sp != null) {
-                    PlayerMissionRecord dailyRec = cycle > 0 ? state.getRecords().get(syncId) : null;
-                    PlayerMissionRecord fiveRec = fiveCycle > 0 ? state.getFiveDayRecords().get(syncId) : null;
-                    syncToPlayer(sp, state, dailyRec, fiveRec, false);
+                    PlayerMissionRecord dailyRec = state.getRecords().get(syncId);
+                    syncToPlayer(sp, state, dailyRec, false);
                 }
             }
             PENDING_SYNC_PLAYERS.clear();
@@ -505,8 +437,7 @@ public final class DailyMissionManager {
             ServerPlayerEntity player,
             PlayerMissionRecord rec,
             int cycle,
-            Map<UUID, StatBaseline> baselineMap,
-            boolean isFiveDay
+            Map<UUID, StatBaseline> baselineMap
     ) {
         String missionId = rec.getMissionId();
         if ("travel_blocks".equals(missionId) || "catch_fish".equals(missionId) || "breed_animals".equals(missionId)) {
@@ -540,20 +471,12 @@ public final class DailyMissionManager {
         }
         MinecraftServer server = world.getServer();
         DailyMissionState state = DailyMissionState.get(server);
-        if (state == null) {
+        if (state == null || state.getActiveCycleId() <= 0) {
             return;
         }
-        if (state.getActiveCycleId() > 0) {
-            PlayerMissionRecord rec = ensurePlayerRecord(server, state, killer);
-            if (!rec.isCompleted() && matchesKillMission(rec.getMissionId(), victim)) {
-                addMissionProgress(state, killer, rec, 1);
-            }
-        }
-        if (state.getActiveFiveDayCycleId() > 0) {
-            PlayerMissionRecord fiveRec = ensureFiveDayRecord(server, state, killer);
-            if (!fiveRec.isCompleted() && matchesKillMission(fiveRec.getMissionId(), victim)) {
-                addMissionProgress(state, killer, fiveRec, 1);
-            }
+        PlayerMissionRecord rec = ensurePlayerRecord(server, state, killer);
+        if (!rec.isCompleted() && matchesKillMission(rec.getMissionId(), victim)) {
+            addMissionProgress(state, killer, rec, 1);
         }
     }
 
@@ -579,15 +502,10 @@ public final class DailyMissionManager {
         }
         MinecraftServer server = attacker.getServer();
         DailyMissionState state = DailyMissionState.get(server);
-        if (state == null) {
+        if (state == null || state.getActiveCycleId() <= 0) {
             return;
         }
-        if (state.getActiveCycleId() > 0) {
-            applyDamageProgress(state, attacker, ensurePlayerRecord(server, state, attacker), source, damageTaken, DAMAGE_BUFFER);
-        }
-        if (state.getActiveFiveDayCycleId() > 0) {
-            applyDamageProgress(state, attacker, ensureFiveDayRecord(server, state, attacker), source, damageTaken, FIVE_DAY_DAMAGE_BUFFER);
-        }
+        applyDamageProgress(state, attacker, ensurePlayerRecord(server, state, attacker), source, damageTaken, DAMAGE_BUFFER);
     }
 
     private static void applyDamageProgress(
@@ -619,20 +537,12 @@ public final class DailyMissionManager {
         }
         MinecraftServer server = sp.getServer();
         DailyMissionState state = DailyMissionState.get(server);
-        if (state == null) {
+        if (state == null || state.getActiveCycleId() <= 0) {
             return;
         }
-        if (state.getActiveCycleId() > 0) {
-            PlayerMissionRecord rec = ensurePlayerRecord(server, state, sp);
-            if (!rec.isCompleted() && matchesBlockMission(rec.getMissionId(), blockState)) {
-                addMissionProgress(state, sp, rec, 1);
-            }
-        }
-        if (state.getActiveFiveDayCycleId() > 0) {
-            PlayerMissionRecord fiveRec = ensureFiveDayRecord(server, state, sp);
-            if (!fiveRec.isCompleted() && matchesBlockMission(fiveRec.getMissionId(), blockState)) {
-                addMissionProgress(state, sp, fiveRec, 1);
-            }
+        PlayerMissionRecord rec = ensurePlayerRecord(server, state, sp);
+        if (!rec.isCompleted() && matchesBlockMission(rec.getMissionId(), blockState)) {
+            addMissionProgress(state, sp, rec, 1);
         }
     }
 
@@ -659,7 +569,7 @@ public final class DailyMissionManager {
         LAST_SHRINE_INTERACT_TICK.put(player.getUuid(), nowTick);
 
         DailyMissionState state = DailyMissionState.get(server);
-        if (state == null || (state.getActiveCycleId() <= 0 && state.getActiveFiveDayCycleId() <= 0)) {
+        if (state == null || state.getActiveCycleId() <= 0) {
             player.sendMessage(
                     Text.translatable("message.prueba_no1.daily_mission.no_active_mission").formatted(Formatting.YELLOW),
                     false
@@ -668,38 +578,20 @@ public final class DailyMissionManager {
             return;
         }
 
-        PlayerMissionRecord dailyRec = state.getActiveCycleId() > 0 ? ensurePlayerRecord(server, state, player) : null;
-        PlayerMissionRecord fiveRec = state.getActiveFiveDayCycleId() > 0 ? ensureFiveDayRecord(server, state, player) : null;
-
-        boolean replacedJoke = false;
-        if (dailyRec != null && isJokeMission(dailyRec)) {
-            replacedJoke |= completeJokeMissionAndReplace(server, state, player, false);
-        }
-        if (fiveRec != null && isJokeMission(fiveRec)) {
-            replacedJoke |= completeJokeMissionAndReplace(server, state, player, true);
+        PlayerMissionRecord dailyRec = ensurePlayerRecord(server, state, player);
+        if (isJokeMission(dailyRec)) {
+            completeJokeMissionAndReplace(server, state, player);
+            return;
         }
 
-        boolean dailyClaimable = dailyRec != null && !isJokeMission(dailyRec) && dailyRec.isCompleted() && !dailyRec.isClaimed();
-        boolean fiveClaimable = fiveRec != null && !isJokeMission(fiveRec) && fiveRec.isCompleted() && !fiveRec.isClaimed();
-
-        if (!dailyClaimable && !fiveClaimable) {
-            if (replacedJoke) {
-                return;
-            }
-            if ((dailyRec == null || !dailyRec.isClaimed()) && dailyRec != null && !dailyRec.isCompleted()) {
+        boolean dailyClaimable = !dailyRec.isClaimed() && dailyRec.isCompleted();
+        if (!dailyClaimable) {
+            if (!dailyRec.isClaimed()) {
                 DailyMissionDef def = DailyMissionCatalog.byId(dailyRec.getMissionId());
                 Text title = def != null ? Text.translatable(def.titleKey()) : Text.literal(dailyRec.getMissionId());
                 player.sendMessage(
                         Text.translatable("message.prueba_no1.daily_mission.in_progress", title, dailyRec.getProgress(), dailyRec.getTarget())
                                 .formatted(Formatting.GOLD),
-                        false
-                );
-            } else if (fiveRec != null && !fiveRec.isCompleted()) {
-                DailyMissionDef def = DailyMissionCatalog.byId(fiveRec.getMissionId());
-                Text title = def != null ? Text.translatable(def.titleKey()) : Text.literal(fiveRec.getMissionId());
-                player.sendMessage(
-                        Text.literal("Misión 5 Días: ").append(title)
-                                .append(" (" + fiveRec.getProgress() + "/" + fiveRec.getTarget() + ")").formatted(Formatting.AQUA),
                         false
                 );
             } else {
@@ -714,19 +606,9 @@ public final class DailyMissionManager {
             return;
         }
 
-        List<ItemStack> allDrops = new ArrayList<>();
-        if (dailyClaimable) {
-            List<ItemStack> r = rollSecretRewards(server, player, dailyRec, true);
-            dailyRec.setClaimed(true);
-            dailyRec.setClaimedRewards(r);
-            allDrops.addAll(r);
-        }
-        if (fiveClaimable) {
-            List<ItemStack> r = rollSecretRewards(server, player, fiveRec, false);
-            fiveRec.setClaimed(true);
-            fiveRec.setClaimedRewards(r);
-            allDrops.addAll(r);
-        }
+        List<ItemStack> allDrops = rollSecretRewards(server, player, dailyRec, true);
+        dailyRec.setClaimed(true);
+        dailyRec.setClaimedRewards(allDrops);
         state.markDirty();
         ModAdvancementState.get(server).incrementDailyClaimed(player.getUuid());
         ModAdvancements.grant(player, "daily_mission_claimed");
@@ -757,7 +639,7 @@ public final class DailyMissionManager {
                 SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.9F, 1.15F);
         player.playSoundToPlayer(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 0.85F, 1.05F);
 
-        syncToPlayer(player, state, dailyRec, fiveRec, false);
+        syncToPlayer(player, state, dailyRec, false);
         player.sendMessage(
                 Text.translatable("message.prueba_no1.daily_mission.claimed").formatted(Formatting.GREEN),
                 false
@@ -823,22 +705,7 @@ public final class DailyMissionManager {
             List<DailyMissionDef> pool = new ArrayList<>(DailyMissionCatalog.eligibleForStageCount(completedDungeons));
             Collections.shuffle(pool, new java.util.Random(player.getRandom().nextLong() ^ player.getUuid().getLeastSignificantBits()));
             DailyMissionDef chosen = pickMissionWithJokeChance(pool, 0, rec.getLastMissionId(), player.getRandom(), DAILY_JOKE_CHANCE);
-            assignMissionToRecord(server, state, player, rec, chosen, cycle, 2.15F, false);
-        }
-        return rec;
-    }
-
-    private static PlayerMissionRecord ensureFiveDayRecord(MinecraftServer server, DailyMissionState state, ServerPlayerEntity player) {
-        PlayerMissionRecord rec = state.getOrCreateFiveDayRecord(player.getUuid());
-        int cycle = state.getActiveFiveDayCycleId();
-        if (cycle > 0 && (rec.getAssignedCycleId() != cycle || DailyMissionCatalog.byId(rec.getMissionId()) == null)) {
-            int completedDungeons = countCompletedDungeons(server);
-            List<DailyMissionDef> pool = new ArrayList<>(DailyMissionCatalog.eligibleForStageCount(completedDungeons));
-            Collections.shuffle(pool, new java.util.Random(player.getRandom().nextLong() ^ (cycle * 31L)));
-            PlayerMissionRecord daily = state.getRecords().get(player.getUuid());
-            String avoid = daily != null ? daily.getMissionId() : rec.getLastMissionId();
-            DailyMissionDef chosen = pickMissionWithJokeChance(pool, 0, avoid, player.getRandom(), FIVE_DAY_JOKE_CHANCE);
-            assignMissionToRecord(server, state, player, rec, chosen, cycle, 1.15F, true);
+            assignMissionToRecord(server, state, player, rec, chosen, cycle, 2.15F);
         }
         return rec;
     }
@@ -879,7 +746,7 @@ public final class DailyMissionManager {
         return pickDistinctMissionForPlayer(normalPool, preferredIndex, avoidMissionId, random);
     }
 
-    public static void handleJokeCompletePacket(ServerPlayerEntity player, boolean isFiveDay) {
+    public static void handleJokeCompletePacket(ServerPlayerEntity player) {
         if (player == null || player.isSpectator()) {
             return;
         }
@@ -888,22 +755,19 @@ public final class DailyMissionManager {
         if (server == null || state == null) {
             return;
         }
-        completeJokeMissionAndReplace(server, state, player, isFiveDay);
+        completeJokeMissionAndReplace(server, state, player);
     }
 
     private static boolean completeJokeMissionAndReplace(
             MinecraftServer server,
             DailyMissionState state,
-            ServerPlayerEntity player,
-            boolean isFiveDay
+            ServerPlayerEntity player
     ) {
-        int cycleId = isFiveDay ? state.getActiveFiveDayCycleId() : state.getActiveCycleId();
+        int cycleId = state.getActiveCycleId();
         if (cycleId <= 0) {
             return false;
         }
-        PlayerMissionRecord rec = isFiveDay
-                ? ensureFiveDayRecord(server, state, player)
-                : ensurePlayerRecord(server, state, player);
+        PlayerMissionRecord rec = ensurePlayerRecord(server, state, player);
         DailyMissionDef currentDef = DailyMissionCatalog.byId(rec.getMissionId());
         if (currentDef == null || !currentDef.isJoke()) {
             return false;
@@ -914,27 +778,20 @@ public final class DailyMissionManager {
         List<DailyMissionDef> normals = new ArrayList<>(DailyMissionCatalog.eligibleForStageCount(completedDungeons));
         Collections.shuffle(normals, new java.util.Random(player.getRandom().nextLong() ^ System.nanoTime()));
 
-        PlayerMissionRecord otherRec = isFiveDay
-                ? state.getRecords().get(player.getUuid())
-                : state.getFiveDayRecords().get(player.getUuid());
-        String avoidOther = otherRec != null ? otherRec.getMissionId() : null;
         String avoidLast = rec.getLastMissionId();
-
         DailyMissionDef nextNormal = null;
         for (DailyMissionDef candidate : normals) {
-            if (!candidate.id().equals(avoidOther) && !candidate.id().equals(avoidLast)) {
+            if (!candidate.id().equals(avoidLast)) {
                 nextNormal = candidate;
                 break;
             }
         }
         if (nextNormal == null) {
-            nextNormal = pickDistinctMissionForPlayer(normals, 0, avoidOther, player.getRandom());
+            nextNormal = pickDistinctMissionForPlayer(normals, 0, avoidLast, player.getRandom());
         }
 
-        assignMissionToRecord(server, state, player, rec, nextNormal, cycleId, isFiveDay ? 1.15F : 2.15F, isFiveDay);
-        PlayerMissionRecord dailyRec = state.getActiveCycleId() > 0 ? state.getRecords().get(player.getUuid()) : null;
-        PlayerMissionRecord fiveRec = state.getActiveFiveDayCycleId() > 0 ? state.getFiveDayRecords().get(player.getUuid()) : null;
-        syncToPlayer(player, state, dailyRec, fiveRec, false);
+        assignMissionToRecord(server, state, player, rec, nextNormal, cycleId, 2.15F);
+        syncToPlayer(player, state, rec, false);
 
         player.playSoundToPlayer(SoundEvents.ENTITY_VILLAGER_CELEBRATE, SoundCategory.PLAYERS, 0.85F, 1.2F);
         player.playSoundToPlayer(SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(), SoundCategory.PLAYERS, 0.7F, 1.4F);
@@ -986,8 +843,7 @@ public final class DailyMissionManager {
             PlayerMissionRecord rec,
             DailyMissionDef def,
             int cycleId,
-            float targetMultiplier,
-            boolean isFiveDay
+            float targetMultiplier
     ) {
         Random random = player.getRandom();
         int scaledTarget;
@@ -1010,13 +866,8 @@ public final class DailyMissionManager {
         rec.setCompleted(false);
         rec.setClaimed(false);
         rec.setClaimedRewards(List.of());
-        if (isFiveDay) {
-            FIVE_DAY_DAMAGE_BUFFER.remove(player.getUuid());
-            captureFreshBaseline(player, cycleId, FIVE_DAY_BASELINES);
-        } else {
-            DAMAGE_BUFFER.remove(player.getUuid());
-            captureFreshBaseline(player, cycleId, STAT_BASELINES);
-        }
+        DAMAGE_BUFFER.remove(player.getUuid());
+        captureFreshBaseline(player, cycleId, STAT_BASELINES);
         state.markDirty();
     }
 
@@ -1085,8 +936,7 @@ public final class DailyMissionManager {
             state.markDirty();
             PENDING_SYNC_PLAYERS.remove(player.getUuid());
             PlayerMissionRecord dailyRec = state.getActiveCycleId() > 0 ? state.getRecords().get(player.getUuid()) : null;
-            PlayerMissionRecord fiveRec = state.getActiveFiveDayCycleId() > 0 ? state.getFiveDayRecords().get(player.getUuid()) : null;
-            syncToPlayer(player, state, dailyRec, fiveRec, true);
+            syncToPlayer(player, state, dailyRec, true);
         } else {
             PENDING_SYNC_PLAYERS.add(player.getUuid());
         }
@@ -1096,7 +946,6 @@ public final class DailyMissionManager {
             ServerPlayerEntity player,
             DailyMissionState state,
             @Nullable PlayerMissionRecord dailyRec,
-            @Nullable PlayerMissionRecord fiveRec,
             boolean triggerToast
     ) {
         if (player == null) {
@@ -1105,11 +954,6 @@ public final class DailyMissionManager {
         boolean active = state != null && state.getActiveCycleId() > 0 && dailyRec != null;
         List<ItemStack> revealed = (active && dailyRec.isClaimed())
                 ? List.copyOf(dailyRec.getClaimedRewards())
-                : List.of();
-
-        boolean fiveActive = state != null && state.getActiveFiveDayCycleId() > 0 && fiveRec != null;
-        List<ItemStack> fiveRevealed = (fiveActive && fiveRec.isClaimed())
-                ? List.copyOf(fiveRec.getClaimedRewards())
                 : List.of();
 
         DailyMissionSyncPayload payload = new DailyMissionSyncPayload(
@@ -1121,17 +965,8 @@ public final class DailyMissionManager {
                 active ? dailyRec.getTarget() : 1,
                 active && dailyRec.isCompleted(),
                 active && dailyRec.isClaimed(),
-                triggerToast && ((active && dailyRec.isCompleted() && !dailyRec.isClaimed()) || (fiveActive && fiveRec.isCompleted() && !fiveRec.isClaimed())),
-                revealed,
-                fiveActive,
-                state != null ? state.getActiveFiveDayCycleId() : 0,
-                state != null ? state.getFiveDayLabel() : "",
-                fiveActive ? fiveRec.getMissionId() : "",
-                fiveActive ? fiveRec.getProgress() : 0,
-                fiveActive ? fiveRec.getTarget() : 1,
-                fiveActive && fiveRec.isCompleted(),
-                fiveActive && fiveRec.isClaimed(),
-                fiveRevealed
+                triggerToast && active && dailyRec.isCompleted() && !dailyRec.isClaimed(),
+                revealed
         );
         ServerPlayNetworking.send(player, payload);
     }

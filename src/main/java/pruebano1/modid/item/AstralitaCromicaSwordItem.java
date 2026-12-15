@@ -1,11 +1,9 @@
 package pruebano1.modid.item;
 
 import net.minecraft.entity.DamageUtil;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolMaterial;
@@ -30,9 +28,11 @@ import java.util.concurrent.ConcurrentHashMap;
 public class AstralitaCromicaSwordItem extends SwordItem {
 
     private static final float ARMOR_PENETRATION_RATIO = 0.30F;
+
     private static final DustParticleEffect CHROME_WHITE_DUST = new DustParticleEffect(0xE2E8F0, 1.15F);
     private static final DustParticleEffect CELESTIAL_CYAN_DUST = new DustParticleEffect(0x59C1EB, 1.25F);
     private static final DustParticleEffect VOID_VIOLET_DUST = new DustParticleEffect(0xA855F7, 1.25F);
+
     private static final Set<UUID> PIERCING_REENTRY_GUARD = ConcurrentHashMap.newKeySet();
 
     public AstralitaCromicaSwordItem(ToolMaterial material, float attackDamage, float attackSpeed, Settings settings) {
@@ -42,7 +42,7 @@ public class AstralitaCromicaSwordItem extends SwordItem {
     @Override
     public boolean postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         boolean result = super.postHit(stack, target, attacker);
-        if (target != null && target.getWorld() instanceof ServerWorld serverWorld) {
+        if (target != null && attacker != null && target.getWorld() instanceof ServerWorld serverWorld) {
             float hitRef = Math.max(8.0F, (float) attacker.getAttributeValue(EntityAttributes.ATTACK_DAMAGE));
             applyArmorPiercingBonus(serverWorld, attacker, target, hitRef);
         }

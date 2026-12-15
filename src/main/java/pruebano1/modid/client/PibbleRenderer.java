@@ -23,10 +23,8 @@ public class PibbleRenderer extends GeoEntityRenderer<PibbleEntity> {
 
     @Override
     public boolean shouldRender(PibbleEntity entity, Frustum frustum, double x, double y, double z) {
-        if (entity.squaredDistanceTo(x, y, z) > MAX_RENDER_DIST_SQ) {
-            return false;
-        }
-        return super.shouldRender(entity, frustum, x, y, z);
+        return GeoRenderCullHelper.isWithinDistance(entity, x, y, z, 42.0D, 32.0D, 26.0D)
+                && super.shouldRender(entity, frustum, x, y, z);
     }
 
     @Override

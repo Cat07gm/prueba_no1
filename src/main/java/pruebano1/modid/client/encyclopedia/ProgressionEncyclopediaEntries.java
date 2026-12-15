@@ -720,14 +720,14 @@ final class ProgressionEncyclopediaEntries {
                 new Item[]{ModItem.ANORITA_HELMET, ModItem.ANORITA_CHESTPLATE, ModItem.ANORITA_LEGGINGS, ModItem.ANORITA_BOOTS},
                 new String[]{
                         "Espada estelar alada con hoja animada y corte penetrante que ignora el treinta por ciento de la armadura enemiga mientras desata un tajo de estrellas crómicas al impactar.",
-                        "El pico de mayor velocidad y durabilidad del mod con cuatro mil ochocientos usos, capaz de abrir cualquier mineral del End al instante.",
-                        "Hacha de guerra platino y cian con filo capaz de castigar con fuerza brutal y desarmar cualquier guardia.",
-                        "Pala cromada de excavación ultrarrápida para despejar terreno antes o durante batallas contra jefes finales.",
-                        "Azada estelar prácticamente eterna con cuatro mil ochocientos usos y altísima afinidad para encantamientos."
+                        "El pico definitivo con cuatro mil ochocientos usos: excava planos 3x3 o vetas completas de mineral, auto-funde metales conservando Fortuna, acelera obsidiana y piedra del End, y envía todo el botín y la experiencia directo a tu inventario.",
+                        "Hacha crómica integral que derriba troncos conectados de un golpe limpiando hojas cercanas, envía los recursos directo al inventario y en combate desactiva escudos ignorando veinticinco por ciento de armadura.",
+                        "Pala cromada de excavación planar 3x3 y trazado de senderos 3x3 con magnetismo directo al inventario y probabilidad de desenterrar tesoros al cribar arena o grava.",
+                        "Azada estelar con arado hidratado 3x3, cosecha y resiembra automática 3x3 de cultivos maduros directo al inventario, además de segadora 3x3x3 de hojas, esponjas y paja."
                 },
                 new String[]{
                         "Yelmo platino con visor cian y once puntos de defensa. Encabeza la armadura máxima capaz de llenar por completo la barra morada de protección.",
-                        "Pechera cromada con veinte puntos de armadura, hombreras aladas y cuernos dorsales que crecen con cada golpe o disparo hasta rodear tu barbilla y aumentar tu daño hasta un máximo de ocho puntos extra, manteniéndose ocho segundos tras salir de combate antes de reducirse poco a poco.",
+                        "Pechera cromada con veinte puntos de armadura, hombreras aladas y 4 cuernos dorsales curvos que crecen con cada golpe acertado hasta llegar al mentón y los hombros, sumando +0.5 de daño por golpe hasta alcanzar el tope de 12 (+6.0 puntos de daño extra y +3.6 de espinas dorsales) y manteniéndose diez segundos tras dejar de golpear antes de reducirse poco a poco.",
                         "Grebas estelares de dieciocho puntos de defensa con resistencia al empuje superior para mantenerte firme frente a Anti Lon Terry.",
                         "Botas aladas con once puntos de armadura que completan los sesenta puntos de protección y reducen drásticamente el daño al caer."
                 },
@@ -1066,7 +1066,7 @@ final class ProgressionEncyclopediaEntries {
                 )))
                 .effects(
                         new EffectInfo("Autosustento y Rompebarreras", "Si no llevas flechas ni munición especial, materializa flechas crómicas propias (e impulsa también munición de Cisterna y Tarjetas del Bienestar).", EncyclopediaEntry.CYAN_STAT_COLOR),
-                        new EffectInfo("Perforación Crómica Anti", "Atraviesa el Campo de Fuerza de Fase 3, inflige +25% a enemigos Anti y en críticos ignora 30% de armadura con salva estelar triple.", EncyclopediaEntry.PURPLE_STAT_COLOR)
+                        new EffectInfo("Perforación Crómica y Caos de Arcos", "Atraviesa el Campo de Fuerza de Fase 3, inflige +25% a entidades Anti e ignora 30% de armadura; además, en cada disparo puede activar y combinar al azar habilidades de todos los arcos previos (salva triple, potencia submarina y pulso sónico, choque térmico y bis acústico, tiro francotirador, punta sangrante y onda de jade).", EncyclopediaEntry.PURPLE_STAT_COLOR)
                 )
                 .obtaining(ObtainingMethod.info(
                         "Forja por Rayo en Pararrayos",

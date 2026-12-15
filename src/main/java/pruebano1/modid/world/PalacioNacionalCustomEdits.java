@@ -73,6 +73,8 @@ public class PalacioNacionalCustomEdits {
     private static volatile List<PalacioChestKey> sortedPalacioChests = List.of();
     private static volatile Set<PalacioChestKey> palacioChestKeys = Set.of();
     private static volatile boolean initialized = false;
+    private static volatile boolean voxelsEvicted = false;
+    private static volatile long lastVoxelAccessMs = 0L;
 
     private static final int PLACE_FLAGS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS;
 
@@ -88,6 +90,20 @@ public class PalacioNacionalCustomEdits {
         return relChunkX + "_" + relChunkZ;
     }
 
+    private static void ensureVoxelsLoaded() {
+        ensureLoaded();
+        if (voxelsEvicted) {
+            synchronized (PalacioNacionalCustomEdits.class) {
+                if (voxelsEvicted) {
+                    reloadFromDisk();
+                    voxelsEvicted = false;
+                    initialized = true;
+                }
+            }
+        }
+        lastVoxelAccessMs = System.currentTimeMillis();
+    }
+
     public static void ensureLoaded() {
         if (initialized) {
             return;
@@ -97,6 +113,8 @@ public class PalacioNacionalCustomEdits {
                 return;
             }
             reloadFromDisk();
+            voxelsEvicted = false;
+            lastVoxelAccessMs = System.currentTimeMillis();
             initialized = true;
         }
     }
@@ -209,7 +227,7 @@ public class PalacioNacionalCustomEdits {
             int baseY,
             int centerZ
     ) {
-        ensureLoaded();
+        ensureVoxelsLoaded();
         if (SAVED_CHUNKS.isEmpty()) {
             return;
         }
@@ -279,32 +297,15 @@ public class PalacioNacionalCustomEdits {
                     );
                 }
 
-                BlockEntity existingBe = (world instanceof ServerWorld)
-                        ? world.getBlockEntity(bePos)
-                        : world.getChunk(bePos).getBlockEntity(bePos);
-                if (existingBe != null) {
-                    existingBe.read(nbtCopy, world.getRegistryManager());
-                    if (chestLootTable != null
-                            && existingBe instanceof LootableContainerBlockEntity lootable
-                            && (worldState == null || !worldState.isChestStocked(bePos))) {
-                        lootable.setLootTable(chestLootTable, worldSeed ^ bePos.asLong());
-                        if (worldState != null) {
-                            worldState.markChestStocked(bePos);
-                        }
+                BlockEntity restoredBe = WorldgenBlockEntityHelper.restoreBlockEntitySafe(world, bePos, stateAtPos, nbtCopy);
+                if (chestLootTable != null
+                        && restoredBe instanceof LootableContainerBlockEntity lootable
+                        && (worldState == null || !worldState.isChestStocked(bePos))) {
+                    lootable.setLootTable(chestLootTable, worldSeed ^ bePos.asLong());
+                    if (worldState != null) {
+                        worldState.markChestStocked(bePos);
                     }
-                    existingBe.markDirty();
-                } else {
-                    BlockEntity createdBe = BlockEntity.createFromNbt(bePos, stateAtPos, nbtCopy, world.getRegistryManager());
-                    if (createdBe != null) {
-                        if (chestLootTable != null && createdBe instanceof LootableContainerBlockEntity lootable) {
-                            lootable.setLootTable(chestLootTable, worldSeed ^ bePos.asLong());
-                            if (worldState != null) {
-                                worldState.markChestStocked(bePos);
-                            }
-                        }
-                        world.getChunk(bePos).setBlockEntity(createdBe);
-                        createdBe.markDirty();
-                    }
+                    restoredBe.markDirty();
                 }
 
                 if (stateAtPos.isOf(Blocks.BARREL)
@@ -432,7 +433,7 @@ public class PalacioNacionalCustomEdits {
     }
 
     public static synchronized int savePalacioFromPlayer(ServerPlayerEntity player, int chunkRadius) {
-        ensureLoaded();
+        ensureVoxelsLoaded();
         ServerWorld world = player.getServerWorld();
         PalacioNacionalStructure.PalaceAnchor anchor = PalacioNacionalStructure.getOrResolveUniqueAnchor(world);
         if (anchor == null) {
@@ -525,10 +526,18 @@ public class PalacioNacionalCustomEdits {
         return savedCount;
     }
 
+    public static synchronized void evictIdleVoxelCache(long nowMs, long maxIdleMs) {
+        if (initialized && !voxelsEvicted && !SAVED_CHUNKS.isEmpty() && (nowMs - lastVoxelAccessMs) > maxIdleMs) {
+            SAVED_CHUNKS.clear();
+            voxelsEvicted = true;
+        }
+    }
+
     public static synchronized void unloadMemoryCache() {
         SAVED_CHUNKS.clear();
         sortedPalacioChests = List.of();
         palacioChestKeys = Set.of();
+        voxelsEvicted = false;
         initialized = false;
     }
 

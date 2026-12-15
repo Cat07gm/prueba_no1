@@ -33,6 +33,7 @@
 		"DimensionalCreeperSpawnMixin",
 		"VillagerIsraelitaMixin",
 		"SinglePoolElementMixin",
+		"NoZombieVillagePoolMixin",
 		"VillageWaystoneGuaranteeMixin",
 		"EvokerNazitotemMixin",
 		"WoodlandMansionPieceMixin",
@@ -43,7 +44,11 @@
 		"LivingEntityGraceXpMixin",
 		"DungeonBowProjectileMixin",
 		"BreezeElectricWindChargeMixin",
-		"ElectrifiedServerPlayNetworkMixin"
+		"ElectrifiedServerPlayNetworkMixin",
+		"CatEntityPanaMixin",
+		"ServerPlayerCreeperShieldMixin",
+		"CreeperExplosionKnockbackShieldMixin",
+		"ServerWorldParticleBudgetMixin"
 	],
 	"client": [
 		"HeldItemRendererBowMixin",
@@ -93,7 +98,14 @@
 		"ElectrifiedMinecraftClientMixin",
 		"TextureManagerAccessor",
 		"GameRendererBlurMixin",
-		"DebugHudCoordinatesMixin"
+		"DebugHudCoordinatesMixin",
+		"CatEntityRenderStatePanaMixin",
+		"CatEntityRendererPanaMixin",
+		"LivingEntityPanaRenderMixin",
+		"ParticleManagerBudgetMixin",
+		"BipedEntityRenderStateSpikeMixin",
+		"BipedEntityRenderStateScartyMixin",
+		"HeldItemLupaFocusMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

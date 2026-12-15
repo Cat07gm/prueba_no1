@@ -153,7 +153,7 @@ public final class CasinoPrankManager {
                 36, 0.55D, 0.5D, 0.55D, 0.16D
         );
         world.spawnParticles(
-                new DustParticleEffect(0x2CB5FF, 1.5F),
+                new DustParticleEffect(0xFFE66D, 1.5F),
                 victim.getX(), victim.getBodyY(0.6D), victim.getZ(),
                 28, 0.65D, 0.55D, 0.65D, 0.08D
         );
@@ -172,7 +172,7 @@ public final class CasinoPrankManager {
         victim.sendMessage(
                 Text.literal(selfOpened
                         ? "Ese no era el Token del Fornai"
-                        : "Gei").formatted(Formatting.AQUA),
+                        : "Gei").formatted(Formatting.GOLD),
                 true
         );
         ModAdvancements.grant(victim, "casino_token_falso");

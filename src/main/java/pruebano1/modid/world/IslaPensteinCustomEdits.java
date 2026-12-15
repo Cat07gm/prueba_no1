@@ -42,6 +42,7 @@ public class IslaPensteinCustomEdits {
     // Configuración de botín
     private static final Map<String, SavedChunkData> SAVED_CHUNKS = new ConcurrentHashMap<>();
     private static volatile boolean initialized = false;
+    private static volatile long lastVoxelAccessMs = 0L;
 
     public record SavedBlockEntity(int relX, int y, int relZ, NbtCompound nbt) {}
 
@@ -72,6 +73,7 @@ public class IslaPensteinCustomEdits {
     }
 
     public static void ensureLoaded() {
+        lastVoxelAccessMs = System.currentTimeMillis();
         if (initialized) {
             return;
         }
@@ -80,6 +82,7 @@ public class IslaPensteinCustomEdits {
                 return;
             }
             reloadFromDisk();
+            lastVoxelAccessMs = System.currentTimeMillis();
             initialized = true;
         }
     }
@@ -300,25 +303,10 @@ public class IslaPensteinCustomEdits {
                 beData.putInt("y", targetPos.getY());
                 beData.putInt("z", targetPos.getZ());
 
-                BlockEntity be = world.getBlockEntity(targetPos);
-                if (be != null) {
-                    try {
-                        be.read(beData, world.getRegistryManager());
-                        be.markDirty();
-                    } catch (Exception e) {
-                        Prueba_no1.LOGGER.warn("No se pudo restaurar BlockEntity en " + targetPos, e);
-                    }
-                } else {
-                    try {
-                        BlockEntity createdBe = BlockEntity.createFromNbt(
-                                targetPos, stateAtPos, beData, world.getRegistryManager()
-                        );
-                        if (createdBe != null) {
-                            world.getChunk(targetPos).setBlockEntity(createdBe);
-                        }
-                    } catch (Exception e) {
-                        Prueba_no1.LOGGER.warn("No se pudo crear BlockEntity en " + targetPos, e);
-                    }
+                try {
+                    WorldgenBlockEntityHelper.restoreBlockEntitySafe(world, targetPos, stateAtPos, beData);
+                } catch (Exception e) {
+                    Prueba_no1.LOGGER.warn("No se pudo restaurar BlockEntity en " + targetPos, e);
                 }
             }
         }
@@ -440,6 +428,13 @@ public class IslaPensteinCustomEdits {
                 false
         );
         return savedCount;
+    }
+
+    public static synchronized void evictIdleVoxelCache(long nowMs, long maxIdleMs) {
+        if (initialized && !SAVED_CHUNKS.isEmpty() && (nowMs - lastVoxelAccessMs) > maxIdleMs) {
+            SAVED_CHUNKS.clear();
+            initialized = false;
+        }
     }
 
     public static synchronized void unloadMemoryCache() {

@@ -23,6 +23,7 @@ public class MaziStructureProcessor extends StructureProcessor {
     public static final MapCodec<MaziStructureProcessor> CODEC = MapCodec.unit(INSTANCE);
     private static final Block NO_REPLACEMENT = Blocks.STRUCTURE_VOID;
     private static final Map<Block, Block> REPLACEMENT_CACHE = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<BlockState, ConcurrentHashMap<Block, BlockState>> SHARED_PROP_CACHE = new ConcurrentHashMap<>();
 
     private MaziStructureProcessor() {
     }
@@ -204,12 +205,19 @@ public class MaziStructureProcessor extends StructureProcessor {
         if (source.getProperties().isEmpty() || target.getProperties().isEmpty()) {
             return target;
         }
+        ConcurrentHashMap<Block, BlockState> byTarget = SHARED_PROP_CACHE.computeIfAbsent(source, k -> new ConcurrentHashMap<>());
+        Block targetBlock = target.getBlock();
+        BlockState cached = byTarget.get(targetBlock);
+        if (cached != null) {
+            return cached;
+        }
         BlockState result = target;
         for (Property<?> property : target.getProperties()) {
             if (source.contains(property)) {
                 result = copyProperty(result, source, property);
             }
         }
+        byTarget.putIfAbsent(targetBlock, result);
         return result;
     }
 

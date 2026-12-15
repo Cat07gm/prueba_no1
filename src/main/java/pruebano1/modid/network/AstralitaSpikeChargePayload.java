@@ -8,7 +8,7 @@ import pruebano1.modid.Prueba_no1;
 
 import java.util.UUID;
 
-public record AstralitaSpikeChargePayload(UUID playerUuid, float charge, boolean decaying) implements CustomPayload {
+public record AstralitaSpikeChargePayload(UUID playerUuid, float charge, boolean decaying, int holdTicks) implements CustomPayload {
 
     public static final CustomPayload.Id<AstralitaSpikeChargePayload> ID = new CustomPayload.Id<>(
             Identifier.of(Prueba_no1.MOD_ID, "astralita_spike_charge")
@@ -23,10 +23,11 @@ public record AstralitaSpikeChargePayload(UUID playerUuid, float charge, boolean
         buf.writeUuid(payload.playerUuid());
         buf.writeFloat(payload.charge());
         buf.writeBoolean(payload.decaying());
+        buf.writeVarInt(Math.max(0, payload.holdTicks()));
     }
 
     private static AstralitaSpikeChargePayload read(RegistryByteBuf buf) {
-        return new AstralitaSpikeChargePayload(buf.readUuid(), buf.readFloat(), buf.readBoolean());
+        return new AstralitaSpikeChargePayload(buf.readUuid(), buf.readFloat(), buf.readBoolean(), buf.readVarInt());
     }
 
     @Override

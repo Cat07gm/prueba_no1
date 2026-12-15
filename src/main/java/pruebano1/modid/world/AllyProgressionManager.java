@@ -69,13 +69,27 @@ public final class AllyProgressionManager {
     private static final Map<UUID, String> LAST_RESPAWN_NOTE = new ConcurrentHashMap<>();
     private static final Map<String, Long> PLAYER_NPC_AID_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
     private static final Map<UUID, ForcedChunkArea> ACTIVE_SCAN_FORCED_CHUNKS = new ConcurrentHashMap<>();
+    private static final Set<LivingEntity> ACTIVE_COMBAT_XP_ALLIES = ConcurrentHashMap.newKeySet();
     private static volatile boolean activeRescuesLikely = true;
 
     private AllyProgressionManager() {
     }
 
+    public static void onEntityLoaded(Entity entity) {
+        if (entity instanceof CharlieKirkAllyEntity || entity instanceof AmloAllyEntity) {
+            ACTIVE_COMBAT_XP_ALLIES.add((LivingEntity) entity);
+        }
+    }
+
+    public static void onEntityUnloaded(Entity entity) {
+        if (entity instanceof CharlieKirkAllyEntity || entity instanceof AmloAllyEntity) {
+            ACTIVE_COMBAT_XP_ALLIES.remove(entity);
+        }
+    }
+
     public static void clearServerCaches() {
         activeRescuesLikely = true;
+        ACTIVE_COMBAT_XP_ALLIES.clear();
         ACTIVE_DEATH_OUTCOME.clear();
         LAST_RESPAWN_NOTE.clear();
         PLAYER_NPC_AID_COOLDOWN_UNTIL.clear();
@@ -699,7 +713,7 @@ public final class AllyProgressionManager {
     }
 
     public static void awardCombatXpNearby(ServerWorld world, LivingEntity killed, DamageSource source) {
-        if (!(killed instanceof HostileEntity) || source == null || world.getServer() == null) {
+        if (ACTIVE_COMBAT_XP_ALLIES.isEmpty() || !(killed instanceof HostileEntity) || source == null || world.getServer() == null) {
             return;
         }
         AllyProgressionState state = AllyProgressionState.get(world.getServer());
@@ -707,26 +721,37 @@ public final class AllyProgressionManager {
             return;
         }
         int gain = Math.max(8, Math.min(45, (int) (killed.getMaxHealth() / 4.0F)));
-        for (LivingEntity nearby : world.getEntitiesByClass(LivingEntity.class, killed.getBoundingBox().expand(24.0D), LivingEntity::isAlive)) {
-            String key = resolveAllyKey(nearby);
-            if (key == null) {
+        double maxDistSq = 24.0D * 24.0D;
+        for (LivingEntity ally : ACTIVE_COMBAT_XP_ALLIES) {
+            if (ally.isRemoved() || !ally.isAlive() || ally.getWorld() != world) {
                 continue;
             }
-            addXpAndMaybeLevelUp(world.getServer(), nearby, key, resolveAllyDisplayName(key), gain);
+            if (ally.squaredDistanceTo(killed) > maxDistSq) {
+                continue;
+            }
+            String key = resolveAllyKey(ally);
+            if (key != null) {
+                addXpAndMaybeLevelUp(world.getServer(), ally, key, resolveAllyDisplayName(key), gain);
+            }
         }
     }
 
     public static void awardCombatXpNearby(ServerWorld world, net.minecraft.util.math.Vec3d pos, double radius, int gain) {
-        if (world == null || pos == null || gain <= 0 || world.getServer() == null) {
+        if (ACTIVE_COMBAT_XP_ALLIES.isEmpty() || world == null || pos == null || gain <= 0 || world.getServer() == null) {
             return;
         }
-        net.minecraft.util.math.Box box = net.minecraft.util.math.Box.of(pos, radius * 2.0D, radius * 2.0D, radius * 2.0D);
-        for (LivingEntity nearby : world.getEntitiesByClass(LivingEntity.class, box, LivingEntity::isAlive)) {
-            String key = resolveAllyKey(nearby);
-            if (key == null) {
+        double maxDistSq = radius * radius;
+        for (LivingEntity ally : ACTIVE_COMBAT_XP_ALLIES) {
+            if (ally.isRemoved() || !ally.isAlive() || ally.getWorld() != world) {
                 continue;
             }
-            addXpAndMaybeLevelUp(world.getServer(), nearby, key, resolveAllyDisplayName(key), gain);
+            if (ally.squaredDistanceTo(pos) > maxDistSq) {
+                continue;
+            }
+            String key = resolveAllyKey(ally);
+            if (key != null) {
+                addXpAndMaybeLevelUp(world.getServer(), ally, key, resolveAllyDisplayName(key), gain);
+            }
         }
     }
 

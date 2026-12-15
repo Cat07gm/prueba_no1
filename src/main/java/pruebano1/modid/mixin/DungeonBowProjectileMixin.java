@@ -4,6 +4,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
@@ -19,6 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pruebano1.modid.item.DungeonBowArrowAccess;
 import pruebano1.modid.item.DungeonBowItem;
+import pruebano1.modid.network.DungeonBowArrowSyncPayload;
 
 /** Mixin para comportamiento balístico y efectos de flechas de arcos de dungeon. */
 @Mixin(PersistentProjectileEntity.class)
@@ -65,7 +68,30 @@ public abstract class DungeonBowProjectileMixin implements DungeonBowArrowAccess
     private @Nullable DungeonBowItem prueba_no1$cachedBow = null;
 
     @Unique
+    private @Nullable DungeonBowItem.Kind prueba_no1$bowKind = null;
+
+    @Unique
+    private int prueba_no1$rolledAbilityMask = 0;
+
+    @Unique
     private @Nullable DungeonBowItem prueba_no1$resolveDungeonBow() {
+        PersistentProjectileEntity self = (PersistentProjectileEntity) (Object) this;
+        if (this.prueba_no1$bowKind == null && self.getWorld().isClient()) {
+            DungeonBowArrowSyncPayload pending = DungeonBowItem.consumePendingClientArrowSync(self.getId());
+            if (pending != null) {
+                DungeonBowItem.Kind[] kinds = DungeonBowItem.Kind.values();
+                int idx = pending.kindOrdinal() & 0xFF;
+                if (idx < kinds.length) {
+                    this.prueba_no1$applyClientSync(kinds[idx], pending.abilityMask() & 0xFF);
+                }
+            }
+        }
+        if (this.prueba_no1$bowKind != null) {
+            if (this.prueba_no1$cachedBow == null) {
+                this.prueba_no1$cachedBow = DungeonBowItem.getByKind(this.prueba_no1$bowKind);
+            }
+            return this.prueba_no1$cachedBow;
+        }
         if (this.prueba_no1$bowState == 1) {
             return null;
         }
@@ -76,20 +102,30 @@ public abstract class DungeonBowProjectileMixin implements DungeonBowArrowAccess
         if (weapon != null && !weapon.isEmpty()) {
             if (weapon.getItem() instanceof DungeonBowItem bow) {
                 this.prueba_no1$cachedBow = bow;
+                this.prueba_no1$bowKind = bow.getKind();
                 this.prueba_no1$bowState = 2;
                 return bow;
             }
             this.prueba_no1$bowState = 1;
             return null;
         }
-        if (((PersistentProjectileEntity) (Object) this).age > 2) {
+        if (self.age > 2 && !self.getWorld().isClient()) {
             this.prueba_no1$bowState = 1;
         }
         return null;
     }
 
     @Override
-    public void prueba_no1$configureDungeonBowArrow(double baseDamage, int bonusPierceLevel) {
+    public void prueba_no1$configureDungeonBowArrow(
+            DungeonBowItem.Kind kind,
+            double baseDamage,
+            int bonusPierceLevel,
+            int rolledAbilityMask
+    ) {
+        this.prueba_no1$bowKind = kind;
+        this.prueba_no1$cachedBow = DungeonBowItem.getByKind(kind);
+        this.prueba_no1$bowState = 2;
+        this.prueba_no1$rolledAbilityMask = rolledAbilityMask;
         this.damage = baseDamage;
         if (bonusPierceLevel > 0) {
             int combined = Math.min(Byte.MAX_VALUE, this.getPierceLevel() + bonusPierceLevel);
@@ -111,10 +147,28 @@ public abstract class DungeonBowProjectileMixin implements DungeonBowArrowAccess
                 : null;
     }
 
+    @Override
+    public @Nullable DungeonBowItem.Kind prueba_no1$getBowKind() {
+        return this.prueba_no1$bowKind;
+    }
+
+    @Override
+    public int prueba_no1$getRolledAbilityMask() {
+        return this.prueba_no1$rolledAbilityMask;
+    }
+
+    @Override
+    public void prueba_no1$applyClientSync(DungeonBowItem.Kind kind, int rolledAbilityMask) {
+        this.prueba_no1$bowKind = kind;
+        this.prueba_no1$cachedBow = DungeonBowItem.getByKind(kind);
+        this.prueba_no1$bowState = 2;
+        this.prueba_no1$rolledAbilityMask = rolledAbilityMask;
+    }
+
     @Inject(method = "getDragInWater", at = @At("HEAD"), cancellable = true)
     private void prueba_no1$applyDungeonBowWaterDrag(CallbackInfoReturnable<Float> cir) {
         DungeonBowItem bow = this.prueba_no1$resolveDungeonBow();
-        if (bow != null && bow.ignoresWaterDrag()) {
+        if (bow != null && bow.ignoresWaterDrag((PersistentProjectileEntity) (Object) this)) {
             cir.setReturnValue(0.99F);
         }
     }
@@ -123,7 +177,7 @@ public abstract class DungeonBowProjectileMixin implements DungeonBowArrowAccess
     private void prueba_no1$applyDungeonBowGravity(CallbackInfoReturnable<Double> cir) {
         DungeonBowItem bow = this.prueba_no1$resolveDungeonBow();
         if (bow != null) {
-            cir.setReturnValue(bow.getArrowGravity());
+            cir.setReturnValue(bow.getArrowGravity((PersistentProjectileEntity) (Object) this));
         }
     }
 
@@ -182,6 +236,30 @@ public abstract class DungeonBowProjectileMixin implements DungeonBowArrowAccess
         if (bow != null) {
             PersistentProjectileEntity self = (PersistentProjectileEntity) (Object) this;
             bow.spawnFlightTrail(self.getWorld(), self);
+        }
+    }
+
+    @Inject(method = "writeCustomDataToNbt", at = @At("TAIL"))
+    private void prueba_no1$writeDungeonBowArrowNbt(NbtCompound nbt, CallbackInfo ci) {
+        if (this.prueba_no1$bowKind != null) {
+            nbt.putInt("PruebaNo1BowKind", this.prueba_no1$bowKind.ordinal());
+            nbt.putInt("PruebaNo1BowMask", this.prueba_no1$rolledAbilityMask);
+        }
+    }
+
+    @Inject(method = "readCustomDataFromNbt", at = @At("TAIL"))
+    private void prueba_no1$readDungeonBowArrowNbt(NbtCompound nbt, CallbackInfo ci) {
+        if (nbt.contains("PruebaNo1BowKind", NbtElement.INT_TYPE)) {
+            int ord = nbt.getInt("PruebaNo1BowKind");
+            DungeonBowItem.Kind[] kinds = DungeonBowItem.Kind.values();
+            if (ord >= 0 && ord < kinds.length) {
+                this.prueba_no1$bowKind = kinds[ord];
+                this.prueba_no1$cachedBow = DungeonBowItem.getByKind(this.prueba_no1$bowKind);
+                this.prueba_no1$bowState = 2;
+            }
+        }
+        if (nbt.contains("PruebaNo1BowMask", NbtElement.INT_TYPE)) {
+            this.prueba_no1$rolledAbilityMask = nbt.getInt("PruebaNo1BowMask");
         }
     }
 }

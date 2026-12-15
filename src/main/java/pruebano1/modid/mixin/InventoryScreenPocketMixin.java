@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import pruebano1.modid.client.CreeperShieldPortalWidget;
 import pruebano1.modid.client.encyclopedia.BlueBossBookButtonWidget;
 
 @Mixin(InventoryScreen.class)
@@ -19,6 +20,10 @@ public abstract class InventoryScreenPocketMixin extends Screen {
     @Nullable
     private BlueBossBookButtonWidget pruebaNo1$blueBossBookButton;
 
+    @Unique
+    @Nullable
+    private CreeperShieldPortalWidget pruebaNo1$creeperShieldPortal;
+
     protected InventoryScreenPocketMixin(Text title) {
         super(title);
     }
@@ -27,6 +32,7 @@ public abstract class InventoryScreenPocketMixin extends Screen {
     private void pruebaNo1$addBlueBossBookButton(CallbackInfo ci) {
         if (this.client == null || this.client.interactionManager == null || this.client.interactionManager.hasCreativeInventory()) {
             this.pruebaNo1$blueBossBookButton = null;
+            this.pruebaNo1$creeperShieldPortal = null;
             return;
         }
         HandledScreenAccessor accessor = (HandledScreenAccessor) this;
@@ -34,6 +40,8 @@ public abstract class InventoryScreenPocketMixin extends Screen {
         int by = this.height / 2 - 22;
         this.pruebaNo1$blueBossBookButton = new BlueBossBookButtonWidget(bx, by);
         this.addDrawableChild(this.pruebaNo1$blueBossBookButton);
+        this.pruebaNo1$creeperShieldPortal = new CreeperShieldPortalWidget(accessor.pruebaNo1$getX() + 152, by);
+        this.addDrawableChild(this.pruebaNo1$creeperShieldPortal);
     }
 
     @Inject(method = "onRecipeBookToggled", at = @At("TAIL"))
@@ -46,11 +54,22 @@ public abstract class InventoryScreenPocketMixin extends Screen {
         pruebaNo1$updateBlueBookPosition();
     }
 
+    @Inject(method = "render", at = @At("TAIL"))
+    private void pruebaNo1$renderCreeperPortalTooltip(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+        if (this.pruebaNo1$creeperShieldPortal != null && this.pruebaNo1$creeperShieldPortal.isHovered()) {
+            context.drawTooltip(this.textRenderer, this.pruebaNo1$creeperShieldPortal.buildTooltipLines(), mouseX, mouseY);
+        }
+    }
+
     @Unique
     private void pruebaNo1$updateBlueBookPosition() {
+        HandledScreenAccessor accessor = (HandledScreenAccessor) this;
+        int by = this.height / 2 - 22;
         if (this.pruebaNo1$blueBossBookButton != null) {
-            HandledScreenAccessor accessor = (HandledScreenAccessor) this;
-            this.pruebaNo1$blueBossBookButton.setPosition(accessor.pruebaNo1$getX() + 128, this.height / 2 - 22);
+            this.pruebaNo1$blueBossBookButton.setPosition(accessor.pruebaNo1$getX() + 128, by);
+        }
+        if (this.pruebaNo1$creeperShieldPortal != null) {
+            this.pruebaNo1$creeperShieldPortal.setPosition(accessor.pruebaNo1$getX() + 152, by);
         }
     }
 

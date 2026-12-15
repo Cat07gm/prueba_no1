@@ -32,7 +32,12 @@ public class KotexProjectileEntity extends PersistentProjectileEntity implements
     private int hoverTicks = 0;
     private float directHitDamage = 8.0F; // 4 corazones base
     private boolean fromBossSkyBarrage = false;
+    private boolean playReleaseSound = true;
     private int groundLifeTicks = 0;
+
+    public void setPlayReleaseSound(boolean playReleaseSound) {
+        this.playReleaseSound = playReleaseSound;
+    }
 
     public KotexProjectileEntity(EntityType<? extends PersistentProjectileEntity> entityType, World world) {
         super(entityType, world);
@@ -97,10 +102,12 @@ public class KotexProjectileEntity extends PersistentProjectileEntity implements
                     this.setNoGravity(false);
                     this.setVelocity(0.0D, -1.35D, 0.0D);
                     this.velocityModified = true;
-                    this.getWorld().playSound(
-                            null, this.getX(), this.getY(), this.getZ(),
-                            SoundEvents.ENTITY_ARROW_SHOOT, SoundCategory.HOSTILE, 0.5F, 1.15F
-                    );
+                    if (this.playReleaseSound) {
+                        this.getWorld().playSound(
+                                null, this.getX(), this.getY(), this.getZ(),
+                                SoundEvents.ENTITY_ARROW_SHOOT, SoundCategory.HOSTILE, 0.5F, 1.15F
+                        );
+                    }
                 }
                 return;
             }
@@ -114,7 +121,9 @@ public class KotexProjectileEntity extends PersistentProjectileEntity implements
         if (!this.getWorld().isClient()) {
             if (this.isInGround()) {
                 this.groundLifeTicks++;
-                int maxGroundTicks = this.fromBossSkyBarrage ? 120 : 400;
+                int maxGroundTicks = this.fromBossSkyBarrage
+                        ? (this.pickupType == PickupPermission.ALLOWED ? 120 : 40)
+                        : 400;
                 if (this.groundLifeTicks >= maxGroundTicks) {
                     this.discard();
                 }

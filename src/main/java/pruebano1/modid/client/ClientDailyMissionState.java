@@ -18,16 +18,6 @@ public final class ClientDailyMissionState {
     private static boolean claimed = false;
     private static List<ItemStack> revealedRewards = Collections.emptyList();
 
-    private static boolean fiveDayActive = false;
-    private static int fiveDayCycleId = 0;
-    private static String fiveDayLabel = "";
-    private static String fiveDayMissionId = "";
-    private static int fiveDayProgress = 0;
-    private static int fiveDayTarget = 1;
-    private static boolean fiveDayCompleted = false;
-    private static boolean fiveDayClaimed = false;
-    private static List<ItemStack> fiveDayRevealedRewards = Collections.emptyList();
-
     private ClientDailyMissionState() {
     }
 
@@ -47,19 +37,7 @@ public final class ClientDailyMissionState {
                 ? List.copyOf(payload.revealedRewards())
                 : Collections.emptyList();
 
-        fiveDayActive = payload.fiveDayActive();
-        fiveDayCycleId = payload.fiveDayCycleId();
-        fiveDayLabel = payload.fiveDayLabel() == null ? "" : payload.fiveDayLabel();
-        fiveDayMissionId = payload.fiveDayMissionId() == null ? "" : payload.fiveDayMissionId();
-        fiveDayProgress = payload.fiveDayProgress();
-        fiveDayTarget = Math.max(1, payload.fiveDayTarget());
-        fiveDayCompleted = payload.fiveDayCompleted();
-        fiveDayClaimed = payload.fiveDayClaimed();
-        fiveDayRevealedRewards = (fiveDayClaimed && payload.fiveDayRevealedRewards() != null)
-                ? List.copyOf(payload.fiveDayRevealedRewards())
-                : Collections.emptyList();
-
-        if (payload.triggerToast() && ((active && completed && !claimed) || (fiveDayActive && fiveDayCompleted && !fiveDayClaimed))) {
+        if (payload.triggerToast() && active && completed && !claimed) {
             DailyMissionHudOverlay.triggerToast();
         }
     }
@@ -74,16 +52,6 @@ public final class ClientDailyMissionState {
         completed = false;
         claimed = false;
         revealedRewards = Collections.emptyList();
-
-        fiveDayActive = false;
-        fiveDayCycleId = 0;
-        fiveDayLabel = "";
-        fiveDayMissionId = "";
-        fiveDayProgress = 0;
-        fiveDayTarget = 1;
-        fiveDayCompleted = false;
-        fiveDayClaimed = false;
-        fiveDayRevealedRewards = Collections.emptyList();
     }
 
     public static boolean isActive() { return active; }
@@ -96,25 +64,11 @@ public final class ClientDailyMissionState {
     public static boolean isClaimed() { return claimed; }
     public static List<ItemStack> getRevealedRewards() { return revealedRewards; }
 
-    public static boolean isFiveDayActive() { return fiveDayActive; }
-    public static int getFiveDayCycleId() { return fiveDayCycleId; }
-    public static String getFiveDayLabel() { return fiveDayLabel; }
-    public static String getFiveDayMissionId() { return fiveDayMissionId; }
-    public static int getFiveDayProgress() { return fiveDayProgress; }
-    public static int getFiveDayTarget() { return fiveDayTarget; }
-    public static boolean isFiveDayCompleted() { return fiveDayCompleted; }
-    public static boolean isFiveDayClaimed() { return fiveDayClaimed; }
-    public static List<ItemStack> getFiveDayRevealedRewards() { return fiveDayRevealedRewards; }
-
     public static boolean isDailyReadyToClaim() {
         return active && completed && !claimed;
     }
 
-    public static boolean isFiveDayReadyToClaim() {
-        return fiveDayActive && fiveDayCompleted && !fiveDayClaimed;
-    }
-
     public static boolean isReadyToClaim() {
-        return isDailyReadyToClaim() || isFiveDayReadyToClaim();
+        return isDailyReadyToClaim();
     }
 }

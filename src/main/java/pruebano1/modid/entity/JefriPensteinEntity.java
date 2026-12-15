@@ -692,7 +692,9 @@ public class JefriPensteinEntity extends HostileEntity implements GeoEntity {
                 double px = centerX + (gx * 3.75D) + ((this.random.nextDouble() - 0.5D) * 1.4D);
                 double pz = centerZ + (gz * 3.75D) + ((this.random.nextDouble() - 0.5D) * 1.4D);
                 boolean allowPickup = this.random.nextInt(7) == 0;
-                KotexProjectileEntity kotex = new KotexProjectileEntity(world, this, px, skyY, pz, 22, dmg, allowPickup);
+                int hoverDelay = 20 + ((Math.abs(gx) + Math.abs(gz)) & 3);
+                KotexProjectileEntity kotex = new KotexProjectileEntity(world, this, px, skyY, pz, hoverDelay, dmg, allowPickup);
+                kotex.setPlayReleaseSound((gx == 0 && gz == 0) || (Math.abs(gx) == 3 && Math.abs(gz) == 3));
                 world.spawnEntity(kotex);
             }
         }

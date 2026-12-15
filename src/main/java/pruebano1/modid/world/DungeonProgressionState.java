@@ -347,13 +347,20 @@ public class DungeonProgressionState extends PersistentState {
             "refresco_lata",
             "brocheta_asada",
             "taco_carne_asada",
+            "taco_al_pastor",
+            "taco_de_birria",
+            "taco_de_suadero",
             "manzana_esmeralda",
             "botiquin_tactico",
             "capsula_retorno",
+            "corazon_de_piedra",
             "gancho_impulso",
             "radar_estructuras",
             "caja_misteriosa_draftea",
+            "oxxo_food_shelf",
+            "oxxo_cooler",
             "entity_cajero_oxxo",
+            "entity_el_taquero",
             "entity_israelita",
             "entity_netanyahu",
             "entity_mazi_pillager",
@@ -426,13 +433,20 @@ public class DungeonProgressionState extends PersistentState {
             "refresco_lata",
             "brocheta_asada",
             "taco_carne_asada",
+            "taco_al_pastor",
+            "taco_de_birria",
+            "taco_de_suadero",
             "manzana_esmeralda",
             "botiquin_tactico",
             "capsula_retorno",
+            "corazon_de_piedra",
             "gancho_impulso",
             "radar_estructuras",
             "caja_misteriosa_draftea",
+            "oxxo_food_shelf",
+            "oxxo_cooler",
             "entity_cajero_oxxo",
+            "entity_el_taquero",
             "entity_israelita",
             "entity_netanyahu",
             "entity_mazi_pillager",
@@ -1026,6 +1040,7 @@ public class DungeonProgressionState extends PersistentState {
         if (state != null) {
             ServerPlayNetworking.send(player, state.toPayloadFor(player.getUuid()));
         }
+        EncyclopediaRecipeBookSync.syncForPlayer(player);
     }
 
     public static void broadcastToAll(MinecraftServer server) {
@@ -1035,6 +1050,7 @@ public class DungeonProgressionState extends PersistentState {
         }
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             ServerPlayNetworking.send(player, state.toPayloadFor(player.getUuid()));
+            EncyclopediaRecipeBookSync.syncForPlayer(player);
         }
     }
 

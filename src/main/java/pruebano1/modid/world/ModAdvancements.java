@@ -14,6 +14,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModItem;
@@ -61,6 +62,17 @@ public final class ModAdvancements {
     };
 
     private static final java.util.Map<String, Identifier> ID_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<UUID, Long> LAST_MAZI_CHECK_CHUNK = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public static void onPlayerDisconnect(@Nullable UUID uuid) {
+        if (uuid != null) {
+            LAST_MAZI_CHECK_CHUNK.remove(uuid);
+        }
+    }
+
+    public static void clearServerCaches() {
+        LAST_MAZI_CHECK_CHUNK.clear();
+    }
 
     private ModAdvancements() {
     }
@@ -321,15 +333,21 @@ public final class ModAdvancements {
         if (world.getRegistryKey() == World.OVERWORLD
                 && !player.isSpectator()
                 && !isDone(player, "mazi_cuatro_bases")) {
-            BlockPos pos = player.getBlockPos();
-            MaziMilitaryBasePiece piece = MaziMilitaryBaseCustomEdits.findNearestPiece(
-                    world, pos, null, MaziMilitaryBasePiece.BOX_RADIUS_XZ + 2
-            );
-            if (piece != null && piece.getBoundingBox().contains(pos)) {
-                grant(player, "mazi_base_raid");
-                int baseMask = advState.recordMaziBaseVariant(player.getUuid(), piece.getVariant());
-                if ((baseMask & 0b1111) == 0b1111) {
-                    grant(player, "mazi_cuatro_bases");
+            ChunkPos cp = player.getChunkPos();
+            long packedChunk = cp.toLong();
+            Long prevChunk = LAST_MAZI_CHECK_CHUNK.get(player.getUuid());
+            if (prevChunk == null || prevChunk.longValue() != packedChunk) {
+                LAST_MAZI_CHECK_CHUNK.put(player.getUuid(), packedChunk);
+                BlockPos pos = player.getBlockPos();
+                MaziMilitaryBasePiece piece = MaziMilitaryBaseCustomEdits.findNearestPiece(
+                        world, pos, null, MaziMilitaryBasePiece.BOX_RADIUS_XZ + 2
+                );
+                if (piece != null && piece.getBoundingBox().contains(pos)) {
+                    grant(player, "mazi_base_raid");
+                    int baseMask = advState.recordMaziBaseVariant(player.getUuid(), piece.getVariant());
+                    if ((baseMask & 0b1111) == 0b1111) {
+                        grant(player, "mazi_cuatro_bases");
+                    }
                 }
             }
         }

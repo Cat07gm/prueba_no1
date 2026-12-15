@@ -54,7 +54,7 @@ public class TokenFornaitItem extends Item {
                         SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 0.7F, 1.35F
                 );
                 player.sendMessage(
-                        Text.literal("Token Fornait arrojado como trampa en el suelo").formatted(Formatting.AQUA),
+                        Text.literal("Token Fornait arrojado como trampa en el suelo").formatted(Formatting.GOLD),
                         true
                 );
             } else {

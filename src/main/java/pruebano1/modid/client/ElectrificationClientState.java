@@ -49,6 +49,8 @@ public final class ElectrificationClientState {
     }
 
     private static final Map<UUID, ClientEntry> CLIENT_ELECTRIFIED = new ConcurrentHashMap<>();
+    private static volatile boolean cachedLocalElectrified = false;
+    private static volatile boolean cachedAnyWorldElectrified = false;
     private static long clientAnimTick = 0L;
 
     private ElectrificationClientState() {
@@ -70,20 +72,38 @@ public final class ElectrificationClientState {
             }
         }
         ElectrificationManager.setClientElectrifiedUuids(CLIENT_ELECTRIFIED.keySet());
+        refreshFastStateFlags(MinecraftClient.getInstance());
     }
 
     public static void reset() {
         CLIENT_ELECTRIFIED.clear();
+        cachedLocalElectrified = false;
+        cachedAnyWorldElectrified = false;
         clientAnimTick = 0L;
         ElectrificationManager.clearClientMirror();
     }
 
-    public static boolean isLocalPlayerElectrified() {
-        MinecraftClient client = MinecraftClient.getInstance();
-        if (client == null || client.player == null || !client.player.isAlive()) {
-            return false;
+    private static void refreshFastStateFlags(@Nullable MinecraftClient client) {
+        if (client == null || client.world == null || client.player == null) {
+            cachedLocalElectrified = false;
+            cachedAnyWorldElectrified = false;
+            return;
         }
-        return isPlayerElectrified(client.player);
+        cachedLocalElectrified = isPlayerElectrified(client.player);
+        boolean anyWorld = !CLIENT_ELECTRIFIED.isEmpty();
+        if (!anyWorld) {
+            for (PlayerEntity player : client.world.getPlayers()) {
+                if (isPlayerElectrified(player)) {
+                    anyWorld = true;
+                    break;
+                }
+            }
+        }
+        cachedAnyWorldElectrified = anyWorld;
+    }
+
+    public static boolean isLocalPlayerElectrified() {
+        return cachedLocalElectrified;
     }
 
     public static boolean isPlayerElectrified(@Nullable PlayerEntity player) {
@@ -162,6 +182,11 @@ public final class ElectrificationClientState {
         if (removedAny) {
             ElectrificationManager.setClientElectrifiedUuids(CLIENT_ELECTRIFIED.keySet());
         }
+        refreshFastStateFlags(client);
+
+        if (!cachedAnyWorldElectrified) {
+            return;
+        }
 
         if (isLocalPlayerElectrified()) {
             client.player.setSprinting(false);
@@ -202,6 +227,9 @@ public final class ElectrificationClientState {
     }
 
     public static void renderWorld(WorldRenderContext context) {
+        if (!cachedAnyWorldElectrified) {
+            return;
+        }
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null || client.world == null || client.player == null) {
             return;

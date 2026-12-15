@@ -55,6 +55,7 @@ import pruebano1.modid.block.DeathMuralBlock;
 import pruebano1.modid.block.ForestNoticeBlock;
 import pruebano1.modid.block.MesaDrafteaDiazBlock;
 import pruebano1.modid.block.NeonSignBlock;
+import pruebano1.modid.block.OxxoContainerBlock;
 import pruebano1.modid.block.DjComponentBlock;
 import pruebano1.modid.block.DjControllerBlock;
 import pruebano1.modid.block.DrafteaBlock;
@@ -844,6 +845,25 @@ private static RegistryKey<Block> blockKey(String name) {
             .luminance(state -> 10)
             .sounds(BlockSoundGroup.AMETHYST_BLOCK));
 
+    public static final RegistryKey<Block> OXXO_FOOD_SHELF_KEY = blockKey("oxxo_food_shelf");
+    public static final RegistryKey<Item> OXXO_FOOD_SHELF_ITEM_KEY = itemKey("oxxo_food_shelf");
+    public static final Block OXXO_FOOD_SHELF = new OxxoContainerBlock(false, AbstractBlock.Settings.create()
+            .registryKey(OXXO_FOOD_SHELF_KEY)
+            .mapColor(MapColor.TERRACOTTA_RED)
+            .strength(1.8f, 4.0f)
+            .nonOpaque()
+            .sounds(BlockSoundGroup.METAL));
+
+    public static final RegistryKey<Block> OXXO_COOLER_KEY = blockKey("oxxo_cooler");
+    public static final RegistryKey<Item> OXXO_COOLER_ITEM_KEY = itemKey("oxxo_cooler");
+    public static final Block OXXO_COOLER = new OxxoContainerBlock(true, AbstractBlock.Settings.create()
+            .registryKey(OXXO_COOLER_KEY)
+            .mapColor(MapColor.LIGHT_BLUE)
+            .strength(2.2f, 5.0f)
+            .luminance(state -> 7)
+            .nonOpaque()
+            .sounds(BlockSoundGroup.GLASS));
+
     // Familias completas de madera estilo vanilla (Palmera, Mango, Platanero y Aguacate)
     private static Block createPalmPillarBlock(String id, MapColor topColor, MapColor sideColor) {
         return new PalmLogBlock(AbstractBlock.Settings.create()
@@ -1168,6 +1188,8 @@ private static RegistryKey<Block> blockKey(String name) {
 
         registerProgressionBlock(BALIZA_TERRY_KEY, BALIZA_TERRY_ITEM_KEY, BALIZA_TERRY, Rarity.RARE, false);
         registerProgressionBlock(BRECHA_GLITCH_KEY, BRECHA_GLITCH_ITEM_KEY, BRECHA_GLITCH, Rarity.EPIC, true);
+        registerBlock(OXXO_FOOD_SHELF_KEY, OXXO_FOOD_SHELF_ITEM_KEY, OXXO_FOOD_SHELF);
+        registerBlock(OXXO_COOLER_KEY, OXXO_COOLER_ITEM_KEY, OXXO_COOLER);
 
         // Descortezado con hacha e inflamabilidad estilo vanilla
         StrippableBlockRegistry.register(PALM_LOG, STRIPPED_PALM_LOG);
@@ -1252,6 +1274,8 @@ private static RegistryKey<Block> blockKey(String name) {
             entries.add(FOREST_GROUND_NOTICE);
             entries.add(BALIZA_TERRY);
             entries.add(BRECHA_GLITCH);
+            entries.add(OXXO_FOOD_SHELF);
+            entries.add(OXXO_COOLER);
             for (Block decor : CASINO_DECOR) {
                 entries.add(decor);
             }

@@ -105,7 +105,9 @@ public final class MobHealthHudOverlay {
             return;
         }
 
-        if (unwrapMob(client.targetedEntity, client.player) != null || trackedEntityId < 0 || (raycastSkipTick++ & 1) == 0) {
+        boolean directHit = unwrapMob(client.targetedEntity, client.player) != null;
+        boolean shouldQuery = directHit || (trackedEntityId >= 0 ? (raycastSkipTick++ & 1) == 0 : (raycastSkipTick++ % 3) == 0);
+        if (shouldQuery) {
             MobEntity lookedMob = findLookedAtMob(client);
             if (lookedMob != null) {
                 boolean isNewTarget = lookedMob.getId() != trackedEntityId;

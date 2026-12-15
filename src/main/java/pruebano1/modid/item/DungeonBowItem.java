@@ -43,7 +43,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
 import pruebano1.modid.ModBlocks;
 import pruebano1.modid.ModItem;
 import pruebano1.modid.ModParticles;
@@ -57,6 +59,7 @@ import pruebano1.modid.entity.ValentinaPrietaEntity;
 import pruebano1.modid.entity.VitorJugoEntity;
 import pruebano1.modid.entity.WhiteHouseGuardEntity;
 import pruebano1.modid.entity.YostinBiberEntity;
+import pruebano1.modid.network.DungeonBowArrowSyncPayload;
 import pruebano1.modid.world.AnoritaCraftLockHelper;
 import pruebano1.modid.world.AntiLonTerryDungeonManager;
 import pruebano1.modid.world.DungeonProgressionState;
@@ -95,7 +98,7 @@ public class DungeonBowItem extends BowItem {
                 Formatting.LIGHT_PURPLE, "tooltip.prueba_no1.anorita_sonic_bow"
         ),
         ASTRALITA_ANTI(
-                "astralita_anti_bow", 13, 4.55F, 4.3D, 0.018D, 0.20F, 2, true,
+                "astralita_anti_bow", 13, 4.55F, 4.3D, 0.018D, 0.20F, 2, false,
                 Formatting.AQUA, "tooltip.prueba_no1.astralita_anti_bow"
         );
 
@@ -154,6 +157,14 @@ public class DungeonBowItem extends BowItem {
     private static final int ANTI_INGOT_COST = 2;
     private static final int ANTI_FULGURITE_COST = 1;
 
+    public static final int ABILITY_SCARLET = 1;
+    public static final int ABILITY_JOTWILS_ACOUSTIC = 1 << 1;
+    public static final int ABILITY_PRESIDENTIAL_SNIPER = 1 << 2;
+    public static final int ABILITY_SALARIO_IMPERIAL = 1 << 3;
+    public static final int ABILITY_ANORITA_SONIC = 1 << 4;
+    private static final float CHROMIC_ABILITY_PROC_CHANCE = 0.35F;
+    private static final int MAX_PENDING_CLIENT_ARROW_SYNCS = 256;
+
     private record SniperTrialState(int hits, long lastHitTick, RegistryKey<World> dim) {}
 
     private static final DustParticleEffect SCARLET_DUST = new DustParticleEffect(0xDC2626, 1.15F);
@@ -170,12 +181,61 @@ public class DungeonBowItem extends BowItem {
     private static final Map<UUID, Long> LAST_IMPERIAL_ABSORPTION_TICK = new ConcurrentHashMap<>();
     private static final Map<UUID, Integer> ACOUSTIC_SHOT_COUNTER = new ConcurrentHashMap<>();
     private static final Map<UUID, SniperTrialState> SNIPER_TRIAL_PROGRESS = new ConcurrentHashMap<>();
+    private static final ThreadLocal<Integer> ACTIVE_SHOT_ABILITY_MASK = ThreadLocal.withInitial(() -> 0);
+    private static final Map<Integer, DungeonBowArrowSyncPayload> PENDING_CLIENT_ARROW_SYNC = new ConcurrentHashMap<>();
 
     private final Kind kind;
 
     public DungeonBowItem(Kind kind, Item.Settings settings) {
         super(settings);
         this.kind = kind;
+    }
+
+    public static @Nullable DungeonBowItem getByKind(@Nullable Kind kind) {
+        if (kind == null) {
+            return null;
+        }
+        Item item = switch (kind) {
+            case SCARLET -> ModItem.SCARLET_BOW;
+            case JOTWILS_ACOUSTIC -> ModItem.JOTWILS_ACOUSTIC_BOW;
+            case PRESIDENTIAL_SNIPER -> ModItem.PRESIDENTIAL_SNIPER_BOW;
+            case SALARIO_IMPERIAL -> ModItem.SALARIO_IMPERIAL_BOW;
+            case ANORITA_SONIC -> ModItem.ANORITA_SONIC_BOW;
+            case ASTRALITA_ANTI -> ModItem.ASTRALITA_ANTI_BOW;
+        };
+        return item instanceof DungeonBowItem bow ? bow : null;
+    }
+
+    public static void putPendingClientArrowSync(@Nullable DungeonBowArrowSyncPayload payload) {
+        if (payload == null) {
+            return;
+        }
+        if (PENDING_CLIENT_ARROW_SYNC.size() >= MAX_PENDING_CLIENT_ARROW_SYNCS) {
+            PENDING_CLIENT_ARROW_SYNC.clear();
+        }
+        PENDING_CLIENT_ARROW_SYNC.put(payload.entityId(), payload);
+    }
+
+    public static @Nullable DungeonBowArrowSyncPayload consumePendingClientArrowSync(int entityId) {
+        return PENDING_CLIENT_ARROW_SYNC.remove(entityId);
+    }
+
+    public static void clearClientCaches() {
+        PENDING_CLIENT_ARROW_SYNC.clear();
+    }
+
+    private static int rollChromicAbilities(Random random) {
+        int mask = 0;
+        if (random.nextFloat() < CHROMIC_ABILITY_PROC_CHANCE) mask |= ABILITY_SCARLET;
+        if (random.nextFloat() < CHROMIC_ABILITY_PROC_CHANCE) mask |= ABILITY_JOTWILS_ACOUSTIC;
+        if (random.nextFloat() < CHROMIC_ABILITY_PROC_CHANCE) mask |= ABILITY_PRESIDENTIAL_SNIPER;
+        if (random.nextFloat() < CHROMIC_ABILITY_PROC_CHANCE) mask |= ABILITY_SALARIO_IMPERIAL;
+        if (random.nextFloat() < CHROMIC_ABILITY_PROC_CHANCE) mask |= ABILITY_ANORITA_SONIC;
+        return mask;
+    }
+
+    private static int getArrowAbilityMask(@Nullable PersistentProjectileEntity arrow) {
+        return arrow instanceof DungeonBowArrowAccess access ? access.prueba_no1$getRolledAbilityMask() : 0;
     }
 
     public Kind getKind() {
@@ -194,8 +254,22 @@ public class DungeonBowItem extends BowItem {
         return this.kind.arrowGravity;
     }
 
+    public double getArrowGravity(@Nullable PersistentProjectileEntity arrow) {
+        if (this.kind == Kind.ASTRALITA_ANTI && (getArrowAbilityMask(arrow) & ABILITY_PRESIDENTIAL_SNIPER) != 0) {
+            return 0.012D;
+        }
+        return this.kind.arrowGravity;
+    }
+
     public boolean ignoresWaterDrag() {
         return this.kind.ignoresWaterDrag;
+    }
+
+    public boolean ignoresWaterDrag(@Nullable PersistentProjectileEntity arrow) {
+        if (this.kind.ignoresWaterDrag) {
+            return true;
+        }
+        return this.kind == Kind.ASTRALITA_ANTI && (getArrowAbilityMask(arrow) & ABILITY_ANORITA_SONIC) != 0;
     }
 
     public float getCustomPullProgress(int useTicks) {
@@ -284,31 +358,50 @@ public class DungeonBowItem extends BowItem {
 
         if (world instanceof ServerWorld serverWorld) {
             boolean critical = pull >= 1.0F;
-            this.shootAll(
-                    serverWorld,
-                    player,
-                    player.getActiveHand(),
-                    stack,
-                    projectiles,
-                    pull * this.kind.projectileSpeed,
-                    1.0F,
-                    critical,
-                    null
-            );
+            int rolledMask = (this.kind == Kind.ASTRALITA_ANTI)
+                    ? rollChromicAbilities(serverWorld.getRandom())
+                    : 0;
+            float shotSpeed = pull * this.kind.projectileSpeed
+                    * ((this.kind == Kind.ASTRALITA_ANTI && (rolledMask & ABILITY_PRESIDENTIAL_SNIPER) != 0) ? 1.08F : 1.0F);
 
-            if (this.kind == Kind.JOTWILS_ACOUSTIC && critical && !stack.isEmpty()) {
-                int shotCount = ACOUSTIC_SHOT_COUNTER.merge(player.getUuid(), 1, Integer::sum);
-                if (shotCount % 3 == 0) {
+            ACTIVE_SHOT_ABILITY_MASK.set(rolledMask);
+            try {
+                this.shootAll(
+                        serverWorld,
+                        player,
+                        player.getActiveHand(),
+                        stack,
+                        projectiles,
+                        shotSpeed,
+                        1.0F,
+                        critical,
+                        null
+                );
+
+                if (this.kind == Kind.JOTWILS_ACOUSTIC && critical && !stack.isEmpty()) {
+                    int shotCount = ACOUSTIC_SHOT_COUNTER.merge(player.getUuid(), 1, Integer::sum);
+                    if (shotCount % 3 == 0) {
+                        spawnAcousticEncoreArrow(serverWorld, player, stack, pull);
+                    }
+                } else if (this.kind == Kind.ASTRALITA_ANTI && (rolledMask & ABILITY_JOTWILS_ACOUSTIC) != 0 && !stack.isEmpty()) {
                     spawnAcousticEncoreArrow(serverWorld, player, stack, pull);
                 }
-            }
 
-            if (this.kind == Kind.SALARIO_IMPERIAL && pull >= 0.85F && !stack.isEmpty()) {
-                spawnSalarioImperialSalvo(serverWorld, player, stack, pull, critical);
-            }
+                if ((this.kind == Kind.SALARIO_IMPERIAL && pull >= 0.85F && !stack.isEmpty())
+                        || (this.kind == Kind.ASTRALITA_ANTI && (rolledMask & ABILITY_SALARIO_IMPERIAL) != 0 && !stack.isEmpty())) {
+                    spawnSalarioImperialSalvo(serverWorld, player, stack, pull, critical);
+                }
 
-            if (this.kind == Kind.SALARIO_IMPERIAL && usedBienestarAmmo) {
-                grantImperialBienestarAbsorption(serverWorld, player);
+                if (usedBienestarAmmo && (this.kind == Kind.SALARIO_IMPERIAL
+                        || (this.kind == Kind.ASTRALITA_ANTI && (rolledMask & ABILITY_SALARIO_IMPERIAL) != 0))) {
+                    grantImperialBienestarAbsorption(serverWorld, player);
+                }
+
+                if (this.kind == Kind.ASTRALITA_ANTI && rolledMask != 0) {
+                    playChromicAbilityHintSounds(serverWorld, player, rolledMask);
+                }
+            } finally {
+                ACTIVE_SHOT_ABILITY_MASK.set(0);
             }
         }
 
@@ -327,17 +420,38 @@ public class DungeonBowItem extends BowItem {
     ) {
         ProjectileEntity projectile = super.createArrowEntity(world, shooter, weaponStack, projectileStack, critical);
         if (projectile instanceof DungeonBowArrowAccess access) {
-            access.prueba_no1$configureDungeonBowArrow(this.kind.baseArrowDamage, this.kind.bonusPierce);
+            int rolledMask = (this.kind == Kind.ASTRALITA_ANTI) ? ACTIVE_SHOT_ABILITY_MASK.get() : 0;
+            int extraPierce = computeEffectiveBonusPierce(rolledMask);
+            access.prueba_no1$configureDungeonBowArrow(this.kind, this.kind.baseArrowDamage, extraPierce, rolledMask);
         }
         return projectile;
+    }
+
+    private int computeEffectiveBonusPierce(int rolledMask) {
+        int extraPierce = this.kind.bonusPierce;
+        if (this.kind == Kind.ASTRALITA_ANTI) {
+            if ((rolledMask & ABILITY_PRESIDENTIAL_SNIPER) != 0) {
+                extraPierce += 1;
+            }
+            if ((rolledMask & ABILITY_ANORITA_SONIC) != 0) {
+                extraPierce += 1;
+            }
+        }
+        return extraPierce;
     }
 
     private void spawnAcousticEncoreArrow(ServerWorld world, PlayerEntity player, ItemStack bowStack, float pull) {
         ItemStack phantomAmmo = new ItemStack(Items.ARROW);
         phantomAmmo.set(DataComponentTypes.INTANGIBLE_PROJECTILE, Unit.INSTANCE);
         ProjectileEntity extra = super.createArrowEntity(world, player, bowStack, phantomAmmo, true);
+        int rolledMask = (this.kind == Kind.ASTRALITA_ANTI) ? ACTIVE_SHOT_ABILITY_MASK.get() : 0;
         if (extra instanceof DungeonBowArrowAccess access) {
-            access.prueba_no1$configureDungeonBowArrow(this.kind.baseArrowDamage * 0.70D, this.kind.bonusPierce);
+            access.prueba_no1$configureDungeonBowArrow(
+                    this.kind,
+                    this.kind.baseArrowDamage * 0.70D,
+                    computeEffectiveBonusPierce(rolledMask),
+                    rolledMask
+            );
         }
         if (extra instanceof PersistentProjectileEntity persistent) {
             persistent.pickupType = PersistentProjectileEntity.PickupPermission.CREATIVE_ONLY;
@@ -363,11 +477,18 @@ public class DungeonBowItem extends BowItem {
         ItemStack phantomAmmo = new ItemStack(Items.ARROW);
         phantomAmmo.set(DataComponentTypes.INTANGIBLE_PROJECTILE, Unit.INSTANCE);
         float sideSpeed = pull * this.kind.projectileSpeed * 0.96F;
+        int rolledMask = (this.kind == Kind.ASTRALITA_ANTI) ? ACTIVE_SHOT_ABILITY_MASK.get() : 0;
+        int effectivePierce = computeEffectiveBonusPierce(rolledMask);
         float[] yawOffsets = {-5.5F, 5.5F};
         for (float yawOffset : yawOffsets) {
             ProjectileEntity sideProj = super.createArrowEntity(world, player, bowStack, phantomAmmo, critical);
             if (sideProj instanceof DungeonBowArrowAccess access) {
-                access.prueba_no1$configureDungeonBowArrow(this.kind.baseArrowDamage * 0.50D, this.kind.bonusPierce);
+                access.prueba_no1$configureDungeonBowArrow(
+                        this.kind,
+                        this.kind.baseArrowDamage * 0.50D,
+                        effectivePierce,
+                        rolledMask
+                );
             }
             if (sideProj instanceof PersistentProjectileEntity persistent) {
                 persistent.pickupType = PersistentProjectileEntity.PickupPermission.CREATIVE_ONLY;
@@ -378,6 +499,21 @@ public class DungeonBowItem extends BowItem {
                     phantomAmmo,
                     p -> p.setVelocity(player, player.getPitch(), player.getYaw() + yawOffset, 0.0F, sideSpeed, 1.0F)
             );
+        }
+    }
+
+    private static void playChromicAbilityHintSounds(ServerWorld world, PlayerEntity player, int rolledMask) {
+        if ((rolledMask & ABILITY_SALARIO_IMPERIAL) != 0) {
+            world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.45F, 1.30F);
+        }
+        if ((rolledMask & ABILITY_PRESIDENTIAL_SNIPER) != 0) {
+            world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                    ModSounds.GUARD_PISTOL_SHOT, SoundCategory.PLAYERS, 0.28F, 1.55F);
+        }
+        if ((rolledMask & ABILITY_ANORITA_SONIC) != 0) {
+            world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.BLOCK_AMETHYST_CLUSTER_HIT, SoundCategory.PLAYERS, 0.45F, 1.35F);
         }
     }
 
@@ -441,7 +577,30 @@ public class DungeonBowItem extends BowItem {
                 yield mult;
             }
             case SALARIO_IMPERIAL, ANORITA_SONIC -> 1.0D;
-            case ASTRALITA_ANTI -> AntiLonTerryDungeonManager.isAntiTeam(target) ? 1.25D : 1.0D;
+            case ASTRALITA_ANTI -> {
+                double mult = AntiLonTerryDungeonManager.isAntiTeam(target) ? 1.25D : 1.0D;
+                int mask = getArrowAbilityMask(arrow);
+                Entity owner = arrow.getOwner();
+                if ((mask & ABILITY_SCARLET) != 0 && isIslaPensteinEntity(target)) {
+                    mult *= 1.15D;
+                }
+                if ((mask & ABILITY_JOTWILS_ACOUSTIC) != 0 && JotwilsScarletSwordItem.isJoseTorresStageEntity(target)) {
+                    mult *= 1.15D;
+                }
+                if ((mask & ABILITY_PRESIDENTIAL_SNIPER) != 0) {
+                    if (isCasaBlancaEntity(target)) {
+                        mult *= 1.12D;
+                    }
+                    if (owner != null && owner.squaredDistanceTo(target) >= SNIPER_LONG_RANGE_SQ) {
+                        mult *= 1.25D;
+                    }
+                }
+                if ((mask & ABILITY_ANORITA_SONIC) != 0
+                        && (arrow.isTouchingWater() || target.isTouchingWater() || (owner != null && owner.isTouchingWater()))) {
+                    mult *= 1.25D;
+                }
+                yield mult;
+            }
         };
     }
 
@@ -455,60 +614,21 @@ public class DungeonBowItem extends BowItem {
         switch (this.kind) {
             case SCARLET -> {
                 if (arrow.isCritical()) {
-                    target.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 80, 0, false, true, true));
-                    target.timeUntilRegen = 0;
-                    target.damage(world, world.getDamageSources().indirectMagic(arrow, ownerEntity), 2.0F);
-                    world.spawnParticles(SCARLET_DUST, target.getX(), target.getBodyY(0.55D), target.getZ(),
-                            10, 0.30D, 0.40D, 0.30D, 0.03D);
-                    world.spawnParticles(ParticleTypes.CRIT, target.getX(), target.getBodyY(0.55D), target.getZ(),
-                            6, 0.25D, 0.35D, 0.25D, 0.05D);
+                    applyScarletHitEffect(world, arrow, ownerEntity, target);
                 }
             }
             case JOTWILS_ACOUSTIC -> {
                 if (arrow.isCritical()) {
-                    target.setOnFireFor(4.0F);
-                    target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 1, false, true, true));
-                    target.setFrozenTicks(Math.min(target.getMinFreezeDamageTicks() + 70, 220));
-                    world.playSound(null, target.getX(), target.getY(), target.getZ(),
-                            SoundEvents.BLOCK_NOTE_BLOCK_GUITAR.value(), SoundCategory.PLAYERS, 0.90F, 1.35F);
-                    world.spawnParticles(ParticleTypes.FLAME, target.getX(), target.getBodyY(0.55D), target.getZ(),
-                            8, 0.30D, 0.40D, 0.30D, 0.03D);
-                    world.spawnParticles(ParticleTypes.SNOWFLAKE, target.getX(), target.getBodyY(0.55D), target.getZ(),
-                            10, 0.32D, 0.42D, 0.32D, 0.03D);
-                    world.spawnParticles(ParticleTypes.NOTE, target.getX(), target.getBodyY(0.90D), target.getZ(),
-                            3, 0.35D, 0.20D, 0.35D, 0.50D);
+                    applyAcousticHitEffect(world, target);
                 }
             }
             case PRESIDENTIAL_SNIPER -> {
                 if (ownerEntity != null && ownerEntity.squaredDistanceTo(target) >= SNIPER_LONG_RANGE_SQ) {
-                    world.playSound(null, target.getX(), target.getY(), target.getZ(),
-                            ModSounds.GUARD_BULLET_HIT, SoundCategory.PLAYERS, 0.80F, 1.25F);
-                    world.spawnParticles(PRESIDENTIAL_BLUE_DUST, target.getX(), target.getBodyY(0.55D), target.getZ(),
-                            6, 0.28D, 0.38D, 0.28D, 0.04D);
-                    world.spawnParticles(PRESIDENTIAL_WHITE_DUST, target.getX(), target.getBodyY(0.55D), target.getZ(),
-                            5, 0.28D, 0.38D, 0.28D, 0.04D);
-                    world.spawnParticles(PRESIDENTIAL_RED_DUST, target.getX(), target.getBodyY(0.55D), target.getZ(),
-                            6, 0.28D, 0.38D, 0.28D, 0.04D);
+                    applySniperHitVfx(world, target);
                 }
             }
             case SALARIO_IMPERIAL -> {
-                world.spawnParticles(IMPERIAL_EMERALD_DUST, target.getX(), target.getBodyY(0.55D), target.getZ(),
-                        6, 0.28D, 0.38D, 0.28D, 0.03D);
-                world.spawnParticles(IMPERIAL_CYAN_DUST, target.getX(), target.getBodyY(0.55D), target.getZ(),
-                        5, 0.28D, 0.38D, 0.28D, 0.03D);
-                if (arrow.isCritical()) {
-                    target.setOnFireFor(3.0F);
-                    Box waveBox = target.getBoundingBox().expand(2.6D, 1.6D, 2.6D);
-                    for (HostileEntity nearby : world.getEntitiesByClass(HostileEntity.class, waveBox, e -> e.isAlive() && e != target)) {
-                        nearby.setOnFireFor(2.5F);
-                        nearby.damage(world, world.getDamageSources().indirectMagic(arrow, ownerEntity), 3.5F);
-                    }
-                    world.spawnParticles(ParticleTypes.FLAME, target.getX(), target.getBodyY(0.45D), target.getZ(),
-                            10, 0.75D, 0.30D, 0.75D, 0.03D);
-                    if (livingOwner instanceof PlayerEntity ownerPlayer) {
-                        grantImperialBienestarAbsorption(world, ownerPlayer);
-                    }
-                }
+                applyImperialHitEffect(world, arrow, ownerEntity, livingOwner, target, arrow.isCritical());
             }
             case ANORITA_SONIC -> {
                 if (arrow.isCritical() && livingOwner != null) {
@@ -528,6 +648,89 @@ public class DungeonBowItem extends BowItem {
                     world.spawnParticles(ANTI_PURPLE_DUST, target.getX(), target.getBodyY(0.55D), target.getZ(),
                             8, 0.35D, 0.45D, 0.35D, 0.04D);
                 }
+                int mask = getArrowAbilityMask(arrow);
+                if ((mask & ABILITY_SCARLET) != 0 && target.isAlive()) {
+                    applyScarletHitEffect(world, arrow, ownerEntity, target);
+                }
+                if ((mask & ABILITY_JOTWILS_ACOUSTIC) != 0 && target.isAlive()) {
+                    applyAcousticHitEffect(world, target);
+                }
+                if ((mask & ABILITY_PRESIDENTIAL_SNIPER) != 0 && target.isAlive()) {
+                    applySniperHitVfx(world, target);
+                }
+                if ((mask & ABILITY_SALARIO_IMPERIAL) != 0 && target.isAlive()) {
+                    applyImperialHitEffect(world, arrow, ownerEntity, livingOwner, target, true);
+                }
+                if ((mask & ABILITY_ANORITA_SONIC) != 0 && livingOwner != null && target.isAlive()) {
+                    AnoritaSwordItem.triggerSonicCrystalPulse(world, livingOwner, target, null);
+                }
+            }
+        }
+    }
+
+    private static void applyScarletHitEffect(
+            ServerWorld world,
+            PersistentProjectileEntity arrow,
+            @Nullable Entity ownerEntity,
+            LivingEntity target
+    ) {
+        target.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 80, 0, false, true, true));
+        target.timeUntilRegen = 0;
+        target.damage(world, world.getDamageSources().indirectMagic(arrow, ownerEntity), 2.0F);
+        world.spawnParticles(SCARLET_DUST, target.getX(), target.getBodyY(0.55D), target.getZ(),
+                10, 0.30D, 0.40D, 0.30D, 0.03D);
+        world.spawnParticles(ParticleTypes.CRIT, target.getX(), target.getBodyY(0.55D), target.getZ(),
+                6, 0.25D, 0.35D, 0.25D, 0.05D);
+    }
+
+    private static void applyAcousticHitEffect(ServerWorld world, LivingEntity target) {
+        target.setOnFireFor(4.0F);
+        target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 1, false, true, true));
+        target.setFrozenTicks(Math.min(target.getMinFreezeDamageTicks() + 70, 220));
+        world.playSound(null, target.getX(), target.getY(), target.getZ(),
+                SoundEvents.BLOCK_NOTE_BLOCK_GUITAR.value(), SoundCategory.PLAYERS, 0.90F, 1.35F);
+        world.spawnParticles(ParticleTypes.FLAME, target.getX(), target.getBodyY(0.55D), target.getZ(),
+                8, 0.30D, 0.40D, 0.30D, 0.03D);
+        world.spawnParticles(ParticleTypes.SNOWFLAKE, target.getX(), target.getBodyY(0.55D), target.getZ(),
+                10, 0.32D, 0.42D, 0.32D, 0.03D);
+        world.spawnParticles(ParticleTypes.NOTE, target.getX(), target.getBodyY(0.90D), target.getZ(),
+                3, 0.35D, 0.20D, 0.35D, 0.50D);
+    }
+
+    private static void applySniperHitVfx(ServerWorld world, LivingEntity target) {
+        world.playSound(null, target.getX(), target.getY(), target.getZ(),
+                ModSounds.GUARD_BULLET_HIT, SoundCategory.PLAYERS, 0.80F, 1.25F);
+        world.spawnParticles(PRESIDENTIAL_BLUE_DUST, target.getX(), target.getBodyY(0.55D), target.getZ(),
+                6, 0.28D, 0.38D, 0.28D, 0.04D);
+        world.spawnParticles(PRESIDENTIAL_WHITE_DUST, target.getX(), target.getBodyY(0.55D), target.getZ(),
+                5, 0.28D, 0.38D, 0.28D, 0.04D);
+        world.spawnParticles(PRESIDENTIAL_RED_DUST, target.getX(), target.getBodyY(0.55D), target.getZ(),
+                6, 0.28D, 0.38D, 0.28D, 0.04D);
+    }
+
+    private static void applyImperialHitEffect(
+            ServerWorld world,
+            PersistentProjectileEntity arrow,
+            @Nullable Entity ownerEntity,
+            @Nullable LivingEntity livingOwner,
+            LivingEntity target,
+            boolean triggerWave
+    ) {
+        world.spawnParticles(IMPERIAL_EMERALD_DUST, target.getX(), target.getBodyY(0.55D), target.getZ(),
+                6, 0.28D, 0.38D, 0.28D, 0.03D);
+        world.spawnParticles(IMPERIAL_CYAN_DUST, target.getX(), target.getBodyY(0.55D), target.getZ(),
+                5, 0.28D, 0.38D, 0.28D, 0.03D);
+        if (triggerWave) {
+            target.setOnFireFor(3.0F);
+            Box waveBox = target.getBoundingBox().expand(2.6D, 1.6D, 2.6D);
+            for (HostileEntity nearby : world.getEntitiesByClass(HostileEntity.class, waveBox, e -> e.isAlive() && e != target)) {
+                nearby.setOnFireFor(2.5F);
+                nearby.damage(world, world.getDamageSources().indirectMagic(arrow, ownerEntity), 3.5F);
+            }
+            world.spawnParticles(ParticleTypes.FLAME, target.getX(), target.getBodyY(0.45D), target.getZ(),
+                    10, 0.75D, 0.30D, 0.75D, 0.03D);
+            if (livingOwner instanceof PlayerEntity ownerPlayer) {
+                grantImperialBienestarAbsorption(world, ownerPlayer);
             }
         }
     }
@@ -564,6 +767,31 @@ public class DungeonBowItem extends BowItem {
                         (arrow.age & 2) == 0 ? ANTI_CYAN_DUST : ANTI_PURPLE_DUST,
                         x, y, z, 0.0D, 0.0D, 0.0D
                 );
+                int mask = getArrowAbilityMask(arrow);
+                if ((mask & ABILITY_SCARLET) != 0) {
+                    world.addParticle(SCARLET_DUST, x, y, z, 0.0D, 0.0D, 0.0D);
+                }
+                if ((mask & ABILITY_JOTWILS_ACOUSTIC) != 0) {
+                    world.addParticle(
+                            (arrow.age & 2) == 0 ? ParticleTypes.FLAME : ParticleTypes.SNOWFLAKE,
+                            x, y, z, 0.0D, 0.0D, 0.0D
+                    );
+                }
+                if ((mask & ABILITY_PRESIDENTIAL_SNIPER) != 0) {
+                    world.addParticle(PRESIDENTIAL_BLUE_DUST, x, y, z, 0.0D, 0.0D, 0.0D);
+                }
+                if ((mask & ABILITY_SALARIO_IMPERIAL) != 0) {
+                    world.addParticle(
+                            (arrow.age & 2) == 0 ? IMPERIAL_EMERALD_DUST : IMPERIAL_CYAN_DUST,
+                            x, y, z, 0.0D, 0.0D, 0.0D
+                    );
+                }
+                if ((mask & ABILITY_ANORITA_SONIC) != 0) {
+                    world.addParticle(
+                            arrow.isTouchingWater() ? ParticleTypes.BUBBLE : ANORITA_VIOLET_DUST,
+                            x, y, z, 0.0D, 0.0D, 0.0D
+                    );
+                }
             }
         }
     }

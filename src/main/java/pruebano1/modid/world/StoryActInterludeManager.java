@@ -66,8 +66,22 @@ public final class StoryActInterludeManager {
         }
     }
 
+    private static final class ActiveChromicStorm {
+        final RegistryKey<World> dim;
+        final BlockPos centerPos;
+        final long expiresTick;
+        final List<UUID> mobUuids = new ArrayList<>();
+
+        ActiveChromicStorm(RegistryKey<World> dim, BlockPos centerPos, long expiresTick) {
+            this.dim = dim;
+            this.centerPos = centerPos;
+            this.expiresTick = expiresTick;
+        }
+    }
+
     private static final Map<BreachKey, ActiveBreach> ACTIVE_BREACHES = new ConcurrentHashMap<>();
     private static final Map<BreachKey, Long> LIGHTNING_COOLDOWNS = new ConcurrentHashMap<>();
+    private static final List<ActiveChromicStorm> ACTIVE_CHROMIC_STORMS = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     private StoryActInterludeManager() {
     }
@@ -75,6 +89,7 @@ public final class StoryActInterludeManager {
     public static void clearServerCaches() {
         ACTIVE_BREACHES.clear();
         LIGHTNING_COOLDOWNS.clear();
+        ACTIVE_CHROMIC_STORMS.clear();
     }
 
     public static void registerCallbacks() {
@@ -335,10 +350,21 @@ public final class StoryActInterludeManager {
             world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.BLOCKS, 1.0F, 0.6F);
             return ActionResult.SUCCESS;
         }
-        if (!isFarFromProtectedHubs(world, pos, 48.0D)) {
-            player.sendMessage(Text.literal("Aléjate al menos 48 bloques del Lobby y de Draftea para canalizar rayos.")
+        if (!isFarFromProtectedHubs(world, pos, 48.0D)
+                || pruebano1.modid.Prueba_no1.isPosInAnyModDungeon(world, pos)
+                || WhiteHousePrisonManager.isProtectedPrisonBlock(world, pos)
+                || AntiLonTerryDungeonManager.isProtectedBlock(world, pos)) {
+            player.sendMessage(Text.literal("Aléjate del Lobby, Draftea y dungeons para canalizar rayos crómicos.")
                     .formatted(Formatting.RED), false);
             world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.BLOCKS, 1.0F, 0.55F);
+            return ActionResult.SUCCESS;
+        }
+        if (ArmandoElOrdenManager.isArmandoNight(world)
+                || DesarmandoElDesordenManager.isDesarmandoNight(world)
+                || NocheRedsManager.isNocheRedsActive(world)) {
+            player.sendMessage(Text.literal("No puedes invocar una Tormenta Crómica durante un evento nocturno especial.")
+                    .formatted(Formatting.YELLOW), true);
+            world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.BLOCKS, 1.0F, 0.65F);
             return ActionResult.SUCCESS;
         }
 
@@ -420,11 +446,34 @@ public final class StoryActInterludeManager {
         return entity != null && entity.getCommandTags().contains(CHROMIC_STORM_TAG);
     }
 
+    public static boolean hasActiveChromicStormNear(@Nullable ServerWorld world, @Nullable BlockPos pos, double radius) {
+        if (world == null || pos == null || ACTIVE_CHROMIC_STORMS.isEmpty()) {
+            return false;
+        }
+        long now = world.getTime();
+        double maxSq = radius * radius;
+        RegistryKey<World> dim = world.getRegistryKey();
+        for (ActiveChromicStorm storm : ACTIVE_CHROMIC_STORMS) {
+            if (!storm.dim.equals(dim) || now > storm.expiresTick) {
+                continue;
+            }
+            for (UUID id : storm.mobUuids) {
+                Entity mob = world.getEntity(id);
+                if (mob != null && mob.isAlive() && mob.squaredDistanceTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D) <= maxSq) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private static void spawnChromicStormWave(ServerWorld world, BlockPos pos, ServerPlayerEntity player) {
         int nearbyPlayers = world.getPlayers(p -> !p.isSpectator() && p.isAlive()
                 && p.squaredDistanceTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D) <= 48.0D * 48.0D).size();
         int extraPlayers = Math.max(0, nearbyPlayers - 1);
         int count = 5 + world.random.nextInt(3) + 2 * extraPlayers;
+
+        ActiveChromicStorm storm = new ActiveChromicStorm(world.getRegistryKey(), pos.toImmutable(), world.getTime() + 20L * 180L);
 
         for (int i = 0; i < count; i++) {
             double angle = (Math.PI * 2.0D * i) / count + world.random.nextDouble() * 0.45D;
@@ -453,6 +502,7 @@ public final class StoryActInterludeManager {
                 mob.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 20 * 180, 0, true, false, false));
                 mob.setTarget(player);
                 if (world.spawnEntity(mob)) {
+                    storm.mobUuids.add(mob.getUuid());
                     world.spawnParticles(
                             ParticleTypes.ELECTRIC_SPARK,
                             sx, sy + 0.9D, sz,
@@ -460,6 +510,9 @@ public final class StoryActInterludeManager {
                     );
                 }
             }
+        }
+        if (!storm.mobUuids.isEmpty()) {
+            ACTIVE_CHROMIC_STORMS.add(storm);
         }
     }
 
@@ -527,7 +580,11 @@ public final class StoryActInterludeManager {
     }
 
     public static void tickServer(MinecraftServer server) {
-        if (server == null || ACTIVE_BREACHES.isEmpty()) {
+        if (server == null) {
+            return;
+        }
+        tickChromicStorms(server);
+        if (ACTIVE_BREACHES.isEmpty()) {
             return;
         }
         Iterator<Map.Entry<BreachKey, ActiveBreach>> it = ACTIVE_BREACHES.entrySet().iterator();
@@ -602,6 +659,50 @@ public final class StoryActInterludeManager {
                     }
                 }
                 StoryProgressionState.broadcastToAll(server);
+            }
+        }
+    }
+
+    private static void tickChromicStorms(MinecraftServer server) {
+        if (ACTIVE_CHROMIC_STORMS.isEmpty() || server.getTicks() % 20 != 0) {
+            return;
+        }
+        Iterator<ActiveChromicStorm> stormIt = ACTIVE_CHROMIC_STORMS.iterator();
+        while (stormIt.hasNext()) {
+            ActiveChromicStorm storm = stormIt.next();
+            ServerWorld world = server.getWorld(storm.dim);
+            if (world == null) {
+                ACTIVE_CHROMIC_STORMS.remove(storm);
+                continue;
+            }
+            long now = world.getTime();
+            boolean expired = now >= storm.expiresTick
+                    || ArmandoElOrdenManager.isArmandoNight(world)
+                    || DesarmandoElDesordenManager.isDesarmandoNight(world)
+                    || NocheRedsManager.isNocheRedsActive(world);
+
+            Iterator<UUID> mobIt = storm.mobUuids.iterator();
+            while (mobIt.hasNext()) {
+                UUID mobId = mobIt.next();
+                Entity entity = world.getEntity(mobId);
+                if (entity == null || !entity.isAlive()) {
+                    mobIt.remove();
+                    continue;
+                }
+                BlockPos mobPos = entity.getBlockPos();
+                boolean inForbiddenArea = LobbyTowerManager.isProtected(world, mobPos)
+                        || DrafteaCasinoManager.isInSafeZone(world, mobPos)
+                        || DrafteaCasinoManager.isProtectedBlock(world, mobPos)
+                        || pruebano1.modid.Prueba_no1.isPosInAnyModDungeon(world, mobPos)
+                        || WhiteHousePrisonManager.isProtectedPrisonBlock(world, mobPos)
+                        || AntiLonTerryDungeonManager.isProtectedBlock(world, mobPos);
+                if (expired || inForbiddenArea) {
+                    entity.discard();
+                    mobIt.remove();
+                }
+            }
+            if (storm.mobUuids.isEmpty() || expired) {
+                ACTIVE_CHROMIC_STORMS.remove(storm);
             }
         }
     }

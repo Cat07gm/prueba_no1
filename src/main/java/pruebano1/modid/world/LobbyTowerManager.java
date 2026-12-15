@@ -176,8 +176,10 @@ public final class LobbyTowerManager {
             }
             int prefX = MathHelper.floor(preferred.x);
             int prefZ = MathHelper.floor(preferred.z);
+            if (!world.isChunkLoaded(prefX >> 4, prefZ >> 4)) {
+                return preferred;
+            }
             int roofFeetY = baseY + LobbyTowerPiece.ROOF_Y + 1;
-            world.getChunk(prefX >> 4, prefZ >> 4);
 
             BlockPos prefFeet = new BlockPos(prefX, roofFeetY, prefZ);
             if (isSafeRoofStandingSpot(world, prefFeet, true)) {
@@ -220,7 +222,9 @@ public final class LobbyTowerManager {
                         if (Math.abs(candX - centerX()) > 7 || Math.abs(candZ - centerZ()) > 7) {
                             continue;
                         }
-                        world.getChunk(candX >> 4, candZ >> 4);
+                        if (!world.isChunkLoaded(candX >> 4, candZ >> 4)) {
+                            continue;
+                        }
                         BlockPos cand = new BlockPos(candX, roofFeetY, candZ);
                         if (isSafeRoofStandingSpot(world, cand, requireSolidNeighbors)) {
                             double dSq = (double) dx * dx + (double) dz * dz;

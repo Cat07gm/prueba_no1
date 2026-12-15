@@ -27,6 +27,18 @@ public abstract class AbstractClientPlayerBowFovMixin {
                 raw *= zoomScale;
                 cir.setReturnValue(MathHelper.lerp(fovEffectScale, 1.0F, raw));
             }
+        } else if (firstPerson && self.isUsingItem() && self.getActiveItem().isOf(pruebano1.modid.ModItem.LUPA)) {
+            float effectiveScale = Math.max(0.35F, fovEffectScale);
+            float t = MathHelper.clamp(self.getItemUseTime() / 10.0F, 0.0F, 1.0F);
+            float inv = 1.0F - t;
+            float ease = 1.0F - inv * inv * inv;
+            float pulse = 0.008F * MathHelper.sin(self.getItemUseTime() * 0.45F);
+            float zoomScale = 1.0F - ease * 0.28F - pulse;
+            float raw = fovEffectScale > 0.001F
+                    ? 1.0F + (cir.getReturnValueF() - 1.0F) / fovEffectScale
+                    : cir.getReturnValueF();
+            raw *= zoomScale;
+            cir.setReturnValue(MathHelper.lerp(effectiveScale, 1.0F, raw));
         }
     }
 }

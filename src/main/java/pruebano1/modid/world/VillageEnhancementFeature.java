@@ -33,6 +33,7 @@ import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 import net.minecraft.world.gen.structure.Structure;
+import net.minecraft.util.math.MathHelper;
 import pruebano1.modid.ModBlocks;
 import pruebano1.modid.block.VillageLightPoleTopBlock;
 import pruebano1.modid.block.VillagePoleTopBlockEntity;
@@ -47,7 +48,9 @@ import java.util.concurrent.ConcurrentHashMap;
 public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
 
     private static final int MAX_CACHED_PLANS = 256;
+    private static final double MAX_OXXO_ROAD_DIST_SQ = 148.0D * 148.0D;
     private static final ConcurrentHashMap<VillageKey, VillagePlan> PLAN_CACHE = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<VillageKey, OxxoRoadPlan> OXXO_ROAD_CACHE = new ConcurrentHashMap<>();
 
     public VillageEnhancementFeature(Codec<DefaultFeatureConfig> configCodec) {
         super(configCodec);
@@ -55,6 +58,7 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
 
     public static void clearServerCaches() {
         PLAN_CACHE.clear();
+        OXXO_ROAD_CACHE.clear();
     }
 
     @Override
@@ -62,10 +66,6 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
         StructureWorldAccess world = context.getWorld();
         ChunkPos chunkPos = new ChunkPos(context.getOrigin());
         Chunk chunk = world.getChunk(chunkPos.x, chunkPos.z);
-        Map<Structure, LongSet> refs = chunk.getStructureReferences();
-        if (refs == null || refs.isEmpty()) {
-            return false;
-        }
         ServerWorld serverWorld = world.toServerWorld();
         if (serverWorld.getRegistryKey() == World.OVERWORLD) {
             DrafteaCasinoManager.CasinoAnchor casinoAnchor = DrafteaCasinoManager.resolveAnchorForGeneration(
@@ -97,6 +97,20 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
         boolean modified = false;
         long seed = world.getSeed();
 
+        // Limpiar árboles/hojas que VEGETAL_DECORATION pudiera haber colocado sobre OXXO o Taquería
+        if (cleanupNearbyModernEstablishments(world, chunkPos)) {
+            modified = true;
+        }
+        // Conectar caminos de aldeas cercanas con tiendas OXXO
+        if (connectNearbyOxxoRoads(world, seed, chunkPos, structureRegistry)) {
+            modified = true;
+        }
+
+        Map<Structure, LongSet> refs = chunk.getStructureReferences();
+        if (refs == null || refs.isEmpty()) {
+            return modified;
+        }
+
         for (Map.Entry<Structure, LongSet> entry : refs.entrySet()) {
             RegistryEntry<Structure> regEntry = structureRegistry.getEntry(entry.getKey());
             if (!regEntry.isIn(StructureTags.VILLAGE)) {
@@ -121,6 +135,264 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
         return modified;
     }
 
+    private static boolean cleanupNearbyModernEstablishments(StructureWorldAccess world, ChunkPos chunkPos) {
+        BlockBox chunkBox = new BlockBox(
+                chunkPos.getStartX(), world.getBottomY(), chunkPos.getStartZ(),
+                chunkPos.getEndX(), world.getTopYInclusive(), chunkPos.getEndZ()
+        );
+        boolean modified = false;
+        for (int cx = chunkPos.x - 2; cx <= chunkPos.x + 2; cx++) {
+            for (int cz = chunkPos.z - 2; cz <= chunkPos.z + 2; cz++) {
+                Chunk sc = world.getChunk(cx, cz, ChunkStatus.STRUCTURE_STARTS, false);
+                if (sc == null) {
+                    continue;
+                }
+                Map<Structure, StructureStart> starts = sc.getStructureStarts();
+                if (starts.isEmpty()) {
+                    continue;
+                }
+                for (StructureStart start : starts.values()) {
+                    if (start == null || !start.hasChildren()) {
+                        continue;
+                    }
+                    for (StructurePiece piece : start.getChildren()) {
+                        if (piece instanceof ModernEstablishmentPiece me) {
+                            ModernEstablishmentPiece.clearOverhangingTreesAbovePiece(world, chunkBox, me);
+                            modified = true;
+                        }
+                    }
+                }
+            }
+        }
+        return modified;
+    }
+
+    private static boolean connectNearbyOxxoRoads(
+            StructureWorldAccess world,
+            long seed,
+            ChunkPos chunkPos,
+            Registry<Structure> structureRegistry
+    ) {
+        List<ModernEstablishmentPiece> oxxos = null;
+        List<StructureStart> villages = null;
+
+        for (int cx = chunkPos.x - 7; cx <= chunkPos.x + 7; cx++) {
+            for (int cz = chunkPos.z - 7; cz <= chunkPos.z + 7; cz++) {
+                Chunk sc = world.getChunk(cx, cz, ChunkStatus.STRUCTURE_STARTS, false);
+                if (sc == null) {
+                    continue;
+                }
+                Map<Structure, StructureStart> starts = sc.getStructureStarts();
+                if (starts.isEmpty()) {
+                    continue;
+                }
+                for (Map.Entry<Structure, StructureStart> e : starts.entrySet()) {
+                    StructureStart start = e.getValue();
+                    if (start == null || !start.hasChildren()) {
+                        continue;
+                    }
+                    for (StructurePiece piece : start.getChildren()) {
+                        if (piece instanceof ModernEstablishmentPiece me && me.getVariant() == 0) {
+                            if (oxxos == null) {
+                                oxxos = new ArrayList<>(2);
+                            }
+                            oxxos.add(me);
+                            break;
+                        }
+                    }
+                    if (structureRegistry.getEntry(e.getKey()).isIn(StructureTags.VILLAGE)) {
+                        if (villages == null) {
+                            villages = new ArrayList<>(2);
+                        }
+                        villages.add(start);
+                    }
+                }
+            }
+        }
+
+        if (oxxos == null || villages == null) {
+            return false;
+        }
+
+        boolean modified = false;
+        for (ModernEstablishmentPiece oxxo : oxxos) {
+            long oxxoPacked = ChunkPos.toLong(oxxo.getCenterX() >> 4, oxxo.getCenterZ() >> 4);
+            VillageKey cacheKey = new VillageKey(seed, oxxoPacked);
+            OxxoRoadPlan road = OXXO_ROAD_CACHE.get(cacheKey);
+            if (road == null) {
+                road = buildOxxoRoadPlan(oxxo, villages);
+                if (OXXO_ROAD_CACHE.size() >= MAX_CACHED_PLANS) {
+                    OXXO_ROAD_CACHE.entrySet().removeIf(ignored -> OXXO_ROAD_CACHE.size() > MAX_CACHED_PLANS / 2);
+                }
+                OXXO_ROAD_CACHE.putIfAbsent(cacheKey, road);
+            }
+            if (road != OxxoRoadPlan.EMPTY && applyOxxoRoadToChunk(world, chunkPos, road)) {
+                modified = true;
+            }
+        }
+        return modified;
+    }
+
+    private static OxxoRoadPlan buildOxxoRoadPlan(ModernEstablishmentPiece oxxo, List<StructureStart> villages) {
+        int startX = oxxo.getCenterX();
+        int startY = oxxo.getBaseY();
+        int startZ = oxxo.getRoadEntryZ();
+
+        int bestTargetX = 0;
+        int bestTargetY = startY;
+        int bestTargetZ = 0;
+        double bestDistSq = Double.MAX_VALUE;
+        List<BlockBox> avoidedBuildings = new ArrayList<>();
+
+        for (StructureStart village : villages) {
+            for (StructurePiece piece : village.getChildren()) {
+                BlockBox box = piece.getBoundingBox();
+                if (piece instanceof PoolStructurePiece poolPiece
+                        && poolPiece.getPoolElement() instanceof SinglePoolElement single) {
+                    Identifier id = getElementId(single);
+                    String path = id != null ? id.getPath() : "";
+                    if (path.contains("/streets/") || path.contains("/terminators/") || path.contains("/town_centers/")) {
+                        int cx = MathHelper.clamp(startX, box.getMinX(), box.getMaxX());
+                        int cz = MathHelper.clamp(startZ, box.getMinZ(), box.getMaxZ());
+                        double dSq = (double) (cx - startX) * (cx - startX) + (double) (cz - startZ) * (cz - startZ);
+                        if (dSq < bestDistSq) {
+                            bestDistSq = dSq;
+                            bestTargetX = cx;
+                            bestTargetY = box.getMinY();
+                            bestTargetZ = cz;
+                        }
+                    } else if (!path.contains("/villagers/") && !path.contains("/animals/") && !path.contains("/trees/")) {
+                        avoidedBuildings.add(box);
+                    }
+                }
+            }
+        }
+
+        if (bestDistSq > MAX_OXXO_ROAD_DIST_SQ) {
+            return OxxoRoadPlan.EMPTY;
+        }
+
+        int lotMinX = oxxo.getCenterX() - 15;
+        int lotMaxX = oxxo.getCenterX() + 15;
+        int lotMinZ = oxxo.getCenterZ() - 13;
+        int lotMaxZ = oxxo.getCenterZ() + 17;
+
+        int exitZ = startZ + 4;
+        int midX = (startX + bestTargetX) >> 1;
+        int midZ = (exitZ + bestTargetZ) >> 1;
+        if (midX >= lotMinX - 2 && midX <= lotMaxX + 2 && midZ >= lotMinZ - 2 && midZ <= lotMaxZ + 2) {
+            midZ = lotMaxZ + 5;
+        }
+
+        int minX = Math.min(startX, bestTargetX) - 4;
+        int maxX = Math.max(startX, bestTargetX) + 4;
+        int minZ = Math.min(startZ, bestTargetZ) - 4;
+        int maxZ = Math.max(startZ, bestTargetZ) + 4;
+        return new OxxoRoadPlan(
+                startX, startY, startZ,
+                midX, (startY + bestTargetY) >> 1, midZ,
+                bestTargetX, bestTargetY, bestTargetZ,
+                lotMinX, lotMaxX, lotMinZ, lotMaxZ,
+                minX, maxX, minZ, maxZ,
+                avoidedBuildings.toArray(new BlockBox[0])
+        );
+    }
+
+    private static boolean applyOxxoRoadToChunk(StructureWorldAccess world, ChunkPos chunkPos, OxxoRoadPlan road) {
+        int chunkMinX = chunkPos.getStartX();
+        int chunkMaxX = chunkPos.getEndX();
+        int chunkMinZ = chunkPos.getStartZ();
+        int chunkMaxZ = chunkPos.getEndZ();
+        if (chunkMaxX < road.minX || chunkMinX > road.maxX || chunkMaxZ < road.minZ || chunkMinZ > road.maxZ) {
+            return false;
+        }
+
+        boolean modified = false;
+        BlockPos.Mutable pos = new BlockPos.Mutable();
+        BlockPos.Mutable clearPos = new BlockPos.Mutable();
+        double maxDistSq = 1.85D * 1.85D;
+
+        for (int x = chunkMinX; x <= chunkMaxX; x++) {
+            for (int z = chunkMinZ; z <= chunkMaxZ; z++) {
+                if (x >= road.lotMinX && x <= road.lotMaxX && z >= road.lotMinZ && z <= road.lotMaxZ) {
+                    continue;
+                }
+                if (isInsideAnyBox(x, z, List.of(road.avoidedBuildings), 1)) {
+                    continue;
+                }
+                double d1 = distToSegmentSq(x, z, road.x0, road.z0, road.x1, road.z1);
+                double d2 = distToSegmentSq(x, z, road.x1, road.z1, road.x2, road.z2);
+                double minDist = Math.min(d1, d2);
+                if (minDist > maxDistSq) {
+                    continue;
+                }
+
+                int totalLen = Math.max(1, Math.abs(road.x2 - road.x0) + Math.abs(road.z2 - road.z0));
+                float t = MathHelper.clamp((float) (Math.abs(x - road.x0) + Math.abs(z - road.z0)) / (float) totalLen, 0.0F, 1.0F);
+                int hintY = Math.round(MathHelper.lerp(t, road.y0, road.y2));
+
+                int surfaceY = findSurfaceY(world, x, z, hintY);
+                if (surfaceY == Integer.MIN_VALUE) {
+                    int hm = world.getTopY(Heightmap.Type.WORLD_SURFACE_WG, x, z) - 1;
+                    pos.set(x, hm, z);
+                    BlockState topFluid = world.getBlockState(pos);
+                    if (!topFluid.getFluidState().isEmpty() && hm >= world.getBottomY() + 1) {
+                        world.setBlockState(pos, Blocks.SPRUCE_PLANKS.getDefaultState(), Block.NOTIFY_LISTENERS);
+                        for (int h = 1; h <= 3; h++) {
+                            clearPos.set(x, hm + h, z);
+                            BlockState ab = world.getBlockState(clearPos);
+                            if (canReplaceAt(ab) || ab.isIn(BlockTags.LEAVES) || ab.isIn(BlockTags.LOGS)) {
+                                world.setBlockState(clearPos, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
+                            }
+                        }
+                        modified = true;
+                    }
+                    continue;
+                }
+
+                pos.set(x, surfaceY, z);
+                BlockState cur = world.getBlockState(pos);
+                if (cur.hasBlockEntity() || cur.isOf(Blocks.FARMLAND) || cur.isIn(BlockTags.DOORS) || cur.isIn(BlockTags.BEDS)) {
+                    continue;
+                }
+                if (!isPavedRoadBlock(cur)) {
+                    BlockState roadBlock;
+                    if (cur.isOf(Blocks.SAND) || cur.isOf(Blocks.RED_SAND) || cur.isOf(Blocks.SANDSTONE)) {
+                        roadBlock = Blocks.SMOOTH_SANDSTONE.getDefaultState();
+                    } else {
+                        int hash = Math.floorMod((x * 73428767) ^ (z * 912931), 20);
+                        roadBlock = hash < 11
+                                ? Blocks.ANDESITE.getDefaultState()
+                                : (hash < 17 ? Blocks.COBBLESTONE.getDefaultState() : Blocks.STONE_BRICKS.getDefaultState());
+                    }
+                    world.setBlockState(pos, roadBlock, Block.NOTIFY_LISTENERS);
+                    modified = true;
+                }
+                for (int h = 1; h <= 3; h++) {
+                    clearPos.set(x, surfaceY + h, z);
+                    BlockState ab = world.getBlockState(clearPos);
+                    if (!ab.isAir() && (isGroundClutter(ab) || ab.isIn(BlockTags.LEAVES) || ab.isIn(BlockTags.LOGS))) {
+                        world.setBlockState(clearPos, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
+                    }
+                }
+            }
+        }
+        return modified;
+    }
+
+    private static double distToSegmentSq(double px, double pz, double ax, double az, double bx, double bz) {
+        double abx = bx - ax;
+        double abz = bz - az;
+        double lenSq = abx * abx + abz * abz;
+        if (lenSq < 1.0E-4D) {
+            return (px - ax) * (px - ax) + (pz - az) * (pz - az);
+        }
+        double t = MathHelper.clamp(((px - ax) * abx + (pz - az) * abz) / lenSq, 0.0D, 1.0D);
+        double cx = ax + t * abx;
+        double cz = az + t * abz;
+        return (px - cx) * (px - cx) + (pz - cz) * (pz - cz);
+    }
+
     private static VillagePlan getOrBuildPlan(StructureWorldAccess world, long seed, Structure structure, long startChunkPacked) {
         VillageKey key = new VillageKey(seed, startChunkPacked);
         VillagePlan cached = PLAN_CACHE.get(key);
@@ -128,7 +400,7 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
             return cached;
         }
         if (PLAN_CACHE.size() > MAX_CACHED_PLANS) {
-            PLAN_CACHE.clear();
+            PLAN_CACHE.entrySet().removeIf(ignored -> PLAN_CACHE.size() > MAX_CACHED_PLANS / 2);
         }
         ChunkPos startChunkPos = new ChunkPos(startChunkPacked);
         Chunk startChunk = world.getChunk(startChunkPos.x, startChunkPos.z, ChunkStatus.STRUCTURE_STARTS, false);
@@ -1098,6 +1370,19 @@ public class VillageEnhancementFeature extends Feature<DefaultFeatureConfig> {
     }
 
     private record VillageKey(long seed, long startChunkPacked) {}
+
+    private record OxxoRoadPlan(
+            int x0, int y0, int z0,
+            int x1, int y1, int z1,
+            int x2, int y2, int z2,
+            int lotMinX, int lotMaxX, int lotMinZ, int lotMaxZ,
+            int minX, int maxX, int minZ, int maxZ,
+            BlockBox[] avoidedBuildings
+    ) {
+        static final OxxoRoadPlan EMPTY = new OxxoRoadPlan(
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, -1, 1, -1, new BlockBox[0]
+        );
+    }
 
     private enum DecorKind {
         PLANTER,

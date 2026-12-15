@@ -87,6 +87,7 @@ public final class NocheRedsManager {
         private int nightKills = 0;
         private int nightRequired = BASE_REQUIRED_KILLS;
         private long activeDay = -1L;
+        private long missionCycle = 0L;
         private final Set<String> rewardClaimed = new HashSet<>();
 
         public State() {
@@ -101,6 +102,7 @@ public final class NocheRedsManager {
             state.nightKills = Math.max(0, nbt.getInt("NightKills"));
             state.nightRequired = nbt.contains("NightRequired") ? Math.max(1, nbt.getInt("NightRequired")) : BASE_REQUIRED_KILLS;
             state.activeDay = nbt.contains("ActiveDay") ? nbt.getLong("ActiveDay") : -1L;
+            state.missionCycle = nbt.contains("MissionCycle") ? Math.max(0L, nbt.getLong("MissionCycle")) : 0L;
             if (nbt.contains("Weeks", NbtElement.LIST_TYPE)) {
                 NbtList list = nbt.getList("Weeks", NbtElement.COMPOUND_TYPE);
                 for (int i = 0; i < list.size(); i++) {
@@ -125,6 +127,7 @@ public final class NocheRedsManager {
             nbt.putInt("NightKills", this.nightKills);
             nbt.putInt("NightRequired", this.nightRequired);
             nbt.putLong("ActiveDay", this.activeDay);
+            nbt.putLong("MissionCycle", this.missionCycle);
             NbtList list = new NbtList();
             for (Long2LongMap.Entry e : this.scheduledDayByWeek.long2LongEntrySet()) {
                 NbtCompound tag = new NbtCompound();
@@ -234,26 +237,51 @@ public final class NocheRedsManager {
         if (player == null || player.getServer() == null) {
             return;
         }
-        ServerWorld overworld = player.getServer().getOverworld();
+        MinecraftServer server = player.getServer();
+        ServerWorld overworld = server.getOverworld();
         if (overworld == null) {
             return;
         }
+        State state = getState(overworld);
+        refreshTwentyDayMissionCycle(server, overworld, state);
         boolean active = isNocheRedsActive(overworld);
         ServerPlayNetworking.send(player, buildPayload(overworld));
         if (active && player.isAlive() && !player.isSpectator()) {
             applyRedsBlessing(player);
         }
-        State state = getState(overworld);
         if (state.questCompleted) {
             grantRewardIfUnclaimed(player, state);
         }
     }
 
-    public static void onEntityLoaded(Entity entity, ServerWorld world) {
-        if (entity == null || world == null || world.isClient() || world.getServer() == null) {
+    private static void refreshTwentyDayMissionCycle(MinecraftServer server, ServerWorld overworld, State state) {
+        long day = (Math.max(0L, overworld.getTimeOfDay()) / 24000L) + 1L;
+        long cycle = (day - 1L) / 20L;
+        if (state.missionCycle == cycle) {
             return;
         }
-        if (isNocheRedsActive(world.getServer().getOverworld()) && isEnemyEntity(entity)) {
+        boolean wasCompleted = state.questCompleted;
+        state.missionCycle = cycle;
+        state.questCompleted = false;
+        state.rewardClaimed.clear();
+        state.markDirty();
+        syncAll(server);
+        if (wasCompleted) {
+            Text notice = Text.literal("[Noche reds] ")
+                    .formatted(Formatting.RED)
+                    .append(Text.literal("Nuevo ciclo de 20 días: la misión nocturna se ha actualizado.").formatted(Formatting.YELLOW));
+            for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
+                sp.sendMessage(notice, false);
+            }
+        }
+    }
+
+    public static void onEntityLoaded(Entity entity, ServerWorld world) {
+        if (entity == null || world == null || world.isClient() || world.getServer() == null
+                || world.getRegistryKey() != World.OVERWORLD || !isEnemyEntity(entity)) {
+            return;
+        }
+        if (isNocheRedsActive(world.getServer().getOverworld())) {
             applyEnemyDebuffs((LivingEntity) entity);
         }
     }
@@ -272,10 +300,13 @@ public final class NocheRedsManager {
             return;
         }
 
+        State tickState = getState(overworld);
+        refreshTwentyDayMissionCycle(server, overworld, tickState);
+
         boolean active = isNocheRedsActive(overworld);
         if (active != lastActive) {
             lastActive = active;
-            State state = getState(overworld);
+            State state = tickState;
             if (active) {
                 long day = (Math.max(0L, overworld.getTimeOfDay()) / 24000L) + 1L;
                 if (state.activeDay != day) {

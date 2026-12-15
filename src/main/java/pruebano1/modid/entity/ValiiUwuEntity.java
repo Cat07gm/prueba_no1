@@ -428,8 +428,34 @@ public class ValiiUwuEntity extends PathAwareEntity implements GeoEntity {
             this.targetScanCooldown--;
         }
 
-        if (current == null || this.targetScanCooldown <= 0) {
-            this.targetScanCooldown = (mode == MODE_STAY && current == null && LobbyTowerManager.isProtected(world, this.getBlockPos())) ? 24 : 8;
+        if (current == null) {
+            LivingEntity urgent = null;
+            if (followed != null) {
+                LivingEntity attacker = followed.getAttacker();
+                if (isValidCombatTarget(attacker) && attacker.squaredDistanceTo(center) <= leashSq) {
+                    urgent = attacker;
+                } else {
+                    LivingEntity attacking = followed.getAttacking();
+                    if (isValidCombatTarget(attacking) && attacking.squaredDistanceTo(center) <= leashSq) {
+                        urgent = attacking;
+                    }
+                }
+            }
+            if (urgent == null) {
+                LivingEntity selfAttacker = this.getAttacker();
+                if (isValidCombatTarget(selfAttacker) && selfAttacker.squaredDistanceTo(center) <= leashSq) {
+                    urgent = selfAttacker;
+                }
+            }
+            if (urgent != null) {
+                this.setTarget(urgent);
+                this.targetUnreachableTicks = 0;
+                return urgent;
+            }
+        }
+
+        if (this.targetScanCooldown <= 0) {
+            this.targetScanCooldown = (mode == MODE_STAY && current == null && LobbyTowerManager.isProtected(world, this.getBlockPos())) ? 24 : 10;
             LivingEntity best = findPriorityCombatTarget(world, followed, center, scanRange, leashSq);
             if (best != null && best != current) {
                 this.setTarget(best);

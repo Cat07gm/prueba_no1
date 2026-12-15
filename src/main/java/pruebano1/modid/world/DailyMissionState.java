@@ -180,11 +180,6 @@ public class DailyMissionState extends PersistentState {
     private String lastAutoRealDate = "";
     private final Map<UUID, PlayerMissionRecord> records = new HashMap<>();
 
-    private int activeFiveDayCycleId = 0;
-    private int highestFiveDayCycleId = 0;
-    private String fiveDayLabel = "";
-    private final Map<UUID, PlayerMissionRecord> fiveDayRecords = new HashMap<>();
-
     public DailyMissionState() {
     }
 
@@ -205,20 +200,7 @@ public class DailyMissionState extends PersistentState {
                 }
             }
         }
-        state.activeFiveDayCycleId = Math.max(0, nbt.getInt("FiveDayCycleId"));
-        state.highestFiveDayCycleId = Math.max(state.activeFiveDayCycleId, nbt.getInt("HighestFiveDayCycleId"));
-        state.fiveDayLabel = nbt.getString("FiveDayLabel");
-        if (nbt.contains("FiveDayPlayers", NbtElement.COMPOUND_TYPE)) {
-            NbtCompound players = nbt.getCompound("FiveDayPlayers");
-            for (String key : players.getKeys()) {
-                try {
-                    UUID uuid = UUID.fromString(key);
-                    PlayerMissionRecord rec = PlayerMissionRecord.fromNbt(players.getCompound(key), registries);
-                    state.fiveDayRecords.put(uuid, rec);
-                } catch (IllegalArgumentException ignored) {
-                }
-            }
-        }
+        // Compatibilidad: las claves legadas FiveDay* de mundos anteriores se ignoran al cargar.
         return state;
     }
 
@@ -233,15 +215,6 @@ public class DailyMissionState extends PersistentState {
             players.put(entry.getKey().toString(), entry.getValue().toNbt(registries));
         }
         nbt.put("Players", players);
-
-        nbt.putInt("FiveDayCycleId", this.activeFiveDayCycleId);
-        nbt.putInt("HighestFiveDayCycleId", this.highestFiveDayCycleId);
-        nbt.putString("FiveDayLabel", this.fiveDayLabel);
-        NbtCompound fivePlayers = new NbtCompound();
-        for (Map.Entry<UUID, PlayerMissionRecord> entry : this.fiveDayRecords.entrySet()) {
-            fivePlayers.put(entry.getKey().toString(), entry.getValue().toNbt(registries));
-        }
-        nbt.put("FiveDayPlayers", fivePlayers);
         return nbt;
     }
 
@@ -298,34 +271,5 @@ public class DailyMissionState extends PersistentState {
     public void setLastAutoRealDate(String lastAutoRealDate) {
         this.lastAutoRealDate = lastAutoRealDate == null ? "" : lastAutoRealDate;
         this.markDirty();
-    }
-
-    public int getActiveFiveDayCycleId() {
-        return activeFiveDayCycleId;
-    }
-
-    public void setActiveFiveDayCycleId(int cycleId) {
-        this.activeFiveDayCycleId = Math.max(0, cycleId);
-        if (this.activeFiveDayCycleId > this.highestFiveDayCycleId) {
-            this.highestFiveDayCycleId = this.activeFiveDayCycleId;
-        }
-        this.markDirty();
-    }
-
-    public String getFiveDayLabel() {
-        return fiveDayLabel;
-    }
-
-    public void setFiveDayLabel(String fiveDayLabel) {
-        this.fiveDayLabel = fiveDayLabel == null ? "" : fiveDayLabel;
-        this.markDirty();
-    }
-
-    public Map<UUID, PlayerMissionRecord> getFiveDayRecords() {
-        return fiveDayRecords;
-    }
-
-    public PlayerMissionRecord getOrCreateFiveDayRecord(UUID uuid) {
-        return this.fiveDayRecords.computeIfAbsent(uuid, k -> new PlayerMissionRecord());
     }
 }

@@ -319,27 +319,12 @@ public final class MaziMilitaryBaseCustomEdits {
                             && beData.contains("LootTable", NbtElement.STRING_TYPE)
                             && !beData.getString("LootTable").isEmpty();
 
-                    BlockEntity existingBe = world.getBlockEntity(targetPos);
-                    if (existingBe != null) {
-                        existingBe.read(beData, world.getRegistryManager());
-                        if (hasCustomLootTable && existingBe instanceof LootableContainerBlockEntity lootable) {
-                            Identifier id = Identifier.tryParse(beData.getString("LootTable"));
-                            if (id != null) {
-                                lootable.setLootTable(RegistryKey.of(RegistryKeys.LOOT_TABLE, id), world.getSeed() ^ targetPos.asLong());
-                            }
-                        }
-                        existingBe.markDirty();
-                    } else {
-                        BlockEntity created = BlockEntity.createFromNbt(targetPos, stateAtPos, beData, world.getRegistryManager());
-                        if (created != null) {
-                            if (hasCustomLootTable && created instanceof LootableContainerBlockEntity lootable) {
-                                Identifier id = Identifier.tryParse(beData.getString("LootTable"));
-                                if (id != null) {
-                                    lootable.setLootTable(RegistryKey.of(RegistryKeys.LOOT_TABLE, id), world.getSeed() ^ targetPos.asLong());
-                                }
-                            }
-                            world.getChunk(targetPos).setBlockEntity(created);
-                            created.markDirty();
+                    BlockEntity restored = WorldgenBlockEntityHelper.restoreBlockEntitySafe(world, targetPos, stateAtPos, beData);
+                    if (hasCustomLootTable && restored instanceof LootableContainerBlockEntity lootable) {
+                        Identifier id = Identifier.tryParse(beData.getString("LootTable"));
+                        if (id != null) {
+                            lootable.setLootTable(RegistryKey.of(RegistryKeys.LOOT_TABLE, id), world.getSeed() ^ targetPos.asLong());
+                            restored.markDirty();
                         }
                     }
 

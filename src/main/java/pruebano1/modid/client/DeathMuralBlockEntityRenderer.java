@@ -31,15 +31,16 @@ import java.util.WeakHashMap;
 public class DeathMuralBlockEntityRenderer implements BlockEntityRenderer<DeathMuralBlockEntity> {
 
     private static final Identifier TOTEM_TEXTURE = Identifier.of(Prueba_no1.MOD_ID, "textures/block/death_mural_totem.png");
+    private static final RenderLayer TOTEM_LAYER = RenderLayer.getEntitySolid(TOTEM_TEXTURE);
 
     private static final float STEEL_U0 = 0.02F, STEEL_V0 = 0.02F, STEEL_U1 = 0.48F, STEEL_V1 = 0.48F;
     private static final float FRAME_U0 = 0.52F, FRAME_V0 = 0.02F, FRAME_U1 = 0.98F, FRAME_V1 = 0.48F;
     private static final float GROOVE_U0 = 0.02F, GROOVE_V0 = 0.52F, GROOVE_U1 = 0.48F, GROOVE_V1 = 0.98F;
     private static final float POSTER_U0 = 0.52F, POSTER_V0 = 0.52F, POSTER_U1 = 0.98F, POSTER_V1 = 0.98F;
 
-    private static final int RENDER_DISTANCE = 36;
+    private static final int RENDER_DISTANCE = 28;
     private static final double RENDER_DISTANCE_SQ = RENDER_DISTANCE * RENDER_DISTANCE;
-    private static final double TEXT_RENDER_DISTANCE_SQ = 28.0D * 28.0D;
+    private static final double TEXT_RENDER_DISTANCE_SQ = 16.0D * 16.0D;
 
     private static final OrderedText TITLE_TEXT = Text.literal("Papeados").asOrderedText();
     private static final OrderedText NO_RECORDS_TEXT = Text.literal("Sin registros todavía").asOrderedText();
@@ -127,6 +128,9 @@ public class DeathMuralBlockEntityRenderer implements BlockEntityRenderer<DeathM
         BlockPos pos = entity.getPos();
         double dx = cameraPos.x - (pos.getX() + 0.5D);
         double dy = cameraPos.y - (pos.getY() + 0.5D);
+        if (Math.abs(dy) > 18.0D) {
+            return false;
+        }
         double dz = cameraPos.z - (pos.getZ() + 0.5D);
         return (dx * dx + dy * dy + dz * dz) <= RENDER_DISTANCE_SQ;
     }
@@ -159,7 +163,7 @@ public class DeathMuralBlockEntityRenderer implements BlockEntityRenderer<DeathM
         matrices.translate(0.5D, 0.0D, 0.5D);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-facing.getPositiveHorizontalDegrees()));
 
-        VertexConsumer vc = vertexConsumers.getBuffer(RenderLayer.getEntitySolid(TOTEM_TEXTURE));
+        VertexConsumer vc = vertexConsumers.getBuffer(TOTEM_LAYER);
         MatrixStack.Entry entry = matrices.peek();
 
         fillCuboid(vc, entry, light, -0.54F, 0.00F, -0.19F, 0.54F, 0.05F, 0.19F,

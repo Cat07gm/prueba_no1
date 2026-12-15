@@ -46,16 +46,27 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
             1.12F, 1.12F  // ast_sh_side_1 r/l
     };
 
-    private static final float[] AST_BACK_IDLE_PITCH   = {-0.38F, -0.18F,  0.02F,  0.12F,  0.10F};
+    private static final float[] AST_BACK_IDLE_PITCH   = {-0.50F, -0.18F,  0.04F,  0.14F,  0.12F};
     private static final float[] AST_BACK_IDLE_YAW     = { 0.00F,  0.00F,  0.00F,  0.00F,  0.00F};
-    private static final float[] AST_BACK_IDLE_ROLL    = { 0.96F, -0.26F, -0.22F, -0.16F, -0.12F};
-    private static final float[] AST_BACK_COMBAT_PITCH = {-0.33F,  0.55F,  1.20F, -0.07F, -0.36F};
+    private static final float[] AST_BACK_IDLE_ROLL    = { 1.04F, -0.30F, -0.26F, -0.20F, -0.16F};
+    private static final float[] AST_BACK_COMBAT_PITCH = {-0.56F,  0.64F,  1.12F,  0.10F,  0.12F};
     private static final float[] AST_BACK_COMBAT_YAW   = { 0.00F,  0.00F,  0.00F,  0.00F,  0.00F};
-    private static final float[] AST_BACK_COMBAT_ROLL  = { 1.10F, -0.86F, -0.73F, -0.22F, -1.63F};
-    private static final float[] AST_BACK_IDLE_WSCALE  = { 0.46F,  0.38F,  0.18F,  0.08F,  0.05F};
-    private static final float[] AST_BACK_GROW_START   = { 0.00F,  0.08F,  0.26F,  0.50F,  0.72F};
-    private static final float[] AST_BACK_GROW_SPAN    = { 0.30F,  0.32F,  0.34F,  0.32F,  0.28F};
-    private static final float   AST_BACK_MAX_WSCALE   = 0.99F;
+    private static final float[] AST_BACK_COMBAT_ROLL  = { 1.16F, -0.72F, -0.70F, -0.44F, -1.08F};
+    private static final float[] AST_BACK_IDLE_WSCALE  = { 0.44F,  0.34F,  0.16F,  0.07F,  0.04F};
+    private static final float[] AST_BACK_GROW_START   = { 0.00F,  0.06F,  0.22F,  0.44F,  0.66F};
+    private static final float[] AST_BACK_GROW_SPAN    = { 0.32F,  0.34F,  0.36F,  0.34F,  0.34F};
+    private static final float   AST_BACK_MAX_WSCALE   = 1.00F;
+
+    private static final float[] AST_LOW_IDLE_PITCH    = {-0.38F, -0.06F,  0.06F,  0.10F,  0.08F};
+    private static final float[] AST_LOW_IDLE_YAW      = { 0.00F,  0.00F,  0.00F,  0.00F,  0.00F};
+    private static final float[] AST_LOW_IDLE_ROLL     = { 1.44F, -0.32F, -0.36F, -0.26F, -0.18F};
+    private static final float[] AST_LOW_COMBAT_PITCH  = {-0.42F,  0.08F,  0.44F,  0.56F,  0.24F};
+    private static final float[] AST_LOW_COMBAT_YAW    = { 0.00F,  0.00F,  0.00F,  0.00F,  0.00F};
+    private static final float[] AST_LOW_COMBAT_ROLL   = { 1.42F, -0.24F, -0.45F, -0.52F, -0.38F};
+    private static final float[] AST_LOW_IDLE_WSCALE   = { 0.42F,  0.30F,  0.14F,  0.06F,  0.04F};
+    private static final float[] AST_LOW_GROW_START    = { 0.00F,  0.08F,  0.24F,  0.46F,  0.68F};
+    private static final float[] AST_LOW_GROW_SPAN     = { 0.32F,  0.34F,  0.34F,  0.32F,  0.32F};
+    private static final float   AST_LOW_MAX_WSCALE    = 0.96F;
 
     private record CoilSpec(
             ModelPart part,
@@ -103,9 +114,7 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
     @Nullable
     private final ModelPart[][] astralitaBigBackChains;
     @Nullable
-    private final ModelPart[] astralitaLowBackFlames;
-    @Nullable
-    private final float[] astralitaLowBackBaseRolls;
+    private final ModelPart[][] astralitaLowBackChains;
 
     public Tier3DArmorModel(ModelPart root, Tier tier, boolean inner) {
         super(root);
@@ -206,20 +215,17 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
                     captureChain(this.body, "ast_back_flame_big_r", 5),
                     captureChain(this.body, "ast_back_flame_big_l", 5)
             };
-            ModelPart[] lowFlames = new ModelPart[]{
-                    this.body.getChild("ast_back_flame_low_r"),
-                    this.body.getChild("ast_back_flame_low_l")
+            this.astralitaLowBackChains = new ModelPart[][]{
+                    captureChain(this.body, "ast_back_flame_low_r", 5),
+                    captureChain(this.body, "ast_back_flame_low_l", 5)
             };
-            this.astralitaLowBackFlames = lowFlames;
-            this.astralitaLowBackBaseRolls = captureBaseRolls(lowFlames);
         } else {
             this.astralitaHaloRing = null;
             this.astralitaHaloBaseY = -12.05F;
             this.astralitaShoulderFlames = null;
             this.astralitaShoulderBaseRolls = null;
             this.astralitaBigBackChains = null;
-            this.astralitaLowBackFlames = null;
-            this.astralitaLowBackBaseRolls = null;
+            this.astralitaLowBackChains = null;
         }
     }
 
@@ -295,48 +301,67 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
             if (this.astralitaShoulderFlames != null && this.astralitaShoulderBaseRolls != null) {
                 pulseFlameGroup(this.astralitaShoulderFlames, this.astralitaShoulderBaseRolls, ASTRALITA_SHOULDER_PULSE_SCALES, state.age);
             }
-            if (this.astralitaBigBackChains != null && this.astralitaLowBackFlames != null && this.astralitaLowBackBaseRolls != null) {
+            if (this.astralitaBigBackChains != null || this.astralitaLowBackChains != null) {
                 float rawCombat;
-                if (state instanceof PlayerPoseRenderStateAccess poseAccess) {
+                if (state instanceof AstralitaSpikeRenderStateAccess spikeAccess && spikeAccess.pruebaNo1$hasAstralitaSpikeRatio()) {
+                    rawCombat = spikeAccess.pruebaNo1$getAstralitaSpikeRatio();
+                } else if (state instanceof PlayerPoseRenderStateAccess poseAccess) {
                     rawCombat = poseAccess.pruebaNo1$getCombatBlend();
                 } else {
-                    rawCombat = (state.hurt || state.handSwingProgress > 0.01F || state.usingRiptide) ? 1.0F : 0.0F;
+                    rawCombat = 0.0F;
                 }
                 float c = MathHelper.clamp(rawCombat, 0.0F, 1.0F);
-                applyAstralitaBackHorns(c, state.age);
-
-                for (int i = 0; i < 2; i++) {
-                    ModelPart part = this.astralitaLowBackFlames[i];
-                    float sign = (i == 0) ? -1.0F : 1.0F;
-                    float phase = 4.5F + i * 0.45F;
-                    float wave = state.age * 0.135F + phase;
-                    float breath = MathHelper.sin(wave) * 0.095F + MathHelper.sin(wave * 2.1F + 0.6F) * 0.028F;
-                    float baseScale = MathHelper.lerp(c, 0.46F, 1.05F);
-                    part.xScale = baseScale * (1.0F + breath * 0.75F);
-                    part.yScale = baseScale * (1.0F + breath * 1.05F);
-                    part.zScale = baseScale * (1.0F + breath * 0.75F);
-                    part.roll = this.astralitaLowBackBaseRolls[i] + sign * breath * 0.18F * (0.45F + 0.55F * c);
-                }
+                applyAstralitaAllBackHorns(c, state.age);
             }
         }
     }
 
-    private void applyAstralitaBackHorns(float c, float ageTicks) {
-        if (this.astralitaBigBackChains == null) {
+    private void applyAstralitaAllBackHorns(float c, float ageTicks) {
+        applyAstralitaHornChains(
+                this.astralitaBigBackChains, c, ageTicks, 3.2F,
+                AST_BACK_IDLE_PITCH, AST_BACK_IDLE_YAW, AST_BACK_IDLE_ROLL,
+                AST_BACK_COMBAT_PITCH, AST_BACK_COMBAT_YAW, AST_BACK_COMBAT_ROLL,
+                AST_BACK_IDLE_WSCALE, AST_BACK_GROW_START, AST_BACK_GROW_SPAN, AST_BACK_MAX_WSCALE
+        );
+        applyAstralitaHornChains(
+                this.astralitaLowBackChains, c, ageTicks, 4.5F,
+                AST_LOW_IDLE_PITCH, AST_LOW_IDLE_YAW, AST_LOW_IDLE_ROLL,
+                AST_LOW_COMBAT_PITCH, AST_LOW_COMBAT_YAW, AST_LOW_COMBAT_ROLL,
+                AST_LOW_IDLE_WSCALE, AST_LOW_GROW_START, AST_LOW_GROW_SPAN, AST_LOW_MAX_WSCALE
+        );
+    }
+
+    private static void applyAstralitaHornChains(
+            @Nullable ModelPart[][] chains,
+            float c,
+            float ageTicks,
+            float basePhase,
+            float[] idlePitch,
+            float[] idleYaw,
+            float[] idleRoll,
+            float[] combatPitch,
+            float[] combatYaw,
+            float[] combatRoll,
+            float[] idleWScale,
+            float[] growStart,
+            float[] growSpan,
+            float maxWScale
+    ) {
+        if (chains == null) {
             return;
         }
         float breathScale = MathHelper.lerp(c, 0.45F, 0.16F);
         for (int i = 0; i < 2; i++) {
             float sign = (i == 0) ? -1.0F : 1.0F;
-            ModelPart[] chain = this.astralitaBigBackChains[i];
-            float phase = 3.2F + i * 0.55F;
+            ModelPart[] chain = chains[i];
+            float phase = basePhase + i * 0.55F;
             float wave = ageTicks * 0.135F + phase;
             float breath = MathHelper.sin(wave) * 0.085F + MathHelper.sin(wave * 2.1F + 0.6F) * 0.025F;
             float prevWScale = 1.0F;
             for (int k = 0; k < chain.length; k++) {
-                float rawGrow = MathHelper.clamp((c - AST_BACK_GROW_START[k]) / AST_BACK_GROW_SPAN[k], 0.0F, 1.0F);
+                float rawGrow = MathHelper.clamp((c - growStart[k]) / growSpan[k], 0.0F, 1.0F);
                 float segGrow = rawGrow * rawGrow * (3.0F - 2.0F * rawGrow);
-                float wScale = MathHelper.lerp(segGrow, AST_BACK_IDLE_WSCALE[k], AST_BACK_MAX_WSCALE)
+                float wScale = MathHelper.lerp(segGrow, idleWScale[k], maxWScale)
                         * (1.0F + breath * (k == 0 ? 0.25F : 0.06F));
                 float locScale = wScale / Math.max(0.001F, prevWScale);
                 prevWScale = wScale;
@@ -346,11 +371,11 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
 
                 float rawPose = (k <= 1)
                         ? MathHelper.clamp(c / 0.32F, 0.0F, 1.0F)
-                        : MathHelper.clamp((c - AST_BACK_GROW_START[k] + 0.06F) / 0.30F, 0.0F, 1.0F);
+                        : MathHelper.clamp((c - growStart[k] + 0.06F) / 0.30F, 0.0F, 1.0F);
                 float poseT = rawPose * rawPose * (3.0F - 2.0F * rawPose);
-                float p = MathHelper.lerp(poseT, AST_BACK_IDLE_PITCH[k], AST_BACK_COMBAT_PITCH[k]);
-                float y = sign * MathHelper.lerp(poseT, AST_BACK_IDLE_YAW[k], AST_BACK_COMBAT_YAW[k]);
-                float r = sign * MathHelper.lerp(poseT, AST_BACK_IDLE_ROLL[k], AST_BACK_COMBAT_ROLL[k]);
+                float p = MathHelper.lerp(poseT, idlePitch[k], combatPitch[k]);
+                float y = sign * MathHelper.lerp(poseT, idleYaw[k], combatYaw[k]);
+                float r = sign * MathHelper.lerp(poseT, idleRoll[k], combatRoll[k]);
                 chain[k].pitch = p + breath * 0.06F * breathScale * (k == 0 ? 0.5F : 1.0F);
                 chain[k].yaw = y;
                 chain[k].roll = r + sign * breath * 0.08F * breathScale * (k == 0 ? 0.5F : 1.0F);
@@ -373,6 +398,10 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
     }
 
     public void animateAnoritaRestByTime(long timeMs, @Nullable EquipmentSlot slot) {
+        animateAnoritaRestByTime(timeMs, slot, 0.0F);
+    }
+
+    public void animateAnoritaRestByTime(long timeMs, @Nullable EquipmentSlot slot, float astralitaChargeRatio) {
         float ageTicks = ((timeMs % 100000L) / 1000.0F) * 20.0F;
         if (this.tier == Tier.ASTRALITA_CROMICA) {
             if (this.inner) {
@@ -385,20 +414,8 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
                 if (this.astralitaShoulderFlames != null && this.astralitaShoulderBaseRolls != null) {
                     pulseFlameGroup(this.astralitaShoulderFlames, this.astralitaShoulderBaseRolls, ASTRALITA_SHOULDER_PULSE_SCALES, ageTicks);
                 }
-                applyAstralitaBackHorns(0.0F, ageTicks);
-                if (this.astralitaLowBackFlames != null && this.astralitaLowBackBaseRolls != null) {
-                    for (int i = 0; i < 2; i++) {
-                        ModelPart part = this.astralitaLowBackFlames[i];
-                        float sign = (i == 0) ? -1.0F : 1.0F;
-                        float phase = 4.5F + i * 0.45F;
-                        float wave = ageTicks * 0.135F + phase;
-                        float breath = MathHelper.sin(wave) * 0.095F + MathHelper.sin(wave * 2.1F + 0.6F) * 0.028F;
-                        part.xScale = 0.46F * (1.0F + breath * 0.75F);
-                        part.yScale = 0.46F * (1.0F + breath * 1.05F);
-                        part.zScale = 0.46F * (1.0F + breath * 0.75F);
-                        part.roll = this.astralitaLowBackBaseRolls[i] + sign * breath * 0.18F * 0.45F;
-                    }
-                }
+                float c = MathHelper.clamp(astralitaChargeRatio, 0.0F, 1.0F);
+                applyAstralitaAllBackHorns(c, ageTicks);
             }
             return;
         }
@@ -1040,45 +1057,58 @@ public class Tier3DArmorModel<S extends BipedEntityRenderState> extends ArmorEnt
 
     private static void addAstralitaBigBackFlame(ModelPartData body, String name, float sign) {
         ModelPartData seg0 = body.addChild(name,
-                ModelPartBuilder.create().uv(54, 41).cuboid(-1.0F, -4.5F, -1.0F, 2, 5, 2,
-                        new Dilation(-0.24F, -0.10F, -0.28F)),
-                ModelTransform.of(sign * 1.10F, 4.95F, 2.58F,
+                ModelPartBuilder.create().uv(54, 41).cuboid(-1.0F, -5.15F, -1.0F, 2, 6, 2,
+                        new Dilation(-0.24F, -0.30F, -0.28F)),
+                ModelTransform.of(sign * 1.25F, 4.95F, 2.75F,
                         AST_BACK_IDLE_PITCH[0], sign * AST_BACK_IDLE_YAW[0], sign * AST_BACK_IDLE_ROLL[0]));
         ModelPartData seg1 = seg0.addChild("seg1",
-                ModelPartBuilder.create().uv(54, 41).cuboid(-1.0F, -4.9F, -1.0F, 2, 5, 2,
+                ModelPartBuilder.create().uv(54, 41).cuboid(-1.0F, -5.65F, -1.0F, 2, 6, 2,
                         new Dilation(-0.18F, -0.05F, -0.24F)),
-                ModelTransform.of(0.0F, -4.20F, 0.0F,
+                ModelTransform.of(0.0F, -4.90F, 0.0F,
                         AST_BACK_IDLE_PITCH[1], sign * AST_BACK_IDLE_YAW[1], sign * AST_BACK_IDLE_ROLL[1]));
         ModelPartData seg2 = seg1.addChild("seg2",
-                ModelPartBuilder.create().uv(40, 41).cuboid(-1.0F, -5.0F, -1.0F, 2, 5, 2,
+                ModelPartBuilder.create().uv(40, 41).cuboid(-1.0F, -5.75F, -1.0F, 2, 6, 2,
                         new Dilation(-0.24F, 0.05F, -0.28F)),
-                ModelTransform.of(0.0F, -4.60F, 0.0F,
+                ModelTransform.of(0.0F, -5.45F, 0.0F,
                         AST_BACK_IDLE_PITCH[2], sign * AST_BACK_IDLE_YAW[2], sign * AST_BACK_IDLE_ROLL[2]));
         ModelPartData seg3 = seg2.addChild("seg3",
-                ModelPartBuilder.create().uv(40, 41).cuboid(-1.0F, -4.8F, -1.0F, 2, 5, 2,
-                        new Dilation(-0.34F, 0.05F, -0.36F)),
-                ModelTransform.of(0.0F, -4.80F, 0.0F,
+                ModelPartBuilder.create().uv(40, 41).cuboid(-1.0F, -5.40F, -1.0F, 2, 6, 2,
+                        new Dilation(-0.34F, -0.10F, -0.36F)),
+                ModelTransform.of(0.0F, -5.55F, 0.0F,
                         AST_BACK_IDLE_PITCH[3], sign * AST_BACK_IDLE_YAW[3], sign * AST_BACK_IDLE_ROLL[3]));
         seg3.addChild("seg4",
-                ModelPartBuilder.create().uv(36, 41).cuboid(-0.5F, -3.9F, -0.5F, 1, 4, 1,
-                        new Dilation(-0.08F, 0.05F, -0.10F)),
-                ModelTransform.of(0.0F, -4.60F, 0.0F,
+                ModelPartBuilder.create().uv(36, 41).cuboid(-0.5F, -4.65F, -0.5F, 1, 5, 1,
+                        new Dilation(-0.08F, -0.05F, -0.10F)),
+                ModelTransform.of(0.0F, -5.15F, 0.0F,
                         AST_BACK_IDLE_PITCH[4], sign * AST_BACK_IDLE_YAW[4], sign * AST_BACK_IDLE_ROLL[4]));
     }
 
     private static void addAstralitaLowerBackFlame(ModelPartData body, String name, float sign) {
         ModelPartData seg0 = body.addChild(name,
-                ModelPartBuilder.create().uv(54, 41).cuboid(-0.5F, -2.3F, -0.5F, 1, 2, 1,
-                        new Dilation(0.18F, 0.20F, 0.14F)),
-                ModelTransform.of(sign * 0.95F, 7.25F, 2.58F, -0.30F, 0.0F, sign * 1.56F));
+                ModelPartBuilder.create().uv(54, 41).cuboid(-1.0F, -3.70F, -1.0F, 2, 4, 2,
+                        new Dilation(-0.28F, -0.05F, -0.30F)),
+                ModelTransform.of(sign * 1.25F, 7.55F, 2.70F,
+                        AST_LOW_IDLE_PITCH[0], sign * AST_LOW_IDLE_YAW[0], sign * AST_LOW_IDLE_ROLL[0]));
         ModelPartData seg1 = seg0.addChild("seg1",
-                ModelPartBuilder.create().uv(40, 41).cuboid(-0.5F, -2.2F, -0.5F, 1, 2, 1,
-                        new Dilation(0.06F, 0.15F, 0.04F)),
-                ModelTransform.of(0.0F, -2.15F, 0.0F, -0.06F, 0.0F, sign * -0.44F));
-        seg1.addChild("seg2",
-                ModelPartBuilder.create().uv(36, 41).cuboid(-0.5F, -2.0F, -0.5F, 1, 2, 1,
-                        new Dilation(-0.14F, 0.05F, -0.14F)),
-                ModelTransform.of(0.0F, -2.05F, 0.0F, 0.04F, 0.0F, sign * -0.54F));
+                ModelPartBuilder.create().uv(54, 41).cuboid(-1.0F, -3.75F, -1.0F, 2, 4, 2,
+                        new Dilation(-0.24F, -0.02F, -0.28F)),
+                ModelTransform.of(0.0F, -3.50F, 0.0F,
+                        AST_LOW_IDLE_PITCH[1], sign * AST_LOW_IDLE_YAW[1], sign * AST_LOW_IDLE_ROLL[1]));
+        ModelPartData seg2 = seg1.addChild("seg2",
+                ModelPartBuilder.create().uv(40, 41).cuboid(-1.0F, -3.60F, -1.0F, 2, 4, 2,
+                        new Dilation(-0.30F, -0.05F, -0.32F)),
+                ModelTransform.of(0.0F, -3.55F, 0.0F,
+                        AST_LOW_IDLE_PITCH[2], sign * AST_LOW_IDLE_YAW[2], sign * AST_LOW_IDLE_ROLL[2]));
+        ModelPartData seg3 = seg2.addChild("seg3",
+                ModelPartBuilder.create().uv(40, 41).cuboid(-1.0F, -3.40F, -1.0F, 2, 4, 2,
+                        new Dilation(-0.38F, -0.10F, -0.40F)),
+                ModelTransform.of(0.0F, -3.40F, 0.0F,
+                        AST_LOW_IDLE_PITCH[3], sign * AST_LOW_IDLE_YAW[3], sign * AST_LOW_IDLE_ROLL[3]));
+        seg3.addChild("seg4",
+                ModelPartBuilder.create().uv(36, 41).cuboid(-0.5F, -3.05F, -0.5F, 1, 3, 1,
+                        new Dilation(-0.10F, 0.05F, -0.12F)),
+                ModelTransform.of(0.0F, -3.15F, 0.0F,
+                        AST_LOW_IDLE_PITCH[4], sign * AST_LOW_IDLE_YAW[4], sign * AST_LOW_IDLE_ROLL[4]));
     }
 
     private static void addImperialSweptHorn(ModelPartData head, String name, float sign) {

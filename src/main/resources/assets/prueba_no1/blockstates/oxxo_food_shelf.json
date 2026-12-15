@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "prueba_no1:block/oxxo_food_shelf", "y": 180 },
+    "facing=east":  { "model": "prueba_no1:block/oxxo_food_shelf", "y": 270 },
+    "facing=south": { "model": "prueba_no1:block/oxxo_food_shelf" },
+    "facing=west":  { "model": "prueba_no1:block/oxxo_food_shelf", "y": 90 }
+  }
+}

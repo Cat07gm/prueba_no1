@@ -2,6 +2,8 @@ package pruebano1.modid.client.encyclopedia;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -510,6 +512,25 @@ public class DungeonProgressionScreen extends Screen {
     private float animTimeSec = 0.0F;
     private int detailScroll = 0;
     private int detailMaxScroll = 0;
+    private record BatchNodePreview(
+            int scL,
+            int scT,
+            int scR,
+            int scB,
+            float centerX,
+            float centerY,
+            float entityScale,
+            float entityOffsetY,
+            LivingEntity entity,
+            boolean silhouette,
+            boolean antiClone
+    ) {}
+
+    private record BatchNodeBadge(int nx, int ny, int scaledSize, NodeVisualState state) {}
+
+    private final List<BatchNodePreview> batchNodePreviews = new ArrayList<>(24);
+    private final List<BatchNodeBadge> batchNodeBadges = new ArrayList<>(24);
+
     @Nullable
     private ItemStack pendingTooltipStack = null;
     @Nullable
@@ -543,6 +564,8 @@ public class DungeonProgressionScreen extends Screen {
     @Override
     public void removed() {
         this.entityCache.clear();
+        this.batchNodePreviews.clear();
+        this.batchNodeBadges.clear();
         this.cachedEntityWorld = null;
         com.mojang.blaze3d.systems.RenderSystem.disableScissor();
         com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -777,6 +800,8 @@ public class DungeonProgressionScreen extends Screen {
 
             // Nodos de cada Dungeon y Subjefe con retratos/siluetas 3D
             boolean mouseInsideMap = isOver(mouseX, mouseY, innerX, innerY, innerW, innerH);
+            this.batchNodePreviews.clear();
+            this.batchNodeBadges.clear();
 
             for (int i = 0; i < NODES.size(); i++) {
                 ProgressionNode node = NODES.get(i);
@@ -833,18 +858,66 @@ public class DungeonProgressionScreen extends Screen {
                         cx, pillY + 2.5F, titleScale, pillText, false
                 );
 
-                // Insignia de estado en la esquina inferior derecha del marco
-                if (state == NodeVisualState.COMPLETED) {
-                    int bx = nx + scaledSize - 11;
-                    int by = ny + scaledSize - 11;
+                if (state == NodeVisualState.COMPLETED
+                        || state == NodeVisualState.LOCKED_SPOILER
+                        || state == NodeVisualState.FUTURE_DEV) {
+                    this.batchNodeBadges.add(new BatchNodeBadge(nx, ny, scaledSize, state));
+                }
+            }
+
+            if (!this.batchNodePreviews.isEmpty() && client != null && client.world != null) {
+                VertexConsumerProvider.Immediate immediate = client.getBufferBuilders().getEntityVertexConsumers();
+                EntityRenderDispatcher dispatcher = client.getEntityRenderDispatcher();
+                EncyclopediaTheme.beginGridEntityBatch(context);
+                try {
+                    for (BatchNodePreview preview : this.batchNodePreviews) {
+                        configurePreviewEntityMode(preview.entity(), preview.antiClone());
+                        float maxW = Math.max(10.0F, (preview.scR() - preview.scL()) * 0.90F);
+                        float maxH = (preview.scB() - preview.scT()) * 0.84F;
+                        context.enableScissor(preview.scL(), preview.scT(), preview.scR(), preview.scB());
+                        try {
+                            EncyclopediaTheme.renderGridEntityDirect(
+                                    context,
+                                    immediate,
+                                    dispatcher,
+                                    preview.centerX(),
+                                    preview.centerY(),
+                                    preview.entityScale(),
+                                    preview.entityOffsetY(),
+                                    maxW,
+                                    maxH,
+                                    22.0F,
+                                    8.0F,
+                                    preview.entity(),
+                                    preview.silhouette()
+                            );
+                            immediate.draw();
+                        } finally {
+                            context.disableScissor();
+                        }
+                    }
+                } finally {
+                    EncyclopediaTheme.endGridEntityBatch(immediate, dispatcher);
+                }
+            }
+
+            // Insignia de estado en la esquina inferior derecha del marco (dibujada encima del retrato)
+            for (BatchNodeBadge badge : this.batchNodeBadges) {
+                if (badge.state() == NodeVisualState.COMPLETED) {
+                    int bx = badge.nx() + badge.scaledSize() - 11;
+                    int by = badge.ny() + badge.scaledSize() - 11;
                     context.fill(bx, by, bx + 12, by + 12, EncyclopediaTheme.WOOD_OUTER_BORDER);
                     context.fill(bx + 1, by + 1, bx + 11, by + 11, EncyclopediaTheme.EMERALD_MAIN);
                     context.fill(bx + 3, by + 6, bx + 4, by + 8, 0xFFFFFFFF);
                     context.fill(bx + 4, by + 7, bx + 6, by + 9, 0xFFFFFFFF);
                     context.fill(bx + 6, by + 5, bx + 7, by + 8, 0xFFFFFFFF);
                     context.fill(bx + 7, by + 3, bx + 9, by + 6, 0xFFFFFFFF);
-                } else if (state == NodeVisualState.LOCKED_SPOILER || state == NodeVisualState.FUTURE_DEV) {
-                    EncyclopediaTheme.drawPixelPadlock(context, nx + scaledSize - 5, ny + scaledSize - 5);
+                } else {
+                    EncyclopediaTheme.drawPixelPadlock(
+                            context,
+                            badge.nx() + badge.scaledSize() - 5,
+                            badge.ny() + badge.scaledSize() - 5
+                    );
                 }
             }
         } finally {
@@ -999,18 +1072,16 @@ public class DungeonProgressionScreen extends Screen {
         if (node.bossEntitySupplier() != null && client != null && client.world != null) {
             LivingEntity entity = getOrCreatePreviewEntity(node.bossEntitySupplier().get());
             if (entity != null) {
-                configurePreviewEntityMode(entity, node.isAntiClone());
                 float entityScale = node.gridEntityScale() * (size / (float) NODE_BASE_SIZE);
-                EncyclopediaTheme.renderEntityViewport(
-                        context,
+                this.batchNodePreviews.add(new BatchNodePreview(
                         scL, scT, scR, scB,
                         nx + size / 2.0F, ny + size / 2.0F + 2.0F,
                         entityScale,
-                        this.scratchPreviewTranslation.set(0.0F, node.entityOffsetY(), 0.0F),
-                        22.0F, 8.0F,
+                        node.entityOffsetY(),
                         entity,
-                        spoilerSilhouette
-                );
+                        spoilerSilhouette,
+                        node.isAntiClone()
+                ));
                 return;
             }
         }
